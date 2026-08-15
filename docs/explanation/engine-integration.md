@@ -502,11 +502,11 @@ the export). To add it to the explorer, follow the `culturescrape.adapter.ts` pa
 
 - **Convergence (data-layer) work — pinakes-side tasklist 15:** the export / reconcile /
   write-back / QA toolchain (§7) is driven by
-  [`tasks/ralph/completed/data-layer-convergence.json`](../tasks/ralph/completed/data-layer-convergence.json),
+  `tasks/ralph/completed/data-layer-convergence.json`,
   specified in [`docs/reference/canonical-schema.md`](../reference/canonical-schema.md). It produces the canonical
   `nodes/`/`edges/` TSVs this integration consumes once loaded into Neo4j.
 - **Python-side convergence — tasklist 16:**
-  [`tasks/ralph/completed/pinakes-convergence-python.json`](../tasks/ralph/completed/pinakes-convergence-python.json)
+  `tasks/ralph/completed/pinakes-convergence-python.json`
   and the vendored engine under [`engine/`](../../engine) —
   ingestion ([`docs/reconcile-pinakes.md`](../../engine/docs/reconcile-pinakes.md)),
   Neo4j load ([`docs/neo4j.md`](../../engine/docs/neo4j.md)) and Datalog

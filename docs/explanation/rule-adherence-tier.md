@@ -12,9 +12,9 @@
 **generated Prolog rules against the world they were authored for**: can this
 rule ever fire, given the world's character-creation layer and its action set?
 
-- Implementation: [`ml/src/pinakes_ml/rule_adherence.py`](../ml/src/pinakes_ml/rule_adherence.py) (pure, stdlib-only)
+- Implementation: `ml/src/pinakes_ml/rule_adherence.py` (pure, stdlib-only)
 - CLI: `cd ml && uv run pinakes-eval-rule-adherence` (`--check` is the ratchet gate)
-- Baseline: [`ml/manifests/rule-adherence-baseline.json`](../ml/manifests/rule-adherence-baseline.json)
+- Baseline: `ml/manifests/rule-adherence-baseline.json`
 - Reported in: the `RULE-ADHERENCE`-marked section of [`docs/explanation/ml-baselines.md`](ml-baselines.md)
 
 The other tiers: link-prediction metrics (tier 1), logical consistency (tier 2),

@@ -18,7 +18,7 @@ versioned release artifact.
 | `tests/` and their fixtures | `dist/` — packaged artifacts; `.http-cache/` — fetch caches |
 
 `out/`, `dist/`, and `.http-cache/` are in [`.gitignore`](../.gitignore). The
-ready-made sample corpus under [`datalog/examples/dataset`](../datalog/examples/)
+ready-made sample corpus under `datalog/examples/dataset`
 is the deliberate exception — it is a tiny, hand-curated fixture the docs and
 tests run against, not generated output.
 

@@ -45,7 +45,7 @@ export — acquire, normalize, link, validate — is pure Python.
 
 A **category** is the unit of acquisition: a well-defined set of entities
 ("every Peruvian dish") described by a small YAML spec. The repo ships several
-under [`categories/`](../categories/); here is `categories/peruvian-dishes.yml`:
+under `categories/`; here is `categories/peruvian-dishes.yml`:
 
 ```yaml
 id: peruvian-dishes
@@ -161,7 +161,7 @@ pinakes_engine to-neo4j datalog/examples/dataset --out out/neo4j
 Run the generated `out/neo4j/neo4j-admin-import.sh` against a stopped Neo4j to
 seed it, or use `--mode loadcsv` to upsert into a running database (requires the
 APOC plugin and `NEO4J_*` connection settings). The shipped Cypher queries under
-[`cypher/`](../cypher/) — region, contemporaries, language-family, shortest-path —
+`cypher/` — region, contemporaries, language-family, shortest-path —
 run as-is against the imported graph. Full operator guide, the round-trip back to
 TSV (`from-neo4j`), and the `csid` constraints are in
 [`docs/neo4j.md`](neo4j.md).
@@ -183,7 +183,7 @@ shape, the rule library, and how atoms are quoted per dialect are documented in
 
 ## 6. Run an example query
 
-Four worked queries ship under [`datalog/examples/`](../datalog/examples/), each a
+Four worked queries ship under `datalog/examples/`, each a
 self-describing `.pl` file with a `main/0` entry point. Load one alongside the
 `graph.pl` you just generated and run it in SWI-Prolog:
 

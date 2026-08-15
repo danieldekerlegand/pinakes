@@ -22,18 +22,18 @@ classes that resolve to zero entities are not shipped.
 
 | Blueprint | Categories | Dimensions | Signature relationships |
 |---|---:|---|---|
-| [`architecture`](../blueprints/architecture.yml) | 14 | temporal, geographic | `LOCATED_IN` |
-| [`civilizations`](../blueprints/civilizations.yml) | 8 | temporal, geographic | `LOCATED_IN` |
-| [`conflicts`](../blueprints/conflicts.yml) | 14 | temporal, geographic | `LOCATED_IN` |
-| [`food-drink`](../blueprints/food-drink.yml) | 14 | temporal, geographic, linguistic | `ORIGINATES_FROM` |
-| [`language`](../blueprints/language.yml) | 5 | geographic, linguistic | — (taxonomy only) |
-| [`living-traditions`](../blueprints/living-traditions.yml) | 9 | temporal, geographic, linguistic, genetic | `PART_OF_PERIOD`, `CONTEMPORARY_WITH`, `ORIGINATES_FROM`, `VARIANT_OF`, `DERIVED_FROM` |
-| [`material-culture`](../blueprints/material-culture.yml) | 7 | temporal, geographic, linguistic, genetic | `MADE_OF`, `ORIGINATES_FROM` |
-| [`music`](../blueprints/music.yml) | 6 | temporal, geographic | — (taxonomy only) |
-| [`myth-religion`](../blueprints/myth-religion.yml) | 12 | geographic, linguistic | `ORIGINATES_FROM` |
-| [`science-tech`](../blueprints/science-tech.yml) | 6 | temporal, geographic, linguistic, genetic | `DERIVED_FROM`, `INFLUENCED_BY`, `VARIANT_OF` |
-| [`sports-games`](../blueprints/sports-games.yml) | 10 | temporal, geographic, linguistic, genetic | `VARIANT_OF`, `DERIVED_FROM`, `ORIGINATES_FROM` |
-| [`visual-art`](../blueprints/visual-art.yml) | 14 | temporal, geographic | `CREATED_BY`, `ORIGINATES_FROM` |
+| `architecture` | 14 | temporal, geographic | `LOCATED_IN` |
+| `civilizations` | 8 | temporal, geographic | `LOCATED_IN` |
+| `conflicts` | 14 | temporal, geographic | `LOCATED_IN` |
+| `food-drink` | 14 | temporal, geographic, linguistic | `ORIGINATES_FROM` |
+| `language` | 5 | geographic, linguistic | — (taxonomy only) |
+| `living-traditions` | 9 | temporal, geographic, linguistic, genetic | `PART_OF_PERIOD`, `CONTEMPORARY_WITH`, `ORIGINATES_FROM`, `VARIANT_OF`, `DERIVED_FROM` |
+| `material-culture` | 7 | temporal, geographic, linguistic, genetic | `MADE_OF`, `ORIGINATES_FROM` |
+| `music` | 6 | temporal, geographic | — (taxonomy only) |
+| `myth-religion` | 12 | geographic, linguistic | `ORIGINATES_FROM` |
+| `science-tech` | 6 | temporal, geographic, linguistic, genetic | `DERIVED_FROM`, `INFLUENCED_BY`, `VARIANT_OF` |
+| `sports-games` | 10 | temporal, geographic, linguistic, genetic | `VARIANT_OF`, `DERIVED_FROM`, `ORIGINATES_FROM` |
+| `visual-art` | 14 | temporal, geographic | `CREATED_BY`, `ORIGINATES_FROM` |
 
 [`blueprints/example.yml`](../inputs/blueprints/example.yml) is a small worked example
 (4 categories) kept as documentation; it is not part of the seed corpus.
@@ -46,10 +46,10 @@ orphan relationship.
 
 The new genetic-lineage domains (`science-tech`, `sports-games`,
 `material-culture`, `living-traditions`) are exercised by domain-specific queries
-on both query sides: see [`cypher/`](../cypher/) (e.g. `invention-lineage.cypher`,
+on both query sides: see `cypher/` (e.g. `invention-lineage.cypher`,
 `game-family-variants.cypher`, `material-composition.cypher`,
 `contemporary-with.cypher`) and the mirroring
-[`datalog/examples/`](../datalog/examples/) programs.
+`datalog/examples/` programs.
 
 ## Authoring a new blueprint
 

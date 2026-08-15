@@ -9,7 +9,7 @@ dimensions, and round-trips losslessly to **Neo4j** while exporting to
 
 ## Quickstart
 
-New here? **[`docs/quickstart.md`](engine/docs/quickstart.md)** takes you from a clean
+New here? **[`docs/quickstart.md`](docs/quickstart.md)** takes you from a clean
 checkout to a graph you can query in both Neo4j and Prolog — install, define a
 category, run the pipeline, import to Neo4j, export to Datalog, and run an example
 query.
@@ -23,7 +23,7 @@ uv run pinakes_engine run jobs/seed-corpus.yml   # acquire → normalize → lin
 
 ## How it works
 
-A **category** (a YAML spec under [`categories/`](categories/)) is the unit of
+A **category** (a YAML spec under `categories/`) is the unit of
 acquisition. Each becomes canonical node/edge TSV; categories are stitched into
 one graph through shared entities and cross-dimensional edges, then exported.
 
@@ -32,16 +32,16 @@ Wikidata but to compile, link, and export comprehensive datasets from it. A
 category can source its entities live from the SPARQL Query Service or from
 Wikidata's **bulk JSON dump** ingested offline, rate-limit-free, and at scale —
 the same canonical schema either way, so switching `source.type` changes nothing
-downstream. See [`docs/acquisition.md`](engine/docs/acquisition.md) for obtaining a dump,
+downstream. See [`docs/acquisition.md`](docs/acquisition.md) for obtaining a dump,
 building the membership index, rich hydration, and dump-backed enrichment.
 
-The [`blueprints/`](blueprints/) directory holds a library of verified domain
+The `blueprints/` directory holds a library of verified domain
 blueprints — visual art, architecture, civilizations, conflicts, myth & religion,
 food & drink, language, music, sports & games, science & technology, material
 culture, and living traditions — twelve domains expanding into 119 categories of live-verified
 Wikidata classes. Generate and run a whole domain with
 `pinakes_engine generate blueprints/<domain>.yml --out categories --job jobs/<domain>.yml`;
-see [`docs/blueprints.md`](engine/docs/blueprints.md) for the catalog and authoring guide.
+see [`docs/blueprints.md`](docs/blueprints.md) for the catalog and authoring guide.
 
 ```
 category spec → acquire → normalize → link → ┬→ Neo4j (property graph)
@@ -50,22 +50,22 @@ category spec → acquire → normalize → link → ┬→ Neo4j (property grap
 ```
 
 See [`PLAN.md`](PLAN.md) for the master plan and the full data-flow architecture,
-and [`docs/data-model.md`](engine/docs/data-model.md) for the canonical TSV schema that
+and [`docs/data-model.md`](docs/data-model.md) for the canonical TSV schema that
 every subsystem agrees on.
 
 ## Documentation
 
-- [`docs/quickstart.md`](engine/docs/quickstart.md) — zero to a queryable graph.
+- [`docs/quickstart.md`](docs/quickstart.md) — zero to a queryable graph.
 - [`PLAN.md`](PLAN.md) — vision, locked decisions, and architecture.
-- [`docs/data-model.md`](engine/docs/data-model.md) — the canonical TSV schema and ontology spec.
-- [`docs/blueprints.md`](engine/docs/blueprints.md) — the domain blueprint catalog and how to author a new one.
-- [`docs/prior-art.md`](engine/docs/prior-art.md) — research synthesis and what we reuse vs. build.
-- [`docs/storage.md`](engine/docs/storage.md) — what's versioned vs. generated, and how corpora are published.
-- [`docs/gui.md`](engine/docs/gui.md) — the read-only web explorer (`pinakes_engine serve`).
-- Subsystem guides: [`acquisition.md`](engine/docs/acquisition.md),
-  [`schema.md`](engine/docs/schema.md), [`ontology.md`](engine/docs/ontology.md),
-  [`neo4j.md`](engine/docs/neo4j.md), [`datalog.md`](engine/docs/datalog.md),
-  [`scheduling.md`](engine/docs/scheduling.md).
+- [`docs/data-model.md`](docs/data-model.md) — the canonical TSV schema and ontology spec.
+- [`docs/blueprints.md`](docs/blueprints.md) — the domain blueprint catalog and how to author a new one.
+- [`docs/prior-art.md`](docs/prior-art.md) — research synthesis and what we reuse vs. build.
+- [`docs/storage.md`](docs/storage.md) — what's versioned vs. generated, and how corpora are published.
+- [`docs/gui.md`](docs/gui.md) — the read-only web explorer (`pinakes_engine serve`).
+- Subsystem guides: [`acquisition.md`](docs/acquisition.md),
+  [`schema.md`](docs/schema.md), [`ontology.md`](docs/ontology.md),
+  [`neo4j.md`](docs/neo4j.md), [`datalog.md`](docs/datalog.md),
+  [`scheduling.md`](docs/scheduling.md).
 
 ## The build: six tasklists
 

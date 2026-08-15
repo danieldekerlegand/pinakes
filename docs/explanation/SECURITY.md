@@ -178,7 +178,7 @@ Result: **11/11 passing** (7 graph-ui + 4 smoke), screenshots under
 - **`/api/graph/overview` slow-fail (~15s):** graph reads waited out the Neo4j
   driver's retry window when the graph was down, so the explorer adapter hung past
   the test timeout. Fixed by fast-failing in
-  [`server/services/graph-store.ts`](../server/services/graph-store.ts) `runRead`
+  `server/services/graph-store.ts` `runRead`
   via the cached `isAvailable()` probe (now <1ms). Any graph-backed UI now
   degrades promptly.
 - **Invisible explorer error on cold deep-link:** on a `?panel=explore&ds=…` mount

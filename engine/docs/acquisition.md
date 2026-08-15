@@ -358,7 +358,7 @@ output. The logic lives in
 
 ## Example categories
 
-The [`categories/`](../categories/) directory ships runnable examples to model
+The `categories/` directory ships runnable examples to model
 your own categories on:
 
 | Category | `source.type` | Demonstrates |

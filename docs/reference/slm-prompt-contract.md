@@ -14,10 +14,10 @@ This is the interface half of the Phase-D handoff: get any of it wrong and the
 adherence numbers in [`docs/archive/slm-pilot-report.md`](../archive/slm-pilot-report.md) describe a
 model that is not the one running.
 
-- Machine-readable half (committed, snapshot-gated): [`ml/manifests/slm-prompt-contract.json`](../ml/manifests/slm-prompt-contract.json)
-- Pure core: [`ml/src/pinakes_ml/slm_gguf.py`](../ml/src/pinakes_ml/slm_gguf.py) (`build_prompt_contract`)
+- Machine-readable half (committed, snapshot-gated): `ml/manifests/slm-prompt-contract.json`
+- Pure core: `ml/src/pinakes_ml/slm_gguf.py` (`build_prompt_contract`)
 - CLI: `cd ml && uv run pinakes-export-gguf --contract-only` (`--check` is the freeze gate)
-- Coverage: [`ml/tests/test_slm_gguf.py`](../ml/tests/test_slm_gguf.py)
+- Coverage: `ml/tests/test_slm_gguf.py`
 - Wiring runbook (US-005): `docs/archive/slm-insimul-runbook.md`
 
 > **The manifest is generated from the pipeline's own renderers, never transcribed.**
@@ -30,7 +30,7 @@ model that is not the one running.
 ## 1. The chat template
 
 **ChatML** — Qwen2.5-Instruct's own template, and the reason
-[`slm_finetune.render_chatml`](../ml/src/pinakes_ml/slm_finetune.py) renders it as a
+`slm_finetune.render_chatml` renders it as a
 pure function rather than calling the tokenizer: the string is then unit-testable
 in the slim env *and* quotable here. Every real training run calls
 `chat_template_matches` and records `chatTemplateVerified` in its summary; for
