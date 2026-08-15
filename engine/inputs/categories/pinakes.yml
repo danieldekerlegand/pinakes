@@ -1,10 +1,10 @@
 # pinakes canonical export ingested as a first-class acquisition source.
 #
 # pinakes (tasklist 15 / `scripts/export-for-engine.ts`) writes its
-# lexicons out in the shared canonical shape (docs/data-model.md): a directory
+# lexicons out in the shared canonical shape (engine/docs/data-model.md): a directory
 # of typed Neo4j-import TSVs under nodes/ and edges/. The `pinakes-export`
 # adapter reads that directory and yields one RawRecord per row, stamping
-# provenance source=pinakes (docs/reconcile-pinakes.md).
+# provenance source=pinakes (engine/docs/reconcile-pinakes.md).
 #
 # `source.query` names the export root. It points at the committed fixture
 # export here so the job is runnable out of the box; repoint it at the real

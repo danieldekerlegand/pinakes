@@ -1,7 +1,7 @@
 % Full ancestry of a language.
 %
 % Every ancestor of a language — the transitive closure of descends_from/2,
-% computed by the ancestor/2 rule (see docs/datalog.md and
+% computed by the ancestor/2 rule (see engine/docs/datalog.md and
 % src/pinakes_engine/datalog/rules.py). The descends_from edges here are
 % pinakes-origin (source: pinakes), so this query demonstrates the base
 % transitive closure running across the merged graph. Load this file alongside a

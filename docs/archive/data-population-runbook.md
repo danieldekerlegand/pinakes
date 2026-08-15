@@ -5,7 +5,7 @@
 The reusable flow for expanding one cultural/historical domain (archaeological sites,
 cuisines, literary traditions, …) from its curated seed to its roadmap target, behind a
 hard attribution + QA gate. Proven end-to-end on **civilizations** in the
-[data-population pilot](./data-population-pilot-report.md); this generalises that pilot so
+[data-population pilot](../explanation/data-population-pilot-report.md); this generalises that pilot so
 each domain isn't re-invented.
 
 **Golden rule (pilot §4): raw acquisition volume ≠ publishable rows.** The machine steps
@@ -82,7 +82,7 @@ npx tsx scripts/reconciliation-report.ts        # → docs/reference/reconciliat
 npm run convergence-qa      # TS: attribution + dedup ratchet + schema drift
 ```
 
-The gate (`scripts/convergence-qa.ts`, [canonical-schema §10](./canonical-schema.md#10-convergence-qa-gate--drift-detection-us-008))
+The gate (`scripts/convergence-qa.ts`, [canonical-schema §10](../reference/canonical-schema.md#10-convergence-qa-gate--drift-detection-us-008))
 **fails** if:
 
 1. **Attribution** — any acquisition-imported row (a row with a `wikidata_qid`) lacks
@@ -126,7 +126,7 @@ sidecar + Neo4j on the **same** corpus — pilot §6.3).
 
 ## References
 
-- [Data-population pilot report](./data-population-pilot-report.md) — the end-to-end proof + gotchas.
-- [Canonical schema §7–§10](./canonical-schema.md) — export, reconciliation, write-back, QA gate.
-- [pinakes-engine integration design](./engine-integration.md).
-- Roadmap [§15 Data population at scale](./roadmap/prd-pinakes-deep-history-roadmap.md).
+- [Data-population pilot report](../explanation/data-population-pilot-report.md) — the end-to-end proof + gotchas.
+- [Canonical schema §7–§10](../reference/canonical-schema.md) — export, reconciliation, write-back, QA gate.
+- [pinakes-engine integration design](../explanation/engine-integration.md).
+- Roadmap [§15 Data population at scale](../explanation/roadmap/prd-pinakes-deep-history-roadmap.md).

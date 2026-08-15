@@ -151,8 +151,8 @@ QA report so §15's progress table can be tracked automatically as domains fill 
 - Roadmap: [§15 Data population at scale](./roadmap/prd-pinakes-deep-history-roadmap.md#15-data-population-at-scale--the-priority),
   [§16 Production-verification pass](./roadmap/prd-pinakes-deep-history-roadmap.md), Guiding Principles #5 & #8.
 - Integration design: [`engine-integration.md`](./engine-integration.md),
-  [`engine/docs/convergence-build.md`](../engine/docs/convergence-build.md).
-- Pilot artifacts: [`civilizations-writeback.md`](./civilizations-writeback.md),
-  [`civilizations-neo4j-load.md`](./civilizations-neo4j-load.md),
+  [`engine/docs/convergence-build.md`](../../engine/docs/convergence-build.md).
+- Pilot artifacts: [`civilizations-writeback.md`](../reference/civilizations-writeback.md),
+  [`civilizations-neo4j-load.md`](../archive/civilizations-neo4j-load.md),
   [`civilizations-app-verification.md`](./civilizations-app-verification.md).
 - Per-story detail: `scripts/ralph/prd.json` (`notes`) and `scripts/ralph/progress.txt`.

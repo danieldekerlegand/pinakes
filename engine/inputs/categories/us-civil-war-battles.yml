@@ -1,5 +1,5 @@
 # Example category. Load with pinakes_engine.acquire.load_category().
-# Schema: docs/data-model.md ("Category specification (input)"); adapter: docs/acquisition.md.
+# Schema: engine/docs/data-model.md ("Category specification (input)"); adapter: engine/docs/acquisition.md.
 #
 # Battles of the American Civil War live as a Wikipedia *category tree* rather
 # than a clean Wikidata class, so PetScan traverses the tree and resolves each

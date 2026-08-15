@@ -1,7 +1,7 @@
 # Linguistic category: Indo-European languages and the ancestors they descend from.
 # Demonstrates the linguistic dimension on the one open structured source confirmed
 # ingestible with no new adapter code — Wikidata's language-family (subclass-of) tree.
-# Source evaluation: docs/sources-linguistic.md. Schema: docs/data-model.md.
+# Source evaluation: engine/docs/sources-linguistic.md. Schema: engine/docs/data-model.md.
 id: indo-european-languages
 label: Language
 description: Indo-European languages and the ancestor languages they descend from

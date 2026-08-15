@@ -13,7 +13,7 @@ published CLDF corpora instead of hand-curating them, tier by licence **at inges
 **Wikibase** as the canonical store · **Last updated:** 2026-08-11
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
-documents (now under [`docs/roadmap/`](docs/roadmap/)) and the architecture-rewrite plan
+documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
 ([`docs/archive/UNIFIED-PROJECT-PLAN.md`](docs/archive/UNIFIED-PROJECT-PLAN.md)). Every phase both of those
 described has shipped; what remains — the production-verification pass, source-adapter breadth, and
 the last fabric verbs — is folded into the one **Milestones** list below rather than kept in a
@@ -302,7 +302,7 @@ No open *autonomous* work remains in this repo; the tail above is human-directed
 
 ## Related Docs
 
-**Consolidated roadmap history** (superseded by this file, kept for detail) — [`docs/roadmap/`](docs/roadmap/):
+**Consolidated roadmap history** (superseded by this file, kept for detail) — [`docs/archive/roadmap/`](docs/archive/roadmap/):
 - [`prd-pinakes-deep-history-roadmap.md`](docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md) — Phases 7–15 + §16/§17 next-work (the Phase-A/B source).
 - [`prd-pinakes-roadmap.md`](docs/explanation/roadmap/prd-pinakes-roadmap.md) — Phases 1–6 product PRD (all ✅).
 - [`COMPREHENSIVE_ROADMAP.md`](docs/archive/roadmap/COMPREHENSIVE_ROADMAP.md) — original Feb-2026 atlas vision (historical).

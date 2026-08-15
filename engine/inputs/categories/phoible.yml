@@ -1,6 +1,6 @@
 # PHOIBLE phoneme inventories ingested via the generic tabular-dump adapter.
 #
-# PHOIBLE 2.0 (docs/sources-linguistic.md) is the authoritative open **phonology**
+# PHOIBLE 2.0 (engine/docs/sources-linguistic.md) is the authoritative open **phonology**
 # database: ~3k inventories over ~2.1k languages, one segment (phoneme) per value. Its
 # CLDF dataset is plain CSV, so it needs only column mappings on the existing
 # tabular-dump adapter (src/pinakes_engine/acquire/tabular.py), not new adapter code.
@@ -11,7 +11,7 @@
 # (schema/typology_reconcile.py) joins those facts to the Glottolog-anchored Language
 # nodes / data/source/lexicons/languages.tsv by glottocode (then ISO 639-3).
 #
-# Mappings (denormalised CLDF column -> canonical field, docs/data-model.md):
+# Mappings (denormalised CLDF column -> canonical field, engine/docs/data-model.md):
 #   Segment     -> name           (the phoneme itself, e.g. "m" — the node's name IS
 #                                   its segment; kept SHORT so the entity-resolution
 #                                   fuzzy-merge, which blocks on (label, lang), never
@@ -34,7 +34,7 @@
 # and in CI (network-free). Repoint it at a real download: PHOIBLE's cldf/values.csv is
 # already glottocode-keyed (Language_ID references languages.csv.ID = the Glottocode),
 # so denormalisation only lifts Glottocode / ISO639P3code from languages.csv and
-# synthesises a unique `Name` per segment. See docs/wals-phoible-reconciliation.md.
+# synthesises a unique `Name` per segment. See engine/docs/wals-phoible-reconciliation.md.
 id: phoible
 label: Phoneme
 description: PHOIBLE phoneme inventories (phonology) as language-keyed attribute facts.

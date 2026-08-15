@@ -11,7 +11,7 @@
 # `source.query` resolves relative to the working directory `pinakes_engine run`
 # is invoked from — the package root (core/), so the repo-root
 # export sits two levels up. Regenerate it first with the export script, then run
-# `pinakes_engine run jobs/pinakes-full.yml` (see docs/convergence-build.md).
+# `pinakes_engine run jobs/pinakes-full.yml` (see engine/docs/convergence-build.md).
 id: pinakes-full   # matches the filename so the loader can discover it.
 label: Entity   # placeholder: each exported row carries its own :LABEL.
 description: pinakes's canonical nodes/edges export (live, full), ingested as a first-class source.

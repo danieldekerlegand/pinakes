@@ -7,7 +7,7 @@
 #   uv run pinakes_engine run jobs/pinakes-full.yml               # build the corpus
 #   uv run pinakes_engine validate out/pinakes-full/corpus        # schema-validate it
 #   uv run pinakes_engine package out/pinakes-full --out dist     # publish tar.gz + manifest
-# See docs/convergence-build.md for the full runbook.
+# See engine/docs/convergence-build.md for the full runbook.
 #
 # The relaxed floors mirror jobs/pinakes.yml: pinakes rows carry
 # the canonical `source` stamp but no external `source_url`, so the generic
@@ -26,7 +26,7 @@
 # connectivity (descent / influence / borrowing / geographic containment) is
 # genuinely lower — the full-corpus rebuild measures the largest component at ~17%
 # (1136/6848 nodes). 0.12 is an honest floor that still fails on a genuine collapse
-# while reflecting the post-US-001 edge model. See docs/convergence-build.md
+# while reflecting the post-US-001 edge model. See engine/docs/convergence-build.md
 # "Full-rebuild benchmark (US-005)".
 name: pinakes-full
 description: pinakes convergence (full) — ingest the live canonical export.

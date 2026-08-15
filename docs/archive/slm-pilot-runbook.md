@@ -43,9 +43,9 @@ operating manual.
   [`docs/archive/slm-insimul-runbook.md`](slm-insimul-runbook.md) for the bundle and the
   Insimul-side wiring
 - Published results: the `SLM-PILOT` block in
-  [`docs/explanation/ml-baselines.md`](ml-baselines.md) and the `SLM-QUANT` block in
+  [`docs/explanation/ml-baselines.md`](../explanation/ml-baselines.md) and the `SLM-QUANT` block in
   [`docs/archive/slm-pilot-report.md`](slm-pilot-report.md), both upserted by their CLI
-- Interface contract: [`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md)
+- Interface contract: [`docs/reference/slm-prompt-contract.md`](../reference/slm-prompt-contract.md)
 
 ## What the pipeline does
 
@@ -143,7 +143,7 @@ Every run writes `run-summary.json` and one MLflow run
 ## The prompt-template contract
 
 > **US-004 turned this section into a committed interface.** The authoritative,
-> machine-readable version is [`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md)
+> machine-readable version is [`docs/reference/slm-prompt-contract.md`](../reference/slm-prompt-contract.md)
 > + `ml/manifests/slm-prompt-contract.json`; what follows is the training-side
 > summary.
 
@@ -214,7 +214,7 @@ report a mean over repeats or a fixed-seed CPU run, not a single MPS draw.
 optimizer steps per repeat (~14 s of training each), **191 s** wall clock for the
 whole thing, **$0.00** — it ran locally, so the story's GPU-rental clause never
 fired and there is no cost to record beyond the electricity. The numbers live in
-the `SLM-PILOT` block of [`docs/explanation/ml-baselines.md`](ml-baselines.md) and in three
+the `SLM-PILOT` block of [`docs/explanation/ml-baselines.md`](../explanation/ml-baselines.md) and in three
 MLflow runs, each carrying `evalSetSha256`, `ruleSftSha256` and `datasetDvcMd5`.
 
 > ⚠️ **`dataFloor.verdict == "insufficient-data"`.** Every caveat from the debug
@@ -374,7 +374,7 @@ GGUF gave no run-to-run spread, so this column needs no repeat machinery.
 ### The prompt-template contract
 
 The third deliverable, and the one Insimul consumes:
-[`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md) + the committed,
+[`docs/reference/slm-prompt-contract.md`](../reference/slm-prompt-contract.md) + the committed,
 snapshot-gated [`ml/manifests/slm-prompt-contract.json`](../ml/manifests/slm-prompt-contract.json).
 It is **generated from the pipeline's own renderers**, never transcribed, so a
 change to the training template fails the CI gate instead of silently making the

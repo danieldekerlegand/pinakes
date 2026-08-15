@@ -95,7 +95,7 @@ scanner trips on a real leak while passing on ordinary source.
 
 Automated browser coverage guards the core UI flows against regressions (the kind
 that unit tests miss because they never mount the real page). The smoke lives in
-[`e2e/smoke.spec.ts`](../e2e/smoke.spec.ts) and runs under Playwright.
+[`e2e/smoke.spec.ts`](../../e2e/smoke.spec.ts) and runs under Playwright.
 
 ### What it covers
 
@@ -129,7 +129,7 @@ its own in CI.
 
 ### In CI
 
-[`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml) runs on every push/PR:
+[`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) runs on every push/PR:
 `npm ci` → `npx playwright install --with-deps chromium` → `npm run test:e2e`
 (headless, with retries; the HTML report is uploaded as an artifact on failure).
 No external services are provisioned — the graph stays down and the smoke asserts
@@ -149,7 +149,7 @@ exists to catch.
 ## Graph-UI browser verification (US-007)
 
 Four graph-dependent UI features were merged gated only on unit tests. US-007
-confirms them in a real browser via [`e2e/graph-ui.spec.ts`](../e2e/graph-ui.spec.ts),
+confirms them in a real browser via [`e2e/graph-ui.spec.ts`](../../e2e/graph-ui.spec.ts),
 which exercises each feature in **both** graph-up and graph-down states so the
 degraded affordances are proven, not assumed. As with the smoke, **no live Neo4j
 or sidecar is required**: the graph-up path is produced by intercepting
@@ -159,7 +159,7 @@ graph-down path just lets the real server return its unavailable responses.
 ### What it verifies
 
 1. **Graph neighborhood view** — the force-directed graph renders
-   (`data-testid="network-graph-svg"` on [`shared/NetworkGraph.tsx`](../web/src/components/visualizations/shared/NetworkGraph.tsx)),
+   (`data-testid="network-graph-svg"` on [`shared/NetworkGraph.tsx`](../../web/src/components/visualizations/shared/NetworkGraph.tsx)),
    with the Depth 1/2/3 controls and the provenance (`SOURCED`) badge.
 2. **Explorer graph adapter** — the "Shared Culture Graph" dataset loads its item
    count when the graph is up, and shows a prompt "Failed to load" when it is down
@@ -184,7 +184,7 @@ Result: **11/11 passing** (7 graph-ui + 4 smoke), screenshots under
 - **Invisible explorer error on cold deep-link:** on a `?panel=explore&ds=…` mount
   the flex content pane resolved to 0 height, hiding the loading/error states.
   Fixed with a `min-h` floor in
-  [`UnifiedExplorer.tsx`](../web/src/components/explorer/UnifiedExplorer.tsx).
+  [`UnifiedExplorer.tsx`](../../web/src/components/explorer/UnifiedExplorer.tsx).
 
 ### Running it
 

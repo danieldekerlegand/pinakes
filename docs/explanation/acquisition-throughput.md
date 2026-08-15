@@ -3,7 +3,7 @@
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 `pinakes:70` folded the parallel TypeScript scraper stack into the Python engine's
-acquisition layer ([UNIFIED-PROJECT-PLAN §6](UNIFIED-PROJECT-PLAN.md)) so there is
+acquisition layer ([UNIFIED-PROJECT-PLAN §6](../archive/UNIFIED-PROJECT-PLAN.md)) so there is
 **one** async fetch layer, **one** rate limiter, **one** cache and **one** set of domain
 adapters. This note is the evidence for the second half of that claim: what the unified
 layer actually costs, and where the time goes.

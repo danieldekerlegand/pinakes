@@ -2,7 +2,7 @@
 
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
-**What this closes.** ROADMAP [Phase A](../ROADMAP.md#phase-a--real-data-production-hardening)
+**What this closes.** ROADMAP [Phase A](../../ROADMAP.md#phase-a--real-data-production-hardening)
 row 1 / [`prd-pinakes-deep-history-roadmap.md`](roadmap/prd-pinakes-deep-history-roadmap.md)
 §16 + §"Not yet hardened" — *"several UI stories were gated on unit tests rather than browser
 runs"*. This file is the record of **which** of those stories are now browser-confirmed
@@ -15,8 +15,8 @@ node/edge count — not merely that the route mounted. Everything else is in
 left off the table reads as coverage.
 
 Reproduce the whole thing with one command — `npm run test:e2e:graph`. Bring-up details:
-[`populated-graph-runbook.md`](populated-graph-runbook.md). Spec conventions and the per-spec
-surface table: [`e2e/CLAUDE.md`](../e2e/CLAUDE.md).
+[`populated-graph-runbook.md`](../runbooks/populated-graph-runbook.md). Spec conventions and the per-spec
+surface table: [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md).
 
 ## The run of record — 2026-08-14
 
@@ -90,7 +90,7 @@ surface is not less verified for not touching Neo4j, it simply has no graph leg 
 
 ### Deliberately excluded — the reason is the point
 
-Full text in [`e2e/CLAUDE.md`](../e2e/CLAUDE.md) → *"What is deliberately NOT browser-covered"*.
+Full text in [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md) → *"What is deliberately NOT browser-covered"*.
 
 | Surface | Why not |
 |---|---|

@@ -2,7 +2,7 @@
 %
 % Every constituent material of an artifact — the materials it reaches by a
 % made_of/2 edge (the typed view the exporter emits for the registered MADE_OF
-% :TYPE; see docs/datalog.md and registry.py). MADE_OF runs artifact -> material
+% :TYPE; see engine/docs/datalog.md and registry.py). MADE_OF runs artifact -> material
 % (a Getty AAT substance) and is neither symmetric nor transitive, so a single
 % direct hop from the artifact is the whole composition; no --rules library is
 % needed. This mirrors cypher/material-composition.cypher.

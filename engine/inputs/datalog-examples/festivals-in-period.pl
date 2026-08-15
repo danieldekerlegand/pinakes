@@ -2,7 +2,7 @@
 %
 % Every practice that shares a calendrical slot — the entities joined to a
 % Period by a part_of_period/2 edge (the typed view the exporter emits for the
-% registered PART_OF_PERIOD :TYPE; see docs/datalog.md and registry.py). The edge
+% registered PART_OF_PERIOD :TYPE; see engine/docs/datalog.md and registry.py). The edge
 % runs practice -> period, so the period csid is the second argument and the first
 % is left open to enumerate its members. PART_OF_PERIOD is neither symmetric nor
 % transitive, so a single direct hop is the whole answer; no --rules library is

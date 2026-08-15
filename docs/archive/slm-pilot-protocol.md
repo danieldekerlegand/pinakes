@@ -46,7 +46,7 @@ grounded instruction, emit ONE valid Prolog rule.
 
 Rule authoring is the primary task rather than lore QA or dialogue because it has an
 **objective referee** — the tier-4 rule-adherence harness
-([`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)) scores a generated rule
+([`docs/explanation/rule-adherence-tier.md`](../explanation/rule-adherence-tier.md)) scores a generated rule
 against the world it was authored for with no reference answer required — and clear
 comparison points (an untuned model, the production Gemini path, a deterministic
 floor). Lore-consistency QA rides along as a secondary signal, not as the verdict.
@@ -104,7 +104,7 @@ config — a run that cannot name the eval set it scored is not a comparison poi
 ## 3. The metrics
 
 Frozen as `metrics` in the manifest. The first eight come from the tier-4 harness
-(`pinakes_ml.rule_adherence`; definitions in [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)),
+(`pinakes_ml.rule_adherence`; definitions in [`docs/explanation/rule-adherence-tier.md`](../explanation/rule-adherence-tier.md)),
 scored on generations for the eval prompts:
 
 | Metric | What it answers |

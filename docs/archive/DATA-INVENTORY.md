@@ -16,7 +16,7 @@ plan to consolidate it.
 > **Also "was": `ml/`.** This inventory deliberately did not prejudge the ML split
 > (principle 1) and left the workspace alone. 90-extract-lugh later took the other branch of
 > that fork: `ml/` was extracted into the private **`lugh`** repo
-> ([LUGH-EXTRACTION-PLAN.md](LUGH-EXTRACTION-PLAN.md)), so every `ml/…` row and
+> ([LUGH-EXTRACTION-PLAN.md](../explanation/LUGH-EXTRACTION-PLAN.md)), so every `ml/…` row and
 > "leave — already an island" recommendation below is historical. The `build/corpus` seam it
 > names is exactly the producer→consumer handoff the split now runs over.
 

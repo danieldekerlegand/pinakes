@@ -1,6 +1,6 @@
 % culture-scrape — ProbLog probabilistic fact base
 % ================================================
-% Auto-generated from the canonical TSV graph (docs/data-model.md); a derived,
+% Auto-generated from the canonical TSV graph (engine/docs/data-model.md); a derived,
 % mechanical projection — do not edit by hand.
 %
 % ProbLog dialect (https://dtai.cs.kuleuven.be/problog/): Prolog syntax with

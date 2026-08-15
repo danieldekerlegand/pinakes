@@ -37,7 +37,7 @@
       "acceptanceCriteria": [
         "A `categories/grambank.yml` spec ingests a Grambank CLDF StructureDataset through the 106 adapter with NO new Python adapter code, emitting one attribute-fact node per (language, feature) value with the verified SPDX licence on every record.",
         "The two typology-ingest gotchas documented in engine/src/pinakes_engine/schema/CLAUDE.md are honoured and proven by fixture-count assertion: ISO 639-3 is mapped to `lang` so the fuzzy merge blocks per language, and node `name` is per-language-distinct so `merge_rows` cannot collapse different features of one language.",
-        "Per-language coverage is reconciled through `typology_reconcile.build_coverage`'s glottocode -> ISO cascade and committed as a report alongside docs/wals-phoible-reconciliation.md, recording facts / languages / licence class \u2014 the coverage the ingest actually achieved, not a fixture-sized number.",
+        "Per-language coverage is reconciled through `typology_reconcile.build_coverage`'s glottocode -> ISO cascade and committed as a report alongside engine/docs/wals-phoible-reconciliation.md, recording facts / languages / licence class \u2014 the coverage the ingest actually achieved, not a fixture-sized number.",
         "`uv run --all-packages pytest -q engine/tests` and the engine ruff/mypy gate are green."
       ],
       "passes": false,

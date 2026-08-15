@@ -9,9 +9,9 @@ the correlation system-of-record. **Do not** rewrite the pinakes backend to Pyth
 
 This doc is the *architecture / rationale* view. The concrete, machine-readable contract —
 node/edge types, exact column headers, the per-lexicon mapping, export/reconcile/write-back/QA
-behaviour — lives in [`docs/reference/canonical-schema.md`](./canonical-schema.md), backed by
-[`contracts/canonical-schema.json`](../contracts/canonical-schema.json) and
-[`contracts/lexicon-mapping.json`](../contracts/lexicon-mapping.json). When the two disagree, the
+behaviour — lives in [`docs/reference/canonical-schema.md`](../reference/canonical-schema.md), backed by
+[`contracts/canonical-schema.json`](../../contracts/canonical-schema.json) and
+[`contracts/lexicon-mapping.json`](../../contracts/lexicon-mapping.json). When the two disagree, the
 machine-readable schema wins. §7–§10 below map each convergence capability to the code and to the
 section of `canonical-schema.md` that specifies it.
 
@@ -106,7 +106,7 @@ The Python data/correlation engine is **first-party pinakes code at `engine/`**.
 vendored copy of the standalone pinakes-engine repo (its 105-commit upstream history was
 intentionally *not* imported, so pinakes's history stays clean) and lived at
 `packages/culture-scrape/` until that shell was retired — see
-[`docs/archive/REMOVED_FEATURES.md`](./REMOVED_FEATURES.md). The `pinakes_engine` package namespace,
+[`docs/archive/REMOVED_FEATURES.md`](../archive/REMOVED_FEATURES.md). The `pinakes_engine` package namespace,
 console script and `cs:` id space are unchanged; only the checkout path moved.
 
 Because everything lives in one repo, a single Ralph run can modify either side and commit
@@ -128,7 +128,7 @@ source of truth.
 ## 7. The convergence toolchain (what's built)
 
 The data-layer-convergence PRD delivered these artifacts. Each is specified in a section of
-[`docs/reference/canonical-schema.md`](./canonical-schema.md) and typecheck-clean under
+[`docs/reference/canonical-schema.md`](../reference/canonical-schema.md) and typecheck-clean under
 `scripts/tsconfig.json` (note: `scripts/` is excluded from root `npm run check` — see
 `scripts/CLAUDE.md`).
 
@@ -186,7 +186,7 @@ The round trip, with the exact command and artifact at each hop:
   (`engine/docs/convergence-manifest.json`) asserted against a fresh build in
   CI. The full operational recipe — build the *live* corpus, load Neo4j, materialize Datalog,
   smoke-test from the app, plus refresh cadence and the add-a-domain checklist — is the
-  runbook [`engine/docs/convergence-build.md`](../engine/docs/convergence-build.md).
+  runbook [`engine/docs/convergence-build.md`](../../engine/docs/convergence-build.md).
 - **TSV is the source of truth at both ends.** Nothing in the graph is authoritative for a
   human-curated lexicon column — the graph enriches blanks and owns edges (see §10).
 - **Provenance survives the whole trip:** every exported row carries `source`/`source_url`/
@@ -196,7 +196,7 @@ The round trip, with the exact command and artifact at each hop:
 
 To bring a new (or newly-relevant) `data/source/lexicons/<file>.tsv` into the shared graph:
 
-1. **Map the file** in [`contracts/lexicon-mapping.json`](../contracts/lexicon-mapping.json): add an
+1. **Map the file** in [`contracts/lexicon-mapping.json`](../../contracts/lexicon-mapping.json): add an
    entry with a `kind` (`node` / `edge` / `attribute` / `excluded`) and, for a `node`/`edge`
    file, a `node` type from `contracts/canonical-schema.json`. If the domain needs a node type that
    doesn't exist yet, add it to `nodeTypes` (or an edge to `edgeTypes`) in the canonical schema
@@ -223,7 +223,7 @@ To bring a new (or newly-relevant) `data/source/lexicons/<file>.tsv` into the sh
 
 Steps 1–8 map the domain; to then land it in the **live** graph (rebuild the full corpus →
 load Neo4j → materialize Datalog → smoke-test from the app), follow the operational runbook
-[`convergence-build.md` "Add a new domain to the live graph"](../engine/docs/convergence-build.md).
+[`convergence-build.md` "Add a new domain to the live graph"](../../engine/docs/convergence-build.md).
 
 ## 10. Which side owns which step
 
@@ -236,15 +236,15 @@ load Neo4j → materialize Datalog → smoke-test from the app), follow the oper
 
 Python-side cross-links (same repo, `engine/`):
 
-- **Ingesting the export:** [`docs/reconcile-pinakes.md`](../engine/docs/reconcile-pinakes.md)
+- **Ingesting the export:** [`docs/reconcile-pinakes.md`](../../engine/docs/reconcile-pinakes.md)
   — how the export flows through reconcile, and which side owns each merge decision.
 - **Reconciliation cascade:** `src/pinakes_engine/schema/reconcile.py` (QID lookup) +
-  `merge.py` (clustering/merge); see [`docs/data-model.md`](../engine/docs/data-model.md).
+  `merge.py` (clustering/merge); see [`docs/data-model.md`](../../engine/docs/data-model.md).
 - **Typed import headers:** `src/pinakes_engine/schema/headers.py` — the canonical column contract
   in §4 deliberately mirrors these so the export is `neo4j-admin import`-clean.
-- **Neo4j / Datalog:** [`docs/neo4j.md`](../engine/docs/neo4j.md),
-  [`docs/datalog.md`](../engine/docs/datalog.md),
-  [`docs/ontology.md`](../engine/docs/ontology.md).
+- **Neo4j / Datalog:** [`docs/neo4j.md`](../../engine/docs/neo4j.md),
+  [`docs/datalog.md`](../../engine/docs/datalog.md),
+  [`docs/ontology.md`](../../engine/docs/ontology.md).
 - **Python-side Ralph PRDs:** `engine/ralph/` (acquisition, schema/entity-resolution,
   ontology-linking, neo4j-converter, datalog-exporter, …).
 
@@ -407,7 +407,7 @@ it locally, deploy it, and extend it. It is accurate against the code as of US-0
 
 ### Environment variables
 
-All graph config lives in `.env` (copy from [`.env.example`](../.env.example)). The server reads
+All graph config lives in `.env` (copy from [`.env.example`](../../.env.example)). The server reads
 these; the app **degrades gracefully** and runs local-only when they are absent or the services are
 down (see the degradation contract in §10b).
 
@@ -447,7 +447,7 @@ reachability: `curl -sf http://localhost:8800/` (sidecar) and open `http://local
 
 > ⚠️ **The `pinakes_engine` image currently does not build** — the embedded agora translation
 > engine is vendored as a macOS/arm64-only wheel that `pip` cannot install into a linux image.
-> The full reasoning is at the top of [`infra/engine.Dockerfile`](../infra/engine.Dockerfile); unblocking it
+> The full reasoning is at the top of [`infra/engine.Dockerfile`](../../infra/engine.Dockerfile); unblocking it
 > needs a portable artifact from `agora:60`. Until then, `npm run dev:full` / `sidecar:up`
 > bring up **Neo4j only** and the sidecar-backed routes degrade per §10b. To run the sidecar
 > locally without Docker: `cd engine && uv sync --all-extras && uv run pinakes_engine serve
@@ -503,14 +503,14 @@ the export). To add it to the explorer, follow the `culturescrape.adapter.ts` pa
 - **Convergence (data-layer) work — pinakes-side tasklist 15:** the export / reconcile /
   write-back / QA toolchain (§7) is driven by
   [`tasks/ralph/completed/data-layer-convergence.json`](../tasks/ralph/completed/data-layer-convergence.json),
-  specified in [`docs/reference/canonical-schema.md`](./canonical-schema.md). It produces the canonical
+  specified in [`docs/reference/canonical-schema.md`](../reference/canonical-schema.md). It produces the canonical
   `nodes/`/`edges/` TSVs this integration consumes once loaded into Neo4j.
 - **Python-side convergence — tasklist 16:**
   [`tasks/ralph/completed/pinakes-convergence-python.json`](../tasks/ralph/completed/pinakes-convergence-python.json)
-  and the vendored engine under [`engine/`](../engine/) —
-  ingestion ([`docs/reconcile-pinakes.md`](../engine/docs/reconcile-pinakes.md)),
-  Neo4j load ([`docs/neo4j.md`](../engine/docs/neo4j.md)) and Datalog
-  ([`docs/datalog.md`](../engine/docs/datalog.md)). Use its own toolchain
+  and the vendored engine under [`engine/`](../../engine) —
+  ingestion ([`docs/reconcile-pinakes.md`](../../engine/docs/reconcile-pinakes.md)),
+  Neo4j load ([`docs/neo4j.md`](../../engine/docs/neo4j.md)) and Datalog
+  ([`docs/datalog.md`](../../engine/docs/datalog.md)). Use its own toolchain
   (`mypy` / `pytest` / `ruff`), not the app's.
 - **This app-side PRD:** `tasks/ralph/graph-app-integration.json` (US-001…US-012).
 
@@ -551,7 +551,7 @@ the template for retiring the remaining hand-rolled joins (`cross-domain-correla
 
 ## 12. Ralph PRDs
 
-The work is driven by [Ralph](../docs/guides/ralph-workflow.md) PRDs under `tasks/ralph/` (run via
+The work is driven by [Ralph](../guides/ralph-workflow.md) PRDs under `tasks/ralph/` (run via
 `scripts/ralph/run-all.sh`). Convergence-related PRDs, in dependency order:
 `data-layer-convergence` (**implemented**, §7) → `pinakes-convergence-python` (Python side,
 **implemented**) → `graph-app-integration` (app-side graph integration, **implemented**, §10b/§10c).

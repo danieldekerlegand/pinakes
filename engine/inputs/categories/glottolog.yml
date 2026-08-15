@@ -1,13 +1,13 @@
 # Glottolog languoid catalog ingested via the generic tabular-dump adapter.
 #
-# Glottolog (docs/sources-linguistic.md) is the authoritative open language-family
+# Glottolog (engine/docs/sources-linguistic.md) is the authoritative open language-family
 # tree: ~26k languoids, each with a Glottocode + ISO 639-3 code and its Family_ID
 # (top-level family glottocode) — "exactly the DESCENDS_FROM genealogy this project
 # links on". Its CLDF release `languages.csv` is plain CSV, so it needs only column
 # mappings on the existing tabular-dump adapter (src/pinakes_engine/acquire/tabular.py),
 # not new adapter code.
 #
-# Mappings (source CLDF column -> canonical field, docs/data-model.md):
+# Mappings (source CLDF column -> canonical field, engine/docs/data-model.md):
 #   Name        -> name           (languoid name)
 #   Glottocode  -> language_code   (this languoid's glottocode; the linguistic linker
 #                                   matches a child's parent_code against it)

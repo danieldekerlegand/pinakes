@@ -18,7 +18,7 @@
 Phase D · the neurosymbolic roadmap Phase 5.
 Companions: the [pilot protocol](slm-pilot-protocol.md) (the frozen referee), the
 [training runbook](slm-pilot-runbook.md) (how the model was made), the
-[prompt contract](slm-prompt-contract.md) (the exact strings), and the
+[prompt contract](../reference/slm-prompt-contract.md) (the exact strings), and the
 [pilot report](slm-pilot-report.md) (the verdict).
 
 This is the **pinakes side** of the handoff: what the bundle contains, exactly how

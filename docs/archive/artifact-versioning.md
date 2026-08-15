@@ -22,7 +22,7 @@ inputs; DVC was removed in the flatten's Phase 0 (see
 still owns. With DVC gone, a consumer that needs it (the private **`lugh`** trainer, via
 its `LUGH_CORPUS_DIR`) does not check out a pointer — it downloads a **published,
 checksummed tarball**. This is the producer side of that seam
-([LUGH-EXTRACTION-PLAN.md](./LUGH-EXTRACTION-PLAN.md)).
+([LUGH-EXTRACTION-PLAN.md](../explanation/LUGH-EXTRACTION-PLAN.md)).
 
 ```bash
 # 1. Regenerate the corpus from the committed lexicons (writes the gitignored export).
@@ -72,7 +72,7 @@ back into a failure.
 
 ### Publishing: the release path
 
-[`.github/workflows/publish-corpus.yml`](../.github/workflows/publish-corpus.yml) is the
+[`.github/workflows/publish-corpus.yml`](../../.github/workflows/publish-corpus.yml) is the
 producer end-to-end. It is **`workflow_dispatch`-only** — a corpus release is a decision,
 not a side effect of a push — and runs the two steps above plus the release:
 
@@ -97,7 +97,7 @@ non-commercial licensed records (the release manifest's `licenses` block says wh
 
 ### Pulling: what a consumer runs
 
-The consumer is the private [`lugh`](./LUGH-EXTRACTION-PLAN.md) trainer, whose
+The consumer is the private [`lugh`](../explanation/LUGH-EXTRACTION-PLAN.md) trainer, whose
 `LUGH_CORPUS_DIR` points at an extracted bundle (without it, its live-corpus tests skip and
 CI stays green fixture-only). The pull is authenticated `gh`, then verify, then extract:
 

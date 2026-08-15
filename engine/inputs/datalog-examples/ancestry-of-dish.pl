@@ -1,7 +1,7 @@
 % Full ancestry of a dish.
 %
 % Every cultural forebear of a dish — the transitive closure of derivation and
-% influence, computed by the influenced_transitively/2 rule (see docs/datalog.md
+% influence, computed by the influenced_transitively/2 rule (see engine/docs/datalog.md
 % and src/pinakes_engine/datalog/rules.py). Load this file alongside a graph.pl
 % that was generated with --rules, then run main/0.
 %

@@ -12,7 +12,7 @@ Per-domain **counts** below reflect the populated corpus after the `data-populat
 
 Domains expanded at scale were acquired from **Wikidata** (WDQS / offline dump) via
 pinakes-engine's blueprints, then reconciled + curated (see
-[`docs/archive/data-population-runbook.md`](data-population-runbook.md) and
+[`docs/archive/data-population-runbook.md`](../archive/data-population-runbook.md) and
 `scripts/acquire-*.ts` / `scripts/curate-*.ts`). **Wikidata content is CC0** — no attribution
 legally required, but every acquired row still carries full per-row provenance
 (`wikidata_qid`, `source_url`, `retrieved_at`, `confidence`, `sources`), enforced by the
@@ -54,11 +54,11 @@ partition by licence class (see *License-partitioned redistribution* below).
 
 | Dataset | Version | License (SPDX) | Obligations | Coverage | Category / report |
 | --- | --- | --- | --- | --- | --- |
-| **Glottolog** languoid catalogue (CLDF) | v5.x CLDF release | `CC-BY-4.0` | Attribute Glottolog | Languoids as `Language`/`LanguageFamily` nodes with `DESCENDS_FROM` hierarchy | `categories/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../engine/docs/glottolog-reconciliation.md) |
-| **WALS** (World Atlas of Language Structures, CLDF) | 2020 CLDF release | `CC-BY-4.0` | Attribute WALS | Structural typology feature-facts keyed by glottocode | `categories/wals.yml`; [`docs/wals-phoible-reconciliation.md`](../engine/docs/wals-phoible-reconciliation.md) |
+| **Glottolog** languoid catalogue (CLDF) | v5.x CLDF release | `CC-BY-4.0` | Attribute Glottolog | Languoids as `Language`/`LanguageFamily` nodes with `DESCENDS_FROM` hierarchy | `categories/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../../engine/docs/glottolog-reconciliation.md) |
+| **WALS** (World Atlas of Language Structures, CLDF) | 2020 CLDF release | `CC-BY-4.0` | Attribute WALS | Structural typology feature-facts keyed by glottocode | `categories/wals.yml`; [`docs/wals-phoible-reconciliation.md`](../../engine/docs/wals-phoible-reconciliation.md) |
 | **PHOIBLE** phoneme inventories (CLDF) | 2.0 | `CC-BY-SA-3.0` ⚠ share-alike | Attribute PHOIBLE **and** re-license derivatives share-alike | Phoneme-inventory facts keyed by glottocode | `categories/phoible.yml`; same report as WALS |
-| **Lexibank — ABVD** (Austronesian Basic Vocabulary Database, CLDF) | CLDF release | `CC-BY-4.0` (per-dataset — Lexibank varies) | Attribute ABVD | `Wordform` facts + `COGNATE_WITH` cognate stars; ≥ 500 distinct languages | `categories/lexibank-abvd.yml`, `schema/lexibank_licenses.py`; [`docs/lexibank-reconciliation.md`](../engine/docs/lexibank-reconciliation.md) |
-| **kaikki.org** parsed Wiktionary (wiktextract, JSONL) | rolling extract | `CC-BY-SA-3.0` ⚠ share-alike (dual GFDL) | Attribute Wiktionary contributors **and** re-license derivatives share-alike | Etymology edges: `DERIVED_FROM` / `BORROWED_FROM` / `COGNATE_WITH` | `acquire/kaikki.py`, `categories/kaikki.yml`; [`docs/kaikki-reconciliation.md`](../engine/docs/kaikki-reconciliation.md) |
+| **Lexibank — ABVD** (Austronesian Basic Vocabulary Database, CLDF) | CLDF release | `CC-BY-4.0` (per-dataset — Lexibank varies) | Attribute ABVD | `Wordform` facts + `COGNATE_WITH` cognate stars; ≥ 500 distinct languages | `categories/lexibank-abvd.yml`, `schema/lexibank_licenses.py`; [`docs/lexibank-reconciliation.md`](../../engine/docs/lexibank-reconciliation.md) |
+| **kaikki.org** parsed Wiktionary (wiktextract, JSONL) | rolling extract | `CC-BY-SA-3.0` ⚠ share-alike (dual GFDL) | Attribute Wiktionary contributors **and** re-license derivatives share-alike | Etymology edges: `DERIVED_FROM` / `BORROWED_FROM` / `COGNATE_WITH` | `acquire/kaikki.py`, `categories/kaikki.yml`; [`docs/kaikki-reconciliation.md`](../../engine/docs/kaikki-reconciliation.md) |
 
 Lexibank licences are **per-dataset**, not per-collection — the SPDX id travels with each
 record from `schema/lexibank_licenses.py` (verified against the dataset's own CLDF `dc:license`),

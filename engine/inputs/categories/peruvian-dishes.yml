@@ -1,5 +1,5 @@
 # Canonical example category. Load with pinakes_engine.acquire.load_category().
-# Schema: docs/data-model.md ("Category specification (input)").
+# Schema: engine/docs/data-model.md ("Category specification (input)").
 id: peruvian-dishes
 label: Dish;CulturalArtifact
 description: Every Peruvian dish

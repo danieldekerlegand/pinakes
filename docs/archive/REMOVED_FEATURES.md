@@ -5,10 +5,10 @@
 ## The `packages/culture-scrape` vendored shell (retired 2026-07-23)
 
 `packages/culture-scrape/` no longer exists. The Python data/correlation engine it
-vendored is now **first-party pinakes code at [`engine/`](../engine/)** — same
+vendored is now **first-party pinakes code at [`engine/`](../../engine)** — same
 `pinakes_engine` package namespace, same `pinakes_engine` console script, same `cs:` id
 space, only the checkout path moved. Nothing was deleted in the move; see
-[`engine/CLAUDE.md`](../engine/CLAUDE.md) for the repo-root path arithmetic that changed
+[`engine/CLAUDE.md`](../../engine/CLAUDE.md) for the repo-root path arithmetic that changed
 with it (the package sits one level below the repo root now, not two).
 
 Retired along with the shell:

@@ -182,7 +182,7 @@ surfaces that had no browser coverage — `immersive`, `lineage` (cultural linea
 own; they ride the same `npm run test:e2e:graph` wiring so one command covers everything.
 The per-spec map and the list of surfaces deliberately left uncovered (WebXR, the unmounted
 Sankey/Chord components, the non-existent treemap) are in
-[`e2e/CLAUDE.md`](../e2e/CLAUDE.md).
+[`e2e/CLAUDE.md`](../../e2e/CLAUDE.md).
 
 The probe is `e2e/support/graph-state.ts` (`/api/graph/status`, once per worker). "The gate
 is dimmed" and "the live control rendered real data" are mutually exclusive claims about
@@ -295,11 +295,11 @@ Steps 1–3 are `npm run graph:up`; 1–4 are `npm run dev:full`; 1–3 + 6–7 
 
 ## See also
 
-- [`docs/archive/civilizations-neo4j-load.md`](./civilizations-neo4j-load.md) — the original load
+- [`docs/archive/civilizations-neo4j-load.md`](../archive/civilizations-neo4j-load.md) — the original load
   procedure and the csid-migration note (its inline counts are a period record).
-- [`docs/explanation/engine-integration.md`](./engine-integration.md) — the degradation contract.
-- [`docs/explanation/browser-verification-coverage.md`](./browser-verification-coverage.md) — **what this
+- [`docs/explanation/engine-integration.md`](../explanation/engine-integration.md) — the degradation contract.
+- [`docs/explanation/browser-verification-coverage.md`](../explanation/browser-verification-coverage.md) — **what this
   bring-up proved**: which UI story each spec browser-verifies against the populated graph, and
   which surfaces are still unit-tested only.
-- [`e2e/CLAUDE.md`](../e2e/CLAUDE.md) — the Playwright suite, which treats the graph as optional.
-- [`scripts/CLAUDE.md`](../scripts/CLAUDE.md) — the smoke test's design rules.
+- [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md) — the Playwright suite, which treats the graph as optional.
+- [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md) — the smoke test's design rules.

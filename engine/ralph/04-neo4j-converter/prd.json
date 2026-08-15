@@ -128,7 +128,7 @@
       "title": "Document the Neo4j workflow",
       "description": "As a user, I want clear docs so I can seed, update, export, and query without guesswork.",
       "acceptanceCriteria": [
-        "docs/neo4j.md covers: when to use admin-import vs LOAD CSV, the constraint setup, export, the round-trip guarantee, and the example queries",
+        "engine/docs/neo4j.md covers: when to use admin-import vs LOAD CSV, the constraint setup, export, the round-trip guarantee, and the example queries",
         "Include exact commands for a local Neo4j instance",
         "Document the APOC + apoc.export.file_enabled configuration prerequisite",
         "Tests pass (pytest) for any doctested snippet",

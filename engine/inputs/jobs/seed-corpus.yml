@@ -1,6 +1,6 @@
 # The seed corpus: a real, multi-domain run that exercises every dimension and
 # source adapter end to end. Load with pinakes_engine.orchestrate.load_job().
-# Schema: docs/data-model.md; pipeline stages: PLAN.md ("data flow").
+# Schema: engine/docs/data-model.md; pipeline stages: PLAN.md ("data flow").
 #
 # Paths resolve against this file's directory, so the categories live one level
 # up in categories/ and outputs land under the repo-root out/ tree.

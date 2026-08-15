@@ -301,7 +301,7 @@ have (`source`/`source_url`/`retrieved_at`/`confidence`/`version`/`status` per r
   property/schema layers already gate their own emission on `status=="active"`.
 - **Status lifecycle** `proposed → active → retired` (+ `redundant` = a generated clause
   that duplicates a curated one; the constraints layer marks these). `VALID_STATUSES`
-  pins the set; docs/rules-registry.md describes it. The per-layer draft registries
+  pins the set; engine/docs/rules-registry.md describes it. The per-layer draft registries
   (`constraints/rules_registry.tsv`, `schema/rules_registry.tsv`) still exist as each
   layer's own artifact — the unified registry is the governance aggregate over them.
 

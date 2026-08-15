@@ -2,7 +2,7 @@
 %
 % Every invention that descends from a root — the transitive closure of the
 % derived_from/2 edge (the typed view the exporter emits for the registered
-% DERIVED_FROM :TYPE; see docs/datalog.md and registry.py). DERIVED_FROM points
+% DERIVED_FROM :TYPE; see engine/docs/datalog.md and registry.py). DERIVED_FROM points
 % derivative -> ancestor and chains, so this file defines a local
 % descendant_depth/3 that walks it from each descendant toward the root, tagging
 % each with its depth (generations below the root) to give a breadth-first view of

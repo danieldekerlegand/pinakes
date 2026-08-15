@@ -34,7 +34,7 @@ def test_linguistic_category_loads() -> None:
 
 def test_query_targets_the_language_family_tree() -> None:
     # The runnable demonstration query must keep using the verified Wikidata
-    # subclass-of chain rooted at Indo-European (see docs/sources-linguistic.md).
+    # subclass-of chain rooted at Indo-European (see engine/docs/sources-linguistic.md).
     query = _spec().source.query or ""
 
     assert "wdt:P279" in query  # subclass of = DESCENDS_FROM expression

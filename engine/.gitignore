@@ -19,7 +19,7 @@ venv/
 .ralphy/
 
 # Generated data — never committed. A corpus is regenerable from the category
-# specs and is published as release artifacts instead (see docs/storage.md).
+# specs and is published as release artifacts instead (see engine/docs/storage.md).
 # That includes the `out/pinakes-full` build (formerly DVC-pinned — see
 # docs/archive/artifact-versioning.md).
 /out/

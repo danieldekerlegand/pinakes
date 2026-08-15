@@ -82,7 +82,7 @@ _SLICE = _resolve_slice()
 pytestmark = pytest.mark.skipif(
     _SLICE is None,
     reason="no real Wikidata slice present "
-    "(build one with `pinakes_engine build-slice`; see docs/wikidata-dump-runbook.md)",
+    "(build one with `pinakes_engine build-slice`; see engine/docs/wikidata-dump-runbook.md)",
 )
 
 #: A 2-class food-drink subset — the same shape the shipped blueprint uses.

@@ -26,7 +26,7 @@ reports a clear recommendation.
   training queries.
 - **Scallop side:** `ml/src/pinakes_ml/scallop_train.py` (US-003), the
   `minmaxprob` provenance implemented engine-free + differentiable in torch. Results:
-  [`docs/explanation/ml-baselines.md`](ml-baselines.md) (the `SCALLOP-PILOT` block).
+  [`docs/explanation/ml-baselines.md`](../explanation/ml-baselines.md) (the `SCALLOP-PILOT` block).
 - **DeepProbLog side:** `ml/src/pinakes_ml/deepproblog_pilot.py` +
   `pinakes-deepproblog` (US-004). DeepProbLog's inference **backend is ProbLog**;
   its neural annotated disjunctions only replace a fact's fixed probability with a

@@ -158,7 +158,7 @@
       "title": "Write the end-to-end documentation and quickstart",
       "description": "As a new user, I want a quickstart so I can go from zero to a queryable graph.",
       "acceptanceCriteria": [
-        "docs/quickstart.md walks through: install, define a category, run the pipeline, import to Neo4j, export to Datalog, and run an example query",
+        "engine/docs/quickstart.md walks through: install, define a category, run the pipeline, import to Neo4j, export to Datalog, and run an example query",
         "README.md links the quickstart, the six tasklists, PLAN.md, and the data model",
         "All commands in the quickstart are covered by a smoke test on the fixture corpus",
         "Tests pass (pytest) for the quickstart smoke test",

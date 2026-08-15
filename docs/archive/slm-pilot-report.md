@@ -99,7 +99,7 @@ means "nothing was resolvable". The honest quantization signal is `evalLoss`
 `Qwen/Qwen2.5-3B-Instruct`, QLoRA, 3 repeats at seed `20260722`, scored by the
 tier-4 adherence harness on the frozen eval set (`sha256 e01cd8175823…`, 2 prompts,
 held-out world `w-laterre`). Source: the `SLM-PILOT` block of
-[`docs/explanation/ml-baselines.md`](ml-baselines.md) + MLflow.
+[`docs/explanation/ml-baselines.md`](../explanation/ml-baselines.md) + MLflow.
 
 | Comparison point | parseRate | schemaValidity | referentialIntegrity | fullyValid | reachabilityCharitable | evalLoss |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -437,10 +437,10 @@ Bars 1 and 2 should carry over unchanged — they were never given a chance to f
 
 - Protocol (the frozen referee): [`docs/archive/slm-pilot-protocol.md`](slm-pilot-protocol.md)
 - Pipeline operating manual: [`docs/archive/slm-pilot-runbook.md`](slm-pilot-runbook.md)
-- Baseline results (`SLM-PILOT` block): [`docs/explanation/ml-baselines.md`](ml-baselines.md)
-- Prompt-template contract: [`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md)
+- Baseline results (`SLM-PILOT` block): [`docs/explanation/ml-baselines.md`](../explanation/ml-baselines.md)
+- Prompt-template contract: [`docs/reference/slm-prompt-contract.md`](../reference/slm-prompt-contract.md)
 - Insimul wiring + the four runtime gaps: [`docs/archive/slm-insimul-runbook.md`](slm-insimul-runbook.md)
-- Adherence metric definitions: [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)
+- Adherence metric definitions: [`docs/explanation/rule-adherence-tier.md`](../explanation/rule-adherence-tier.md)
 - Dataset generators + the per-world split: [`docs/archive/insimul-datasets.md`](insimul-datasets.md)
 - Phase plan: the Insimul bridge spec §5–§6,
   the neurosymbolic roadmap Phase 5

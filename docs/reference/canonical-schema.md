@@ -3,17 +3,17 @@
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 **Status:** Ratified (US-001) · **Last updated:** 2026-07-02
-**Machine-readable source of truth:** [`contracts/canonical-schema.json`](../contracts/canonical-schema.json)
-(typed + validated by [`contracts/canonical-schema.ts`](../contracts/canonical-schema.ts)).
+**Machine-readable source of truth:** [`contracts/canonical-schema.json`](../../contracts/canonical-schema.json)
+(typed + validated by [`contracts/canonical-schema.ts`](../../contracts/canonical-schema.ts)).
 
 This is the single canonical model both **pinakes-engine** (Python pipeline) and
 **pinakes** (TypeScript app) target so that a language, an archaeological culture,
 a cuisine, a deity, and a trade good mean the same thing in one correlatable graph.
 It is the concrete realisation of the contract sketched in
-[`engine-integration.md` §5](./engine-integration.md). The column
+[`engine-integration.md` §5](../explanation/engine-integration.md). The column
 contracts are pinakes-engine's typed Neo4j-import headers
-([`engine/.../schema/headers.py`](../engine/src/pinakes_engine/schema/headers.py)
-and [`docs/data-model.md`](../engine/docs/data-model.md)) so pinakes
+([`engine/.../schema/headers.py`](../../engine/src/pinakes_engine/schema/headers.py)
+and [`docs/data-model.md`](../../engine/docs/data-model.md)) so pinakes
 exports are import-compatible with `neo4j-admin import` **without transformation**.
 
 > **How to consume it.** Import from `@contracts/canonical-schema` in TS. On the Python
@@ -37,7 +37,7 @@ exports are import-compatible with `neo4j-admin import` **without transformation
 > recipe that turns lexicons into a live, queryable graph (export → build → publish →
 > Neo4j load → Datalog materialize → app smoke-test, plus refresh cadence and the
 > add-a-domain checklist) is the runbook
-> [`engine/docs/convergence-build.md`](../engine/docs/convergence-build.md).
+> [`engine/docs/convergence-build.md`](../../engine/docs/convergence-build.md).
 
 ---
 
@@ -72,7 +72,7 @@ here). US-002 maps every `data/source/lexicons/*.tsv` onto one of these types.
 
 Each edge type has a kebab-case canonical `name` and a SCREAMING_SNAKE Neo4j `:TYPE`
 token. Where an edge already exists in pinakes-engine's ontology
-([`data-model.md`](../engine/docs/data-model.md)) we reuse its exact
+([`data-model.md`](../../engine/docs/data-model.md)) we reuse its exact
 token so the two graphs share relationship semantics.
 
 | `name` | `:TYPE` | Description |
@@ -104,7 +104,7 @@ token so the two graphs share relationship semantics.
   minted as `cs:<type>:<local>`. When a Wikidata QID is known it *is* the identity
   (`cs:language:Q1860`); otherwise the local part is a readable slug plus a hash of the
   normalized `(name, lang)` pair. Minting is deterministic, so re-runs are idempotent
-  (see [`ids.py`](../engine/src/pinakes_engine/schema/ids.py)).
+  (see [`ids.py`](../../engine/src/pinakes_engine/schema/ids.py)).
 - **Anchors** (drive reconciliation; see US-005):
   - all node types → `wikidata_qid`
   - `language` → `language_code` (ISO 639-3 / Glottocode)
@@ -286,7 +286,7 @@ acquire scripts re-emit and the snapshots are regenerated.
 ## 6. Per-lexicon mapping table (US-002)
 
 The mapping from each of the 57 `data/source/lexicons/*.tsv` to a canonical node/edge type is ratified
-here and, machine-readably, in [`contracts/lexicon-mapping.json`](../contracts/lexicon-mapping.json)
+here and, machine-readably, in [`contracts/lexicon-mapping.json`](../../contracts/lexicon-mapping.json)
 (typed accessors in `contracts/lexicon-mapping.ts`; totality + real-column checks in
 `contracts/lexicon-mapping.test.ts`). The JSON is the source of truth; this table is the
 human-readable summary — the JSON carries the full column-by-column disposition.
@@ -496,13 +496,13 @@ Each node is classified into exactly one **bucket**:
 
 `report.json` also carries `keyCoverage` (language iso/glottocode coverage, region coverage,
 `duplicateCsidsDropped`) and `byType` roll-ups. See
-[`engine/docs/reconcile-pinakes.md`](../engine/docs/reconcile-pinakes.md)
+[`engine/docs/reconcile-pinakes.md`](../../engine/docs/reconcile-pinakes.md)
 for how to feed the export into pinakes-engine's reconcile step.
 
 ## 9. Bidirectional write-back & field ownership (US-007)
 
 The export (§7) is the **outbound** leg (lexicons → canonical → graph).
-[`scripts/import-from-engine.ts`](../scripts/import-from-engine.ts) is the
+[`scripts/import-from-engine.ts`](../../scripts/import-from-engine.ts) is the
 **return** leg: it reads the *enriched* canonical node TSVs pinakes-engine hands back
 (graph-derived values, filled gaps) and writes those facts into the lexicon rows they came
 from, so the two stores do not drift and `data/source/lexicons/*.tsv` stays a complete,
@@ -568,7 +568,7 @@ thing the graph may fill; anything already curated wins until a human opts into 
 
 ## 10. Convergence QA gate & drift detection (US-008)
 
-[`scripts/convergence-qa.ts`](../scripts/convergence-qa.ts) is a single, network-free health
+[`scripts/convergence-qa.ts`](../../scripts/convergence-qa.ts) is a single, network-free health
 check that both projects run to catch schema / id drift **before** it reaches the shared graph.
 Run it with `npx tsx scripts/convergence-qa.ts`. `buildConvergenceQA(lexiconsDir)` /
 `detectDrift(lexiconsDir)` are pure; `writeConvergenceQA` / `runQA` do the filesystem side. The
@@ -623,7 +623,7 @@ mapped file being absent is **not** drift.
 
 ### 10.3 Running it in CI
 
-The gate ships as [`.github/workflows/convergence-qa.yml`](../.github/workflows/convergence-qa.yml),
+The gate ships as [`.github/workflows/convergence-qa.yml`](../../.github/workflows/convergence-qa.yml),
 which runs on every push / PR. Two jobs:
 
 - **`convergence-qa`** (TS) — `npm run check`, `npx tsc -p scripts/tsconfig.json`, the
@@ -636,4 +636,4 @@ So a data change lands green only when **TS + Python** checks pass. Locally the 
 `npm run convergence-qa` and the `engine` toolchain. The CLI prints a one-line
 summary (`PASS`/`FAIL`, node count, id-overlap %, unreconciled %, and drift / attribution /
 regression issue counts) and, on failure, one line per issue to stderr. The per-domain data
-workflow that this gate guards is [`data-population-runbook.md`](./data-population-runbook.md).
+workflow that this gate guards is [`data-population-runbook.md`](../archive/data-population-runbook.md).

@@ -48,7 +48,7 @@ def _entry(**overrides: object) -> RegistryEntry:
         "clause_souffle": "foo(X, Y) :- bar(X, Y).",
         "depends": "bar",
         "source": "curated",
-        "source_url": "docs/datalog.md",
+        "source_url": "engine/docs/datalog.md",
         "retrieved_at": "",
         "confidence": 1.0,
         "version": RULE_LIBRARY_VERSION,

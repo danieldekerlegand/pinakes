@@ -217,7 +217,7 @@ export function buildCorpusTierReport(lexiconsDir: string): CorpusTierReport {
  * A domain's population target.
  *
  * `kind: "roadmap"` targets are the hard numbers from the deep-history roadmap
- * (docs/prd-pinakes-deep-history-roadmap.md §8 / §15). `kind: "breadth"`
+ * (docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md §8 / §15). `kind: "breadth"`
  * targets are the credible-breadth goals the data-population stories set for the
  * newer cultural domains the roadmap describes only qualitatively
  * ("foundational corpus", "credible breadth"); `source` records where each came from.
@@ -254,7 +254,7 @@ export interface CoverageReport {
 /**
  * Roadmap / data-population targets per domain. Ordered as the roadmap §15 table
  * lists them (hard roadmap targets first, then the story-breadth domains).
- * Kept in sync with docs/prd-pinakes-deep-history-roadmap.md.
+ * Kept in sync with docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md.
  */
 export const ROADMAP_TARGETS: RoadmapTarget[] = [
   { domain: "civilizations", file: "civilizations.tsv", target: 150, targetLabel: "150+", kind: "roadmap", source: "roadmap §8.1 / §15" },

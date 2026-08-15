@@ -9,7 +9,7 @@
       "description": "As a developer, I need a canonical, engine-neutral fact representation before targeting any specific engine.",
       "acceptanceCriteria": [
         "Create src/pinakes_engine/datalog/__init__.py and define a Fact dataclass (predicate, args, optional source)",
-        "Document the predicate schema in docs/datalog.md: node/3+, instance_of/2, rel/3 (or typed predicates per :TYPE), and dimension facts (time_start/2, located_in/2, descends_from/2, ...)",
+        "Document the predicate schema in engine/docs/datalog.md: node/3+, instance_of/2, rel/3 (or typed predicates per :TYPE), and dimension facts (time_start/2, located_in/2, descends_from/2, ...)",
         "Provide a function to safely render an atom (quoting/escaping identifiers and string literals validly for Prolog and Datalog)",
         "Tests pass (pytest) for atom escaping incl. quotes, spaces, and unicode",
         "Type checks pass (mypy)"
@@ -129,7 +129,7 @@
       "description": "As a researcher, I want runnable example queries and docs so the symbolic layer is usable on day one.",
       "acceptanceCriteria": [
         "Add datalog/examples with queries: full ancestry of a dish, all entities within a region transitively, contemporaries of an event, shortest influence chain between two artifacts",
-        "docs/datalog.md documents the predicate schema, the csid<->atom mapping, how to load in swipl, how to run in souffle, and the example queries with expected output shape",
+        "engine/docs/datalog.md documents the predicate schema, the csid<->atom mapping, how to load in swipl, how to run in souffle, and the example queries with expected output shape",
         "Each example references a test (or doctest) that runs it on the fixture when the engine is available",
         "Tests pass (pytest) for the example harness (skipping engine-specific parts when unavailable)",
         "Lint passes (ruff)"

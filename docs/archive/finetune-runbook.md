@@ -171,6 +171,6 @@ reproducible.
 Before/after tier-3 KGQA accuracy is produced by the run itself (in
 `run-summary.json` + MLflow). To re-score any system against the held-out split with
 the committed harness, see the tier-3 baseline in
-[`docs/explanation/ml-baselines.md`](ml-baselines.md) and the dataset composition in
+[`docs/explanation/ml-baselines.md`](../explanation/ml-baselines.md) and the dataset composition in
 [`docs/archive/kgqa-dataset.md`](kgqa-dataset.md). The three eval tiers (link-prediction /
 logical-consistency / KGQA) are cross-linked from `docs/explanation/ml-baselines.md`.

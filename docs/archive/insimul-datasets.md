@@ -77,7 +77,7 @@ silent truncation — so the prompt is a deterministic function of the export.
 (`defects`, `fully_valid`, `reachability_charitable`, `fireability_index`), never
 as an override. That matters today: Bridge-2 exports carry no `systems.actions`,
 so *every* action-derived condition in a converted world's own rules scores dead
-(see [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)). Overriding the
+(see [`docs/explanation/rule-adherence-tier.md`](../explanation/rule-adherence-tier.md)). Overriding the
 label on that basis would throw away the world's ground truth to satisfy a metric
 whose floor is a known producer-side gap.
 

@@ -1,7 +1,7 @@
 # kaikki.org (wiktextract) Wiktionary etymology extract, ingested via the dedicated
 # `kaikki` JSONL adapter (src/pinakes_engine/acquire/kaikki.py).
 #
-# kaikki.org (docs/sources-linguistic.md) publishes machine-parsed Wiktionary as
+# kaikki.org (engine/docs/sources-linguistic.md) publishes machine-parsed Wiktionary as
 # newline-delimited JSON — one object per word sense group — which sidesteps the
 # "wikitext parsing is a research effort" blocker that kept a Wiktionary etymology
 # ingest off the roadmap. Unlike a CLDF table, a kaikki entry is a NESTED object
@@ -25,14 +25,14 @@
 # Each edge points at a minimal Term node minted for the source-side (lang, term).
 #
 # Provenance: source=kaikki, license=CC-BY-SA-3.0 (Wiktionary is CC-BY-SA, dual GFDL
-# — docs/sources-linguistic.md; a share-alike source, queryable by licence class).
+# — engine/docs/sources-linguistic.md; a share-alike source, queryable by licence class).
 # confidence=0.8 (curated-verified rubric class — machine-parsed from a curated
 # encyclopaedia).
 #
 # `source.query` points at the committed fixture slice so the job runs out of the box
 # and in CI (network-free). Repoint it at a real gitignored download (a kaikki.org
 # per-language or all-words `*.jsonl` extract, https://kaikki.org/dictionary/) for the
-# full corpus — the adapter streams JSONL line by line. See docs/kaikki-reconciliation.md.
+# full corpus — the adapter streams JSONL line by line. See engine/docs/kaikki-reconciliation.md.
 id: kaikki
 label: Wordform
 description: kaikki.org Wiktionary etymology — wordforms with borrowed/derived/cognate edges.

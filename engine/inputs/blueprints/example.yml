@@ -4,7 +4,7 @@
 #
 # `defaults` are merged into every stub; each stub overrides what it needs and
 # names exactly one source selector. See src/pinakes_engine/orchestrate/generate.py
-# for the full schema, and docs/data-model.md for the category contract.
+# for the full schema, and engine/docs/data-model.md for the category contract.
 #
 # QIDs below are illustrative — verify a class on query.wikidata.org before a
 # real run so the SPARQL targets the entities you mean.

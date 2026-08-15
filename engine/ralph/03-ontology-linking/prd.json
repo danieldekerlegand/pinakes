@@ -8,7 +8,7 @@
       "title": "Define the relationship-type ontology as data",
       "description": "As a developer, I want the edge vocabulary defined formally so linkers and exporters share one source of truth.",
       "acceptanceCriteria": [
-        "Encode the ontology from docs/data-model.md (LOCATED_IN, CONTEMPORARY_WITH, DESCENDS_FROM, DERIVED_FROM, etc.) as a typed registry with each type's domain, range, dimension, and symmetry/transitivity flags",
+        "Encode the ontology from engine/docs/data-model.md (LOCATED_IN, CONTEMPORARY_WITH, DESCENDS_FROM, DERIVED_FROM, etc.) as a typed registry with each type's domain, range, dimension, and symmetry/transitivity flags",
         "Provide a lookup API and a validator that rejects edges whose :TYPE is not registered",
         "Tests pass (pytest) for lookup, unknown-type rejection, and symmetry/transitivity flags",
         "Type checks pass (mypy)"
@@ -68,7 +68,7 @@
       "title": "Discover and document open linguistic data sources",
       "description": "As a researcher, I need vetted linguistic sources because the prior-art research found none confirmed.",
       "acceptanceCriteria": [
-        "Evaluate and document candidate sources (Glottolog, WALS, PHOIBLE, Wiktionary etymology, Wikidata language-family properties) for coverage, format, and license in docs/sources-linguistic.md",
+        "Evaluate and document candidate sources (Glottolog, WALS, PHOIBLE, Wiktionary etymology, Wikidata language-family properties) for coverage, format, and license in engine/docs/sources-linguistic.md",
         "Pick at least one ingestible source and add a category spec / dump adapter config for it",
         "Record which Wikidata properties express DESCENDS_FROM / BORROWED_FROM / COGNATE_WITH",
         "Tests pass (pytest) validating the new linguistic category spec loads",
@@ -98,7 +98,7 @@
       "title": "Discover and document genetic/derivation data sources",
       "description": "As a researcher, I need vetted cultural-lineage sources because the prior-art research found none confirmed.",
       "acceptanceCriteria": [
-        "Document in docs/sources-genetic.md the meaning of the 'genetic' dimension here (cultural lineage/derivation, not biology) and candidate sources (Wikidata 'derived from'/'influenced by'/'based on' properties; domain lineage datasets)",
+        "Document in engine/docs/sources-genetic.md the meaning of the 'genetic' dimension here (cultural lineage/derivation, not biology) and candidate sources (Wikidata 'derived from'/'influenced by'/'based on' properties; domain lineage datasets)",
         "Enumerate the Wikidata property ids used for DERIVED_FROM / INFLUENCED_BY / VARIANT_OF",
         "Add a category-spec snippet showing how to pull derivation edges from Wikidata",
         "Tests pass (pytest) validating that snippet loads",
@@ -173,7 +173,7 @@
       "title": "Document the ontology and linking model",
       "description": "As a user, I want the relationship vocabulary and inference rules documented so the network is interpretable.",
       "acceptanceCriteria": [
-        "docs/ontology.md lists every :TYPE with domain/range/dimension/symmetry/transitivity and the inference rule that produces it",
+        "engine/docs/ontology.md lists every :TYPE with domain/range/dimension/symmetry/transitivity and the inference rule that produces it",
         "Include a diagram (text/mermaid) of how dimensions interconnect entities",
         "Each documented inference rule references the test that exercises it",
         "Tests pass (pytest) for the referenced rule tests",

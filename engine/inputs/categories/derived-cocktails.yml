@@ -2,7 +2,7 @@
 # "Genetic" here means cultural derivation, not biology. Demonstrates the genetic
 # dimension on the one open structured source confirmed ingestible with no new
 # adapter code — Wikidata's `based on` (P144) derivation links.
-# Source evaluation: docs/sources-genetic.md. Schema: docs/data-model.md.
+# Source evaluation: engine/docs/sources-genetic.md. Schema: engine/docs/data-model.md.
 id: derived-cocktails
 label: Cocktail;CulturalArtifact
 description: Cocktails and the earlier cocktails they are derived from

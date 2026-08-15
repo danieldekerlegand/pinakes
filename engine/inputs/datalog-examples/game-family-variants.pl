@@ -2,7 +2,7 @@
 %
 % Every game in the same family as a focus game — the entities joined to it by a
 % variant_of/2 edge (the typed view the exporter emits for the registered
-% VARIANT_OF :TYPE; see docs/datalog.md and registry.py). VARIANT_OF is symmetric
+% VARIANT_OF :TYPE; see engine/docs/datalog.md and registry.py). VARIANT_OF is symmetric
 % but not transitive: the source records each variant edge in one direction only,
 % so this file defines a local variant/2 that adds the mirror, letting a query
 % from the canonical form reach its whole recorded family. It needs only the base

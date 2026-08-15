@@ -9,7 +9,7 @@ split`, seeded with its own `.chief/` + the four tasklists staged below); `ml/` 
 to a lugh checkout resolved from `LUGH_ROOT`. What remains is lugh's own program (10→40) plus
 the argos/cuneiform reconciliation below. Original "how" for extracting
 `pinakes/ml/` into its own **private** repo, **`lugh`**, the ecosystem's specialized,
-local-only fine-tuning provider. Builds on [ML-EXTRACTION-ANALYSIS.md](ML-EXTRACTION-ANALYSIS.md)
+local-only fine-tuning provider. Builds on [ML-EXTRACTION-ANALYSIS.md](../archive/ML-EXTRACTION-ANALYSIS.md)
 (the why + coupling) and the cross-project fine-tuning survey.
 
 ## Decisions (locked)

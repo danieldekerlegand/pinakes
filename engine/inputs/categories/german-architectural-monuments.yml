@@ -1,5 +1,5 @@
 # Example category. Load with pinakes_engine.acquire.load_category().
-# Schema: docs/data-model.md ("Category specification (input)"); adapter: docs/acquisition.md.
+# Schema: engine/docs/data-model.md ("Category specification (input)"); adapter: engine/docs/acquisition.md.
 #
 # German architectural monuments are heritage-designated structures, modelled in
 # Wikidata via heritage status (P1435) = architectural monument / Baudenkmal

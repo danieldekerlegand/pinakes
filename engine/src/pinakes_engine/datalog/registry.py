@@ -69,7 +69,7 @@ RULE_LIBRARY_VERSION = "1.0.0"
 
 #: Provenance of a curated (hand-written) rule.
 CURATED_SOURCE = "curated"
-CURATED_SOURCE_URL = "docs/datalog.md"
+CURATED_SOURCE_URL = "engine/docs/datalog.md"
 
 #: Governance layer tokens (the *generator* a rule came from), the registry ``layer``.
 LAYER_CURATED = "curated"

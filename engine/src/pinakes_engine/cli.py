@@ -293,7 +293,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--profile",
         default="default",
         help="hydration profile naming the attributes to fill "
-        "(default: 'default'; see docs/acquisition.md)",
+        "(default: 'default'; see engine/docs/acquisition.md)",
     )
     enrich.add_argument(
         "--languages",
@@ -571,7 +571,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="scheduled-refresh mode: refresh only categories whose catalog "
         "last_run is older than DURATION (e.g. 24h, 7d, 1w); fresher categories "
         "are skipped and the run is logged to refresh-log.jsonl. Drive it from a "
-        "cron job or systemd timer (see docs/scheduling.md)",
+        "cron job or systemd timer (see engine/docs/scheduling.md)",
     )
     run.add_argument(
         "--workers",
@@ -717,7 +717,7 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="retarget every wikidata_class stub at this local Wikidata dump/slice "
         "(source.type wikidata-dump), so the blueprint acquires fully offline; "
-        "see docs/wikidata-dump-runbook.md",
+        "see engine/docs/wikidata-dump-runbook.md",
     )
     gen.add_argument(
         "--index",

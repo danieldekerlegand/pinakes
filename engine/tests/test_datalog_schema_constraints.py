@@ -279,7 +279,7 @@ def test_committed_full_corpus_report_is_wellformed() -> None:
     payload = json.loads(COMMITTED_REPORT.read_text(encoding="utf-8"))
     assert payload["schema_version"]
     # The release record enumerates the WritingSystem-descent finding (see
-    # docs/schema-constraints.md); pin it so a careless regeneration is caught.
+    # engine/docs/schema-constraints.md); pin it so a careless regeneration is caught.
     assert payload["total"] == 90
     assert payload["counts"]["descends_from_from_type_violation"] == 45
     assert payload["counts"]["descends_from_to_type_violation"] == 45

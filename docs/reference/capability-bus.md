@@ -46,14 +46,14 @@ agent id and can be grounded and reasoned about like any other node.
 `produces` — two **knowledge** ports, both `dialect: grounding-only` and scoped to the world
 `pinakes:world:consensus-reality` (KINP §5's default world for real-world knowledge). The
 dialect is not decided here: `x_pinakes.egressPolicy` points at
-[`contracts/egress-policy.json`](../contracts/egress-policy.json), and
+[`contracts/egress-policy.json`](../../contracts/egress-policy.json), and
 `assertValidCapabilityManifest` reads the tier out of *that* document, so a port cannot be
 widened without changing the policy first (see [the participant declaration](#pinakes-as-a-self-describing-participant)):
 
 | Shape | Emitted by |
 |---|---|
 | `canonical-tsv` | `scripts/export-for-engine.ts` — the typed, csid-keyed node/edge TSV bundle |
-| `grounding-pack` | `scripts/export-entity-grounding.ts` — the entity-grounding pack in the KGP §2 envelope ([`docs/explanation/grounding-pack.md`](grounding-pack.md)) |
+| `grounding-pack` | `scripts/export-entity-grounding.ts` — the entity-grounding pack in the KGP §2 envelope ([`docs/explanation/grounding-pack.md`](../explanation/grounding-pack.md)) |
 
 …plus one **entity** port: the canonical csid namespace. Its `types` list is *total* over
 `contracts/canonical-schema.json` `nodeTypes` — `assertValidCapabilityManifest` fails if a

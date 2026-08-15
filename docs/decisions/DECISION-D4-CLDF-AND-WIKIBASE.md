@@ -182,10 +182,10 @@ reading a stale invariant writes to the wrong authority.
 ## 6. Related
 
 - `~/Development/rosetta/strategy/DECISIONS.md` — the portfolio decision register (D4, F5).
-- [`ROADMAP.md`](../ROADMAP.md) — Phases B and D carry these rows.
-- [`docs/explanation/ATTRIBUTION.md`](ATTRIBUTION.md) — per-source licences and the redistribution
+- [`ROADMAP.md`](../../ROADMAP.md) — Phases B and D carry these rows.
+- [`docs/explanation/ATTRIBUTION.md`](../explanation/ATTRIBUTION.md) — per-source licences and the redistribution
   partition (rewritten by `117` US-3 to describe ingest-time tiering).
-- [`contracts/egress-policy.json`](../contracts/egress-policy.json) — the enforcement point
+- [`contracts/egress-policy.json`](../../contracts/egress-policy.json) — the enforcement point
   `117` re-points.
-- [`engine/docs/sources-linguistic.md`](../engine/docs/sources-linguistic.md) — the vetted
+- [`engine/docs/sources-linguistic.md`](../../engine/docs/sources-linguistic.md) — the vetted
   CLDF source candidates.

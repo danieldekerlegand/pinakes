@@ -1,7 +1,7 @@
 # Lexibank ABVD (Austronesian Basic Vocabulary Database) wordlist ingested via
 # the generic tabular-dump adapter.
 #
-# Lexibank (docs/sources-linguistic.md) aggregates hundreds of CLDF **wordlist**
+# Lexibank (engine/docs/sources-linguistic.md) aggregates hundreds of CLDF **wordlist**
 # datasets — concept/form tables keyed by language, many with expert cognate
 # judgements — far beyond the ~108-language words.tsv the project curates. ABVD
 # (Austronesian Basic Vocabulary Database) is a substantial one: ~2,000 doculects
@@ -24,7 +24,7 @@
 # — an ABVD cognate set can span 1,500 forms). Datasets without cognacy (e.g. ASJP)
 # simply omit the column and no cognate edges are emitted.
 #
-# Mappings (denormalised CLDF column -> canonical field, docs/data-model.md):
+# Mappings (denormalised CLDF column -> canonical field, engine/docs/data-model.md):
 #   Name          -> name           ("<Concept>: <Form>" — a per-form label kept
 #                                     within-language-distinct so the normalize
 #                                     fuzzy-merge, which blocks on (:LABEL, lang),
@@ -47,7 +47,7 @@
 # and in CI (network-free). Repoint it at a real download: denormalise ABVD's
 # cldf/forms.csv (Form, Parameter_ID) against languages.csv (Glottocode / ISO639P3code)
 # and cognates.csv (Form_ID -> Cognateset_ID), synthesising a `Name` = "<Concept>:
-# <Form>" per form. See docs/lexibank-reconciliation.md.
+# <Form>" per form. See engine/docs/lexibank-reconciliation.md.
 id: lexibank-abvd
 label: Wordform
 description: Lexibank ABVD Austronesian wordlist — forms keyed by glottocode with cognate sets.

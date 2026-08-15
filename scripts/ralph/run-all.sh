@@ -75,7 +75,7 @@ STRICT_VERIFY="${STRICT_VERIFY:-0}"
 # (skipped automatically even if listed here).
 #
 # Roadmap Phases 7-15 (incl. security-hardening, data-population-pilot, data-population)
-# are complete (see tasks/ralph/completed/ and docs/prd-pinakes-deep-history-roadmap.md).
+# are complete (see tasks/ralph/completed/ and docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md).
 # These are the neurosymbolic-roadmap PRDs, in dependency order:
 #   - symbolic-engine-truth:      Phase 0 — real engines in CI/sidecar, rel_conf confidence fix,
 #                                 provenance propagation, QID-anchored csids, id burndown.

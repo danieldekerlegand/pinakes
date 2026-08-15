@@ -7,7 +7,7 @@
 > The workspace now lives in the **private `lugh` repo** as the specialized, local-only KFT
 > provider `lugh:agent:finetune` (44 commits of `ml/` history preserved via `git subtree
 > split`). The *how*, and the follow-on cross-repo program, are in
-> [LUGH-EXTRACTION-PLAN.md](LUGH-EXTRACTION-PLAN.md). Paths below that read `ml/…` refer to
+> [LUGH-EXTRACTION-PLAN.md](../explanation/LUGH-EXTRACTION-PLAN.md). Paths below that read `ml/…` refer to
 > the pre-extraction tree; their live counterparts are at the root of lugh.
 
 > **Stale on DVC.** Written before the flatten's Phase 0 removed DVC. The

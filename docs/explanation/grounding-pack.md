@@ -63,7 +63,7 @@ exact_match(pinakes:ent:language.q150, wikidata:ent:Q150)  @ pinakes:world:conse
   in one.
 - **The subject is the csid as a KINP entity CURIE** — `cs:language:Q150` →
   `pinakes:ent:language.q150`, derived exactly as [§3.1 of the canonical-schema
-  doc](canonical-schema.md) specifies. The verbatim `csid` still travels on the entity
+  doc](../reference/canonical-schema.md) specifies. The verbatim `csid` still travels on the entity
   record, because that derivation is one-way by design.
 - **The object keeps Wikidata's own case** (`wikidata:ent:Q150`): KGP §3.2 rule 3 lowercases
   the namespace and kind of a CURIE, never an external authority's local id.
@@ -139,7 +139,7 @@ Three things it adds on top of the KGP pack:
    `lat`/`lon` (real coordinates; Insimul lays lots and streets out around them), a culture's
    `governmentType`/`foundedYear`, a language's `realCode`/`glottocode`.
 2. **`prologFacts`** — ground facts in *Insimul's* predicate vocabulary. Every predicate is
-   sanctioned by the [predicate-mapping registry](../contracts/predicate-mapping.json): the
+   sanctioned by the [predicate-mapping registry](../../contracts/predicate-mapping.json): the
    `SEED_MAPPINGS` table may only emit a predicate its registry entry's `external` cell
    names, and only through an entry that crosses `LS->IN`, is `exportable` and is not
    `pending` (`assertSeedMappingsRegistered`, run at build time *and* in the test suite). A
@@ -160,8 +160,8 @@ resolves.
 
 ## Related
 
-- [`docs/reference/capability-bus.md`](capability-bus.md) — the KCB manifest that publishes this pack
+- [`docs/reference/capability-bus.md`](../reference/capability-bus.md) — the KCB manifest that publishes this pack
   as a `grounding-pack` knowledge port on `pinakes:world:consensus-reality`.
 - the Insimul bridge spec §4.2 — Bridge 1, the consumer of the Insimul projection above.
-- [`docs/reference/canonical-schema.md`](canonical-schema.md) §3.1 — `csid` as a KINP entity CURIE.
+- [`docs/reference/canonical-schema.md`](../reference/canonical-schema.md) §3.1 — `csid` as a KINP entity CURIE.
 - the media-analysis bridge spec §4.2 — the consumer this pack was originally built for.

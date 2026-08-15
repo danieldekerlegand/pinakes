@@ -53,7 +53,7 @@
       "title": "Implement the category-spec YAML loader",
       "description": "As a user, I want to declare a category in YAML so a category becomes a reproducible input.",
       "acceptanceCriteria": [
-        "Parse categories/<name>.yml matching the schema in docs/data-model.md (id, label, description, source, dimensions, links)",
+        "Parse categories/<name>.yml matching the schema in engine/docs/data-model.md (id, label, description, source, dimensions, links)",
         "Validate required fields and raise a clear error listing missing/invalid keys",
         "Loader returns a typed CategorySpec dataclass",
         "Tests pass (pytest) with a valid fixture and at least two invalid fixtures",
@@ -189,7 +189,7 @@
       "description": "As a user, I want runnable examples so I can model my own categories.",
       "acceptanceCriteria": [
         "Add categories/ examples: peruvian-dishes (wikidata-sparql), us-civil-war-battles (petscan), italian-sculptures (wikidata-sparql)",
-        "Add docs/acquisition.md describing each adapter, its source.type, and required spec fields",
+        "Add engine/docs/acquisition.md describing each adapter, its source.type, and required spec fields",
         "Each example category validates against the loader (US-004)",
         "Tests pass (pytest) validating all example specs load without error",
         "Lint passes (ruff)"

@@ -30,7 +30,7 @@ from pinakes_engine.orchestrate.jobs import Job, load_job
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BLUEPRINTS = sorted(iter_blueprints(REPO_ROOT / "inputs" / "blueprints"))
 SHIPPED_JOBS = sorted((REPO_ROOT / "inputs" / "jobs").glob("*.yml"))
-#: The catalog count documented in docs/blueprints.md and README.md, summed over
+#: The catalog count documented in engine/docs/blueprints.md and README.md, summed over
 #: the twelve verified domains (the ``example`` worked example is excluded).
 DOCUMENTED_DOMAIN_CATEGORIES = 119
 
@@ -43,14 +43,14 @@ def test_catalog_directories_are_not_empty() -> None:
 
 
 def test_documented_category_count_matches_the_catalog() -> None:
-    """The category total in docs/blueprints.md and README.md cannot drift from
+    """The category total in engine/docs/blueprints.md and README.md cannot drift from
     what the twelve verified domain blueprints actually expand to."""
     total = sum(
         len(load_blueprint(p)) for p in BLUEPRINTS if p.stem != "example"
     )
     assert total == DOCUMENTED_DOMAIN_CATEGORIES, (
         f"docs claim {DOCUMENTED_DOMAIN_CATEGORIES} domain categories but the "
-        f"blueprints expand to {total}; update docs/blueprints.md and README.md"
+        f"blueprints expand to {total}; update engine/docs/blueprints.md and README.md"
     )
 
 

@@ -24,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_ROOT = REPO_ROOT / "tests" / "fixtures" / "explorer-corpus"
 
 #: Every HTML route, with params and the content each view must render. The
-#: tour mirrors docs/gui.md: overview, tables, completeness, metrics, graph,
+#: tour mirrors engine/docs/gui.md: overview, tables, completeness, metrics, graph,
 #: Neo4j, and Datalog, plus search and the per-entity detail and action pages.
 ROUTES: tuple[tuple[str, dict[str, str], tuple[str, ...]], ...] = (
     ("/", {}, ("pinakes-engine explorer", "Overview", "Datalog")),

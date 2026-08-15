@@ -35,7 +35,7 @@ def test_genetic_category_loads() -> None:
 
 def test_query_pulls_derivation_edges() -> None:
     # The runnable demonstration query must keep using the verified Wikidata
-    # `based on` derivation property (see docs/sources-genetic.md).
+    # `based on` derivation property (see engine/docs/sources-genetic.md).
     query = _spec().source.query or ""
 
     assert "wdt:P144" in query  # based on = DERIVED_FROM expression

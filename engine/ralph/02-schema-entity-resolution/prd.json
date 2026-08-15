@@ -6,7 +6,7 @@
     {
       "id": "US-001",
       "title": "Implement the canonical TSV header model",
-      "description": "As a developer, I need typed node/edge headers matching docs/data-model.md so files are Neo4j-import compatible.",
+      "description": "As a developer, I need typed node/edge headers matching engine/docs/data-model.md so files are Neo4j-import compatible.",
       "acceptanceCriteria": [
         "Define NodeSchema and EdgeSchema describing required headers (csid:ID, :LABEL, name, ...) and typed property suffixes (:int, :float)",
         "Provide a function to render and parse a header row for nodes and for edges",
@@ -188,7 +188,7 @@
       "title": "Document the schema and reconciliation behavior",
       "description": "As a user, I want clear docs so I can trust and extend the normalization layer.",
       "acceptanceCriteria": [
-        "docs/schema.md documents every canonical column, type suffix, escaping rules, and the resolution precedence",
+        "engine/docs/schema.md documents every canonical column, type suffix, escaping rules, and the resolution precedence",
         "Include a worked example: two raw rows for the same dish from Wikidata + wikitext merging into one node",
         "All code examples in the doc run as a doctest or referenced test",
         "Tests pass (pytest) for the worked-example test",
