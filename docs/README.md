@@ -2,6 +2,8 @@
 
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
+**pinakes** is the knowledge and data hub — scraping, data correspondences, and visualization over a Wikidata-anchored canonical graph. Its ML half was split out to **lugh**; generic format translation is moving to **agora**. It is bound for open-source release, so nothing commercial belongs here.
+
 The map. Structured per the ecosystem
 [documentation standard](../../rosetta/docs/reference/documentation-standard.md) —
 **a document not linked here does not exist**.
