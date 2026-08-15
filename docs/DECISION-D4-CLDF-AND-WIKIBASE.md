@@ -1,7 +1,7 @@
 # Decision D4 — ingest CLDF, adopt Wikibase, tier by licence at ingest
 
 **Status:** Canonical decision, taken 2026-08-11. Both halves approved.
-**Source:** `~/Development/ADOPT-DECIDE-REGISTER.md` D4 (+ finding F5), from the completed
+**Source:** `~/Development/rosetta/strategy/DECISIONS.md` D4 (+ finding F5), from the completed
 prior-art sweep. This file is pinakes's in-repo record of it — the register is the
 portfolio-wide ledger; this is the repo's own authority for what changes here and why.
 **Tasklists:** `117`–`124` (+ the rewrite of `113` and the re-scope of `107`/`114`/`115`).
@@ -179,7 +179,7 @@ reading a stale invariant writes to the wrong authority.
 
 ## 6. Related
 
-- `~/Development/ADOPT-DECIDE-REGISTER.md` — the portfolio decision register (D4, F5).
+- `~/Development/rosetta/strategy/DECISIONS.md` — the portfolio decision register (D4, F5).
 - [`ROADMAP.md`](../ROADMAP.md) — Phases B and D carry these rows.
 - [`docs/ATTRIBUTION.md`](ATTRIBUTION.md) — per-source licences and the redistribution
   partition (rewritten by `117` US-3 to describe ingest-time tiering).
