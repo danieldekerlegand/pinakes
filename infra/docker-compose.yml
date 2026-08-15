@@ -1,6 +1,6 @@
 # Local orchestration for pinakes's data-layer integration.
 # Brings up the pinakes-engine FastAPI sidecar (built from the first-party engine at
-# ../engine — the packages/culture-scrape shell is retired, see docs/REMOVED_FEATURES.md)
+# ../engine — the packages/culture-scrape shell is retired, see docs/archive/REMOVED_FEATURES.md)
 # and a Neo4j graph store.
 # Started together with the app by `npm run dev:full` (see scripts/dev-full.sh).
 #
@@ -13,7 +13,7 @@
 #
 # ⚠️ The `pinakes_engine` image does NOT build today — see the packaging note at the
 # top of infra/engine.Dockerfile. Everything the app does degrades gracefully without it
-# (docs/engine-integration.md §10b), so `npm start` is unaffected.
+# (docs/explanation/engine-integration.md §10b), so `npm start` is unaffected.
 #
 #   docker compose -f infra/docker-compose.yml up -d neo4j
 #                                                       # the graph only
@@ -25,7 +25,7 @@
 # ⚠️ The `pinakes_engine` service is NOT part of the live path: the engine is imported
 # in-process by the service (services/api/src/pinakes/engine/), so nothing needs the
 # container. `npm run graph:up` / `dev:full` start `neo4j` alone. Runbook:
-# docs/populated-graph-runbook.md.
+# docs/runbooks/populated-graph-runbook.md.
 #
 # neo4j sits behind the `graph` profile (it is heavy), so a bare
 # `docker compose -f infra/docker-compose.yml up` starts only the sidecar; the scripts

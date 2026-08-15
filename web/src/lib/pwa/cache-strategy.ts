@@ -7,7 +7,7 @@
 
 // Bump CACHE_VERSION to invalidate ALL caches: the SW `activate` handler deletes
 // every `pinakes-*` cache not in MANAGED_CACHES (see staleCacheNames), so a
-// version bump forces a clean re-precache of the app shell. See docs/pwa-offline.md.
+// version bump forces a clean re-precache of the app shell. See docs/reference/pwa-offline.md.
 export const CACHE_VERSION = "v1";
 
 export const APP_SHELL_CACHE = `pinakes-shell-${CACHE_VERSION}`;

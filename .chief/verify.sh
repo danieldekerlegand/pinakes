@@ -2,7 +2,7 @@
 # .chief/verify.sh — pinakes merge gate. Path-scoped: run only the checks a branch's diff needs,
 # and skip a check gracefully if its toolchain isn't installed. Return 0 = allow merge, non-zero = block.
 #
-# The repo is one Python service + one React client (docs/UNIFIED-PROJECT-PLAN.md §5/§7). The
+# The repo is one Python service + one React client (docs/archive/UNIFIED-PROJECT-PLAN.md §5/§7). The
 # TypeScript half is the client, the contracts, and the repo tooling under `scripts/`; the Python
 # half is the `engine/` package and the `services/api` FastAPI service that serves everything.
 # `contracts/parity/` is the frozen Express baseline the Python service is still graded against

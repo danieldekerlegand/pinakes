@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Measure a job's acquisition throughput at one or more worker counts.
 
-This is the driver behind ``docs/acquisition-throughput.md`` (pinakes:70 US-2):
+This is the driver behind ``docs/explanation/acquisition-throughput.md`` (pinakes:70 US-2):
 the unified acquisition layer claims concurrent multi-source fetching with
 per-host politeness, and this is what puts numbers on it. The measuring logic
 lives in ``pinakes_engine.orchestrate.benchmark`` (type-checked, unit-tested);

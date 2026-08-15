@@ -11,8 +11,8 @@
  * auto-admitted share rises.
  *
  * Emits two committed artifacts so the composition is diffable + reviewable:
- *   - docs/corpus-tier-report.json  (deterministic; asserted against the live corpus by a test)
- *   - docs/corpus-tier-report.md    (human-readable table)
+ *   - docs/reference/corpus-tier-report.json  (deterministic; asserted against the live corpus by a test)
+ *   - docs/explanation/corpus-tier-report.md    (human-readable table)
  *
  * The classification + aggregation live in the shared data-quality-scorer service
  * (scripts/lib/data-quality-scorer.ts) so `/api/data-quality` — now served by the

@@ -2,7 +2,7 @@
   "project": "pinakes",
   "branchName": "chief/80-cutover",
   "baseBranch": "main",
-  "description": "Final cutover (docs/UNIFIED-PROJECT-PLAN.md §7 Phase 4): with every route ported and the scrapers unified, make the Python FastAPI service the sole backend, delete the Node/Express server and all remaining TS backend + vestigial deps, and confirm full parity. After this, Pinakes is one Python service + a React client + the isolated ml/ workspace.",
+  "description": "Final cutover (docs/archive/UNIFIED-PROJECT-PLAN.md §7 Phase 4): with every route ported and the scrapers unified, make the Python FastAPI service the sole backend, delete the Node/Express server and all remaining TS backend + vestigial deps, and confirm full parity. After this, Pinakes is one Python service + a React client + the isolated ml/ workspace.",
   "dependsOn": [
     "60-port-contributions",
     "61-port-collab-stores",

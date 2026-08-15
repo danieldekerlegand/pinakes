@@ -580,7 +580,7 @@ is a *job* rather than a request, and that is what everything below is about.
 
 How Pinakes publishes *itself* on the Koine control plane, plus `/api/graph/resolve`,
 the last non-engine-backed route in the graph group. Coverage 64/306 → 73/306. Full
-contract in `docs/capability-bus.md`; what is worth knowing before touching it:
+contract in `docs/reference/capability-bus.md`; what is worth knowing before touching it:
 
 - **The manifest is read, never restated.** `kcb/manifest.py` calls
   `pinakes_contracts.capability_manifest.document()` and mutates its own clone, so
@@ -1514,7 +1514,7 @@ about what that costs the tests rather than about the routes, which are small.
   tri-state. Its trap: `save()` compacts for itself, so it must be handed the
   **raw** record — compacting first resolves the sentinel to `None` and the
   second pass then drops it. That is exactly the bug the diff caught.
-- **`openapi_spec.py` is a port, not a read of `docs/openapi.json`**, and the
+- **`openapi_spec.py` is a port, not a read of `docs/reference/openapi.json`**, and the
   choice is the answer to the question the plan left open since the first slice.
   `openapi-spec.test.ts` pins the TypeScript builder byte-equal to that
   snapshot; `tests/test_openapi_document.py` now pins *this* builder to the same
@@ -1597,7 +1597,7 @@ TypeScript. Nothing above this line changes — but several things it *refers to
   `data-quality-scorer.ts` and `canonical-edges.ts`, because repo tooling imports them.
   They are the graded spec for `analytics/quality.py` and `lexicons/canonical_edges.py`
   respectively, and what binds each pair is the committed artifact both reproduce
-  (`docs/coverage-report.json`, `docs/corpus-tier-report.json`, the canonical-edge counts).
+  (`docs/reference/coverage-report.json`, `docs/reference/corpus-tier-report.json`, the canonical-edge counts).
   Change a rule on one side and the other's test goes red — which is the point.
 - **`npm run check` is clean and is a hard gate now.** The ~145-error tsc baseline this
   repo carried for most of its life was almost entirely `server/tsv-storage.ts`.

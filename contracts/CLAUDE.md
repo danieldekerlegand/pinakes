@@ -60,7 +60,7 @@ Rules:
   `nodeTypeByName`, …). Consume from `@contracts/canonical-schema`; never fork the JSON.
 - Column contracts mirror pinakes-engine's Neo4j-import headers
   (`engine/.../schema/headers.py`). Prose + mapping tables live in
-  `docs/canonical-schema.md`.
+  `docs/reference/canonical-schema.md`.
 - `lexicon-mapping.json` (US-002) is the machine-readable **lexicon → canonical** map:
   every `data/source/lexicons/*.tsv` gets a `kind` (node/edge/attribute/excluded), a node type, and a
   per-column disposition (`target` canonical field / `edge` type / `property` / `drop`).
@@ -95,7 +95,7 @@ Rules:
 - **GOTCHA — priors are chosen to preserve historically-emitted values** (grandfathering), so the
   export manifest stays byte-identical. If you re-calibrate a tier, the affected acquire scripts
   re-emit and you must regenerate the committed snapshots (export manifest + reconciliation report)
-  and the Python mirror. Rubric prose lives in `docs/canonical-schema.md` §4.4.
+  and the Python mirror. Rubric prose lives in `docs/reference/canonical-schema.md` §4.4.
 
 ## Trust tiers (tiered-trust, US-004)
 
@@ -117,7 +117,7 @@ Rules:
   so every exported lexicon row is `source=pinakes` → `curated` in the graph. The corpus-tier
   report therefore tracks **auto-admission readiness** (classify each curated node row by its own
   provenance, `source` omitted → `auto-admitted` iff QID + `source_url`, else `quarantine`) — the
-  growth metric, not the graph tier. Committed snapshot `docs/corpus-tier-report.json`
+  growth metric, not the graph tier. Committed snapshot `docs/reference/corpus-tier-report.json`
   (`scripts/corpus-tier-report.ts`), asserted against the live corpus by
   `data-quality-scorer.test.ts`; regenerate after a node-lexicon QID/URL coverage change.
 
@@ -165,7 +165,7 @@ touch node/edge types again, update in lockstep (all pinned by tests):
 The Koine capability-bus manifest Pinakes publishes as the `pinakes:agent:resolver` authority
 provider (`koine/specs/capability-bus.md` §2/§6). Same JSON-source-of-truth + typed-accessor +
 runtime-validator shape as `predicate-mapping`/`canonical-schema` — full contract in
-`docs/capability-bus.md`, served by `services/api/src/pinakes/routers/capability_bus.py`.
+`docs/reference/capability-bus.md`, served by `services/api/src/pinakes/routers/capability_bus.py`.
 
 - **It is a surface wrapper, and the validator enforces that.** Every capability must declare
   ≥1 `x_surfaces` entry naming an already-built route + the merged file implementing it, so a
@@ -209,9 +209,9 @@ runtime-validator shape as `predicate-mapping`/`canonical-schema` — full contr
 
 Pinakes owns its fabric-participation config in-repo: koine has no central config store, so the
 namespace, the minting-authority claim, the egress/dialect policy and the mapping pointers are
-published from *this* repository (`koine/docs/self-describing-participant.md`, ADR-0007). Prose +
-the four-facet table live in `docs/self-describing-participant.md` (the manifest facet's own
-contract stays in `docs/capability-bus.md`).
+published from *this* repository (`koine/docs/reference/self-describing-participant.md`, ADR-0007). Prose +
+the four-facet table live in `docs/reference/self-describing-participant.md` (the manifest facet's own
+contract stays in `docs/reference/capability-bus.md`).
 
 - **`egress-policy.json` is the SOURCE OF TRUTH for the dialect and the egress classes, and the
   other contracts read it rather than restating it.** `capability-manifest.ts` validates every
@@ -376,7 +376,7 @@ governs how you edit it:
 The pinakes side of `koine/specs/grounding-pack.md` (0.4.0): the **normative** §3 claim
 normalization + §3.1 claim ids, §2.1 pack identity, the vendored core relation registry, the
 KINP identifier forms, and the §7.1 licence-class policy. Consumed by
-`scripts/export-entity-grounding.ts`; prose in `docs/grounding-pack.md`.
+`scripts/export-entity-grounding.ts`; prose in `docs/explanation/grounding-pack.md`.
 
 - **Never hand-roll a claim id or a pack hash.** Cross-producer dedup works only if every
   project reduces a claim to the identical byte string first — `claimHashInput` is that string
@@ -393,7 +393,7 @@ KINP identifier forms, and the §7.1 licence-class policy. Consumed by
   `horn-safe` relation out of a `grounding-only` pack.
 - **Only namespace and kind of a CURIE are case-folded** (KGP §3.2 rule 3). `wikidata:ent:Q150`
   keeps its `Q` — an external authority's local id is not ours to lowercase. Our own locals are
-  lowercased + percent-encoded by `csidToKinpCurie` per `docs/canonical-schema.md` §3.1.
+  lowercased + percent-encoded by `csidToKinpCurie` per `docs/reference/canonical-schema.md` §3.1.
 
 ## Express → FastAPI parity baseline — `parity/` (30-api-shell-parity US-1; FROZEN by 80-cutover US-2)
 
@@ -424,7 +424,7 @@ KINP identifier forms, and the §7.1 licence-class policy. Consumed by
 - **Do not edit these files to describe a new route.** They describe what Express
   served, and that is the whole of their value. Today's API is specified by
   `GET /api/openapi.json` (`services/api/src/pinakes/openapi_spec.py`, snapshotted at
-  `docs/openapi.json`). `verify.sh` treats a `contracts/parity/` change as a **Python**
+  `docs/reference/openapi.json`). `verify.sh` treats a `contracts/parity/` change as a **Python**
   source change for exactly this reason.
 
 ## Gotchas

@@ -31,7 +31,7 @@ same corpus data — **keep them at parity**. Payload shapes are frozen by the z
   any `>=500` (so the 503) to `PinakesEngineUnavailableError`, which `graph.ts handleError`
   turns back into 503 `{available:false}` — the body is intentionally not forwarded.
   Index build lives in `neo4j/vector_index.py` (CLI `graphrag-index`); full runbook at
-  repo `docs/graphrag-runbook.md`.
+  repo `docs/archive/graphrag-runbook.md`.
 
 ## The Datalog console's facts are the agora engine's (pinakes:50 US-4)
 

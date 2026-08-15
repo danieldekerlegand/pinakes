@@ -4,7 +4,7 @@
  * (US-003, data-population at scale).
  *
  * This is the one networked step of the per-domain runbook
- * (docs/data-population-runbook.md, steps 3–5): acquire → reconcile/dedup → curate. The
+ * (docs/archive/data-population-runbook.md, steps 3–5): acquire → reconcile/dedup → curate. The
  * committed output (`scripts/data/archaeological-cultures-additions.tsv`) is the
  * network-free source of truth the write-back + QA gate operate on, so CI never touches
  * Wikidata.

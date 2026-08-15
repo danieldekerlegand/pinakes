@@ -3,7 +3,7 @@
 First-party pinakes code. It lived at `packages/culture-scrape/` while it was
 vendored, then at `core/`; pinakes:20 US-1 moved it here and renamed the Python
 package to **`pinakes_engine`** (the target layout of
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../docs/UNIFIED-PROJECT-PLAN.md)). So it is
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../docs/archive/UNIFIED-PROJECT-PLAN.md)). So it is
 `import pinakes_engine.…`, the console script is `pinakes_engine`, and the dist is
 `pinakes-engine`.
 
@@ -58,7 +58,7 @@ consequences:
 
 The torch/pykeen ML workspace that used to sit at `ml/` (its own uv.lock + .venv,
 deliberately excluded from this workspace) is gone — it was extracted into the private
-`lugh` repo (`docs/LUGH-EXTRACTION-PLAN.md`). Nothing here depended on it.
+`lugh` repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`). Nothing here depended on it.
 
 ## GOTCHA — this package sits ONE level below the repo root
 

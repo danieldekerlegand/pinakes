@@ -1,7 +1,7 @@
 # `contracts/` — the cross-language source of truth
 
 Part of the target repo skeleton from
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../docs/UNIFIED-PROJECT-PLAN.md). The shared
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../docs/archive/UNIFIED-PROJECT-PLAN.md). The shared
 schema and registries moved here from `shared/` in `20-repo-restructure` US-2 —
 a mechanical move; the TS alias is now `@contracts/*`.
 

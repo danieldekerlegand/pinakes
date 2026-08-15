@@ -65,7 +65,7 @@ function hashString(str: string): number {
 
 /**
  * The umbrella `:LABEL` the canonical export puts on EVERY node, alongside the
- * node's specific one (`docs/canonical-schema.md`; `pinakes_engine neo4j-counts`
+ * node's specific one (`docs/reference/canonical-schema.md`; `pinakes_engine neo4j-counts`
  * reports `Entity: 6849` against a total of 6,849). It types nothing on its own.
  */
 const UMBRELLA_LABEL = "Entity";

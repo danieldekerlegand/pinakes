@@ -3,7 +3,7 @@
   "category": "feature",
   "branchName": "chief/110-kgp-subscribe-fetch-verbs",
   "baseBranch": "main",
-  "description": "Phase C fabric completion (ROADMAP.md Phase C; docs/capability-bus.md \u00a7\"Not yet built\"). Today the knowledge ports surface only `describe` (the manifest) and `invoke` (the built endpoints); `subscribe` exists only for the finetune telemetry stream. Add the KGP `subscribe` / `fetch` verbs for the knowledge ports so a fabric peer can pull a knowledge slice (`fetch`) and receive KGP \u00a76 delta subscriptions (`subscribe`) as the grounding-pack work needs. Implement against koine's KGP contract \u2014 do not re-specify it. Scope: the capability-bus / KCB surface (services/api/src/pinakes/routers/capability_bus.py, kcb/mcp.py) + the manifest (contracts/capability-manifest) + tests. Serializes with the other Phase-C rows on the `capability-bus` domain.",
+  "description": "Phase C fabric completion (ROADMAP.md Phase C; docs/reference/capability-bus.md \u00a7\"Not yet built\"). Today the knowledge ports surface only `describe` (the manifest) and `invoke` (the built endpoints); `subscribe` exists only for the finetune telemetry stream. Add the KGP `subscribe` / `fetch` verbs for the knowledge ports so a fabric peer can pull a knowledge slice (`fetch`) and receive KGP \u00a76 delta subscriptions (`subscribe`) as the grounding-pack work needs. Implement against koine's KGP contract \u2014 do not re-specify it. Scope: the capability-bus / KCB surface (services/api/src/pinakes/routers/capability_bus.py, kcb/mcp.py) + the manifest (contracts/capability-manifest) + tests. Serializes with the other Phase-C rows on the `capability-bus` domain.",
   "parked": false,
   "dependsOn": [],
   "touches": [

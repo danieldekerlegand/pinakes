@@ -37,7 +37,7 @@
       "shape": "grounding-pack",
       "worlds": ["pinakes:world:consensus-reality"],
       "x_produced_by": "scripts/export-entity-grounding.ts",
-      "description": "The entity-grounding pack (csid, entity type, aliases, reconciliation, provenance, licence classes) in the KGP `koine/specs/grounding-pack.md` §2 envelope: content-addressed `pack_id`, `worlds`/`kind`/`basis`/`dialect`, `exact_match` anchor assertions carrying §3 claim ids, and a §7.1 `license_policy` manifest. Contract: `docs/grounding-pack.md`."
+      "description": "The entity-grounding pack (csid, entity type, aliases, reconciliation, provenance, licence classes) in the KGP `koine/specs/grounding-pack.md` §2 envelope: content-addressed `pack_id`, `worlds`/`kind`/`basis`/`dialect`, `exact_match` anchor assertions carrying §3 claim ids, and a §7.1 `license_policy` manifest. Contract: `docs/explanation/grounding-pack.md`."
     },
     {
       "plane": "entity",
@@ -83,7 +83,7 @@
   "capabilities": [
     {
       "name": "resolve",
-      "description": "Resolve a Pinakes entity reference (canonical node type + local `pinakes_id`, or a name) to its canonical `cs:<type>:<local>` csid — the KINP entity CURIE per `docs/canonical-schema.md` §3.1. Exact alias hits resolve at confidence 1.0; a tie between distinct csids returns no match rather than guessing.",
+      "description": "Resolve a Pinakes entity reference (canonical node type + local `pinakes_id`, or a name) to its canonical `cs:<type>:<local>` csid — the KINP entity CURIE per `docs/reference/canonical-schema.md` §3.1. Exact alias hits resolve at confidence 1.0; a tie between distinct csids returns no match rather than guessing.",
       "inputs": [{ "plane": "entity", "types": ["*"] }],
       "outputs": [{ "plane": "entity", "types": ["*"] }],
       "cost": { "tier": "free", "est_units": 0 },

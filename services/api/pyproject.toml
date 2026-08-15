@@ -17,7 +17,7 @@ dependencies = [
     # to it. Taken from the workspace; see [tool.uv.sources].
     "pinakes-contracts",
     # The aggregation engine, in-process — the whole point of the flatten
-    # (docs/UNIFIED-PROJECT-PLAN.md §1): no sidecar HTTP hop, no CLI subprocess.
+    # (docs/archive/UNIFIED-PROJECT-PLAN.md §1): no sidecar HTTP hop, no CLI subprocess.
     # Taken from the workspace, never from PyPI; see [tool.uv.sources].
     #
     # The `neo4j` EXTRA is what makes the shared graph reachable from here. It is

@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,7 +12,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 **insimul-bridge US-005.** The training feed of the Insimul bridge: converted
 worlds (the Bridge-2 `CanonicalWorldExport` artifacts US-003 ingests) become
@@ -77,7 +77,7 @@ silent truncation — so the prompt is a deterministic function of the export.
 (`defects`, `fully_valid`, `reachability_charitable`, `fireability_index`), never
 as an override. That matters today: Bridge-2 exports carry no `systems.actions`,
 so *every* action-derived condition in a converted world's own rules scores dead
-(see [`docs/rule-adherence-tier.md`](rule-adherence-tier.md)). Overriding the
+(see [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)). Overriding the
 label on that basis would throw away the world's ground truth to satisfy a metric
 whose floor is a known producer-side gap.
 

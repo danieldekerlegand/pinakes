@@ -12,7 +12,7 @@ dataclass + a parser in `load_job` (mirror `min_component_fraction`).
 `replace`d down to `stages=("acquire",)` and forced) against a **fresh HTTP cache**, and
 returns an `AcquisitionBenchmark`. `compare_workers(job, [1, 4])` is the before/after.
 Driver: `scripts/benchmark_acquisition.py`; the committed numbers live in
-[`docs/acquisition-throughput.md`](../../../../docs/acquisition-throughput.md) (the JSON
+[`docs/explanation/acquisition-throughput.md`](../../../../docs/explanation/acquisition-throughput.md) (the JSON
 artifact is gitignored — commit numbers, never the artifact, same rule as the reconcilers).
 
 - **Three clocks, and two of them are worker-seconds.** `wall_seconds` is throughput;
@@ -59,7 +59,7 @@ per-class redistribute/model-training statement. Deterministic (sorted, integer 
 **repo-root `build/corpus`** (the TS `scripts/export-for-engine.ts` output) as the artifact
 consumers pull now that DVC is gone — `corpus-<version>.tar.gz` + a `.tar.gz.sha256` sidecar in
 `sha256sum` format, so verification is `sha256sum -c` and nothing else. Runbook:
-[`docs/artifact-versioning.md`](../../../../docs/artifact-versioning.md).
+[`docs/archive/artifact-versioning.md`](../../../../docs/archive/artifact-versioning.md).
 
 - **The default version is content-addressed** — 12 hex digits of `corpus_digest()` (new public
   helper; the same value the manifest's `digest` carries, computed without packaging). Same

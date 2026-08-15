@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,7 +12,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 Neurosymbolic roadmap **Phase 5, US-005** — the last Phase-5.1 story. A
 config-driven QLoRA pipeline that fine-tunes a small open causal-LM on the
@@ -171,6 +171,6 @@ reproducible.
 Before/after tier-3 KGQA accuracy is produced by the run itself (in
 `run-summary.json` + MLflow). To re-score any system against the held-out split with
 the committed harness, see the tier-3 baseline in
-[`docs/ml-baselines.md`](ml-baselines.md) and the dataset composition in
-[`docs/kgqa-dataset.md`](kgqa-dataset.md). The three eval tiers (link-prediction /
-logical-consistency / KGQA) are cross-linked from `docs/ml-baselines.md`.
+[`docs/explanation/ml-baselines.md`](ml-baselines.md) and the dataset composition in
+[`docs/archive/kgqa-dataset.md`](kgqa-dataset.md). The three eval tiers (link-prediction /
+logical-consistency / KGQA) are cross-linked from `docs/explanation/ml-baselines.md`.

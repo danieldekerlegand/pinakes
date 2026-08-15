@@ -1,6 +1,6 @@
 """The `/api/summaries/*` routes — progressive summary/detail loading.
 
-Ported off `server/routes/summaries.ts` (docs/UNIFIED-PROJECT-PLAN.md §7). The
+Ported off `server/routes/summaries.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7). The
 projection, the pagination and the per-domain loader are
 :mod:`pinakes.lexicons.summary`; what lives here is the HTTP wiring — map a
 domain, read `offset`/`limit`, format the two refusals.

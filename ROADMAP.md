@@ -8,13 +8,13 @@
 **Status:** Feature-complete & architecturally consolidated — the atlas *engine* is built and the
 corpus is populated (14/15 domains at target); now in a **production-hardening + data-growth** tail
 with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
-([`docs/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/DECISION-D4-CLDF-AND-WIKIBASE.md)): ingest the
+([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)): ingest the
 published CLDF corpora instead of hand-curating them, tier by licence **at ingest**, and adopt
 **Wikibase** as the canonical store · **Last updated:** 2026-08-11
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/roadmap/`](docs/roadmap/)) and the architecture-rewrite plan
-([`docs/UNIFIED-PROJECT-PLAN.md`](docs/UNIFIED-PROJECT-PLAN.md)). Every phase both of those
+([`docs/archive/UNIFIED-PROJECT-PLAN.md`](docs/archive/UNIFIED-PROJECT-PLAN.md)). Every phase both of those
 described has shipped; what remains — the production-verification pass, source-adapter breadth, and
 the last fabric verbs — is folded into the one **Milestones** list below rather than kept in a
 separate "next" section. Where those docs describe work as "planned/next," this file records what
@@ -56,7 +56,7 @@ go/no-go, with **Oxigraph + the Wikibase data model** as the documented fallback
 **⚠ How a licence attaches — restated by D4/F5.** Corpus tiering by licence happens **at ingest**,
 not at publication. Obligations propagate off-repo (pinakes → `lugh`'s training corpus → trained
 models; pinakes → `insimul` synthetic worlds), so a mis-stamped row cannot be repaired by a
-downstream filter. See [`docs/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/DECISION-D4-CLDF-AND-WIKIBASE.md) §4.
+downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md) §4.
 
 ## Current State
 
@@ -75,7 +75,7 @@ downstream filter. See [`docs/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/DECISION-D
   (see Phase B). This is honestly flagged in the live `/api/data-quality` coverage report.
 - **The curated spine is the expensive half, and D4(a) retires it.** 1,099 hand-curated language
   rows + 543 family rows stand against Glottolog's published, maintained catalogue — and
-  [`docs/corpus-tier-report.md`](docs/corpus-tier-report.md) shows the spend is not buying
+  [`docs/explanation/corpus-tier-report.md`](docs/explanation/corpus-tier-report.md) shows the spend is not buying
   provenance quality: **552/1,099** languages and **0/543** families are QID-anchored *and*
   reference-backed. Phase B ingests the substrate (`113`) and Phase B's `119` retires the
   superseded rows into it, gated on a committed superseded/additive/unmatched delta report.
@@ -122,7 +122,7 @@ The TS→Python rewrite + fabric integration, driven by Chief (`10`–`91`).
 | ✅ | Extract `lugh` — training/ML workspace → private `lugh` repo as `lugh:agent:finetune` | `chief/90-extract-lugh` |
 | ✅ | Repatriate koine config — self-describing participant config in-repo | `chief/90-repatriate-koine-config` |
 | ✅ | Publish corpus artifact — versioned corpus release/DOI surface | `chief/91` |
-| ⬜ | **Rust/Go hot path** — `pyo3` bulk-transform accel; **Deferred** — re-evaluate only if corpus profiling justifies (acquisition is 96–99% network-bound; see [`docs/acquisition-throughput.md`](docs/acquisition-throughput.md)) | — *(deferred, unscheduled)* |
+| ⬜ | **Rust/Go hot path** — `pyo3` bulk-transform accel; **Deferred** — re-evaluate only if corpus profiling justifies (acquisition is 96–99% network-bound; see [`docs/explanation/acquisition-throughput.md`](docs/explanation/acquisition-throughput.md)) | — *(deferred, unscheduled)* |
 
 ### Product & feature track — ✅ complete (Phases 1–15, one data gap)
 
@@ -148,7 +148,7 @@ atlas PRD; 7–15 the deep-history PRD.
 | ✅ | Convergence — data-layer schema + Python ingest/graph + app graph integration + operationalize | Ralph `data-layer-convergence`/`pinakes-convergence-python`/`graph-app-integration`/`operationalize-graph` |
 | 🚧 | 15 — Data population at scale — **14/15 domains at target**; `language-range-polygons` at **133/200** (no Wikidata polygons — closed in Phase B) | Ralph `data-population` |
 
-> The Feb-2026 [`COMPREHENSIVE_ROADMAP`](docs/roadmap/COMPREHENSIVE_ROADMAP.md) predates this
+> The Feb-2026 [`COMPREHENSIVE_ROADMAP`](docs/archive/roadmap/COMPREHENSIVE_ROADMAP.md) predates this
 > work; its "2/6 domains / Phase-6 pending" status is **superseded** — those domains and polish
 > shipped in Phases 7–15. It is retained as the original atlas vision.
 
@@ -156,24 +156,24 @@ atlas PRD; 7–15 the deep-history PRD.
 
 The atlas *engine* is complete and the corpus is populated; this phase turns a working, unit-gated
 engine into a **browser-verified, asset-complete, citable** production atlas. Source:
-[`prd-pinakes-deep-history-roadmap.md`](docs/roadmap/prd-pinakes-deep-history-roadmap.md) §16 /
+[`prd-pinakes-deep-history-roadmap.md`](docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md) §16 /
 §"Not yet hardened" / §15.
 
 | Status | Milestone | Tasklist |
 |---|---|---|
-| ✅ | Browser-verify the UI against the **populated** graph — `npm run graph:up`/`dev:full` + `smoke:graph` + Playwright; the unit-test-gated UI stories confirmed against real data (§16, §"Not yet hardened") · M — **37 browser tests across 9 specs, green both graph-up and graph-down**; per-story coverage *and the surfaces still unverified*: [`browser-verification-coverage.md`](docs/browser-verification-coverage.md), bring-up: [`populated-graph-runbook.md`](docs/populated-graph-runbook.md) | `chief/100-browser-verify-populated-graph` |
+| ✅ | Browser-verify the UI against the **populated** graph — `npm run graph:up`/`dev:full` + `smoke:graph` + Playwright; the unit-test-gated UI stories confirmed against real data (§16, §"Not yet hardened") · M — **37 browser tests across 9 specs, green both graph-up and graph-down**; per-story coverage *and the surfaces still unverified*: [`browser-verification-coverage.md`](docs/explanation/browser-verification-coverage.md), bring-up: [`populated-graph-runbook.md`](docs/runbooks/populated-graph-runbook.md) | `chief/100-browser-verify-populated-graph` |
 | ⬜ | Source **real assets** to replace the speculative fallbacks — IPA/music-pronunciation audio, glTF/3D artifact models (§14.2/§14.3, §16) · M/L | `chief/101-source-real-media-assets` *(proposed)* |
 | ⬜ | Publish the **first** versioned **DOI** dataset snapshot off the populated corpus (§16, §12.4) · S | `chief/102-first-doi-dataset-snapshot` *(proposed)* |
 | ⬜ | ⚠️ **Security tail (human-only)** — rotate the exposed Gemini/Google-Translate keys, purge `.env` from git history + force-push (`security-hardening` closed everything else; this is the one open, key-custody item) · S | `chief/103-rotate-keys-purge-env-history` *(proposed)* |
 | ⬜ | Legacy `tsc` cleanup — the 145 pre-existing `npm run check` errors (§"Not yet hardened") · S | `chief/104-legacy-tsc-cleanup` *(proposed)* |
-| ⬜ | `EXPORT_DIR` unify — the blanket rename left the engine export under tracked `export/pinakes_engine` instead of gitignored `build/corpus` ([`UNIFIED-PROJECT-PLAN.md` §4](docs/UNIFIED-PROJECT-PLAN.md)) · S | `chief/105-export-dir-unify` *(proposed)* |
+| ⬜ | `EXPORT_DIR` unify — the blanket rename left the engine export under tracked `export/pinakes_engine` instead of gitignored `build/corpus` ([`UNIFIED-PROJECT-PLAN.md` §4](docs/archive/UNIFIED-PROJECT-PLAN.md)) · S | `chief/105-export-dir-unify` *(proposed)* |
 
 *Depends on:* the §15 populated corpus (shipped). The security tail is **human-only** — key custody
 and a history rewrite are not agent work — and does not block the other rows.
 
 ### Phase B — CLDF substrate ingest, licence tiering & population — ⬜ planned (scale: M/L)
 
-**Re-shaped by D4(a) on 2026-08-11** ([`docs/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/DECISION-D4-CLDF-AND-WIKIBASE.md)).
+**Re-shaped by D4(a) on 2026-08-11** ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)).
 The phase was written as *widening acquisition breadth around a hand-curated spine*; it is now the
 phase that **makes the published CLDF corpora the substrate and retires hand-curation into them**.
 Source: [`engine/docs/sources-linguistic.md`](engine/docs/sources-linguistic.md),
@@ -208,7 +208,7 @@ plus `117`/`118` (and needs live network egress for its acquire steps); `119` de
 ### Phase C — Fabric completion — ⬜ planned (scale: M)
 
 The last KCB/KGP verbs and the grant-enforcement seam the capability-bus doc lists as **"Not yet
-built."** Source: [`docs/capability-bus.md`](docs/capability-bus.md) §"Not yet built".
+built."** Source: [`docs/reference/capability-bus.md`](docs/reference/capability-bus.md) §"Not yet built".
 
 | Status | Milestone | Tasklist |
 |---|---|---|
@@ -223,7 +223,7 @@ transitional advertisement in `112`; lugh `210` is the consumer waiting on `115`
 
 ### Phase D — Wikibase as the canonical store — ⬜ planned (scale: L — a 2–3 month program)
 
-**Decided by D4(b) on 2026-08-11** ([`docs/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/DECISION-D4-CLDF-AND-WIKIBASE.md) §5).
+**Decided by D4(b) on 2026-08-11** ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md) §5).
 Wikibase natively models **statements + qualifiers + references + ranks**, so *"true at time T,
 place P, per source S"* becomes a primitive instead of a TSV convention every reader reconstructs,
 and two competing classifications become two ranked statements instead of a resolution the corpus
@@ -268,7 +268,7 @@ not the spine `119` retires).
 
 Smaller open threads noted across the docs, none big enough to anchor a phase on its own:
 
-- **Linguistic-distance algorithm depth** ([`docs/LINGUISTIC_DISTANCE_FEATURE.md`](docs/LINGUISTIC_DISTANCE_FEATURE.md) §"Future Enhancements") — LexStat sound-correspondence cognate detection; explicit cognate-set modelling; Needleman-Wunsch alignment; a borrowing filter; Swadesh-list weighting; permutation/bootstrapping significance tests; a composite metric adding temporal-depth + semantic-shift to lexical/genealogical/geographic distance; plus the two unbuilt performance items (distance **caching** + **parallel** matrix computation).
+- **Linguistic-distance algorithm depth** ([`docs/explanation/LINGUISTIC_DISTANCE_FEATURE.md`](docs/explanation/LINGUISTIC_DISTANCE_FEATURE.md) §"Future Enhancements") — LexStat sound-correspondence cognate detection; explicit cognate-set modelling; Needleman-Wunsch alignment; a borrowing filter; Swadesh-list weighting; permutation/bootstrapping significance tests; a composite metric adding temporal-depth + semantic-shift to lexical/genealogical/geographic distance; plus the two unbuilt performance items (distance **caching** + **parallel** matrix computation).
 - **§17 "new horizons"** — public launch (performance/SEO, onboarding, **WCAG** audit); community & social (shared collections, discussion, contribution reputation); **native/mobile & offline field-research** mode; **ML-driven discovery** of non-obvious cross-cultural links from the graph.
 - **Un-integrated raw data** sitting in [`data/archive/`](data/archive/) (contact-phenomena, proto-language lists, migration/origin sets) — promote into the canonical corpus where vetted.
 - **Canonical-schema field promotion** — lift stable attribute-facts into first-class canonical-schema fields as domains mature.
@@ -303,16 +303,16 @@ No open *autonomous* work remains in this repo; the tail above is human-directed
 ## Related Docs
 
 **Consolidated roadmap history** (superseded by this file, kept for detail) — [`docs/roadmap/`](docs/roadmap/):
-- [`prd-pinakes-deep-history-roadmap.md`](docs/roadmap/prd-pinakes-deep-history-roadmap.md) — Phases 7–15 + §16/§17 next-work (the Phase-A/B source).
-- [`prd-pinakes-roadmap.md`](docs/roadmap/prd-pinakes-roadmap.md) — Phases 1–6 product PRD (all ✅).
-- [`COMPREHENSIVE_ROADMAP.md`](docs/roadmap/COMPREHENSIVE_ROADMAP.md) — original Feb-2026 atlas vision (historical).
+- [`prd-pinakes-deep-history-roadmap.md`](docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md) — Phases 7–15 + §16/§17 next-work (the Phase-A/B source).
+- [`prd-pinakes-roadmap.md`](docs/explanation/roadmap/prd-pinakes-roadmap.md) — Phases 1–6 product PRD (all ✅).
+- [`COMPREHENSIVE_ROADMAP.md`](docs/archive/roadmap/COMPREHENSIVE_ROADMAP.md) — original Feb-2026 atlas vision (historical).
 
 **Architecture & reference records** (living docs, kept in place):
-- [`docs/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/DECISION-D4-CLDF-AND-WIKIBASE.md) — **decision D4**: ingest CLDF, tier by licence at ingest, adopt Wikibase as canonical (the Phase-B re-shape + Phase-D source).
-- [`docs/UNIFIED-PROJECT-PLAN.md`](docs/UNIFIED-PROJECT-PLAN.md) — the TS→Python rewrite + repo-restructure plan (executed).
-- [`docs/LUGH-EXTRACTION-PLAN.md`](docs/LUGH-EXTRACTION-PLAN.md) · [`docs/ML-EXTRACTION-ANALYSIS.md`](docs/ML-EXTRACTION-ANALYSIS.md) — the `lugh` extraction plan + decision.
-- [`docs/capability-bus.md`](docs/capability-bus.md) — the KCB manifest surface + the "Not yet built" list (the Phase-C source).
+- [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md) — **decision D4**: ingest CLDF, tier by licence at ingest, adopt Wikibase as canonical (the Phase-B re-shape + Phase-D source).
+- [`docs/archive/UNIFIED-PROJECT-PLAN.md`](docs/archive/UNIFIED-PROJECT-PLAN.md) — the TS→Python rewrite + repo-restructure plan (executed).
+- [`docs/explanation/LUGH-EXTRACTION-PLAN.md`](docs/explanation/LUGH-EXTRACTION-PLAN.md) · [`docs/archive/ML-EXTRACTION-ANALYSIS.md`](docs/archive/ML-EXTRACTION-ANALYSIS.md) — the `lugh` extraction plan + decision.
+- [`docs/reference/capability-bus.md`](docs/reference/capability-bus.md) — the KCB manifest surface + the "Not yet built" list (the Phase-C source).
 - [`engine/docs/sources-linguistic.md`](engine/docs/sources-linguistic.md) · [`engine/docs/sources-genetic.md`](engine/docs/sources-genetic.md) — vetted source candidates (the Phase-B source).
-- [`docs/LINGUISTIC_DISTANCE_FEATURE.md`](docs/LINGUISTIC_DISTANCE_FEATURE.md) — the distance engine + its future-enhancement list (wishlist source).
+- [`docs/explanation/LINGUISTIC_DISTANCE_FEATURE.md`](docs/explanation/LINGUISTIC_DISTANCE_FEATURE.md) — the distance engine + its future-enhancement list (wishlist source).
 - [`engine/PLAN.md`](engine/PLAN.md) — the acquisition engine's master plan.
-- [`docs/DATA-INVENTORY.md`](docs/DATA-INVENTORY.md) · [`docs/acquisition-throughput.md`](docs/acquisition-throughput.md).
+- [`docs/archive/DATA-INVENTORY.md`](docs/archive/DATA-INVENTORY.md) · [`docs/explanation/acquisition-throughput.md`](docs/explanation/acquisition-throughput.md).

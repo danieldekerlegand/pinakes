@@ -11,7 +11,7 @@
  * literal, so the numbers are tuned in ONE place.
  *
  * The priors are chosen to preserve every historically-emitted confidence value,
- * so introducing the rubric is data-neutral (see `docs/canonical-schema.md` §4.4).
+ * so introducing the rubric is data-neutral (see `docs/reference/canonical-schema.md` §4.4).
  */
 import confidenceRubricJson from "./confidence-rubric.json";
 import type { ConfidenceClassName } from "./generated/confidence-rubric";

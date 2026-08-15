@@ -13,7 +13,7 @@
 > **Stale on DVC.** Written before the flatten's Phase 0 removed DVC. The
 > `dvc-storage` remote referenced below no longer exists and the `*.dvc`
 > pointers are deleted, so the "shared DVC remote" option costs a fresh setup
-> rather than reusing what's there. See `docs/artifact-versioning.md`.
+> rather than reusing what's there. See `docs/archive/artifact-versioning.md`.
 
 **Question:** Pinakes's mission is *scraping + AI to produce and visualize large heterogeneous
 datasets* (a data hub). The `ml/` workspace (neurosymbolic training, SLM pilot, KFT provider)
@@ -123,7 +123,7 @@ If those four are acceptable, extraction is clean and one-directional. The estab
 5. **Register it as a fabric peer** (KCB provider / KFT provider) so Insimul dials it directly,
    per ADR-0001 — no code in Pinakes should import it.
 6. **Leave a stub/pointer** in Pinakes docs (README + ECOSYSTEM) naming the new repo as the
-   training consumer. *(Done — README, `docs/capability-bus.md`, and this banner.)*
+   training consumer. *(Done — README, `docs/reference/capability-bus.md`, and this banner.)*
 
 ## Decision checklist
 

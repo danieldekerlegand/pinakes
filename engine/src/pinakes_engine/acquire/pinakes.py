@@ -1,6 +1,6 @@
 """pinakes canonical nodes/edges export adapter.
 
-`pinakes <../../../../docs/engine-integration.md>`_ exports its
+`pinakes <../../../../docs/explanation/engine-integration.md>`_ exports its
 lexicons in the shared canonical shape (``docs/data-model.md``): a directory of
 typed, Neo4j-import-compatible TSVs, one file per node type under ``nodes/`` and
 one per edge type under ``edges/``. This adapter reads such an export *from local

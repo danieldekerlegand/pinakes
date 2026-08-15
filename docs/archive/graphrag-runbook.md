@@ -6,7 +6,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 Semantic search over the shared pinakes-engine graph: every node's
 name + aliases + description is embedded locally with a sentence-transformers

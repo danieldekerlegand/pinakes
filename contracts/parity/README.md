@@ -1,7 +1,7 @@
 # `contracts/parity/` — the Express → FastAPI parity baseline (frozen)
 
 The contract the Python service (`services/api`) was ported against, and still
-serves under (docs/UNIFIED-PROJECT-PLAN.md §5/§7; tasklist
+serves under (docs/archive/UNIFIED-PROJECT-PLAN.md §5/§7; tasklist
 `tasks/chief/30-api-shell-parity.json` US-1).
 
 **This baseline is frozen.** `tasks/chief/80-cutover.json` US-1 ported the last of
@@ -56,7 +56,7 @@ The TypeScript side — `harness.ts`, `shape.ts`, `parity.test.ts`,
 Do not edit these files to describe a new route. They describe what Express
 served; that is the whole of their value. A route added to the Python service
 today is specified by `GET /api/openapi.json`
-(`services/api/src/pinakes/openapi_spec.py`, snapshotted at `docs/openapi.json`)
+(`services/api/src/pinakes/openapi_spec.py`, snapshotted at `docs/reference/openapi.json`)
 and covered by its own tests under `services/api/tests/`. The only legitimate
 edit here is a deletion — retiring a route the baseline promised, which is a
 decision to break a client, not a bookkeeping change.

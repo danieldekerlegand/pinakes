@@ -13,8 +13,8 @@ them (`coverage-report.ts`, `corpus-tier-report.ts`, `export-for-engine.ts`).
 **Each has a Python twin that serves the live route, and nothing binds them at compile
 time.** `pinakes.analytics.quality` answers `/api/data-quality`;
 `pinakes.lexicons.canonical_edges` backs `/api/relationships/*`. What holds them together
-is the committed artifacts they both reproduce — `docs/coverage-report.json`,
-`docs/corpus-tier-report.json`, and the `5,836 canonical edges / 1,531 skips` counts —
+is the committed artifacts they both reproduce — `docs/reference/coverage-report.json`,
+`docs/reference/corpus-tier-report.json`, and the `5,836 canonical edges / 1,531 skips` counts —
 asserted on this side by `lib/*.test.ts` and on that side by
 `services/api/tests/test_{data_quality,canonical_edges}.py`. **If you change a rule in one,
 change it in the other and re-run both**; a silent divergence here shows up as a report
@@ -61,7 +61,7 @@ full-tree scan (`npm run secret-scan`, CI mode); `--staged` = staged-only
 - **Wiring:** pre-commit hook at `.githooks/pre-commit` (installed by the
   `prepare` npm script → `git config core.hooksPath .githooks`, so it also arms on
   a fresh `npm install`); CI at `.github/workflows/secret-scan.yml`. Full setup +
-  rule list in `docs/SECURITY.md` "Secret scanning".
+  rule list in `docs/explanation/SECURITY.md` "Secret scanning".
 - **Rules are high-confidence on purpose.** Provider-prefixed keys, private-key
   blocks, and secret-named assignments gated on Shannon entropy (≥ 3.5 bits/char,
   ≥ 20 chars, mixed char classes). This is what lets a full-tree scan of all 1400+
@@ -109,14 +109,14 @@ optional). Rules:
   ~6 tests) — the adapter parses the extra columns fine (plain string columns).
 - **GOTCHA — `export-for-engine.ts` contains literal NUL bytes** (`\x00`) as the edge
   sort-key separator, so plain `grep` reports it as a binary file — use `grep -a` / `rg --text`.
-- After any change here, regenerate `docs/engine-export-manifest.json`
+- After any change here, regenerate `docs/reference/engine-export-manifest.json`
   (`npx tsx scripts/export-for-engine.ts`) and run `npm run convergence-qa` — a
   live-corpus test asserts `snapshot.provenance` equals a fresh build's.
 
 ## Populated-graph bring-up — `graph-env.sh` / `graph-up.sh` / `dev-full.sh` (pinakes:100 US-1)
 
 The three shell scripts here are the **one-command bring-up** of the stack against real
-corpus data. Full runbook: [`docs/populated-graph-runbook.md`](../docs/populated-graph-runbook.md).
+corpus data. Full runbook: [`docs/runbooks/populated-graph-runbook.md`](../docs/runbooks/populated-graph-runbook.md).
 
 - **`graph-env.sh` is SOURCED, never run.** It resolves `$PINAKES_ROOT`, the `NEO4J_*`
   credential and `$PINAKES_ENGINE_CORPUS` with `:=` defaults, and both other scripts source
@@ -227,7 +227,7 @@ Live output: `build/corpus/entity-grounding/snapshot.json` (gitignored). Run wit
   `manifest{counts,created,signing,license_policy}`, and `buildAssertions` mints one
   `exact_match(pinakes:ent:<type>.<local>, wikidata:ent:<QID>)` claim per QID-bearing entity.
   Normalization lives in `@contracts/kgp` — **never hand-roll a claim or pack hash**; `contractVersion`
-  is `2.0.0` (the envelope broke, the records did not). Full contract: `docs/grounding-pack.md`.
+  is `2.0.0` (the envelope broke, the records did not). Full contract: `docs/explanation/grounding-pack.md`.
 
 ## Insimul grounding pack (insimul-bridge US-002)
 
@@ -238,7 +238,7 @@ re-wraps the result in Insimul's own envelope. Two envelopes are unavoidable: `@
 (the project's former name) as **zod literals**, so a single document cannot satisfy both. The
 KGP `pack_id` rides across in `x_pinakes.kgpPackId`. Run: `npm run insimul-pack [-- --domains
 culture,place,language --license-classes CC0,CC-BY --out <dir> --emit-fixture]`. Full contract:
-[`docs/grounding-pack.md`](../docs/grounding-pack.md) "The Insimul projection".
+[`docs/explanation/grounding-pack.md`](../docs/explanation/grounding-pack.md) "The Insimul projection".
 
 - **`SEED_MAPPINGS` resolves its registry entry THROUGH the in-repo bridge mapping**
   (`contracts/bridge-insimul.json`, 90-repatriate-koine-config US-2) — a seed names a canonical
@@ -283,7 +283,7 @@ culture,place,language --license-classes CC0,CC-BY --out <dir> --emit-fixture]`.
 
 `export-for-engine.ts` emits `build/corpus/{nodes,edges}/<type>.tsv`
 (gitignored) + `manifest.json`, and a committed manifest snapshot at
-`docs/engine-export-manifest.json`. It reuses `@contracts/lexicon-mapping` (node
+`docs/reference/engine-export-manifest.json`. It reuses `@contracts/lexicon-mapping` (node
 `target`/`property` dispositions) and `./lib/canonical-edges`
 (`extractAllCanonicalEdges`) for edges. **csid is QID-anchored (US-005):** a row with a
 non-blank `wikidata_qid` mints `cs:<node-type>:<QID>` (a known QID *is* the identity per
@@ -300,7 +300,7 @@ Output is idempotent (rows sorted, no wall-clock written). Combined `*coordinate
 
 - **GOTCHA — QID-anchoring is snapshot-neutral for the export MANIFEST but not the
   reconciliation report.** The manifest holds only counts + pinakesId-keyed unresolved samples (no
-  csid strings), so if no dedup counts move it stays byte-identical. `docs/reconciliation-report.json`
+  csid strings), so if no dedup counts move it stays byte-identical. `docs/reference/reconciliation-report.json`
   lists csids, so it DOES change — regenerate it (`npx tsx scripts/reconciliation-report.ts`).
   The write-back round-trip stays a 0-change no-op because `import-from-engine.ts` keys on
   `pinakes_id` (unchanged), and `csid` is in `NON_WRITEBACK_FIELDS`.
@@ -317,7 +317,7 @@ Output is idempotent (rows sorted, no wall-clock written). Combined `*coordinate
   is one, else `STUB_TYPE_BY_SOURCE_FILE[sourceFile]` (both endpoints unresolved), else
   `DEFAULT_STUB_TYPE` (`culture`). Minted **once per id** (`idIndex` first-wins), so no
   `ambiguousPinakesIds` / `duplicateCsids` regression — only `edgesWithUnresolvedEndpoint`
-  moves (→0; re-baseline `docs/convergence-qa-baseline.json`). Manifest gains
+  moves (→0; re-baseline `docs/reference/convergence-qa-baseline.json`). Manifest gains
   `diagnostics.stubNodes{Minted,ByType,Samples}`. Stubs have no lexicon row, so the write-back
   round-trip still no-ops (import keys on `pinakes_id`; a stub id matches nothing → skipped).
   `reconciliation-report.json` reads **lexicons**, not the export, so it is unchanged by stubs.
@@ -369,7 +369,7 @@ into `data/source/lexicons/*.tsv` via the **reverse** of the US-002 `target` map
 lexiconsDir, {overwrite})` is pure (returns edited in-memory files + a report);
 `writeWriteBack`/`runWriteBack` do the filesystem side. Report →
 `build/corpus/writeback/report.json` (gitignored). Full contract + ownership table:
-[`docs/canonical-schema.md` §9](../docs/canonical-schema.md).
+[`docs/reference/canonical-schema.md` §9](../docs/reference/canonical-schema.md).
 
 - **Only fills blanks by default** (enrichment). A differing curated cell is a **conflict** —
   reported (`report.conflicts`), never silently resolved; `{overwrite:true}` / `--overwrite`
@@ -432,7 +432,7 @@ committed `scripts/data/civilizations-additions.tsv`, derived from the US-002 ac
 corpus). `buildCultureAdditions(parsedFile, candidates)` is pure; `runCultureAdditions` /
 `loadCultureAdditions` do the fs side. Report →
 `build/corpus/writeback/civilizations-additions-report.json` (gitignored); committed
-summary: [`docs/civilizations-writeback.md`](../docs/civilizations-writeback.md).
+summary: [`docs/reference/civilizations-writeback.md`](../docs/reference/civilizations-writeback.md).
 
 - **Generic path — `--add-rows <file> --target <lexicon.tsv>`** (data-population at scale,
   US-002+): same append-only/idempotent machinery for **any** node lexicon, not just
@@ -464,8 +464,8 @@ summary: [`docs/civilizations-writeback.md`](../docs/civilizations-writeback.md)
   and copies `wikidata_qid`/`confidence`; import never writes any of them back).
 - **GOTCHA — after changing any `data/source/lexicons/*.tsv` row/column count, regenerate BOTH committed
   snapshots** or their live-corpus parity tests fail: `npx tsx scripts/export-for-engine.ts`
-  (→ `docs/engine-export-manifest.json`) **and** `npx tsx scripts/reconciliation-report.ts`
-  (→ `docs/reconciliation-report.json`). Adding a mapped column also needs its
+  (→ `docs/reference/engine-export-manifest.json`) **and** `npx tsx scripts/reconciliation-report.ts`
+  (→ `docs/reference/reconciliation-report.json`). Adding a mapped column also needs its
   `contracts/lexicon-mapping.json` disposition (totality test) — `npx tsc -p scripts/tsconfig.json`
   won't catch that; `contracts/lexicon-mapping.test.ts` will.
 
@@ -534,7 +534,7 @@ per-record cell map (never hand-type TSV with many JSON columns — one stray ta
 - **GOTCHA — a node-lexicon row change cascades into the private `lugh` repo, not just `docs/`.**
   The two-snapshot rule below is incomplete: five more committed manifests are built from the live
   corpus and asserted against a fresh build by lugh's tests — they moved there with the `ml/`
-  workspace (`docs/LUGH-EXTRACTION-PLAN.md`). After changing any node lexicon, regenerate them
+  workspace (`docs/explanation/LUGH-EXTRACTION-PLAN.md`). After changing any node lexicon, regenerate them
   **in your lugh checkout**: `pinakes-export-triples`, `pinakes-export-verbalizations`,
   `pinakes-export-kgqa`, then `pinakes-export-queries`, then `pinakes-eval-kgqa` — **in that
   order**, because the later ones read the splits the earlier ones write. Their tests are
@@ -683,7 +683,7 @@ cheap gate (header reads only, no export build): it runs `assertValidCanonicalSc
   row (non-blank `wikidata_qid`-mapped cell) missing `source`/`source_url`/`retrieved_at`/`confidence`;
   it reads the **lexicons**, NOT the export (which force-blanks `source_url`/`retrieved_at`), and uses
   the per-file mapping so it generalises across domains without hard-coded column names; (3) **dedup
-  regression** (`detectRegressions`) — a monotone ratchet against `docs/convergence-qa-baseline.json`
+  regression** (`detectRegressions`) — a monotone ratchet against `docs/reference/convergence-qa-baseline.json`
   (`duplicateCsids`, `ambiguousPinakesIds`, `edgesWithUnresolvedEndpoint`, reconciliation
   `ambiguous`). The id-overlap / unreconciled / provenance-coverage numbers stay informational.
 - **GOTCHA — the dedup ratchet is a baseline, not a zero.** The live corpus already has
@@ -702,15 +702,15 @@ cheap gate (header reads only, no export build): it runs `assertValidCanonicalSc
   simulate an unmapped file. See `convergence-qa.test.ts`.
 - Artifact (`convergence-qa.{json,md}`) lands in the gitignored `build/corpus/convergence/`
   tree — no committed snapshot (the metrics track the live corpus, so a snapshot would need
-  constant re-sync). CI runbook: `docs/canonical-schema.md` §10.
+  constant re-sync). CI runbook: `docs/reference/canonical-schema.md` §10.
 
 ## Coverage report vs roadmap targets (US-008)
 
 `coverage-report.ts` compares actual lexicon row counts against the roadmap /
 data-population **targets** per domain and flags any domain still under target. It emits two
-committed artifacts — `docs/coverage-report.json` (deterministic, no timestamp; asserted
+committed artifacts — `docs/reference/coverage-report.json` (deterministic, no timestamp; asserted
 against the live corpus by `scripts/lib/data-quality-scorer.test.ts`) and
-`docs/coverage-report.md` (human table). Re-run `npx tsx scripts/coverage-report.ts` after any
+`docs/explanation/coverage-report.md` (human table). Re-run `npx tsx scripts/coverage-report.ts` after any
 data change that moves a target domain's count, or the parity test fails.
 
 - **Targets + comparison live in `lib/`, not here.** `ROADMAP_TARGETS`, the pure
@@ -723,7 +723,7 @@ data change that moves a target domain's count, or the parity test fails.
   together by the committed artifacts they both reproduce, asserted here by
   `lib/data-quality-scorer.test.ts` and there by `services/api/tests/test_data_quality.py`.
 - **Two target kinds:** `kind: "roadmap"` = the hard §8/§15 numbers from
-  docs/roadmap/prd-pinakes-deep-history-roadmap.md; `kind: "breadth"` = the credible-breadth goals
+  docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md; `kind: "breadth"` = the credible-breadth goals
   the US-003..005 stories set for domains the roadmap describes only qualitatively
   ("foundational corpus"). Each carries a `source` string. When you add a domain target, add it
   to `ROADMAP_TARGETS` and regenerate the committed report.
@@ -747,7 +747,7 @@ everything else) and a **dry-run** estimate — no network, no live graph — of
 export lands: `matched` (global anchor), `likely-new` (unique name key), or `ambiguous`
 (blocking-key collision, listed with competing candidates, **never auto-merged**). Output:
 `build/corpus/reconciliation/{keys.tsv,report.json}` (gitignored) + a committed
-snapshot `docs/reconciliation-report.json` (ambiguities bounded to 50). `buildReconciliation()`
+snapshot `docs/reference/reconciliation-report.json` (ambiguities bounded to 50). `buildReconciliation()`
 is pure over a lexicons dir; it reuses `mintCsid`/`normaliseConfidence` from
 `export-for-engine.ts`. **Gotcha:** the committed snapshot is asserted against the live
 corpus by a test — re-run the CLI (`npx tsx scripts/reconciliation-report.ts`) after any
@@ -791,8 +791,8 @@ and `--apply` fills the blanks from it.
   QID-bearing row**, so an accepted row MUST end up with every provenance cell non-blank (it
   does — pre-existing or newly filled). Idempotent: re-running `--apply` adds 0.
 - **GOTCHA — filling a QID re-mints the csid** (`cs:<type>:<id>` → `cs:<type>:<QID>`), so after
-  `--apply` regenerate BOTH `docs/engine-export-manifest.json` and
-  `docs/reconciliation-report.json` and run `npm run convergence-qa`. A backfilled QID that
+  `--apply` regenerate BOTH `docs/reference/engine-export-manifest.json` and
+  `docs/reference/reconciliation-report.json` and run `npm run convergence-qa`. A backfilled QID that
   collides with an existing same-type QID would create a `duplicateCsids` regression the gate
   blocks — none occurred, but verify the diagnostics after a fresh batch.
 - The matched-share ceiling (why one pass lands ~37%, not ≥50%) is documented in
@@ -872,7 +872,7 @@ Reusable rules for any future id-collision cleanup:
   being silently dropped from BOTH the export and reconciliation (`buildReconciliationKeys`
   `duplicateCsidsDropped`). Making them distinct surfaces them in reconciliation, where near-dups
   sharing an ISO/collective code legitimately block-collide → `reconciliationAmbiguous` rose
-  242→302. That is a **deliberate, explained** re-baseline of `docs/convergence-qa-baseline.json`
+  242→302. That is a **deliberate, explained** re-baseline of `docs/reference/convergence-qa-baseline.json`
   (`npm run convergence-qa:baseline`), not a regression to hide. Lowering it is a follow-up
   glottocode/ISO-enrichment task.
 

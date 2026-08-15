@@ -1,6 +1,6 @@
 """The `/api/citations` route group — an academic citation for one entity.
 
-Ported off `server/routes/citations.ts` (docs/UNIFIED-PROJECT-PLAN.md §7). The
+Ported off `server/routes/citations.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7). The
 rendering is :mod:`pinakes.collab.citations` and the corpus lookup is
 :mod:`pinakes.collab.citable`; what lives here is the HTTP wiring — resolve a
 domain, pick a format, stream the result as an attachment.

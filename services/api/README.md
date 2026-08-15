@@ -2,10 +2,10 @@
 
 The **`pinakes`** package: routing, auth, request/response shaping, and serving
 the built React client. The rewrite target for today's `server/` (TS/Express)
-([`docs/UNIFIED-PROJECT-PLAN.md` §4/§5](../../docs/UNIFIED-PROJECT-PLAN.md)).
+([`docs/archive/UNIFIED-PROJECT-PLAN.md` §4/§5](../../docs/archive/UNIFIED-PROJECT-PLAN.md)).
 Distinct from `pinakes_engine` in [`engine/`](../../engine/) and from the ML/training
 workspace, which now lives in the private `lugh` repo (see
-[`docs/LUGH-EXTRACTION-PLAN.md`](../../docs/LUGH-EXTRACTION-PLAN.md)).
+[`docs/explanation/LUGH-EXTRACTION-PLAN.md`](../../docs/explanation/LUGH-EXTRACTION-PLAN.md)).
 
 **Status: the cutover is done — 306/306 baseline routes are served here** and
 the 501 catalog is empty (pinakes:80 US-1). This process serves the built React

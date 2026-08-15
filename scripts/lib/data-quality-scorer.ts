@@ -10,8 +10,8 @@
  *
  * The serving side is now Python: `services/api/src/pinakes/analytics/quality.py`
  * answers `/api/data-quality`. The two implementations are held together by the
- * committed artifacts they both reproduce — `docs/coverage-report.json` and
- * `docs/corpus-tier-report.json`, asserted here by `data-quality-scorer.test.ts`
+ * committed artifacts they both reproduce — `docs/reference/coverage-report.json` and
+ * `docs/reference/corpus-tier-report.json`, asserted here by `data-quality-scorer.test.ts`
  * and there by `services/api/tests/test_data_quality.py`.
  */
 import fs from "node:fs";

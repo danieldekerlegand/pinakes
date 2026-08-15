@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,7 +12,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 **Neurosymbolic roadmap Phase 5 (row 5.4), US-004.** The go/no-go that closes the
 `scallop-pilot` PRD and shapes the next one. It compares the two neurosymbolic
@@ -26,7 +26,7 @@ reports a clear recommendation.
   training queries.
 - **Scallop side:** `ml/src/pinakes_ml/scallop_train.py` (US-003), the
   `minmaxprob` provenance implemented engine-free + differentiable in torch. Results:
-  [`docs/ml-baselines.md`](ml-baselines.md) (the `SCALLOP-PILOT` block).
+  [`docs/explanation/ml-baselines.md`](ml-baselines.md) (the `SCALLOP-PILOT` block).
 - **DeepProbLog side:** `ml/src/pinakes_ml/deepproblog_pilot.py` +
   `pinakes-deepproblog` (US-004). DeepProbLog's inference **backend is ProbLog**;
   its neural annotated disjunctions only replace a fact's fixed probability with a
@@ -76,7 +76,7 @@ to run at full corpus scale anyway, which is the finding, not an omission.
 
 | System | MRR | Hits@1 | Hits@10 | Source |
 | --- | --- | --- | --- | --- |
-| PyKEEN TransE (baseline floor) | 0.0071 | 0.0000 | 0.0111 | `docs/ml-baselines.md` |
+| PyKEEN TransE (baseline floor) | 0.0071 | 0.0000 | 0.0111 | `docs/explanation/ml-baselines.md` |
 | Neural predicate, rule OFF (ablation) | 0.0062 | 0.0000 | 0.0087 | US-003 |
 | **Scallop** rule-guided (neural + ancestor) | 0.0060 | 0.0000 | 0.0087 | US-003 |
 | **DeepProbLog** rule-guided, full corpus | — | — | — | intractable (§3) |

@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,7 +12,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 Neurosymbolic roadmap **Phase 5, US-001** (roadmap row 5.4) — the first step of
 the neurosymbolic pilot. Loads the canonical corpus into
@@ -233,7 +233,7 @@ is taken.
   (`ml/data/embeddings/<model>/entity_embeddings.npy`, US-003 baselines), the triples
   splits (`ml/data/triples/`), and the US-002 training queries
   (`ml/data/queries/queries.jsonl`)
-- **Outputs:** the comparison block in `docs/ml-baselines.md`
+- **Outputs:** the comparison block in `docs/explanation/ml-baselines.md`
   (`SCALLOP-PILOT` markers) + a git-ignored run summary in `ml/artifacts/scallop-pilot/`
 
 ## The model
@@ -319,13 +319,13 @@ result — an acceptable US-003 outcome per the PRD; the DeepProbLog feasibility
 - No committed metrics snapshot + live gate (unlike the verbalization/kgqa/baseline
   manifests): torch training metrics are not byte-reproducible across platforms, so
   the committed artifacts are the **config** + the **comparison analysis** (this
-  section + the `docs/ml-baselines.md` block), the same stance as the QLoRA pipeline.
+  section + the `docs/explanation/ml-baselines.md` block), the same stance as the QLoRA pipeline.
 
 ## Regenerating
 
 Run `cd ml && uv run pinakes-train-scallop` (needs the DVC-tracked embeddings +
 splits + queries; `uv run --project ml dvc pull` first). It upserts the
-`SCALLOP-PILOT` block in `docs/ml-baselines.md` and writes the git-ignored run
+`SCALLOP-PILOT` block in `docs/explanation/ml-baselines.md` and writes the git-ignored run
 summary. No `ml/data` re-pin (it reads the existing DVC data, writes only to
 `ml/artifacts/`). A `pinakes-train-baselines` re-run preserves this block (the
 same cooperating-CLIs discipline as the KGQA tier-3 section).

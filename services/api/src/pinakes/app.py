@@ -1,6 +1,6 @@
 """The `pinakes` FastAPI application factory.
 
-The shell the Express backend is ported into (docs/UNIFIED-PROJECT-PLAN.md §5,
+The shell the Express backend is ported into (docs/archive/UNIFIED-PROJECT-PLAN.md §5,
 §7). :func:`create_app` wires four things, in an order that matters:
 
 1. **routers** — every module under :mod:`pinakes.routers` is discovered and

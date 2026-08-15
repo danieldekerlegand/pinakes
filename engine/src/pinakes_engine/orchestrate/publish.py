@@ -1,7 +1,7 @@
 """Package the repo-root ``build/corpus`` as a versioned, verifiable release artifact.
 
 This is the producer half of the pinakes → consumer corpus handoff
-(``docs/LUGH-EXTRACTION-PLAN.md``). DVC is gone (``docs/artifact-versioning.md``),
+(``docs/explanation/LUGH-EXTRACTION-PLAN.md``). DVC is gone (``docs/archive/artifact-versioning.md``),
 so a consumer that needs the canonical node/edge corpus does not check out a
 pointer — it downloads a published tarball and verifies it. That makes two things
 this module's job:

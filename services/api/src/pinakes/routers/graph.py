@@ -1,6 +1,6 @@
 """The `/api/graph/*` route group, served from the in-process engine.
 
-The first port off the Express backend (docs/UNIFIED-PROJECT-PLAN.md §5, Phase 1)
+The first port off the Express backend (docs/archive/UNIFIED-PROJECT-PLAN.md §5, Phase 1)
 and the template the later ones follow: one file, auto-registered, thin over
 :mod:`pinakes.engine`. Every handler here is an adapter — parse the query string
 the way the Express route did, call one engine function, map the two engine error

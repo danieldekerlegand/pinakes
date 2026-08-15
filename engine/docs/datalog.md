@@ -511,7 +511,7 @@ The middle two port pinakes's cross-domain and genetic–linguistic correlation
 logic into the shared graph (T-LS-US-005). `genetic_linguistic_correlation/2`
 derives only the *qualitative* pairing; the numeric overlap score (region-polygon
 intersection, notable divergences) stays a CPU-domain computation in the
-TypeScript engine, per `docs/engine-integration.md`.
+TypeScript engine, per `docs/explanation/engine-integration.md`.
 
 **Temporal relations are rules, not stored edges (T-SR-US-001).** Materialising
 pairwise `CONTEMPORARY_WITH`/`PRECEDES`/`FOLLOWS` is quadratic — 5.57M of 5.58M

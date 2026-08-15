@@ -20,7 +20,7 @@
  *   and dialect tier — a relation's signature is immutable once published, because
  *   changing it would silently change every dependent claim id;
  * - the **KINP identifier forms** ({@link csidToKinpCurie}, {@link curieToIri}) —
- *   `csid` *is* a KINP entity CURIE, per `docs/canonical-schema.md` §3.1;
+ *   `csid` *is* a KINP entity CURIE, per `docs/reference/canonical-schema.md` §3.1;
  * - the **§7.1 license-class policy** ({@link licensePolicyFor}) — the admission
  *   allowlist a pack manifest carries. KGP 0.3.0 adopted this policy *from* pinakes, so
  *   the names here are the spec's, mapped onto the SPDX ids the corpus already stamps.
@@ -185,7 +185,7 @@ export function assertRelationAllowed(relation: string, dialect: KnowledgeDialec
 }
 
 // ---------------------------------------------------------------------------
-// KINP identifier forms (identity.md §3; docs/canonical-schema.md §3.1)
+// KINP identifier forms (identity.md §3; docs/reference/canonical-schema.md §3.1)
 // ---------------------------------------------------------------------------
 
 /** Percent-encode one character as lowercase `%XX` of its UTF-8 bytes. */
@@ -197,7 +197,7 @@ function percentEncode(char: string): string {
  * Derive a KINP `<local-id>` (`[a-z0-9][a-z0-9._-]*`, KINP §3.1) from a csid part:
  * lowercase ASCII, then percent-encode everything outside `[a-z0-9._-]` — which is what
  * handles the `:` an alias-anchored local may itself contain. One-way by design
- * (`docs/canonical-schema.md` §3.1): the verbatim csid always travels with the record.
+ * (`docs/reference/canonical-schema.md` §3.1): the verbatim csid always travels with the record.
  */
 export function kinpLocal(part: string): string {
   return Array.from(part.toLowerCase(), (char) =>

@@ -17,7 +17,7 @@
     "cat package.json",
     "cat .chief/verify.sh",
     "ls shared/ contracts/ 2>/dev/null && cat shared/capability-manifest.json 2>/dev/null | head -60",
-    "ls docs/ && cat docs/capability-bus.md | head -40"
+    "ls docs/ && cat docs/reference/capability-bus.md | head -40"
   ],
   "userStories": [
     {

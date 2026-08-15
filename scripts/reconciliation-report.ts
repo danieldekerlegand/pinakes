@@ -30,7 +30,7 @@
  * `buildReconciliationKeys` / `buildReconciliationReport` are pure over a lexicons
  * directory so tests drive them with fixtures; `writeReconciliation` / `runReport` do
  * the filesystem side. The keys TSV lands in the gitignored export tree; a bounded,
- * human-reviewable report snapshot is committed to `docs/reconciliation-report.json`.
+ * human-reviewable report snapshot is committed to `docs/reference/reconciliation-report.json`.
  * See `engine/docs/reconcile-pinakes.md` for how to feed it into
  * pinakes-engine's reconcile step.
  */
@@ -504,7 +504,7 @@ export function snapshotReport(report: ReconciliationReport): ReconciliationRepo
  * Write the reconciliation artifacts:
  *   <RECONCILE_DIR>/keys.tsv    — per-node reconciliation keys (gitignored)
  *   <RECONCILE_DIR>/report.json — full dry-run report (gitignored)
- *   docs/reconciliation-report.json — bounded, committed snapshot
+ *   docs/reference/reconciliation-report.json — bounded, committed snapshot
  */
 export function writeReconciliation(
   built: BuiltReconciliation,

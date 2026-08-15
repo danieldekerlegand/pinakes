@@ -2,7 +2,7 @@
  * Acquire the newer cultural domains from Wikidata (SPARQL) and curate them into committed
  * additions TSVs for write-back (US-005, data-population at scale).
  *
- * This is the one networked step of the per-domain runbook (docs/data-population-runbook.md,
+ * This is the one networked step of the per-domain runbook (docs/archive/data-population-runbook.md,
  * steps 3–5) for the five bulk-acquirable cultural-breadth domains. The committed outputs
  * (`scripts/data/<lexicon>-additions.tsv`) are the network-free source of truth the write-back
  * + QA gate operate on, so CI never touches Wikidata.

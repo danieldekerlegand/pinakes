@@ -2,12 +2,12 @@
 
 `GET /api/openapi.json` was the **last** route of the cutover, and porting it
 had one open question: whether `openapi-spec.test.ts`'s byte-equal assertion
-against `docs/openapi.json` moved with it. It did not — it gained a twin. Both
+against `docs/reference/openapi.json` moved with it. It did not — it gained a twin. Both
 suites now assert the same snapshot, which is what says the two backends publish
 one document rather than two that happen to agree, and it is the assertion that
 survives when `server/` goes.
 
-The snapshot is therefore the gate. `docs/openapi.json` is committed; regenerate
+The snapshot is therefore the gate. `docs/reference/openapi.json` is committed; regenerate
 it from whichever side you edited and both tests will say whether the other
 followed.
 """

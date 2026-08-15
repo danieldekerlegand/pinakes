@@ -25,7 +25,7 @@
  * `target` mapping) are writeable — that is what "where a canonical→lexicon mapping
  * exists" means. Graph-authored **relationships/edges** are *not* written back into
  * lexicon FK columns: an edge has no lexicon row identity to target, and relationships are
- * graph-owned (see the ownership table in `docs/canonical-schema.md` §9).
+ * graph-owned (see the ownership table in `docs/reference/canonical-schema.md` §9).
  *
  * `buildWriteBack` is pure over a (canonical dir, lexicons dir) pair so tests drive it
  * with fixtures; `writeWriteBack` / `runWriteBack` do the filesystem side. The report

@@ -1,6 +1,6 @@
 """The `/api/collections` route group — curated, shareable groups of entities.
 
-Ported off `server/routes/collections.ts` (docs/UNIFIED-PROJECT-PLAN.md §7).
+Ported off `server/routes/collections.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7).
 Same adapter discipline as the groups before it: resolve the owner, call one
 function on :mod:`pinakes.collab.collections`, map the outcome onto a status
 code. No ownership or mutation rule lives in this file.

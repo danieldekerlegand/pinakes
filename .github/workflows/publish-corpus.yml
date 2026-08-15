@@ -1,13 +1,13 @@
 name: publish-corpus
 
-# The pinakes → consumer corpus handoff (91 US-2; docs/artifact-versioning.md
+# The pinakes → consumer corpus handoff (91 US-2; docs/archive/artifact-versioning.md
 # "The corpus handoff"). DVC is gone, so the canonical node/edge corpus travels as a
 # published, checksummed tarball rather than a pointer: this workflow regenerates it
 # from the committed lexicons, packages it deterministically, verifies its own
 # sidecar, and uploads the three assets to a release tagged `corpus-<version>`.
 # The repo is private, so the release — and therefore every asset on it — is private
 # too: the consumer (the `lugh` trainer's LUGH_CORPUS_DIR setup) must authenticate
-# its `gh release download`. That pull is documented in docs/artifact-versioning.md.
+# its `gh release download`. That pull is documented in docs/archive/artifact-versioning.md.
 #
 # Deliberate, not automatic. Publishing is workflow_dispatch-only because a corpus
 # release is a decision, not a side effect of a push. Safe to re-run: the default
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # GOTCHA: scripts/export-for-engine.ts still writes export/pinakes_engine, not
-      # build/corpus — a known open item (docs/UNIFIED-PROJECT-PLAN.md §"target
+      # build/corpus — a known open item (docs/archive/UNIFIED-PROJECT-PLAN.md §"target
       # layout"). Flip this the day that lands; the packager takes any directory
       # holding nodes/ + edges/, so nothing else here changes.
       CORPUS_DIR: export/pinakes_engine
@@ -109,7 +109,7 @@ jobs:
           export LUGH_CORPUS_DIR="\$PWD/corpus-$VERSION"
           \`\`\`
 
-          See \`docs/artifact-versioning.md\` for the full handoff.
+          See \`docs/archive/artifact-versioning.md\` for the full handoff.
           EOF
           # Idempotent by design: the content-addressed tag already existing means this
           # is the same corpus, so --clobber re-uploads identical bytes rather than

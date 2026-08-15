@@ -4,7 +4,7 @@
 
 **Status:** Canonical decision, 2026-07-12 (Phase 0 item 0.9 / US-009).
 Updated 2026-07-23: the `packages/culture-scrape/` shell was retired and the engine is
-now first-party pinakes code at `engine/` ([`docs/REMOVED_FEATURES.md`](./REMOVED_FEATURES.md)).
+now first-party pinakes code at `engine/` ([`docs/archive/REMOVED_FEATURES.md`](./REMOVED_FEATURES.md)).
 That **strengthens** this policy rather than changing it — there is no longer even a
 "vendored copy" to re-sync.
 **TL;DR:** `engine/` in this monorepo is the **single canonical copy**
@@ -15,7 +15,7 @@ of the pinakes-engine engine. The standalone `~/Development/culture-scrape` repo
 
 pinakes-engine began as a standalone Python repo (`~/Development/culture-scrape`) and was
 **vendored** into pinakes at `packages/culture-scrape/` so the two projects could
-co-evolve without a package-publish round trip (see `docs/engine-integration.md`).
+co-evolve without a package-publish round trip (see `docs/explanation/engine-integration.md`).
 That copy carried **no nested `.git`** — it was an ordinary subtree of this
 monorepo, so every commit to it landed in pinakes's history. That was the right call
 for velocity, but it created the classic vendored-fork hazard: the vendored copy moved
@@ -79,7 +79,7 @@ history and re-create the fork.
 
 ## 5. Related docs
 
-- `docs/engine-integration.md` — the integration design + live export snapshot.
+- `docs/explanation/engine-integration.md` — the integration design + live export snapshot.
 - `engine/docs/engine-validation.md` — the first real-engine run + the
   fixes the vendored modules carry.
 - Neurosymbolic roadmap, Phase 0 — the status table this policy closes (item 0.9).

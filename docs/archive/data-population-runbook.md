@@ -72,8 +72,8 @@ rows) uses `buildWriteBack`; it skips ambiguous ids (see `scripts/CLAUDE.md` §w
 live-corpus parity tests fail:
 
 ```bash
-npx tsx scripts/export-for-engine.ts     # → docs/engine-export-manifest.json
-npx tsx scripts/reconciliation-report.ts        # → docs/reconciliation-report.json
+npx tsx scripts/export-for-engine.ts     # → docs/reference/engine-export-manifest.json
+npx tsx scripts/reconciliation-report.ts        # → docs/reference/reconciliation-report.json
 ```
 
 ### 7. Gate — the hard attribution + QA check (must be green to commit)
@@ -89,7 +89,7 @@ The gate (`scripts/convergence-qa.ts`, [canonical-schema §10](./canonical-schem
    `source` / `source_url` / `retrieved_at` / `confidence`. Reads the lexicons directly.
 2. **Regression** — `duplicateCsids`, `ambiguousPinakesIds`,
    `edgesWithUnresolvedEndpoint`, or reconciliation `ambiguous` climbs above its committed
-   ceiling in `docs/convergence-qa-baseline.json`.
+   ceiling in `docs/reference/convergence-qa-baseline.json`.
 3. **Drift** — schema / mapping no longer validate, or a mapped column / lexicon file
    drifted.
 
@@ -98,7 +98,7 @@ across files), re-baseline deliberately — it is a reviewed act, and it should 
 in the commit / PR:
 
 ```bash
-npm run convergence-qa:baseline   # rewrites docs/convergence-qa-baseline.json
+npm run convergence-qa:baseline   # rewrites docs/reference/convergence-qa-baseline.json
 ```
 
 Also run the Python side for the acquisition/reconcile code you touched (from

@@ -3,7 +3,7 @@
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -15,10 +15,10 @@ rule ever fire, given the world's character-creation layer and its action set?
 - Implementation: [`ml/src/pinakes_ml/rule_adherence.py`](../ml/src/pinakes_ml/rule_adherence.py) (pure, stdlib-only)
 - CLI: `cd ml && uv run pinakes-eval-rule-adherence` (`--check` is the ratchet gate)
 - Baseline: [`ml/manifests/rule-adherence-baseline.json`](../ml/manifests/rule-adherence-baseline.json)
-- Reported in: the `RULE-ADHERENCE`-marked section of [`docs/ml-baselines.md`](ml-baselines.md)
+- Reported in: the `RULE-ADHERENCE`-marked section of [`docs/explanation/ml-baselines.md`](ml-baselines.md)
 
 The other tiers: link-prediction metrics (tier 1), logical consistency (tier 2),
-KGQA accuracy (tier 3) — all in `docs/ml-baselines.md` — plus the
+KGQA accuracy (tier 3) — all in `docs/explanation/ml-baselines.md` — plus the
 cinematography-adherence tier (Bridge 3, `ml/manifests/cinematography-adherence-baseline.json`),
 this tier's sibling on the media-analysis side.
 

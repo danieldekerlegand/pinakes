@@ -3,7 +3,7 @@
 **Drop a module in here and it is mounted.** No central list to edit, no
 `include_router` call to add, nothing shared to touch — which is the point:
 the port tasklists that follow (one route group each, per
-`docs/UNIFIED-PROJECT-PLAN.md` §7) run in parallel worktrees and would otherwise
+`docs/archive/UNIFIED-PROJECT-PLAN.md` §7) run in parallel worktrees and would otherwise
 all be rewriting the same app-wiring file and colliding on every merge.
 
 The contract a module must satisfy:

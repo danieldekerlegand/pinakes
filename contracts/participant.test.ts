@@ -80,7 +80,7 @@ describe("participant self-description", () => {
   it("claims the canonical namespace and asserts sole minting authority for it", () => {
     expect(PARTICIPANT.identity.namespace).toBe(PINAKES_NAMESPACE);
     expect(PARTICIPANT.identity.minting_authority).toBe(true);
-    // The kinds minted under it — `ent` is the csid entity space (docs/canonical-schema.md
+    // The kinds minted under it — `ent` is the csid entity space (docs/reference/canonical-schema.md
     // §3.1), `world` carries the default real-world world, `agent` is this participant.
     expect(PARTICIPANT.identity.kinds).toEqual(["ent", "world", "agent", "model"]);
     expect(claimsRole("authority")).toBe(true);

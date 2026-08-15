@@ -410,7 +410,7 @@
       "capabilities": [
         {
           "name": "resolve",
-          "description": "Resolve a Pinakes entity reference (canonical node type + local `pinakes_id`, or a name) to its canonical `cs:<type>:<local>` csid — the KINP entity CURIE per `docs/canonical-schema.md` §3.1. Exact al…",
+          "description": "Resolve a Pinakes entity reference (canonical node type + local `pinakes_id`, or a name) to its canonical `cs:<type>:<local>` csid — the KINP entity CURIE per `docs/reference/canonical-schema.md` §3.1. Exact al…",
           "inputs": [
             {
               "plane": "entity",

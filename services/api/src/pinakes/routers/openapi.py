@@ -8,7 +8,7 @@ Express's. The document itself is :mod:`pinakes.openapi_spec`.
 process registers — 300-odd operations, including the parity endpoints — and it
 lives at the root. This one is hand-authored, covers the contribution and
 dataset endpoints a third party would integrate against, and is what
-``docs/openapi.json`` is a snapshot of. The baseline carries both paths; serving
+``docs/reference/openapi.json`` is a snapshot of. The baseline carries both paths; serving
 the generated document here would quietly replace a curated contract with an
 inventory.
 """

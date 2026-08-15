@@ -26,7 +26,7 @@ const BASE_URL = `http://localhost:${PORT}`;
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
 // The bring-up variables `scripts/graph-env.sh` resolves (see
-// `docs/populated-graph-runbook.md`). Present ⇒ the specs' graph-state probe
+// `docs/runbooks/populated-graph-runbook.md`). Present ⇒ the specs' graph-state probe
 // finds a live, populated graph; absent ⇒ the suite takes its graph-down branch.
 const GRAPH_ENV: Record<string, string> = Object.fromEntries(
   ["NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD", "PINAKES_ENGINE_CORPUS"]

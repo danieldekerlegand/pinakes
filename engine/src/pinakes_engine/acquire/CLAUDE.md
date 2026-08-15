@@ -94,7 +94,7 @@ runner's fan-out, not the client's. Two properties make that safe, and both are 
   `monotonic` iterators are sized to it; a `StopIteration` there means you added one.
 
 The measured consequence — 96–99% network, 1–4% parse, per-host `min_interval` as the
-binding constraint — is `docs/acquisition-throughput.md`, produced by
+binding constraint — is `docs/explanation/acquisition-throughput.md`, produced by
 `orchestrate/benchmark.py`. **Do not optimise the parser without re-reading it.**
 
 ## Provenance placement (gotcha)

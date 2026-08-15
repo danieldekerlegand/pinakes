@@ -2,7 +2,7 @@
 
 :meth:`NodeSchema.canonical` / :meth:`EdgeSchema.canonical` are the repo-wide
 canonical contract — the one ``contracts/canonical-schema.json`` declares and
-``docs/canonical-schema.md`` says not to fork. The embedded agora translation
+``docs/reference/canonical-schema.md`` says not to fork. The embedded agora translation
 engine (``pinakes_engine.translation``) renders *that* header, so any drift here
 silently breaks byte-parity with it.
 

@@ -53,7 +53,7 @@ widened without changing the policy first (see [the participant declaration](#pi
 | Shape | Emitted by |
 |---|---|
 | `canonical-tsv` | `scripts/export-for-engine.ts` — the typed, csid-keyed node/edge TSV bundle |
-| `grounding-pack` | `scripts/export-entity-grounding.ts` — the entity-grounding pack in the KGP §2 envelope ([`docs/grounding-pack.md`](grounding-pack.md)) |
+| `grounding-pack` | `scripts/export-entity-grounding.ts` — the entity-grounding pack in the KGP §2 envelope ([`docs/explanation/grounding-pack.md`](grounding-pack.md)) |
 
 …plus one **entity** port: the canonical csid namespace. Its `types` list is *total* over
 `contracts/canonical-schema.json` `nodeTypes` — `assertValidCapabilityManifest` fails if a
@@ -81,7 +81,7 @@ primary. `GET /api/kcb/capabilities` returns that directory in invocation-ready 
 `koine/specs/fine-tuning.md` (KFT) is deliberately **multi-provider** (§9, FT-K): agora hosts
 the *general* trainer and Pinakes fronts its **own narrow** provider over the already-built
 QLoRA pipeline in the private **`lugh`** repo (extracted from this repo's `ml/` workspace —
-`docs/LUGH-EXTRACTION-PLAN.md`). **This advertisement is transitional**: when
+`docs/explanation/LUGH-EXTRACTION-PLAN.md`). **This advertisement is transitional**: when
 `lugh:30-kft-provider-manifest` publishes lugh's own manifest as `lugh:agent:finetune`, the
 fabric routes there directly and this entry (plus its wrapper) is retired. Until then Pinakes
 keeps advertising it so the fabric is never left with no finetune provider. Both accept `text-generation`, so the manifest carries the tiebreak signal
@@ -258,10 +258,10 @@ as-authored document gets server-relative paths.
 
 Koine has no central config store: a participant publishes everything a peer needs in order to
 trust and dial it **from its own repository and its own endpoints**
-(`koine/docs/self-describing-participant.md`, ADR-0007). The manifest above is one of the four
+(`koine/docs/reference/self-describing-participant.md`, ADR-0007). The manifest above is one of the four
 facets that convention names — capability. The other three (identity, egress, translation), the
 source document that ties them together, and the proof that Pinakes needs only koine + agora to
-participate are in **[`docs/self-describing-participant.md`](self-describing-participant.md)**;
+participate are in **[`docs/reference/self-describing-participant.md`](self-describing-participant.md)**;
 the facet table lives there rather than being restated here.
 
 What the manifest owes that document: `contracts/participant.json` is a **source** document —

@@ -88,7 +88,7 @@ const SEARCH_TERMS = ["a", "e", "la", "an", "the"];
 
 /**
  * The core corpus domains a *populated* graph must answer for, each named by the
- * Neo4j label the canonical export loads it under (`docs/canonical-schema.md`;
+ * Neo4j label the canonical export loads it under (`docs/reference/canonical-schema.md`;
  * civilizations share the `:Culture` label with the other culture lexicons).
  * Zero nodes for any of these means the graph is reachable but not populated —
  * the failure mode the rest of the checks cannot see.

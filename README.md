@@ -24,7 +24,7 @@ culture, and deep history through interactive visualizations. Storage is **TSV-f
 `pinakes.lexicons.storage`); there is no Postgres/Drizzle in the live path.
 
 The TypeScript/Express backend this replaced was deleted in the final cutover
-(`tasks/chief/80-cutover.json`; docs/UNIFIED-PROJECT-PLAN.md §7 Phase 4) after all 306
+(`tasks/chief/80-cutover.json`; docs/archive/UNIFIED-PROJECT-PLAN.md §7 Phase 4) after all 306
 of its routes were ported — `contracts/parity/` is the frozen baseline the service is
 still graded against. The TypeScript that remains is the client, the cross-cutting
 contracts ([`contracts/`](./contracts/)) and the repo tooling ([`scripts/`](./scripts/)).
@@ -37,7 +37,7 @@ hop on the live path — and is **first-party pinakes code** at
 pinakes proper and renamed to the `pinakes_engine` package. Canonical **format
 rendering** — Neo4j/Prolog/Soufflé/ProbLog/TSV — is delegated to the embedded agora
 translation engine (`agora:60-translation-engine-rust`) rather than hand-written here; see
-[`docs/REMOVED_FEATURES.md`](./docs/REMOVED_FEATURES.md) for the retirement and what
+[`docs/archive/REMOVED_FEATURES.md`](./docs/archive/REMOVED_FEATURES.md) for the retirement and what
 remains in Python.
 
 ## Quickstart
@@ -85,24 +85,24 @@ the runbook's §10b degradation contract.
 - **Roadmap** — [`ROADMAP.md`](./ROADMAP.md): vision & scope, current state (corpus
   coverage, fabric caveats), and the single consolidated milestones list — shipped,
   in-progress, and the mined Phases A–C.
-- **Graph integration & runbook** — [`docs/engine-integration.md`](./docs/engine-integration.md):
+- **Graph integration & runbook** — [`docs/explanation/engine-integration.md`](./docs/explanation/engine-integration.md):
   architecture, the `/api/graph/*` route catalog and degradation contract (§10b), and the
   app-side **run / deploy / extend** runbook incl. env vars, `dev:full`, docker-compose, and
   production notes (§10c).
-- **Canonical data contract** — [`docs/canonical-schema.md`](./docs/canonical-schema.md):
+- **Canonical data contract** — [`docs/reference/canonical-schema.md`](./docs/reference/canonical-schema.md):
   node/edge schema, per-lexicon mapping, export/reconcile/write-back/QA tooling.
-- **Ralph workflow** — [`docs/ralph-workflow.md`](./docs/ralph-workflow.md): the autonomous
+- **Ralph workflow** — [`docs/guides/ralph-workflow.md`](./docs/guides/ralph-workflow.md): the autonomous
   PRD-driven iteration loop under `tasks/ralph/` and `scripts/ralph/`.
 - **Self-describing koine participant** —
-  [`docs/self-describing-participant.md`](./docs/self-describing-participant.md): the four facets
+  [`docs/reference/self-describing-participant.md`](./docs/reference/self-describing-participant.md): the four facets
   Pinakes owns in-repo — its namespace and minting authority, its capability manifest, its
   egress/dialect policy, and its public bridge mappings — where each lives, and why Pinakes
   needs only **koine** (the spec) and **agora** (the runtime) to join the fabric.
 - **Capability bus (KCB) + the KFT `finetune` provider** —
-  [`docs/capability-bus.md`](./docs/capability-bus.md): the manifest Pinakes publishes, its
+  [`docs/reference/capability-bus.md`](./docs/reference/capability-bus.md): the manifest Pinakes publishes, its
   MCP/A2A fronts, and the **specialized, local-only** fine-tuning provider. Its trainer is
   **no longer in this repo**: the `ml/` workspace was extracted into the private **`lugh`**
-  repo as `lugh:agent:finetune` ([`docs/LUGH-EXTRACTION-PLAN.md`](./docs/LUGH-EXTRACTION-PLAN.md)),
+  repo as `lugh:agent:finetune` ([`docs/explanation/LUGH-EXTRACTION-PLAN.md`](./docs/explanation/LUGH-EXTRACTION-PLAN.md)),
   and since the cutover deleted the app-side dispatch wrapper, a KFT job is run against
   lugh directly (`uv run --project $LUGH_ROOT pinakes-train-slm --kft-job <manifest>`);
   Pinakes still *advertises* and describes the capability on its MCP/A2A fronts.

@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,7 +12,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 **Verdict: INSUFFICIENT DATA.** The pipeline validated end to end; the *approach*
 was not tested, because the corpus that exists today is ~1.4% of the smallest size
@@ -22,7 +22,7 @@ floor demanded, written down before training so it could not be argued away afte
 - **Pilot:** `slm-pilot` (branch `chief/30-slm-pilot`), US-001…US-006 — the
   PROVISIONAL Phase-D skeleton of the Insimul bridge spec
   §6, the neurosymbolic roadmap Phase 5.3.
-- **Frozen referee:** [`docs/slm-pilot-protocol.md`](slm-pilot-protocol.md)
+- **Frozen referee:** [`docs/archive/slm-pilot-protocol.md`](slm-pilot-protocol.md)
   (US-001, committed before any training run).
 - **Date:** 2026-07-22. Accurate against the committed state of US-001…US-005.
 - **Cost:** $0.00 — every run was local Apple-Silicon MPS; no GPU was rented.
@@ -99,7 +99,7 @@ means "nothing was resolvable". The honest quantization signal is `evalLoss`
 `Qwen/Qwen2.5-3B-Instruct`, QLoRA, 3 repeats at seed `20260722`, scored by the
 tier-4 adherence harness on the frozen eval set (`sha256 e01cd8175823…`, 2 prompts,
 held-out world `w-laterre`). Source: the `SLM-PILOT` block of
-[`docs/ml-baselines.md`](ml-baselines.md) + MLflow.
+[`docs/explanation/ml-baselines.md`](ml-baselines.md) + MLflow.
 
 | Comparison point | parseRate | schemaValidity | referentialIntegrity | fullyValid | reachabilityCharitable | evalLoss |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -165,7 +165,7 @@ Protocol §5 bar 3, written before the first training run: **`fullyValid` on the
 
 Runtime: `llamaCppCommit=0278d83`, `llamaCppPython=0.3.34`, `quant=Q4_K_M`, `nCtx=4096`.
 
-Reproduce: `cd ml && uv pip install llama-cpp-python gguf sentencepiece && uv run pinakes-export-gguf` (local-only; `--dry-run` is the CI-safe plan smoke). Prompt-template contract: `docs/slm-prompt-contract.md`. Runbook: `docs/slm-pilot-runbook.md`.
+Reproduce: `cd ml && uv pip install llama-cpp-python gguf sentencepiece && uv run pinakes-export-gguf` (local-only; `--dry-run` is the CI-safe plan smoke). Prompt-template contract: `docs/reference/slm-prompt-contract.md`. Runbook: `docs/archive/slm-pilot-runbook.md`.
 
 <!-- SLM-QUANT:END -->
 
@@ -349,7 +349,7 @@ task's entire vocabulary signal.
 file and symbol.*
 
 **Four runtime gaps must close before any in-game number means anything** — full
-detail in [`docs/slm-insimul-runbook.md`](slm-insimul-runbook.md):
+detail in [`docs/archive/slm-insimul-runbook.md`](slm-insimul-runbook.md):
 
 1. `LocalAIProvider.generate` concatenates the system prompt onto the user prompt
    and re-renders it through node-llama-cpp's auto-detected chat wrapper — **the
@@ -435,13 +435,13 @@ Bars 1 and 2 should carry over unchanged — they were never given a chance to f
 
 ## References
 
-- Protocol (the frozen referee): [`docs/slm-pilot-protocol.md`](slm-pilot-protocol.md)
-- Pipeline operating manual: [`docs/slm-pilot-runbook.md`](slm-pilot-runbook.md)
-- Baseline results (`SLM-PILOT` block): [`docs/ml-baselines.md`](ml-baselines.md)
-- Prompt-template contract: [`docs/slm-prompt-contract.md`](slm-prompt-contract.md)
-- Insimul wiring + the four runtime gaps: [`docs/slm-insimul-runbook.md`](slm-insimul-runbook.md)
-- Adherence metric definitions: [`docs/rule-adherence-tier.md`](rule-adherence-tier.md)
-- Dataset generators + the per-world split: [`docs/insimul-datasets.md`](insimul-datasets.md)
+- Protocol (the frozen referee): [`docs/archive/slm-pilot-protocol.md`](slm-pilot-protocol.md)
+- Pipeline operating manual: [`docs/archive/slm-pilot-runbook.md`](slm-pilot-runbook.md)
+- Baseline results (`SLM-PILOT` block): [`docs/explanation/ml-baselines.md`](ml-baselines.md)
+- Prompt-template contract: [`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md)
+- Insimul wiring + the four runtime gaps: [`docs/archive/slm-insimul-runbook.md`](slm-insimul-runbook.md)
+- Adherence metric definitions: [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)
+- Dataset generators + the per-world split: [`docs/archive/insimul-datasets.md`](insimul-datasets.md)
 - Phase plan: the Insimul bridge spec §5–§6,
   the neurosymbolic roadmap Phase 5
 - Per-story detail: `tasks/chief/30-slm-pilot.json`, `.chief/state/progress.txt`

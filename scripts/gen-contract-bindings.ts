@@ -2,7 +2,7 @@
  * Generate the Python and TypeScript bindings for `contracts/` (40-contracts-codegen US-1).
  *
  * `contracts/*.json` is the **language-neutral source of truth**
- * (docs/UNIFIED-PROJECT-PLAN.md §10): the canonical schema plus the four registries. Both
+ * (docs/archive/UNIFIED-PROJECT-PLAN.md §10): the canonical schema plus the four registries. Both
  * halves of the stack have to agree on it, and until now each half reached for it its own
  * way — the TS side imports the JSON (whose string cells widen to `string`, so no literal
  * vocabulary survives), and the Python side either transcribed the values by hand

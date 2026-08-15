@@ -136,5 +136,5 @@ ones. The argos and cuneiform tasklists are authored **in those repos** when we 
   **settled by 91 US-2: a private GitHub release asset** (Option C). `pinakes_engine
   publish-corpus` packages it, `.github/workflows/publish-corpus.yml` uploads it to a
   `corpus-<version>` release, and lugh pulls it with an authenticated `gh release download` +
-  `sha256sum -c` into `LUGH_CORPUS_DIR`. Full contract: `docs/artifact-versioning.md`.
+  `sha256sum -c` into `LUGH_CORPUS_DIR`. Full contract: `docs/archive/artifact-versioning.md`.
 - **Insimul fixture:** vendor `world-export.json`, or have Insimul publish it as the source of truth?

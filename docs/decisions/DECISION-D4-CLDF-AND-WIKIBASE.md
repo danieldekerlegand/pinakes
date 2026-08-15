@@ -49,7 +49,7 @@ and the published alternatives are better resourced than we are:
 pinakes has been rebuilding. That is not an argument to stop building the atlas; it is an
 argument to stop building the *catalogue* underneath it.
 
-**The measured case, from our own tree.** `docs/corpus-tier-report.md` shows the curation
+**The measured case, from our own tree.** `docs/explanation/corpus-tier-report.md` shows the curation
 spend is not buying provenance quality: **552 of 1,099** language rows and **0 of 543**
 family rows are QID-anchored *and* reference-backed. Glottolog publishes that identity and
 genealogy, maintained, with a release cycle.
@@ -67,7 +67,7 @@ variants and dialect-level entries Glottolog does not carry, the language **rang
 and every curated field the ingest has no counterpart for.
 
 **A correction found in the review.** `107` and the superseded `113` both stated Glottolog
-is **CC-BY-SA-3.0**. It is **CC-BY-4.0** (`docs/ATTRIBUTION.md` already had it right).
+is **CC-BY-SA-3.0**. It is **CC-BY-4.0** (`docs/explanation/ATTRIBUTION.md` already had it right).
 Mis-stamping it share-alike would have propagated a duty the licence does not impose —
 which is precisely the class of error §4 exists to prevent, in the opposite direction.
 
@@ -183,7 +183,7 @@ reading a stale invariant writes to the wrong authority.
 
 - `~/Development/rosetta/strategy/DECISIONS.md` — the portfolio decision register (D4, F5).
 - [`ROADMAP.md`](../ROADMAP.md) — Phases B and D carry these rows.
-- [`docs/ATTRIBUTION.md`](ATTRIBUTION.md) — per-source licences and the redistribution
+- [`docs/explanation/ATTRIBUTION.md`](ATTRIBUTION.md) — per-source licences and the redistribution
   partition (rewritten by `117` US-3 to describe ingest-time tiering).
 - [`contracts/egress-policy.json`](../contracts/egress-policy.json) — the enforcement point
   `117` re-points.

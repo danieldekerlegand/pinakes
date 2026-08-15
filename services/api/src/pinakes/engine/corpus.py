@@ -53,7 +53,7 @@ from pinakes.paths import repo_root
 CORPUS_ENV = "PINAKES_ENGINE_CORPUS"
 
 #: Relative to the repo root: where `pinakes_engine run jobs/*.yml` writes the
-#: built corpus (docs/UNIFIED-PROJECT-PLAN.md §4).
+#: built corpus (docs/archive/UNIFIED-PROJECT-PLAN.md §4).
 CORPUS_RELPATH = Path("build") / "corpus"
 
 #: The body a corpus with no readable metrics answers — zeroed, never a 5xx, so

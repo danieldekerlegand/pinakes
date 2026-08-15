@@ -11,7 +11,7 @@
  * assignments with a real high-entropy value) so it passes cleanly on the whole
  * current tree yet trips on a genuine leak.
  *
- * Used two ways (see docs/SECURITY.md "Secret scanning"):
+ * Used two ways (see docs/explanation/SECURITY.md "Secret scanning"):
  *   • pre-commit hook  — `.githooks/pre-commit` runs `--staged` (only what's about
  *     to be committed); install with `git config core.hooksPath .githooks` (the
  *     `prepare` npm script does this automatically after `npm install`).
@@ -315,7 +315,7 @@ function report(findings: Finding[]): string {
   lines.push(
     "positive, append an inline `secret-scan:allow` comment to that line, or",
   );
-  lines.push("allowlist the path in scripts/secret-scan.ts. See docs/SECURITY.md.");
+  lines.push("allowlist the path in scripts/secret-scan.ts. See docs/explanation/SECURITY.md.");
   lines.push("");
   return lines.join("\n");
 }

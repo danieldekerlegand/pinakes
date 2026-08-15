@@ -160,8 +160,8 @@ resolves.
 
 ## Related
 
-- [`docs/capability-bus.md`](capability-bus.md) — the KCB manifest that publishes this pack
+- [`docs/reference/capability-bus.md`](capability-bus.md) — the KCB manifest that publishes this pack
   as a `grounding-pack` knowledge port on `pinakes:world:consensus-reality`.
 - the Insimul bridge spec §4.2 — Bridge 1, the consumer of the Insimul projection above.
-- [`docs/canonical-schema.md`](canonical-schema.md) §3.1 — `csid` as a KINP entity CURIE.
+- [`docs/reference/canonical-schema.md`](canonical-schema.md) §3.1 — `csid` as a KINP entity CURIE.
 - the media-analysis bridge spec §4.2 — the consumer this pack was originally built for.

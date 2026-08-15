@@ -64,4 +64,4 @@ PINAKES_ENGINE_CORPUS=/corpus docker compose -f infra/docker-compose.yml up -d p
 so both backends read the same bare `nodes/`+`edges/` corpus. The default stays
 the demo fixture so a bare `docker compose -f infra/docker-compose.yml up` still starts with no export built.
 
-See also `docs/civilizations-neo4j-load.md` (US-004), `docs/engine-integration.md`.
+See also `docs/archive/civilizations-neo4j-load.md` (US-004), `docs/explanation/engine-integration.md`.

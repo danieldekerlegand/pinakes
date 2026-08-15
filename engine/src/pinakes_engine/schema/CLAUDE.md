@@ -78,7 +78,7 @@ behaviour change, not a schema one.
 ## The canonical header IS `contracts/canonical-schema.json` — extensions go after it
 
 `NodeSchema.canonical()` / `EdgeSchema.canonical()` are the repo-wide contract
-(`docs/canonical-schema.md`: "do not fork it") transcribed into `headers.py`, and the
+(`docs/reference/canonical-schema.md`: "do not fork it") transcribed into `headers.py`, and the
 embedded agora translation engine renders *that* header — so drift between the two
 silently breaks byte-parity with it. `tests/test_canonical_schema_parity.py` pins
 header module ↔ contract ↔ engine column-for-column; it is the guard that made the

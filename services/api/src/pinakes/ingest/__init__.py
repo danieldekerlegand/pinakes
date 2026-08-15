@@ -1,7 +1,7 @@
 """Single-entity ingest — the routes that turn one paste into one draft.
 
 The Python side of `server/routes/{text-extractor,url-extractor,translate}.ts`
-(docs/UNIFIED-PROJECT-PLAN.md §7, pinakes:64 US-1). Three small pipelines that
+(docs/archive/UNIFIED-PROJECT-PLAN.md §7, pinakes:64 US-1). Three small pipelines that
 share one shape: take something a person pasted, resolve it against an outside
 source, and land the result in the **contribution review queue** — never in the
 live dataset.

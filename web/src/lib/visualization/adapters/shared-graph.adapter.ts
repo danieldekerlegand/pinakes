@@ -3,7 +3,7 @@
  *
  * This file, its export and its dataset id all carried the engine's former name
  * until `tasks/chief/80-cutover.json` US-2 renamed them — the last live use of
- * it anywhere in the repo (docs/UNIFIED-PROJECT-PLAN.md §"Naming" has the
+ * it anywhere in the repo (docs/archive/UNIFIED-PROJECT-PLAN.md §"Naming" has the
  * record). The `?ds=` links that carried the old id — the e2e specs, any
  * bookmark — say `pinakes-graph` now. The `cs:` csid namespace is a *data*
  * id-space, not a project name, and is deliberately untouched by that rename.

@@ -1,6 +1,6 @@
 """The `/api/entities` + `/api/entity/{domain}/{id}` routes — canonical URLs.
 
-Ported off `server/routes/entity-resolver.ts` (docs/UNIFIED-PROJECT-PLAN.md §7).
+Ported off `server/routes/entity-resolver.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7).
 The registry, the descriptor and the corpus fetchers are
 :mod:`pinakes.lexicons.entity`; what lives here is the HTTP wiring — pick a
 domain, resolve an id, build the origin the canonical URL is absolute against.

@@ -1,7 +1,7 @@
 """The collaborative runtime stores — what users add on top of the dataset.
 
 The port of `server/services/{collections,annotations}.ts`
-(docs/UNIFIED-PROJECT-PLAN.md §7). Each store is a JSON-per-record directory
+(docs/archive/UNIFIED-PROJECT-PLAN.md §7). Each store is a JSON-per-record directory
 under `data/runtime/`, and each is *soft-owned*: there is no auth anywhere in
 this project, so a record belongs to an opaque owner id the client supplies and
 persists per browser. That is the whole access model, and reproducing it exactly

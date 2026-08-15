@@ -9,7 +9,7 @@
 # (which asserts the two agree) can never drift apart. Every value is `:=`
 # defaulted, so an operator's own export always wins.
 #
-# Runbook: docs/populated-graph-runbook.md.
+# Runbook: docs/runbooks/populated-graph-runbook.md.
 
 PINAKES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PINAKES_ROOT

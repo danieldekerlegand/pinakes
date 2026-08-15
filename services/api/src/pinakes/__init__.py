@@ -1,4 +1,4 @@
-"""`pinakes` — the unified Python web service (docs/UNIFIED-PROJECT-PLAN.md §4).
+"""`pinakes` — the unified Python web service (docs/archive/UNIFIED-PROJECT-PLAN.md §4).
 
 Routing, request/response shaping, and serving the built React client. The
 aggregation engine it calls into is a separate package, ``pinakes_engine``

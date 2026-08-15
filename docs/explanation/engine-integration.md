@@ -9,7 +9,7 @@ the correlation system-of-record. **Do not** rewrite the pinakes backend to Pyth
 
 This doc is the *architecture / rationale* view. The concrete, machine-readable contract —
 node/edge types, exact column headers, the per-lexicon mapping, export/reconcile/write-back/QA
-behaviour — lives in [`docs/canonical-schema.md`](./canonical-schema.md), backed by
+behaviour — lives in [`docs/reference/canonical-schema.md`](./canonical-schema.md), backed by
 [`contracts/canonical-schema.json`](../contracts/canonical-schema.json) and
 [`contracts/lexicon-mapping.json`](../contracts/lexicon-mapping.json). When the two disagree, the
 machine-readable schema wins. §7–§10 below map each convergence capability to the code and to the
@@ -44,7 +44,7 @@ store), which a TS service speaks as well as a Python one (Neo4j ships a first-c
 
 Full alignment requires six layers to match. The **Status** column records how the
 data-layer-convergence work (US-001…US-008) closed each gap; the code lives under `scripts/`,
-`contracts/`, and `server/services/`, specified in `docs/canonical-schema.md`.
+`contracts/`, and `server/services/`, specified in `docs/reference/canonical-schema.md`.
 
 | Layer | pinakes-engine | pinakes today | Status |
 |---|---|---|---|
@@ -106,7 +106,7 @@ The Python data/correlation engine is **first-party pinakes code at `engine/`**.
 vendored copy of the standalone pinakes-engine repo (its 105-commit upstream history was
 intentionally *not* imported, so pinakes's history stays clean) and lived at
 `packages/culture-scrape/` until that shell was retired — see
-[`docs/REMOVED_FEATURES.md`](./REMOVED_FEATURES.md). The `pinakes_engine` package namespace,
+[`docs/archive/REMOVED_FEATURES.md`](./REMOVED_FEATURES.md). The `pinakes_engine` package namespace,
 console script and `cs:` id space are unchanged; only the checkout path moved.
 
 Because everything lives in one repo, a single Ralph run can modify either side and commit
@@ -128,7 +128,7 @@ source of truth.
 ## 7. The convergence toolchain (what's built)
 
 The data-layer-convergence PRD delivered these artifacts. Each is specified in a section of
-[`docs/canonical-schema.md`](./canonical-schema.md) and typecheck-clean under
+[`docs/reference/canonical-schema.md`](./canonical-schema.md) and typecheck-clean under
 `scripts/tsconfig.json` (note: `scripts/` is excluded from root `npm run check` — see
 `scripts/CLAUDE.md`).
 
@@ -144,8 +144,8 @@ The data-layer-convergence PRD delivered these artifacts. Each is specified in a
 | US-008 | Network-free QA gate: id-overlap, unreconciled rate, provenance, **schema-drift hard-fail** | `scripts/convergence-qa.ts` | §10 |
 
 **Live snapshot** (committed): the export produces **6,835 nodes** across 17 node types and
-**5,836 edges** across 8 edge types — see [`docs/engine-export-manifest.json`](./engine-export-manifest.json)
-and [`docs/reconciliation-report.json`](./reconciliation-report.json). The `build/corpus/`
+**5,836 edges** across 8 edge types — see [`docs/reference/engine-export-manifest.json`](./engine-export-manifest.json)
+and [`docs/reference/reconciliation-report.json`](./reconciliation-report.json). The `build/corpus/`
 tree itself is gitignored (regenerate with the CLIs below).
 
 ## 8. End-to-end data flow
@@ -212,7 +212,7 @@ To bring a new (or newly-relevant) `data/source/lexicons/<file>.tsv` into the sh
 5. **Regenerate the export & snapshots:**
    `npx tsx scripts/export-for-engine.ts` then
    `npx tsx scripts/reconciliation-report.ts`, and refresh the committed snapshots
-   (`docs/engine-export-manifest.json`, `docs/reconciliation-report.json`) — the
+   (`docs/reference/engine-export-manifest.json`, `docs/reference/reconciliation-report.json`) — the
    live-corpus tests assert the snapshots match a fresh build.
 6. **Add reconciliation keys** if the domain has a global anchor (a language code, a Getty/Wikidata
    id if ever present); otherwise it lands as `likely-new` and is fine.
@@ -503,7 +503,7 @@ the export). To add it to the explorer, follow the `culturescrape.adapter.ts` pa
 - **Convergence (data-layer) work — pinakes-side tasklist 15:** the export / reconcile /
   write-back / QA toolchain (§7) is driven by
   [`tasks/ralph/completed/data-layer-convergence.json`](../tasks/ralph/completed/data-layer-convergence.json),
-  specified in [`docs/canonical-schema.md`](./canonical-schema.md). It produces the canonical
+  specified in [`docs/reference/canonical-schema.md`](./canonical-schema.md). It produces the canonical
   `nodes/`/`edges/` TSVs this integration consumes once loaded into Neo4j.
 - **Python-side convergence — tasklist 16:**
   [`tasks/ralph/completed/pinakes-convergence-python.json`](../tasks/ralph/completed/pinakes-convergence-python.json)
@@ -551,7 +551,7 @@ the template for retiring the remaining hand-rolled joins (`cross-domain-correla
 
 ## 12. Ralph PRDs
 
-The work is driven by [Ralph](../docs/ralph-workflow.md) PRDs under `tasks/ralph/` (run via
+The work is driven by [Ralph](../docs/guides/ralph-workflow.md) PRDs under `tasks/ralph/` (run via
 `scripts/ralph/run-all.sh`). Convergence-related PRDs, in dependency order:
 `data-layer-convergence` (**implemented**, §7) → `pinakes-convergence-python` (Python side,
 **implemented**) → `graph-app-integration` (app-side graph integration, **implemented**, §10b/§10c).

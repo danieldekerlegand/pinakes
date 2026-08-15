@@ -29,7 +29,7 @@ class GoogleTranslateAPI implements TranslationSource {
   priority = 2;
 
   async translate(word: string, fromLang: string, toLang: string): Promise<string | null> {
-    // The Google Translate key is SERVER-SIDE ONLY (see docs/SECURITY.md). The client
+    // The Google Translate key is SERVER-SIDE ONLY (see docs/explanation/SECURITY.md). The client
     // never holds it — translation is proxied through POST /api/translate, which reads
     // the server-side key. A 503 means no key is configured (translation optional);
     // we fall through to the next source.

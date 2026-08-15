@@ -6,7 +6,7 @@
  * and cache-strategy.test.ts reads this file to assert the CACHE_VERSION and cache
  * names below stay in sync. Bump CACHE_VERSION there AND here to invalidate caches.
  *
- * Cache-invalidation strategy (see docs/pwa-offline.md):
+ * Cache-invalidation strategy (see docs/reference/pwa-offline.md):
  *   - `install` precaches the app shell, then skipWaiting().
  *   - `activate` deletes every `pinakes-*` cache not owned by this version and
  *     claims open clients, so a CACHE_VERSION bump wipes stale assets on next load.

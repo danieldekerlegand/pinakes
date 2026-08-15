@@ -16,7 +16,7 @@ vite.config.ts.*
 sources/
 .ralphy
 .ralphy-worktrees
-# Stranded DVC local remote — DVC has been removed (docs/artifact-versioning.md).
+# Stranded DVC local remote — DVC has been removed (docs/archive/artifact-versioning.md).
 # Kept ignored so a leftover checkout does not show up as untracked noise.
 dvc-storage/
 # US-007 collaborative collections — user runtime data (JSON per collection)
@@ -33,7 +33,7 @@ data/runtime/living-dataset/
 data/runtime/finetune/
 # US-... contributions — runtime queue (samples archived under data/archive/)
 data/runtime/contributions/
-# US-3 target-layout skeleton — build/ holds regenerable outputs only (docs/UNIFIED-PROJECT-PLAN.md §4).
+# US-3 target-layout skeleton — build/ holds regenerable outputs only (docs/archive/UNIFIED-PROJECT-PLAN.md §4).
 # Ignore the contents but keep the placeholder README so the directory stays visible.
 /build/*
 !/build/README.md

@@ -2,7 +2,7 @@
   "project": "pinakes",
   "branchName": "chief/62-port-analytics",
   "baseBranch": "main",
-  "description": "Port the analytics/insight engines to Python (docs/UNIFIED-PROJECT-PLAN.md §7 port band): cross-domain correlations, anomaly detection, hypothesis generation, and data-quality scoring, plus their routes. These are self-contained TS compute today. Runs in parallel with the other port tasklists.",
+  "description": "Port the analytics/insight engines to Python (docs/archive/UNIFIED-PROJECT-PLAN.md §7 port band): cross-domain correlations, anomaly detection, hypothesis generation, and data-quality scoring, plus their routes. These are self-contained TS compute today. Runs in parallel with the other port tasklists.",
   "dependsOn": [
     "50-engine-inprocess-graph"
   ],

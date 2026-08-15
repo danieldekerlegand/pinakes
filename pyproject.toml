@@ -1,4 +1,4 @@
-# Pinakes — uv workspace root (docs/UNIFIED-PROJECT-PLAN.md §4).
+# Pinakes — uv workspace root (docs/archive/UNIFIED-PROJECT-PLAN.md §4).
 #
 # This file is a *virtual* workspace root: it has no `[project]` table, so it is
 # not itself an installable package. Its only job is to tie the repo's Python
@@ -34,7 +34,7 @@ members = ["contracts/python", "engine", "services/api"]
 
 # The torch/pykeen/sentence-transformers ML workspace that used to live at `ml/`
 # (and was excluded here so uv never claimed it) now lives in the private `lugh`
-# repo — see docs/LUGH-EXTRACTION-PLAN.md. Nothing in this workspace depends on it;
+# repo — see docs/explanation/LUGH-EXTRACTION-PLAN.md. Nothing in this workspace depends on it;
 # the app-side KFT surface dispatches to a lugh checkout resolved from `LUGH_ROOT`.
 
 # NOTE — pytest configuration deliberately lives in the root `pytest.ini`, NOT in

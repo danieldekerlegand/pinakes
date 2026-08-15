@@ -1,7 +1,7 @@
 # `tooling/` — developer scripts and repo automation
 
 **Status: empty placeholder.** Part of the target repo skeleton from
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../docs/UNIFIED-PROJECT-PLAN.md). Nothing has
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../docs/archive/UNIFIED-PROJECT-PLAN.md). Nothing has
 moved here yet; the scripts still live in [`scripts/`](../scripts/).
 
 ## Purpose

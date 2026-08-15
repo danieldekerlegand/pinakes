@@ -28,7 +28,7 @@ import { graphIsUp, realNeighborhood } from "./support/graph-state";
  *     against a Neo4j loaded from the canonical export — no mocks, asserting on
  *     named corpus content (Mandarin's real neighbours, a real Sumer graph hit).
  *     SKIPPED when the graph is down. Bring it up with `npm run test:e2e:graph`
- *     (docs/populated-graph-runbook.md).
+ *     (docs/runbooks/populated-graph-runbook.md).
  *
  * NOTE the mocks only bite because `playwright.config.ts` sets
  * `serviceWorkers: "block"` — the production client registers `/sw.js`, and a
@@ -336,7 +336,7 @@ test.describe("graph UI renders against a (mocked) live shared graph", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // REAL populated graph (pinakes:100 US-2) — no mocks. Neo4j is loaded from the
 // canonical export, so every assertion below is on named corpus content.
-// Bring it up: `npm run test:e2e:graph` (docs/populated-graph-runbook.md).
+// Bring it up: `npm run test:e2e:graph` (docs/runbooks/populated-graph-runbook.md).
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**

@@ -25,7 +25,7 @@
 #
 # Env: see scripts/graph-env.sh. `PINAKES_SKIP_GRAPH=1` starts the app alone
 # (the graph UI then degrades via GraphFeatureGate).
-# Runbook: docs/populated-graph-runbook.md.
+# Runbook: docs/runbooks/populated-graph-runbook.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

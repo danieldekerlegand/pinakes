@@ -3,7 +3,7 @@
 pinakes:70 US-1 folded ``server/services/*-scraper.ts`` and ``*-enrichment.ts``
 — twenty-seven files, ~13.4k lines — into this package, so the project has one
 fetch layer, one rate limiter, one cache and one set of adapters
-(``docs/UNIFIED-PROJECT-PLAN.md`` §6). Deleting the files is the easy half. The
+(``docs/archive/UNIFIED-PROJECT-PLAN.md`` §6). Deleting the files is the easy half. The
 half worth proving is that **no domain went with them**, and that is what this
 module is: one row per retired file, naming the domain it covered and the
 category spec (or Python module) that covers it now.

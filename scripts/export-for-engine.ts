@@ -38,7 +38,7 @@
  * The build (`buildExport`) is pure over a lexicons directory so tests drive it with
  * fixtures; `writeExport` / `runExport` do the filesystem side. The output directory
  * is gitignored (see `.gitignore`); a manifest snapshot is committed to
- * `docs/engine-export-manifest.json`.
+ * `docs/reference/engine-export-manifest.json`.
  */
 import fs from "node:fs";
 import path from "node:path";

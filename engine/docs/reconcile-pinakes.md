@@ -1,7 +1,7 @@
 # Reconciling the pinakes export into pinakes-engine
 
 pinakes exports its lexicons in the shared canonical shape (see
-`../../../docs/canonical-schema.md`, §7). This note describes how those rows flow through
+`../../../docs/reference/canonical-schema.md`, §7). This note describes how those rows flow through
 pinakes-engine's reconcile step so the *same* real-world entity — a language, culture,
 deity, place — becomes **one** graph node across both datasets, and which side owns which
 part of that decision.
@@ -52,7 +52,7 @@ pinakes ships a **dry-run estimate** of how its export will land, produced *with
 network or a live graph, so the ingest can be reviewed before it runs:
 
 - `scripts/reconciliation-report.ts` → `build/corpus/reconciliation/keys.tsv` +
-  `report.json`, and a committed snapshot at `docs/reconciliation-report.json`.
+  `report.json`, and a committed snapshot at `docs/reference/reconciliation-report.json`.
 - Every node is bucketed **matched** (has a global anchor), **likely-new** (unique
   name-anchored key), or **ambiguous** (blocking key collides with another distinct node —
   listed with competing candidates, **never auto-merged**).
@@ -66,7 +66,7 @@ network or a live graph, so the ingest can be reviewed before it runs:
    npx tsx scripts/reconciliation-report.ts         # reconciliation/keys.tsv + report.json
    ```
 
-2. **Review the dry-run** — open `docs/reconciliation-report.json`. Triage the
+2. **Review the dry-run** — open `docs/reference/reconciliation-report.json`. Triage the
    `ambiguities` list: each group is a set of exported nodes the reconciler cannot tell
    apart on name/code alone. Resolve them by supplying step-1/2 evidence (a `wikidata_qid`
    or `getty_id`) upstream in the lexicons, *not* by loosening the match — pinakes is
@@ -201,8 +201,8 @@ inert). US-003 raises the matched share to **2,461 (36.7%)** via two levers:
 ```
 npx tsx scripts/reconcile-lexicon-qids.ts            # query Wikidata → rewrite the candidates artifact
 npx tsx scripts/reconcile-lexicon-qids.ts --apply    # fill blank wikidata_qid + provenance from accepted rows
-npx tsx scripts/export-for-engine.ts          # regenerate docs/engine-export-manifest.json
-npx tsx scripts/reconciliation-report.ts             # regenerate docs/reconciliation-report.json
+npx tsx scripts/export-for-engine.ts          # regenerate docs/reference/engine-export-manifest.json
+npx tsx scripts/reconciliation-report.ts             # regenerate docs/reference/reconciliation-report.json
 npm run convergence-qa                               # attribution + dedup gates (must PASS)
 ```
 

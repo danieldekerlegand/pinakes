@@ -23,7 +23,7 @@
 #                          (skips step 1; useful when it is already loaded)
 #   E2E_PORT               the port Playwright boots on (default 3055)
 #
-# Runbook: docs/populated-graph-runbook.md.
+# Runbook: docs/runbooks/populated-graph-runbook.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

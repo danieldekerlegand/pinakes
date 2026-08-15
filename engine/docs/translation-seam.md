@@ -2,7 +2,7 @@
 
 > **Bucket 3 left the repo.** This snapshot was taken while the ML derivations lived in the
 > in-repo `ml/` uv workspace. 90-extract-lugh moved that workspace into the private **`lugh`**
-> repo (`docs/LUGH-EXTRACTION-PLAN.md`), so everywhere below that reads "stays in `ml/`" now
+> repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so everywhere below that reads "stays in `ml/`" now
 > means "stays in lugh" — which only *strengthens* the finding: Bucket 3 was already outside the
 > seam because it imports no `pinakes_engine` symbol and consumes the corpus as files. Modules are
 > named `lugh:<module>.py`; they sit at `src/…` in that repo. Bucket 1/2 are unaffected.

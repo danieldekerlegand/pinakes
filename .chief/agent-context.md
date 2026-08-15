@@ -59,7 +59,7 @@ Only mark a story done when the relevant checks are green.
   Two pure-TSV libraries survived the delete at `scripts/lib/` because repo tooling consumes
   them (`data-quality-scorer.ts`, `canonical-edges.ts`).
 - **The ML/training workspace is gone** — `ml/` was extracted into the private `lugh` repo
-  (90-extract-lugh; `docs/LUGH-EXTRACTION-PLAN.md`). Nothing here imports it, and the merge
+  (90-extract-lugh; `docs/explanation/LUGH-EXTRACTION-PLAN.md`). Nothing here imports it, and the merge
   gate has no ML leg. lugh runs its OWN `chief run` against its own tasklists.
 - The registry-mirror drift guard needs a sibling koine checkout (`$KOINE_ROOT`, else
   `~/Development/koine`). The gate *skips* it when absent — a check that cannot run is no signal.

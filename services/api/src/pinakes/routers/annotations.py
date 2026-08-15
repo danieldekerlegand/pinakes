@@ -1,6 +1,6 @@
 """The `/api/annotations` route group — a reader's own notes on an entity.
 
-Ported off `server/routes/annotations.ts` (docs/UNIFIED-PROJECT-PLAN.md §7).
+Ported off `server/routes/annotations.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7).
 The same adapter shape as :mod:`pinakes.routers.collections`, which it was
 written beside; what is specific to this group:
 

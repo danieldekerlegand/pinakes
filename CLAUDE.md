@@ -12,7 +12,7 @@ and its contracts, acquisition/reconcile/write-back tooling, the Neo4j+Datalog g
 atlas client, fabric participation (KCB/KGP/KINP surfaces).
 **What does NOT:** general format *translation* (moved to **agora** — the embedded Rust
 translation engine is consumed, never rebuilt here) and model *training* (moved to the
-private **lugh** repo, `docs/LUGH-EXTRACTION-PLAN.md` — pinakes advertises the KFT
+private **lugh** repo, `docs/explanation/LUGH-EXTRACTION-PLAN.md` — pinakes advertises the KFT
 `finetune` capability but hosts no trainer).
 
 ## Quality gates — `.chief/verify.sh` is the merge gate
@@ -55,7 +55,7 @@ bun run test:e2e               # Playwright browser smoke — NOT in verify.sh; 
 | `web/` | React/Vite client; owns the TS project config (`web/tsconfig.json`, vitest/playwright configs) | — |
 | `contracts/` | Language-neutral `*.json` sources + generated TS/Python bindings; koine mirrors; parity baseline | [`contracts/CLAUDE.md`](contracts/CLAUDE.md) |
 | `scripts/` | Repo tooling: export/write-back/acquire/QA, codegen, registry re-vendor | [`scripts/CLAUDE.md`](scripts/CLAUDE.md) |
-| `data/source/lexicons/` | The TSV corpus — **the source of truth** | `docs/canonical-schema.md` |
+| `data/source/lexicons/` | The TSV corpus — **the source of truth** | `docs/reference/canonical-schema.md` |
 | `e2e/` | Playwright specs (`*.spec.ts`, never `*.test.ts`) | [`e2e/CLAUDE.md`](e2e/CLAUDE.md) |
 | `docs/` | Canonical schema, engine integration/runbook, capability bus, grounding packs, committed report snapshots | — |
 | `tasks/chief/` | Chief tasklists (`NN-slug.json`; finished → `completed/`) | `~/Development/CLAUDE.md` conventions |
@@ -81,8 +81,8 @@ is Python. `build/` is generated output (e.g. `build/corpus/` — the canonical 
   the identity.
 - **Provenance rides on every row** (`source`/`source_url`/`retrieved_at`/`confidence`);
   never fabricate a URL. The convergence-QA attribution + dedup-ratchet gates enforce it.
-- **A node-lexicon change cascades**: regenerate `docs/engine-export-manifest.json` +
-  `docs/reconciliation-report.json` (and re-baseline convergence-QA if dedup counts
+- **A node-lexicon change cascades**: regenerate `docs/reference/engine-export-manifest.json` +
+  `docs/reference/reconciliation-report.json` (and re-baseline convergence-QA if dedup counts
   legitimately move); the lugh repo's manifests move too — see `scripts/CLAUDE.md`.
 - **Don't re-specify the fabric.** koine is the spec, agora the runtime; translation and
   training stay out of this repo (ROADMAP non-goals, verbatim).

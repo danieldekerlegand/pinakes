@@ -1,6 +1,6 @@
 """The `/api/contributions` route group — the public contribution queue.
 
-Ported off `server/routes/contributions.ts` (docs/UNIFIED-PROJECT-PLAN.md §7).
+Ported off `server/routes/contributions.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7).
 The same adapter discipline as :mod:`pinakes.routers.graph`: parse the query
 string the way Express did, call one function on
 :mod:`pinakes.contributions.store`, map the outcome onto a status code. No queue

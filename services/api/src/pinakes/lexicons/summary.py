@@ -11,7 +11,7 @@ The summary is always a strict **subset** of the detail record, always led by
 contract field the record does not carry is *omitted*, never emitted as null —
 which is what keeps the subset relation true for a domain whose rows are ragged.
 
-Human-readable contract table: `docs/progressive-loading.md`.
+Human-readable contract table: `docs/reference/progressive-loading.md`.
 """
 
 from __future__ import annotations

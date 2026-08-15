@@ -3,7 +3,7 @@
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -20,7 +20,7 @@ number below is pinned to an exact corpus version, split manifest, and seed.
 
 | Artifact | Hash |
 | --- | --- |
-| Canonical export (`build/corpus`, tree sha256) | `e418c976755c57876e0be1438c6295b7.dir` (historical DVC md5 — see `docs/artifact-versioning.md`) |
+| Canonical export (`build/corpus`, tree sha256) | `e418c976755c57876e0be1438c6295b7.dir` (historical DVC md5 — see `docs/archive/artifact-versioning.md`) |
 | Split manifest (`ml/manifests/triples-split-manifest.json`, sha256) | `9074b365176c17f5fc83e1339b55ca993576b753b811abb935946b888aa1672a` |
 | Triples content (`triplesSha256`) | `c799a6f1767e0e876c7b3f18ed7ec4031fa2af0d3c68420e0101aa07059ff2bb` |
 
@@ -50,7 +50,7 @@ triple) are checked against the symbolic rules — **descent acyclicity**,
 canonical-schema **from/to type** constraints (`contracts/canonical-schema.json`),
 and relation **antisymmetry** — by `pinakes_ml.consistency`. The violation
 counts are ratcheted in CI against `ml/manifests/consistency-baseline.json`
-(a monotone gate, mirroring `docs/convergence-qa-baseline.json`); a deliberate
+(a monotone gate, mirroring `docs/reference/convergence-qa-baseline.json`); a deliberate
 rise is re-baselined with `uv run pinakes-check-consistency --write-baseline`.
 
 | Model | Predictions | Descent cycles | Schema type breaches | Asymmetry violations |
@@ -108,7 +108,7 @@ below are a byte-reproducible floor committed to `ml/manifests/kgqa-eval-baselin
 > so the gap between the two rows is the value the retrieved evidence adds.
 > The *live* variant answers the same retrieved subgraphs through the existing
 > Gemini proxy (`/api/graph/retrieve` + the LLM) and is measured locally — see
-> `docs/kgqa-dataset.md`; it is never required for CI.
+> `docs/archive/kgqa-dataset.md`; it is never required for CI.
 
 ### Logical consistency over KGQA evidence (tier 2)
 
@@ -166,7 +166,7 @@ Each system's top-1 completions of the target-relation test queries run through 
 | Neural predicate, rule OFF | 83 | 10 | 85 |
 | Rule-guided | 295 | 5 | 297 |
 
-> Reproduce: `cd ml && uv run pinakes-train-scallop` (needs the git-ignored embeddings + splits + queries; rebuild it first). The engine-free min-max reference runs anywhere; the equivalent scallopy `minmaxprob` program (`build_scl_program`) is local-only (macOS/arm64 wheel). Full runbook: `docs/scallop-pilot.md` §US-003.
+> Reproduce: `cd ml && uv run pinakes-train-scallop` (needs the git-ignored embeddings + splits + queries; rebuild it first). The engine-free min-max reference runs anywhere; the equivalent scallopy `minmaxprob` program (`build_scl_program`) is local-only (macOS/arm64 wheel). Full runbook: `docs/archive/scallop-pilot.md` §US-003.
 
 <!-- SCALLOP-PILOT:END -->
 
@@ -176,7 +176,7 @@ Each system's top-1 completions of the target-relation test queries run through 
 
 The fourth eval tier scores **generated Prolog rules against the world they
 were authored for** — a port of Insimul's VESPACE reachability analyser and
-validator stack (metric definitions cited in [`docs/rule-adherence-tier.md`](rule-adherence-tier.md);
+validator stack (metric definitions cited in [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md);
 no Insimul code is imported). Deterministic + offline, so the numbers below
 are a byte-reproducible floor committed to `ml/manifests/rule-adherence-baseline.json`.
 
@@ -214,7 +214,7 @@ Reproduce: `cd ml && uv run pinakes-eval-rule-adherence` (fixture-driven — no 
 
 ## SLM pilot — rule-authoring baseline (Phase D, slm-pilot US-003)
 
-Base model `Qwen/Qwen2.5-3B-Instruct`, QLoRA on the content-hashed rule-SFT corpus, scored by the **tier-4 adherence harness** on the frozen eval set (`docs/slm-pilot-protocol.md`). 3 repeat(s) at one pinned seed; a cell shows the mean and, where the repeats disagreed, the observed range.
+Base model `Qwen/Qwen2.5-3B-Instruct`, QLoRA on the content-hashed rule-SFT corpus, scored by the **tier-4 adherence harness** on the frozen eval set (`docs/archive/slm-pilot-protocol.md`). 3 repeat(s) at one pinned seed; a cell shows the mean and, where the repeats disagreed, the observed range.
 
 - eval set `sha256 e01cd8175823…`, frozen: `True` — 2 prompts, held out w-laterre
 - trained on 3 records, data tree `—`
@@ -253,6 +253,6 @@ Fine-tuned weights, grounded prompt **minus** the same weights on the vocabulary
 
 Run-to-run spread at a pinned seed peaks at **0.001** (`evalLoss`) — any claimed effect smaller than that is the platform's float nondeterminism, not the model.
 
-Reproduce: `cd ml && uv pip install trl peft accelerate && uv run pinakes-train-slm --config configs/slm-pilot-3b.json` (local/GPU-only; `--stub` is the CI-safe wiring smoke). Runbook: `docs/slm-pilot-runbook.md`.
+Reproduce: `cd ml && uv pip install trl peft accelerate && uv run pinakes-train-slm --config configs/slm-pilot-3b.json` (local/GPU-only; `--stub` is the CI-safe wiring smoke). Runbook: `docs/archive/slm-pilot-runbook.md`.
 
 <!-- SLM-PILOT:END -->

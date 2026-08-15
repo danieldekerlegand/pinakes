@@ -9,7 +9,7 @@ import { expect, type APIRequestContext, type Page } from "@playwright/test";
  *   - **down** — CI (and a contributor with no Docker) runs the app alone, so
  *     every graph feature must render its `GraphFeatureGate` disabled affordance.
  *   - **up** — the populated-graph bring-up (`npm run test:e2e:graph`, see
- *     `docs/populated-graph-runbook.md`) loads the canonical export into Neo4j,
+ *     `docs/runbooks/populated-graph-runbook.md`) loads the canonical export into Neo4j,
  *     so the same features must render REAL corpus data.
  *
  * Those two are mutually exclusive assertions on the same DOM, which is why a

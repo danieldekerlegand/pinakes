@@ -6,10 +6,10 @@ name: convergence-qa
 #      `wikidata_qid`) must have full provenance (source / source_url / retrieved_at /
 #      confidence). Reads data/source/lexicons/*.tsv, the source of truth.
 #   2. Regression ratchet — dedup / reconciliation metrics may not climb above the
-#      committed ceilings in docs/convergence-qa-baseline.json.
+#      committed ceilings in docs/reference/convergence-qa-baseline.json.
 # Plus the existing schema-drift check. Both projects' toolchains run here so a data
 # change lands green only when TS + Python checks pass. Runbook:
-# docs/data-population-runbook.md. Gate internals: docs/canonical-schema.md §10.
+# docs/archive/data-population-runbook.md. Gate internals: docs/reference/canonical-schema.md §10.
 on:
   push:
     branches: ["**"]

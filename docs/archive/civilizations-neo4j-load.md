@@ -6,13 +6,13 @@
 > Neo4j load (US-004) and its then-current export counts (**5,432 nodes / 5,526 edges**,
 > 7 edge types). Those numbers are frozen at that point in time and have since moved: the
 > live export is now **6,835 nodes / 5,836 edges across 8 edge types** (see
-> [`docs/engine-export-manifest.json`](./engine-export-manifest.json), the
+> [`docs/reference/engine-export-manifest.json`](./engine-export-manifest.json), the
 > authoritative live snapshot). The **procedure** below (MERGE-on-`csid`, idempotent
 > LOAD CSV, the docker-compose Neo4j additions) is still current and reusable; only the
 > inline counts are a period record, not a live figure. See also the csid-migration note
 > just below. For the canonical Phase-0 status and the fork policy, see
 > the neurosymbolic roadmap and
-> [`docs/engine-fork-policy.md`](./engine-fork-policy.md).
+> [`docs/archive/engine-fork-policy.md`](./engine-fork-policy.md).
 
 The expanded civilizations (`data/source/lexicons/civilizations.tsv`, 170 rows after US-003) loaded
 into the live Neo4j graph via the incremental, idempotent `pinakes_engine to-neo4j

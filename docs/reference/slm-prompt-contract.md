@@ -3,7 +3,7 @@
 > **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -11,14 +11,14 @@
 **slm-pilot US-004.** The exact strings Insimul's `LocalAIService` must send to the
 fine-tuned rule-authoring model, and the exact way it must read the answer back.
 This is the interface half of the Phase-D handoff: get any of it wrong and the
-adherence numbers in [`docs/slm-pilot-report.md`](slm-pilot-report.md) describe a
+adherence numbers in [`docs/archive/slm-pilot-report.md`](slm-pilot-report.md) describe a
 model that is not the one running.
 
 - Machine-readable half (committed, snapshot-gated): [`ml/manifests/slm-prompt-contract.json`](../ml/manifests/slm-prompt-contract.json)
 - Pure core: [`ml/src/pinakes_ml/slm_gguf.py`](../ml/src/pinakes_ml/slm_gguf.py) (`build_prompt_contract`)
 - CLI: `cd ml && uv run pinakes-export-gguf --contract-only` (`--check` is the freeze gate)
 - Coverage: [`ml/tests/test_slm_gguf.py`](../ml/tests/test_slm_gguf.py)
-- Wiring runbook (US-005): `docs/slm-insimul-runbook.md`
+- Wiring runbook (US-005): `docs/archive/slm-insimul-runbook.md`
 
 > **The manifest is generated from the pipeline's own renderers, never transcribed.**
 > `inferencePromptTemplate` *is* `slm_finetune.format_inference_prompt`, evaluated on
@@ -119,7 +119,7 @@ them not to, so the response is **extracted, then gated** — never used raw.
    `"I cannot help."` as a well-formed one-atom clause, so a refusal that is not
    caught here scores — and *deploys* — as a valid rule.
 3. **Gate every surviving rule through the tier-4 validator**
-   (`pinakes-eval-rule-adherence`, [`docs/rule-adherence-tier.md`](rule-adherence-tier.md))
+   (`pinakes-eval-rule-adherence`, [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md))
    against the world it was authored for, before writing it into that world. The
    pilot's numbers are an *acceptance rate under that gate*, not a promise that the
    gate is unnecessary.
@@ -130,7 +130,7 @@ them not to, so the response is **extracted, then gated** — never used raw.
 | --- | --- |
 | `contractVersion` | these strings. A bump breaks Insimul's caller. |
 | `pipelineVersion` | the training pipeline's contract (prompt rendering, record shape, summary schema) |
-| `protocolVersion` | the frozen evaluation protocol ([`docs/slm-pilot-protocol.md`](slm-pilot-protocol.md)) |
+| `protocolVersion` | the frozen evaluation protocol ([`docs/archive/slm-pilot-protocol.md`](slm-pilot-protocol.md)) |
 
 Regenerate with `uv run pinakes-export-gguf --contract-only`; verify with
 `uv run pinakes-export-gguf --check` (exit 1 on drift). The same check runs as a

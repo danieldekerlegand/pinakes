@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,13 +12,13 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 **slm-pilot US-002 (the pipeline) + US-003 (the 3B baseline) + US-004 (the GGUF
 deployment leg).** How to run the Phase-D pipeline: rule-SFT corpus → QLoRA
 fine-tune → tier-4 adherence score on the **frozen** eval set, both prompt arms →
 GGUF handoff. The referee it answers to is
-[`docs/slm-pilot-protocol.md`](slm-pilot-protocol.md); this document is the
+[`docs/archive/slm-pilot-protocol.md`](slm-pilot-protocol.md); this document is the
 operating manual.
 
 - Pure core: [`ml/src/pinakes_ml/slm_finetune.py`](../ml/src/pinakes_ml/slm_finetune.py)
@@ -40,12 +40,12 @@ operating manual.
 - Deliverable model (DVC, `ml/models.dvc`): `ml/models/slm-pilot/<run>-Q4_K_M.gguf`,
   which US-005 turns into the full **handoff bundle** (manifest + contract + the
   frozen eval set + license notes) — see
-  [`docs/slm-insimul-runbook.md`](slm-insimul-runbook.md) for the bundle and the
+  [`docs/archive/slm-insimul-runbook.md`](slm-insimul-runbook.md) for the bundle and the
   Insimul-side wiring
 - Published results: the `SLM-PILOT` block in
-  [`docs/ml-baselines.md`](ml-baselines.md) and the `SLM-QUANT` block in
-  [`docs/slm-pilot-report.md`](slm-pilot-report.md), both upserted by their CLI
-- Interface contract: [`docs/slm-prompt-contract.md`](slm-prompt-contract.md)
+  [`docs/explanation/ml-baselines.md`](ml-baselines.md) and the `SLM-QUANT` block in
+  [`docs/archive/slm-pilot-report.md`](slm-pilot-report.md), both upserted by their CLI
+- Interface contract: [`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md)
 
 ## What the pipeline does
 
@@ -88,7 +88,7 @@ uv pip install trl peft accelerate      # + bitsandbytes on CUDA for 4-bit
 uv run pinakes-train-slm                # configs/slm-pilot-debug.json
 
 # 3. The US-003 baseline: Qwen2.5-3B-Instruct, 3 repeats, publishes the
-#    SLM-PILOT block into docs/ml-baselines.md.
+#    SLM-PILOT block into docs/explanation/ml-baselines.md.
 uv run pinakes-train-slm --config configs/slm-pilot-3b.json
 
 # 4. A real converted corpus, and the grounded-Gemini comparison point.
@@ -101,7 +101,7 @@ GEMINI_API_KEY=… uv run pinakes-train-slm --config configs/slm-pilot-3b.json \
 
 Useful flags: `--no-untuned` skips the baseline pass (halves the wall clock, loses
 the delta), `--repeats N` overrides the config's repeat count, `--output-dir`
-relocates the adapter + summary, `--no-doc` skips the `docs/ml-baselines.md`
+relocates the adapter + summary, `--no-doc` skips the `docs/explanation/ml-baselines.md`
 upsert (a `--stub` run never writes it), `--no-mlflow` skips tracking.
 
 ### Repeats, and why every number is a mean
@@ -143,7 +143,7 @@ Every run writes `run-summary.json` and one MLflow run
 ## The prompt-template contract
 
 > **US-004 turned this section into a committed interface.** The authoritative,
-> machine-readable version is [`docs/slm-prompt-contract.md`](slm-prompt-contract.md)
+> machine-readable version is [`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md)
 > + `ml/manifests/slm-prompt-contract.json`; what follows is the training-side
 > summary.
 
@@ -214,7 +214,7 @@ report a mean over repeats or a fixed-seed CPU run, not a single MPS draw.
 optimizer steps per repeat (~14 s of training each), **191 s** wall clock for the
 whole thing, **$0.00** — it ran locally, so the story's GPU-rental clause never
 fired and there is no cost to record beyond the electricity. The numbers live in
-the `SLM-PILOT` block of [`docs/ml-baselines.md`](ml-baselines.md) and in three
+the `SLM-PILOT` block of [`docs/explanation/ml-baselines.md`](ml-baselines.md) and in three
 MLflow runs, each carrying `evalSetSha256`, `ruleSftSha256` and `datasetDvcMd5`.
 
 > ⚠️ **`dataFloor.verdict == "insufficient-data"`.** Every caveat from the debug
@@ -341,7 +341,7 @@ variables are the runtime and the quantization.
 f16 GGUF → **1.93 GB Q4_K_M** (5,886 MiB → 1,835 MiB, 4.99 bits/weight; 12 s of
 quantization). End-to-end scoring pass: **60 s**, **$0.00** — local, so the GPU
 rental clause never fired here either. Full table: the `SLM-QUANT` block in
-[`docs/slm-pilot-report.md`](slm-pilot-report.md).
+[`docs/archive/slm-pilot-report.md`](slm-pilot-report.md).
 
 | Arm | `fullyValid` HF → llama.cpp | `evalLoss` HF → llama.cpp |
 | --- | --- | --- |
@@ -374,7 +374,7 @@ GGUF gave no run-to-run spread, so this column needs no repeat machinery.
 ### The prompt-template contract
 
 The third deliverable, and the one Insimul consumes:
-[`docs/slm-prompt-contract.md`](slm-prompt-contract.md) + the committed,
+[`docs/reference/slm-prompt-contract.md`](slm-prompt-contract.md) + the committed,
 snapshot-gated [`ml/manifests/slm-prompt-contract.json`](../ml/manifests/slm-prompt-contract.json).
 It is **generated from the pipeline's own renderers**, never transcribed, so a
 change to the training template fails the CI gate instead of silently making the
@@ -390,8 +390,8 @@ deployed prompt differ from the measured one. A diff there means bumping
 | adapter + run summary + baseline/parity report | `ml/artifacts/` (git-ignored, **not** DVC) | a throwaway adapter is fully reproducible from the config + the DVC-pinned data; DVC-tracking it would pin noise |
 | merged fp16 weights + the f16 GGUF | `ml/artifacts/<run>/gguf/` (git-ignored, **not** DVC) | lossless intermediates, regenerable from the adapter in ~2 min |
 | **the deliverable GGUF** | `ml/models/slm-pilot/` (DVC, `ml/models.dvc`) | this is the thing Insimul runs — a model artifact earns a pin, and it gets its own pointer so it never churns `ml/data` |
-| the published comparison table | the `SLM-PILOT` block in `docs/ml-baselines.md` (git) | small, and being in git is what makes the result reviewable in a diff |
-| the quantization parity table | the `SLM-QUANT` block in `docs/slm-pilot-report.md` (git) | same, and US-006 writes its verdict around that block |
+| the published comparison table | the `SLM-PILOT` block in `docs/explanation/ml-baselines.md` (git) | small, and being in git is what makes the result reviewable in a diff |
+| the quantization parity table | the `SLM-QUANT` block in `docs/archive/slm-pilot-report.md` (git) | same, and US-006 writes its verdict around that block |
 | the prompt-template contract | `ml/manifests/slm-prompt-contract.json` (git) | the interface Insimul codes against; snapshot-gated so it cannot drift |
 
 The training pipeline reads the existing DVC-tracked trees and writes no data, so
@@ -420,7 +420,7 @@ produce a tracked artifact — re-pin `ml/models` (only) after a conversion.
   call returns — harmless at 0.5B, fatal at 3B, where three fp32 copies are
   ~37 GB and do not fit in a 36 GB unified-memory machine. Add a stage without
   releasing and the 3B run dies in swap.
-- **`docs/ml-baselines.md` is now co-owned by five CLIs.** `pinakes-train-slm`
+- **`docs/explanation/ml-baselines.md` is now co-owned by five CLIs.** `pinakes-train-slm`
   upserts the `SLM-PILOT` block; `pinakes-train-baselines` rewrites the doc from
   scratch and re-appends it (alongside `KGQA-EVAL`, `SCALLOP-PILOT` and
   `RULE-ADHERENCE`). A new marked block must be added to that preserve list or a

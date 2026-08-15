@@ -87,7 +87,7 @@ One file per relationship type, Neo4j-import compatible:
 ### Canonical columns are the shared contract
 
 The two tables above are `contracts/canonical-schema.json` — the single contract
-`docs/canonical-schema.md` says not to fork — transcribed into
+`docs/reference/canonical-schema.md` says not to fork — transcribed into
 `src/pinakes_engine/schema/headers.py` as `NodeSchema.canonical()` /
 `EdgeSchema.canonical()`. The embedded agora translation engine
 (`agora:60-translation-engine-rust`, reached through `pinakes_engine.translation`)
@@ -137,7 +137,7 @@ Relationship `:TYPE` vocabulary (extensible; defined formally in `src/pinakes_en
   `wikidata_qid` → `getty_id` → normalized `(name, lang, type)` → fuzzy fallback.
 - **Koine (KINP):** `csid` is the KINP *entity* identifier in the `pinakes` namespace —
   `cs:<type>:<local>` ⇄ `pinakes:ent:<type>.<local>`, with the canonical IRI derivable
-  from it. Mapping rules: [`docs/canonical-schema.md` §3.1](../../docs/canonical-schema.md)
+  from it. Mapping rules: [`docs/reference/canonical-schema.md` §3.1](../../docs/reference/canonical-schema.md)
   (repo root); spec: `koine/specs/identity.md` §3.
 
 ## Round-trip contract

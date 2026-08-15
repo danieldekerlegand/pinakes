@@ -12,10 +12,10 @@ import {
 import { ALL_TRUST_TIERS } from "@contracts/trust-tier";
 
 const LEXICONS_DIR = path.resolve(import.meta.dirname, "../../data/source/lexicons");
-const COMMITTED_REPORT = path.resolve(import.meta.dirname, "../../docs/coverage-report.json");
+const COMMITTED_REPORT = path.resolve(import.meta.dirname, "../../docs/reference/coverage-report.json");
 const COMMITTED_TIER_REPORT = path.resolve(
   import.meta.dirname,
-  "../../docs/corpus-tier-report.json",
+  "../../docs/reference/corpus-tier-report.json",
 );
 
 describe("computeCoverage (pure)", () => {
@@ -57,7 +57,7 @@ describe("computeCoverage (pure)", () => {
 });
 
 describe("coverage against the live corpus", () => {
-  it("the committed docs/coverage-report.json matches a fresh build of the live corpus", () => {
+  it("the committed docs/reference/coverage-report.json matches a fresh build of the live corpus", () => {
     const fresh = buildCoverageReport(LEXICONS_DIR);
     const committed = JSON.parse(fs.readFileSync(COMMITTED_REPORT, "utf-8"));
     expect(committed).toEqual(fresh);
@@ -129,7 +129,7 @@ describe("computeCorpusTiers (pure)", () => {
 });
 
 describe("corpus tiers against the live corpus", () => {
-  it("the committed docs/corpus-tier-report.json matches a fresh build", () => {
+  it("the committed docs/reference/corpus-tier-report.json matches a fresh build", () => {
     const fresh = buildCorpusTierReport(LEXICONS_DIR);
     const committed = JSON.parse(fs.readFileSync(COMMITTED_TIER_REPORT, "utf-8"));
     expect(committed).toEqual(fresh);

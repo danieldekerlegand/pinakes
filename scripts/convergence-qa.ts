@@ -27,7 +27,7 @@
  * `buildConvergenceQA` / `detectDrift` are pure over a lexicons directory so tests drive
  * them with fixtures; `writeConvergenceQA` / `runQA` do the filesystem side. The artifact
  * (`convergence-qa.json` + a human-readable `convergence-qa.md`) lands in the gitignored
- * export tree. See `docs/canonical-schema.md` §10 for the CI runbook.
+ * export tree. See `docs/reference/canonical-schema.md` §10 for the CI runbook.
  */
 import fs from "node:fs";
 import path from "node:path";

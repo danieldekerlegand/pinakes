@@ -13,7 +13,7 @@ module is the tripwire on it:
   wheel, or an sdist), :func:`test_vendored_engine_wheel_is_still_platform_locked`
   fails — telling whoever bumps the wheel that the Dockerfile can now be fixed and
   the ⚠️ notes in it, ``infra/docker-compose.yml``, ``README.md`` and
-  ``docs/engine-integration.md`` must come down.
+  ``docs/explanation/engine-integration.md`` must come down.
 * If someone deletes the explanation without fixing the build,
   :func:`test_the_dockerfile_documents_the_packaging_blocker` fails.
 * If someone "fixes" the build by demoting the engine to an optional extra — the
@@ -92,7 +92,7 @@ def test_vendored_engine_wheel_is_still_platform_locked() -> None:
         f"the vendored engine wheel is now portable ({platform_tag!r}). The sidecar "
         "image can probably build — fix infra/engine.Dockerfile and remove the ⚠️ "
         "notes in it, "
-        "infra/docker-compose.yml, README.md and docs/engine-integration.md."
+        "infra/docker-compose.yml, README.md and docs/explanation/engine-integration.md."
     )
 
 

@@ -22,7 +22,7 @@
 # Env: PINAKES_ENGINE_CORPUS, NEO4J_* (see scripts/graph-env.sh),
 #      PINAKES_FORCE_EXPORT=1 to rebuild the export even when it exists,
 #      PINAKES_SKIP_LOAD=1     to skip the Neo4j load (graph already loaded).
-# Runbook: docs/populated-graph-runbook.md.
+# Runbook: docs/runbooks/populated-graph-runbook.md.
 set -euo pipefail
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/graph-env.sh"

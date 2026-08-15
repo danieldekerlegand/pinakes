@@ -17,10 +17,10 @@ Two audiences read this doc:
 **Where the pieces are documented** (this runbook stitches them together):
 
 - **Contract** — the shared node/edge schema every step targets:
-  [`docs/canonical-schema.md`](../../docs/canonical-schema.md).
+  [`docs/reference/canonical-schema.md`](../../docs/reference/canonical-schema.md).
 - **Design & data flow** — why convergence works this way, plus the round-trip diagram and
   the "add a new pinakes domain" mapping steps:
-  [`docs/engine-integration.md`](../../docs/engine-integration.md)
+  [`docs/explanation/engine-integration.md`](../../docs/explanation/engine-integration.md)
   (§8 end-to-end data flow, §9 add-a-domain, §10 which side owns which step).
 - **Per-step design** — [`reconcile-pinakes.md`](reconcile-pinakes.md) (ingest/merge),
   [`neo4j.md`](neo4j.md) (load), [`datalog.md`](datalog.md) (inference).
@@ -31,12 +31,12 @@ The live-graph refresh is five phases. Each maps to a story and to a detailed se
 below; run them in order. Steps 1–2 are TypeScript at the repo root; steps 3–5 are the
 Python engine under `core/` (paths below are relative to that package
 root unless noted). The design-level round trip is
-[`engine-integration.md` §8](../../docs/engine-integration.md).
+[`engine-integration.md` §8](../../docs/explanation/engine-integration.md).
 
 | # | Phase | Command | Detail |
 |---|---|---|---|
 | 1 | **Export** the live lexicons → canonical TSV | `npx tsx scripts/export-for-engine.ts` *(repo root)* | [full corpus (US-001)](#the-full-publishable-corpus-us-001) |
-| — | **Reconcile** dry-run (optional preview) | `npx tsx scripts/reconciliation-report.ts` *(repo root)* | [§8](../../docs/engine-integration.md) |
+| — | **Reconcile** dry-run (optional preview) | `npx tsx scripts/reconciliation-report.ts` *(repo root)* | [§8](../../docs/explanation/engine-integration.md) |
 | 2 | **Build** the corpus (acquire → normalize → reconcile/link → export) | `uv run pinakes_engine run jobs/pinakes-full.yml --force` *(--force after a re-export; stage fingerprints skip a stale corpus otherwise)* | [US-001](#the-full-publishable-corpus-us-001) |
 | — | **Validate + QA** the output | `uv run pinakes_engine validate out/pinakes-full/corpus` | [US-001](#the-full-publishable-corpus-us-001) |
 | 3 | **Publish** the versioned artifact (`.tar.gz` + SHA-256 manifest) | `uv run pinakes_engine package out/pinakes-full/corpus --out dist --name pinakes-full-corpus` | [US-001](#the-full-publishable-corpus-us-001) |
@@ -420,13 +420,13 @@ and `SMOKE_GRAPH_TIMEOUT_MS` (default `15000`). Type-check the script with
 ## Add a new domain to the live graph
 
 Bringing a new (or newly-relevant) `data/source/lexicons/<file>.tsv` into the *live* graph is the
-mapping work in [`engine-integration.md` §9](../../docs/engine-integration.md)
+mapping work in [`engine-integration.md` §9](../../docs/explanation/engine-integration.md)
 followed by one full-pipeline refresh. The checklist:
 
 1. **Map & disposition the file** — add it to
    [`contracts/lexicon-mapping.json`](../../contracts/lexicon-mapping.json) (a `kind` + a
    canonical `node`/`edge` type) and give every column a disposition, following the naming
-   conventions in [`canonical-schema.md` §6](../../docs/canonical-schema.md). If it needs a
+   conventions in [`canonical-schema.md` §6](../../docs/reference/canonical-schema.md). If it needs a
    node/edge type that doesn't exist yet, add it to
    [`contracts/canonical-schema.json`](../../contracts/canonical-schema.json) **and** the §1/§2
    tables in `canonical-schema.md` first. (Full steps: integration §9 items 1–4.)
@@ -434,7 +434,7 @@ followed by one full-pipeline refresh. The checklist:
    `data/source/lexicons/*.tsv` is accounted for and every referenced column is real.
 3. **Re-export + refresh snapshots:** `npx tsx scripts/export-for-engine.ts`, then
    `npx tsx scripts/reconciliation-report.ts`; re-sync the committed
-   `docs/engine-export-manifest.json` / `docs/reconciliation-report.json`.
+   `docs/reference/engine-export-manifest.json` / `docs/reference/reconciliation-report.json`.
 4. **Run the QA gate:** `npx tsx scripts/convergence-qa.ts` must exit `0` (no schema/id drift).
 5. **Rebuild the corpus** through phases 1–3 above (the tabular adapter ingests the new
    `nodes/`/`edges/` files with no Python code change as long as the headers match the
@@ -451,9 +451,9 @@ followed by one full-pipeline refresh. The checklist:
 
 ## Cross-links
 
-- [`docs/canonical-schema.md`](../../docs/canonical-schema.md) — the shared node/edge
+- [`docs/reference/canonical-schema.md`](../../docs/reference/canonical-schema.md) — the shared node/edge
   contract every phase targets (the *what*).
-- [`docs/engine-integration.md`](../../docs/engine-integration.md) — the
+- [`docs/explanation/engine-integration.md`](../../docs/explanation/engine-integration.md) — the
   convergence design, §8 end-to-end data flow, §9 add-a-domain, §10 ownership (the *why* and
   *where*).
 - [`neo4j.md`](neo4j.md) · [`datalog.md`](datalog.md) · [`reconcile-pinakes.md`](reconcile-pinakes.md)

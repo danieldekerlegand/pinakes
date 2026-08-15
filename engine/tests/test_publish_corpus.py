@@ -1,6 +1,6 @@
 """Tests for publishing ``build/corpus`` as a versioned release artifact (91 US-1).
 
-DVC is gone (``docs/artifact-versioning.md``), so the pinakes → consumer corpus
+DVC is gone (``docs/archive/artifact-versioning.md``), so the pinakes → consumer corpus
 handoff is a published tarball plus a checksum a downloader can verify. These pin
 what ``publish_corpus`` guarantees: a content-addressed ``corpus-<version>.tar.gz``,
 a ``sha256sum``-format sidecar, **stability** (re-running over an unchanged corpus

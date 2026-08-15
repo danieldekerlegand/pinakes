@@ -29,7 +29,7 @@ logger = logging.getLogger("pinakes.translate")
 router = APIRouter(tags=["translate"])
 
 #: The 502 body. A failure upstream is never described to the client in detail —
-#: the message could carry the key back out (`docs/SECURITY.md`).
+#: the message could carry the key back out (`docs/explanation/SECURITY.md`).
 FAILED = "Translation failed"
 
 

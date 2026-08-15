@@ -9,7 +9,7 @@ including the 501 catalog's complement and the parity endpoints. Two documents,
 two audiences; the baseline has both paths and they are not the same document.
 
 Pure: no environment, no clock, no filesystem. That is what lets the served
-document and the committed snapshot at ``docs/openapi.json`` be byte-identical,
+document and the committed snapshot at ``docs/reference/openapi.json`` be byte-identical,
 and lets a test assert it — which is the whole guard on this file. The
 TypeScript's own `openapi-spec.test.ts` makes the same assertion against the same
 snapshot, so the two backends publish the same bytes during the cutover and the

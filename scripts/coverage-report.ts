@@ -3,8 +3,8 @@
  * data-population targets per domain and flags any domain still under target.
  *
  * Emits two committed artifacts so the report is diffable + reviewable:
- *   - docs/coverage-report.json  (deterministic; asserted against the live corpus by a test)
- *   - docs/coverage-report.md    (human-readable table)
+ *   - docs/reference/coverage-report.json  (deterministic; asserted against the live corpus by a test)
+ *   - docs/explanation/coverage-report.md    (human-readable table)
  *
  * The comparison logic + targets live in the shared data-quality-scorer service
  * (scripts/lib/data-quality-scorer.ts), so `/api/data-quality` — now served by the

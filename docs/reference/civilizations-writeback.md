@@ -64,8 +64,8 @@ force-stamped `pinakes` and the citation preserved in `source_query`.
 npx tsx scripts/import-from-engine.ts --add-cultures
 
 # Refresh the committed snapshots after the corpus changes
-npx tsx scripts/export-for-engine.ts        # docs/engine-export-manifest.json
-npx tsx scripts/reconciliation-report.ts           # docs/reconciliation-report.json
+npx tsx scripts/export-for-engine.ts        # docs/reference/engine-export-manifest.json
+npx tsx scripts/reconciliation-report.ts           # docs/reference/reconciliation-report.json
 npx tsx scripts/convergence-qa.ts                  # drift gate (PASS = 0 drift)
 ```
 

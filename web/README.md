@@ -1,7 +1,7 @@
 # `web/` — the React/Vite client
 
 Part of the target repo skeleton from
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../docs/UNIFIED-PROJECT-PLAN.md). The client
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../docs/archive/UNIFIED-PROJECT-PLAN.md). The client
 moved here from `client/` in `20-repo-restructure` US-2, together with the
 root-level TS build configs.
 

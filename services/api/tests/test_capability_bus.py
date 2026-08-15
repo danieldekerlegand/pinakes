@@ -128,7 +128,7 @@ def test_the_as_authored_manifest_is_the_contract_on_disk_verbatim() -> None:
     With no origin, no signing key and no registry, the document this service
     serves IS `contracts/capability-manifest.json` — so the participant does not
     depend on anything outside its own repository to describe itself
-    (`docs/self-describing-participant.md`).
+    (`docs/reference/self-describing-participant.md`).
     """
     authored = json.loads(
         contract_path("capability-manifest.json").read_text(encoding="utf-8")

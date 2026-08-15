@@ -2,7 +2,7 @@
 
 **Dependency-free** i18n (no react-i18next). Pure, node-vitest-testable core here;
 React glue in `web/src/contexts/I18nContext.tsx` + `components/LocaleSwitcher.tsx`.
-Full contract: `docs/i18n.md`.
+Full contract: `docs/explanation/i18n.md`.
 
 - **English is the source of truth.** `TranslationKey` is derived from the `en`
   dict in `resources.ts` (`keyof typeof en`). Every other locale is

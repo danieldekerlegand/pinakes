@@ -1,6 +1,6 @@
 """The `/api/changelog` route group — the dataset's browsable audit log.
 
-Ported off `server/routes/changelog.ts` (docs/UNIFIED-PROJECT-PLAN.md §7). The
+Ported off `server/routes/changelog.ts` (docs/archive/UNIFIED-PROJECT-PLAN.md §7). The
 *write* half of this store was already here — the review pipeline appends to it
 on every approval — so this is the read side finally joining it, and
 :mod:`pinakes.contributions.changelog` is now the whole thing rather than half.

@@ -116,7 +116,7 @@ rows into 81 trustworthy ones was human judgement, not compute. Scale-out cost s
    sidecar to a bundled 9-node demo while Neo4j holds the real export → the cross-backend `node/:id`
    check 404s. Run `PINAKES_ENGINE_CORPUS=/corpus docker compose -f infra/docker-compose.yml up -d pinakes_engine neo4j`.
 4. **After any `data/source/lexicons/*.tsv` shape change, regenerate BOTH committed snapshots**
-   (`docs/engine-export-manifest.json` via the export CLI, and `docs/reconciliation-report.json`
+   (`docs/reference/engine-export-manifest.json` via the export CLI, and `docs/reference/reconciliation-report.json`
    via the reconciliation CLI) or their live-corpus parity tests fail.
 5. **`source_url` does not reach the graph** (see §3). App-visible ≠ graph-visible for external URLs.
 

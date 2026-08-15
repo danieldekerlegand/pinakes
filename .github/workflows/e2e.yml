@@ -4,7 +4,7 @@ name: e2e
 # core flows (dashboard shell, Leaflet map, UnifiedExplorer, a graph feature) in
 # headless Chromium. The shared graph (Neo4j + pinakes-engine sidecar) is
 # OPTIONAL — the smoke asserts the graceful-degrade affordance when it is down —
-# so this job needs nothing but the app itself. See docs/SECURITY.md
+# so this job needs nothing but the app itself. See docs/explanation/SECURITY.md
 # "End-to-end verification".
 on:
   push:

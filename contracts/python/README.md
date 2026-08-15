@@ -1,7 +1,7 @@
 # `pinakes-contracts` — the Python bindings for `contracts/`
 
 The Python half of the language-neutral contract
-([`docs/UNIFIED-PROJECT-PLAN.md` §10](../../docs/UNIFIED-PROJECT-PLAN.md)). The
+([`docs/archive/UNIFIED-PROJECT-PLAN.md` §10](../../docs/archive/UNIFIED-PROJECT-PLAN.md)). The
 source of truth is the JSON one directory up (`contracts/*.json`); this package is
 **generated** from it by `scripts/gen-contract-bindings.ts`, exactly as
 `contracts/generated/*.ts` is the generated TypeScript half.

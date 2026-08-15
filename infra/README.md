@@ -1,7 +1,7 @@
 # `infra/` — deployment and local-orchestration config
 
 Part of the target repo skeleton from
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../docs/UNIFIED-PROJECT-PLAN.md). Filled in by
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../docs/archive/UNIFIED-PROJECT-PLAN.md). Filled in by
 pinakes:20 US-3.
 
 ## Purpose

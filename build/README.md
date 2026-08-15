@@ -1,7 +1,7 @@
 # `build/` — regenerable outputs (gitignored)
 
 Part of the target repo skeleton from
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../docs/UNIFIED-PROJECT-PLAN.md).
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../docs/archive/UNIFIED-PROJECT-PLAN.md).
 
 ## Purpose
 
@@ -11,7 +11,7 @@ only this README is tracked (`.gitignore` carries a `!/build/README.md` negation
 to keep the placeholder visible).
 
 DVC used to version some of these trees; it was stranded and has been removed —
-see [`docs/artifact-versioning.md`](../docs/artifact-versioning.md) for the
+see [`docs/archive/artifact-versioning.md`](../docs/archive/artifact-versioning.md) for the
 one-command path to re-enable artifact versioning later against a *cloud* remote.
 
 ## What lands here

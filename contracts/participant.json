@@ -8,7 +8,7 @@
     "kinds": ["ent", "world", "agent", "model"],
     "external_anchors": ["wikidata", "getty", "pleiades"],
     "minting_rules": {
-      "path": "docs/canonical-schema.md",
+      "path": "docs/reference/canonical-schema.md",
       "note": "§3 is the id scheme (`csid` = `cs:<type>:<local>`, minted deterministically by engine/src/pinakes_engine/schema/ids.py — a QID when one is known, else a readable slug plus a hash of the normalized (name, lang) pair) and §3.1 derives the KINP forms from it: `pinakes:ent:<type>.<kinp-local>`. Minting is offline-first per KINP §6: nothing is asked of a peer, and a pre-reconciliation row is a `pinakes:local` provisional id until Wikidata reconciliation stamps a QID."
     }
   },

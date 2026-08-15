@@ -2,7 +2,7 @@
  * Acquire cuisines, ingredient-origins and cooking-techniques from Wikidata (SPARQL) and
  * curate them into committed additions TSVs for write-back (US-004, data-population at scale).
  *
- * This is the one networked step of the per-domain runbook (docs/data-population-runbook.md,
+ * This is the one networked step of the per-domain runbook (docs/archive/data-population-runbook.md,
  * steps 3–5) for the food-drink blueprint: acquire → reconcile/dedup → curate. The committed
  * outputs (`scripts/data/{cuisines,ingredient-origins,cooking-techniques}-additions.tsv`) are
  * the network-free source of truth the write-back + QA gate operate on, so CI never touches

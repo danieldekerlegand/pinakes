@@ -72,7 +72,7 @@ logs rather than continuing into a load that cannot connect.
 `nodes/` tree. Force a rebuild with `PINAKES_FORCE_EXPORT=1`.
 
 Current live shape: **6,849 nodes across 17 types + 5,836 edges across 8 types**
-(`docs/engine-export-manifest.json` is the committed snapshot).
+(`docs/reference/engine-export-manifest.json` is the committed snapshot).
 
 > **Gotcha — the export directory is in the middle of a move.** The script writes
 > `export/pinakes_engine/` today; `tasks/chief/105-export-dir-unify.json` moves it to the
@@ -295,10 +295,10 @@ Steps 1–3 are `npm run graph:up`; 1–4 are `npm run dev:full`; 1–3 + 6–7 
 
 ## See also
 
-- [`docs/civilizations-neo4j-load.md`](./civilizations-neo4j-load.md) — the original load
+- [`docs/archive/civilizations-neo4j-load.md`](./civilizations-neo4j-load.md) — the original load
   procedure and the csid-migration note (its inline counts are a period record).
-- [`docs/engine-integration.md`](./engine-integration.md) — the degradation contract.
-- [`docs/browser-verification-coverage.md`](./browser-verification-coverage.md) — **what this
+- [`docs/explanation/engine-integration.md`](./engine-integration.md) — the degradation contract.
+- [`docs/explanation/browser-verification-coverage.md`](./browser-verification-coverage.md) — **what this
   bring-up proved**: which UI story each spec browser-verifies against the populated graph, and
   which surfaces are still unit-tested only.
 - [`e2e/CLAUDE.md`](../e2e/CLAUDE.md) — the Playwright suite, which treats the graph as optional.

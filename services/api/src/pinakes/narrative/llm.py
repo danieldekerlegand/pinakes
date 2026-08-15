@@ -1,6 +1,6 @@
 """The narrative model proxy — the port of `liveNarrativeLlm`.
 
-The key is **server-side only** (`docs/SECURITY.md`): the client posts two entity
+The key is **server-side only** (`docs/explanation/SECURITY.md`): the client posts two entity
 refs, this process holds `$GEMINI_API_KEY` and makes the upstream call. There is
 no `VITE_`-prefixed variant of it, and there must not be — Vite inlines those
 into the browser bundle.

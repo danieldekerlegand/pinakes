@@ -429,7 +429,7 @@ build/corpus/
 ```
 
 A committed snapshot of the manifest lives at
-[`docs/engine-export-manifest.json`](./engine-export-manifest.json).
+[`docs/reference/engine-export-manifest.json`](./engine-export-manifest.json).
 
 - **Headers** are the exact typed Neo4j-import rows from §4, so the output validates
   against `contracts/canonical-schema.json` (asserted by `scripts/export-for-engine.test.ts`).
@@ -479,7 +479,7 @@ the export would land. Run it with `npx tsx scripts/reconciliation-report.ts`
 build/corpus/reconciliation/
   keys.tsv      # one row per exported node: csid, pinakes id, iso codes, region, name_key, bucket
   report.json   # full dry-run report (all ambiguity groups)
-docs/reconciliation-report.json   # committed snapshot (ambiguities bounded to 50)
+docs/reference/reconciliation-report.json   # committed snapshot (ambiguities bounded to 50)
 ```
 
 Each node is classified into exactly one **bucket**:
@@ -609,7 +609,7 @@ per file by `contracts/lexicon-mapping.json`, so this generalises across domains
 curated seed) and are skipped.
 
 **3. Dedup / reconciliation regression** (`detectRegressions`) — a monotone ratchet against
-`docs/convergence-qa-baseline.json`. The gate fails if `duplicateCsids`,
+`docs/reference/convergence-qa-baseline.json`. The gate fails if `duplicateCsids`,
 `ambiguousPinakesIds`, `edgesWithUnresolvedEndpoint`, or reconciliation `ambiguous` climbs
 **above** its committed ceiling. Scaled data may hold or lower these freely; a legitimate increase
 is re-baselined deliberately — `npx tsx scripts/convergence-qa.ts --write-baseline` (or

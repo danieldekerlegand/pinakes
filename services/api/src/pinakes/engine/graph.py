@@ -5,7 +5,7 @@ Until now the shared graph had **two** drivers pointed at it: the engine's
 (`server/services/graph-store.ts`) that the Express `/api/graph/*` routes used
 for node/neighborhood/overview lookups, with a third path — the sidecar's
 ``/neo4j`` and ``/api/retrieve`` consoles — reached over HTTP on top. This module
-is the single Python replacement for all three (docs/UNIFIED-PROJECT-PLAN.md §5:
+is the single Python replacement for all three (docs/archive/UNIFIED-PROJECT-PLAN.md §5:
 "consolidate the 2 TS driver files into Python").
 
 What it deliberately keeps from the TypeScript it replaces:

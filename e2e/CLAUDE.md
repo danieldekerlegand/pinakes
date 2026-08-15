@@ -91,7 +91,7 @@ All TSV-backed, so it needs no graph.
   already listening on the port reports anything less than `neo4j` + `sidecar`
   true — a reused server keeps the environment it was started with, so without
   that guard the run would quietly verify the graph-down branch and call it a
-  populated-graph pass. Runbook: `docs/populated-graph-runbook.md`.
+  populated-graph pass. Runbook: `docs/runbooks/populated-graph-runbook.md`.
 - **Artifacts are NOT committed.** `test-results/` and `playwright-report/` are
   gitignored, so the screenshots specs write (`test-results/<spec>/…png`) are
   local evidence, never repo content. Eight of them had been force-added anyway —
@@ -142,7 +142,7 @@ All TSV-backed, so it needs no graph.
   error legible to users and the test.
 
 > **The coverage record lives in
-> [`docs/browser-verification-coverage.md`](../docs/browser-verification-coverage.md)**
+> [`docs/explanation/browser-verification-coverage.md`](../docs/explanation/browser-verification-coverage.md)**
 > (pinakes:100 US-4) — every UI story mapped to the spec that proves it, the surfaces that are
 > still unit-tested only, and the corpus/`/api/data-quality` numbers the verified run was
 > measured against. The tables below stay here because they are spec-authoring guidance; that

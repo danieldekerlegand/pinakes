@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The code and artifacts described here now live in `lugh`.** The `ml/` workspace was
-> extracted into the private **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), so every
+> extracted into the private **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), so every
 > `ml/…` path and `uv run --project ml …` command below is relative to a **lugh checkout**
 > (`LUGH_ROOT`), not to this repo. The canonical corpus these pipelines read is still
 > produced here and handed over as a published artifact.
@@ -12,7 +12,7 @@
 > `dvc push` below is stale: those trees are plain git-ignored build outputs
 > now — regenerate them instead, and skip any "re-pin" step. Recorded DVC
 > md5s are historical provenance labels, not fetchable references.
-> Rationale + how to re-enable versioning: `docs/artifact-versioning.md`.
+> Rationale + how to re-enable versioning: `docs/archive/artifact-versioning.md`.
 
 **slm-pilot US-001.** The referee for the Phase-D pilot (the Insimul bridge spec
 §6 Phase D): train a small model for Insimul lore consistency and Prolog-rule
@@ -25,7 +25,7 @@ so the bar cannot be moved to fit a result.
 - Manifest (committed, snapshot-tested): [`ml/manifests/slm-pilot-eval-manifest.json`](../ml/manifests/slm-pilot-eval-manifest.json)
 - Eval set (DVC tree, git-ignored, **synthetic tier / proprietary**): `ml/data/slm-pilot/rule-eval.jsonl`
 - Coverage: [`ml/tests/test_slm_pilot.py`](../ml/tests/test_slm_pilot.py)
-- The pipeline that answers to this protocol (US-002): [`docs/slm-pilot-runbook.md`](slm-pilot-runbook.md)
+- The pipeline that answers to this protocol (US-002): [`docs/archive/slm-pilot-runbook.md`](slm-pilot-runbook.md)
 
 ## ⚠️ What "frozen" means here
 
@@ -46,7 +46,7 @@ grounded instruction, emit ONE valid Prolog rule.
 
 Rule authoring is the primary task rather than lore QA or dialogue because it has an
 **objective referee** — the tier-4 rule-adherence harness
-([`docs/rule-adherence-tier.md`](rule-adherence-tier.md)) scores a generated rule
+([`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)) scores a generated rule
 against the world it was authored for with no reference answer required — and clear
 comparison points (an untuned model, the production Gemini path, a deterministic
 floor). Lore-consistency QA rides along as a secondary signal, not as the verdict.
@@ -81,7 +81,7 @@ recoverable from `world_id` + `contract_version` and the accepted rule as
 **The split is per WORLD, never per rule.** A world is a closed KB with its own
 vocabulary and rules, so an entity- or rule-level split would leak a world's
 predicates into training and make an adherence score on it meaningless
-([`docs/insimul-datasets.md`](insimul-datasets.md) §"The per-world held-out split").
+([`docs/archive/insimul-datasets.md`](insimul-datasets.md) §"The per-world held-out split").
 Two degenerate cases are handled explicitly rather than papered over: nothing held
 out ⇒ an **empty** eval set (never one drawn from a trained world); a single-world
 build holds that world out and so leaves **nothing to train on**. Either way the
@@ -104,7 +104,7 @@ config — a run that cannot name the eval set it scored is not a comparison poi
 ## 3. The metrics
 
 Frozen as `metrics` in the manifest. The first eight come from the tier-4 harness
-(`pinakes_ml.rule_adherence`; definitions in [`docs/rule-adherence-tier.md`](rule-adherence-tier.md)),
+(`pinakes_ml.rule_adherence`; definitions in [`docs/explanation/rule-adherence-tier.md`](rule-adherence-tier.md)),
 scored on generations for the eval prompts:
 
 | Metric | What it answers |

@@ -4,5 +4,5 @@
 # (the `prepare` npm script does this automatically after `npm install`).
 #
 # Bypass in a genuine emergency with `git commit --no-verify` — but prefer an
-# inline `secret-scan:allow` comment or a path allowlist entry (see docs/SECURITY.md).
+# inline `secret-scan:allow` comment or a path allowlist entry (see docs/explanation/SECURITY.md).
 exec npx tsx scripts/secret-scan.ts --staged

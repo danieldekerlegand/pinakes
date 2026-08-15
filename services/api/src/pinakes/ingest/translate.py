@@ -3,7 +3,7 @@
 The port of `server/services/translate.ts` (pinakes:64 US-1). The whole point of
 the surface is where the key lives: ``$GOOGLE_TRANSLATE_API_KEY`` is read *here*
 and the upstream call is made *here*, so the browser never holds it. Nothing
-about that changes in the port — `docs/SECURITY.md` is the posture, and
+about that changes in the port — `docs/explanation/SECURITY.md` is the posture, and
 `server/security/translate-proxy.test.ts` is still the guard that no `web/`
 source names the key.
 

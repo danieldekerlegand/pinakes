@@ -25,7 +25,7 @@
 #
 # Impact is contained: the sidecar is optional at runtime. Every `/api/graph/*` route
 # answers 503 `{ available:false }` and the graph UI disables with a tooltip when it is
-# absent (docs/engine-integration.md §10b), and `pinakes_engine serve` still runs
+# absent (docs/explanation/engine-integration.md §10b), and `pinakes_engine serve` still runs
 # fine outside Docker from a `uv sync`'d checkout.
 
 # ---------------------------------------------------------------------------

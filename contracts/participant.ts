@@ -8,7 +8,7 @@
  * minting authority, where its capability manifest and agent-card are, what it will
  * and will not release, and how its vocabulary crosses into the shared one — is
  * published by Pinakes, from this repository and this deployment's own endpoints
- * (`koine/docs/self-describing-participant.md`). Nothing registers it on Pinakes's
+ * (`koine/docs/reference/self-describing-participant.md`). Nothing registers it on Pinakes's
  * behalf and no peer reads this file.
  *
  * **This is a source document, not a second manifest.** It carries pointers and

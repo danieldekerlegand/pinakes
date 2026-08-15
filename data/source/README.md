@@ -1,7 +1,7 @@
 # `data/source/` — curated inputs
 
 Part of the target repo skeleton from
-[`docs/UNIFIED-PROJECT-PLAN.md` §4](../../docs/UNIFIED-PROJECT-PLAN.md). Unlike the
+[`docs/archive/UNIFIED-PROJECT-PLAN.md` §4](../../docs/archive/UNIFIED-PROJECT-PLAN.md). Unlike the
 other skeleton directories this one **already held real data** (`haplogroups.txt`,
 `top_100_foods_by_cuisine.csv`); the plan grew it rather than creating it.
 

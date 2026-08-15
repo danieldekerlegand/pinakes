@@ -28,7 +28,7 @@ pinakes corpus, what it cost, and what it surfaced.
 
 | | |
 |---|---|
-| Corpus | `build/corpus` (gitignored), from `docs/engine-export-manifest.json`: **6,667 nodes / 5,713 edges**, 17 node types, 7 edge types |
+| Corpus | `build/corpus` (gitignored), from `docs/reference/engine-export-manifest.json`: **6,667 nodes / 5,713 edges**, 17 node types, 7 edge types |
 | Datalog export | `pinakes_engine to-datalog build/corpus --engine both --rules` → 35,191 projected facts; `graph.pl` (2.9 MB) + `graph.dl` (8.4 KB) + `*.facts` |
 | SWI-Prolog | 10.0.2 (local, via nixpkgs). CI/sidecar ship 9.2.9 — tabling is standard in both 9.x and 10.x |
 | Soufflé | 2.5 (local, via nixpkgs). CI/sidecar ship 2.4 |

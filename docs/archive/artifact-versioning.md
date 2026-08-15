@@ -3,7 +3,7 @@
 > **Status:** Archived · **Updated:** 2026-08-14 · **Owner:** pinakes
 
 > **The `ml/…` rows below are historical.** That workspace was extracted into the private
-> **`lugh`** repo (`docs/LUGH-EXTRACTION-PLAN.md`), taking its datasets/models with it — so
+> **`lugh`** repo (`docs/explanation/LUGH-EXTRACTION-PLAN.md`), taking its datasets/models with it — so
 > the only large artifact this repo still owns is `build/corpus`, which is also the handoff
 > lugh now pulls. Any versioning scheme adopted here has to publish it, not just store it.
 
@@ -160,7 +160,7 @@ The output paths stay git-ignored as regenerable build outputs:
 ## Historical hashes
 
 Metrics recorded against a specific corpus version still cite the DVC md5 that
-pinned it (e.g. `docs/ml-baselines.md` cites the canonical export as
+pinned it (e.g. `docs/explanation/ml-baselines.md` cites the canonical export as
 `e418c976755c57876e0be1438c6295b7.dir`). Those strings are now **provenance
 labels, not resolvable references** — nothing can fetch that tree. Treat them as
 "which build this number came from", and re-measure rather than trying to restore.

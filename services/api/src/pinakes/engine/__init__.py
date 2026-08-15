@@ -1,7 +1,7 @@
 """The engine, called in-process.
 
 Three seams used to sit between the TypeScript backend and the Python engine
-(docs/UNIFIED-PROJECT-PLAN.md §5):
+(docs/archive/UNIFIED-PROJECT-PLAN.md §5):
 
 * **search · metrics · completeness** — an HTTP round trip to the FastAPI
   sidecar (`server/services/engine-client.ts`) → :mod:`pinakes.engine.corpus`.

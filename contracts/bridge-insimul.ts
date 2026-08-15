@@ -1,6 +1,6 @@
 /**
  * The **Pinakes ↔ Insimul bridge mapping** — Pinakes's own, in-repo, versioned answer to
- * koine's translation facet (`koine/docs/self-describing-participant.md` facet 4).
+ * koine's translation facet (`koine/docs/reference/self-describing-participant.md` facet 4).
  *
  * Koine holds the SHAPE of a bridge mapping and nothing else; the mapping itself belongs
  * to the participant that performs the crossing, and travels with the code that performs

@@ -1,7 +1,7 @@
 """The `/api/stewardship` route group — "adopt a culture".
 
 Ported off the stewardship third of `server/routes/community-verification.ts`
-(docs/UNIFIED-PROJECT-PLAN.md §7). The other two thirds of that file —
+(docs/archive/UNIFIED-PROJECT-PLAN.md §7). The other two thirds of that file —
 ``POST /api/contributions/{id}/confirm`` and ``GET .../verification`` — are a
 **different port unit** and still answer 501; they are the multi-confirmation
 flow, which is about the contribution queue rather than about who has claimed

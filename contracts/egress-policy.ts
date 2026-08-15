@@ -3,7 +3,7 @@
  * and §5, as *this* project answers them.
  *
  * Koine holds the shape of the egress facet and stops there
- * (`koine/docs/self-describing-participant.md`, facet 3): the values — which record
+ * (`koine/docs/reference/self-describing-participant.md`, facet 3): the values — which record
  * classes may leave, what dialect the knowledge ports emit, which licences are
  * admitted — are Pinakes's instance data and live in this repo, on this repo's
  * release cadence. No central component holds them.
