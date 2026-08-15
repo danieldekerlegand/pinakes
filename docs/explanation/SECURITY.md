@@ -122,7 +122,7 @@ npm run test:e2e                  # boots `npm run dev` and runs the smoke
 ```
 
 Add `--headed` or `--ui` to watch it locally. Config is
-[`playwright.config.ts`](../playwright.config.ts): it starts the dev server on
+[`playwright.config.ts`](../../web/playwright.config.ts): it starts the dev server on
 `E2E_PORT` (default `3055`, separate from the usual `3050` so it won't collide
 with a running dev server), reuses an already-running server locally, and spins up
 its own in CI.

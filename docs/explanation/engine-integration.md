@@ -144,8 +144,8 @@ The data-layer-convergence PRD delivered these artifacts. Each is specified in a
 | US-008 | Network-free QA gate: id-overlap, unreconciled rate, provenance, **schema-drift hard-fail** | `scripts/convergence-qa.ts` | §10 |
 
 **Live snapshot** (committed): the export produces **6,835 nodes** across 17 node types and
-**5,836 edges** across 8 edge types — see [`docs/reference/engine-export-manifest.json`](./engine-export-manifest.json)
-and [`docs/reference/reconciliation-report.json`](./reconciliation-report.json). The `build/corpus/`
+**5,836 edges** across 8 edge types — see [`docs/reference/engine-export-manifest.json`](../reference/engine-export-manifest.json)
+and [`docs/reference/reconciliation-report.json`](../reference/reconciliation-report.json). The `build/corpus/`
 tree itself is gitignored (regenerate with the CLIs below).
 
 ## 8. End-to-end data flow

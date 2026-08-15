@@ -55,7 +55,7 @@ Data Overview grades the corpus with, so this record cannot drift from what the 
   closed in Phase B (`chief/109`), not here.
 
 Those are the same numbers as the committed [`coverage-report.md`](coverage-report.md) /
-[`coverage-report.json`](coverage-report.json) snapshots — both `/api/data-quality`'s coverage
+[`coverage-report.json`](../reference/coverage-report.json) snapshots — both `/api/data-quality`'s coverage
 section and the committed report compute from `ROADMAP_TARGETS` over the same lexicon row
 counts (`services/api/src/pinakes/analytics/quality.py` ·
 `scripts/lib/data-quality-scorer.ts`), which is what keeps this verification tracking the

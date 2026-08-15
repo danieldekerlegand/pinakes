@@ -40,8 +40,8 @@ class — the SPARQL text *is* the declarative definition of the set.
 |---|---|
 | ✅ | `source.query` — the SPARQL query; conventionally binds an `?item` variable holding the entity URI (mined for its QID) |
 
-Example: [`categories/peruvian-dishes.yml`](../categories/peruvian-dishes.yml),
-[`categories/italian-sculptures.yml`](../categories/italian-sculptures.yml).
+Example: [`categories/peruvian-dishes.yml`](../inputs/categories/peruvian-dishes.yml),
+[`categories/italian-sculptures.yml`](../inputs/categories/italian-sculptures.yml).
 
 ### `wikidata-dump` — Wikidata class membership over the local dump
 
@@ -148,7 +148,7 @@ Wikidata class: PetScan traverses the tree to `depth`, combines branches by
 | ➖ | `source.params.combination` — how to combine branches (`subset`/`union`/…) |
 | ➖ | `source.params.language`, `source.params.project` — wiki to query (default `en`/`wikipedia`) |
 
-Example: [`categories/us-civil-war-battles.yml`](../categories/us-civil-war-battles.yml).
+Example: [`categories/us-civil-war-battles.yml`](../inputs/categories/us-civil-war-battles.yml).
 
 ### `wikitext` — raw MediaWiki wikitext
 

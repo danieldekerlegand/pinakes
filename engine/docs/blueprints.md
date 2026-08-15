@@ -35,7 +35,7 @@ classes that resolve to zero entities are not shipped.
 | [`sports-games`](../blueprints/sports-games.yml) | 10 | temporal, geographic, linguistic, genetic | `VARIANT_OF`, `DERIVED_FROM`, `ORIGINATES_FROM` |
 | [`visual-art`](../blueprints/visual-art.yml) | 14 | temporal, geographic | `CREATED_BY`, `ORIGINATES_FROM` |
 
-[`blueprints/example.yml`](../blueprints/example.yml) is a small worked example
+[`blueprints/example.yml`](../inputs/blueprints/example.yml) is a small worked example
 (4 categories) kept as documentation; it is not part of the seed corpus.
 
 Every link `:TYPE` above is registered in
@@ -77,7 +77,7 @@ The whole flow is offline and end-to-end — no human hand-off, no placeholders.
 4. **Write the blueprint.** Put the domain's shared `label`, `dimensions`, and
    `links` under `defaults:`, then one stub per category under `categories:`.
    Per-stub keys override the defaults. See
-   [`blueprints/example.yml`](../blueprints/example.yml) for the minimal shape.
+   [`blueprints/example.yml`](../inputs/blueprints/example.yml) for the minimal shape.
 
 5. **Generate the categories and job:**
 
@@ -91,7 +91,7 @@ The whole flow is offline and end-to-end — no human hand-off, no placeholders.
    spurious diffs). Run the domain with `pinakes_engine run jobs/<domain>.yml`.
 
 6. **Wire it in.** Add the domain to the table above and, if it belongs in the
-   default end-to-end run, to [`jobs/seed-corpus.yml`](../jobs/seed-corpus.yml).
+   default end-to-end run, to [`jobs/seed-corpus.yml`](../inputs/jobs/seed-corpus.yml).
    Add at least one Cypher and one Datalog example exercising its signature
    relationship.
 

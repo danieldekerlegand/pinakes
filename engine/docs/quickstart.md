@@ -75,7 +75,7 @@ The full field reference is in [`docs/data-model.md`](data-model.md) under
 specs and change `id`, `source`, and `label`.
 
 **Generating many at once.** Hand-writing one spec per class doesn't scale. A
-*blueprint* ([`blueprints/example.yml`](../blueprints/example.yml)) declares the
+*blueprint* ([`blueprints/example.yml`](../inputs/blueprints/example.yml)) declares the
 defaults a whole domain shares once, then lists a one-line stub per category —
 usually just an id, a gloss, and a Wikidata class id. Expand it into validated
 specs (and a runnable job) with:
