@@ -13,6 +13,7 @@ Neo4j and no network.
 from __future__ import annotations
 
 import json
+import subprocess
 import urllib.request
 from typing import Any
 
@@ -338,7 +339,14 @@ def test_finetune_routes_to_the_published_lugh_mcp_peer(
         "endpoints": {"mcp": "https://lugh.example/mcp"},
     }
     seen: dict[str, Any] = {}
+    spawned: list[str] = []
 
+    def unexpected_spawn(*args: Any, **kwargs: Any) -> None:
+        spawned.append(str(args[0]) if args else "")
+        raise AssertionError("finetune must be peer-routed, not locally spawned")
+
+    monkeypatch.setattr(subprocess, "Popen", unexpected_spawn)
+    monkeypatch.setattr(subprocess, "run", unexpected_spawn)
     monkeypatch.setattr(registry, "resolve_provider", lambda identity: provider)
 
     def peer_call(request: Any, timeout: float) -> _PeerResponse:
@@ -374,10 +382,11 @@ def test_finetune_routes_to_the_published_lugh_mcp_peer(
         "name": "finetune",
         "arguments": {"job": job, "stub": True},
     }
+    assert spawned == []
 
 
 def test_finetune_refuses_jobs_outside_lughs_envelope(
-    monkeypatch: pytest.MonkeyPatch,
+    unbuilt_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
         registry,
@@ -385,11 +394,13 @@ def test_finetune_refuses_jobs_outside_lughs_envelope(
         lambda identity: pytest.fail("an out-of-envelope job must not be dialed"),
     )
 
-    result = mcp.call_tool(
-        "finetune",
-        {"job": {"modality": "text-to-image"}},
+    body = rpc(
+        unbuilt_client,
+        "tools/call",
+        {"name": "finetune", "arguments": {"job": {"modality": "text-to-image"}}},
     )
 
+    result = body["result"]
     payload = decode(result)
     assert result["isError"] is True
     assert payload["error"] == "finetune refused the job"
