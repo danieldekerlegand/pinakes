@@ -1,51 +1,38 @@
-# Glottolog languoid catalog ingested via the generic tabular-dump adapter.
+# Glottolog 5.x languoids from the release's CLDF StructureDataset.
 #
-# Glottolog (engine/docs/sources-linguistic.md) is the authoritative open language-family
-# tree: ~26k languoids, each with a Glottocode + ISO 639-3 code and its Family_ID
-# (top-level family glottocode) — "exactly the DESCENDS_FROM genealogy this project
-# links on". Its CLDF release `languages.csv` is plain CSV, so it needs only column
-# mappings on the existing tabular-dump adapter (src/pinakes_engine/acquire/tabular.py),
-# not new adapter code.
+# The reusable cldf-dump adapter resolves languages.csv from cldf-metadata.json and
+# emits one language record per languoid. Glottocode is the P1394 identity anchor;
+# ISO 639-3 is retained as lang for reconciliation. Parent_ID is preferred when a
+# release slice supplies it, with Family_ID as the CLDF family-root fallback, so the
+# linguistic linker emits DESCENDS_FROM edges without source-specific adapter code.
 #
-# Mappings (source CLDF column -> canonical field, engine/docs/data-model.md):
-#   Name        -> name           (languoid name)
-#   Glottocode  -> language_code   (this languoid's glottocode; the linguistic linker
-#                                   matches a child's parent_code against it)
-#   Family_ID   -> parent_code     (top-level family glottocode; the linguistic linker
-#                                   resolves it to a DESCENDS_FROM edge to that ancestor)
-#   Latitude    -> lat / Longitude -> lon
-# The ID column drives a per-record source_url (the languoid's Glottolog page). Every
-# unmapped CLDF column (ISO639P3code, Level, Family_ID's siblings, Macroarea, ...) rides
-# through into the node's `extra` overflow, so nothing is dropped.
+# Glottolog's own CLDF metadata declares the Creative Commons Attribution 4.0 licence;
+# the verified SPDX spelling is pinned below so it travels with every record and is
+# admitted by the corpus licence gate. The ID column drives a per-record Glottolog URL;
+# unmapped CLDF columns remain in the node overflow rather than being discarded.
 #
-# Provenance: source=glottolog, license=CC-BY-4.0 (Glottolog's release licence — travels
-# with every record, per the share-alike discipline the Getty/Pleiades adapters use),
-# confidence=0.8 (the `curated-verified` rubric class, src/pinakes_engine/confidence.py:
-# an authoritative hand-curated catalogue).
-#
-# `source.query` points at the committed fixture slice so the job runs out of the box and
-# in CI (network-free); repoint it at the real download (gitignored, e.g. a local CLDF
-# checkout's cldf/languages.csv) to ingest the full catalogue. The path resolves relative
-# to the directory `pinakes_engine run` is invoked from (the package root).
+# `source.query` points at the committed fixture release so the job is network-free in
+# CI; repoint it at a full Glottolog CLDF checkout to ingest the catalogue.
 id: glottolog
 label: Language
 description: Glottolog languoid catalogue — languages, families, and dialects with genealogy.
 source:
   type: dump
-  query: tests/fixtures/glottolog/languages.csv
+  query: tests/fixtures/glottolog
   params:
-    adapter: tabular-dump
-    format: csv
+    adapter: cldf-dump
+    records: languages
     source: glottolog
     license: CC-BY-4.0
     confidence: "0.8"
     id_column: ID
     url_template: https://glottolog.org/resource/languoid/id/{id}
-    field.name: Name
-    field.language_code: Glottocode
-    field.parent_code: Family_ID
-    field.lat: Latitude
-    field.lon: Longitude
+    language_field.name: Name
+    language_field.language_code: Glottocode
+    language_field.lang: ISO639P3code
+    language_field.parent_code: Parent_ID
+    language_field.lat: Latitude
+    language_field.lon: Longitude
 dimensions:
   - linguistic
   - geographic

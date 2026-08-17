@@ -115,7 +115,10 @@ def read_glottolog_nodes(path: Path) -> list[GlottologNode]:
                 csid=_cell(cells, idx, "csid"),
                 name=name,
                 glottocode=_cell(cells, idx, "language_code").casefold(),
-                iso=_iso_from_overflow(_cell(cells, idx, OVERFLOW_COLUMN)).casefold(),
+                iso=(
+                    _cell(cells, idx, "lang")
+                    or _iso_from_overflow(_cell(cells, idx, OVERFLOW_COLUMN))
+                ).casefold(),
             )
         )
     return nodes
