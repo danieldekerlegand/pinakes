@@ -26,7 +26,7 @@
         "The transitional in-process advertisement is retired so the manifest advertises exactly what is dispatchable; a job outside lugh's envelope surfaces the graded refusal that names agora's general trainer.",
         "The applicable gates pass: `uv run --all-packages pytest services/api/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
