@@ -52,7 +52,7 @@
         "docs/explanation/ATTRIBUTION.md's 'License-partitioned redistribution' section is rewritten to describe ingest-time tiering (what is admitted, into which tier, and what each tier may leave the repo as), and states plainly that the obligation attaches at admission because a downstream consumer cannot undo a mis-stamped row.",
         "`.chief/verify.sh` passes and `bun run convergence-qa` is green on the re-tiered corpus."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
