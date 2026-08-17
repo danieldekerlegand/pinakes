@@ -8,8 +8,10 @@ from pathlib import Path
 from pinakes_engine.acquire import (
     CategorySpec,
     CLDFDumpAdapter,
+    CLDFReadStats,
     SourceSpec,
     build_adapter,
+    load_category,
 )
 from pinakes_engine.acquire.http import HttpClient
 from pinakes_engine.ontology import run_linkers, select_linkers
@@ -95,3 +97,26 @@ def test_factory_selects_cldf_adapter_without_http(tmp_path: Path) -> None:
     spec = _spec(records="languages")
     adapter = build_adapter(spec, http_factory=lambda: HttpClient(cache_dir=tmp_path))
     assert isinstance(adapter, CLDFDumpAdapter)
+
+
+def test_shipped_category_uses_shared_cldf_adapter() -> None:
+    category = (
+        Path(__file__).parent.parent / "inputs" / "categories" / "cldf-fixture.yml"
+    )
+    spec = load_category(category)
+    adapter = build_adapter(
+        spec, http_factory=lambda: HttpClient(cache_dir=category.parent)
+    )
+
+    assert isinstance(adapter, CLDFDumpAdapter)
+    assert len(list(adapter.fetch(spec))) == 5
+
+
+def test_truncated_cldf_record_is_skipped_and_later_rows_survive() -> None:
+    stats = CLDFReadStats()
+    adapter = CLDFDumpAdapter(now=lambda: _FIXED_NOW, stats=stats)
+    records = list(adapter.fetch(_spec(records="values")))
+
+    assert [record.fields["ID"] for record in records] == ["mand-svo", "beij-svo"]
+    assert stats.records == 6
+    assert stats.skipped == 1

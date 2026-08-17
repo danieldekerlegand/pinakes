@@ -23,6 +23,7 @@ from pinakes_engine.acquire.cldf import (
     CldfDumpAdapter,
     CLDFDumpError,
     CldfDumpError,
+    CLDFReadStats,
 )
 from pinakes_engine.acquire.factory import AdapterSelectionError, build_adapter
 from pinakes_engine.acquire.generate import (
@@ -199,6 +200,7 @@ __all__ = [
     "CLDF_DUMP_ADAPTER",
     "CLDFDumpAdapter",
     "CLDFDumpError",
+    "CLDFReadStats",
     "CldfDumpAdapter",
     "CldfDumpError",
     "DEFAULT_CLDF_CONFIDENCE",

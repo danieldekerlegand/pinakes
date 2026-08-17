@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -30,6 +31,16 @@ CLDF_DUMP_ADAPTER = "cldf-dump"
 DEFAULT_METADATA = "cldf-metadata.json"
 #: The default prior for a published, curated dataset.
 DEFAULT_CLDF_CONFIDENCE = confidence_for("curated-verified")
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class CLDFReadStats:
+    """Running counts gathered while reading a CLDF release."""
+
+    records: int = 0
+    skipped: int = 0
 
 
 class CLDFDumpError(RuntimeError):
@@ -85,9 +96,11 @@ class CLDFDumpAdapter(SourceAdapter):
         *,
         confidence: float = DEFAULT_CLDF_CONFIDENCE,
         now: Callable[[], datetime] = _utc_now,
+        stats: CLDFReadStats | None = None,
     ) -> None:
         self._confidence = confidence
         self._now = now
+        self.stats = stats if stats is not None else CLDFReadStats()
 
     def fetch(self, category_spec: CategorySpec) -> Iterator[RawRecord]:
         params = category_spec.source.params
@@ -112,7 +125,7 @@ class CLDFDumpAdapter(SourceAdapter):
         if not isinstance(metadata, dict):
             raise CLDFDumpError("CLDF metadata must be a JSON object")
 
-        tables = _load_tables(metadata_path, metadata, params)
+        tables = _load_tables(metadata_path, metadata, params, stats=self.stats)
         language = tables.get("languages")
         values = tables.get("values")
         parameters = tables.get("parameters")
@@ -291,7 +304,11 @@ def _root(path: Path) -> Path:
 
 
 def _load_tables(
-    metadata_path: Path, metadata: Mapping[str, Any], params: Mapping[str, str]
+    metadata_path: Path,
+    metadata: Mapping[str, Any],
+    params: Mapping[str, str],
+    *,
+    stats: CLDFReadStats,
 ) -> dict[str, _Table]:
     raw_tables = metadata.get("tables")
     if not isinstance(raw_tables, list):
@@ -351,19 +368,88 @@ def _load_tables(
             "delimiter"
         )
         delimiter = _table_delimiter(table_path, text, configured_delimiter)
-        reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
-        if reader.fieldnames is None:
-            raise CLDFDumpError(f"CLDF table {table_path} has no header row")
-        rows = tuple(
-            {
-                str(key): (value or "")
-                for key, value in row.items()
-                if key is not None
-            }
-            for row in reader
-        )
+        rows = _read_table_rows(table_path, text, delimiter, stats)
         result[role] = _Table(role, table_path, rows)
     return result
+
+
+def _read_table_rows(
+    table_path: Path, text: str, delimiter: str, stats: CLDFReadStats
+) -> tuple[dict[str, str], ...]:
+    """Read a table while skipping malformed records and continuing."""
+    try:
+        parsed = list(csv.reader(io.StringIO(text), delimiter=delimiter, strict=True))
+    except csv.Error:
+        return _read_recoverable_rows(table_path, text, delimiter, stats)
+    if not parsed or not parsed[0]:
+        raise CLDFDumpError(f"CLDF table {table_path} has no header row")
+    header = parsed[0]
+    rows: list[dict[str, str]] = []
+    for line_number, cells in enumerate(parsed[1:], start=2):
+        _append_row(table_path, header, cells, line_number, rows, stats)
+    return tuple(rows)
+
+
+def _read_recoverable_rows(
+    table_path: Path, text: str, delimiter: str, stats: CLDFReadStats
+) -> tuple[dict[str, str], ...]:
+    """Recover valid physical rows after a strict CSV parse fails."""
+    lines = text.splitlines()
+    if not lines:
+        raise CLDFDumpError(f"CLDF table {table_path} has no header row")
+    try:
+        header_rows = list(csv.reader([lines[0]], delimiter=delimiter, strict=True))
+    except csv.Error as exc:
+        raise CLDFDumpError(
+            f"CLDF table {table_path} has a malformed header: {exc}"
+        ) from exc
+    if not header_rows or not header_rows[0]:
+        raise CLDFDumpError(f"CLDF table {table_path} has no header row")
+    header = header_rows[0]
+    rows: list[dict[str, str]] = []
+    for line_number, line in enumerate(lines[1:], start=2):
+        try:
+            records = list(csv.reader([line], delimiter=delimiter, strict=True))
+        except csv.Error as exc:
+            _skip_row(table_path, line_number, f"invalid CSV: {exc}", stats)
+            continue
+        for cells in records:
+            _append_row(table_path, header, cells, line_number, rows, stats)
+    return tuple(rows)
+
+
+def _append_row(
+    table_path: Path,
+    header: list[str],
+    cells: list[str],
+    line_number: int,
+    rows: list[dict[str, str]],
+    stats: CLDFReadStats,
+) -> None:
+    if not cells or not any(cells):
+        return
+    if len(cells) != len(header):
+        _skip_row(
+            table_path,
+            line_number,
+            f"expected {len(header)} columns, got {len(cells)}",
+            stats,
+        )
+        return
+    rows.append(dict(zip(header, cells, strict=True)))
+    stats.records += 1
+
+
+def _skip_row(
+    table_path: Path, line_number: int, reason: str, stats: CLDFReadStats
+) -> None:
+    stats.skipped += 1
+    logger.warning(
+        "skipping malformed CLDF record in %s line %d: %s",
+        table_path,
+        line_number,
+        reason,
+    )
 
 
 def _select_table(
