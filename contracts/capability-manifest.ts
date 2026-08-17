@@ -171,9 +171,9 @@ export interface CapabilitySpecialization {
   /** The general sibling a non-matching job belongs to. */
   readonly general_provider?: string;
   /**
-   * Pointer to the admission code that enforces all of the above. A `lugh:` prefix
-   * means the private lugh repo (`lugh:pinakes-train-slm`), not a path in this repo —
-   * the trainer was extracted by 90-extract-lugh.
+   * Provider identity that enforces all of the above. A `lugh:` value names the
+   * private lugh provider, not a path in this repo — the trainer was extracted by
+   * 90-extract-lugh and is resolved through the KCB registry.
    */
   readonly admission?: string;
   readonly description?: string;
@@ -426,7 +426,7 @@ function entityPortWith(ports: readonly Port[], type: string): EntityPort | unde
  * a second modality, a `full`/`dpo` method lugh's admission code refuses, an
  * `exportable` egress the §4.2 gate would never grant — would make the registry
  * route jobs here that admission then rejects. Validate the advertisement against
- * what lugh's `pinakes-train-slm --kft-job` admission actually admits.
+ * what lugh:agent:finetune admits.
  */
 function assertFinetuneCapability(cap: Capability): void {
   const where = `capability "${cap.name}"`;

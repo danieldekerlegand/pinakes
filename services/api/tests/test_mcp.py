@@ -13,13 +13,14 @@ Neo4j and no network.
 from __future__ import annotations
 
 import json
+import urllib.request
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from pinakes.engine.errors import EngineFailure, EngineUnavailable
-from pinakes.kcb import mcp
+from pinakes.kcb import mcp, registry
 from pinakes.kcb.manifest import capability_manifest
 
 TOOL_NAMES = [
@@ -66,10 +67,10 @@ class FakeHandlers:
         return {"kind": "delta", "basis": args.get("basis")}
 
     def finetune(self, args: dict[str, Any]) -> Any:
-        raise EngineUnavailable(mcp.FINETUNE_DEGRADE)
+        raise EngineUnavailable("stub finetune unavailable")
 
     def finetune_subscribe(self, args: dict[str, Any]) -> Any:
-        raise EngineUnavailable(mcp.FINETUNE_DEGRADE)
+        raise EngineUnavailable("stub finetune subscribe unavailable")
 
 
 @pytest.fixture
@@ -310,27 +311,87 @@ def test_the_finetune_pair_is_advertised(unbuilt_client: TestClient) -> None:
     assert {"finetune", "finetune_subscribe"} <= tools
 
 
-@pytest.mark.parametrize("tool", ["finetune", "finetune_subscribe"])
-def test_invoking_the_finetune_pair_degrades_with_somewhere_to_go(
-    unbuilt_client: TestClient, tool: str
-) -> None:
-    """The invoke is what degrades, and the message has to be actionable.
+class _PeerResponse:
+    def __init__(self, payload: dict[str, Any]) -> None:
+        self.payload = payload
 
-    Dispatching to `lugh` means spawning a subprocess, which this service does
-    not do (`test_engine_inprocess.test_no_sidecar_or_subprocess_seam`), so the
-    tool reports where the capability *does* run instead of failing blankly.
-    """
+    def __enter__(self) -> _PeerResponse:
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return json.dumps(self.payload).encode("utf-8")
+
+
+def test_finetune_routes_to_the_published_lugh_mcp_peer(
+    unbuilt_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = {
+        "modality": "text-generation",
+        "method": "qlora",
+        "dataset": {"header": {"datasetKind": "rule-sft"}},
+    }
+    provider = {
+        "identity": "lugh:agent:finetune",
+        "endpoints": {"mcp": "https://lugh.example/mcp"},
+    }
+    seen: dict[str, Any] = {}
+
+    monkeypatch.setattr(registry, "resolve_provider", lambda identity: provider)
+
+    def peer_call(request: Any, timeout: float) -> _PeerResponse:
+        seen["url"] = request.full_url
+        seen["body"] = json.loads(request.data)
+        seen["timeout"] = timeout
+        return _PeerResponse(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "result": {
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps({"runId": "run-1", "state": "pending"}),
+                        }
+                    ]
+                },
+            }
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", peer_call)
     body = rpc(
         unbuilt_client,
         "tools/call",
-        {"name": tool, "arguments": {"job": {}, "runId": "r"}},
+        {"name": "finetune", "arguments": {"job": job, "stub": True}},
     )
 
-    result = body["result"]
-    assert result["isError"] is True
+    assert decode(body["result"]) == {"runId": "run-1", "state": "pending"}
+    assert seen["url"] == "https://lugh.example/mcp"
+    assert seen["body"]["method"] == "tools/call"
+    assert seen["body"]["params"] == {
+        "name": "finetune",
+        "arguments": {"job": job, "stub": True},
+    }
+
+
+def test_finetune_refuses_jobs_outside_lughs_envelope(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        registry,
+        "resolve_provider",
+        lambda identity: pytest.fail("an out-of-envelope job must not be dialed"),
+    )
+
+    result = mcp.call_tool(
+        "finetune",
+        {"job": {"modality": "text-to-image"}},
+    )
+
     payload = decode(result)
-    assert payload["error"].endswith("is unavailable")
-    assert "lugh" in payload["detail"]
-    # The degrade must name a runner that exists. It used to point at the Express
-    # front; 80-cutover US-2 deleted that, so it names lugh's console script.
-    assert "pinakes-train-slm" in payload["detail"]
+    assert result["isError"] is True
+    assert payload["error"] == "finetune refused the job"
+    assert payload["report"]["code"] == "unsupported-modality"
+    assert "agora:agent:trainer" in payload["detail"]

@@ -316,17 +316,16 @@ describe("the specialized KFT finetune capability", () => {
     expect(spec.general_provider).toContain("agora");
     // The trainer lives in the private lugh repo now (90-extract-lugh), so the pointer
     // is repo-qualified rather than a path in this checkout.
-    expect(spec.admission).toBe("lugh:pinakes-train-slm");
+    expect(spec.admission).toBe("lugh:agent:finetune");
     // The three §6 capabilities are unspecialized — the marker is what distinguishes.
     for (const name of CAPABILITY_NAMES) expect(capabilitySpecialization(name)).toBeUndefined();
   });
 
   it("wraps the already-built lugh trainer rather than declaring new training code", () => {
     const implementations = finetuneCapability()!.x_surfaces.map((s) => s.implementation);
-    expect(implementations).toContain("lugh:pinakes-train-slm");
-    // The MCP front advertises and describes the pair; the dispatch wrapper
-    // (`server/services/finetune-provider.ts`) retired with the Express backend in
-    // 80-cutover US-2, so this surface is the describe half and lugh is the runner.
+    expect(implementations).toContain("lugh:agent:finetune");
+    // The MCP front resolves the published lugh provider and peer-dials its endpoint;
+    // no local trainer or subprocess is part of this service.
     expect(implementations).toContain("services/api/src/pinakes/kcb/mcp.py");
   });
 

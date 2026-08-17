@@ -4,16 +4,16 @@ Ported off `server/routes/mcp.ts`. KCB §4 names an MCP tool call as one of the
 two ways to invoke a capability (the other is the A2A message the agent-card
 advertises), and this exposes the manifest's capabilities as tools.
 
-**Every tool forwards to an already-built surface, and after this port every one
-of those is an in-process import** — which is the thing the story was for:
+**Every tool forwards to an already-built surface:**
 
 * ``resolve``   → :mod:`pinakes.search.graph_resolver` (the lexicon alias table)
 * ``reconcile`` → :mod:`pinakes.acquire` over :mod:`pinakes.engine.acquisition`
 * ``query``     → :mod:`pinakes.engine.datalog`
+* ``finetune``  → the published ``lugh:agent:finetune`` peer over MCP
 
-The Express versions of the last two crossed a process boundary — an HTTP hop to
-the sidecar's Datalog console, and a `python -m pinakes_engine.cli fetch` child
-process. Neither exists here.
+The first three are in-process imports. Fine-tuning is deliberately different:
+the registry resolves lugh's address, then this service dials lugh directly. The
+registry is never a message proxy and this service never spawns a trainer.
 
 **The transport is stateless**, as it was on Express (`sessionIdGenerator:
 undefined`, `enableJsonResponse: true`): every POST is answered from scratch, so
@@ -29,30 +29,26 @@ Two divergences from the Express tool set, both deliberate:
 * **`reconcile` runs the acquisition rather than handing back a job id.** Express
   minted a `jobStore` job and streamed progress through `GET /api/scraping-jobs`,
   a surface this backend does not serve yet — see :mod:`pinakes.acquire.job`.
-* **`finetune` / `finetune_subscribe` are advertised but not dispatchable here.**
-  The KFT provider is a wrapper that shells out to the private `lugh` checkout,
-  and this service reaches everything by import —
-  `test_engine_inprocess.test_no_sidecar_or_subprocess_seam` fails the build on a
-  child-process spawn under ``src/``. Until the cutover the wrapper existed on the
-  Express front (`server/services/finetune-provider.ts`) and the degrade could send
-  a caller there; 80-cutover US-2 deleted it, so **nothing in this repo dispatches a
-  KFT job any more** and the degrade names lugh's console script directly. The
-  capability stays advertised because the manifest advertises it and describe
-  surfaces must agree (the same "never gate the advertisement on the runner being
-  present" rule the optional-env degrade already follows). The whole entry is
-  transitional either way: it retires when `lugh` publishes its own KCB manifest.
+* **`finetune` / `finetune_subscribe` are peer-routed, not in-process.** The
+  handler resolves `lugh:agent:finetune` through the KCB registry and sends a
+  stateless MCP call to the absolute endpoint in lugh's published manifest.
+  A job outside lugh's specialization is refused before dialing and carries the
+  KFT report plus agora's general-trainer identity.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import urllib.error
+import urllib.request
 from typing import Any, Protocol
 
 from pinakes.acquire import ACQUISITION_CATALOG, resolve_acquisition_category
 from pinakes.acquire import job as acquire_job
 from pinakes.engine import datalog
 from pinakes.engine.errors import EngineError, EngineFailure, EngineUnavailable
+from pinakes.kcb import registry
 from pinakes.kcb.fetch import fetch_slice, subscribe_delta
 from pinakes.kcb.manifest import capability, capability_manifest
 from pinakes.paths import lexicons_dir
@@ -255,7 +251,7 @@ TOOL_SPECS: tuple[tuple[str, str, dict[str, Any]], ...] = (
                     "description": (
                         "The KFT finetune-job manifest "
                         "(koine/schemas/finetune-job.schema.json). Admitted by "
-                        "lugh's pinakes-train-slm; a job outside this provider's "
+                        "lugh:agent:finetune; a job outside this provider's "
                         "specialization, or one naming cross-boundary compute, is "
                         "refused with a report."
                     ),
@@ -328,14 +324,162 @@ def tool_definitions() -> list[dict[str, Any]]:
 #: What an invoke of the KFT pair reports on this backend. Actionable, in the
 #: shape the provider's own optional-env degrade uses: it names *where* the
 #: capability runs rather than pretending it does not exist.
-FINETUNE_DEGRADE = (
-    "The KFT finetune provider runs out of the private `lugh` checkout, which this "
-    "service cannot dispatch to: it reaches every backend by import and spawns no "
-    "child process. The capability stays advertised because the manifest advertises "
-    "it. Run the job directly \u2014 `uv run --project $LUGH_ROOT pinakes-train-slm "
-    "--kft-job <manifest>` \u2014 or invoke it against lugh's own KCB provider once "
-    "it publishes one."
-)
+LUGH_PROVIDER = registry.LUGH_FINETUNE_IDENTITY
+GENERAL_TRAINER = "agora:agent:trainer"
+FINETUNE_METHODS = frozenset({"sft", "lora", "qlora"})
+FINETUNE_DATASET_DOMAINS = {
+    "rule-sft": "slm-rule-authoring",
+    "lore-qa": "neurosymbolic",
+}
+
+
+class FinetuneRefused(EngineFailure):
+    """A KFT admission refusal, preserved as a graded MCP error result."""
+
+    def __init__(self, report: dict[str, Any]) -> None:
+        self.report = report
+        super().__init__(str(report.get("message", "finetune job refused")))
+
+
+def _refusal(code: str, message: str) -> FinetuneRefused:
+    return FinetuneRefused(
+        {
+            "rejected": True,
+            "code": code,
+            "message": f"{message} Route a general job to {GENERAL_TRAINER}.",
+            "provider": LUGH_PROVIDER,
+            "general_provider": GENERAL_TRAINER,
+        }
+    )
+
+
+def _job_envelope(job: Any) -> None:
+    """Reject only explicit values outside lugh's published specialization."""
+    if not isinstance(job, dict):
+        raise _refusal("malformed-job", "the KFT job must be an object")
+
+    modality = job.get("modality")
+    if modality is not None and modality != "text-generation":
+        raise _refusal(
+            "unsupported-modality",
+            f"lugh admits text-generation, not {modality!r}",
+        )
+
+    method = job.get("method")
+    if method is not None and method not in FINETUNE_METHODS:
+        raise _refusal(
+            "unsupported-method",
+            f"lugh admits {sorted(FINETUNE_METHODS)}, not {method!r}",
+        )
+
+    dataset = job.get("dataset")
+    if isinstance(dataset, dict):
+        header = dataset.get("header")
+        if isinstance(header, dict):
+            dataset_kind = header.get("datasetKind")
+            if (
+                dataset_kind is not None
+                and dataset_kind not in FINETUNE_DATASET_DOMAINS
+            ):
+                raise _refusal(
+                    "unsupported-dataset-kind",
+                    f"lugh does not specialize in dataset kind {dataset_kind!r}",
+                )
+
+    compute = job.get("compute")
+    if isinstance(compute, dict):
+        compute_class = compute.get("class")
+        if isinstance(compute_class, str) and not compute_class.startswith("local-"):
+            raise _refusal(
+                "cross-boundary-compute",
+                f"lugh is local-only and cannot run compute class {compute_class!r}",
+            )
+
+
+def _provider_result(payload: Any) -> Any:
+    """Unwrap a peer's stateless MCP JSON-RPC response."""
+    if not isinstance(payload, dict):
+        raise EngineFailure("lugh:agent:finetune returned a non-object response")
+    if isinstance(payload.get("error"), dict):
+        error = payload["error"]
+        raise EngineFailure(str(error.get("message", "peer JSON-RPC error")))
+
+    result = payload.get("result", payload)
+    if not isinstance(result, dict):
+        raise EngineFailure("lugh:agent:finetune returned an invalid MCP result")
+    content = result.get("content")
+    if not isinstance(content, list):
+        return result
+    text = next(
+        (
+            item.get("text")
+            for item in content
+            if isinstance(item, dict) and item.get("type") == "text"
+        ),
+        None,
+    )
+    if not isinstance(text, str):
+        return result
+    try:
+        decoded: Any = json.loads(text)
+    except json.JSONDecodeError:
+        decoded = {"text": text}
+    if result.get("isError"):
+        if isinstance(decoded, dict) and isinstance(decoded.get("report"), dict):
+            report = decoded["report"]
+            if report.get("rejected"):
+                message = str(
+                    report.get("message", decoded.get("detail", "finetune refused"))
+                )
+                if GENERAL_TRAINER not in message:
+                    report = {
+                        **report,
+                        "message": (
+                            f"{message} Route a general job to {GENERAL_TRAINER}."
+                        ),
+                    }
+                raise FinetuneRefused(report)
+        raise EngineFailure(
+            str(decoded.get("detail", decoded))
+            if isinstance(decoded, dict)
+            else str(decoded)
+        )
+    return decoded
+
+
+def _call_lugh(tool: str, arguments: dict[str, Any]) -> Any:
+    """Resolve lugh through KCB, then dial its MCP endpoint directly."""
+    try:
+        manifest = registry.resolve_provider(LUGH_PROVIDER)
+        endpoint = registry.dialable_endpoint(manifest)
+        request = urllib.request.Request(
+            endpoint,
+            data=json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {"name": tool, "arguments": arguments},
+                }
+            ).encode("utf-8"),
+            headers={"accept": "application/json", "content-type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(  # noqa: S310 - endpoint is published by the peer
+            request, timeout=registry.DEFAULT_REGISTRY_TIMEOUT_S
+        ) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except registry.ProviderLookupError as exc:
+        raise EngineUnavailable(str(exc)) from exc
+    except (
+        urllib.error.HTTPError,
+        urllib.error.URLError,
+        TimeoutError,
+        OSError,
+        ValueError,
+    ) as exc:
+        raise EngineUnavailable(f"{LUGH_PROVIDER} peer invoke failed: {exc}") from exc
+    return _provider_result(payload)
 
 
 class ToolHandlers(Protocol):
@@ -447,10 +591,11 @@ class LiveToolHandlers:
         )
 
     def finetune(self, args: dict[str, Any]) -> Any:
-        raise EngineUnavailable(FINETUNE_DEGRADE)
+        _job_envelope(args.get("job"))
+        return _call_lugh("finetune", args)
 
     def finetune_subscribe(self, args: dict[str, Any]) -> Any:
-        raise EngineUnavailable(FINETUNE_DEGRADE)
+        return _call_lugh("finetune_subscribe", args)
 
 
 LIVE_HANDLERS = LiveToolHandlers()
@@ -499,6 +644,8 @@ def call_tool(
         return _ok(handler(args))
     except EngineUnavailable as exc:
         return _error(f"{context} is unavailable", str(exc))
+    except FinetuneRefused as exc:
+        return _error(f"{context} refused the job", str(exc), report=exc.report)
     except EngineError as exc:
         return _error(f"{context} returned an unusable response", str(exc))
     except Exception as exc:  # noqa: BLE001 - a tool call never crashes the server

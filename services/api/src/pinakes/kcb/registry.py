@@ -29,6 +29,7 @@ import json
 import logging
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Any
@@ -95,6 +96,88 @@ def _timeout_seconds() -> float:
     except ValueError:
         return DEFAULT_REGISTRY_TIMEOUT_S
     return configured / 1000 if configured > 0 else DEFAULT_REGISTRY_TIMEOUT_S
+
+
+LUGH_FINETUNE_IDENTITY = "lugh:agent:finetune"
+
+
+class ProviderLookupError(RuntimeError):
+    """The registry could not return a dialable provider manifest."""
+
+
+def _provider_from_response(payload: Any, identity: str) -> dict[str, Any]:
+    """Extract *identity* from the registry's manifest lookup response."""
+    candidate: Any = payload
+    if isinstance(payload, dict) and isinstance(payload.get("manifest"), dict):
+        candidate = payload["manifest"]
+    elif isinstance(payload, dict) and isinstance(payload.get("manifests"), list):
+        candidates = payload["manifests"]
+        candidate = next(
+            (
+                item
+                for item in candidates
+                if isinstance(item, dict) and item.get("identity") == identity
+            ),
+            None,
+        )
+    if not isinstance(candidate, dict) or candidate.get("identity") != identity:
+        raise ProviderLookupError(
+            f"KCB registry returned no manifest for {identity}"
+        )
+    return candidate
+
+
+def resolve_provider(
+    identity: str,
+    *,
+    registry_url: str | None = None,
+    timeout: float | None = None,
+) -> dict[str, Any]:
+    """Resolve a provider manifest without becoming a message proxy.
+
+    The registry is consulted only for the provider's published address. The
+    returned manifest is then used by the caller to dial the peer directly.
+    """
+    url = configured_registry_url() if registry_url is None else registry_url
+    if not url:
+        raise ProviderLookupError(
+            f"{REGISTRY_URL_ENV} is not configured; cannot resolve {identity}"
+        )
+    base = url.strip().rstrip("/")
+    encoded = urllib.parse.quote(identity, safe="")
+    request = urllib.request.Request(
+        f"{base}/manifests/{encoded}",
+        headers={"accept": "application/json"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(  # noqa: S310 - operator-configured KCB registry
+            request, timeout=_timeout_seconds() if timeout is None else timeout
+        ) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise ProviderLookupError(
+            f"KCB registry rejected lookup for {identity} (HTTP {exc.code})"
+        ) from exc
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        raise ProviderLookupError(
+            f"KCB registry lookup for {identity} failed: {exc}"
+        ) from exc
+    return _provider_from_response(payload, identity)
+
+
+def dialable_endpoint(manifest: dict[str, Any], protocol: str = "mcp") -> str:
+    """Return a peer endpoint from a published manifest, never the registry URL."""
+    endpoints = manifest.get("endpoints")
+    endpoint = endpoints.get(protocol) if isinstance(endpoints, dict) else None
+    if not isinstance(endpoint, str) or not endpoint.startswith(
+        ("http://", "https://")
+    ):
+        raise ProviderLookupError(
+            f"{manifest.get('identity', 'provider')} published no absolute "
+            f"{protocol} endpoint"
+        )
+    return endpoint
 
 
 def publish(

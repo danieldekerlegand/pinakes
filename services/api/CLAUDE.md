@@ -617,14 +617,12 @@ contract in `docs/reference/capability-bus.md`; what is worth knowing before tou
   body** (not FastAPI's `{"detail": …}`). The `Accept` header is deliberately not
   enforced — this front only ever answers JSON, so rejecting a JSON-only client
   would be stricter than what it implements.
-- **Two MCP tools are advertised and not dispatchable here, on purpose.**
-  `finetune`/`finetune_subscribe` wrap the private `lugh` checkout by spawning a
-  subprocess, which `test_engine_inprocess.test_no_sidecar_or_subprocess_seam`
-  forbids under `src/`. Advertising them keeps `tools/list` in step with the
-  manifest (a describe surface that disagreed would tell a router Pinakes is not a
-  finetune provider at all); the *invoke* degrades naming the Express front. That is
-  also why `/mcp` still answers over there — retiring it would leave the capability
-  invocable nowhere.
+- **The KFT pair is peer-routed, never locally spawned.**
+  `finetune`/`finetune_subscribe` resolve `lugh:agent:finetune` from the KCB registry,
+  then dial the absolute MCP endpoint in lugh's published manifest. The registry is
+  used only for discovery, not as a message proxy. Explicit jobs outside lugh's
+  modality/method/dataset/compute envelope are refused before dialing with a graded
+  report naming `agora:agent:trainer` as the general-provider route.
 - **`acquire/` is not a bus concept and should not move under `kcb/`.** It is the
   meaningful half of `server/services/engine-acquisition.ts` — the four-domain
   catalog, the SPARQL, the record → contribution mapping — and today only the MCP
@@ -1582,17 +1580,16 @@ TypeScript. Nothing above this line changes — but several things it *refers to
   half of the pin: it holds `kcb/agent_card.py`'s copy against
   `contracts/participant.json`. Without it the three copies could drift silently — the
   TypeScript test can no longer reach into this service to check.
-- **The KFT `finetune` tool lost its runner, and the degrade had to stop lying.** The
-  wrapper that shelled out to lugh was `server/services/finetune-provider.ts`, so
-  `mcp.FINETUNE_DEGRADE` used to tell a caller to "invoke it on the Express front". It now
-  names lugh's console script (`uv run --project $LUGH_ROOT pinakes-train-slm --kft-job
-  <manifest>`). The capability stays advertised — a describe surface that dropped it would
-  tell a router Pinakes is not a finetune provider at all — and
-  `contracts/capability-manifest.json`'s first `finetune` surface says so in as many words.
-- **Every `x_surfaces[].implementation` and every `participant.json` pointer now names a
-  module in this package.** Those documents are *served*, so a pointer at a deleted file
-  is a lie a consumer reads over HTTP. When you move a module that a capability names,
-  the manifest is part of the move.
+- **The KFT `finetune` tool now follows the published provider.** The transitional
+  console-script pointer was retired when lugh published `lugh:agent:finetune`.
+  `kcb/mcp.py` resolves that identity through the registry and peer-dials its MCP
+  endpoint; `contracts/capability-manifest.json` records the provider identity and
+  the local forwarding surface, with no subprocess seam or local trainer.
+- **Every local `x_surfaces[].implementation` and every `participant.json` pointer names a
+  live module in this package.** A provider-qualified implementation such as
+  `lugh:agent:finetune` is the deliberate exception: it names a peer authority, not a
+  path in this checkout. Those documents are served, so a pointer at a deleted local
+  file is a lie; when a local module moves, the manifest is part of the move.
 - **Two pure-TSV libraries survived the delete at `scripts/lib/`** —
   `data-quality-scorer.ts` and `canonical-edges.ts`, because repo tooling imports them.
   They are the graded spec for `analytics/quality.py` and `lexicons/canonical_edges.py`
