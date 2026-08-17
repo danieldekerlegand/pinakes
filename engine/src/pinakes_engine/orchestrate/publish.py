@@ -35,6 +35,8 @@ true of the engine's own ``out/<job>/corpus`` (its acquisition adapter stamps
 from __future__ import annotations
 
 import hashlib
+import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,6 +55,9 @@ ARTIFACT_PREFIX = "corpus"
 
 #: Hex digits of the content digest a default (content-addressed) version keeps.
 VERSION_LENGTH = 12
+
+#: DOI syntax accepted by the provider-agnostic recording step.
+DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Z0-9]+$", re.IGNORECASE)
 
 
 class CorpusMissingError(Exception):
@@ -138,6 +143,108 @@ def nothing_published_summary(reason: str) -> dict[str, object]:
     than on whether it got JSON at all.
     """
     return {"published": False, "reason": reason}
+
+
+def record_doi(
+    manifest_path: str | Path,
+    doi: str,
+    doi_url: str | None = None,
+    *,
+    archive: str | Path | None = None,
+    version: str | None = None,
+    sha256: str | None = None,
+) -> bool:
+    """Record a provider-minted DOI in a corpus release manifest.
+
+    When *archive* is supplied, its bytes are hashed and its
+    ``corpus-<version>.tar.gz`` filename is checked before the DOI is recorded.
+    That makes it impossible to attach a DOI to a different artifact by typo.
+    Repeating the call for the same DOI and artifact is a no-op and returns
+    ``False``; a different DOI or artifact for an already-recorded version raises
+    :class:`ValueError` rather than overwriting provenance.
+
+    Returns ``True`` when the manifest was changed.
+    """
+    manifest_path = Path(manifest_path)
+    raw_doi = doi.strip()
+    if not DOI_RE.fullmatch(raw_doi):
+        raise ValueError(f"Invalid DOI: {doi!r}")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError(
+            f"Release manifest must contain a JSON object: {manifest_path}"
+        )
+
+    archive_path = Path(archive) if archive is not None else None
+    if archive_path is not None:
+        if not archive_path.is_file():
+            raise ValueError(f"Archive not found: {archive_path}")
+        match = re.fullmatch(r"corpus-(?P<version>.+)\.tar\.gz", archive_path.name)
+        if match is None:
+            raise ValueError(
+                f"Archive must be named corpus-<version>.tar.gz: {archive_path.name}"
+            )
+        archive_version = match.group("version")
+        if version is not None and version != archive_version:
+            raise ValueError(
+                f"Version {version!r} does not match archive version "
+                f"{archive_version!r}"
+            )
+        version = archive_version
+        archive_sha256 = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        if sha256 is not None and sha256 != archive_sha256:
+            raise ValueError("Provided sha256 does not match the archive")
+        sha256 = archive_sha256
+
+    existing_doi = manifest.get("doi")
+    if existing_doi not in (None, raw_doi):
+        raise ValueError(
+            f"Manifest already has DOI {existing_doi}, cannot overwrite with {raw_doi}"
+        )
+
+    for field, value in (("version", version), ("sha256", sha256)):
+        existing = manifest.get(field)
+        if value is not None and existing not in (None, value):
+            raise ValueError(
+                f"Manifest already has {field} {existing}, cannot overwrite with "
+                f"{value}"
+            )
+
+    resolved_url = doi_url or f"https://doi.org/{raw_doi}"
+    if existing_doi == raw_doi:
+        existing_url = manifest.get("doi_url")
+        if existing_url not in (None, resolved_url):
+            raise ValueError(
+                f"Manifest already has DOI URL {existing_url}, cannot overwrite with "
+                f"{resolved_url}"
+            )
+        changed = False
+        if existing_url is None:
+            manifest["doi_url"] = resolved_url
+            changed = True
+        for field, value in (("version", version), ("sha256", sha256)):
+            if value is not None and manifest.get(field) is None:
+                manifest[field] = value
+                changed = True
+        if archive_path is not None and manifest.get("archive") is None:
+            manifest["archive"] = archive_path.name
+            changed = True
+        if not changed:
+            return False
+    else:
+        manifest["doi"] = raw_doi
+        manifest["doi_url"] = resolved_url
+        if version is not None:
+            manifest["version"] = version
+        if sha256 is not None:
+            manifest["sha256"] = sha256
+        if archive_path is not None:
+            manifest["archive"] = archive_path.name
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return True
 
 
 def publish_corpus(

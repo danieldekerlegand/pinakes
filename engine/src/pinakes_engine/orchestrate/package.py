@@ -132,6 +132,10 @@ def package_corpus(
         "edges_by_type": edges_by_type,
         "licenses": licenses,
         "digest": digest,
+        "version": name.removeprefix("corpus-") if name.startswith("corpus-") else None,
+        "sha256": None,
+        "doi": None,
+        "doi_url": None,
         "files": [
             {"path": entry.path, "sha256": entry.sha256, "bytes": entry.bytes}
             for entry in entries
