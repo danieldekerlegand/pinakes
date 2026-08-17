@@ -1,0 +1,45 @@
+# DBpedia's broader, noisier influence coverage.  The query includes the
+# narrower inspired-by predicate, which maps to the same canonical relation as
+# Wikidata P737.  Repoint the category at a recorded dump/query result for an
+# offline replay; the shipped endpoint spec is intentionally declarative.
+id: dbpedia-influenced-by
+label: CulturalArtifact
+description: DBpedia dbo:influencedBy and dbo:inspiredBy statements.
+source:
+  type: dbpedia-sparql
+  query: |
+    PREFIX dbo: <http://dbpedia.org/ontology/>
+    PREFIX dbp: <http://dbpedia.org/property/>
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT DISTINCT ?subject ?subjectLabel ?influencedBy ?influencedByLabel
+                    ?subjectQid ?influencedByQid WHERE {
+      ?subject (dbo:influencedBy|dbp:influencedBy|dbo:inspiredBy|dbp:inspiredBy)
+               ?influencedBy .
+      OPTIONAL {
+        ?subject rdfs:label ?subjectLabel .
+        FILTER(LANG(?subjectLabel) = "en")
+      }
+      OPTIONAL {
+        ?influencedBy rdfs:label ?influencedByLabel .
+        FILTER(LANG(?influencedByLabel) = "en")
+      }
+      OPTIONAL {
+        ?subject owl:sameAs ?subjectQid .
+        FILTER(STRSTARTS(STR(?subjectQid), "http://www.wikidata.org/entity/"))
+      }
+      OPTIONAL {
+        ?influencedBy owl:sameAs ?influencedByQid .
+        FILTER(STRSTARTS(STR(?influencedByQid), "http://www.wikidata.org/entity/"))
+      }
+    }
+  params:
+    source: dbpedia
+    license: CC-BY-SA-3.0
+    confidence: 0.8
+    subject_var: subject
+    object_var: influencedBy
+    subject_qid_var: subjectQid
+    object_qid_var: influencedByQid
+dimensions:
+  - genetic

@@ -25,6 +25,17 @@ from pinakes_engine.acquire.cldf import (
     CldfDumpError,
     CLDFReadStats,
 )
+from pinakes_engine.acquire.dbpedia import (
+    DBPEDIA_LICENSE,
+    DBPEDIA_SOURCE,
+    DBPEDIA_SPARQL_ADAPTER,
+    DBPEDIA_SPARQL_ENDPOINT,
+    DEFAULT_DBPEDIA_CONFIDENCE,
+    DBpediaSparqlAdapter,
+    DbpediaSparqlAdapter,
+    DBpediaSparqlError,
+    DEFAULT_DBpedia_CONFIDENCE,
+)
 from pinakes_engine.acquire.factory import AdapterSelectionError, build_adapter
 from pinakes_engine.acquire.generate import (
     API_KEY_ENV,
@@ -203,6 +214,15 @@ __all__ = [
     "CLDFReadStats",
     "CldfDumpAdapter",
     "CldfDumpError",
+    "DBPEDIA_LICENSE",
+    "DBPEDIA_SOURCE",
+    "DBPEDIA_SPARQL_ADAPTER",
+    "DBPEDIA_SPARQL_ENDPOINT",
+    "DBpediaSparqlAdapter",
+    "DBpediaSparqlError",
+    "DbpediaSparqlAdapter",
+    "DEFAULT_DBPEDIA_CONFIDENCE",
+    "DEFAULT_DBpedia_CONFIDENCE",
     "DEFAULT_CLDF_CONFIDENCE",
     "CategorySpec",
     "CategorySpecError",

@@ -1,0 +1,7 @@
+# DBpedia influence acquisition job — endpoint-backed by default, fixture-replayable.
+# Run with: uv run pinakes_engine run jobs/dbpedia-influenced-by.yml
+name: dbpedia-influenced-by
+description: DBpedia dbo:influencedBy and dbo:inspiredBy coverage.
+categories:
+  - ../categories/dbpedia-influenced-by.yml
+output_root: ../../out/dbpedia-influenced-by

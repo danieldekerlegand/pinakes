@@ -1,0 +1,40 @@
+{
+  "head": {
+    "vars": [
+      "subject",
+      "subjectLabel",
+      "influencedBy",
+      "influencedByLabel",
+      "subjectQid",
+      "influencedByQid"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "subject": {"type": "uri", "value": "http://dbpedia.org/resource/Impressionism"},
+        "subjectLabel": {"xml:lang": "en", "type": "literal", "value": "Impressionism"},
+        "influencedBy": {"type": "uri", "value": "http://dbpedia.org/resource/Realism"},
+        "influencedByLabel": {"xml:lang": "en", "type": "literal", "value": "Realism"},
+        "subjectQid": {"type": "uri", "value": "http://www.wikidata.org/entity/Q40477"},
+        "influencedByQid": {"type": "uri", "value": "http://www.wikidata.org/entity/Q42880"}
+      },
+      {
+        "subject": {"type": "uri", "value": "http://dbpedia.org/resource/Realism"},
+        "subjectLabel": {"xml:lang": "en", "type": "literal", "value": "Realism"},
+        "influencedBy": {"type": "uri", "value": "http://dbpedia.org/resource/Romanticism"},
+        "influencedByLabel": {"xml:lang": "en", "type": "literal", "value": "Romanticism"},
+        "subjectQid": {"type": "uri", "value": "http://www.wikidata.org/entity/Q42880"},
+        "influencedByQid": {"type": "uri", "value": "http://www.wikidata.org/entity/Q37063"}
+      },
+      {
+        "subject": {"type": "uri", "value": "http://dbpedia.org/resource/Romanticism"},
+        "subjectLabel": {"xml:lang": "en", "type": "literal", "value": "Romanticism"},
+        "influencedBy": {"type": "uri", "value": "http://dbpedia.org/resource/Neoclassicism"},
+        "influencedByLabel": {"xml:lang": "en", "type": "literal", "value": "Neoclassicism"},
+        "subjectQid": {"type": "uri", "value": "http://www.wikidata.org/entity/Q37063"},
+        "influencedByQid": {"type": "uri", "value": "http://www.wikidata.org/entity/Q40477"}
+      }
+    ]
+  }
+}
