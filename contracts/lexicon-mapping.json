@@ -41,7 +41,8 @@
         { "column": "description", "target": "description" },
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
-        { "column": "retrieved_at", "target": "retrieved_at" }
+        { "column": "retrieved_at", "target": "retrieved_at" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -67,7 +68,8 @@
         { "column": "description", "target": "description" },
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
-        { "column": "retrieved_at", "target": "retrieved_at" }
+        { "column": "retrieved_at", "target": "retrieved_at" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -92,7 +94,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -108,7 +111,8 @@
         { "column": "transition_date", "target": "time_start" },
         { "column": "description", "property": true },
         { "column": "key_changes", "property": true },
-        { "column": "catalysts", "property": true }
+        { "column": "catalysts", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -127,7 +131,8 @@
         { "column": "associated_civilizations", "property": true },
         { "column": "associated_languages", "property": true },
         { "column": "key_features", "property": true },
-        { "column": "notable_examples", "property": true }
+        { "column": "notable_examples", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -144,7 +149,8 @@
         { "column": "casualties_estimate", "property": true },
         { "column": "significance", "property": true },
         { "column": "associated_language_changes", "property": true },
-        { "column": "war_name", "property": true }
+        { "column": "war_name", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -162,7 +168,8 @@
         { "column": "regions", "property": true },
         { "column": "associated_styles", "property": true },
         { "column": "structural_features", "property": true },
-        { "column": "cultural_function", "property": true }
+        { "column": "cultural_function", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -182,7 +189,8 @@
         { "column": "estimated_area_hectares", "property": true },
         { "column": "description", "property": true },
         { "column": "reconstruction_notes", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -200,7 +208,8 @@
         { "column": "boundary_type", "property": true },
         { "column": "confidence", "property": true },
         { "column": "sources", "property": true },
-        { "column": "notes", "property": true }
+        { "column": "notes", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -226,7 +235,8 @@
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
-        { "column": "confidence", "target": "confidence" }
+        { "column": "confidence", "target": "confidence" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -247,7 +257,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -261,7 +272,8 @@
         { "column": "name", "target": "name" },
         { "column": "food_type", "property": true },
         { "column": "time_origin", "target": "time_start" },
-        { "column": "time_end", "target": "time_end" }
+        { "column": "time_end", "target": "time_end" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -282,7 +294,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -302,7 +315,8 @@
         { "column": "confidence", "target": "confidence" },
         { "column": "evidence_types", "property": true },
         { "column": "description", "property": true },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -319,7 +333,8 @@
         { "column": "title", "property": true },
         { "column": "description", "property": true },
         { "column": "magnitude", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -351,7 +366,8 @@
         { "column": "associated_literary_tradition_ids", "property": true },
         { "column": "notable_settlements", "property": true },
         { "column": "image_gallery_tags", "drop": true, "reason": "presentation-only media gallery tags" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -371,7 +387,8 @@
         { "column": "season", "property": true },
         { "column": "time_period_start", "property": true },
         { "column": "time_period_end", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -397,7 +414,8 @@
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
-        { "column": "confidence", "target": "confidence" }
+        { "column": "confidence", "target": "confidence" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -422,7 +440,8 @@
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
-        { "column": "confidence", "target": "confidence" }
+        { "column": "confidence", "target": "confidence" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -444,7 +463,8 @@
         { "column": "vassal_states", "property": true },
         { "column": "rival_empires", "property": true },
         { "column": "associated_language_ids", "property": true },
-        { "column": "description", "property": true }
+        { "column": "description", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -458,7 +478,8 @@
         { "column": "source_language", "target": ":START_ID" },
         { "column": "target_word", "property": true },
         { "column": "target_language", "target": ":END_ID" },
-        { "column": "relation_type", "target": ":TYPE" }
+        { "column": "relation_type", "target": ":TYPE" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -473,7 +494,8 @@
         { "column": "taxonomic_level", "property": true },
         { "column": "region", "property": true },
         { "column": "total_speakers", "property": true },
-        { "column": "language_count", "property": true }
+        { "column": "language_count", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -493,7 +515,8 @@
         { "column": "mechanism", "property": true },
         { "column": "associated_route_id", "property": true },
         { "column": "description", "property": true },
-        { "column": "cultural_impact", "property": true }
+        { "column": "cultural_impact", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -509,7 +532,8 @@
         { "column": "scene_type", "drop": true, "reason": "GenAI prompt operational table; not ingested" },
         { "column": "style", "drop": true, "reason": "GenAI prompt operational table; not ingested" },
         { "column": "generated_at", "drop": true, "reason": "GenAI prompt operational table; not ingested" },
-        { "column": "status", "drop": true, "reason": "GenAI prompt operational table; not ingested" }
+        { "column": "status", "drop": true, "reason": "GenAI prompt operational table; not ingested" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -533,7 +557,8 @@
         { "column": "noun_class_count", "property": true },
         { "column": "verb_valency_changes", "property": true },
         { "column": "evidentiality", "property": true },
-        { "column": "ergativity", "property": true }
+        { "column": "ergativity", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -551,7 +576,8 @@
         { "column": "associated_civilization_ids", "property": true },
         { "column": "geographic_origin", "property": true },
         { "column": "time_origin", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -572,7 +598,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -591,7 +618,8 @@
         { "column": "diffusion_path", "property": true },
         { "column": "related_innovations", "property": true },
         { "column": "associated_languages", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -606,7 +634,8 @@
         { "column": "terminology", "property": true },
         { "column": "descent_rule", "property": true },
         { "column": "residence_rule", "property": true },
-        { "column": "associated_civilizations", "property": true }
+        { "column": "associated_civilizations", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -623,7 +652,8 @@
         { "column": "region", "property": true },
         { "column": "features_transferred", "property": true },
         { "column": "example_features", "property": true },
-        { "column": "intensity", "property": true, "note": "candidate edge weight" }
+        { "column": "intensity", "property": true, "note": "candidate edge weight" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -642,7 +672,8 @@
         { "column": "time_period_label", "property": true },
         { "column": "confidence", "property": true },
         { "column": "sources", "property": true },
-        { "column": "notes", "property": true }
+        { "column": "notes", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -661,7 +692,8 @@
         { "column": "time_period_label", "property": true },
         { "column": "confidence", "property": true },
         { "column": "sources", "property": true },
-        { "column": "notes", "property": true }
+        { "column": "notes", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -697,7 +729,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -721,7 +754,8 @@
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
-        { "column": "confidence", "target": "confidence" }
+        { "column": "confidence", "target": "confidence" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -742,7 +776,8 @@
         { "column": "description", "property": true },
         { "column": "significance", "property": true },
         { "column": "original_script", "property": true },
-        { "column": "coordinates", "property": true }
+        { "column": "coordinates", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -759,7 +794,8 @@
         { "column": "spread_data", "property": true },
         { "column": "description", "property": true },
         { "column": "associated_languages", "property": true },
-        { "column": "significance", "property": true }
+        { "column": "significance", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -804,7 +840,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -825,7 +862,8 @@
         { "column": "rhythmic_patterns", "property": true },
         { "column": "related_traditions", "property": true },
         { "column": "description", "target": "description" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -846,7 +884,8 @@
         { "column": "associated_tradition_ids", "property": true },
         { "column": "associated_language_ids", "property": true },
         { "column": "description", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -868,7 +907,8 @@
         { "column": "wikidata_qid", "target": "wikidata_qid" },
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
-        { "column": "confidence", "target": "confidence" }
+        { "column": "confidence", "target": "confidence" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -880,7 +920,8 @@
         { "column": "id", "drop": true, "reason": "guided-tour narrative content; presentation-only" },
         { "column": "title", "drop": true, "reason": "guided-tour narrative content; presentation-only" },
         { "column": "description", "drop": true, "reason": "guided-tour narrative content; presentation-only" },
-        { "column": "steps", "drop": true, "reason": "guided-tour narrative content; presentation-only" }
+        { "column": "steps", "drop": true, "reason": "guided-tour narrative content; presentation-only" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -896,7 +937,8 @@
         { "column": "tones", "property": true },
         { "column": "phonotactic_patterns", "property": true },
         { "column": "syllable_structure", "property": true },
-        { "column": "stress_system", "property": true }
+        { "column": "stress_system", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -917,7 +959,8 @@
         { "column": "deity_pantheon", "property": true },
         { "column": "ritual_practices", "property": true },
         { "column": "description", "target": "description" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -938,7 +981,8 @@
         { "column": "associated_civilizations", "property": true },
         { "column": "associated_languages", "property": true },
         { "column": "modern_name", "property": true },
-        { "column": "description", "target": "description" }
+        { "column": "description", "target": "description" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -956,7 +1000,8 @@
         { "column": "source", "property": true },
         { "column": "date_composed", "property": true },
         { "column": "genre", "property": true },
-        { "column": "script", "property": true }
+        { "column": "script", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -978,7 +1023,8 @@
         { "column": "notable_features", "property": true },
         { "column": "associated_languages", "property": true },
         { "column": "modern_name", "property": true },
-        { "column": "region", "property": true }
+        { "column": "region", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1004,7 +1050,8 @@
         { "column": "clan_or_moiety_system", "property": true },
         { "column": "time_origin", "property": true },
         { "column": "time_end", "property": true },
-        { "column": "notes", "property": true }
+        { "column": "notes", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1024,7 +1071,8 @@
         { "column": "related_kinship_system_id", "property": true },
         { "column": "time_period_start", "property": true },
         { "column": "time_period_end", "property": true },
-        { "column": "sources", "property": true }
+        { "column": "sources", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1042,7 +1090,8 @@
         { "column": "environment", "property": true },
         { "column": "date_range", "property": true },
         { "column": "examples", "property": true },
-        { "column": "related_changes", "property": true }
+        { "column": "related_changes", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1058,7 +1107,8 @@
         { "column": "trade_routes", "property": true },
         { "column": "time_period", "target": "period" },
         { "column": "economic_significance", "property": true },
-        { "column": "associated_languages", "property": true }
+        { "column": "associated_languages", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1083,7 +1133,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1103,7 +1154,8 @@
         { "column": "competing_hypotheses", "property": true },
         { "column": "scholarly_consensus_level", "property": true, "note": "textual consensus level, not the numeric confidence float" },
         { "column": "key_proponents", "property": true },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1119,7 +1171,8 @@
         { "column": "conjugation_table", "property": true },
         { "column": "irregular", "property": true },
         { "column": "complexity_score", "property": true },
-        { "column": "notes", "property": true }
+        { "column": "notes", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1137,7 +1190,8 @@
         { "column": "ASJP", "property": true },
         { "column": "List", "property": true },
         { "column": "Dolgo", "property": true },
-        { "column": "Next_Step", "drop": true, "reason": "pipeline processing marker; not data" }
+        { "column": "Next_Step", "drop": true, "reason": "pipeline processing marker; not data" },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1157,7 +1211,8 @@
         { "column": "concepticon", "property": true },
         { "column": "concepticon_id", "property": true },
         { "column": "concepticon_proposed", "property": true },
-        { "column": "comments", "property": true }
+        { "column": "comments", "property": true },
+        { "column": "license", "target": "license" }
       ]
     },
     {
@@ -1181,7 +1236,8 @@
         { "column": "source_url", "target": "source_url" },
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
-        { "column": "sources", "target": "source" }
+        { "column": "sources", "target": "source" },
+        { "column": "license", "target": "license" }
       ]
     }
   ]

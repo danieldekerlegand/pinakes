@@ -66,6 +66,30 @@ never assumed for "all of Lexibank". Per-source coverage numbers (facts / langua
 matched vs new) live in each committed reconciliation report linked above; the packaged corpus's
 per-licence-class record counts live in the release manifest's `licenses` block.
 
+## Curated lexicon license admission (US-1)
+
+Every `data/source/lexicons/*.tsv` now carries a stored per-row `license` column. The
+column is populated at admission and is the authority for redistribution; exporters do
+not infer a permissive licence from the `source` or `sources` citation. The SPDX value is
+classified once at ingest into the engine's redistribution partitions. An empty cell is a
+legacy-input error, while the literal `unknown` sentinel is fail-closed and means
+all-rights-reserved until curation verifies the upstream.
+
+The backfill follows the per-file source table below. Files documented as one
+attribution-compatible source are stamped `CC-BY-4.0`: `words-base.tsv`,
+`language-ranges.tsv`, `language-range-polygons.tsv`, `civilization-boundaries.tsv`,
+`cuisine-items.tsv`, `music-traditions.tsv`, `musical-instruments.tsv`, and
+`religions.tsv`. Files documented as mixed (for example `languages.tsv`,
+`civilizations.tsv`, `words.tsv`, and the Wikidata-plus-manual cultural files) use
+`CC0-1.0` only where the row has a Wikidata QID and Wikidata entity URL; the genuinely
+mixed or unverified remainder is stamped `unknown` rather than inheriting the curated
+corpus default. The complete backlog count is regenerated in
+[`corpus-tier-report.md`](corpus-tier-report.md).
+
+The existing Wikimedia Commons media rows retain their per-asset terms after SPDX
+normalisation (`CC-BY-*` / `CC-BY-SA-*`). A future mixed-source admission must resolve the
+licence before write-back; it must not use `unknown` as a way to bypass the gate.
+
 ## Core Language Data
 
 | Dataset | Source | License | Notes |
@@ -195,11 +219,10 @@ required, though full per-row provenance is retained regardless.
 When adding a new dataset:
 
 1. Record the source, license, and access date in this file
-2. Add a `source_license` field to the TSV if the file mixes sources. The canonical
-   export (schema **v1.1**, US-003) also stamps a per-record SPDX `license` column on every
-   exported node and edge, resolved from the record's `source` via the `SOURCE_LICENSES`
-   registry in `scripts/export-for-engine.ts` — extend that registry when a new source
-   with a distinct licence lands (e.g. a CC-BY-SA source: Glottolog / Wiktionary / PHOIBLE).
+2. Add the SPDX `license` value to every new TSV row at admission. If the upstream is mixed
+   or not verified, write the literal `unknown` sentinel and resolve it before redistribution;
+   do not infer a permissive class from the `source` citation. The canonical export reads
+   this stored cell and reports any legacy blank-cell fallback.
 3. Prefer CC0 or CC-BY sources
 4. If using CC-BY-SA data, note that derivatives must also be CC-BY-SA
 5. Never commit proprietary data to this repository

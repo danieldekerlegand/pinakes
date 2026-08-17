@@ -57,10 +57,9 @@ const LEXICONS_DIR = path.resolve("data", "source", "lexicons");
 export const DEFAULT_EDGE_CONFIDENCE = confidenceForClass("legacy-curated");
 
 /**
- * Provenance fields pinakes TSVs do not carry per-row. They are required on
- * the canonical edge family, so we emit empty strings here; US-006 (provenance
- * propagation) is responsible for filling `source_url`/`retrieved_at` from each
- * lexicon's dataset-level provenance.
+ * URL and retrieval provenance are not present on every pinakes TSV row, so they
+ * remain empty when absent. The stored per-row `license` is carried separately and
+ * is never inferred from the citation.
  */
 const UNKNOWN_SOURCE_URL = "";
 const UNKNOWN_RETRIEVED_AT = "";
@@ -112,6 +111,8 @@ export interface EdgeProvenance {
   readonly retrievedAt: string;
   /** Normalised to `[0, 1]`; {@link DEFAULT_EDGE_CONFIDENCE} when the row is silent. */
   readonly confidence: number;
+  /** Stored SPDX license from the source row; blank only for legacy fixtures. */
+  readonly license: string;
 }
 
 /** A single canonical relationship extracted from a lexicon. */
@@ -299,6 +300,7 @@ function extractEdgeTable(
   const timeEndIdx = indexForTarget(mapping, headers, "time_end");
   const confIdx = indexForTarget(mapping, headers, "confidence");
   const sourceIdx = indexForTarget(mapping, headers, "source");
+  const licenseIdx = headers.indexOf("license");
   const aliasIdx = indexForTarget(mapping, headers, "pinakes_id");
   const valueMap = EDGE_TYPE_VALUE_MAPS[file] ?? {};
 
@@ -345,6 +347,7 @@ function extractEdgeTable(
           sourceUrl: UNKNOWN_SOURCE_URL,
           retrievedAt: UNKNOWN_RETRIEVED_AT,
           confidence: normaliseConfidence(cell(row, confIdx)),
+          license: cell(row, licenseIdx),
         },
         pinakesId: aliasIdx >= 0 ? cell(row, aliasIdx) || null : null,
       }),
@@ -367,6 +370,7 @@ function extractEmbeddedEdges(
   const idIdx = indexForTarget(mapping, headers, "pinakes_id");
   const sourceIdx = indexForTarget(mapping, headers, "source");
   const confIdx = indexForTarget(mapping, headers, "confidence");
+  const licenseIdx = headers.indexOf("license");
 
   const edgeColumns = mapping.columns
     .filter((c) => c.edge !== undefined)
@@ -385,6 +389,7 @@ function extractEmbeddedEdges(
       sourceUrl: UNKNOWN_SOURCE_URL,
       retrievedAt: UNKNOWN_RETRIEVED_AT,
       confidence: normaliseConfidence(cell(row, confIdx)),
+      license: cell(row, licenseIdx),
     };
 
     for (const col of edgeColumns) {

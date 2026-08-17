@@ -211,13 +211,12 @@ The export (§7) applies these rules concretely:
   — it is never dropped. Schema **v1.1** added `source_query` to the **edge** family too, so
   an edge that carried a citation now keeps it (the earlier
   `provenance.edge.citationsWithoutCanonicalColumn` residue is now permanently `0`).
-- **`license`** (schema **v1.1**) is an SPDX identifier resolved from the record's `source`
-  via the per-source registry `SOURCE_LICENSES` (`scripts/export-for-engine.ts`);
-  `pinakes` → `CC-BY-4.0` (the curated-corpus default), `wikidata` → `CC0-1.0`,
-  `wiktionary`/`kaikki` → `CC-BY-SA-4.0`, `phoible` → `CC-BY-SA-3.0`, … Landing the column
-  **before** the first share-alike source means attribution/share-alike obligations travel
-  per record without a painful retrofit. pinakes-engine's `pinakes-export` adapter lifts
-  a row-level `license` cell into `Provenance.license` (a row cell wins over the export-level
+- **`license`** is the stored SPDX identifier admitted with the row. The exporter reads the
+  lexicon's `license` cell as its source of truth; it consults the legacy `SOURCE_LICENSES`
+  registry only for a blank cell and reports that fallback in the manifest. The literal
+  `unknown` sentinel is fail-closed and classifies as all-rights-reserved until curation
+  verifies and registers the upstream. pinakes-engine's `pinakes-export` adapter lifts the
+  row-level `license` cell into `Provenance.license` (a row cell wins over the export-level
   `license` param).
 - **`source_url`** is filled only when a real `http(s)` URL is present in the source
   data; otherwise blank and flagged. URLs are **never fabricated**.

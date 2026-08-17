@@ -88,24 +88,16 @@ export const DOC_MANIFEST_PATH = path.join(
 export const EXPORT_SOURCE = "pinakes";
 
 /**
- * SPDX license for the curated pinakes corpus (US-003). The corpus is a
- * hand-curated aggregate distributed under CC-BY; even its Wikidata-anchored rows
- * are redistributed as part of this attributed corpus. A source whose records carry
- * a genuinely different license (a future CC-BY-SA source) is listed in
- * {@link SOURCE_LICENSES} and takes precedence via {@link licenseForSource}.
+ * SPDX license used only for the legacy blank-cell fallback (US-1). Live lexicon
+ * rows carry their own stored license; this value remains for fixtures and older
+ * inputs while the fallback count is reported in the export manifest.
  */
 export const DEFAULT_LICENSE = "CC-BY-4.0";
 
 /**
- * Per-source SPDX license registry (US-003). Maps a provenance-`source` id to the
- * SPDX identifier its records are distributed under, so share-alike obligations
- * travel **per record** once the first CC-BY-SA source (Glottolog / Wiktionary /
- * PHOIBLE) lands — retrofitting the column afterwards is far more painful. The
- * TS export stamps `source = pinakes` on every row today, so every exported
- * record resolves to {@link DEFAULT_LICENSE}; pinakes-engine's own acquisition
- * paths stamp their source id (e.g. `wikidata`) and inherit the mapped license.
- * Extend this table when a new source is added; an unlisted source falls back to
- * {@link DEFAULT_LICENSE}. SPDX identifiers per https://spdx.org/licenses/.
+ * Legacy per-source SPDX registry (US-003). It is consulted only for a blank
+ * stored `license` cell; a populated lexicon cell always wins. An unregistered
+ * source is fail-closed as `unknown`, never promoted to a permissive class.
  */
 export const SOURCE_LICENSES: Readonly<Record<string, string>> = {
   pinakes: DEFAULT_LICENSE,
@@ -122,13 +114,12 @@ export const SOURCE_LICENSES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Resolve the SPDX license for a record from its provenance-`source` id via the
- * per-source {@link SOURCE_LICENSES} registry; an unregistered source falls back
- * to {@link DEFAULT_LICENSE}. Every exported node and edge carries the result in
- * its `license` column (canonical schema v1.1).
+ * Resolve the SPDX license for a blank record cell from its provenance-`source`
+ * id. Every exported node and edge carries the result in its `license` column;
+ * populated row cells bypass this fallback entirely.
  */
 export function licenseForSource(source: string): string {
-  return SOURCE_LICENSES[source] ?? DEFAULT_LICENSE;
+  return SOURCE_LICENSES[source] ?? "unknown";
 }
 
 /**
@@ -269,6 +260,8 @@ export interface ExportManifest {
     readonly stubNodesMinted: number;
     readonly stubNodesByType: Readonly<Record<string, number>>;
     readonly stubNodeSamples: readonly StubNodeSample[];
+    /** Rows with no stored license that used the legacy source fallback. */
+    readonly licenseFallbacks: number;
   };
   readonly provenance: ProvenanceCoverage;
 }
@@ -487,7 +480,12 @@ function buildNodesForFile(
   nodeGroups: Map<string, string[][]>,
   idIndex: Map<string, string>,
   seenCsids: Set<string>,
-  counters: { skippedMissingId: number; duplicateCsids: number; ambiguousIds: number },
+  counters: {
+    skippedMissingId: number;
+    duplicateCsids: number;
+    ambiguousIds: number;
+    licenseFallbacks: number;
+  },
 ): void {
   const mapping = lexiconMappingByFile(file);
   const typeInfo = nodeTypeByName(nodeType);
@@ -521,6 +519,8 @@ function buildNodesForFile(
   const sourceUrlIdx = sourceUrlCol ? headers.indexOf(sourceUrlCol.column) : -1;
   const retrievedAtCol = mapping.columns.find((c) => c.target === "retrieved_at");
   const retrievedAtIdx = retrievedAtCol ? headers.indexOf(retrievedAtCol.column) : -1;
+  // License is a stored source column, not an inference from `source`.
+  const licenseIdx = headers.indexOf("license");
 
   const group = nodeGroups.get(nodeType) ?? [];
 
@@ -582,8 +582,14 @@ function buildNodesForFile(
       "confidence",
       String(normaliseConfidence(record.get("confidence") ?? "")),
     );
-    // US-003: per-record SPDX license, resolved from the record's source id.
-    record.set("license", licenseForSource(EXPORT_SOURCE));
+    // US-1: the row's stored SPDX license is authoritative. Legacy inputs without
+    // the column use the source registry, and that fallback is reported below.
+    const storedLicense = licenseIdx >= 0 ? cell(row, licenseIdx) : "";
+    if (storedLicense === "") counters.licenseFallbacks += 1;
+    record.set(
+      "license",
+      storedLicense === "" ? licenseForSource(EXPORT_SOURCE) : storedLicense,
+    );
 
     group.push(orderRow(CANONICAL_SCHEMA.node.columns, record));
 
@@ -610,6 +616,7 @@ export function buildExport(lexiconsDir: string = LEXICONS_DIR): BuiltExport {
     skippedMissingId: 0,
     duplicateCsids: 0,
     ambiguousIds: 0,
+    licenseFallbacks: 0,
   };
 
   for (const { file, node } of nodeFiles()) {
@@ -733,7 +740,11 @@ export function buildExport(lexiconsDir: string = LEXICONS_DIR): BuiltExport {
     record.set("source_query", edgeCitation);
     record.set("retrieved_at", "");
     record.set("confidence", String(e.provenance.confidence));
-    record.set("license", licenseForSource(EXPORT_SOURCE));
+    if (e.provenance.license === "") nodeCounters.licenseFallbacks += 1;
+    record.set(
+      "license",
+      e.provenance.license || licenseForSource(EXPORT_SOURCE),
+    );
 
     const group = edgeGroups.get(e.edgeName) ?? [];
     group.push(orderRow(CANONICAL_SCHEMA.edge.columns, record));
@@ -757,6 +768,7 @@ export function buildExport(lexiconsDir: string = LEXICONS_DIR): BuiltExport {
     nodeGroups,
     edgeGroups,
     edgeCitationsWithoutColumn,
+    nodeCounters.licenseFallbacks,
   );
 
   const manifest = buildManifest(
@@ -827,6 +839,7 @@ function buildProvenanceCoverage(
   nodeGroups: Map<string, string[][]>,
   edgeGroups: Map<string, string[][]>,
   edgeCitationsWithoutColumn: number,
+  licenseFallbacks: number,
 ): ProvenanceCoverage {
   const node = familyCoverage("node", nodeGroups, NODE_PROVENANCE_FIELDS);
   const edgeBase = familyCoverage("edge", edgeGroups, EDGE_PROVENANCE_FIELDS);
@@ -868,8 +881,13 @@ function buildProvenanceCoverage(
   }
   // Per-record SPDX license (US-003) — every node and edge carries one.
   flags.push(
-    `license: ${node.nonEmpty.license}/${node.total} nodes and ${edge.nonEmpty.license}/${edge.total} edges carry an SPDX license (source-derived; default ${DEFAULT_LICENSE}).`,
+    `license: ${node.nonEmpty.license}/${node.total} nodes and ${edge.nonEmpty.license}/${edge.total} edges carry a stored SPDX license.`,
   );
+  if (licenseFallbacks > 0) {
+    flags.push(
+      `licenseFallbacks: ${licenseFallbacks} rows had no stored license and used the legacy source fallback; backfill the lexicon column.`,
+    );
+  }
 
   return { node, edge, flags };
 }
@@ -882,6 +900,7 @@ function buildManifest(
     skippedMissingId: number;
     duplicateCsids: number;
     ambiguousIds: number;
+    licenseFallbacks: number;
   },
   unresolvedCount: number,
   unresolvedSamples: readonly UnresolvedEndpoint[],
@@ -932,6 +951,7 @@ function buildManifest(
       stubNodesMinted: stubNodes.minted,
       stubNodesByType: stubNodes.byType,
       stubNodeSamples: stubNodes.samples,
+      licenseFallbacks: nodeCounters.licenseFallbacks,
     },
     provenance,
   };

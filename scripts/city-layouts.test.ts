@@ -24,6 +24,7 @@ const EXPECTED_HEADERS = [
   "description",
   "reconstruction_notes",
   "sources",
+  "license",
 ];
 
 /** Columns the loader splits on "|" rather than reading as a scalar. */
