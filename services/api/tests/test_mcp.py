@@ -22,7 +22,14 @@ from pinakes.engine.errors import EngineFailure, EngineUnavailable
 from pinakes.kcb import mcp
 from pinakes.kcb.manifest import capability_manifest
 
-TOOL_NAMES = ["resolve", "reconcile", "query", "finetune", "finetune_subscribe"]
+TOOL_NAMES = [
+    "resolve",
+    "reconcile",
+    "query",
+    "fetch",
+    "finetune",
+    "finetune_subscribe",
+]
 
 
 class FakeHandlers:
@@ -49,6 +56,9 @@ class FakeHandlers:
         self.calls.append(("query", args))
         # Stand in for Neo4j / the corpus being down — must surface as a tool error.
         raise EngineUnavailable("no corpus")
+
+    def fetch(self, args: dict[str, Any]) -> Any:
+        raise EngineUnavailable("no grounding pack")
 
     def finetune(self, args: dict[str, Any]) -> Any:
         raise EngineUnavailable(mcp.FINETUNE_DEGRADE)

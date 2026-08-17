@@ -53,6 +53,7 @@ from pinakes.acquire import ACQUISITION_CATALOG, resolve_acquisition_category
 from pinakes.acquire import job as acquire_job
 from pinakes.engine import datalog
 from pinakes.engine.errors import EngineError, EngineFailure, EngineUnavailable
+from pinakes.kcb.fetch import fetch_slice
 from pinakes.kcb.manifest import capability, capability_manifest
 from pinakes.paths import lexicons_dir
 from pinakes.search.graph_resolver import EntityRef, graph_resolver
@@ -173,6 +174,37 @@ TOOL_SPECS: tuple[tuple[str, str, dict[str, Any]], ...] = (
         ),
     ),
     (
+        "fetch",
+        "Fetch a bounded knowledge slice from the KGP grounding-pack port.",
+        _schema(
+            {
+                "port": {
+                    "type": _STRING,
+                    "description": 'Knowledge port, currently "grounding-pack".',
+                },
+                "limit": {
+                    "type": _NUMBER,
+                    "description": "Maximum number of entities in the page (1–1000).",
+                },
+                "cursor": {
+                    "type": _NUMBER,
+                    "description": (
+                        "Opaque numeric cursor returned by the previous page."
+                    ),
+                },
+                "domains": {
+                    "type": _STRING,
+                    "description": "Optional comma-separated entity types to include.",
+                },
+                "licenseClasses": {
+                    "type": _STRING,
+                    "description": "Optional comma-separated SPDX license families.",
+                },
+            },
+            ["port"],
+        ),
+    ),
+    (
         "finetune",
         (
             "Fine-tune a small language model on Pinakes's neurosymbolic corpora "
@@ -280,12 +312,19 @@ class ToolHandlers(Protocol):
     def resolve(self, args: dict[str, Any]) -> Any: ...
     def reconcile(self, args: dict[str, Any]) -> Any: ...
     def query(self, args: dict[str, Any]) -> Any: ...
+    def fetch(self, args: dict[str, Any]) -> Any: ...
     def finetune(self, args: dict[str, Any]) -> Any: ...
     def finetune_subscribe(self, args: dict[str, Any]) -> Any: ...
 
 
 def _text(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
+
+
+def _csv(value: Any) -> list[str] | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return [part.strip() for part in value.split(",") if part.strip()]
 
 
 class LiveToolHandlers:
@@ -348,6 +387,16 @@ class LiveToolHandlers:
         except datalog.UnknownExample as exc:
             raise EngineFailure(str(exc)) from exc
 
+    def fetch(self, args: dict[str, Any]) -> Any:
+        """`fetch` → a bounded page from the KGP grounding-pack port."""
+        return fetch_slice(
+            port=_text(args.get("port")) or "grounding-pack",
+            limit=args.get("limit"),
+            cursor=args.get("cursor"),
+            domains=_csv(args.get("domains")),
+            license_classes=_csv(args.get("licenseClasses")),
+        )
+
     def finetune(self, args: dict[str, Any]) -> Any:
         raise EngineUnavailable(FINETUNE_DEGRADE)
 
@@ -376,6 +425,7 @@ _DISPATCH: dict[str, tuple[str, str]] = {
     "resolve": ("resolve", "graph entity resolution"),
     "reconcile": ("reconcile", "reconcile"),
     "query": ("query", "datalog query"),
+    "fetch": ("fetch", "knowledge fetch"),
     "finetune": ("finetune", "finetune"),
     "finetune_subscribe": ("finetune_subscribe", "finetune subscribe"),
 }

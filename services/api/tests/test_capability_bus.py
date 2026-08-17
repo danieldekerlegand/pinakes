@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pinakes_contracts import contract_path
 
-from pinakes.kcb import registry
+from pinakes.kcb import fetch, registry
 from pinakes.kcb.manifest import MANIFEST_WELL_KNOWN_PATH, manifest_for
 from pinakes.kcb.signing import (
     derive_key_id,
@@ -62,6 +62,7 @@ def test_the_well_known_front_serves_the_kcb_manifest(
         "resolve",
         "reconcile",
         "query",
+        "fetch",
         # The specialized KFT provider rides on the same document.
         "finetune",
     ]
@@ -84,6 +85,7 @@ def test_the_knowledge_ports_are_grounding_only_consensus_reality(
     for port in knowledge:
         assert port["dialect"] == "grounding-only"
         assert "pinakes:world:consensus-reality" in port["worlds"]
+        assert port["verbs"] == ["describe", "invoke", "fetch"]
 
 
 def test_a_configured_origin_absolutizes_every_dialable_address(
@@ -176,9 +178,58 @@ def test_every_directory_entry_has_a_surface_behind_it(
 ) -> None:
     body = unbuilt_client.get("/api/kcb/capabilities").json()
 
-    assert len(body["capabilities"]) == 4
+    assert len(body["capabilities"]) == 5
     for entry in body["capabilities"]:
         assert entry["surfaces"], entry["name"]
+
+
+def test_fetch_returns_a_bounded_kgp_snapshot_page(
+    unbuilt_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Any,
+) -> None:
+    pack = {
+        "kgp_version": "0.4.0",
+        "pack_id": "sha256-test-pack",
+        "producer": "pinakes",
+        "worlds": ["pinakes:world:consensus-reality"],
+        "kind": "snapshot",
+        "basis": None,
+        "dialect": "grounding-only",
+        "entities": [
+            {"csid": "cs:language:a", "entityType": "language"},
+            {"csid": "cs:language:b", "entityType": "language"},
+            {"csid": "cs:culture:c", "entityType": "culture"},
+        ],
+        "assertions": [
+            {"subject": "pinakes:ent:language.a", "relation": "exact_match"},
+            {"subject": "pinakes:ent:culture.c", "relation": "exact_match"},
+        ],
+        "links": [],
+        "manifest": {"counts": {"entities": 3, "assertions": 2, "links": 0}},
+    }
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(pack), encoding="utf-8")
+    monkeypatch.setenv(fetch.GROUNDING_PACK_ENV, str(path))
+
+    response = unbuilt_client.get("/api/kcb/fetch?port=grounding-pack&limit=2")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kgp_version"] == "0.4.0"
+    assert [entity["csid"] for entity in body["entities"]] == [
+        "cs:language:a",
+        "cs:language:b",
+    ]
+    assert [claim["subject"] for claim in body["assertions"]] == [
+        "pinakes:ent:language.a"
+    ]
+    assert body["slice"] == {
+        "offset": 0,
+        "limit": 2,
+        "total": 3,
+        "next_cursor": "2",
+    }
 
 
 # ── Registration status ──────────────────────────────────────────────────────

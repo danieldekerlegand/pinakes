@@ -27,6 +27,7 @@
       "plane": "knowledge",
       "dialect": "grounding-only",
       "shape": "canonical-tsv",
+      "verbs": ["describe", "invoke", "fetch"],
       "worlds": ["pinakes:world:consensus-reality"],
       "x_produced_by": "scripts/export-for-engine.ts",
       "description": "The canonical node/edge TSV bundle — typed Neo4j-import headers from `contracts/canonical-schema.json`, csid-keyed, with the four provenance columns on every row. Grounding-only: reference data a consumer grounds against, never runtime logic."
@@ -35,6 +36,7 @@
       "plane": "knowledge",
       "dialect": "grounding-only",
       "shape": "grounding-pack",
+      "verbs": ["describe", "invoke", "fetch"],
       "worlds": ["pinakes:world:consensus-reality"],
       "x_produced_by": "scripts/export-entity-grounding.ts",
       "description": "The entity-grounding pack (csid, entity type, aliases, reconciliation, provenance, licence classes) in the KGP `koine/specs/grounding-pack.md` §2 envelope: content-addressed `pack_id`, `worlds`/`kind`/`basis`/`dialect`, `exact_match` anchor assertions carrying §3 claim ids, and a §7.1 `license_policy` manifest. Contract: `docs/explanation/grounding-pack.md`."
@@ -174,6 +176,37 @@
       ]
     },
     {
+      "name": "fetch",
+      "description": "Fetch a bounded knowledge slice from a grounding-pack port using the KGP snapshot contract.",
+      "inputs": [
+        {
+          "plane": "knowledge",
+          "dialect": "grounding-only",
+          "shape": "grounding-pack",
+          "worlds": ["pinakes:world:consensus-reality"],
+          "description": "Port selector, page size and optional cursor/filter values."
+        }
+      ],
+      "outputs": [
+        {
+          "plane": "knowledge",
+          "dialect": "grounding-only",
+          "shape": "grounding-pack",
+          "worlds": ["pinakes:world:consensus-reality"]
+        }
+      ],
+      "cost": { "tier": "free", "est_units": 0 },
+      "x_grant": "invoke:fetch",
+      "x_surfaces": [
+        {
+          "method": "GET",
+          "path": "/api/kcb/fetch",
+          "implementation": "services/api/src/pinakes/kcb/fetch.py",
+          "description": "Returns a bounded page from the published KGP grounding-pack snapshot."
+        }
+      ]
+    },
+    {
       "name": "finetune",
       "description": "Fine-tune a small language model on Pinakes's neurosymbolic training corpora — the SPECIALIZED, local-only leg of the KFT multi-provider program (`koine/specs/fine-tuning.md` §9, FT-K; agora hosts the general trainer). Admits `text-generation` × {sft, lora, qlora} over the knowledge plane and nothing else, and refuses at admission (KFT §3.1, FT-F) anything outside that. Because the SLM corpora are `synthetic`/`proprietary`/`personal` tier, every run resolves LOCAL-ONLY under the §4.2 egress gate and a cross-boundary `compute.class` is refused with a report before any compute. On completion the tuned model is minted as a KINP `model` entity and its adapter / merged / GGUF artifacts as KMI weight assets (§5.1/§5.3), all inheriting the run's egress + union license (§5.4).",
       "inputs": [
@@ -247,6 +280,7 @@
       "invoke:resolve",
       "invoke:reconcile",
       "invoke:query",
+      "invoke:fetch",
       "invoke:finetune"
     ]
   },
