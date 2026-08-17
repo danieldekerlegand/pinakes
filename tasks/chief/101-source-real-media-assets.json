@@ -24,7 +24,7 @@
         "A validator/test asserts every manifest entry has a licence + resolvable checksum and that no entry ships without provenance.",
         "The applicable Python gate is green: `uv run --all-packages pytest engine/tests`, `uv run ruff check .` (engine), `uv run mypy src` (engine)."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
