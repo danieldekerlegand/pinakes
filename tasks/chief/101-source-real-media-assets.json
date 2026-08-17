@@ -36,7 +36,7 @@
         "`bun run check` (tsc) and `bun run test` (vitest) pass; `bun run check:scripts` passes if scripts/ is touched.",
         "A coverage note records how many domains now have real assets vs fallback, tied to the /api/data-quality style report."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
