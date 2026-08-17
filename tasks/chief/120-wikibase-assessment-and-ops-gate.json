@@ -24,7 +24,7 @@
         "The query-service leg is explicitly resolved: which engine is deployed, whether it is the Blazegraph-era service or QLever-era tooling, what the updater pipeline is, and what the upgrade path is given the legacy WDQS endpoint's Dec-2025 sunset \u2014 with the versions and the evidence links recorded, so this is never re-litigated from memory.",
         "Measured operating numbers are recorded: cold-start time, steady-state memory and disk footprint per service, the observed lag from a write through the updater to SPARQL visibility, and what happens to each of those when the updater is stopped and restarted with a backlog."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
