@@ -26,7 +26,7 @@
         "Every emitted record carries the CC-BY-SA 3.0 licence string + DBpedia provenance, so share-alike attribution travels with the (noisier) coverage.",
         "A hermetic test over a small DBpedia fixture (RDF/SPARQL-result) asserts the INFLUENCED_BY edges + licence; `uv run --all-packages pytest engine/tests` passes."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
