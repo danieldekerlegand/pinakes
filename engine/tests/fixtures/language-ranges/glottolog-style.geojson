@@ -1,0 +1,58 @@
+{
+  "type": "FeatureCollection",
+  "name": "glottolog-style-language-ranges",
+  "license": "CC-BY-4.0",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "mand1415",
+      "properties": {
+        "name": "Mandarin range",
+        "glottocode": "mand1415",
+        "iso639_3": "cmn",
+        "family_id": "sino_tibetan__sinitic",
+        "range_type": "current",
+        "time_period_start": 1100,
+        "time_period_end": null,
+        "time_period_label": "Mandarin (1100 CE - Present)",
+        "confidence": 0.8,
+        "sources": ["Glottolog-style boundary fixture"]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[108, 20], [122, 20], [122, 40], [108, 40], [108, 20]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "beij1234",
+      "properties": {
+        "name": "Beijing Mandarin range",
+        "glottocode": "beij1234",
+        "iso639_3": "cmn",
+        "family_id": "sino_tibetan__sinitic",
+        "range_type": "historical",
+        "time_period_start": 1600,
+        "time_period_end": 1900,
+        "time_period_label": "Beijing Mandarin (1600-1900)",
+        "confidence": 0.75,
+        "sources": ["Glottolog-style boundary fixture"]
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[115, 38], [118, 38], [118, 41], [115, 41], [115, 38]]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bad-point",
+      "properties": {
+        "glottocode": "not-a-language"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [0, 0]
+      }
+    }
+  ]
+}
