@@ -40,7 +40,7 @@
         "\u26a0\ufe0f Do NOT reach for `dedupe` despite its higher star count \u2014 verified **last pushed 2025-07-29**, over a year stale.",
         "The offline cascade is kept behind the same interface for one release, so a bad match rate is revertible."
       ],
-      "passes": false,
+      "passes": true,
       "notes": "The thresholds are the asset. Porting the mechanism and losing the tuning would be a net regression."
     }
   ]
