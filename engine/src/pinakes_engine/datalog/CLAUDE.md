@@ -458,3 +458,13 @@ what pins engine and reference to each other.
 - **Verify a golden actually bites** after touching this: mutate one character in a
   golden and confirm the suite goes red (it should fail *three* tests — both claims plus
   the CSV cross-check).
+
+## Native materialization and fallback
+
+`datalog-materialize` executes the emitted Soufflé program when `souffle` is on
+`PATH`; it passes the selected rule tuple through `export_dataset(rule_library=...)`
+so `--exclude` has identical semantics in both execution modes. The Python
+`materialize.py` evaluator remains untouched as the no-binary fallback. Keep
+`evaluate_schema_violations` separate: schema reports and ratchets must work
+without Soufflé, and their negation/inequality rules are outside the positive
+Horn fallback.
