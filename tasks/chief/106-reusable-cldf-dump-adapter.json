@@ -24,7 +24,7 @@
         "Each emitted record carries its licence string (CC-BY / CC-BY-SA) and source provenance, exactly as the Getty/Pleiades adapters do, so share-alike attribution travels with the data.",
         "A hermetic test drives the adapter over a tiny in-repo CLDF fixture and asserts the canonical nodes/edges + licence are produced; `uv run --all-packages pytest engine/tests` passes."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
