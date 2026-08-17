@@ -181,38 +181,36 @@ licence before write-back; it must not use `unknown` as a way to bypass the gate
 
 ---
 
-## License-partitioned redistribution (source-breadth US-005)
+## License-partitioned redistribution (ingest-time tiering, D4 / US-3)
 
-Now that share-alike sources (PHOIBLE, kaikki/Wiktionary) are in the shared graph, the packaged
-corpus **self-describes by licence class** so a downstream can see, from the manifest alone, what
-may be redistributed under which terms — and what a model trained on each class inherits. The
-package step (`engine/src/pinakes_engine/orchestrate/package.py`) reads the
-per-record SPDX `license` on every node and emits a `licenses` block in `<name>-manifest.json`:
+A record receives its SPDX licence and redistribution tier **at admission**, before it can enter
+the canonical corpus. `engine/src/pinakes_engine/schema/license_gate.py` validates the stored
+`license` cell, refuses an unregistered non-blank id, and selects one of the stored tiers below.
+The tier travels with the canonical record and is the value downstream exporters select on; they
+also retain a pack-construction gate as defence in depth. This ordering is mandatory because the
+obligation attaches when content is admitted: a downstream consumer cannot undo a mis-stamped row
+once it has reached lugh's training corpus or insimul's synthetic worlds.
 
-- `records_by_license` — `{SPDX: count}` across the corpus (blank cells under `(unstamped)`),
-- `records_by_class` — `{class: count}`, ordered permissive → restrictive,
-- `class_registry` — the embedded `{SPDX: class}` registry,
-- `redistribution` — the per-class statement below.
+| Stored tier | SPDX ids / admission rule | May leave the repo as |
+| --- | --- | --- |
+| **core** | `CC0-*` and `CC-BY-*` (public-domain + attribution) | The permissive core; CC-BY rows retain attribution requirements |
+| **share-alike** | `CC-BY-SA-*` (PHOIBLE, kaikki/Wiktionary, DBpedia) | A separate CC-BY-SA overlay, never merged into the permissive core |
+| **non-commercial** | `CC-BY-NC-*` / `CC-BY-NC-SA-*` (Seshat) | A quarantined non-commercial export only, with attribution; not a commercial corpus |
+| **unstamped** | Blank licence reserved for structural/synthetic rows | Only where the producer documents that no third-party content is carried |
+| **unknown** | Unregistered or unverified licence | Nowhere until curation registers the upstream; treated as all-rights-reserved |
 
-The classifier is `engine/src/pinakes_engine/schema/license_class.py` (the SPDX →
-class registry). The classes, and the **documented statement of what may be redistributed under
-which terms** (reviewed against each Creative-Commons deed):
-
-| Class | SPDX ids | May redistribute | A trained model inherits |
-| --- | --- | --- | --- |
-| **public-domain** (CC0 core) | `CC0-1.0` | Freely, any terms, no attribution | No obligation |
-| **attribution** | `CC-BY-4.0`, `CC-BY-3.0` (Glottolog, WALS, ABVD, Wikidata-CC-BY) | Yes, with credit to the source; no share-alike — may be combined with the CC0 core | Attribution must accompany the model / data card; output not encumbered |
-| **share-alike** overlay | `CC-BY-SA-3.0`/`-4.0` (PHOIBLE, kaikki/Wiktionary) | Yes, with credit **and** under the same/compatible CC-BY-SA licence — an adapted database must itself be CC-BY-SA. Kept a **distinct overlay** so the duty is not propagated onto the core | An adapted dataset inherits the CC-BY-SA duty; whether ML weights are an "adaptation" is legally unsettled — attribute sources, treat any redistributed derivative dataset as CC-BY-SA |
-| **non-commercial** | `CC-BY-NC*`, `CC-BY-NC-SA*` | Non-commercial only, with attribution; excluded from any commercially-redistributable partition | May not be used commercially without separate permission |
-| **unstamped** | (blank) | Structural / synthetic hub rows carrying no third-party content — safe with the core | No obligation |
-| **unknown** | anything unregistered | Do **not** redistribute until identified & registered (treat as all-rights-reserved) | Must be resolved before use |
-
-**What may be redistributed, in practice:** the CC0 + attribution + unstamped partitions form the
-redistributable core (attribution requires only crediting sources). The **share-alike overlay must
-be shipped as its own partition under CC-BY-SA** (or omitted for a CC-BY-only release); anything in
-`non-commercial` or `unknown` is excluded from a commercial or unrestricted redistribution until
-separately cleared. Wikidata-acquired rows are CC0 (public-domain) — no attribution legally
+The core, share-alike, non-commercial and unknown decisions are made at ingest rather than
+re-derived by `scripts/export-insimul-pack.ts` or the private lugh cascade
+(`pinakes-export-triples`, `pinakes-export-verbalizations`, and `pinakes-export-kgqa`). Each
+export emits a manifest naming its included and excluded stored tiers and counts, so a
+share-alike or non-commercial row present in the corpus is auditable as excluded from a
+permissive-core export. Wikidata-acquired rows are CC0 (public-domain) — no attribution legally
 required, though full per-row provenance is retained regardless.
+
+The publication-side filter is therefore a second safety gate, not the licence authority. A
+record outside the declared allowlist is rejected with a report rather than silently dropped;
+share-alike obligations stay on the overlay, and non-commercial/unknown records cannot leak into
+an unrestricted or commercially redistributable release.
 
 ## How to Add New Data Sources
 

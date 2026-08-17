@@ -75,8 +75,11 @@ export interface EgressLicensePolicy {
   readonly allowedSpdxClasses: readonly string[];
   /** The same filter in §7.1's class vocabulary, in `ALL_LICENSE_CLASSES` order. */
   readonly allowedClasses: readonly LicenseClassName[];
+  /** Tiers selected once at admission and carried into downstream manifests. */
+  readonly storedTiers: readonly string[];
   readonly onViolation: "reject-with-report";
   readonly classifier: string;
+  readonly tieringNote: string;
   readonly note: string;
 }
 
@@ -86,8 +89,9 @@ export interface EgressPolicy {
   readonly title: string;
   readonly description: string;
   readonly kgpVersion: string;
-  /** Where enforcement happens; KGP §7.2 admits exactly one answer. */
-  readonly enforcedAt: "pack-construction";
+  /** Primary enforcement happens at admission; pack construction is the second gate. */
+  readonly enforcedAt: "ingest";
+  readonly secondaryEnforcedAt: "pack-construction";
   readonly enforcedAtNote: string;
   /** The class applied to a record whose class is unstated (KGP §7.2 default). */
   readonly defaultEgress: EgressClass;
@@ -102,8 +106,16 @@ export interface EgressPolicy {
 /** The live policy as authored in `egress-policy.json`. */
 export const EGRESS_POLICY = egressPolicyJson as EgressPolicy;
 
-/** The one conformant enforcement point (KGP §7.2, koine ADR-0007 decision 5). */
-export const ENFORCED_AT = "pack-construction";
+/** Primary enforcement point; pack construction remains a defence-in-depth gate. */
+export const ENFORCED_AT = "ingest";
+export const SECONDARY_ENFORCED_AT = "pack-construction";
+export const STORED_LICENSE_TIERS = [
+  "core",
+  "share-alike",
+  "non-commercial",
+  "unstamped",
+  "unknown",
+] as const;
 
 /**
  * Where this policy lives, repo-relative. The policy knows its own path so the two
@@ -169,7 +181,12 @@ export function assertValidEgressPolicy(policy: EgressPolicy = EGRESS_POLICY): v
   }
   if (policy.enforcedAt !== ENFORCED_AT) {
     throw new Error(
-      `egress-policy: enforcedAt must be "${ENFORCED_AT}" (KGP §7.2 admits no other), got "${policy.enforcedAt}"`,
+      `egress-policy: enforcedAt must be "${ENFORCED_AT}" (primary admission gate), got "${policy.enforcedAt}"`,
+    );
+  }
+  if (policy.secondaryEnforcedAt !== SECONDARY_ENFORCED_AT) {
+    throw new Error(
+      `egress-policy: secondaryEnforcedAt must be "${SECONDARY_ENFORCED_AT}" (defence in depth), got "${policy.secondaryEnforcedAt}"`,
     );
   }
   if (!EGRESS_CLASSES.includes(policy.defaultEgress)) {
@@ -227,6 +244,17 @@ export function assertValidEgressPolicy(policy: EgressPolicy = EGRESS_POLICY): v
   }
   if (licence.allowedClasses.length === 0) {
     throw new Error("egress-policy: licensePolicy must name its KGP §7.1 classes");
+  }
+  if (
+    licence.storedTiers.length !== STORED_LICENSE_TIERS.length ||
+    licence.storedTiers.some((tier, index) => tier !== STORED_LICENSE_TIERS[index])
+  ) {
+    throw new Error(
+      `egress-policy: licensePolicy.storedTiers must be ${STORED_LICENSE_TIERS.join(", ")} in admission order`,
+    );
+  }
+  if (!isNonEmptyString(licence.tieringNote)) {
+    throw new Error("egress-policy: licensePolicy.tieringNote must describe admission tiering");
   }
   if (licence.onViolation !== "reject-with-report") {
     throw new Error(

@@ -321,6 +321,7 @@ describe("export-insimul-pack (insimul-bridge US-002)", () => {
         ["def", "Default", "a", ""],
         ["zero", "Zero", "b", "CC0-1.0"],
         ["sa", "Share", "c", "CC-BY-SA-4.0"],
+        ["nc", "NonCommercial", "d", "CC-BY-NC-SA-4.0"],
       ],
     };
 
@@ -336,18 +337,23 @@ describe("export-insimul-pack (insimul-bridge US-002)", () => {
           "public-domain",
           "attribution",
         ]);
+        expect(pack.licenseManifest.tiers).toEqual({
+          included: ["core"],
+          excluded: ["share-alike", "non-commercial"],
+        });
         expect(pack.licenseManifest.included).toEqual({
           count: 2,
           byLicense: { "CC-BY-4.0": 1, "CC0-1.0": 1 },
-          byClass: { "CC-BY": 1, CC0: 1 },
+          byTier: { core: 2 },
         });
         expect(pack.licenseManifest.excluded).toEqual({
-          count: 1,
-          byLicense: { "CC-BY-SA-4.0": 1 },
-          byClass: { "CC-BY-SA": 1 },
+          count: 2,
+          byLicense: { "CC-BY-NC-SA-4.0": 1, "CC-BY-SA-4.0": 1 },
+          byTier: { "non-commercial": 1, "share-alike": 1 },
         });
         // No excluded record leaks into the facts.
         expect(pack.prologFacts.some((f) => f.includes("cs:language:sa"))).toBe(false);
+        expect(pack.prologFacts.some((f) => f.includes("cs:language:nc"))).toBe(false);
       });
     });
 
@@ -355,7 +361,8 @@ describe("export-insimul-pack (insimul-bridge US-002)", () => {
       withCorpus(mixed, (build) => {
         const pack = build({ licenseClasses: ["CC0", "CC-BY", "CC-BY-SA"] });
         expect(pack.entities.map((e) => e.csid)).toContain("cs:language:sa");
-        expect(pack.licenseManifest.excluded.count).toBe(0);
+        expect(pack.licenseManifest.excluded.count).toBe(1);
+        expect(pack.licenseManifest.tiers.excluded).toEqual(["non-commercial"]);
         expect(pack.licenseManifest.policy.allowed_classes).toContain("share-alike");
       });
     });

@@ -89,9 +89,12 @@ optional). Rules:
 - **`license` is read from the stored lexicon row** (the `license` column is now present
   on every `data/source/lexicons/*.tsv`). `SOURCE_LICENSES` in `export-for-engine.ts` is
   only a legacy blank-cell fallback, and the export manifest reports every fallback. The
-  fail-closed `unknown` sentinel is never promoted to `DEFAULT_LICENSE`; it classifies as
-  all-rights-reserved until curation registers the upstream. A row-level license wins over
-  any export-level default, including for future mixed-license sources.
+  admission path selects and stores the `licenseTier` (`core`, `share-alike`,
+  `non-commercial`, `unstamped`, or `unknown`) once; downstream projections select on that
+  stored tier rather than re-classifying the source citation. The fail-closed `unknown`
+  sentinel is never promoted to `DEFAULT_LICENSE`; it is all-rights-reserved until curation
+  registers the upstream. A row-level license wins over any export-level default, including
+  for future mixed-license sources.
 - **Edge citations stop being dropped.** Previously an edge citation had no canonical column
   (`provenance.edge.citationsWithoutCanonicalColumn` counted the residue, ~1,094). Now the
   extractor's real citation (`e.provenance.source` when ≠ the source-file fallback) is written

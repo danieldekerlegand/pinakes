@@ -89,7 +89,7 @@ export interface ParticipantEgress {
   readonly policy: ArtifactLocation;
   readonly default_class?: EgressClass;
   readonly license_policy?: ArtifactLocation;
-  readonly enforced_at?: "pack-construction";
+  readonly enforced_at?: "ingest";
 }
 
 /** One bridge/predicate mapping document, by location. */

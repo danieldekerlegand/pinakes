@@ -93,37 +93,26 @@ corpus → trained models, and pinakes → insimul synthetic worlds. **Seshat is
 `CC-BY-SA-3.0`** (share-alike). Neither obligation can be undone by a downstream filter
 once a mis-stamped row has left the repo.
 
-**Where enforcement sits today — verified on disk:**
+**Where enforcement sits now — verified on disk:**
 
-- `contracts/egress-policy.json` declares `"enforcedAt": "pack-construction"` with
-  `licensePolicy.allowedSpdxClasses: ["CC0","CC-BY"]` — i.e. **at publication**.
-- `data/source/lexicons/*.tsv` has **no `license` column**. The SPDX id is *derived at
-  export time* from the row's `source` cell by `licenseForSource` / `DEFAULT_LICENSE` in
-  `scripts/export-for-engine.ts`.
-- `engine/.../schema/license_class.py` classifies correctly — but it runs in
-  `orchestrate/package.py`, at packaging time.
-- `engine/inputs/categories/seshat-polities.yml` *does* stamp `license: CC-BY-NC-SA-4.0`
-  at the category level, which is the right instinct in the wrong place: the stamp exists,
-  the **gate** does not.
+- `contracts/egress-policy.json` names `ingest` as the primary enforcement point and
+  `pack-construction` as the second, defence-in-depth gate.
+- Every `data/source/lexicons/*.tsv` carries a stored per-row `license` value. Admission
+  selects its tier before mapping/write-back; it does not infer a permissive value from the
+  `source` citation.
+- `engine/src/pinakes_engine/schema/license_gate.py` refuses an unregistered SPDX id, maps
+  admitted records into `core`, `share-alike`, `non-commercial`, `unstamped`, or `unknown`, and
+  carries the most restrictive endpoint licence onto linker-derived edges.
+- `scripts/export-insimul-pack.ts` and the private lugh corpus-export cascade select on that
+  stored tier and emit included/excluded tier tallies. Their publication filter is retained as
+  a report-producing safety net, not the source of the decision.
 
-**The three consequences, all live today:**
-
-1. A curated row whose content came from a share-alike or non-commercial upstream but whose
-   `source` cell reads `pinakes` is stamped the permissive default and passes the CC0/CC-BY
-   filter unchallenged.
-2. Share-alike (PHOIBLE, kaikki) and non-commercial (Seshat) records sit in the same corpus
-   as the permissive core and are only separated later, by a step that can be skipped.
-3. Because the obligations leave the repo, a filter applied at the exit is a filter applied
-   too late.
-
-**The decision:** a record acquires its SPDX licence **and its tier at admission**; the tier
-is **stored, never re-derived**; an unregistered licence is **fail-closed `unknown`** and is
-not admitted; the publication-side filter **stays** as defence-in-depth rather than as the
-only gate. Tiers: permissive core (`public-domain` + `attribution`) · **share-alike
-overlay**, kept distinct so its duty never propagates onto the core · **non-commercial**,
-quarantined out of any commercially-redistributable partition · `synthetic`/proprietary
-(insimul worlds, `114`) · `unknown`, never redistributed. That is `117`, and `113`, `114`,
-`118` and `122` all depend on it.
+The obligation attaches at admission because a downstream consumer cannot undo a mis-stamped
+row after it reaches lugh's training corpus or insimul's synthetic worlds. The permissive core
+(`public-domain` + `attribution`) is separate from the **share-alike overlay**; **non-commercial**
+records remain quarantined from commercial redistribution; `unknown` is all-rights-reserved and
+is never admitted for ordinary acquisition. That is `117`, and `113`, `114`, `118` and `122` all
+depend on it.
 
 ---
 

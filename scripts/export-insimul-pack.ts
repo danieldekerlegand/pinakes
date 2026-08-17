@@ -74,14 +74,15 @@ import {
   buildGroundingPack,
   cell,
   headerIndex,
-  licenseAllowed,
-  licenseClass,
+  licenseTierAllowed,
+  LICENSE_TIERS,
   readTsv,
   targetColIndex,
   DEFAULT_LICENSE_CLASSES,
   FIXTURE_GENERATED_AT,
   FIXTURE_LEXICONS_DIR,
   type GroundingEntity,
+  type LicenseTier,
 } from "./export-entity-grounding.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -573,19 +574,25 @@ export interface InsimulEntity {
   readonly fields: Readonly<Record<string, string | number | readonly string[]>>;
   readonly provenance: GroundingEntity["provenance"];
   readonly license: string;
+  /** Stored admission tier; Insimul never infers a more permissive class. */
+  readonly licenseTier: LicenseTier;
 }
 
-/** What the license filter kept / dropped, per SPDX id and per KGP §7.1 class. */
+/** What the license filter kept / dropped, per stored tier and SPDX id. */
 export interface LicenseTally {
   readonly count: number;
   readonly byLicense: Readonly<Record<string, number>>;
-  readonly byClass: Readonly<Record<string, number>>;
+  readonly byTier: Readonly<Record<string, number>>;
 }
 
-/** The §7.1 policy plus the audit trail of what it excluded. */
+/** The §7.1 policy plus an audit trail of included and excluded stored tiers. */
 export interface InsimulLicenseManifest {
   readonly allowedSpdxClasses: readonly string[];
   readonly policy: LicensePolicy;
+  readonly tiers: {
+    readonly included: readonly LicenseTier[];
+    readonly excluded: readonly LicenseTier[];
+  };
   readonly included: LicenseTally;
   readonly excluded: LicenseTally;
 }
@@ -628,18 +635,21 @@ export interface InsimulPackOptions {
 const sha256Hex = (input: string): string =>
   createHash("sha256").update(input, "utf8").digest("hex");
 
-/** Tally a set of entities by SPDX id and by license class. */
+/** Tally a set of entities by the stored tier and its SPDX id. */
 function tally(entities: readonly GroundingEntity[]): LicenseTally {
   const byLicense: Record<string, number> = {};
-  const byClass: Record<string, number> = {};
+  const byTier: Record<string, number> = {};
   for (const entity of entities) {
     byLicense[entity.license] = (byLicense[entity.license] ?? 0) + 1;
-    const cls = licenseClass(entity.license);
-    byClass[cls] = (byClass[cls] ?? 0) + 1;
+    byTier[entity.licenseTier] = (byTier[entity.licenseTier] ?? 0) + 1;
   }
   const sorted = (record: Record<string, number>): Record<string, number> =>
     Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  return { count: entities.length, byLicense: sorted(byLicense), byClass: sorted(byClass) };
+  return { count: entities.length, byLicense: sorted(byLicense), byTier: sorted(byTier) };
+}
+
+function presentTiers(tallyResult: LicenseTally): LicenseTier[] {
+  return LICENSE_TIERS.filter((tier) => tallyResult.byTier[tier] !== undefined) as LicenseTier[];
 }
 
 /** Which predicates each registry entry actually sanctioned in this build. */
@@ -668,8 +678,10 @@ export function buildInsimulPack(options: InsimulPackOptions): InsimulGroundingP
   const domains = [...(options.domains ?? [])];
 
   const all = buildEntityGrounding(lexiconsDir, { domains, licenseClasses: null });
-  const included = all.filter((e) => licenseAllowed(e.license, licenseClasses));
-  const excluded = all.filter((e) => !licenseAllowed(e.license, licenseClasses));
+  // The entity builder has already materialized the admission decision. Filter on
+  // that stored tier; do not classify the SPDX cell again at publication time.
+  const included = all.filter((e) => licenseTierAllowed(e.licenseTier, licenseClasses));
+  const excluded = all.filter((e) => !licenseTierAllowed(e.licenseTier, licenseClasses));
 
   const index = buildSeedIndex(lexiconsDir);
   const prologFacts = buildPrologFacts(included, index);
@@ -688,14 +700,21 @@ export function buildInsimulPack(options: InsimulPackOptions): InsimulGroundingP
       fields,
       provenance: entity.provenance,
       license: entity.license,
+      licenseTier: entity.licenseTier,
     };
   });
 
+  const includedTally = tally(included);
+  const excludedTally = tally(excluded);
   const licenseManifest: InsimulLicenseManifest = {
     allowedSpdxClasses: licenseClasses,
     policy: licensePolicyFor(licenseClasses),
-    included: tally(included),
-    excluded: tally(excluded),
+    tiers: {
+      included: presentTiers(includedTally),
+      excluded: presentTiers(excludedTally),
+    },
+    included: includedTally,
+    excluded: excludedTally,
   };
 
   // The KGP pack for the same slice — its content address ties the two envelopes together.

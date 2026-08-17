@@ -1,6 +1,6 @@
 {
   "contractVersion": "insimul-grounding-v1",
-  "packId": "sha256-2b77f45767d6af70686e0ffc6994bb1962c3d9668a89ebac373aa21fb202914a",
+  "packId": "sha256-60fe21b75d19ca7eb4cc3edb9a9d3785199a6dca3e4e32960cb2397b4d16cf72",
   "generatedAt": "2026-01-01T00:00:00.000Z",
   "source": "linguascrape",
   "domains": [],
@@ -24,7 +24,8 @@
         "retrievedAt": "2026-01-02",
         "confidence": 0.95
       },
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "licenseTier": "core"
     },
     {
       "csid": "cs:language:Q150",
@@ -45,7 +46,8 @@
         "retrievedAt": "2026-01-01",
         "confidence": 0.9
       },
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "licenseTier": "core"
     },
     {
       "csid": "cs:language:xx",
@@ -61,7 +63,8 @@
         "retrievedAt": "",
         "confidence": 0.8
       },
-      "license": "CC0-1.0"
+      "license": "CC0-1.0",
+      "licenseTier": "core"
     },
     {
       "csid": "cs:place:ur",
@@ -84,7 +87,8 @@
         "retrievedAt": "",
         "confidence": 0.5
       },
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "licenseTier": "core"
     }
   ],
   "prologFacts": [
@@ -121,15 +125,22 @@
       ],
       "on_violation": "reject-with-report"
     },
+    "tiers": {
+      "included": [
+        "core"
+      ],
+      "excluded": [
+        "share-alike"
+      ]
+    },
     "included": {
       "count": 4,
       "byLicense": {
         "CC-BY-4.0": 3,
         "CC0-1.0": 1
       },
-      "byClass": {
-        "CC-BY": 3,
-        "CC0": 1
+      "byTier": {
+        "core": 4
       }
     },
     "excluded": {
@@ -137,13 +148,13 @@
       "byLicense": {
         "CC-BY-SA-4.0": 2
       },
-      "byClass": {
-        "CC-BY-SA": 2
+      "byTier": {
+        "share-alike": 2
       }
     }
   },
   "x_pinakes": {
-    "kgpPackId": "sha256-4b665470981adaebde24c2e5ddf05308d827c9ba1e9499d44ae78ceca022f6ed",
+    "kgpPackId": "sha256-d3c80787adb2727f3b1b7446818287e2729e44907b35cffef14bae278a424068",
     "producer": "pinakes",
     "registryVersion": "0.4.2",
     "bridgeMapping": {

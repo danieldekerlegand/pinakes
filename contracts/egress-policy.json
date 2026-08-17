@@ -3,8 +3,9 @@
   "title": "Pinakes egress + dialect policy",
   "description": "Pinakes's own answer to the KGP (`koine/specs/grounding-pack.md`) §7.2 egress question — may a record leave this project at all — and to the §5 dialect question — what logic a consumer of a Pinakes knowledge port is asked to evaluate. Koine holds the SHAPE of these two axes and nothing else (`koine/docs/reference/self-describing-participant.md`, facet 3): the values below are Pinakes's instance data and live here, in the repo that emits them. No central component holds them, and no peer needs read access to this file — it is the source the served surfaces are checked against. The two axes are independent, and both are independent of the trust tier a row carries on its provenance (`contracts/trust-tier.ts`): egress says whether a record may cross a boundary, dialect says what a consumer may evaluate, trust says how much to believe it.",
   "kgpVersion": "0.4.0",
-  "enforcedAt": "pack-construction",
-  "enforcedAtNote": "The only conformant answer (KGP §7.2, koine ADR-0007 decision 5): a `local-only` record is filtered out in the emitting producer BEFORE any encoding — TSV, JSON, Neo4j, ProbLog or RDF-star — is written. Egress is not advisory metadata a consumer is trusted to honour, so a projection of a boundary-crossing pack can never contain `local-only` content.",
+  "enforcedAt": "ingest",
+  "secondaryEnforcedAt": "pack-construction",
+  "enforcedAtNote": "Ingest is the primary enforcement point: the record is assigned its stored licence tier and an unregistered licence is refused before it can enter the corpus. Pack construction remains a defence-in-depth gate before any boundary-crossing encoding — TSV, JSON, Neo4j, ProbLog or RDF-star — is written; egress is never advisory metadata a consumer is trusted to honour.",
   "defaultEgress": "exportable",
   "knowledgeDialect": "grounding-only",
   "dialectNote": "Every knowledge port Pinakes publishes emits `grounding-only` (KGP §5) — reference facts about consensus reality, never evaluable runtime logic. This field is the SOURCE OF TRUTH for that claim: `contracts/capability-manifest.json` names this policy in `x_pinakes.egressPolicy` and `assertValidCapabilityManifest` rejects a port whose dialect is not this value, so a `horn-safe`/`full-prolog` port cannot be published without changing the policy first. `contracts/kgp.ts` reads the same field for its `DEFAULT_DIALECT`.",
@@ -46,8 +47,10 @@
   "licensePolicy": {
     "allowedSpdxClasses": ["CC0", "CC-BY"],
     "allowedClasses": ["public-domain", "attribution"],
+    "storedTiers": ["core", "share-alike", "non-commercial", "unstamped", "unknown"],
     "onViolation": "reject-with-report",
-    "classifier": "contracts/kgp.ts",
-    "note": "The KGP §7.1 admission allowlist Pinakes releases under and admits on. `allowedSpdxClasses` is the SPDX-family filter the exporters actually apply (`DEFAULT_LICENSE_CLASSES` in `scripts/export-entity-grounding.ts`); `allowedClasses` is the same filter expressed in §7.1's class vocabulary, and `licensePolicyFor(allowedSpdxClasses)` in `contracts/kgp.ts` must reproduce it exactly — asserted by `egress-policy.test.ts`, so the two never drift. A record outside the allowlist is rejected with a report, never silently dropped."
+    "classifier": "engine/src/pinakes_engine/schema/license_gate.py",
+    "tieringNote": "The tier is selected once at ingest from the stored per-record SPDX licence: public-domain and attribution enter core; share-alike enters its overlay; non-commercial is quarantined; unstamped is structural; unknown is all-rights-reserved and is refused for ordinary admission. Exporters select on this stored tier and report both included and excluded tiers.",
+    "note": "The KGP §7.1 allowlist is defence in depth for boundary-crossing packs. `allowedSpdxClasses` is the SPDX-family filter the exporters apply (`DEFAULT_LICENSE_CLASSES` in `scripts/export-entity-grounding.ts`); `allowedClasses` is the same filter expressed in §7.1's class vocabulary, and `licensePolicyFor(allowedSpdxClasses)` in `contracts/kgp.ts` must reproduce it exactly — asserted by `egress-policy.test.ts`, so the two never drift. A record outside the allowlist is rejected with a report, never silently dropped."
   }
 }
