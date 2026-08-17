@@ -18,8 +18,11 @@ one-command path to re-enable artifact versioning later against a *cloud* remote
 
 | Path | Was | Note |
 |---|---|---|
-| `build/corpus/` | `export/culturescrape/` | the canonical node/edge TSV export — moved with the engine rename (US-1) |
+| `build/corpus/` | `export/culturescrape/` | the canonical node/edge TSV export — landed here by 105 US-1 |
 | `build/out/` | `engine/out/` | full Datalog/Neo4j rebuild output — still written to `engine/out/` today |
 
-`export/` survives only for `export/insimul/` (the Insimul pack), which moves when
-its writer does.
+`build/corpus/` is the *single* export location: `scripts/export-for-engine.ts` writes
+`nodes/` + `edges/` + `manifest.json` there, the derived reports
+(`convergence/`, `reconciliation/`, `entity-grounding/`, `insimul-grounding/`,
+`writeback/`) hang off it, and `pinakes_engine publish-corpus` packages it. The old
+top-level `export/` tree is gone — nothing writes there.
