@@ -20,6 +20,7 @@ from pinakes.acquire import catalog
 from pinakes.acquire import job as acquisition_job
 from pinakes.acquire.job import AcquisitionOutcome
 from pinakes.app import create_app
+from pinakes.dataset import export as pipeline
 from pinakes.dataset import living
 from pinakes.routers import living_dataset
 
@@ -297,6 +298,39 @@ def test_the_release_appears_in_the_status_feed(client: TestClient) -> None:
     assert body["currentRelease"]["released"] is True
     assert body["releaseCadence"]["dueNow"] is False
     assert len(body["releaseHistory"]) == 1
+
+
+def test_a_doi_release_includes_human_and_bibtex_citations(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fake_minter() -> Any:
+        return lambda _metadata: {
+            "doi": "10.5281/zenodo.123456",
+            "doiUrl": "https://doi.org/10.5281/zenodo.123456",
+        }
+
+    monkeypatch.setattr(pipeline, "zenodo_doi_minter", fake_minter)
+    response = client.post(
+        "/api/living-dataset/release",
+        json={"version": "2.4.9", "datasets": ["writing-systems"]},
+    )
+
+    assert response.status_code == 201
+    release = response.json()["release"]
+    citation = release["citation"]
+    year = release["releaseDate"][:4]
+    assert release["doi"] == citation["doi"] == "10.5281/zenodo.123456"
+    assert citation["human"] == (
+        f"Pinakes ({year}). pinakes Open Dataset (version 2.4.9). "
+        "https://doi.org/10.5281/zenodo.123456"
+    )
+    assert "@dataset{pinakes-2-4-9," in citation["bibtex"]
+    assert "version = {2.4.9}" in citation["bibtex"]
+    assert "doi = {10.5281/zenodo.123456}" in citation["bibtex"]
+
+    status = client.get("/api/living-dataset/status").json()
+    assert status["currentRelease"]["citation"] == citation
+    assert status["releaseHistory"][0]["citation"] == citation
 
 
 def test_a_malformed_previous_version_is_a_400_and_records_nothing(

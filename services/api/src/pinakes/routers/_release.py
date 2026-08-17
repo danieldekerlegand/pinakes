@@ -12,6 +12,8 @@ Underscore-prefixed so the router scanner skips it; it exposes no ``router``.
 from __future__ import annotations
 
 import logging
+import re
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi.responses import JSONResponse
@@ -23,6 +25,55 @@ from pinakes.dataset import export as pipeline
 def parse_format(raw: Any) -> str:
     """One of the four formats, or `json`. Never an error, never a 422."""
     return raw if isinstance(raw, str) and raw in pipeline.VALID_FORMATS else "json"
+
+
+_CITATION_YEAR = re.compile(r"^([0-9]{4})")
+
+
+def citation_for(metadata: Mapping[str, Any]) -> dict[str, str] | None:
+    """Render the stable human and BibTeX citation for a DOI-bearing release."""
+    raw_doi = metadata.get("doi")
+    if not isinstance(raw_doi, str) or not raw_doi.strip():
+        return None
+
+    doi = raw_doi.strip()
+    version = str(metadata.get("version") or "unknown")
+    title = str(metadata.get("title") or "pinakes Open Dataset")
+    doi_url = str(metadata.get("doiUrl") or f"https://doi.org/{doi}")
+    release_date = metadata.get("releaseDate")
+    year_match = (
+        _CITATION_YEAR.match(release_date)
+        if isinstance(release_date, str)
+        else None
+    )
+    year = year_match.group(1) if year_match else "n.d."
+    cite_key = re.sub(r"[^A-Za-z0-9]+", "-", f"pinakes-{version}").strip("-").lower()
+    human = f"Pinakes ({year}). {title} (version {version}). {doi_url}"
+    bibtex = "\n".join(
+        [
+            f"@dataset{{{cite_key},",
+            "  author = {Pinakes},",
+            f"  title = {{{title}}},",
+            f"  year = {{{year}}},",
+            f"  version = {{{version}}},",
+            "  publisher = {Pinakes},",
+            f"  doi = {{{doi}}},",
+            f"  url = {{{doi_url}}}",
+            "}",
+        ]
+    )
+    return {"doi": doi, "human": human, "bibtex": bibtex}
+
+
+def with_citation(metadata: Mapping[str, Any]) -> dict[str, Any]:
+    """Copy release metadata and attach its citation when a DOI is present."""
+    enriched = dict(metadata)
+    citation = citation_for(metadata)
+    if citation is not None:
+        enriched["citation"] = citation
+    else:
+        enriched.pop("citation", None)
+    return enriched
 
 
 def parse_datasets(raw: Any) -> list[str] | None:

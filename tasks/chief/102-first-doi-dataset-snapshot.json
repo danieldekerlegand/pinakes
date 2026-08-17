@@ -24,7 +24,7 @@
         "The DOI-mint step is documented in docs/archive/artifact-versioning.md as the citable-snapshot handoff and is idempotent for a given corpus version (re-running does not mint a second DOI).",
         "A test asserts the snapshot's recorded DOI/version/sha256 are present and internally consistent."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -36,7 +36,7 @@
         "The applicable gates pass: `uv run --all-packages pytest services/api/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`, and `bun run test` if any TS/client surface is touched.",
         "`.chief/verify.sh` passes; the release-manifest JSON parses."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]

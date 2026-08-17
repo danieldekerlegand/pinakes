@@ -104,6 +104,43 @@ visibility, so there is no public URL to leak and every pull must authenticate â
 exactly the property the handoff needs, since the corpus carries share-alike and
 non-commercial licensed records (the release manifest's `licenses` block says which).
 
+### DOI minting: the citable-snapshot handoff
+
+The deterministic package is the snapshot to cite: the DOI must be minted against
+**that exact version and archive SHA-256**, not against a later rebuild. DOI minting
+is a credentialed Zenodo/DataCite handoff and is intentionally separate from the
+hermetic package step. No token or DOI is stored in this repository until the
+provider has returned one.
+
+1. Run the export and package steps above, then save the `version`, `archive`, and
+   `sha256` from the `--json` output.
+2. Before minting, inspect the selected release manifest. If it already contains a
+   DOI for that version, reuse it; do not create another deposition.
+3. Upload the exact `corpus-<version>.tar.gz` to the provider and mint/reserve a DOI
+   for that artifact. Keep the provider's returned DOI as an operator-held value.
+4. Record the returned DOI and verify the archive again in the release manifest:
+
+   ```bash
+   uv run --all-packages pinakes_engine record-doi \
+     dist/corpus-<version>-manifest.json "$DOI" \
+     --archive dist/corpus-<version>.tar.gz
+   ```
+
+   The command derives and records the version and archive `sha256`, and refuses a
+   filename/version mismatch, a digest mismatch, or an attempt to replace an
+   existing DOI. The manifest is the citation record; the manifest embedded inside
+   the tarball is intentionally unchanged because changing it would change the
+   archive SHA-256.
+5. Upload the updated `corpus-<version>-manifest.json` alongside the tarball and
+   checksum on the versioned release. The DOI is now tied to the bytes consumers
+   verify with `sha256sum -c`.
+
+`record-doi` is idempotent: repeating it with the same DOI, version, and archive
+returns success without rewriting the manifest. A different DOI for the same
+version fails closed. The mint step itself must therefore check the manifest before
+calling Zenodo/DataCite; CI can test the package and recording steps without live
+credentials or network access.
+
 ### Pulling: what a consumer runs
 
 The consumer is the private [`lugh`](../explanation/LUGH-EXTRACTION-PLAN.md) trainer, whose

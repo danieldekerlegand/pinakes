@@ -111,4 +111,6 @@ def mint_dataset_release(body: Annotated[Any, Body()] = None) -> Any:
         )
     except Exception as error:  # noqa: BLE001 - the handler's own try/catch
         return _release.failed(logger, "minting dataset release", error)
-    return JSONResponse(status_code=201, content=snapshot["metadata"])
+    return JSONResponse(
+        status_code=201, content=_release.with_citation(snapshot["metadata"])
+    )

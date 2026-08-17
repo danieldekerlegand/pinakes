@@ -129,6 +129,7 @@ from pinakes_engine.orchestrate.publish import (
     nothing_published_summary,
     publish_corpus,
     publish_summary,
+    record_doi,
 )
 from pinakes_engine.orchestrate.qa import GateThresholds, evaluate_directory
 from pinakes_engine.orchestrate.runner import DEFAULT_WORKERS, run_job
@@ -906,6 +907,39 @@ def _build_parser() -> argparse.ArgumentParser:
         "sha256) instead of the human report — what the release workflow reads",
     )
     publish.set_defaults(handler=_cmd_publish_corpus)
+
+    record = subparsers.add_parser(
+        "record-doi",
+        help="record a provider-minted DOI against a corpus release manifest",
+    )
+    record.add_argument(
+        "manifest",
+        type=Path,
+        help="release manifest written by publish-corpus",
+    )
+    record.add_argument("doi", help="the DOI returned by Zenodo or DataCite")
+    record.add_argument(
+        "--doi-url",
+        default=None,
+        help="canonical DOI URL (default: https://doi.org/<DOI>)",
+    )
+    record.add_argument(
+        "--archive",
+        type=Path,
+        default=None,
+        help="the exact corpus-<version>.tar.gz; verifies version and archive sha256",
+    )
+    record.add_argument(
+        "--version",
+        default=None,
+        help="corpus version (normally derived from --archive)",
+    )
+    record.add_argument(
+        "--sha256",
+        default=None,
+        help="archive sha256 (normally derived from --archive)",
+    )
+    record.set_defaults(handler=_cmd_record_doi)
 
     serve = subparsers.add_parser(
         "serve",
@@ -1795,6 +1829,25 @@ def _cmd_publish_corpus(args: argparse.Namespace) -> int:
     )
     print(f"  sha256:   {result.sha256}  ({result.checksum})")
     print(f"  manifest: {result.manifest} ({result.package.digest})")
+    return 0
+
+
+def _cmd_record_doi(args: argparse.Namespace) -> int:
+    if not args.manifest.is_file():
+        return _fail(f"Manifest not found: {args.manifest}")
+    try:
+        changed = record_doi(
+            args.manifest,
+            args.doi,
+            args.doi_url,
+            archive=args.archive,
+            version=args.version,
+            sha256=args.sha256,
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return _fail(str(exc))
+    state = "recorded" if changed else "already recorded"
+    print(f"{state} DOI {args.doi} in {args.manifest}")
     return 0
 
 
