@@ -228,14 +228,18 @@ def test_a_broken_foreign_key_is_reported_with_its_missing_values(
 
 def test_the_committed_coverage_report_matches_a_fresh_python_build() -> None:
     committed = json.loads(
-        (REPO_ROOT / "docs" / "coverage-report.json").read_text(encoding="utf-8")
+        (REPO_ROOT / "docs" / "reference" / "coverage-report.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert quality.build_coverage_report(LIVE_LEXICONS) == committed
 
 
 def test_the_committed_tier_report_matches_a_fresh_python_build() -> None:
     committed = json.loads(
-        (REPO_ROOT / "docs" / "corpus-tier-report.json").read_text(encoding="utf-8")
+        (REPO_ROOT / "docs" / "reference" / "corpus-tier-report.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert quality.build_corpus_tier_report(LIVE_LEXICONS) == committed
 
