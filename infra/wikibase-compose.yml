@@ -1,0 +1,101 @@
+# Four-service local Wikibase assessment stack.
+# Run from the repository root: ./infra/measure-wikibase.sh
+name: pinakes-wikibase
+
+services:
+  db:
+    image: mariadb:11.4.8@sha256:bc474f00629f0123c10f9e1bca193a45d18af15a274cf0656acda64f1086c3b6
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_DATABASE: my_wiki
+      MARIADB_USER: wiki
+      MARIADB_PASSWORD: pinakes-local-db
+      MARIADB_ROOT_PASSWORD: pinakes-local-root
+    volumes:
+      - wikibase-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -ppinakes-local-root --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  wikibase:
+    platform: linux/amd64
+    image: wikibase/wikibase:7.1.0@sha256:e35434ddc4694dc2d7015e1abf5d506462f83fb21e200c049db127a2b38fb08e
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8181:80"
+    environment:
+      MW_ADMIN_NAME: Admin
+      MW_ADMIN_PASS: pinakes-local-admin
+      MW_ADMIN_EMAIL: pinakes@example.invalid
+      METADATA_CALLBACK: "false"
+      MW_WG_SERVER: http://localhost:8181
+      DB_SERVER: db:3306
+      DB_USER: wiki
+      DB_PASS: pinakes-local-db
+      DB_NAME: my_wiki
+    volumes:
+      - wikibase-config:/config
+      - wikibase-images:/var/www/html/images
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost/wiki/Main_Page >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 60s
+
+  qlever:
+    image: adfreiburg/qlever:commit-347cd13@sha256:02ac6e7ddc5c4328606409024b46e25db317c237883d3d048be6f2c7007a8a9b
+    user: "0:0"
+    entrypoint: ["/bin/bash", "-c"]
+    working_dir: /data
+    command:
+      - |
+        set -e
+        mkdir -p /data/index
+        if [ ! -f /data/index/.seeded ]; then
+          qlever-index -i /data/index/wikibase -F nt -f /data/seed.nt -m 256M
+          touch /data/index/.seeded
+        fi
+        exec qlever-server -i /data/index/wikibase -p 7019 -a pinakes-local -m 512M -c 128M --persist-updates
+    ports:
+      - "7019:7019"
+    volumes:
+      - qlever-index:/data/index
+      - ${PWD}/infra/qlever/seed.nt:/data/seed.nt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7019'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  updater:
+    build:
+      context: .
+      dockerfile: wikibase-updater.Dockerfile
+    depends_on:
+      wikibase:
+        condition: service_healthy
+      qlever:
+        condition: service_healthy
+    environment:
+      WIKIBASE_API: http://wikibase/w/api.php
+      WIKIBASE_CONCEPT_URI: http://localhost:8181
+      QLEVER_URL: http://qlever:7019
+      QLEVER_ACCESS_TOKEN: pinakes-local
+      POLL_SECONDS: "2"
+      STATE_PATH: /state/recentchanges.json
+    volumes:
+      - updater-state:/state
+
+volumes:
+  wikibase-config:
+  wikibase-db:
+  wikibase-images:
+  qlever-index:
+  updater-state:

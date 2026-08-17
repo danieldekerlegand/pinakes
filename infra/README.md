@@ -33,3 +33,46 @@ else structural.
 root would drag `node_modules/` into the build, and the image's `COPY` paths are
 package-relative. The Dockerfile is read by the client rather than from the context,
 so naming it from outside is fine.
+
+## Wikibase assessment stack (US-1)
+
+`wikibase-compose.yml` is a separate, four-service assessment deployment:
+
+| Service | Role | Pinned image/version |
+|---|---|---|
+| `wikibase` | MediaWiki + Wikibase API | Wikibase Suite 7.1.0 (MediaWiki 1.45.4) |
+| `db` | MariaDB backing store | MariaDB 11.4.8 |
+| `qlever` | SPARQL query service | QLever `commit-347cd13` (2026-07-24), not Blazegraph |
+| `updater` | RecentChanges → QLever SPARQL UPDATE bridge | Python 3.13.7-slim, locally built |
+
+All image references use immutable manifest digests; the Wikibase image is pinned to its amd64
+platform because the 7.1.0 registry manifest has no arm64 variant. The QLever
+image is deliberately a commit tag because its registry did not publish a semver tag for
+v0.5.48 at assessment time. The versions and registry digests were checked on 2026-08-17.
+
+From a cold checkout, run:
+
+```bash
+./infra/measure-wikibase.sh
+```
+
+The command builds the updater, starts the stack, creates an item through
+`wbeditentity`, reads it back through `wbgetentities`, waits for the updater, and reads the
+same label through QLever's SPARQL endpoint. It also reports cold-start time, container
+memory, volume mounts, write-to-SPARQL lag, and the lag after stopping the updater, writing a
+second item, and restarting it. Local credentials are intentionally development-only and
+must not be reused outside localhost.
+
+### Query-service decision and update path
+
+This deployment is the QLever-era path: MediaWiki writes to MariaDB and records a
+RecentChanges event; `updater` polls that API, fetches the complete entity, and submits an
+idempotent `DELETE WHERE` + `INSERT DATA` SPARQL update to QLever. QLever persists update
+files, so an updater restart replays the RecentChanges backlog from its checkpoint. A full
+QLever index rebuild remains the recovery path when the index and MariaDB diverge.
+
+The legacy Blazegraph WDQS endpoint was sunset after December 2025. The recorded evidence
+and upgrade path are in `docs/reports/wikibase-assessment-us1.md`: QLever's update protocol
+and Wikimedia's QLever migration infrastructure are the normative references. Upgrading
+this stack means updating the QLever commit digest and rerunning `measure-wikibase.sh`
+before changing the pinned deployment.
