@@ -104,7 +104,7 @@ licence before write-back; it must not use `unknown` as a way to bypass the gate
 | Dataset | Source | License | Notes |
 | --- | --- | --- | --- |
 | `data/source/lexicons/language-ranges.tsv` | Manual curation from historical atlases | CC-BY | 8 language range polygons with temporal validity |
-| `data/source/lexicons/language-range-polygons.tsv` | Manual curation from historical atlases | CC-BY | 133 range polygons (Wikidata carries no inline geoshapes for our corpus — US-006) |
+| `data/source/lexicons/language-range-polygons.tsv` | Glottolog-style GeoJSON boundary source plus manual curation | CC-BY-4.0 | 135 range polygons; two additional Mandarin polygons are attached by ISO 639-3/glottocode |
 | `data/source/lexicons/archaeological-sites.tsv` | Wikidata (Q839954), manual curation from archaeological records | CC0 / CC-BY / Mixed | 550 sites (151 curated + 399 Wikidata-acquired; US-002) |
 | `data/source/lexicons/archaeological-cultures.tsv` | Wikidata (Q465299), manual curation | CC0 / CC-BY / Mixed | 277 prehistoric cultures with predecessor/successor edges (US-003) |
 | `data/source/lexicons/civilizations.tsv` | Wikidata, manual curation from historical sources | CC0 / CC-BY / Mixed | 170 civilizations (pilot + manual) |

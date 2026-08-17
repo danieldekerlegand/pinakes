@@ -13,7 +13,7 @@ Actual lexicon row counts vs the roadmap / data-population targets per domain. G
 | archaeological-cultures | 277 | 200+ | 139% | ✅ met | roadmap §15 |
 | migration-routes | 104 | 100+ | 104% | ✅ met | roadmap §8.3 / §15 |
 | cuisines | 101 | 80+ | 126% | ✅ met | roadmap §15 |
-| language-range-polygons | 133 | 200+ | 67% | ⚠️ under | roadmap §8.4 |
+| language-range-polygons | 135 | 200+ | 68% | ⚠️ under | roadmap §8.4 |
 | trade-routes | 39 | expanded (30+) | 130% | ✅ met | US-003 breadth (roadmap: named corridors) |
 | ingredient-origins | 111 | 100+ | 111% | ✅ met | US-004 food-drink breadth |
 | cooking-techniques | 92 | 80+ | 115% | ✅ met | US-004 food-drink breadth |

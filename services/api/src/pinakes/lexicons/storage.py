@@ -1455,6 +1455,7 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
     label_index = tsv.index_of(header, "time_period_label")
     confidence_index = tsv.index_of(header, "confidence")
     sources_index = tsv.index_of(header, "sources")
+    license_index = tsv.index_of(header, "license")
 
     features: list[Feature] = []
     for row in rows:
@@ -1486,6 +1487,7 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
                     ),
                     "confidence": _int_default(row, confidence_index, 50),
                     "sources": tsv.json_cell(row, sources_index, []),
+                    **_defined(license=tsv.optional_text(row, license_index)),
                 },
             }
         )

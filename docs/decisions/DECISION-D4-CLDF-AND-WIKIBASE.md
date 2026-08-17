@@ -63,7 +63,7 @@ coverage report, and a target for the first time.
 **What is *not* retired.** Anything nobody publishes stays curated and is now a *known,
 countable* set rather than an unbounded backlog: reconstructed proto-languages, historical
 variants and dialect-level entries Glottolog does not carry, the language **range polygons**
-(`109` — Glottolog publishes point coordinates, not boundaries; the 133/200 gap is real),
+(`109` — Glottolog publishes point coordinates, not boundaries; the pre-Phase-B 133/200 gap is now partially closed by the GeoJSON source),
 and every curated field the ingest has no counterpart for.
 
 **A correction found in the review.** `107` and the superseded `113` both stated Glottolog
