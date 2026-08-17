@@ -1,0 +1,9 @@
+{
+  "@context": ["http://www.w3.org/ns/csvw"],
+  "dc:title": "glottolog/glottolog: languoids as CLDF",
+  "dc:identifier": "https://glottolog.org",
+  "dc:license": "https://creativecommons.org/licenses/by/4.0/",
+  "tables": [
+    {"url": "languages.csv"}
+  ]
+}
