@@ -1,0 +1,17 @@
+# Tiny CLDF StructureDataset used as a hermetic adapter example.
+# A real CLDF release can replace source.query without adding adapter code.
+id: cldf-fixture
+label: Language
+description: A tiny CLDF language dataset for adapter verification.
+source:
+  type: dump
+  query: tests/fixtures/cldf
+  params:
+    adapter: cldf-dump
+    records: both
+    source: cldf-fixture
+    license: CC-BY-4.0
+    confidence: "0.8"
+    url_template: https://example.org/cldf/{id}
+dimensions:
+  - linguistic

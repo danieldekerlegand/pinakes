@@ -14,7 +14,7 @@ id) + `source_type` (the category `source.type` it consumes) and implement
 3. `__init__.py` — re-export the class/errors and add them to `__all__`.
 
 `source_type` must be one of `VALID_SOURCE_TYPES` (categories.py). When several adapters
-share a type (`dump` is shared by getty/pleiades/tabular/pinakes-export; `http` by
+share a type (`dump` is shared by getty/pleiades/cldf/tabular/pinakes-export; `http` by
 html-scrape/rest-api/remote-tabular/llm-generate), the category disambiguates via
 `source.params.adapter: <name>`.
 
@@ -308,16 +308,21 @@ Opt-in richer extraction:
   value, the corpus keeps the whole set in `extra`. `LANGUAGE_PROFILE` is the worked example.
 - `DEFAULT_PROFILE` opts into nothing (single-value), so plain dump builds stay byte-identical.
 
-## CLDF / tabular datasets are a category-only ingest (`tabular.py`, US-001)
+## CLDF / tabular datasets are category-only ingests (`cldf.py`, `tabular.py`)
 
-`TabularDumpAdapter` (`adapter: tabular-dump`) ingests any local CSV/TSV/JSON by renaming
-columns onto canonical fields — folding a CLDF source (Glottolog, WALS, PHOIBLE, Lexibank)
-is a **category-spec** exercise, never new adapter code. The worked example is
-`categories/glottolog.yml` + `jobs/glottolog.yml` (committed fixture slice at
-`tests/fixtures/glottolog/languages.csv`, so the job runs network-free / in CI; repoint
-`source.query` at the real gitignored download for the full catalogue). Key params:
-`field.<canonical>: <source-column>` (rename), `id_column` + `url_template` (per-record
-`source_url`), `source` / `license` / `confidence` (stamped on every record's provenance).
+`CLDFDumpAdapter` (`adapter: cldf-dump`) reads a local CLDF metadata file plus its
+`languages`, `parameters`/concepts, and `values`/forms tables. It joins referenced rows,
+supports comma and tab-delimited releases, and emits language or value records according
+to `source.params.records` (`languages`, `values`, or `both`). A new CLDF source is therefore
+still a **category-spec** exercise, never new adapter code. The simpler
+`TabularDumpAdapter` (`adapter: tabular-dump`) remains the right choice for a single
+already-denormalized CSV/TSV/JSON table, such as the existing Glottolog fixture.
+
+Both adapters use `field.<canonical>: <source-column>`, `id_column` + `url_template`, and
+`source` / `license` / `confidence` provenance params. CLDF metadata's `dc:license` is a
+fallback, but production specs should pin the verified SPDX id explicitly. Unmapped columns
+ride through into the node overflow (`extra`), and the mapper carries the licence through to
+the canonical node/edge rows.
 
 - **License must be in `source.params.license`** (an SPDX id, e.g. `CC-BY-4.0`) — the adapter
   puts it on `Provenance.license`, but it only reaches the node TSV because the mapper's

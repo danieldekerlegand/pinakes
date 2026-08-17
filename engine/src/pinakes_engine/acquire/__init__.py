@@ -16,6 +16,14 @@ from pinakes_engine.acquire.categories import (
     SourceSpec,
     load_category,
 )
+from pinakes_engine.acquire.cldf import (
+    CLDF_DUMP_ADAPTER,
+    DEFAULT_CLDF_CONFIDENCE,
+    CLDFDumpAdapter,
+    CldfDumpAdapter,
+    CLDFDumpError,
+    CldfDumpError,
+)
 from pinakes_engine.acquire.factory import AdapterSelectionError, build_adapter
 from pinakes_engine.acquire.generate import (
     API_KEY_ENV,
@@ -188,6 +196,12 @@ __all__ = [
     "API_KEY_ENV",
     "AdapterSelectionError",
     "CONTRACT_VERSION",
+    "CLDF_DUMP_ADAPTER",
+    "CLDFDumpAdapter",
+    "CLDFDumpError",
+    "CldfDumpAdapter",
+    "CldfDumpError",
+    "DEFAULT_CLDF_CONFIDENCE",
     "CategorySpec",
     "CategorySpecError",
     "ClassMembership",

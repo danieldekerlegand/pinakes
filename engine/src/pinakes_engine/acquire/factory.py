@@ -17,6 +17,7 @@ from collections.abc import Callable
 
 from pinakes_engine.acquire.adapters import SourceAdapter
 from pinakes_engine.acquire.categories import CategorySpec
+from pinakes_engine.acquire.cldf import CLDFDumpAdapter
 from pinakes_engine.acquire.generate import LlmGenerationAdapter
 from pinakes_engine.acquire.getty import GettyDumpAdapter
 from pinakes_engine.acquire.html import HtmlScrapeAdapter
@@ -50,6 +51,7 @@ _BUILDERS: dict[str, Callable[[HttpClient | None], SourceAdapter]] = {
     LlmGenerationAdapter.name: lambda http: LlmGenerationAdapter(_require(http)),
     GettyDumpAdapter.name: lambda http: GettyDumpAdapter(),
     PleiadesDumpAdapter.name: lambda http: PleiadesDumpAdapter(),
+    CLDFDumpAdapter.name: lambda http: CLDFDumpAdapter(),
     TabularDumpAdapter.name: lambda http: TabularDumpAdapter(),
     KaikkiAdapter.name: lambda http: KaikkiAdapter(),
     PinakesExportAdapter.name: lambda http: PinakesExportAdapter(),
@@ -82,6 +84,7 @@ for _cls in (
     LlmGenerationAdapter,
     GettyDumpAdapter,
     PleiadesDumpAdapter,
+    CLDFDumpAdapter,
     TabularDumpAdapter,
     KaikkiAdapter,
     PinakesExportAdapter,

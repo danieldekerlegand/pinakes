@@ -1,0 +1,9 @@
+{
+  "dc:title": "Tiny CLDF StructureDataset",
+  "dc:license": "CC-BY-4.0",
+  "tables": [
+    {"url": "languages.csv"},
+    {"url": "parameters.tsv"},
+    {"url": "values.csv"}
+  ]
+}
