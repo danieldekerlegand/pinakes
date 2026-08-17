@@ -239,10 +239,17 @@ from pinakes_engine.datalog.souffle import (  # noqa: E402
     write_souffle_facts,
     write_souffle_program,
 )
+from pinakes_engine.datalog.souffle_materialize import (  # noqa: E402
+    SouffleMaterialization,
+    SouffleMaterializationError,
+    materialize_souffle,
+)
 
 __all__ = [
     "PROBLOG_PROGRAM_NAME",
     "SOUFFLE_PROGRAM_NAME",
+    "SouffleMaterialization",
+    "SouffleMaterializationError",
     "AnnotatedFact",
     "Atom",
     "DatalogError",
@@ -260,6 +267,7 @@ __all__ = [
     "edge_file_facts",
     "node_facts",
     "node_file_facts",
+    "materialize_souffle",
     "predicate_for_type",
     "prolog_tuples",
     "render_annotated_fact",

@@ -19,6 +19,7 @@ from pinakes_engine.schema import (
     merge_rows,
     merged_csid_remap,
 )
+from pinakes_engine.schema.splink_linker import find_fuzzy_pairs
 
 
 def _row(csid: str, **cells: object) -> Row:
@@ -80,6 +81,16 @@ def test_fuzzy_near_duplicate_name_merges() -> None:
     assert len(merged) == 1
     record = json.loads(merged[0][OVERFLOW_KEY])[MERGE_KEY]  # type: ignore[arg-type]
     assert record["reason"] == MergeReason.FUZZY_NAME.value
+
+
+def test_splink_reports_blocked_comparisons() -> None:
+    rows = [_row(f"cs:dish:{i}", name=f"Concept {i:03d}") for i in range(120)]
+    pairs, stats = find_fuzzy_pairs(rows, 0.85)
+
+    assert stats.naive_comparisons == 120 * 119 // 2
+    assert stats.candidate_comparisons < stats.naive_comparisons
+    assert stats.matched_pairs == len(pairs)
+    assert stats.wall_clock_seconds >= 0.0
 
 
 def test_strongest_reason_is_recorded_when_several_apply() -> None:

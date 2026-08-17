@@ -132,6 +132,7 @@ from pinakes_engine.schema.reconcile import (
     reconcile_row,
     reconcile_rows,
 )
+from pinakes_engine.schema.splink_linker import FuzzyLinkStats
 from pinakes_engine.schema.tsvio import (
     ESCAPE,
     MULTI_DELIMITER,
@@ -203,6 +204,7 @@ __all__ = [
     "Column",
     "Coordinates",
     "EdgeSchema",
+    "FuzzyLinkStats",
     "GettyEntry",
     "GettyIndex",
     "IdColumn",

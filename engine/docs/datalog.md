@@ -419,6 +419,29 @@ With the `.dl` and `.facts` in one directory, run:
 souffle graph.dl -F <dir-holding-the-.facts> -D <output-dir>
 ```
 
+### Materializing inference
+
+`pinakes_engine datalog-materialize <dataset>` exports the rule-bearing `graph.dl`
+and runs it through Soufflé when `souffle` is on `PATH`. It reads the resulting
+CSV relations into the same base/derived count manifest used by the offline
+path and reports the Soufflé wall-clock runtime. This is the production path for
+recursive closures, arithmetic temporal joins, and stratified negation; Soufflé
+fixpoints recursive rules without the Python evaluator's repeated full-round
+joins.
+
+A checkout without Soufflé uses `datalog.materialize` unchanged as a portable
+Python fallback, so CI and development environments do not require the native
+binary. The `--exclude contemporary precedes follows` option remains available
+for the fallback and records those heads as engine-only; a Soufflé run receives
+the corresponding reduced rule library too.
+
+The schema-constraint command keeps `evaluate_schema_violations` as a separate,
+engine-free evaluator. It is deliberately not folded into the positive Horn
+fallback: its report and baseline ratchet need to work without Soufflé, and its
+subject/type and symmetry checks contain negation and inequality. The emitted
+Soufflé rules remain the authoritative executable form and the evaluator is
+covered against them when the binary is installed.
+
 ## ProbLog probabilistic export
 
 ProbLog (<https://dtai.cs.kuleuven.be/problog/>) is Prolog with **annotated

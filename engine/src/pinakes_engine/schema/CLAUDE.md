@@ -173,11 +173,13 @@ things that bit here:
   the linker read it back out of `extra` (`LinguisticLinker._cognate_set`). The
   per-category `link` stage (in-memory) would see a dimension ref, but `build_corpus` does
   not — always verify a linker input reaches link time through disk, not just in memory.
-- **`merge_rows` fuzzy is O(k²) per `(:LABEL, lang)` block, and doculects SHARE an ISO** →
-  a `lang` block can hold thousands of forms (ABVD's biggest ~2,900), making a full ingest
-  minutes-slow (64M `SequenceMatcher` calls) or worse. For the committed coverage snapshot,
-  run a **bounded** slice (first N doculects, a per-doculect form cap) that still clears the
-  AC's ≥ 500 distinct languages — the category/job ingest the full download when repointed.
+- **`merge_rows` fuzzy uses Splink blocking, not O(k²) Python scanning.** Splink 4 runs in
+  DuckDB and blocks normalized names on uncommon character bigrams within each `(:LABEL,
+  lang)` domain before applying its Jaro-Winkler comparison level. Exact-name links and the
+  union-find identifier-conflict guard remain in `merge.py`; the offline reconciliation
+  cascade in `reconcile.py` stays behind its interface for one release. `FuzzyLinkStats` and
+  the merge logger report baseline pairs, candidate pairs, matched pairs, and wall-clock, so
+  a full Lexibank ingest can be measured rather than inferred from the old ~64M baseline.
 
 ## Per-dataset SPDX licence registry (`lexibank_licenses.py`, US-003)
 

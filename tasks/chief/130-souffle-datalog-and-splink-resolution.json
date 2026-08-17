@@ -25,7 +25,7 @@
         "`materialize.py` is KEPT as the offline fallback exactly as it is today, so a box without Souffl\u00e9 still runs CI (the reversal path is the status quo).",
         "Recursion and negation become expressible; the second evaluator (`evaluate_schema_violations`) is either folded in or its continued separate existence is justified in writing."
       ],
-      "passes": false,
+      "passes": true,
       "notes": "The equivalence test already exists \u2014 that is what makes this cheap. Do not rewrite the emitter."
     },
     {
@@ -40,7 +40,7 @@
         "\u26a0\ufe0f Do NOT reach for `dedupe` despite its higher star count \u2014 verified **last pushed 2025-07-29**, over a year stale.",
         "The offline cascade is kept behind the same interface for one release, so a bad match rate is revertible."
       ],
-      "passes": false,
+      "passes": true,
       "notes": "The thresholds are the asset. Porting the mechanism and losing the tuning would be a net regression."
     }
   ]
