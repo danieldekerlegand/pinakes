@@ -68,10 +68,19 @@ const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
  */
 export const EXPORT_DIR = path.join(REPO_ROOT, "build", "corpus");
 
-/** Committed manifest snapshot (human-reviewable node/edge type counts). */
+/**
+ * Committed manifest snapshot (human-reviewable node/edge type counts).
+ *
+ * `docs/reference/` — the path every other reader cites (`docs/explanation/engine-integration.md`,
+ * `scripts/CLAUDE.md`'s regeneration matrix, this file's own round-trip test). The
+ * docs restructure moved the snapshot there and this constant kept pointing at a
+ * bare `docs/`, so an export run wrote a stray sibling and left the real snapshot
+ * stale; fixed with 105 US-2.
+ */
 export const DOC_MANIFEST_PATH = path.join(
   REPO_ROOT,
   "docs",
+  "reference",
   "engine-export-manifest.json",
 );
 

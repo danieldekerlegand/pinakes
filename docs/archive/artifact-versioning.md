@@ -30,9 +30,11 @@ npx tsx scripts/export-for-engine.ts
 
 # 2. Package it. Writes dist/corpus-<version>.{tar.gz,tar.gz.sha256} + a release manifest.
 uv run --all-packages pinakes_engine publish-corpus --out dist
-# published corpus-0e6f2a1b3c4d: 27 file(s), 1866091 byte(s) -> dist/corpus-0e6f2a1b3c4d.tar.gz
-#   sha256:   3f1c…  (dist/corpus-0e6f2a1b3c4d.tar.gz.sha256)
-#   manifest: dist/corpus-0e6f2a1b3c4d-manifest.json (sha256:…)
+# published corpus-daee9ced7d1b: 26 file(s), 1843570 byte(s) -> dist/corpus-daee9ced7d1b.tar.gz
+#   sha256:   2d24325fde2b48f94f4eaae431af4bc80c99f1df21b7906d35a08eece5089f60
+#   manifest: dist/corpus-daee9ced7d1b-manifest.json (sha256:…)
+# (the version/digest above is the corpus as of 105 US-2 — 17 node + 8 edge types
+#  + manifest.json; both move with the lexicons, the *reproducibility* does not)
 ```
 
 | Written | What it is |
@@ -63,12 +65,19 @@ the corpus is a regenerable build output, so its absence in a fresh checkout is 
 CI, where the export step ran immediately before, passes `--require-corpus` to turn absence
 back into a failure.
 
-> **Path gotcha.** `scripts/export-for-engine.ts` still writes `export/pinakes_engine`, not
-> `build/corpus` — a known open item in
-> [UNIFIED-PROJECT-PLAN.md §"target layout"](./UNIFIED-PROJECT-PLAN.md) (US-1's blanket rename
-> landed on the wrong constant, and flipping it moves five other scripts' output). Until that
-> is resolved, publish with `--corpus export/pinakes_engine`. Everything else here is
-> unaffected: the packager takes any directory holding `nodes/` + `edges/`.
+**One path, no `--corpus` flag.** Both halves resolve the repo-root `build/corpus` by
+default — `scripts/export-for-engine.ts`'s `EXPORT_DIR` writes it and `publish-corpus`'s
+`CORPUS_REL` reads it — so the two-step sequence above needs no path argument (105
+US-1/US-2 closed the old split, where the export landed under a tracked
+`export/pinakes_engine`). `--corpus` still takes any directory holding `nodes/` + `edges/`.
+
+> **Package only a freshly-exported corpus.** `build/corpus` is also the parent five other
+> scripts hang their output off — `convergence-qa` (`convergence/`), `reconciliation-report`
+> (`reconciliation/`), `export-entity-grounding` (`entity-grounding/`), `export-insimul-pack`
+> (`insimul-grounding/`), `import-from-engine` (`writeback/`). The packager includes *every*
+> top-level child of a bare corpus dataset, so a tarball taken after one of those runs
+> carries their report dirs and will not reproduce CI's digest (CI runs the export and
+> nothing else). Re-run step 1 into a clean tree before step 2.
 
 ### Publishing: the release path
 
