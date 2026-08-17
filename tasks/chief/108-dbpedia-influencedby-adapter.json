@@ -38,7 +38,7 @@
         "The engine gate is green: `uv run ruff check .` (engine) and `uv run mypy src` (engine).",
         "`.chief/verify.sh` passes; the spec + fixture JSON parse."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
