@@ -38,7 +38,7 @@
         "`bun run check:contracts` passes if the capability-manifest/contract source changed; the manifest JSON parses.",
         "`.chief/verify.sh` passes on the diff."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
