@@ -36,7 +36,7 @@
         "A test asserts a subscriber receives deltas for a changed knowledge slice (not just a static describe), and the MCP tool surface (kcb/mcp.py) reflects the new verbs.",
         "`.chief/verify.sh` passes; the capability-manifest JSON parses and `bun run check:registry-mirror` passes if a registry-shaped file changed."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
