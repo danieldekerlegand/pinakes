@@ -1,0 +1,633 @@
+{
+ "batchcomplete": "",
+ "query": {
+  "pages": {
+   "13251997": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=13251997",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "Originally composed and performed by 阿炳 (Abing), record by: <a href=\"//commons.wikimedia.org/wiki/User:David290\" class=\"mw-redirect\" title=\"User:David290\">David290</a>, performed by :Zhang Peijian"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "e0e73ddefef5817009df326663880719b64d13be",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 13251997,
+    "title": "File:二泉映月.ogg"
+   },
+   "141577206": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=141577206",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Pipa_-_sound.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:TaronjaSatsuma\" title=\"User:TaronjaSatsuma\">Francesc Fort</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "831801ad913a79fa54aa7a6573e56e97f25f6506",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Pipa_-_sound.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 141577206,
+    "title": "File:Pipa - sound.ogg"
+   },
+   "141643897": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=141643897",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Fi-vesi.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:SchwaWolf&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:SchwaWolf (page does not exist)\">SchwaWolf</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "445740e984628ae31a63ce72458c3f96f50076ce",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Fi-vesi.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 141643897,
+    "title": "File:Fi-vesi.ogg"
+   },
+   "16872752": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=16872752",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Sitar_sample_yaman.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Titodutta\" title=\"User:Titodutta\">Tito Dutta</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "470f00d3e3c30a5b389e3f0f352ace818c866db9",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Sitar_sample_yaman.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 16872752,
+    "title": "File:Sitar sample yaman.ogg"
+   },
+   "18974468": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=18974468",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:It-acqua.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Accurimbono\" title=\"User:Accurimbono\">Accurimbono</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "69cc249005d90a70fc9cce11bf567457eff9f9da",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/It-acqua.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 18974468,
+    "title": "File:It-acqua.ogg"
+   },
+   "2352092": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=2352092",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Pl-woda.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Frizabela\" title=\"User:Frizabela\">Frizabela</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-2.5"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 2.5"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "922c18069d67a2a6d8b345a57d2c29e90bdb21ce",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Pl-woda.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 2352092,
+    "title": "File:Pl-woda.ogg"
+   },
+   "23824": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=23824",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Nl-water_(Belgium).ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:GerardM\" title=\"User:GerardM\">GerardM</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "7123b3bae58d4809d9d00386ae739870596ad6a2",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Nl-water_%28Belgium%29.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 23824,
+    "title": "File:Nl-water (Belgium).ogg"
+   },
+   "28917832": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=28917832",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:CharlieHuang\" title=\"User:CharlieHuang\">CharlieHuang</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "1790acd2dfd99a8dcaf7c27a7040f867b89246f2",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Guqin-Yangguan_Sandie.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 28917832,
+    "title": "File:Guqin-Yangguan Sandie.ogg"
+   },
+   "3028147": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=3028147",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Sv-vatten.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "M. Kihlstedt, N. Vion"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-2.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 2.0 fr"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "d5480995da4b14f0c96ccffa643675ad001be3f7",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Sv-vatten.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 3028147,
+    "title": "File:Sv-vatten.ogg"
+   },
+   "3031077": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=3031077",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Cs-voda.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "Ivana K, Nicolas Vion"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-2.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 2.0 fr"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "28ea2ff89474b4b039f751c38aba2975d21253fa",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Cs-voda.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 3031077,
+    "title": "File:Cs-voda.ogg"
+   },
+   "3045816": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=3045816",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Fr-eau.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "Vion Nicolas"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-2.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 2.0 fr"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "b9f1491c1a7a2db872940201a7c0229dca07744c",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Fr-eau.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 3045816,
+    "title": "File:Fr-eau.ogg"
+   },
+   "3053471": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=3053471",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Zh-shu%C7%90.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "Wei Gao, Vion Nicolas"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-2.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 2.0 fr"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "0d0d27a29594d28d3716b515d299ef2bfb836dcb",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Zh-shu%C7%90.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 3053471,
+    "title": "File:Zh-shuǐ.ogg"
+   },
+   "31089265": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=31089265",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Ru-%D0%B2%D0%BE%D0%B4%D0%B0.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Alexander_Mikhalenko\" title=\"User:Alexander Mikhalenko\">Alexander Mikhalenko</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "b9d708951816f68c45b431b50a3d999a7dc1ec49",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Ru-%D0%B2%D0%BE%D0%B4%D0%B0.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 31089265,
+    "title": "File:Ru-вода.ogg"
+   },
+   "31913106": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=31913106",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Es-agua.oga",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:ProtoplasmaKid\" title=\"User:ProtoplasmaKid\">ProtoplasmaKid</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "7c1f7eb2f55f1d04d0dbb0eaafef3f2fb89337c1",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Es-agua.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 31913106,
+    "title": "File:Es-agua.oga"
+   },
+   "4228875": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=4228875",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Pt-br-%C3%A1gua.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"https://en.wikipedia.org/wiki/pt:Usu%C3%A1rio:Lemarlou\" class=\"extiw\" title=\"w:pt:Usuário:Lemarlou\">Leandro Maranghetti Lourenço</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "79407d112498272f6c087939f614c5cac7121943",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Pt-br-%C3%A1gua.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 4228875,
+    "title": "File:Pt-br-água.ogg"
+   },
+   "4672044": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=4672044",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Koto_performance.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Torsodog\" title=\"User:Torsodog\">Torsodog</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "34f41c29fc7ee3ecfb631d7f09d58dd61322f82d",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Koto_performance.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 4672044,
+    "title": "File:Koto performance.ogg"
+   },
+   "69453482": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=69453482",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Ko-%EB%AC%BC.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:HappyMidnight\" title=\"User:HappyMidnight\">HappyMidnight</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "bebb51dcc677b6f7aacc53c02ed15cc9a88a09da",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Ko-%EB%AC%BC.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 69453482,
+    "title": "File:Ko-물.ogg"
+   },
+   "718817": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=718817",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:En-us-water.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Dvortygirl\" title=\"User:Dvortygirl\">Dvortygirl</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "3b17ab12ed367a8bd8e639d89650e43238983e34",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/En-us-water.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 718817,
+    "title": "File:En-us-water.ogg"
+   },
+   "7630349": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=7630349",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Ar-%D9%85%D8%A7%D8%A1.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "Nhaily Mustapha, Vion Nicolas"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-3.0-us"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 3.0 us"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "e2bea694c7f703ffbf834a34b4e499b5924e7c37",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ar-%D9%85%D8%A7%D8%A1.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 7630349,
+    "title": "File:Ar-ماء.ogg"
+   },
+   "765997": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=765997",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:De-Wasser.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Tosca\" title=\"User:Tosca\">Tosca</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "4620aa75e46b4a625bb3be3a9cd1f75a53cd45c7",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/De-Wasser.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 765997,
+    "title": "File:De-Wasser.ogg"
+   }
+  },
+  "redirects": [
+   {
+    "from": "File:Nl-water.ogg",
+    "to": "File:Nl-water (Belgium).ogg"
+   }
+  ]
+ }
+}
