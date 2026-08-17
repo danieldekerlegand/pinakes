@@ -9,6 +9,7 @@ must **not** get an ingestion stamp.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -298,6 +299,34 @@ def test_the_release_appears_in_the_status_feed(client: TestClient) -> None:
     assert body["currentRelease"]["released"] is True
     assert body["releaseCadence"]["dueNow"] is False
     assert len(body["releaseHistory"]) == 1
+
+
+def test_the_status_feed_uses_the_latest_manifest_and_keeps_prior_years(
+    client: TestClient, isolated_data_trees: dict[str, Path]
+) -> None:
+    """A scheduled release extends history; it does not replace older citations."""
+    fixture = Path(__file__).parent / "fixtures" / "release-manifest-multi.json"
+    manifest = json.loads(fixture.read_text(encoding="utf-8"))
+    (isolated_data_trees["living_dataset"] / "state.json").write_text(
+        json.dumps({"ingestions": {}, **manifest}), encoding="utf-8"
+    )
+
+    body = client.get("/api/living-dataset/status").json()
+
+    assert body["currentRelease"]["version"] == "2026.1.0"
+    assert body["currentRelease"]["doi"] == "10.5281/zenodo.202601"
+    assert body["currentRelease"]["citation"]["human"] == (
+        "Pinakes (2026). pinakes Open Dataset (version 2026.1.0). "
+        "https://doi.org/10.5281/zenodo.202601"
+    )
+    assert [entry["version"] for entry in body["releaseHistory"]] == [
+        "2025.1.0",
+        "2026.1.0",
+    ]
+    assert [entry["citation"]["doi"] for entry in body["releaseHistory"]] == [
+        "10.5281/zenodo.202501",
+        "10.5281/zenodo.202601",
+    ]
 
 
 def test_a_doi_release_includes_human_and_bibtex_citations(

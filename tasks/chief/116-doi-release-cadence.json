@@ -26,7 +26,7 @@
         "The living-dataset/citation surfaces (services/api living_dataset/_release routers) serve the LATEST snapshot's DOI + citation and retain the prior years' entries, covered by a test over a multi-entry release-manifest fixture (no live mint required in CI).",
         "The applicable gates pass (`uv run --all-packages pytest -q services/api/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`); `.chief/verify.sh` passes and the workflow/manifest JSON-YAML parse."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
