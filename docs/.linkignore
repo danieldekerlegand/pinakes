@@ -1,0 +1,15 @@
+# Files whose doc paths are BYTE-PINNED CONTRACTS, not citations.
+# Prefix match against the repo-relative path of the *citing* file; `#` comments.
+#
+# The Datalog emitters open every program with a banner naming the canonical TSV
+# graph's document. That banner is rendered verbatim by the vendored agora
+# `translation_py` wheel, whose Rust emitters hard-code the string —
+# `engine/CLAUDE.md`: it "can only change when that wheel is rebuilt". A
+# link-repair pass re-pointed it at the post-move path in b1c74921 and both
+# `test_translation_parity.py` and `test_translation_lib.py` went red, because
+# the Python reference and the Rust engine then disagreed byte for byte.
+# Repairing that reference is not a doc fix; it breaks the build.
+engine/src/pinakes_engine/datalog/prolog.py
+engine/src/pinakes_engine/datalog/problog.py
+engine/src/pinakes_engine/datalog/souffle.py
+engine/tests/fixtures/parity/golden/
