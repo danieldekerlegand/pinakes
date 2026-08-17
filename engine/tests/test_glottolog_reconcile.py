@@ -27,6 +27,9 @@ from pinakes_engine.schema.glottolog_reconcile import (
 _CORPUS_HEADER = (
     "csid:ID\t:LABEL\tname\tlanguage_code\tsource\tconfidence:float\tlicense\textra"
 )
+_CANONICAL_CORPUS_HEADER = (
+    "csid:ID\t:LABEL\tname\tlanguage_code\tlang\tsource\tconfidence:float\tlicense\textra"
+)
 
 
 def _write(path: Path, header: str, rows: list[str]) -> Path:
@@ -37,6 +40,15 @@ def _write(path: Path, header: str, rows: list[str]) -> Path:
 def _corpus_row(csid: str, name: str, glottocode: str, iso: str = "") -> str:
     extra = json.dumps({"ISO639P3code": iso}) if iso else ""
     return f"{csid}\tLanguage\t{name}\t{glottocode}\tglottolog\t0.8\tCC-BY-4.0\t{extra}"
+
+
+def _canonical_corpus_row(
+    csid: str, name: str, glottocode: str, iso: str = ""
+) -> str:
+    return (
+        f"{csid}\tLanguage\t{name}\t{glottocode}\t{iso}\tglottolog\t0.8\t"
+        "CC-BY-4.0\t"
+    )
 
 
 def test_read_glottolog_nodes_reads_glottocode_and_iso_from_overflow(
@@ -102,11 +114,15 @@ def test_new_when_neither_key_matches(tmp_path: Path) -> None:
 def test_end_to_end_from_tsv_fixtures(tmp_path: Path) -> None:
     corpus = _write(
         tmp_path / "language.tsv",
-        _CORPUS_HEADER,
+        _CANONICAL_CORPUS_HEADER,
         [
-            _corpus_row("cs:language:mand", "Mandarin Chinese", "mand1415", "cmn"),
-            _corpus_row("cs:language:yue", "Yue Chinese", "yuec1235", "yue"),
-            _corpus_row("cs:language:sino", "Sino-Tibetan", "sino1245"),
+            _canonical_corpus_row(
+                "cs:language:mand", "Mandarin Chinese", "mand1415", "cmn"
+            ),
+            _canonical_corpus_row(
+                "cs:language:yue", "Yue Chinese", "yuec1235", "yue"
+            ),
+            _canonical_corpus_row("cs:language:sino", "Sino-Tibetan", "sino1245"),
         ],
     )
     lexicon = _write(
