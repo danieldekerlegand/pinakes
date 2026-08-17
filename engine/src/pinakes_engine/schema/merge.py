@@ -38,15 +38,18 @@ merge can be reversed back to its inputs.
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable, Iterable, Sequence
-from difflib import SequenceMatcher
 from enum import Enum
 from typing import Any
 
 from pinakes_engine.schema.ids import normalize_name
 from pinakes_engine.schema.license_gate import most_restrictive_license
 from pinakes_engine.schema.mapper import OVERFLOW_KEY
+from pinakes_engine.schema.splink_linker import FuzzyLinkStats, find_fuzzy_pairs
 from pinakes_engine.schema.tsvio import Row
+
+LOGGER = logging.getLogger("pinakes_engine.schema.merge")
 
 #: Default minimum normalized-name similarity (0–1) for a fuzzy match.
 DEFAULT_FUZZY_THRESHOLD = 0.85
@@ -222,19 +225,25 @@ def _link_by_exact_key(
 
 def _link_by_fuzzy_name(
     clusters: _Clusters, rows: Sequence[Row], threshold: float
-) -> None:
-    """Union same-type, same-language rows whose names are similar enough."""
-    blocks: dict[tuple[str | None, str], list[int]] = {}
-    for index, row in enumerate(rows):
-        if _norm_name(row):
-            blocks.setdefault((_primary_label(row), _lang(row)), []).append(index)
-    for indices in blocks.values():
-        for i in range(len(indices)):
-            left = _norm_name(rows[indices[i]])
-            for j in range(i + 1, len(indices)):
-                right = _norm_name(rows[indices[j]])
-                if SequenceMatcher(None, left, right).ratio() >= threshold:
-                    clusters.union(indices[i], indices[j], MergeReason.FUZZY_NAME)
+) -> FuzzyLinkStats:
+    """Union same-type, same-language rows whose names are similar enough.
+
+    Splink performs blocked candidate generation and probabilistic comparison in
+    DuckDB; this function keeps union-find and identifier-conflict policy here.
+    """
+    pairs, stats = find_fuzzy_pairs(list(rows), threshold)
+    for left, right in pairs:
+        clusters.union(left, right, MergeReason.FUZZY_NAME)
+    LOGGER.info(
+        "splink fuzzy linkage: blocks=%d naive_comparisons=%d "
+        "candidate_comparisons=%d matched_pairs=%d wall_clock_seconds=%.6f",
+        stats.blocks,
+        stats.naive_comparisons,
+        stats.candidate_comparisons,
+        stats.matched_pairs,
+        stats.wall_clock_seconds,
+    )
+    return stats
 
 
 def _merge_cluster(rows: Sequence[Row], reasons: set[MergeReason]) -> Row:

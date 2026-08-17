@@ -19,7 +19,11 @@ dependencies = [
     "cssselect>=1.2",
     "lxml>=5",
     "mwparserfromhell>=0.6",
+    "numpy>=1.26,<2.5",
+    "pandas>=1.5,<3",
     "requests>=2.31",
+    # DuckDB-native probabilistic entity resolution for blocked fuzzy matching.
+    "splink>=4.0.16,<5",
     # The embedded agora translation engine (agora:60-translation-engine-rust):
     # a Rust core exposed in-process through PyO3 bindings (the ``translation_py``
     # extension). pinakes-engine delegates its canonical format *rendering* to it
@@ -114,6 +118,19 @@ files = ["src", "tests"]
 # wraps it, so treat the extension itself as untyped — mirroring neo4j/problog.
 [[tool.mypy.overrides]]
 module = ["translation_py", "translation_py.*"]
+ignore_missing_imports = true
+
+# Splink's public API is runtime-typed but does not ship stubs; the integration
+# is isolated behind ``schema.splink_linker``.
+[[tool.mypy.overrides]]
+module = ["splink", "splink.*", "pandas", "pandas.*"]
+ignore_missing_imports = true
+
+# Pandas' NumPy dependency currently publishes stubs using Python 3.12 syntax;
+# the engine does not type-check through that third-party implementation.
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
 ignore_missing_imports = true
 
 # The optional ``neo4j`` driver is absent unless the extra is installed; the

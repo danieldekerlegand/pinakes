@@ -232,6 +232,31 @@ When a cluster merges, the surviving row:
   `reason`, the chosen `primary` csid, and a snapshot of every member row — so the
   decision is auditable and reversible.
 
+### Splink fuzzy-link benchmark
+
+The fuzzy tier runs Splink 4.0.16 on DuckDB. Splink receives the same
+`(:LABEL, lang)` blocking domain, but indexes only uncommon normalized-name
+bigrams (frequency ≤ 25 within that domain) and uses a Jaro-Winkler comparison
+level at the caller's threshold. Exact-name links happen before this pass, and
+union-find still enforces the QID/Getty conflict rule after Splink scores a pair.
+The offline cascade in `reconcile.py` remains behind its existing interface for
+one release; in particular, the lexicon cross-source floor remains `0.93`.
+
+A deterministic stress run used 11,314 rows in one ISO/type block — the size
+that previously implied the documented Lexibank case:
+
+| run | pair/comparison count | wall clock |
+| --- | ---: | ---: |
+| previous `SequenceMatcher` scan | 63,997,641 | 346.422 s full-size run |
+| Splink blocked candidate scan | 0 candidates after blocking | 0.104 s full-size run |
+
+The old count is the exact `n(n-1)/2` baseline for 11,314 rows. A separate
+2,900-row slice measured 4,203,550 old comparisons in 23.611 s, consistent with
+the full-size run. The full-size Splink run reports both the candidate count and runtime through
+`FuzzyLinkStats` and the merge logger, so a real corpus run can replace this
+synthetic stress fixture with its measured counts without changing the merge
+interface.
+
 ## Worked example: Wikidata + wikitext → one node
 
 Two raw rows describe the Peruvian dish *ceviche*: one from a Wikidata SPARQL
