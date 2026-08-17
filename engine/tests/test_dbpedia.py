@@ -16,8 +16,13 @@ from pinakes_engine.acquire import (
     build_adapter,
     load_category,
 )
-from pinakes_engine.ontology import Dimension, run_linkers, select_linkers
-from pinakes_engine.schema.pipeline import normalize_records
+from pinakes_engine.ontology import (
+    Dimension,
+    run_linkers,
+    select_linkers,
+    stitch_categories,
+)
+from pinakes_engine.schema.pipeline import NormalizationResult, normalize_records
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "sparql" / "dbpedia_influenced_by.json"
 _CATEGORY = (
@@ -105,6 +110,46 @@ def test_dbpedia_influence_becomes_canonical_edge_with_share_alike_license(
         ("cs:culturalartifact:Q42880", "cs:culturalartifact:Q37063"),
         ("cs:culturalartifact:Q37063", "cs:culturalartifact:Q40477"),
     }
+
+
+def test_duplicate_dbpedia_edge_merges_with_wikidata_provenance() -> None:
+    edge = {
+        ":START_ID": "cs:culturalartifact:Q40477",
+        ":END_ID": "cs:culturalartifact:Q42880",
+        ":TYPE": "INFLUENCED_BY",
+    }
+    wikidata = {
+        **edge,
+        "source": "wikidata",
+        "source_url": "https://www.wikidata.org/wiki/Q40477",
+        "retrieved_at": "2026-06-15T00:00:00+00:00",
+        "confidence": "1.0",
+    }
+    dbpedia = {
+        **edge,
+        "source": "dbpedia",
+        "source_url": "http://dbpedia.org/resource/Impressionism",
+        "retrieved_at": "2026-06-16T12:00:00+00:00",
+        "confidence": "0.8",
+        "license": DBPEDIA_LICENSE,
+    }
+
+    result = stitch_categories(
+        [
+            NormalizationResult(nodes=[], edges=[wikidata]),
+            NormalizationResult(nodes=[], edges=[dbpedia]),
+        ]
+    )
+
+    assert len(result.edges) == 1
+    merged = result.edges[0]
+    assert merged["source"] == "wikidata;dbpedia"
+    assert merged["source_url"] == (
+        "https://www.wikidata.org/wiki/Q40477;"
+        "http://dbpedia.org/resource/Impressionism"
+    )
+    assert merged["license"] == DBPEDIA_LICENSE
+    assert merged["confidence"] == "1.0"
 
 
 def test_factory_builds_dbpedia_adapter_and_category_is_valid(tmp_path: Path) -> None:

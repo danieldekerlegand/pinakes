@@ -32,6 +32,7 @@ from dataclasses import dataclass
 
 from pinakes_engine.ontology.linker import Edge, Node
 from pinakes_engine.schema.categorize import CATEGORY_LABEL, MEMBER_OF_CATEGORY
+from pinakes_engine.schema.license_gate import most_restrictive_license
 from pinakes_engine.schema.merge import DEFAULT_FUZZY_THRESHOLD, merge_rows
 from pinakes_engine.schema.pipeline import NormalizationResult
 
@@ -121,20 +122,73 @@ def _merge_by_csid(nodes: Iterable[Node], fuzzy_threshold: float) -> list[Node]:
 
 
 def _dedupe_edges(edges: Iterable[Edge]) -> list[Edge]:
-    """Drop edges duplicating an earlier one on ``(:START_ID, :END_ID, :TYPE)``.
+    """Merge duplicate edges on ``(:START_ID, :END_ID, :TYPE)``.
 
     Every category re-emits an entity's ``INSTANCE_OF`` edge, so a shared entity
     yields identical copies that collapse here; its ``MEMBER_OF_CATEGORY`` edges
-    point at different category nodes, so each one survives.
+    point at different category nodes, so each one survives.  Duplicate facts from
+    different sources are collapsed without discarding their provenance or the
+    most restrictive licence (for example, a DBpedia edge must not lose its
+    share-alike duty just because Wikidata's copy arrived first).
     """
-    seen: set[tuple[str, str, str]] = set()
+    positions: dict[tuple[str, str, str], int] = {}
     out: list[Edge] = []
     for edge in edges:
         key = (_scalar(edge, ":START_ID"), _scalar(edge, ":END_ID"), _edge_type(edge))
-        if key not in seen:
-            seen.add(key)
-            out.append(edge)
+        position = positions.get(key)
+        if position is None:
+            positions[key] = len(out)
+            out.append(dict(edge))
+        else:
+            out[position] = _merge_edge_provenance(out[position], edge)
     return out
+
+
+_EDGE_PROVENANCE_COLUMNS = ("source", "source_url", "retrieved_at")
+_PROVENANCE_SEPARATOR = ";"
+
+
+def _merge_edge_provenance(existing: Edge, duplicate: Edge) -> Edge:
+    """Combine provenance on two rows that represent the same canonical edge."""
+    merged = dict(existing)
+    for column in _EDGE_PROVENANCE_COLUMNS:
+        values = _provenance_values(existing.get(column))
+        for value in _provenance_values(duplicate.get(column)):
+            if value not in values:
+                values.append(value)
+        if values:
+            merged[column] = _PROVENANCE_SEPARATOR.join(values)
+
+    confidence = max(_confidence(existing), _confidence(duplicate))
+    if confidence > 0.0 or "confidence" in existing or "confidence" in duplicate:
+        merged["confidence"] = repr(confidence)
+    license_ = most_restrictive_license(
+        _text(existing, "license"), _text(duplicate, "license")
+    )
+    if license_:
+        merged["license"] = license_
+    return merged
+
+
+def _provenance_values(value: object) -> list[str]:
+    """Split a possibly pre-merged provenance cell into unique non-empty values."""
+    if not isinstance(value, str):
+        return []
+    return [part for part in value.split(_PROVENANCE_SEPARATOR) if part]
+
+
+def _text(row: Edge, key: str) -> str:
+    """Return a scalar edge cell, or an empty string."""
+    value = row.get(key)
+    return value if isinstance(value, str) else ""
+
+
+def _confidence(row: Edge) -> float:
+    """Return an edge confidence for deterministic duplicate resolution."""
+    try:
+        return float(_text(row, "confidence"))
+    except ValueError:
+        return 0.0
 
 
 def _shared_entities(
