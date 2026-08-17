@@ -1,0 +1,20 @@
+{
+  "releases": [
+    {
+      "version": "2025.1.0",
+      "doi": "10.5281/zenodo.202501",
+      "doiUrl": "https://doi.org/10.5281/zenodo.202501",
+      "releaseDate": "2025-01-01T06:17:00.000Z",
+      "totalRows": 120,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "version": "2026.1.0",
+      "doi": "10.5281/zenodo.202601",
+      "doiUrl": "https://doi.org/10.5281/zenodo.202601",
+      "releaseDate": "2026-01-01T06:17:00.000Z",
+      "totalRows": 135,
+      "license": "CC-BY-4.0"
+    }
+  ]
+}

@@ -141,6 +141,35 @@ version fails closed. The mint step itself must therefore check the manifest bef
 calling Zenodo/DataCite; CI can test the package and recording steps without live
 credentials or network access.
 
+### Annual cadence: the scheduled release path
+
+[`.github/workflows/annual-doi-release.yml`](../../.github/workflows/annual-doi-release.yml)
+runs at 06:17 UTC every January 1 (and can be started manually for a dry run). It
+regenerates `build/corpus` from the committed lexicons, runs the same
+`publish-corpus --require-corpus --json` packaging path, verifies the `.sha256`
+sidecar, and records the DOI with `record-doi --archive`. The generated manifest
+therefore pins the content-addressed version, DOI, and SHA-256 of the exact tarball
+that is published.
+
+The workflow uses the `ZENODO_TOKEN` repository secret and optional
+`ZENODO_BASE_URL` repository variable; the Zenodo deposition request is the only
+credentialed/egress-requiring step. Production uses Zenodo, while a sandbox URL can
+be selected for an operator-run validation. The token is never committed or printed.
+
+The corpus version is the idempotency key. Before reserving a DOI, the job downloads
+the manifest from the existing `corpus-<version>` release. If that manifest already
+has a DOI, the job reuses it and skips Zenodo, then safely re-uploads the same
+content-addressed assets. Thus a retry or an unchanged annual run cannot mint a
+second DOI; a new corpus version gets a new release manifest and a new DOI. A
+manual dry run packages and verifies only, without credentials or publication.
+
+The API's living-dataset state keeps the release history separately from these
+versioned assets. `GET /api/living-dataset/status` presents the last recorded entry
+as `currentRelease` and includes every prior entry in `releaseHistory`; each DOI is
+enriched with the human and BibTeX citations on both surfaces. Deployments should
+record the newly minted release through the living-dataset release path so the
+landing surface advances alongside the published asset.
+
 ### Pulling: what a consumer runs
 
 The consumer is the private [`lugh`](../explanation/LUGH-EXTRACTION-PLAN.md) trainer, whose
