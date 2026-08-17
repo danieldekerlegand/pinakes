@@ -1,6 +1,6 @@
 % culture-scrape — SWI-Prolog fact base
 % =====================================
-% Auto-generated from the canonical TSV graph (engine/docs/data-model.md); a derived,
+% Auto-generated from the canonical TSV graph (docs/data-model.md); a derived,
 % mechanical projection — do not edit by hand.
 %
 % Predicate schema
