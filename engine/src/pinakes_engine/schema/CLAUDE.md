@@ -68,12 +68,13 @@ US-001): the tabular-dump adapter stamped `Provenance.license` and `headers.py`
 `NodeSchema.canonical()` gained a `license` column, but the node output was blank until
 `_carry_provenance` learned to set `row["license"] = prov.license` (only when truthy, so
 license-less sources still emit a blank cell, not the string `None`).
-`EdgeSchema.canonical()` now *declares* `license` (the shared contract does — see
-below), but `_carry_edge_provenance` still copies only
-source/source_url/retrieved_at/confidence, so the cell is written blank: per-record
-licence remains a **node-level** guarantee (the ingested records), and linker-derived
-edges still inherit their source node's provenance minus licence. Filling it is a
-behaviour change, not a schema one.
+`EdgeSchema.canonical()` declares `license` (the shared contract does — see below),
+and `_carry_edge_provenance` copies the acquired edge's declared licence. The
+admission gate in `license_gate.py` rejects non-blank unregistered SPDX ids before
+mapping; blank values remain reserved for structural rows. During linker orchestration,
+`inherit_edge_license` stamps an inferred edge with the most restrictive licence of
+its two endpoints, so a non-commercial endpoint can never be weakened into the
+permissive core. The rule is intentionally a behaviour change, not a schema change.
 
 ## The canonical header IS `contracts/canonical-schema.json` — extensions go after it
 

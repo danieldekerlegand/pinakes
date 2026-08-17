@@ -38,6 +38,7 @@ from pinakes_engine.schema.anchor import GettyIndex, anchor_rows
 from pinakes_engine.schema.categorize import categorize_rows
 from pinakes_engine.schema.headers import EdgeSchema
 from pinakes_engine.schema.ids import IdError, normalize_type
+from pinakes_engine.schema.license_gate import admit_records
 from pinakes_engine.schema.mapper import (
     map_insimul_records,
     map_pinakes_records,
@@ -157,12 +158,18 @@ def normalize_records(
     split into nodes and edges, and the nodes are deduped — no field rename,
     anchoring, reconciliation, or category/type synthesis.
     """
+    # Licence admission precedes mapping, deduplication, linking, and write-back.
+    # Insimul is the deliberate exception: its proprietary unknown licence remains
+    # in a contained synthetic partition and is blocked by the publication gate.
+    materialized = admit_records(
+        records, allow_unknown=_is_insimul_export(category)
+    )
     if _is_insimul_export(category):
-        return _normalize_insimul(records)
+        return _normalize_insimul(materialized)
     if _is_pinakes_export(category):
-        return _normalize_pinakes(records, fuzzy_threshold=fuzzy_threshold)
+        return _normalize_pinakes(materialized, fuzzy_threshold=fuzzy_threshold)
 
-    rows = map_records(records, category)  # map + normalize
+    rows = map_records(materialized, category)  # map + normalize
     if getty_index is not None:
         anchor_rows(rows, getty_index)
     if reconciler is not None:

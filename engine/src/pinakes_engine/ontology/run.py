@@ -31,6 +31,7 @@ from pinakes_engine.ontology.linker import (
     tag_inferred_edge,
 )
 from pinakes_engine.ontology.registry import Dimension
+from pinakes_engine.schema.license_gate import inherit_edge_license
 
 
 @dataclass(frozen=True)
@@ -111,7 +112,8 @@ def run_linkers(
                 result_nodes.append(dict(node))
                 created += 1
         for edge in outcome.edges:
-            result_edges.append(tag_inferred_edge(edge, linker.name))
+            tagged = tag_inferred_edge(edge, linker.name)
+            result_edges.append(inherit_edge_license(tagged, result_nodes))
 
     report = LinkReport(
         dimensions=tuple(

@@ -52,7 +52,13 @@ SYNTHETIC_SOURCE = "pinakes_engine"
 _FULL_CONFIDENCE = repr(1.0)
 
 #: Provenance columns copied from a source node row onto each emitted edge.
-_EDGE_PROVENANCE = ("source", "source_url", "retrieved_at", "confidence")
+_EDGE_PROVENANCE = (
+    "source",
+    "source_url",
+    "retrieved_at",
+    "confidence",
+    "license",
+)
 
 
 class CategorizeError(ValueError):
