@@ -26,7 +26,7 @@
         "Each record carries its source + licence string (per-source, share-alike-correct where required).",
         "A hermetic test over a small GeoJSON fixture asserts the polygons attach to the right language nodes; `uv run --all-packages pytest engine/tests` passes."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
