@@ -24,7 +24,7 @@
         "The DOI-mint step is documented in docs/archive/artifact-versioning.md as the citable-snapshot handoff and is idempotent for a given corpus version (re-running does not mint a second DOI).",
         "A test asserts the snapshot's recorded DOI/version/sha256 are present and internally consistent."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
