@@ -39,7 +39,7 @@
         "Edge records carry the licence too, closing the gap documented in engine/src/pinakes_engine/schema/CLAUDE.md (`_carry_edge_provenance` copies source/source_url/retrieved_at/confidence but leaves the declared `license` cell blank) \u2014 an edge inherits its source record's licence, or the most restrictive of its two endpoints where it is linker-derived, with the rule stated in the docstring and pinned by a test.",
         "`uv run --all-packages pytest -q engine/tests` and the engine gate (`uv run ruff check .` + `uv run mypy src` from engine/) are green."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {

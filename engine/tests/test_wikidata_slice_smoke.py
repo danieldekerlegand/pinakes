@@ -56,8 +56,10 @@ _SLICE = _resolve_slice()
 
 pytestmark = pytest.mark.skipif(
     _SLICE is None,
-    reason="no real Wikidata slice present "
-    "(build one with `pinakes_engine build-slice`; see engine/docs/wikidata-dump-runbook.md)",
+    reason=(
+        "no real Wikidata slice present (build one with `pinakes_engine build-slice`; "
+        "see engine/docs/wikidata-dump-runbook.md)"
+    ),
 )
 
 

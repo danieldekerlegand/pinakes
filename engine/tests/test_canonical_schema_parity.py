@@ -1,7 +1,8 @@
 """The canonical header is ``contracts/canonical-schema.json``'s, not a fork.
 
-``docs/reference/canonical-schema.md`` names ``contracts/canonical-schema.json`` the single
-data contract and says not to fork it, but :mod:`pinakes_engine.schema.headers`
+``docs/reference/canonical-schema.md`` names
+``contracts/canonical-schema.json`` the single data contract and says not to fork it,
+but :mod:`pinakes_engine.schema.headers`
 transcribes the column tuples rather than loading them — the contract lives at
 the monorepo root, outside this package, and a standalone checkout still has to
 know its own schema. This module is what makes the transcription safe: it pins

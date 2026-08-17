@@ -92,7 +92,8 @@ def test_vendored_engine_wheel_is_still_platform_locked() -> None:
         f"the vendored engine wheel is now portable ({platform_tag!r}). The sidecar "
         "image can probably build — fix infra/engine.Dockerfile and remove the ⚠️ "
         "notes in it, "
-        "infra/docker-compose.yml, README.md and docs/explanation/engine-integration.md."
+        "infra/docker-compose.yml, README.md and "
+        "docs/explanation/engine-integration.md."
     )
 
 
