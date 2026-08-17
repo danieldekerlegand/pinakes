@@ -56,6 +56,7 @@ export const RECONCILE_DIR = path.join(EXPORT_DIR, "reconciliation");
 export const DOC_REPORT_PATH = path.join(
   REPO_ROOT,
   "docs",
+  "reference",
   "reconciliation-report.json",
 );
 

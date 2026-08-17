@@ -68,7 +68,12 @@ const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
 export const QA_DIR = path.join(EXPORT_DIR, "convergence");
 
 /** Committed dedup/QA regression baseline (the ratchet ceilings). */
-export const BASELINE_FILE = path.join(REPO_ROOT, "docs", "convergence-qa-baseline.json");
+export const BASELINE_FILE = path.join(
+  REPO_ROOT,
+  "docs",
+  "reference",
+  "convergence-qa-baseline.json",
+);
 
 /**
  * Canonical field whose non-blank lexicon cell marks a row as **acquisition-imported**

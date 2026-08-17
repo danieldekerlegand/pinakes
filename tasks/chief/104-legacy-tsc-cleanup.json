@@ -24,7 +24,7 @@
         "`bun run check:scripts` (scripts/ has its own tsconfig) is also clean.",
         "`bun run test` (vitest) stays green \u2014 no test was broken to satisfy the typechecker."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
