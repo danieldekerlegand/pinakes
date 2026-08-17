@@ -273,6 +273,7 @@ def export_dataset(
     include_constraints: bool = False,
     include_schema_constraints: bool = False,
     tier: str | None = None,
+    rule_library: Iterable[Rule] | None = None,
 ) -> ExportResult:
     """Export the dataset at *directory* to a logic program under *out*.
 
@@ -310,6 +311,11 @@ def export_dataset(
     for this path. ``tier="personal"`` is the **local-only** program: only
     personal-tier rows are projected.
 
+    *rule_library* overrides the curated rule registry when a caller needs a
+    deliberate subset, such as the materializer's ``--exclude`` fallback. It is
+    only consulted when one of the rule-bearing flags is set; ``None`` keeps the
+    normal active-registry behavior.
+
     Raises:
         DatalogExportError: If *engines* is empty, the dataset cannot be read
             (see :func:`collect_facts`), or *tier* is an unknown token.
@@ -333,7 +339,14 @@ def export_dataset(
     # so a retired curated rule is withdrawn without deleting its ``rules.py`` clauses.
     # With the default governance metadata every curated rule is active, so the emitted
     # program is byte-for-byte unchanged.
-    base_rules: tuple[Rule, ...] = active_curated_rules() if attach_rules else ()
+    if attach_rules:
+        base_rules = (
+            tuple(rule_library)
+            if rule_library is not None
+            else active_curated_rules()
+        )
+    else:
+        base_rules = ()
     prolog_rules = base_rules
     souffle_rules = base_rules
     if include_constraints:

@@ -13,7 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import shutil
 import sys
+import tempfile
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -74,6 +76,10 @@ from pinakes_engine.datalog.schema_constraints import (
     SchemaConstraintError,
     load_edge_constraints,
     schema_violation_report,
+)
+from pinakes_engine.datalog.souffle_materialize import (
+    SouffleMaterializationError,
+    materialize_souffle,
 )
 from pinakes_engine.neo4j import Neo4jConfigError, Neo4jDriverNotInstalled
 from pinakes_engine.neo4j.admin_import import (
@@ -1465,10 +1471,42 @@ def _cmd_datalog_materialize(args: argparse.Namespace) -> int:
         facts = collect_facts(
             args.directory, include_taxonomy=True, keep_row=keep_row
         )
-        summary = summarize(facts, rules)
-    except (DatalogExportError, MaterializeError) as exc:
+        souffle = shutil.which("souffle")
+        if souffle is None:
+            summary = summarize(facts, rules)
+            runtime = None
+        else:
+            with tempfile.TemporaryDirectory(prefix="pinakes-souffle-") as temp:
+                program_dir = Path(temp) / "program"
+                output_dir = Path(temp) / "output"
+                export_dataset(
+                    args.directory,
+                    program_dir,
+                    (Engine.SOUFFLE,),
+                    include_rules=True,
+                    tier=args.tier,
+                    rule_library=rules,
+                )
+                execution = materialize_souffle(
+                    program_dir,
+                    facts,
+                    rules,
+                    souffle=souffle,
+                    output_dir=output_dir,
+                )
+            summary = execution.summary
+            runtime = execution.runtime_seconds
+    except (
+        DatalogExportError,
+        MaterializeError,
+        SouffleMaterializationError,
+    ) as exc:
         return _fail(str(exc))
 
+    if runtime is None:
+        print("materialization engine: Python fallback (souffle not found)")
+    else:
+        print(f"materialization engine: souffle (runtime {runtime:.3f}s)")
     print(f"base relations read ({len(summary.base_relations)}):")
     for predicate, count in summary.base_relations.items():
         print(f"  {predicate}: {count}")
