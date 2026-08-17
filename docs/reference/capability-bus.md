@@ -18,15 +18,14 @@ project can *discover* those surfaces in KCB terms and dial them directly.
 > surfaces are served by **both** backends during the cutover, each for a stated reason:
 > `/api/kcb/manifest` (its recorded parity fixture is replayed against Express),
 > `/.well-known/{kcb-manifest.json,agent-card.json}` (the self-sufficiency guard in
-> `server/routes/participation-self-sufficiency.test.ts` drives them), and `/mcp` — because
-> the KFT `finetune` pair dispatches to `lugh` by spawning a subprocess, which the Python
-> service structurally does not do. The Python `/mcp` advertises that pair and degrades its
-> *invoke* naming the Express front; retiring there would leave the capability invocable
-> nowhere. Both implementations serve byte-identical documents (asserted with and without a
-> configured origin), and an Ed25519 signature minted by either verifies against the other.
-> The MCP `resolve`/`reconcile`/`query` tools now reach the engine **in process**: no
-> sidecar hop for the Datalog console, no `pinakes_engine.cli` child process for the
-> acquisition.
+> `server/routes/participation-self-sufficiency.test.ts` drives them), and `/mcp`.
+> Pinakes's KFT pair now resolves `lugh:agent:finetune` through the KCB registry and
+> peer-dials lugh's published MCP endpoint; the registry is discovery-only and no local
+> subprocess is spawned. Both implementations serve byte-identical documents (asserted
+> with and without a configured origin), and an Ed25519 signature minted by either
+> verifies against the other. The MCP `resolve`/`reconcile`/`query` tools now reach the
+> engine **in process**: no sidecar hop for the Datalog console, no `pinakes_engine.cli`
+> child process for the acquisition.
 
 ## The manifest
 
@@ -73,7 +72,7 @@ in the contribution review queue, never as a live write — the KCB §5 merge-re
 | `query` | `invoke:query` | `POST /api/graph/datalog` | `server/routes/graph.ts`, `server/services/graph-store.ts` |
 | `fetch` | `invoke:fetch` | `GET /api/kcb/fetch` | `services/api/src/pinakes/kcb/fetch.py` — bounded pages over the published KGP snapshot |
 | `subscribe` | `invoke:subscribe` | `GET /api/kcb/subscribe` or MCP `subscribe` (`POST /mcp`) | `services/api/src/pinakes/kcb/fetch.py` — bounded KGP §6 deltas keyed by basis pack id |
-| `finetune` | `invoke:finetune` | MCP tools `finetune` / `finetune_subscribe` (`POST /mcp`) | `lugh:pinakes-train-slm` — in the **private `lugh` repo**, not this one — fronted by `server/services/finetune-provider.ts` |
+| `finetune` | `invoke:finetune` | MCP tools `finetune` / `finetune_subscribe` (`POST /mcp`) | `lugh:agent:finetune` — resolved through the KCB registry and peer-dialed from `services/api/src/pinakes/kcb/mcp.py` |
 
 Each capability carries an `x_surfaces` array — every built route behind it, first entry
 primary. `GET /api/kcb/capabilities` returns that directory in invocation-ready form.
@@ -81,18 +80,17 @@ primary. `GET /api/kcb/capabilities` returns that directory in invocation-ready 
 ### `finetune` — the specialized, local-only KFT provider
 
 `koine/specs/fine-tuning.md` (KFT) is deliberately **multi-provider** (§9, FT-K): agora hosts
-the *general* trainer and Pinakes fronts its **own narrow** provider over the already-built
-QLoRA pipeline in the private **`lugh`** repo (extracted from this repo's `ml/` workspace —
-`docs/explanation/LUGH-EXTRACTION-PLAN.md`). **This advertisement is transitional**: when
-`lugh:30-kft-provider-manifest` publishes lugh's own manifest as `lugh:agent:finetune`, the
-fabric routes there directly and this entry (plus its wrapper) is retired. Until then Pinakes
-keeps advertising it so the fabric is never left with no finetune provider. Both accept `text-generation`, so the manifest carries the tiebreak signal
-explicitly, in `x_specialization`:
+the *general* trainer and lugh publishes the narrow local-only provider. Pinakes keeps a
+thin MCP forwarding surface for callers already connected to its bus: it resolves
+`lugh:agent:finetune` through the KCB registry and peer-dials lugh's published endpoint.
+The provider manifest is authoritative for admission and training; this manifest keeps the
+routing signal and exposes graded refusal reports. Both accept `text-generation`, so the
+manifest carries the tiebreak signal explicitly, in `x_specialization`:
 
 | Field | Value | Why |
 |---|---|---|
 | `provider_class` | `specialized` | KCB §3 prefers the more specialized matching provider (FT-K). |
-| `modality` / `methods` | `text-generation` / `sft`, `lora`, `qlora` | Exactly what lugh's `pinakes-train-slm --kft-job` admits — advertising wider would route jobs here that admission then refuses. |
+| `modality` / `methods` | `text-generation` / `sft`, `lora`, `qlora` | Exactly what `lugh:agent:finetune` admits — advertising wider would route jobs here that admission then refuses. |
 | `egress` | `local-only` | The SLM corpora are `synthetic`/`proprietary`/`personal` tier, so the §4.2 gate resolves local-only and a cross-boundary `compute.class` is **refused with a report** before any compute. |
 | `domains` | `slm-rule-authoring`, `neurosymbolic` | What the provider is specialized *for* — the routing signal. |
 | `general_provider` | `agora:agent:trainer` | Where a non-matching job belongs. |
@@ -110,18 +108,12 @@ the port shape — the advertisement cannot drift from the ports lugh implements
 the gate. (What it can no longer prove in-repo is the *runner's* side: lugh is a separate repo,
 so the argv/exit-code contract is gated in lugh's suite and, here, only where a checkout exists.)
 
-**The surface is a wrapper, like every other one here.** `server/services/finetune-provider.ts`
-shells out to the already-built console script
-
-```sh
-uv run --project $LUGH_ROOT pinakes-train-slm --kft-job <manifest> --output-dir <run> --no-mlflow --no-doc
-```
-
-and reads back what it writes: `kft-telemetry.jsonl` (the KFT §6 training-telemetry stream) and
-`kft-run.json` (the §5 minted model + weight assets). No training logic exists on the TS side;
-lugh stays the sole trainer and the sole admission gate. The runner's exit codes are the
-contract — **0** ran, **2** refused at admission with a machine-readable report on stdout (no
-compute committed), anything else the runner itself is unusable.
+**The surface is a wrapper, like every other one here.** `services/api/src/pinakes/kcb/mcp.py`
+looks up `lugh:agent:finetune`, takes the absolute `endpoints.mcp` address from that
+published manifest, and sends a stateless MCP `tools/call` directly to lugh. It never sends
+messages through the registry and contains no training logic. A refusal from lugh, or an
+explicit job outside the local-only envelope, remains a machine-readable KFT report and
+names `agora:agent:trainer` for the general-provider route.
 
 `finetune` and `finetune_subscribe` are KFT §6's async pair: `invoke` returns a run handle
 immediately, `subscribe` streams the telemetry to the terminal event (which carries the minted
@@ -131,17 +123,12 @@ consumer may replay from any index.
 
 | Env var | Default | Meaning |
 |---|---|---|
-| `PINAKES_FINETUNE_ENABLED` | on | `0`/`false` ⇒ the capability is still **advertised** but an invoke answers with an actionable error. |
-| `LUGH_ROOT` | `~/Development/lugh` | The **lugh checkout** whose uv workspace holds the console script (same sibling-checkout resolution as `KOINE_ROOT`). Absent ⇒ an actionable "runner unreachable" error. |
-| `PINAKES_FINETUNE_UV` | `uv` | The uv binary. Missing ⇒ an actionable "runner unreachable" error, never a crash. |
-| `PINAKES_FINETUNE_STUB` | off | Default `--stub` (the injectable model seam — the whole pipeline, no training stack, no GPU). |
-| `PINAKES_FINETUNE_ARTIFACTS` | `<repo>/data/runtime/finetune` | Where run dirs are created (git-ignored). Deliberately on the **pinakes** side: the wrapper reads the lugh checkout, never writes into it. |
+| `KCB_REGISTRY_URL` | unset | Discovery registry used to resolve `lugh:agent:finetune`; unset means the peer cannot be resolved. |
+| `KCB_REGISTRY_TIMEOUT_MS` | `5000` | Timeout for registry lookup and publication. |
 
-Degrade is the `GEONAMES_USERNAME` shape, and it is now the **default** posture: lugh is a
-separate private repo, so a plain pinakes checkout has no runner at all. No checkout, no `uv`,
-or no `trl`/`peft`/`accelerate` (deliberately undeclared there) ⇒ the capability stays on the
-manifest and in `list_tools`, and only the invoke returns an actionable error naming what to
-install or clone.
+An absent or unreachable registry is a discovery failure, not a message-proxy fallback. The
+MCP result is an actionable unavailable error, while a reachable lugh provider's admission
+refusal is returned as a graded KFT report.
 
 ### Multi-provider routing (KFT §8/§9, FT-K)
 
