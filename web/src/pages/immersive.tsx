@@ -38,11 +38,16 @@ import {
   type SceneMode,
 } from "@/lib/immersive/scenes";
 import { useImmersiveSupport } from "@/lib/immersive/use-immersive-support";
+import {
+  resolveModelAssets,
+  type MediaManifestResponse,
+} from "@/lib/media-manifest";
 
 interface RouteCollection {
   features?: RouteFeatureLike[];
 }
 interface CivFeature {
+  id?: string;
   geometry?: { type: string; coordinates: unknown } | null;
   properties?: Record<string, unknown> | null;
 }
@@ -108,6 +113,10 @@ export default function ImmersivePage() {
   const routesQ = useQuery<RouteCollection>({ queryKey: ["/api/map/routes"] });
   const civsQ = useQuery<CivCollection>({ queryKey: ["/api/map/civilizations"] });
   const materialQ = useQuery<MaterialCultureResponse>({ queryKey: ["/api/material-culture"] });
+  const mediaManifestQ = useQuery<MediaManifestResponse>({
+    queryKey: ["/api/media-manifest"],
+    staleTime: 15 * 60 * 1000,
+  });
 
   // Which mode we actually render (degrade a requested-but-unavailable mode).
   const selection = useMemo(() => selectSceneMode(requestedMode, support), [requestedMode, support]);
@@ -139,9 +148,17 @@ export default function ImmersivePage() {
         .map((f) => {
           const c = geometryCentroid(f.geometry);
           if (!c) return null;
-          return { name: (f.properties?.name as string) ?? "civilization", position: c };
+          return {
+            id:
+              (f.properties?.civilizationId as string) ??
+              (f.id as string) ??
+              (f.properties?.id as string) ??
+              "",
+            name: (f.properties?.name as string) ?? "civilization",
+            position: c,
+          };
         })
-        .filter((x): x is { name: string; position: [number, number] } => x !== null),
+        .filter((x): x is { id: string; name: string; position: [number, number] } => x !== null),
     [civsQ.data],
   );
 
@@ -165,8 +182,27 @@ export default function ImmersivePage() {
           ? { lat: it.originCoordinates[0], lng: it.originCoordinates[1] }
           : null,
     }));
-    return selectMuseumArtifacts(inputs).filter((a) => a.coordinates);
-  }, [materialQ.data]);
+    const civilizationCoordinates = new Map(
+      civPoints.map((point) => [point.id, { lat: point.position[1], lng: point.position[0] }]),
+    );
+    const manifestModels = resolveModelAssets(mediaManifestQ.data?.assets)
+      .map<MuseumArtifactInput | null>((asset) => {
+        const coordinates = civilizationCoordinates.get(asset.entityId);
+        if (!coordinates) return null;
+        return {
+          id: `${asset.entityType}:${asset.entityId}:${asset.url}`,
+          name: asset.title,
+          category: "real model",
+          cultureName: asset.entityId,
+          modelUrl: asset.url,
+          license: asset.license,
+          attribution: `${asset.attribution} · ${asset.source}`,
+          coordinates,
+        };
+      })
+      .filter((input): input is MuseumArtifactInput => input !== null);
+    return selectMuseumArtifacts([...inputs, ...manifestModels]).filter((a) => a.coordinates);
+  }, [civPoints, materialQ.data, mediaManifestQ.data]);
 
   const renderableModels = countRenderableModels(artifacts);
 
@@ -296,7 +332,8 @@ export default function ImmersivePage() {
   const available = support ? (support.canRender3d ? (["flat", "globe", "museum"] as SceneMode[]) : (["flat"] as SceneMode[])) : (["flat", "globe", "museum"] as SceneMode[]);
 
   const selectedArtifactData = artifacts.find((a) => a.id === selectedArtifact) ?? null;
-  const loading = routesQ.isLoading || civsQ.isLoading || materialQ.isLoading;
+  const loading =
+    routesQ.isLoading || civsQ.isLoading || materialQ.isLoading || mediaManifestQ.isLoading;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6" data-testid="immersive-page">

@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { detectAudioSupport } from "@/components/shared/audio-gallery-utils";
+import type { MediaManifestAsset } from "@/lib/media-manifest";
 import { resolveSpeechText, type SpeechTarget } from "@/lib/audio/ipa-speech";
 import {
   useSpeechController,
@@ -14,6 +16,11 @@ interface IpaAudioButtonProps extends SpeechTarget {
    */
   label?: string;
   className?: string;
+  /** A licence-clean recording for this exact form, when the manifest has one. */
+  recording?: Pick<
+    MediaManifestAsset,
+    "url" | "title" | "license" | "attribution" | "sourceUrl"
+  >;
   /** Icon size in px (default 14). */
   size?: number;
 }
@@ -29,22 +36,59 @@ export default function IpaAudioButton({
   lang,
   label,
   className,
+  recording,
   size = 14,
 }: IpaAudioButtonProps) {
   const controller = useSpeechController();
   const reducedMotion = useReducedMotion();
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [recordingPlaying, setRecordingPlaying] = useState(false);
 
   const target: SpeechTarget = { form, ipa, lang };
   const hasContent = resolveSpeechText(target) !== null;
-  const available = controller.supported && hasContent;
+  const recordingSupported = Boolean(
+    recording &&
+      detectAudioSupport(typeof document === "undefined" ? null : document),
+  );
+  const available = recordingSupported || (controller.supported && hasContent);
   const spokenLabel = label ?? resolveSpeechText(target) ?? "";
+  const playing = recordingPlaying || speaking;
 
-  // Cancel any in-progress speech if this control unmounts.
-  useEffect(() => () => controller.stop(), [controller]);
+  // Cancel any in-progress speech or recording if this control unmounts.
+  useEffect(
+    () => () => {
+      controller.stop();
+      audioRef.current?.pause();
+    },
+    [controller],
+  );
 
   const handleClick = () => {
     if (!available) return;
+    if (recordingSupported && recording) {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (recordingPlaying) {
+        audio.pause();
+        setRecordingPlaying(false);
+        return;
+      }
+      if (audio.src !== recording.url) audio.src = recording.url;
+      const started = audio.play();
+      if (started && typeof started.catch === "function") {
+        started.catch(() => {
+          setRecordingPlaying(false);
+          const fallbackStarted = controller.play(target, {
+            onStart: () => setSpeaking(true),
+            onEnd: () => setSpeaking(false),
+          });
+          if (!fallbackStarted) setSpeaking(false);
+        });
+      }
+      setRecordingPlaying(true);
+      return;
+    }
     if (speaking) {
       controller.stop();
       setSpeaking(false);
@@ -57,29 +101,32 @@ export default function IpaAudioButton({
     if (!started) setSpeaking(false);
   };
 
-  const title = !controller.supported
+  const title = !available
     ? "Pronunciation audio not supported in this browser"
-    : !hasContent
+    : !hasContent && !recordingSupported
       ? "No pronunciation available"
-      : speaking
+      : playing
         ? `Stop ${spokenLabel}`
-        : `Play pronunciation of ${spokenLabel}`;
+        : recordingSupported
+          ? `Play recorded pronunciation of ${spokenLabel}`
+          : `Play pronunciation of ${spokenLabel}`;
 
   return (
+    <>
     <button
       type="button"
       onClick={handleClick}
       disabled={!available}
       aria-label={title}
-      aria-pressed={speaking}
+      aria-pressed={playing}
       title={title}
       className={cn(
         "inline-flex items-center justify-center rounded p-0.5 align-middle text-gray-500 transition-colors",
         available
           ? "cursor-pointer hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-100"
           : "cursor-not-allowed opacity-40",
-        speaking && !reducedMotion && "animate-pulse text-blue-600",
-        speaking && reducedMotion && "text-blue-600",
+        playing && !reducedMotion && "animate-pulse text-blue-600",
+        playing && reducedMotion && "text-blue-600",
         className,
       )}
     >
@@ -89,5 +136,26 @@ export default function IpaAudioButton({
         <VolumeX style={{ width: size, height: size }} />
       )}
     </button>
+    {recording && (
+      <span
+        className="ml-1 text-[10px] text-gray-500 dark:text-gray-400"
+        data-testid="recording-attribution"
+      >
+        Recorded · {recording.license}
+        {recording.attribution ? ` · ${recording.attribution}` : ""}
+      </span>
+    )}
+    {recording && (
+      <audio
+        ref={audioRef}
+        onEnded={() => setRecordingPlaying(false)}
+        onPause={() => setRecordingPlaying(false)}
+        onPlay={() => setRecordingPlaying(true)}
+        preload="none"
+        className="hidden"
+        aria-label={recording.title}
+      />
+    )}
+    </>
   );
 }

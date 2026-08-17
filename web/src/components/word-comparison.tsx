@@ -21,6 +21,10 @@ import {
 } from "lucide-react";
 import type { Language, LanguageFamily, WordComparison } from "@contracts/types";
 import type { OrderableLanguage } from "@/lib/audio/family-sequence";
+import {
+  resolvePronunciationAsset,
+  type MediaManifestResponse,
+} from "@/lib/media-manifest";
 
 interface WordComparisonPanelProps {
   isOpen: boolean;
@@ -41,6 +45,13 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
   // Family tree drives the genealogical ordering of the "Sound of the family" player.
   const { data: families = [] } = useQuery<LanguageFamily[]>({
     queryKey: ['/api/language-families'],
+  });
+
+  // Real recordings are optional: a missing manifest or unmatched form leaves
+  // the existing Web Speech fallback unchanged.
+  const { data: mediaManifest } = useQuery<MediaManifestResponse>({
+    queryKey: ["/api/media-manifest"],
+    staleTime: 15 * 60 * 1000,
   });
 
   // Fetch word comparisons when languages are selected
@@ -380,6 +391,12 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                                               ipa={ipa ?? undefined}
                                               lang={lang.iso639_1 ?? undefined}
                                               label={`${comparison.baseWord} in ${lang.name}`}
+                                              recording={resolvePronunciationAsset(
+                                                mediaManifest?.assets,
+                                                "language",
+                                                lang.id,
+                                                form,
+                                              ) ?? undefined}
                                             />
                                           </span>
                                         ) : (
