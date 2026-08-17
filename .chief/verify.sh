@@ -12,9 +12,8 @@
 # Everything here is read-only and cheap (whole gate ≈ 20s warm), so the scoping is about signal,
 # not runtime — a failure names the half that broke.
 #
-# Note: the TypeScript check below is a hard gate (fail on any tsc error). If pinakes `main` ever
-# carries a pre-existing tsc baseline, switch this to a baseline-diff (fail only on NEW errors vs
-# $CHIEF_BASE_BRANCH) — see insimul/.chief for that pattern.
+# Note: the TypeScript check below is a hard gate (fail on any tsc error). The legacy pre-cutover
+# baseline was retired by chief/104-legacy-tsc-cleanup; a clean typecheck is required going forward.
 set -uo pipefail
 
 # Default so the gate is runnable by hand (`.chief/verify.sh`) exactly as the driver runs it.
