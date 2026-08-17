@@ -14,6 +14,8 @@ export type CapabilityName =
   | "resolve"
   | "reconcile"
   | "query"
+  | "fetch"
+  | "subscribe"
   | "finetune";
 
 /** Every advertised capability, in manifest order. */
@@ -21,5 +23,7 @@ export const CAPABILITY_NAMES = [
   "resolve",
   "reconcile",
   "query",
+  "fetch",
+  "subscribe",
   "finetune",
 ] as const;

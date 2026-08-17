@@ -32,8 +32,14 @@ import capabilityManifestJson from "./capability-manifest.json";
 import { CANONICAL_SCHEMA, nodeTypeByName } from "./canonical-schema";
 import { EGRESS_POLICY, EGRESS_POLICY_PATH, egressClassFor } from "./egress-policy";
 
-/** The capabilities Pinakes declares — KCB §6's three plus the KFT `finetune` provider. */
-export type CapabilityName = "resolve" | "reconcile" | "query" | "finetune";
+/** The capabilities Pinakes declares — KCB §6's authority ports plus the KFT provider. */
+export type CapabilityName =
+  | "resolve"
+  | "reconcile"
+  | "query"
+  | "fetch"
+  | "subscribe"
+  | "finetune";
 
 /**
  * The three capabilities KCB §6 *requires* of Pinakes, in manifest order. `finetune`
@@ -96,11 +102,15 @@ export const KFT_WEIGHT_MEDIA_TYPES: readonly string[] = [
   "application/vnd.koine.model+tflite",
 ] as const;
 
+/** KGP verbs a knowledge port may expose through the capability bus. */
+export type KnowledgeVerb = "describe" | "invoke" | "fetch" | "subscribe";
+
 /** A port on the knowledge plane — typed by KGP dialect + an optional payload shape. */
 export interface KnowledgePort {
   readonly plane: "knowledge";
   readonly dialect?: string;
   readonly shape?: string;
+  readonly verbs?: readonly KnowledgeVerb[];
   readonly worlds?: readonly string[];
   readonly x_produced_by?: string;
   readonly description?: string;

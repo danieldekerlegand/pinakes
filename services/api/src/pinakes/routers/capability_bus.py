@@ -30,9 +30,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
+from fastapi.responses import JSONResponse
 
 from pinakes.kcb import registry
+from pinakes.kcb.fetch import KnowledgeFetchUnavailable, fetch_slice, subscribe_delta
 from pinakes.kcb.manifest import (
     MANIFEST_WELL_KNOWN_PATH,
     capability_manifest,
@@ -42,6 +44,15 @@ from pinakes.kcb.signing import is_manifest_signed, sign_manifest_for_serving
 from pinakes.routers._origin import origin_for
 
 router = APIRouter(tags=["kcb"])
+
+
+def _split_csv(value: str | None) -> list[str] | None:
+    """Parse a comma-separated query value, treating blank as absent."""
+    return (
+        [part.strip() for part in value.split(",") if part.strip()]
+        if value
+        else None
+    )
 
 
 async def _served_manifest(request: Request) -> dict[str, Any]:
@@ -94,6 +105,66 @@ async def capabilities(request: Request) -> dict[str, Any]:
         "manifest": manifest["endpoints"]["manifest"],
         "capabilities": entries,
     }
+
+
+@router.get("/api/kcb/fetch", response_model=None)
+async def fetch_knowledge(
+    port: str = Query(default="grounding-pack"),
+    limit: str | None = Query(default=None),
+    cursor: str | None = Query(default=None),
+    domains: str | None = Query(default=None),
+    license_classes: str | None = Query(default=None, alias="license-classes"),
+) -> dict[str, Any] | JSONResponse:
+    """Fetch a bounded page from the published KGP grounding-pack snapshot."""
+    try:
+        return fetch_slice(
+            port=port,
+            limit=limit,
+            cursor=cursor,
+            domains=_split_csv(domains),
+            license_classes=_split_csv(license_classes),
+        )
+    except ValueError as exc:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "invalid KGP fetch", "detail": str(exc)},
+        )
+    except KnowledgeFetchUnavailable as exc:
+        return JSONResponse(
+            status_code=503,
+            content={"error": "knowledge fetch unavailable", "detail": str(exc)},
+        )
+
+
+@router.get("/api/kcb/subscribe", response_model=None)
+async def subscribe_knowledge(
+    port: str = Query(default="grounding-pack"),
+    basis: str | None = Query(default=None),
+    limit: str | None = Query(default=None),
+    cursor: str | None = Query(default=None),
+    domains: str | None = Query(default=None),
+    license_classes: str | None = Query(default=None, alias="license-classes"),
+) -> dict[str, Any] | JSONResponse:
+    """Deliver a bounded KGP §6 delta for a knowledge-port subscriber."""
+    try:
+        return subscribe_delta(
+            port=port,
+            basis=basis,
+            limit=limit,
+            cursor=cursor,
+            domains=_split_csv(domains),
+            license_classes=_split_csv(license_classes),
+        )
+    except ValueError as exc:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "invalid KGP subscription", "detail": str(exc)},
+        )
+    except KnowledgeFetchUnavailable as exc:
+        return JSONResponse(
+            status_code=503,
+            content={"error": "knowledge subscription unavailable", "detail": str(exc)},
+        )
 
 
 @router.get("/api/kcb/status")
