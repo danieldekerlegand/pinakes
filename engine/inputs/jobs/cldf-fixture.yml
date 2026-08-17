@@ -1,0 +1,6 @@
+# Network-free example job for the reusable CLDF dump adapter.
+name: cldf-fixture
+description: Tiny CLDF language and feature release.
+categories:
+  - ../categories/cldf-fixture.yml
+output_root: ../../out/cldf-fixture

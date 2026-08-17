@@ -1,0 +1,4 @@
+ID,Name,Glottocode,ISO639P3code,Parent_ID,Latitude,Longitude
+sino1245,Sino-Tibetan,sino1245,,, ,
+mand1415,Mandarin,mand1415,cmn,sino1245,34.0,113.0
+beij1234,Beijing Mandarin,beij1234,,mand1415,39.9,116.4
