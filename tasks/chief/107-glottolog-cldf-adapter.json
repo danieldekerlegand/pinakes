@@ -26,7 +26,7 @@
         "The `CC-BY-4.0` licence (Glottolog's actual SPDX id \u2014 verified against the release's own CLDF metadata, not assumed) + Glottolog provenance travels with every emitted record.",
         "A hermetic test over a small Glottolog CLDF fixture asserts the genealogy edges + glottocode anchoring; `uv run --all-packages pytest engine/tests` passes."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
