@@ -36,7 +36,7 @@
         "The .chief/verify.sh TS check needs no baseline-diff shim (it can stay the hard gate its header describes); a note records that the legacy baseline is retired.",
         "`.chief/verify.sh` passes on the diff."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
