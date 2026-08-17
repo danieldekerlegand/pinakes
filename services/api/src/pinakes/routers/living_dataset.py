@@ -70,8 +70,9 @@ def living_dataset_status() -> Any:
     try:
         summary = freshness.freshness_summary(lexicons_dir(), now)
         store = living.LivingDatasetStore()
-        releases = store.get_releases()
+        releases = [_release.with_citation(release) for release in store.get_releases()]
         current = living.current_release_from(releases)
+        current = _release.with_citation(current)
         cadence = living.compute_release_cadence(current["releaseDate"], now)
         schedule = living.compute_ingestion_schedule(store.get_ingestions(), now)
         due = living.select_due_domains(schedule)
@@ -200,7 +201,7 @@ def living_dataset_release(body: Annotated[Any, Body()] = None) -> Any:
             doi_minter=pipeline.zenodo_doi_minter(),
         )
 
-        metadata = snapshot["metadata"]
+        metadata = _release.with_citation(snapshot["metadata"])
         record = {
             "version": metadata["version"],
             "doi": metadata["doi"],
@@ -209,6 +210,8 @@ def living_dataset_release(body: Annotated[Any, Body()] = None) -> Any:
             "totalRows": metadata["totalRows"],
             "license": metadata["license"],
         }
+        if "citation" in metadata:
+            record["citation"] = metadata["citation"]
         store.record_release(record)
     except Exception as error:  # noqa: BLE001 - the handler's own try/catch
         return _release.failed(logger, "minting living-dataset release", error)
