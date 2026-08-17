@@ -24,7 +24,7 @@
         "`bun run check:scripts` (scripts/ has its own tsconfig) is also clean.",
         "`bun run test` (vitest) stays green \u2014 no test was broken to satisfy the typechecker."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -36,7 +36,7 @@
         "The .chief/verify.sh TS check needs no baseline-diff shim (it can stay the hard gate its header describes); a note records that the legacy baseline is retired.",
         "`.chief/verify.sh` passes on the diff."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]

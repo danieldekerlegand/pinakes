@@ -660,7 +660,13 @@ describe("provenance propagation (US-006)", () => {
       const fresh = buildExport();
       const snapshot = JSON.parse(
         fs.readFileSync(
-          path.resolve(import.meta.dirname, "..", "docs", "engine-export-manifest.json"),
+          path.resolve(
+            import.meta.dirname,
+            "..",
+            "docs",
+            "reference",
+            "engine-export-manifest.json",
+          ),
           "utf8",
         ),
       );
