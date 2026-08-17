@@ -36,7 +36,7 @@
         "The adapter handles a malformed/truncated record via the bad-record path (as the wikidata dump reader does) rather than aborting the run, covered by a fixture.",
         "The engine gate is green: `uv run ruff check .` (engine) and `uv run mypy src` (engine); `.chief/verify.sh` passes and any spec JSON parses."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
