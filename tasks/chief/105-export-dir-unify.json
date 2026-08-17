@@ -24,7 +24,7 @@
         "The chief/91 packaging path and any tooling/tests that read the export resolve build/corpus with no stale export/ path left behind (`git grep -n 'export/pinakes_engine'` returns nothing outside history/docs).",
         "The engine gate is green: `uv run --all-packages pytest engine/tests`, `uv run ruff check .` (engine), `uv run mypy src` (engine)."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -36,7 +36,7 @@
         "docs (UNIFIED-PROJECT-PLAN \u00a74 / artifact-versioning.md) reflect build/corpus as the single export location.",
         "`.chief/verify.sh` passes; any JSON touched parses."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]

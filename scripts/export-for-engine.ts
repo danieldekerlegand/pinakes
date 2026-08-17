@@ -56,13 +56,31 @@ import { extractAllCanonicalEdges } from "./lib/canonical-edges.ts";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
 
-/** Default gitignored output directory for the canonical export. */
-export const EXPORT_DIR = path.join(REPO_ROOT, "export", "pinakes_engine");
+/**
+ * Default gitignored output directory for the canonical export.
+ *
+ * The repo-root `build/corpus` every consumer already names: `publish.py`'s
+ * `CORPUS_REL`, the service's `CORPUS_RELPATH`, `infra/docker-compose.yml`'s corpus
+ * mount and `scripts/graph-env.sh`'s `PINAKES_ENGINE_CORPUS`. `build/` holds
+ * regenerable output only and is gitignored wholesale, which is the point — an
+ * export is rebuilt from the lexicons, never committed
+ * (docs/archive/UNIFIED-PROJECT-PLAN.md §4).
+ */
+export const EXPORT_DIR = path.join(REPO_ROOT, "build", "corpus");
 
-/** Committed manifest snapshot (human-reviewable node/edge type counts). */
+/**
+ * Committed manifest snapshot (human-reviewable node/edge type counts).
+ *
+ * `docs/reference/` — the path every other reader cites (`docs/explanation/engine-integration.md`,
+ * `scripts/CLAUDE.md`'s regeneration matrix, this file's own round-trip test). The
+ * docs restructure moved the snapshot there and this constant kept pointing at a
+ * bare `docs/`, so an export run wrote a stray sibling and left the real snapshot
+ * stale; fixed with 105 US-2.
+ */
 export const DOC_MANIFEST_PATH = path.join(
   REPO_ROOT,
   "docs",
+  "reference",
   "engine-export-manifest.json",
 );
 

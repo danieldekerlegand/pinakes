@@ -34,11 +34,11 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      # GOTCHA: scripts/export-for-engine.ts still writes export/pinakes_engine, not
-      # build/corpus — a known open item (docs/archive/UNIFIED-PROJECT-PLAN.md §"target
-      # layout"). Flip this the day that lands; the packager takes any directory
-      # holding nodes/ + edges/, so nothing else here changes.
-      CORPUS_DIR: export/pinakes_engine
+      # Where `scripts/export-for-engine.ts` writes and `publish-corpus` reads — the
+      # same repo-root `build/corpus` both resolve by default (105 US-1). Stated
+      # explicitly because the regenerate step below and the package step have to
+      # name the same tree for the content-addressed version to mean anything.
+      CORPUS_DIR: build/corpus
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

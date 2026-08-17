@@ -74,11 +74,9 @@ logs rather than continuing into a load that cannot connect.
 Current live shape: **6,849 nodes across 17 types + 5,836 edges across 8 types**
 (`docs/reference/engine-export-manifest.json` is the committed snapshot).
 
-> **Gotcha — the export directory is in the middle of a move.** The script writes
-> `export/pinakes_engine/` today; `tasks/chief/105-export-dir-unify.json` moves it to the
-> gitignored `build/corpus/`. `scripts/graph-env.sh` prefers `build/corpus` when it is
-> populated and falls back to `export/pinakes_engine`, so this bring-up works either side
-> of that change. Override with `PINAKES_ENGINE_CORPUS=<dir>`.
+> The script writes the gitignored `build/corpus/` — the one export location, and the same
+> default `scripts/graph-env.sh`, the service and `pinakes_engine publish-corpus` resolve.
+> Override with `PINAKES_ENGINE_CORPUS=<dir>`.
 
 ### 3. MERGE the export into Neo4j
 
@@ -249,7 +247,7 @@ corpus is "the corpus". Every value is `:=`-defaulted — your own export always
 | `NEO4J_URI` | `bolt://localhost:7687` | Bolt endpoint (matches the compose port map). |
 | `NEO4J_USER` / `NEO4J_PASSWORD` | `neo4j` / `pinakes` | The documented dev credential. |
 | `NEO4J_AUTH` | `$NEO4J_USER/$NEO4J_PASSWORD` | What the container reads. Must match the pair. |
-| `PINAKES_ENGINE_CORPUS` | `build/corpus` if populated, else `export/pinakes_engine` | The corpus **both** the loader and the in-process reader use. |
+| `PINAKES_ENGINE_CORPUS` | `build/corpus` | The corpus **both** the loader and the in-process reader use. |
 | `PORT` | `3050` | The one published port (service + client). |
 | `PINAKES_FORCE_EXPORT` | unset | Rebuild the export even when present. |
 | `PINAKES_SKIP_LOAD` | unset | Skip the Neo4j load. |
@@ -265,7 +263,7 @@ The scripts are convenience over these commands; nothing hides:
 docker compose -f infra/docker-compose.yml up -d neo4j       # 1
 npx tsx scripts/export-for-engine.ts                         # 2
 uv run --all-packages pinakes_engine to-neo4j \
-    export/pinakes_engine --mode loadcsv                     # 3
+    build/corpus --mode loadcsv                              # 3
 uv run --all-packages pinakes_engine neo4j-counts            #    (inspect)
 
 npm run build && npm start                                   # 4

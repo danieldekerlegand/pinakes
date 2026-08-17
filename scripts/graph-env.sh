@@ -24,14 +24,8 @@ export PINAKES_ROOT
 export NEO4J_URI NEO4J_USER NEO4J_PASSWORD NEO4J_AUTH
 
 # Which directory holds the canonical export (a bare `nodes/` + `edges/` tree).
-# `scripts/export-for-engine.ts` writes `export/pinakes_engine` today and
-# tasks/chief/105-export-dir-unify.json moves it to the gitignored `build/corpus`;
-# prefer whichever is actually populated so this bring-up survives that move.
-if [ -z "${PINAKES_ENGINE_CORPUS:-}" ]; then
-  if [ -d "${PINAKES_ROOT}/build/corpus/nodes" ]; then
-    PINAKES_ENGINE_CORPUS="${PINAKES_ROOT}/build/corpus"
-  else
-    PINAKES_ENGINE_CORPUS="${PINAKES_ROOT}/export/pinakes_engine"
-  fi
-fi
+# `scripts/export-for-engine.ts` writes the gitignored `build/corpus`, which is the
+# same default the service (`CORPUS_RELPATH`) and `pinakes_engine publish-corpus`
+# (`CORPUS_REL`) resolve, so unset means the same directory everywhere.
+: "${PINAKES_ENGINE_CORPUS:=${PINAKES_ROOT}/build/corpus}"
 export PINAKES_ENGINE_CORPUS
