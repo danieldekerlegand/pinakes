@@ -30,11 +30,30 @@ import { trustTierMeta } from "@contracts/trust-tier";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
-const JSON_OUT = path.join(REPO_ROOT, "docs", "corpus-tier-report.json");
-const MD_OUT = path.join(REPO_ROOT, "docs", "corpus-tier-report.md");
+const JSON_OUT = path.join(REPO_ROOT, "docs", "reference", "corpus-tier-report.json");
+const MD_OUT = path.join(REPO_ROOT, "docs", "explanation", "corpus-tier-report.md");
+
+/** Count fail-closed license cells across the complete lexicon corpus. */
+export function countUnknownLicenseRows(lexiconsDir: string): number {
+  let count = 0;
+  for (const file of fs.readdirSync(lexiconsDir).filter((name) => name.endsWith(".tsv"))) {
+    const lines = fs.readFileSync(path.join(lexiconsDir, file), "utf8").split(/\r?\n/);
+    const header = lines[0]?.split("\t") ?? [];
+    const licenseIndex = header.indexOf("license");
+    if (licenseIndex < 0) continue;
+    for (const line of lines.slice(1)) {
+      if (line.trim() === "") continue;
+      if ((line.split("\t")[licenseIndex] ?? "").trim() === "unknown") count++;
+    }
+  }
+  return count;
+}
 
 /** Pure: renders the tier report as a Markdown document (deterministic). */
-export function renderMarkdown(report: CorpusTierReport): string {
+export function renderMarkdown(
+  report: CorpusTierReport,
+  unknownLicenseRows = 0,
+): string {
   const lines: string[] = [];
   lines.push("# Corpus Trust-Tier Report");
   lines.push("");
@@ -56,6 +75,10 @@ export function renderMarkdown(report: CorpusTierReport): string {
     `**${report.totalNodeRows} node rows; ` +
       `${Math.round(report.autoAdmissionReadyRate * 1000) / 10}% ` +
       `auto-admission-ready (QID-anchored + reference-backed).**`,
+  );
+  lines.push(
+    `**License curation backlog:** ${unknownLicenseRows} rows carry the fail-closed ` +
+      `\`unknown\` sentinel across the complete lexicon corpus.`,
   );
   lines.push("");
   lines.push(
@@ -93,9 +116,12 @@ export function buildReport(lexiconsDir: string): CorpusTierReport {
   return buildCorpusTierReport(lexiconsDir);
 }
 
-export function writeReport(report: CorpusTierReport): void {
+export function writeReport(
+  report: CorpusTierReport,
+  unknownLicenseRows = countUnknownLicenseRows(LEXICONS_DIR),
+): void {
   fs.writeFileSync(JSON_OUT, `${JSON.stringify(report, null, 2)}\n`, "utf-8");
-  fs.writeFileSync(MD_OUT, renderMarkdown(report), "utf-8");
+  fs.writeFileSync(MD_OUT, renderMarkdown(report, unknownLicenseRows), "utf-8");
 }
 
 // Run-as-CLI guard.

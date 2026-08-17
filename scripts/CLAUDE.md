@@ -86,13 +86,15 @@ citation column on **edges** (nodes already had one). Both are v1.1 additions to
 `contracts/canonical-schema.json` (role `provenance`; `license` required, edge `source_query`
 optional). Rules:
 
-- **`license` is resolved from the record's `source` via `SOURCE_LICENSES`** (a registry in
-  `export-for-engine.ts`, `source id → SPDX`), defaulting to `DEFAULT_LICENSE`
-  (`CC-BY-4.0`). The TS export stamps `source = pinakes` on every row, so today every
-  exported record is `CC-BY-4.0`; the registry is the forward-looking mechanism (e.g.
-  `wikidata → CC0-1.0`, `wiktionary → CC-BY-SA-4.0`) that fires when pinakes-engine's own
-  acquisition paths stamp a different `source` — land it **before** the first share-alike
-  source, not after.
+- **`license` is read from the stored lexicon row** (the `license` column is now present
+  on every `data/source/lexicons/*.tsv`). `SOURCE_LICENSES` in `export-for-engine.ts` is
+  only a legacy blank-cell fallback, and the export manifest reports every fallback. The
+  admission path selects and stores the `licenseTier` (`core`, `share-alike`,
+  `non-commercial`, `unstamped`, or `unknown`) once; downstream projections select on that
+  stored tier rather than re-classifying the source citation. The fail-closed `unknown`
+  sentinel is never promoted to `DEFAULT_LICENSE`; it is all-rights-reserved until curation
+  registers the upstream. A row-level license wins over any export-level default, including
+  for future mixed-license sources.
 - **Edge citations stop being dropped.** Previously an edge citation had no canonical column
   (`provenance.edge.citationsWithoutCanonicalColumn` counted the residue, ~1,094). Now the
   extractor's real citation (`e.provenance.source` when ≠ the source-file fallback) is written
@@ -198,7 +200,7 @@ Live output: `build/corpus/entity-grounding/snapshot.json` (gitignored). Run wit
   `normaliseConfidence`, `licenseForSource`, `deriveSourceUrl`, `parseCitation`, `EXPORT_SOURCE`
   from `export-for-engine.ts`, and `normalizeKey`/`normalizeQid` from `reconciliation-report.ts`.
   Don't re-implement id minting / license resolution — import them so the snapshot stays consistent
-  with the TSV export (same csids, same `source=pinakes → CC-BY-4.0` default).
+  with the TSV export (same csids and stored row-level licenses; blank legacy cells use the shared fallback).
 - **Size-conscious: keys + names only.** Each record is `{csid, entityType, name, aliases,
   reconciliation:{wikidataQid, normalizedName, iso639_1?/iso639_2?/glottocode? (languages only,
   omitted when blank)}, provenance:{source, sourceUrl, retrievedAt, confidence}, license}`.
@@ -209,9 +211,9 @@ Live output: `build/corpus/entity-grounding/snapshot.json` (gitignored). Run wit
   and `assertLicenseColumn()` fails the build with the remedy in the message if the canonical schema
   ever loses the v1.1 per-record `license` column; `licenseClasses: null` disables the filter and is
   for the Insimul projection's excluded-record tally only — never for emitting a pack),
-  `"CC0-1.0"→"CC0"`). Default classes `CC0`+`CC-BY` **exclude** share-alike (`CC-BY-SA-*`). A row-level
-  `license` column wins over the source default (mirrors pinakes-engine's adapter), so a future
-  mixed-license corpus grounds with genuine per-record licenses; today every real row is `CC-BY-4.0`.
+  `"CC0-1.0"→"CC0"`). Default classes `CC0`+`CC-BY` **exclude** share-alike (`CC-BY-SA-*`). The
+  stored row-level `license` is authoritative; blank legacy fixtures use the explicit source fallback,
+  while `unknown` remains fail-closed and is excluded from permissive exports.
 - **Determinism:** entities are csid-sorted, assertions claim-id-sorted, neither carries a
   wall-clock; two builds are byte-identical **modulo the envelope `generatedAt`/`manifest.created`**
   (the sole non-deterministic field — the pure builder never stamps it, `runExport` does via

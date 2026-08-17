@@ -1,6 +1,6 @@
 {
   "kgp_version": "0.4.0",
-  "pack_id": "sha256-4b665470981adaebde24c2e5ddf05308d827c9ba1e9499d44ae78ceca022f6ed",
+  "pack_id": "sha256-d3c80787adb2727f3b1b7446818287e2729e44907b35cffef14bae278a424068",
   "producer": "pinakes",
   "worlds": [
     "pinakes:world:consensus-reality"
@@ -36,7 +36,8 @@
         "retrievedAt": "2026-01-02",
         "confidence": 0.95
       },
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "licenseTier": "core"
     },
     {
       "csid": "cs:language:Q150",
@@ -58,7 +59,8 @@
         "retrievedAt": "2026-01-01",
         "confidence": 0.9
       },
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "licenseTier": "core"
     },
     {
       "csid": "cs:language:xx",
@@ -76,7 +78,8 @@
         "retrievedAt": "",
         "confidence": 0.8
       },
-      "license": "CC0-1.0"
+      "license": "CC0-1.0",
+      "licenseTier": "core"
     },
     {
       "csid": "cs:place:ur",
@@ -95,7 +98,8 @@
         "retrievedAt": "",
         "confidence": 0.5
       },
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "licenseTier": "core"
     }
   ],
   "assertions": [

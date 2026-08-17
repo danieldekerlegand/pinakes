@@ -13,6 +13,7 @@ import {
   EGRESS_POLICY,
   EGRESS_POLICY_PATH,
   ENFORCED_AT,
+  STORED_LICENSE_TIERS,
   assertValidEgressPolicy,
   egressClassFor,
   egressRecordClass,
@@ -30,6 +31,7 @@ function clonePolicy(): EgressPolicy {
 /** Mutable view of the clone (the published type is deeply readonly). */
 type MutablePolicy = {
   enforcedAt: string;
+  secondaryEnforcedAt: string;
   defaultEgress: string;
   knowledgeDialect: string;
   recordClasses: {
@@ -51,11 +53,15 @@ describe("egress policy", () => {
     expect(() => assertValidEgressPolicy()).not.toThrow();
   });
 
-  it("enforces at pack construction — the only conformant answer (KGP §7.2)", () => {
+  it("enforces at ingest and retains pack construction as defence in depth", () => {
     expect(EGRESS_POLICY.enforcedAt).toBe(ENFORCED_AT);
+    expect(EGRESS_POLICY.secondaryEnforcedAt).toBe("pack-construction");
     const policy = clonePolicy();
-    mutable(policy).enforcedAt = "import";
+    mutable(policy).enforcedAt = "pack-construction";
     expect(() => assertValidEgressPolicy(policy)).toThrow(/enforcedAt/);
+    mutable(policy).enforcedAt = "ingest";
+    mutable(policy).secondaryEnforcedAt = "publication";
+    expect(() => assertValidEgressPolicy(policy)).toThrow(/secondaryEnforcedAt/);
   });
 
   it("declares grounding-only as the dialect every knowledge port emits (KGP §5)", () => {
@@ -106,6 +112,7 @@ describe("egress policy", () => {
     // Two restatements of one policy would drift silently: the SPDX families here must
     // be the exporters' own default, and their KGP §7.1 classification must be kgp.ts's.
     expect(EGRESS_POLICY.licensePolicy.allowedSpdxClasses).toEqual([...DEFAULT_LICENSE_CLASSES]);
+    expect(EGRESS_POLICY.licensePolicy.storedTiers).toEqual([...STORED_LICENSE_TIERS]);
     expect(licensePolicyFor(EGRESS_POLICY.licensePolicy.allowedSpdxClasses).allowed_classes).toEqual(
       EGRESS_POLICY.licensePolicy.allowedClasses,
     );

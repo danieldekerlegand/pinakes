@@ -300,7 +300,8 @@
         "type": "language-family",
         "sourceFile": "cultural-lineages.tsv"
       }
-    ]
+    ],
+    "licenseFallbacks": 0
   },
   "provenance": {
     "node": {
@@ -651,7 +652,7 @@
       "edge.source_url: 0/5836 edges carry a URL; left blank, never fabricated.",
       "edge.retrieved_at: 0/5836 edges carry a retrieval timestamp; left blank, never fabricated.",
       "edge.source_query: 1103/5836 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
-      "license: 6849/6849 nodes and 5836/5836 edges carry an SPDX license (source-derived; default CC-BY-4.0)."
+      "license: 6849/6849 nodes and 5836/5836 edges carry a stored SPDX license."
     ]
   }
 }

@@ -14,6 +14,7 @@ import {
   parseArgs,
   licenseClass,
   licenseAllowed,
+  licenseTierForStoredLicense,
   writeSnapshot,
   ANCHOR_RELATION,
   CONTRACT_VERSION,
@@ -54,7 +55,11 @@ describe("export-entity-grounding", () => {
       expect(licenseClass("MIT")).toBe("MIT");
     });
 
-    it("allows only members of the class list (default excludes share-alike)", () => {
+    it("selects the stored admission tier and excludes restrictive tiers by default", () => {
+      expect(licenseTierForStoredLicense("CC-BY-4.0")).toBe("core");
+      expect(licenseTierForStoredLicense("CC-BY-SA-4.0")).toBe("share-alike");
+      expect(licenseTierForStoredLicense("CC-BY-NC-SA-4.0")).toBe("non-commercial");
+      expect(licenseTierForStoredLicense("not-registered")).toBe("unknown");
       expect(licenseAllowed("CC-BY-4.0", DEFAULT_LICENSE_CLASSES)).toBe(true);
       expect(licenseAllowed("CC0-1.0", DEFAULT_LICENSE_CLASSES)).toBe(true);
       expect(licenseAllowed("CC-BY-SA-4.0", DEFAULT_LICENSE_CLASSES)).toBe(false);
@@ -126,6 +131,7 @@ describe("export-entity-grounding", () => {
           "csid",
           "entityType",
           "license",
+          "licenseTier",
           "name",
           "provenance",
           "reconciliation",

@@ -446,12 +446,20 @@ def _canonical_edge_type(token: str) -> str:
 
 
 def _carry_edge_provenance(record: RawRecord, row: Row) -> None:
-    """Stamp the edge provenance columns (no ``source_query``) onto *row*."""
+    """Stamp edge provenance, including the source record's SPDX licence.
+
+    Acquired edges inherit the licence declared by their source record here. A
+    linker-derived edge has no :class:`RawRecord`; the linker orchestration applies
+    the most restrictive endpoint licence instead (see
+    :func:`pinakes_engine.schema.license_gate.inherit_edge_license`).
+    """
     prov = record.provenance
     row["source"] = prov.source
     row["source_url"] = prov.source_url
     row["retrieved_at"] = prov.retrieved_at
     row["confidence"] = repr(prov.confidence)
+    if prov.license:
+        row["license"] = prov.license
 
 
 # --- csid-preserving bridge exports -----------------------------------

@@ -171,6 +171,40 @@ describe("export-for-engine (US-004)", () => {
       }
     });
 
+    it("reads a stored row license and reports blank-cell fallbacks", () => {
+      const dir = makeFixtureDir({
+        "archaeological-cultures.tsv": [
+          [
+            "id", "name", "region", "coordinates", "boundary_geometry",
+            "time_period_start", "time_period_end", "time_period_label",
+            "subsistence_pattern", "pottery_style", "burial_practices",
+            "material_culture_traits", "probable_language_family",
+            "probable_haplogroups", "predecessor_culture_ids",
+            "successor_culture_ids", "confidence", "sources", "description",
+            "wikidata_qid", "source_url", "retrieved_at", "license",
+          ],
+          [
+            "stored", "Stored", "", "", "", "", "", "", "", "", "", "", "", "", "[]", "[]", "", "[]", "", "", "", "", "CC0-1.0",
+          ],
+        ],
+      });
+      try {
+        const { nodeGroups, manifest } = buildExport(dir);
+        const row = nodeGroups.get("archaeological-culture")![0];
+        expect(row[nodeCol("license")]).toBe("CC0-1.0");
+        expect(manifest.diagnostics.licenseFallbacks).toBe(0);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+
+      const legacyDir = fixture();
+      try {
+        expect(buildExport(legacyDir).manifest.diagnostics.licenseFallbacks).toBeGreaterThan(0);
+      } finally {
+        fs.rmSync(legacyDir, { recursive: true, force: true });
+      }
+    });
+
     it("mints csids, keeps pinakes_id, and splits combined coordinates", () => {
       const dir = fixture();
       try {

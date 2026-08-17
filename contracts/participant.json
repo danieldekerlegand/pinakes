@@ -35,9 +35,8 @@
     "default_class": "exportable",
     "license_policy": {
       "path": "contracts/egress-policy.json",
-      "note": "The `licensePolicy` block: the CC0 + CC-BY allowlist the exporters admit on, classified into KGP §7.1 classes by contracts/kgp.ts."
-    },
-    "enforced_at": "pack-construction"
+      "note": "The `licensePolicy` block: ingest selects the stored tier, while the CC0 + CC-BY allowlist is retained as the pack-construction defence-in-depth gate and classified into KGP §7.1 classes by contracts/kgp.ts."
+    }
   },
   "translation": {
     "mappings": [

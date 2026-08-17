@@ -79,13 +79,12 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   provenance quality: **552/1,099** languages and **0/543** families are QID-anchored *and*
   reference-backed. Phase B ingests the substrate (`113`) and Phase B's `119` retires the
   superseded rows into it, gated on a committed superseded/additive/unmatched delta report.
-- **⚠ Licence enforcement is at the wrong end of the pipe — a latent defect, not a preference.**
-  `contracts/egress-policy.json` declares `enforcedAt: "pack-construction"`; the lexicon TSVs carry
-  **no `license` column** at all, so the SPDX id is *derived at export time* from each row's
-  `source` cell (`licenseForSource` in `scripts/export-for-engine.ts`). Share-alike (PHOIBLE,
-  kaikki — `CC-BY-SA-3.0`) and non-commercial (Seshat — `CC-BY-NC-SA-4.0`) records therefore enter
-  the same corpus as the permissive core and are separated only at packaging. `117` closes this
-  and is the head of the D4 chain.
+- **✅ Licence tiering is enforced at ingest, not only at publication.**
+  `contracts/egress-policy.json` names `ingest` as primary enforcement and `pack-construction`
+  as the defence-in-depth gate. The lexicon rows carry a stored SPDX licence and admission tier;
+  unregistered ids are refused. Share-alike (PHOIBLE, kaikki — `CC-BY-SA-3.0`) and non-commercial
+  (Seshat — `CC-BY-NC-SA-4.0`) records are reported in excluded-tier manifests rather than
+  entering permissive-core downstream exports. `117` is the head of the D4 chain.
 - **Fabric:** serves its KCB manifest / AgentCard, resolves KINP identity, advertises the KFT
   `finetune` capability (dispatched to the `lugh` checkout). *Caveat:* since the `80` Python-only
   cutover the `finetune` MCP tool is **advertised but its invoke degrades** — the Python service

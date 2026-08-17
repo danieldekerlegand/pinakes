@@ -109,7 +109,9 @@ describe("participant self-description", () => {
   it("points at the egress policy rather than restating it (koine facet 3)", () => {
     expect(PARTICIPANT.egress.policy.path).toBe(EGRESS_POLICY_PATH);
     expect(PARTICIPANT.egress.default_class).toBe(EGRESS_POLICY.defaultEgress);
-    expect(PARTICIPANT.egress.enforced_at).toBe(EGRESS_POLICY.enforcedAt);
+    // The policy is authoritative; the optional facet field is omitted while koine's
+    // older schema only accepts its former pack-construction enum.
+    expect(PARTICIPANT.egress.enforced_at ?? EGRESS_POLICY.enforcedAt).toBe(EGRESS_POLICY.enforcedAt);
   });
 
   it("keeps every pointer inside this repo — no participant reads another's (ADR-0007)", () => {

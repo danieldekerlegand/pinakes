@@ -76,6 +76,18 @@ _SPDX_TO_CLASS: dict[str, str] = {
     "CC-BY-NC-SA-3.0": "non-commercial",
 }
 
+#: Common source spellings normalized to the equivalent SPDX identifier. These are
+#: legacy adapter values, not an open-ended permissive fallback.
+_SPDX_ALIASES: dict[str, str] = {
+    "CC0 1.0": "CC0-1.0",
+    "CC BY 4.0": "CC-BY-4.0",
+    "CC-BY 4.0": "CC-BY-4.0",
+    "CC BY-SA 4.0": "CC-BY-SA-4.0",
+    "CC-BY-SA 4.0": "CC-BY-SA-4.0",
+    "CC BY-SA 3.0": "CC-BY-SA-3.0",
+    "CC-BY-SA 3.0": "CC-BY-SA-3.0",
+}
+
 #: Per-class redistribution + model-training statement (source-breadth US-005 AC3).
 #: ``redistribute`` — what a downstream may share and under which terms;
 #: ``model`` — what a model trained on this class inherits. Reviewed against each
@@ -148,10 +160,11 @@ def classify_license(spdx: str) -> str:
     classifies as ``unknown`` (verify before redistributing), never silently
     promoted to a permissive class.
     """
-    key = spdx.strip().upper()
-    if not key:
+    raw = spdx.strip()
+    if not raw:
         return "unstamped"
-    return _SPDX_TO_CLASS.get(key, "unknown")
+    key = raw.upper()
+    return _SPDX_TO_CLASS.get(_SPDX_ALIASES.get(key, key), "unknown")
 
 
 def class_registry(

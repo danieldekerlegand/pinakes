@@ -19,7 +19,8 @@
  *       csid, entityType, name, aliases,
  *       reconciliation: { wikidataQid, normalizedName, iso639_1?, iso639_2?, glottocode? },
  *       provenance: { source, sourceUrl, retrievedAt, confidence },
- *       license,           // SPDX id
+ *       license,           // stored SPDX id
+ *       licenseTier,       // stored admission partition
  *     }],
  *     assertions: [{ id, world, subject, relation, object, confidence, license, prov }],
  *     links: [],
@@ -150,6 +151,31 @@ export const FIXTURE_GENERATED_AT = "2026-01-01T00:00:00.000Z";
 /** Default allowed license *classes* (families, version-independent) — CC0 + CC-BY. */
 export const DEFAULT_LICENSE_CLASSES: readonly string[] = ["CC0", "CC-BY"];
 
+/** The redistribution partitions selected once by the admission gate. */
+export type LicenseTier = "core" | "share-alike" | "non-commercial" | "unstamped" | "unknown";
+
+export const LICENSE_TIERS: readonly LicenseTier[] = [
+  "core",
+  "share-alike",
+  "non-commercial",
+  "unstamped",
+  "unknown",
+];
+
+/**
+ * Resolve the stored SPDX value to the tier selected at admission. This is deliberately
+ * narrower than the KGP class vocabulary: an unregistered value is fail-closed `unknown`.
+ */
+export function licenseTierForStoredLicense(spdx: string): LicenseTier {
+  const value = spdx.trim();
+  if (value === "") return "unstamped";
+  const family = licenseClass(value);
+  if (family === "CC0" || family === "CC-BY") return "core";
+  if (family === "CC-BY-SA") return "share-alike";
+  if (family === "CC-BY-NC" || family === "CC-BY-NC-SA") return "non-commercial";
+  return "unknown";
+}
+
 /** Reconciliation keys carried per entity (the analyzer's offline grounding cascade). */
 export interface GroundingReconciliation {
   /** Normalized `wikidata_qid` (`Q…`), `""` when the row carries none. Cascade step 1. */
@@ -180,8 +206,10 @@ export interface GroundingEntity {
   readonly aliases: readonly string[];
   readonly reconciliation: GroundingReconciliation;
   readonly provenance: GroundingProvenance;
-  /** SPDX license id (e.g. `CC-BY-4.0`). */
+  /** SPDX license id (e.g. `CC-BY-4.0`) copied from the stored row. */
   readonly license: string;
+  /** Redistribution tier selected from the stored licence at admission. */
+  readonly licenseTier: LicenseTier;
 }
 
 /** W3C-PROV shape carried by an assertion (KINP §7.1); the SPDX license rides beside it. */
@@ -363,12 +391,28 @@ export function licenseClass(spdx: string): string {
   return spdx.trim().replace(/-\d+(\.\d+)*$/, "");
 }
 
+/** Whether a stored tier is admitted by the requested SPDX-family allowlist. */
+export function licenseTierAllowed(
+  tier: LicenseTier,
+  allowedClasses: readonly string[],
+): boolean {
+  const allowedTiers = new Set<LicenseTier>();
+  for (const family of allowedClasses) {
+    if (family === "CC0" || family === "CC-BY") allowedTiers.add("core");
+    else if (family === "CC-BY-SA") allowedTiers.add("share-alike");
+    else if (family === "CC-BY-NC" || family === "CC-BY-NC-SA") {
+      allowedTiers.add("non-commercial");
+    }
+  }
+  return allowedTiers.has(tier);
+}
+
 /** Whether an SPDX license belongs to one of the allowed classes. */
 export function licenseAllowed(
   spdx: string,
   allowedClasses: readonly string[],
 ): boolean {
-  return allowedClasses.includes(licenseClass(spdx));
+  return licenseTierAllowed(licenseTierForStoredLicense(spdx), allowedClasses);
 }
 
 /**
@@ -422,10 +466,11 @@ export function buildEntityGrounding(
       if (seenCsids.has(csid)) continue;
       seenCsids.add(csid);
 
-      // License: a row-level license cell wins; else the record's source default
-      // (source is forced to pinakes → DEFAULT_LICENSE, matching the canonical export).
+      // License: a row-level license cell wins; else the legacy source fallback. The
+      // tier is selected from that stored value once and travels with the record.
       const rowLicense = cell(row, licenseIdx);
       const license = rowLicense !== "" ? rowLicense : licenseForSource(EXPORT_SOURCE);
+      const licenseTier = licenseTierForStoredLicense(license);
       if (licenseClasses !== null && !licenseAllowed(license, licenseClasses)) continue;
 
       const name = cell(row, nameIdx);
@@ -459,6 +504,7 @@ export function buildEntityGrounding(
           confidence: normaliseConfidence(cell(row, confIdx), DEFAULT_NODE_CONFIDENCE),
         },
         license,
+        licenseTier,
       });
     }
   }

@@ -86,7 +86,8 @@ def test_engine_surface_is_still_document_level_only() -> None:
     """agora:60 exposes the eight whole-graph renderers and nothing else.
 
     Fails on any addition — deliberately. A wider surface means some of the
-    hand-written emitters ``docs/archive/REMOVED_FEATURES.md`` justifies can now delegate.
+    hand-written emitters ``docs/archive/REMOVED_FEATURES.md`` justifies can now
+    delegate.
     """
     surface = _engine_surface()
 
@@ -99,8 +100,9 @@ def test_engine_surface_is_still_document_level_only() -> None:
     added = surface - DOCUMENT_RENDERERS
     assert not added, (
         f"the agora engine GAINED entry points: {sorted(added)}. Re-read "
-        "docs/archive/REMOVED_FEATURES.md: the hand-written Python emitters it lists may "
-        "now be able to delegate. Update this test once you have re-checked them."
+        "docs/archive/REMOVED_FEATURES.md: the hand-written Python emitters it "
+        "lists may now be able to delegate. Update this test once you have "
+        "re-checked them."
     )
 
 

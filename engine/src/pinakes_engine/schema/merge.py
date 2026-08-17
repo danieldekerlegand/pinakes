@@ -44,6 +44,7 @@ from enum import Enum
 from typing import Any
 
 from pinakes_engine.schema.ids import normalize_name
+from pinakes_engine.schema.license_gate import most_restrictive_license
 from pinakes_engine.schema.mapper import OVERFLOW_KEY
 from pinakes_engine.schema.tsvio import Row
 
@@ -62,7 +63,15 @@ PROVENANCE_TEXT_COLUMNS = ("source", "source_url", "source_query", "retrieved_at
 #: Row keys merging handles explicitly; every other key is a value column whose
 #: highest-confidence value is kept.
 _SPECIAL_KEYS = frozenset(
-    {"csid", ":LABEL", "aliases", "confidence", OVERFLOW_KEY, *PROVENANCE_TEXT_COLUMNS}
+    {
+        "csid",
+        ":LABEL",
+        "aliases",
+        "confidence",
+        "license",
+        OVERFLOW_KEY,
+        *PROVENANCE_TEXT_COLUMNS,
+    }
 )
 
 
@@ -245,6 +254,9 @@ def _merge_cluster(rows: Sequence[Row], reasons: set[MergeReason]) -> Row:
         joined = _PROVENANCE_SEP.join(_unique(_text(r, column) for r in rows))
         if joined:
             merged[column] = joined
+    license_ = most_restrictive_license(*(_text(r, "license") for r in rows))
+    if license_:
+        merged["license"] = license_
     merged["confidence"] = repr(max(_confidence(r) for r in rows))
 
     _record_merge(merged, primary, rows, reasons)
