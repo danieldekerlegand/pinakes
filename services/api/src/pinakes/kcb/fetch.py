@@ -17,8 +17,10 @@ from pinakes.paths import repo_root
 
 #: Override for deployments that publish the pack somewhere other than build/.
 GROUNDING_PACK_ENV = "PINAKES_GROUNDING_PACK"
-#: The exporter writes this live KGP snapshot under the canonical build tree.
+GROUNDING_DELTA_ENV = "PINAKES_GROUNDING_DELTA"
+#: The exporter writes these live KGP artifacts under the canonical build tree.
 GROUNDING_PACK_RELPATH = Path("build") / "corpus" / "entity-grounding" / "snapshot.json"
+GROUNDING_DELTA_RELPATH = Path("build") / "corpus" / "entity-grounding" / "delta.json"
 DEFAULT_LIMIT = 100
 MAX_LIMIT = 1_000
 
@@ -35,6 +37,16 @@ def grounding_pack_path() -> Path:
         Path(override).expanduser().resolve()
         if override
         else repo_root() / GROUNDING_PACK_RELPATH
+    )
+
+
+def grounding_delta_path() -> Path:
+    """Locate the KGP delta stream, honoring the deployment/test override."""
+    override = os.environ.get(GROUNDING_DELTA_ENV, "").strip()
+    return (
+        Path(override).expanduser().resolve()
+        if override
+        else repo_root() / GROUNDING_DELTA_RELPATH
     )
 
 
@@ -64,7 +76,7 @@ def _offset(value: Any) -> int:
     return parsed
 
 
-def _read_pack(path: Path) -> dict[str, Any]:
+def _read_pack(path: Path, expected_kind: str) -> dict[str, Any]:
     if not path.is_file():
         raise KnowledgeFetchUnavailable(f"no grounding pack at {path}")
     try:
@@ -80,6 +92,7 @@ def _read_pack(path: Path) -> dict[str, Any]:
         "producer",
         "worlds",
         "kind",
+        "basis",
         "dialect",
         "entities",
         "assertions",
@@ -91,12 +104,17 @@ def _read_pack(path: Path) -> dict[str, Any]:
             raise KnowledgeFetchUnavailable(
                 f"grounding pack is missing KGP field {key!r}"
             )
-    if value["kind"] != "snapshot" or value.get("basis") is not None:
+    if value["kind"] != expected_kind:
         raise KnowledgeFetchUnavailable(
-            "fetch currently serves only complete KGP snapshots"
+            f"grounding pack is not a KGP {expected_kind} document"
         )
-    if not isinstance(value["entities"], list):
-        raise KnowledgeFetchUnavailable("grounding pack entities must be a list")
+    if expected_kind == "snapshot" and value["basis"] is not None:
+        raise KnowledgeFetchUnavailable("a KGP snapshot must not carry a basis")
+    if expected_kind == "delta" and not isinstance(value["basis"], str):
+        raise KnowledgeFetchUnavailable("a KGP delta must name its basis pack_id")
+    sections = ("entities", "assertions", "links")
+    if not all(isinstance(value[key], list) for key in sections):
+        raise KnowledgeFetchUnavailable("grounding pack content sections must be lists")
     return value
 
 
@@ -143,26 +161,16 @@ def _entity_claim_subject(csid: Any) -> str | None:
     return f"pinakes:ent:{_kinp_local(match.group(1))}.{_kinp_local(match.group(2))}"
 
 
-def fetch_slice(
+def _slice_pack(
+    pack: dict[str, Any],
     *,
-    port: str = "grounding-pack",
     limit: Any = None,
     cursor: Any = None,
     domains: list[str] | None = None,
     license_classes: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Return a bounded, deterministic slice of the published KGP snapshot.
-
-    ``pack_id`` remains the address of the complete source pack. The ``slice``
-    extension identifies the page, while claims and links are reduced to the
-    selected entity page so a consumer never receives an unbounded response or
-    dangling page-local content.
-    """
-    if port != "grounding-pack":
-        raise ValueError(f'unsupported knowledge port "{port}"')
     page_size = _limit(limit)
     start = _offset(cursor)
-    pack = _read_pack(grounding_pack_path())
     entities = _filtered_entities(pack["entities"], domains, license_classes)
     selected = entities[start : start + page_size]
     selected_ids = {
@@ -206,3 +214,51 @@ def fetch_slice(
         "next_cursor": str(next_offset) if next_offset < len(entities) else None,
     }
     return response
+
+
+def fetch_slice(
+    *,
+    port: str = "grounding-pack",
+    limit: Any = None,
+    cursor: Any = None,
+    domains: list[str] | None = None,
+    license_classes: list[str] | None = None,
+) -> dict[str, Any]:
+    """Return a bounded, deterministic slice of the published KGP snapshot."""
+    if port != "grounding-pack":
+        raise ValueError(f'unsupported knowledge port "{port}"')
+    return _slice_pack(
+        _read_pack(grounding_pack_path(), "snapshot"),
+        limit=limit,
+        cursor=cursor,
+        domains=domains,
+        license_classes=license_classes,
+    )
+
+
+def subscribe_delta(
+    *,
+    port: str = "grounding-pack",
+    basis: Any = None,
+    limit: Any = None,
+    cursor: Any = None,
+    domains: list[str] | None = None,
+    license_classes: list[str] | None = None,
+) -> dict[str, Any]:
+    """Return the bounded KGP §6 delta for a subscriber's basis pack."""
+    if port != "grounding-pack":
+        raise ValueError(f'unsupported knowledge port "{port}"')
+    pack = _read_pack(grounding_delta_path(), "delta")
+    requested_basis = basis.strip() if isinstance(basis, str) else ""
+    if requested_basis and requested_basis != pack["basis"]:
+        raise ValueError(
+            f'subscription basis "{requested_basis}" does not match '
+            f'delta basis "{pack["basis"]}"'
+        )
+    return _slice_pack(
+        pack,
+        limit=limit,
+        cursor=cursor,
+        domains=domains,
+        license_classes=license_classes,
+    )

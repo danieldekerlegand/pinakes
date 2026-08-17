@@ -27,6 +27,7 @@ TOOL_NAMES = [
     "reconcile",
     "query",
     "fetch",
+    "subscribe",
     "finetune",
     "finetune_subscribe",
 ]
@@ -59,6 +60,10 @@ class FakeHandlers:
 
     def fetch(self, args: dict[str, Any]) -> Any:
         raise EngineUnavailable("no grounding pack")
+
+    def subscribe(self, args: dict[str, Any]) -> Any:
+        self.calls.append(("subscribe", args))
+        return {"kind": "delta", "basis": args.get("basis")}
 
     def finetune(self, args: dict[str, Any]) -> Any:
         raise EngineUnavailable(mcp.FINETUNE_DEGRADE)
@@ -212,6 +217,22 @@ def test_a_tool_call_forwards_its_arguments_and_returns_json_text(
 
     assert handlers.calls == [("resolve", {"type": "language", "id": "lat"})]
     assert decode(result)["resolved"]["csid"] == "cs:language:lat"
+    assert "isError" not in result
+
+
+def test_the_subscribe_tool_forwards_its_basis_and_returns_a_delta(
+    handlers: FakeHandlers,
+) -> None:
+    result = mcp.call_tool(
+        "subscribe",
+        {"port": "grounding-pack", "basis": "sha256-old-pack"},
+        handlers,
+    )
+
+    assert handlers.calls == [
+        ("subscribe", {"port": "grounding-pack", "basis": "sha256-old-pack"})
+    ]
+    assert decode(result) == {"kind": "delta", "basis": "sha256-old-pack"}
     assert "isError" not in result
 
 

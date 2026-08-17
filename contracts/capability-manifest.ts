@@ -32,8 +32,14 @@ import capabilityManifestJson from "./capability-manifest.json";
 import { CANONICAL_SCHEMA, nodeTypeByName } from "./canonical-schema";
 import { EGRESS_POLICY, EGRESS_POLICY_PATH, egressClassFor } from "./egress-policy";
 
-/** The capabilities Pinakes declares — KCB §6's three plus the KFT `finetune` provider. */
-export type CapabilityName = "resolve" | "reconcile" | "query" | "fetch" | "finetune";
+/** The capabilities Pinakes declares — KCB §6's authority ports plus the KFT provider. */
+export type CapabilityName =
+  | "resolve"
+  | "reconcile"
+  | "query"
+  | "fetch"
+  | "subscribe"
+  | "finetune";
 
 /**
  * The three capabilities KCB §6 *requires* of Pinakes, in manifest order. `finetune`

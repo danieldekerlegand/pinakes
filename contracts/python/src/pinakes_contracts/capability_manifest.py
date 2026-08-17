@@ -16,6 +16,7 @@ CapabilityName = Literal[
     "reconcile",
     "query",
     "fetch",
+    "subscribe",
     "finetune",
 ]
 
@@ -31,6 +32,7 @@ CAPABILITY_NAMES: Final[tuple[str, ...]] = (
     "reconcile",
     "query",
     "fetch",
+    "subscribe",
     "finetune",
 )
 

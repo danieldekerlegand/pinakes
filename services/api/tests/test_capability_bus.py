@@ -63,6 +63,7 @@ def test_the_well_known_front_serves_the_kcb_manifest(
         "reconcile",
         "query",
         "fetch",
+        "subscribe",
         # The specialized KFT provider rides on the same document.
         "finetune",
     ]
@@ -85,7 +86,7 @@ def test_the_knowledge_ports_are_grounding_only_consensus_reality(
     for port in knowledge:
         assert port["dialect"] == "grounding-only"
         assert "pinakes:world:consensus-reality" in port["worlds"]
-        assert port["verbs"] == ["describe", "invoke", "fetch"]
+        assert port["verbs"] == ["describe", "invoke", "fetch", "subscribe"]
 
 
 def test_a_configured_origin_absolutizes_every_dialable_address(
@@ -178,7 +179,7 @@ def test_every_directory_entry_has_a_surface_behind_it(
 ) -> None:
     body = unbuilt_client.get("/api/kcb/capabilities").json()
 
-    assert len(body["capabilities"]) == 5
+    assert len(body["capabilities"]) == 6
     for entry in body["capabilities"]:
         assert entry["surfaces"], entry["name"]
 
@@ -230,6 +231,52 @@ def test_fetch_returns_a_bounded_kgp_snapshot_page(
         "total": 3,
         "next_cursor": "2",
     }
+
+
+def test_subscribe_delivers_a_delta_for_a_changed_knowledge_slice(
+    unbuilt_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Any,
+) -> None:
+    delta = {
+        "kgp_version": "0.4.0",
+        "pack_id": "sha256-new-pack",
+        "producer": "pinakes",
+        "worlds": ["pinakes:world:consensus-reality"],
+        "kind": "delta",
+        "basis": "sha256-old-pack",
+        "dialect": "grounding-only",
+        "entities": [
+            {"csid": "cs:language:changed", "entityType": "language"},
+        ],
+        "assertions": [
+            {"subject": "pinakes:ent:language.changed", "relation": "exact_match"},
+        ],
+        "links": [
+            {
+                "subject": "pinakes:ent:language.changed",
+                "relation": "supersedes",
+                "object": "pinakes:ent:language:old",
+            },
+        ],
+        "manifest": {"counts": {"entities": 1, "assertions": 1, "links": 1}},
+    }
+    path = tmp_path / "delta.json"
+    path.write_text(json.dumps(delta), encoding="utf-8")
+    monkeypatch.setenv(fetch.GROUNDING_DELTA_ENV, str(path))
+
+    response = unbuilt_client.get(
+        "/api/kcb/subscribe?port=grounding-pack&basis=sha256-old-pack"
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kind"] == "delta"
+    assert body["basis"] == "sha256-old-pack"
+    assert [entity["csid"] for entity in body["entities"]] == [
+        "cs:language:changed"
+    ]
+    assert body["links"][0]["relation"] == "supersedes"
 
 
 # ── Registration status ──────────────────────────────────────────────────────

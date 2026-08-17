@@ -72,6 +72,7 @@ in the contribution review queue, never as a live write — the KCB §5 merge-re
 | `reconcile` | `invoke:reconcile` | `POST /api/scraping/engine` | `engine/src/pinakes_engine/schema/reconcile.py` |
 | `query` | `invoke:query` | `POST /api/graph/datalog` | `server/routes/graph.ts`, `server/services/graph-store.ts` |
 | `fetch` | `invoke:fetch` | `GET /api/kcb/fetch` | `services/api/src/pinakes/kcb/fetch.py` — bounded pages over the published KGP snapshot |
+| `subscribe` | `invoke:subscribe` | `GET /api/kcb/subscribe` or MCP `subscribe` (`POST /mcp`) | `services/api/src/pinakes/kcb/fetch.py` — bounded KGP §6 deltas keyed by basis pack id |
 | `finetune` | `invoke:finetune` | MCP tools `finetune` / `finetune_subscribe` (`POST /mcp`) | `lugh:pinakes-train-slm` — in the **private `lugh` repo**, not this one — fronted by `server/services/finetune-provider.ts` |
 
 Each capability carries an `x_surfaces` array — every built route behind it, first entry
@@ -277,9 +278,9 @@ dialect must agree with the manifest and the policy, or the suite goes red.
 - **Grant enforcement.** `auth.grants_required` fixes the grant *shape* only; issuance,
   rotation, and spend ceilings live in the orchestrator's workforce governance (KCB §5). Pinakes's
   own HTTP surfaces keep enforcing `server/services/api-auth.ts` until a grant issuer exists.
-- **KGP `subscribe` verb.** `subscribe` exists only for `finetune` (the KFT §6 telemetry
-  stream). Knowledge ports now expose the KGP `fetch` verb; delta subscriptions remain the
-  follow-up that makes the subscription direction of §6 real.
+- **KGP `subscribe` verb.** Knowledge ports expose `subscribe` alongside `fetch`; the
+  grounding-pack subscriber reads the published KGP §6 delta artifact and validates its basis
+  pack id. This is distinct from `finetune_subscribe`, which streams KFT §6 telemetry.
 - **Grant-gated spend ceilings for `finetune`.** `cost.meter`/`est_units` publish the figure a
   caller gates on (KFT §7), but Pinakes does not yet check a `budget_units` ceiling at admission
   — that needs the grant issuer above.
