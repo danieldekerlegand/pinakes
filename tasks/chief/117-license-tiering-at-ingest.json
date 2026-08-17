@@ -26,7 +26,7 @@
         "scripts/export-for-engine.ts reads the stored `license` column as the source of truth and only falls back to `licenseForSource` for a blank cell (a fallback that is itself reported, not silent); `DEFAULT_LICENSE` no longer silently stamps a permissive class onto an unstamped row.",
         "`bun run convergence-qa` and `.chief/verify.sh` pass, with the pinned snapshots the schema/data change cascades into regenerated per scripts/CLAUDE.md."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
