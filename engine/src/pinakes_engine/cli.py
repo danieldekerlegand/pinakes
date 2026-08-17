@@ -22,6 +22,17 @@ from pathlib import Path
 from pinakes_engine.acquire.categories import CategorySpecError, load_category
 from pinakes_engine.acquire.factory import AdapterSelectionError, build_adapter
 from pinakes_engine.acquire.http import HttpClient, HttpStats
+from pinakes_engine.acquire.media_manifest import (
+    COMMONS_SEED,
+    MEDIA_MANIFEST_TSV,
+    CommonsLookupError,
+    MediaManifestError,
+    build_manifest,
+    coverage_by_role,
+    license_partition,
+    utc_now_iso,
+    write_manifest_tsv,
+)
 from pinakes_engine.acquire.records import RawRecord
 from pinakes_engine.acquire.run import run_acquisition
 from pinakes_engine.acquire.wikidata import WikidataSparqlError
@@ -968,6 +979,25 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     build_slice_cmd.set_defaults(handler=_cmd_build_slice)
 
+    media_manifest = subparsers.add_parser(
+        "build-media-manifest",
+        help="re-resolve the media asset manifest (real IPA/music audio and 3D "
+        "artifact models) against Wikimedia Commons and rewrite the artifact",
+    )
+    media_manifest.add_argument(
+        "--out",
+        type=Path,
+        default=MEDIA_MANIFEST_TSV,
+        help=f"path to write the manifest to (default: {MEDIA_MANIFEST_TSV})",
+    )
+    media_manifest.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=None,
+        help="HTTP cache directory (default: <out-dir>/.http-cache)",
+    )
+    media_manifest.set_defaults(handler=_cmd_build_media_manifest)
+
     catalog = subparsers.add_parser(
         "catalog",
         help="print the corpus catalog (every category and its stats) as a table",
@@ -1838,6 +1868,35 @@ def _cmd_build_slice(args: argparse.Namespace) -> int:
         f"{stats.cache_misses} miss(es), {stats.retries} retr(ies)"
     )
     return 2 if manifest.entity_total == 0 else 0
+
+
+def _cmd_build_media_manifest(args: argparse.Namespace) -> int:
+    out: Path = args.out
+    cache_dir: Path = args.cache_dir or out.parent / ".http-cache"
+    http = HttpClient(cache_dir=cache_dir)
+    try:
+        assets = build_manifest(
+            http, retrieved_at=utc_now_iso(), seed=COMMONS_SEED
+        )
+    except (CommonsLookupError, MediaManifestError) as exc:
+        return _fail(str(exc))
+
+    written = write_manifest_tsv(assets, out)
+    print(f"wrote {written} media asset(s) to {out}")
+    for coverage in coverage_by_role(assets):
+        types = ", ".join(coverage.entity_types) or "-"
+        print(
+            f"  {coverage.role} ({coverage.media_type}): {coverage.assets} "
+            f"asset(s) over {coverage.entities} entit(ies) [{types}]"
+        )
+    for license_class, count in license_partition(assets).items():
+        print(f"  licence {license_class}: {count} asset(s)")
+    stats = http.stats
+    print(
+        f"  http: {stats.cache_hits} cache hit(s), "
+        f"{stats.cache_misses} miss(es), {stats.retries} retr(ies)"
+    )
+    return 2 if written == 0 else 0
 
 
 def _cmd_catalog(args: argparse.Namespace) -> int:

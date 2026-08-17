@@ -59,7 +59,7 @@ _RANK = {_NUMBER: 0, _FLOAT: 1, _SYMBOL: 2}
 _HEADER = """\
 // culture-scrape — Soufflé Datalog program
 // =========================================
-// Auto-generated from the canonical TSV graph (engine/docs/data-model.md); a derived,
+// Auto-generated from the canonical TSV graph (docs/data-model.md); a derived,
 // mechanical projection — do not edit by hand.
 //
 // Layout

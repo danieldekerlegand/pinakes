@@ -1,0 +1,441 @@
+{
+ "batchcomplete": "",
+ "query": {
+  "pages": {
+   "104505224": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=104505224",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Bust_of_Nefertiti_at_the_Neues_Museum,_Berlin.stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "Original artist unknown, 3-D render made by <a rel=\"nofollow\" class=\"external free\" href=\"https://www.myminifactory.com/users/Scan%20The%20World\">https://www.myminifactory.com/users/Scan%20The%20World</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC0"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "388de877fa8e7e0592464e6900a6cc9975122dd4",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Bust_of_Nefertiti_at_the_Neues_Museum%2C_Berlin.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 104505224,
+    "title": "File:Bust of Nefertiti at the Neues Museum, Berlin.stl"
+   },
+   "116690664": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=116690664",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:3D_Model_Kalpis_(Hydria).stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Noedlh&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Noedlh (page does not exist)\">Harald Noedlh</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "20a2a050d0c73cb876fb2329d0fce78008594014",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/3D_Model_Kalpis_%28Hydria%29.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 116690664,
+    "title": "File:3D Model Kalpis (Hydria).stl"
+   },
+   "116728429": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=116728429",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:3D_Model_Lekythos.stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Noedlh&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Noedlh (page does not exist)\">Noedlh</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "a72fa8039f4af7fe0cdd8660adffd620d2e43edc",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/3D_Model_Lekythos.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 116728429,
+    "title": "File:3D Model Lekythos.stl"
+   },
+   "116767635": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=116767635",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:3D_Model_Belly_Amphora.stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Noedlh&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Noedlh (page does not exist)\">Noedlh</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "87725ea4f5c85c10a7e108c0e4b0f1af4efad804",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/3D_Model_Belly_Amphora.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 116767635,
+    "title": "File:3D Model Belly Amphora.stl"
+   },
+   "121870274": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=121870274",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Gamelan_angka_1_Kraton_Ngayogyakarta.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "RTB45"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY 4.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "1a32e32aed25b9f0b827d7229a52be51ad0923aa",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 121870274,
+    "title": "File:Gamelan angka 1 Kraton Ngayogyakarta.ogg"
+   },
+   "134963025": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=134963025",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Duamutef-canopic_jar-MAHG_D_499-High_poly.stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Rama\" title=\"User:Rama\">Rama</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0 fr"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "04ee2a06f4c3f5d8e6064b443c18b89a66a3d0f5",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Duamutef-canopic_jar-MAHG_D_499-High_poly.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 134963025,
+    "title": "File:Duamutef-canopic jar-MAHG D 499-High poly.stl"
+   },
+   "134965943": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=134965943",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Bust_of_Marcus_Aurelus-MAHG_19050-High_poly-001.stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Rama\" title=\"User:Rama\">Rama</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0 fr"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "95df76c92ba7c245a6d93df292916e4d1a023d77",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Bust_of_Marcus_Aurelus-MAHG_19050-High_poly-001.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 134965943,
+    "title": "File:Bust of Marcus Aurelus-MAHG 19050-High poly-001.stl"
+   },
+   "136400638": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=136400638",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Bust_of_Augustus-MAHG_009164-High_poly.stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Rama\" title=\"User:Rama\">Rama</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0-fr"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0 fr"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "6209af767f811dea69de4f8d56b20e320f75801b",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Bust_of_Augustus-MAHG_009164-High_poly.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 136400638,
+    "title": "File:Bust of Augustus-MAHG 009164-High poly.stl"
+   },
+   "197303216": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=197303216",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Statue_of_Aphrodite_with_dolphin,_3D_photogrammetry_scan_(STL).stl",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:OmarElAtabany\" title=\"User:OmarElAtabany\">OmarElAtabany</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/sla",
+      "sha1": "acec4f0fa58c3b31a97d1c79727f6e205ec03dbd",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Statue_of_Aphrodite_with_dolphin%2C_3D_photogrammetry_scan_%28STL%29.stl?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 197303216,
+    "title": "File:Statue of Aphrodite with dolphin, 3D photogrammetry scan (STL).stl"
+   },
+   "20300457": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=20300457",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Djembe_bass,_tone,_tonpalo,_slap.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:MichiHenning&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:MichiHenning (page does not exist)\">Michi Henning</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "a830f4ce6f170f4084fa4ac784b1ab577d17af89",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Djembe_bass%2C_tone%2C_tonpalo%2C_slap.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 20300457,
+    "title": "File:Djembe bass, tone, tonpalo, slap.ogg"
+   },
+   "6145134": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=6145134",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Oud_open_Strings.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Bottomline&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Bottomline (page does not exist)\">User:Bottomline</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-3.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 3.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "45fe753c78d2111e7aaf0dfd087ad121db71a28d",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Oud_open_Strings.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 6145134,
+    "title": "File:Oud open Strings.ogg"
+   },
+   "81970436": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=81970436",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Throat_singing_-_Tuvan_Chylandyk_style.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Giovanni_Bortoluzzi&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Giovanni Bortoluzzi (page does not exist)\">Giovanni Bortoluzzi</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "fc56881e88e13e0b7f5af4209a9b71f3e011cce6",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Throat_singing_-_Tuvan_Chylandyk_style.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 81970436,
+    "title": "File:Throat singing - Tuvan Chylandyk style.ogg"
+   },
+   "86034939": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=86034939",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Didgeridoo_sound.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Cassa342&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Cassa342 (page does not exist)\">Cassa342</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "cc-by-sa-4.0"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "CC BY-SA 4.0"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "d315c58924871995493915dca12e98db6d803af3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Didgeridoo_sound.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 86034939,
+    "title": "File:Didgeridoo sound.ogg"
+   },
+   "9932821": {
+    "imageinfo": [
+     {
+      "descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=9932821",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Charango_-_cuerdas_al_aire.ogg",
+      "extmetadata": {
+       "Artist": {
+        "source": "commons-desc-page",
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Ferbr1\" title=\"User:Ferbr1\">Ferbr1</a>"
+       },
+       "License": {
+        "hidden": "",
+        "source": "commons-templates",
+        "value": "pd"
+       },
+       "LicenseShortName": {
+        "hidden": "",
+        "source": "commons-desc-page",
+        "value": "Public domain"
+       }
+      },
+      "mime": "application/ogg",
+      "sha1": "b0b242166e4cca932923cf2f66eda3e7c1476f13",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Charango_-_cuerdas_al_aire.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+     }
+    ],
+    "imagerepository": "local",
+    "ns": 6,
+    "pageid": 9932821,
+    "title": "File:Charango - cuerdas al aire.ogg"
+   }
+  }
+ }
+}

@@ -3,6 +3,10 @@ import { ImageGallery } from "./ImageGallery";
 import { CultureAudioGallery } from "./CultureAudioGallery";
 import type { GalleryImage } from "./image-gallery-utils";
 import { partitionMedia, toAudioClip } from "./audio-gallery-utils";
+import {
+  resolveMusicAssets,
+  type MediaManifestResponse,
+} from "@/lib/media-manifest";
 
 interface MediaAsset {
   id: string;
@@ -65,6 +69,10 @@ export function CultureMediaGallery({
     enabled: !!entityId,
     staleTime: 5 * 60 * 1000,
   });
+  const { data: mediaManifest } = useQuery<MediaManifestResponse>({
+    queryKey: ["/api/media-manifest"],
+    staleTime: 15 * 60 * 1000,
+  });
 
   if (isLoading) {
     return (
@@ -83,8 +91,35 @@ export function CultureMediaGallery({
   }
 
   // Audio assets (music traditions, instrument clips) can't render as <img>
-  // thumbnails — split them out to a dedicated player (US-003).
-  const { audio, images: imageAssets } = partitionMedia(data?.assets ?? []);
+  // thumbnails — split them out to a dedicated player (US-003). The validated
+  // manifest is preferred for real recordings; the legacy media table remains
+  // the fallback for entities not covered by it.
+  const manifestAudio: MediaAsset[] = resolveMusicAssets(
+    mediaManifest?.assets,
+    entityType,
+    entityId,
+  ).map((asset) => ({
+    id: `manifest:${asset.entityType}:${asset.entityId}:${asset.role}`,
+    entityType: asset.entityType,
+    entityId: asset.entityId,
+    mediaType: "audio",
+    url: asset.url,
+    title: asset.title,
+    description: "",
+    source: asset.source,
+    license: asset.license,
+    attribution: asset.attribution,
+    tags: [],
+    dateAdded: asset.retrievedAt.slice(0, 10),
+    width: null,
+    height: null,
+  }));
+  const existingAssets = data?.assets ?? [];
+  const mergedAssets = [
+    ...manifestAudio,
+    ...existingAssets.filter((asset) => !manifestAudio.some((real) => real.url === asset.url)),
+  ];
+  const { audio, images: imageAssets } = partitionMedia(mergedAssets);
   const images = imageAssets.map(toGalleryImage);
   const clips = audio.map(toAudioClip);
 

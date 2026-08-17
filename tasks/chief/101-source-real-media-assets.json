@@ -24,7 +24,7 @@
         "A validator/test asserts every manifest entry has a licence + resolvable checksum and that no entry ships without provenance.",
         "The applicable Python gate is green: `uv run --all-packages pytest engine/tests`, `uv run ruff check .` (engine), `uv run mypy src` (engine)."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -36,7 +36,7 @@
         "`bun run check` (tsc) and `bun run test` (vitest) pass; `bun run check:scripts` passes if scripts/ is touched.",
         "A coverage note records how many domains now have real assets vs fallback, tied to the /api/data-quality style report."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]

@@ -50,13 +50,23 @@ LICENSE_CLASSES: tuple[str, ...] = (
 _SPDX_TO_CLASS: dict[str, str] = {
     "CC0-1.0": "public-domain",
     "CC-PDDC": "public-domain",
+    # A bare public-domain dedication with no Creative Commons instrument behind
+    # it — what a Wikimedia Commons `PD-self`/`PD-old` template asserts. SPDX has
+    # no generic id for that, so it takes the standard `LicenseRef-` escape hatch
+    # rather than being dressed up as CC0 (media-assets US-1).
+    "LICENSEREF-PUBLICDOMAIN": "public-domain",
     "CC-BY-4.0": "attribution",
     "CC-BY-3.0": "attribution",
+    # Jurisdiction ports. Commons spells these lower-case (`cc-by-3.0-us`); the
+    # SPDX id is the upper-cased form, and the port does not change the class.
+    "CC-BY-3.0-US": "attribution",
     "CC-BY-2.5": "attribution",
     "CC-BY-2.0": "attribution",
+    "CC-BY-2.0-FR": "attribution",
     "CC-BY-1.0": "attribution",
     "CC-BY-SA-4.0": "share-alike",
     "CC-BY-SA-3.0": "share-alike",
+    "CC-BY-SA-3.0-FR": "share-alike",
     "CC-BY-SA-2.5": "share-alike",
     "CC-BY-SA-2.0": "share-alike",
     "CC-BY-SA-1.0": "share-alike",

@@ -7,9 +7,9 @@ suites now assert the same snapshot, which is what says the two backends publish
 one document rather than two that happen to agree, and it is the assertion that
 survives when `server/` goes.
 
-The snapshot is therefore the gate. `docs/reference/openapi.json` is committed; regenerate
-it from whichever side you edited and both tests will say whether the other
-followed.
+The snapshot is therefore the gate. `docs/reference/openapi.json` is committed;
+regenerate it from whichever side you edited and both tests will say whether the
+other followed.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pinakes.openapi_spec import build_openapi_spec
 from pinakes.paths import repo_root
 
 #: Where the committed snapshot lives, relative to the checkout root.
-SNAPSHOT_RELPATH = Path("docs") / "openapi.json"
+SNAPSHOT_RELPATH = Path("docs") / "reference" / "openapi.json"
 
 
 def snapshot_path() -> Path:

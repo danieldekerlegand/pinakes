@@ -361,6 +361,49 @@ share-alike source), `confidence=0.8`.
   `categories/kaikki.yml`, `jobs/kaikki.yml`, `scripts/reconcile_kaikki.py`,
   `docs/kaikki-reconciliation.md`.
 
+## The media asset manifest (`media_manifest.py`, 101-source-real-media-assets US-1)
+
+`media_manifest.py` is a standalone builder + committed replay artifact, the same
+shape as `taxonomy.py`/`constraints.py` — **not** a `SourceAdapter`, so none of the
+three-place factory wiring applies. It maps a corpus entity to a *real* file
+(`media/asset-manifest.tsv`), replacing the Phase-14 speculative fallbacks
+(browser speech synthesis for pronunciation, a placeholder pedestal for a mesh)
+wherever a freely-licensed asset exists. Three roles: `ipa-pronunciation`
+(one word form, one language), `music-pronunciation` (an instrument or a
+tradition), `artifact-model` (a museum scan). Rebuild with
+`pinakes_engine build-media-manifest`.
+
+- **The seed states only the human judgement; Commons states the facts.** A
+  `SeedEntry` carries the entity, the role, the Commons file title and a display
+  title — *nothing* a licence argument rests on. URL, sha1, MIME type, licence id
+  and credit line are read from the Commons API by `build_manifest` and never
+  transcribed, so a re-run re-derives them and a drifted licence surfaces as a
+  build failure rather than a stale cell.
+- **`check_asset` is one gate run on both sides** — at build time before an entry
+  is written and at load time after it is read. Blank `url`/`source_url`/`license`/
+  `retrieved_at`/`checksum` is a hard error, and the licence must classify (via
+  `schema/license_class.py`) into `public-domain`/`attribution`/`share-alike`.
+  `non-commercial` is refused *deliberately*: the client re-serves these assets.
+  Candidates that failed this are dropped, never reclassified — a Commons
+  "Artistic 2.0" recording and a bare "Attribution" scan are both real assets
+  this manifest may not ship.
+- **"Resolvable checksum" is a testable property, not a spelling.** `parse_checksum`
+  requires an algorithm this interpreter's `hashlib` actually implements and a
+  lower-case hex digest of exactly that algorithm's width, so `verify_payload` can
+  settle it against downloaded bytes. Default `sha1` because that is the digest
+  Commons publishes per file — the manifest can be checked without a download.
+- **GOTCHA — a Commons title may redirect** (`File:Nl-water.ogg` →
+  `File:Nl-water (Belgium).ogg`). `commons_files` keys the result by *what was
+  asked for*, walking the API's own `normalized`/`redirects` hops; without that a
+  redirected file reads as a miss and the build fails on a file that exists.
+- **MIME rides through verbatim.** Commons's 3D holdings are STL (`application/sla`),
+  not glTF — there is no glTF on Commons at all (checked). The viewer picks its
+  loader from `mime_type`, so it is never rewritten into something more convenient.
+- The builder test replays recorded API responses (`tests/fixtures/media/
+  commons-imageinfo-*.json`) and asserts it reproduces the committed artifact byte
+  for byte, so `retrieved_at` is a **parameter**, not a clock read (same idempotence
+  rule as the insimul adapter's `exportedAt`).
+
 ## Test conventions
 
 Locate committed fixtures via `Path(__file__).parent / "fixtures" / ...`. Inject a fixed
