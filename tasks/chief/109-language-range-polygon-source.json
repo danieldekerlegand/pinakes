@@ -38,7 +38,7 @@
         "The applicable gates pass: `uv run --all-packages pytest {engine,services/api}/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`.",
         "`.chief/verify.sh` passes; spec/fixture JSON parse."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]
