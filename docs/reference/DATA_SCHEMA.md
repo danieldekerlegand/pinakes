@@ -27,7 +27,7 @@ licenses: [`docs/explanation/ATTRIBUTION.md`](../explanation/ATTRIBUTION.md).
 | civilizations | 170 | literary-traditions | 62 |
 | migration-routes | 104 | myth-motifs | 61 |
 | trade-routes | 39 | cuisines | 101 |
-| language-range-polygons | 133 | ingredient-origins | 111 |
+| language-range-polygons | 135 | ingredient-origins | 111 |
 | cuisine-items | 2,099 | cooking-techniques | 92 |
 
 **Provenance columns.** Acquired rows carry `wikidata_qid`, `source_url`, `retrieved_at`,

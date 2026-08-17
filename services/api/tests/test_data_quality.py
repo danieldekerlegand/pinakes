@@ -59,6 +59,18 @@ def test_a_domain_under_its_target_is_listed_in_under_target() -> None:
     assert report["allMet"] is False
 
 
+def test_the_geojson_backfill_moves_range_coverage_past_the_old_baseline() -> None:
+    report = quality.compute_coverage({"language-range-polygons.tsv": 135})
+    polygons = next(
+        domain
+        for domain in report["domains"]
+        if domain["domain"] == "language-range-polygons"
+    )
+    assert polygons["actual"] == 135
+    assert polygons["percentOfTarget"] == 0.675
+    assert "language-range-polygons" in report["underTarget"]
+
+
 def test_an_uncounted_domain_scores_zero_actual() -> None:
     report = quality.compute_coverage({})
     assert report["domainsMet"] == 0

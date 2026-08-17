@@ -455,7 +455,7 @@ def test_find_by_id_returns_the_first_match() -> None:
         # no entry because it *raises* on this corpus — see
         # `test_the_empires_timeline_feature_loader_raises_on_the_live_corpus`.
         (storage.load_language_ranges, 8),
-        (storage.load_language_range_polygons, 133),
+        (storage.load_language_range_polygons, 135),
         (storage.load_historical_routes, 104),
         (storage.load_material_cultures, 45),
         (storage.load_archaeological_cultures, 277),

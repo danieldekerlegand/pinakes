@@ -1,0 +1,28 @@
+# Glottolog-style language range boundaries in GeoJSON.
+#
+# The shared cldf-dump adapter reads the FeatureCollection without a
+# source-specific Python module.  Glottocode is the primary attachment key and
+# ISO 639-3 is retained as the fallback key used by language reconciliation.
+# Geometry is preserved as JSON in the normalized record's overflow, while the
+# range metadata remains available to the map projection.
+id: language-range-polygons
+label: Language
+description: Glottolog-style historical and modern language range polygons.
+source:
+  type: dump
+  query: tests/fixtures/language-ranges/glottolog-style.geojson
+  params:
+    adapter: cldf-dump
+    format: geojson
+    source: glottolog-range-geojson
+    license: CC-BY-4.0
+    url_template: https://glottolog.org/resource/languoid/id/{id}
+    field.name: name
+    field.language_code: glottocode
+    field.lang: iso639_3
+    field.geometry: geometry
+    field.parent_code: parent_glottocode
+dimensions:
+  - geographic
+  - linguistic
+  - temporal

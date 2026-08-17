@@ -64,7 +64,7 @@ def square(west: float, south: float, east: float, north: float) -> str:
 
 RANGE_HEADER = (
     "id\tlanguage_id\tfamily_id\tgeometry\trange_type\ttime_period_start\t"
-    "time_period_end\ttime_period_label\tconfidence\tsources\tnotes"
+    "time_period_end\ttime_period_label\tconfidence\tsources\tnotes\tlicense"
 )
 
 
@@ -76,9 +76,9 @@ def ranges(corpus: Path) -> Path:
             filename,
             RANGE_HEADER,
             f"west\tlat\titalic\t{square(0, 40, 10, 50)}\thistorical\t-500\t500\t"
-            'Classical\t80\t["a"]\t',
+            'Classical\t80\t["a"]\t\tCC-BY-4.0',
             f"east\tsan\tindic\t{square(70, 20, 80, 30)}\tattested\t-1500\t\t"
-            "Vedic\t\t\t",
+            "Vedic\t\t\t\tCC-BY-4.0",
             "broken\tnah\tuto\t\thistorical\t0\t100\t\t50\t\t",
         )
     return corpus
@@ -169,6 +169,15 @@ def test_range_polygons_add_an_exact_range_type_filter(
     ).json()
     assert ids(body["features"]) == ["east"]
     assert body["metadata"]["rangeType"] == "attested"
+
+
+def test_range_polygons_surface_the_source_license(
+    unbuilt_client: TestClient, ranges: Path
+) -> None:
+    feature = unbuilt_client.get("/api/map/language-range-polygons").json()[
+        "features"
+    ][0]
+    assert feature["properties"]["license"] == "CC-BY-4.0"
 
 
 # ── The viewport contract ────────────────────────────────────────────────────

@@ -29,6 +29,8 @@ from pinakes_engine.confidence import confidence_for
 CLDF_DUMP_ADAPTER = "cldf-dump"
 #: The CLDF metadata filename used when a release directory is supplied.
 DEFAULT_METADATA = "cldf-metadata.json"
+#: The explicit source format for a GeoJSON feature collection.
+GEOJSON_FORMAT = "geojson"
 #: The default prior for a published, curated dataset.
 DEFAULT_CLDF_CONFIDENCE = confidence_for("curated-verified")
 
@@ -80,7 +82,10 @@ class CLDFDumpAdapter(SourceAdapter):
     * ``field.<canonical>`` — explicit mappings for either emitted row kind;
     * ``language_field.<canonical>`` — mappings used only for language rows;
     * ``license``, ``source``, ``confidence``, ``id_column``, and
-      ``url_template`` — provenance controls shared with the tabular adapter.
+      ``url_template`` — provenance controls shared with the tabular adapter;
+    * ``format: geojson`` — read a GeoJSON FeatureCollection instead of CLDF
+      tables.  Feature properties are treated as row columns and Polygon /
+      MultiPolygon geometry is retained as a canonical JSON ``geometry`` field.
 
     Standard CLDF column names are inferred when mappings are omitted.  Value
     rows are enriched from their referenced language and parameter rows, so a
@@ -111,7 +116,12 @@ class CLDFDumpAdapter(SourceAdapter):
                 "(source.query or source.params.path) to read"
             )
 
-        metadata_path = _metadata_path(Path(raw_path), params)
+        raw_source_path = Path(raw_path)
+        if _is_geojson_source(raw_source_path, params):
+            yield from self._geojson_records(raw_source_path, params)
+            return
+
+        metadata_path = _metadata_path(raw_source_path, params)
         try:
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         except OSError as exc:
@@ -175,6 +185,117 @@ class CLDFDumpAdapter(SourceAdapter):
                 id_column=params.get("id_column"),
                 url_template=url_template,
                 params=params,
+            )
+
+    def _geojson_records(
+        self, path: Path, params: Mapping[str, str]
+    ) -> Iterator[RawRecord]:
+        """Read language range features through the shared dump adapter.
+
+        GeoJSON is intentionally handled as a format of this adapter rather than
+        as a source-specific class: a new boundary release only changes its
+        category spec's path, field mappings, provenance, and licence.  The
+        geometry remains in ``fields`` so the canonical mapper preserves it in
+        its overflow JSON while ``language_code`` / ``lang`` provide the
+        glottocode / ISO attachment keys.
+        """
+        geojson_path = _geojson_path(path, params)
+        try:
+            document = json.loads(geojson_path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise CLDFDumpError(
+                f"cannot read GeoJSON source {geojson_path}: {exc}"
+            ) from exc
+        except json.JSONDecodeError as exc:
+            raise CLDFDumpError(
+                f"GeoJSON source {geojson_path} is not valid JSON: {exc}"
+            ) from exc
+
+        features = _geojson_features(document)
+        license_ = params.get("license") or _geojson_license(document)
+        source_name = params.get("source") or "geojson"
+        confidence = _confidence_param(params, self._confidence)
+        retrieved_at = self._now().isoformat()
+        source_query = str(path)
+        url_template = params.get("url_template")
+        mappings = _mappings(params, "field.")
+
+        for index, feature in enumerate(features, start=1):
+            if not isinstance(feature, dict):
+                _skip_geojson_feature(index, "feature is not an object", self.stats)
+                continue
+            geometry = feature.get("geometry")
+            if not _is_range_geometry(geometry):
+                _skip_geojson_feature(
+                    index,
+                    "geometry is not a Polygon or MultiPolygon",
+                    self.stats,
+                )
+                continue
+            properties = feature.get("properties")
+            if not isinstance(properties, dict):
+                properties = {}
+            feature_id = _json_scalar(
+                feature.get("id")
+                or properties.get("id")
+                or properties.get("ID")
+                or f"feature-{index}"
+            )
+            source_row = {
+                str(key): _json_value(value)
+                for key, value in properties.items()
+                if value is not None
+            }
+            source_row["id"] = feature_id
+            source_row["geometry"] = json.dumps(
+                geometry, ensure_ascii=False, separators=(",", ":")
+            )
+            fields = _copy_nonempty(source_row)
+            _apply_mapping(fields, source_row, mappings)
+            _infer(
+                fields,
+                source_row,
+                "name",
+                "name",
+                "Name",
+                "language_name",
+                "language",
+                "label",
+                "id",
+            )
+            _infer(
+                fields,
+                source_row,
+                "language_code",
+                "glottocode",
+                "Glottocode",
+                "glotto_code",
+                "language_code",
+            )
+            _infer(
+                fields,
+                source_row,
+                "lang",
+                "iso639_3",
+                "iso639-3",
+                "ISO639P3code",
+                "iso_code",
+            )
+            if "language_code" not in fields and "lang" in fields:
+                fields["language_code"] = fields["lang"]
+            if "name" not in fields:
+                fields["name"] = feature_id
+            self.stats.records += 1
+            yield RawRecord(
+                fields=fields,
+                provenance=self._provenance(
+                    source_name,
+                    _record_url(feature_id, url_template, geojson_path),
+                    source_query,
+                    retrieved_at,
+                    confidence,
+                    license_,
+                ),
             )
 
     def _language_records(
@@ -281,6 +402,86 @@ class CLDFDumpAdapter(SourceAdapter):
 
 # PEP 8-friendly alias for callers that do not use the acronym spelling.
 CldfDumpAdapter = CLDFDumpAdapter
+
+
+def _is_geojson_source(path: Path, params: Mapping[str, str]) -> bool:
+    """Return whether *path* should be read as GeoJSON rather than CLDF."""
+    format_ = (params.get("format") or "").strip().casefold()
+    return format_ == GEOJSON_FORMAT or path.suffix.casefold() == ".geojson"
+
+
+def _geojson_path(path: Path, params: Mapping[str, str]) -> Path:
+    """Resolve a GeoJSON file from a file or a release directory."""
+    if path.is_file():
+        return path
+    root = path if path.is_dir() else path.parent
+    configured = params.get("geojson_file") or params.get("file")
+    if configured:
+        candidate = Path(configured)
+        return candidate if candidate.is_absolute() else root / candidate
+    matches = sorted(root.glob("*.geojson"))
+    if not matches and params.get("format", "").casefold() == GEOJSON_FORMAT:
+        matches = sorted(
+            candidate
+            for candidate in root.glob("*.json")
+            if candidate.name != DEFAULT_METADATA
+        )
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        raise CLDFDumpError(f"no GeoJSON file found in {root}")
+    raise CLDFDumpError(
+        f"multiple GeoJSON files found in {root}; set source.params.geojson_file"
+    )
+
+
+def _geojson_features(document: object) -> list[object]:
+    """Extract features from a GeoJSON FeatureCollection or single Feature."""
+    if isinstance(document, dict):
+        if document.get("type") == "FeatureCollection":
+            features = document.get("features")
+            if isinstance(features, list):
+                return features
+        if document.get("type") == "Feature":
+            return [document]
+    raise CLDFDumpError("GeoJSON source must be a FeatureCollection or Feature")
+
+
+def _geojson_license(document: object) -> str | None:
+    """Read a document-level licence when the category does not override it."""
+    if isinstance(document, Mapping):
+        return _metadata_license(document)
+    return None
+
+
+def _is_range_geometry(value: object) -> bool:
+    """Accept only GeoJSON polygon geometries suitable for a language range."""
+    return (
+        isinstance(value, Mapping)
+        and value.get("type") in {"Polygon", "MultiPolygon"}
+        and isinstance(value.get("coordinates"), list)
+        and bool(value["coordinates"])
+    )
+
+
+def _json_value(value: object) -> str:
+    """Encode a GeoJSON property as the string shape used by ``RawRecord``."""
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def _json_scalar(value: object) -> str:
+    """Convert a feature id to a stable scalar string."""
+    if isinstance(value, str):
+        return value.strip()
+    return _json_value(value)
+
+
+def _skip_geojson_feature(index: int, reason: str, stats: CLDFReadStats) -> None:
+    """Count and report a malformed GeoJSON feature without aborting the dump."""
+    stats.skipped += 1
+    logger.warning("skipping malformed GeoJSON feature %d: %s", index, reason)
 
 
 def _metadata_path(path: Path, params: Mapping[str, str]) -> Path:
@@ -660,4 +861,5 @@ __all__ = [
     "CldfDumpAdapter",
     "CldfDumpError",
     "DEFAULT_CLDF_CONFIDENCE",
+    "GEOJSON_FORMAT",
 ]

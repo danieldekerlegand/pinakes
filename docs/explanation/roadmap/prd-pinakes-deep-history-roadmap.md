@@ -463,7 +463,7 @@ corpus — see US-006).
 | dance traditions | 32 | 92 | 90+ | ✅ met |
 | literary traditions | 12 | 62 | foundational corpus (50+) | ✅ met |
 | myth motifs | 32 | 61 | 60+ | ✅ met |
-| language range polygons | 133 | 133 | 200+ | ⚠️ under (no Wikidata polygons) |
+| language range polygons | 135 | 135 | 200+ | ⚠️ under (non-Wikidata GeoJSON source now attached) |
 
 Approach (delivered): **piloted one domain end-to-end first** (`data-population-pilot` —
 civilizations), proving the acquisition → reconcile → write-back → graph → UI pipeline lands real

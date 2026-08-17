@@ -26,6 +26,7 @@ export interface LanguageRangeProperties extends NonNullable<GeoJsonProperties> 
   timePeriod: TimePeriod;
   confidence: number; // 1-100, for reconstructed ranges
   sources: string[]; // Array of source citations
+  license?: string;
   totalSpeakers?: number;
   region?: string;
   status?: string;

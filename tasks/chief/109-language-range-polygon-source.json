@@ -26,7 +26,7 @@
         "Each record carries its source + licence string (per-source, share-alike-correct where required).",
         "A hermetic test over a small GeoJSON fixture asserts the polygons attach to the right language nodes; `uv run --all-packages pytest engine/tests` passes."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -38,7 +38,7 @@
         "The applicable gates pass: `uv run --all-packages pytest {engine,services/api}/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`.",
         "`.chief/verify.sh` passes; spec/fixture JSON parse."
       ],
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]

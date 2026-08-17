@@ -19,6 +19,7 @@ from pinakes_engine.acquire.categories import (
 from pinakes_engine.acquire.cldf import (
     CLDF_DUMP_ADAPTER,
     DEFAULT_CLDF_CONFIDENCE,
+    GEOJSON_FORMAT,
     CLDFDumpAdapter,
     CldfDumpAdapter,
     CLDFDumpError,
@@ -224,6 +225,7 @@ __all__ = [
     "DEFAULT_DBPEDIA_CONFIDENCE",
     "DEFAULT_DBpedia_CONFIDENCE",
     "DEFAULT_CLDF_CONFIDENCE",
+    "GEOJSON_FORMAT",
     "CategorySpec",
     "CategorySpecError",
     "ClassMembership",

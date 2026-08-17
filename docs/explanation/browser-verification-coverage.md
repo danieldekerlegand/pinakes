@@ -50,8 +50,8 @@ reader serves `/api/graph/search`). Per-domain graph population, from `smoke:gra
 Read live from **`GET /api/data-quality`** during the run — the same endpoint the atlas's own
 Data Overview grades the corpus with, so this record cannot drift from what the app reports:
 
-- **57 lexicon files · 139,019 rows · overall quality score 0.9374**
-- **Coverage: 14/15 domains at target**, 1 under — `language-range-polygons` at 133/200 (67%),
+- **57 lexicon files · 139,021 rows · overall quality score 0.9402**
+- **Coverage: 14/15 domains at target**, 1 under — `language-range-polygons` at 135/200 (68%),
   closed in Phase B (`chief/109`), not here.
 
 Those are the same numbers as the committed [`coverage-report.md`](coverage-report.md) /

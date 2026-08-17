@@ -409,6 +409,19 @@ tradition), `artifact-model` (a museum scan). Rebuild with
   for byte, so `retrieved_at` is a **parameter**, not a clock read (same idempotence
   rule as the insimul adapter's `exportedAt`).
 
+## GeoJSON feature collections on `cldf-dump` (109-language-range-polygon-source)
+
+The reusable `cldf-dump` adapter also accepts `source.params.format: geojson` for a
+local GeoJSON `FeatureCollection`. A source spec supplies `field.<canonical>` mappings
+for feature properties; Polygon/MultiPolygon geometry is serialized into the raw
+`geometry` field and survives generic canonical mapping in `extra`. Language boundary
+sources should map a glottocode to `language_code` and ISO 639-3 to `lang`, so the
+same record can join a language node by either key. The category owns the source and
+SPDX licence; the adapter puts both on every record's `Provenance`. Non-polygon or
+malformed features are skipped and counted, matching the dump readers' bad-record
+policy. See `categories/language-range-polygons.yml` and
+`tests/test_language_range_polygons.py`.
+
 ## Test conventions
 
 Locate committed fixtures via `Path(__file__).parent / "fixtures" / ...`. Inject a fixed
