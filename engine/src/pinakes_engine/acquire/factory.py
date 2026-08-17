@@ -18,6 +18,7 @@ from collections.abc import Callable
 from pinakes_engine.acquire.adapters import SourceAdapter
 from pinakes_engine.acquire.categories import CategorySpec
 from pinakes_engine.acquire.cldf import CLDFDumpAdapter
+from pinakes_engine.acquire.dbpedia import DBpediaSparqlAdapter
 from pinakes_engine.acquire.generate import LlmGenerationAdapter
 from pinakes_engine.acquire.getty import GettyDumpAdapter
 from pinakes_engine.acquire.html import HtmlScrapeAdapter
@@ -42,6 +43,7 @@ class AdapterSelectionError(ValueError):
 #: Builds each adapter from an :class:`HttpClient` (ignored by dump adapters).
 _BUILDERS: dict[str, Callable[[HttpClient | None], SourceAdapter]] = {
     WikidataSparqlAdapter.name: lambda http: WikidataSparqlAdapter(_require(http)),
+    DBpediaSparqlAdapter.name: lambda http: DBpediaSparqlAdapter(_require(http)),
     WikidataDumpAdapter.name: lambda http: WikidataDumpAdapter(),
     PetScanAdapter.name: lambda http: PetScanAdapter(_require(http)),
     WikitextAdapter.name: lambda http: WikitextAdapter(_require(http)),
@@ -62,6 +64,7 @@ _BUILDERS: dict[str, Callable[[HttpClient | None], SourceAdapter]] = {
 _NEEDS_HTTP = frozenset(
     {
         WikidataSparqlAdapter.name,
+        DBpediaSparqlAdapter.name,
         PetScanAdapter.name,
         WikitextAdapter.name,
         HtmlScrapeAdapter.name,
@@ -75,6 +78,7 @@ _NEEDS_HTTP = frozenset(
 _BY_SOURCE_TYPE: dict[str, tuple[str, ...]] = {}
 for _cls in (
     WikidataSparqlAdapter,
+    DBpediaSparqlAdapter,
     WikidataDumpAdapter,
     PetScanAdapter,
     WikitextAdapter,

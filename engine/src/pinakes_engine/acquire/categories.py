@@ -24,7 +24,15 @@ import yaml
 VALID_DIMENSIONS = frozenset({"temporal", "geographic", "linguistic", "genetic"})
 #: Source kinds an acquisition adapter may consume.
 VALID_SOURCE_TYPES = frozenset(
-    {"wikidata-sparql", "wikidata-dump", "petscan", "wikitext", "dump", "http"}
+    {
+        "wikidata-sparql",
+        "wikidata-dump",
+        "dbpedia-sparql",
+        "petscan",
+        "wikitext",
+        "dump",
+        "http",
+    }
 )
 
 _REQUIRED_KEYS = ("id", "label", "description", "source", "dimensions")
