@@ -14,6 +14,15 @@ export default defineConfig({
     globals: true,
     include: ["**/*.test.ts"],
     environment: "node",
+    // The `live corpus` suites (export-for-engine, reconciliation-report,
+    // export-entity-grounding, export-insimul-pack, import-from-engine,
+    // data-quality-scorer) each rebuild the WHOLE canonical export in-process rather
+    // than from a fixture — that is what makes them parity tests against the committed
+    // snapshots. Vitest's 5s default was sized for a 6.7k-row corpus; the Glottolog
+    // substrate ingest (113 US-1) took it to ~19k node rows and they began timing out
+    // non-deterministically. 30s is still a real ceiling — a genuine hang fails, a
+    // slow-but-working build does not.
+    testTimeout: 30_000,
   },
   resolve: {
     alias: {

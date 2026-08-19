@@ -11,8 +11,38 @@
 # admitted by the corpus licence gate. The ID column drives a per-record Glottolog URL;
 # unmapped CLDF columns remain in the node overflow rather than being discarded.
 #
+# ---------------------------------------------------------------------------
+# TWO THINGS A REAL GLOTTOLOG RELEASE DOES THAT THE FIXTURE DOES NOT (113 US-1,
+# measured against glottolog-cldf v5.3 on 2026-08-19):
+#
+# 1. **It ships no `Parent_ID` column.** `languages.csv` carries `Family_ID` (the
+#    family ROOT) and nothing else; the immediate parent lives in the release's
+#    `classification` parameter in values.csv, as a slash-separated glottocode path.
+#    The adapter's inference chain is Parent_ID -> ParentID -> Family_ID, so a raw
+#    release would flatten all 26,748 parented languoids onto their 429 family roots
+#    — a two-level star, not a genealogy. `engine/scripts/prepare_glottolog_release.py`
+#    materialises the column from `classification` (the Glottolog analogue of the
+#    WALS/PHOIBLE denormalisation step) and the mapping below then works unchanged.
+#    A future release that ships `Parent_ID` is passed through untouched.
+#
+# 2. **`fuzzy_threshold: "1.0"` — entity resolution is OFF, and it must be.** The
+#    118 US-2 lever, for a Glottolog-specific reason: a glottocode IS the identity, so
+#    two languoids are NEVER the same thing however alike their names read. Measured
+#    on the real 27,177-languoid v5.3 release at the shipped 0.85 Jaro floor, the
+#    Splink pass proposed 320 matched pairs and **destroyed 135 distinct languoids**
+#    (131 dialects, 2 languages — Afghanistan Gorbat, Tequistlateco Chontal — and 2
+#    families, East Chadic A.2 / West Chadic A.2-3). Glottolog's naming is
+#    systematically near-twinned by construction ("Coatlín Mixe" vs "Camotlín Mixe",
+#    "Bura (Espiritu Santo)" vs "Bura (Gor)"), and `lang` cannot save it: only 8,184
+#    of 27,177 languoids carry an ISO 639-3 code, so 18,993 fall in one fuzzy block.
+#    Deduplication against pinakes's own corpus is the RECONCILIATION step
+#    (schema/glottolog_reconcile.py), which is offline, two-key and never auto-merges
+#    — not the ingest's job.
+# ---------------------------------------------------------------------------
+#
 # `source.query` points at the committed fixture release so the job is network-free in
-# CI; repoint it at a full Glottolog CLDF checkout to ingest the catalogue.
+# CI; prepare a full Glottolog CLDF release (above) and repoint it there to ingest the
+# whole catalogue.
 id: glottolog
 label: Language
 description: Glottolog languoid catalogue — languages, families, and dialects with genealogy.
@@ -33,6 +63,7 @@ source:
     language_field.parent_code: Parent_ID
     language_field.lat: Latitude
     language_field.lon: Longitude
+    fuzzy_threshold: "1.0"
 dimensions:
   - linguistic
   - geographic

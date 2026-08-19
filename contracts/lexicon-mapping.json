@@ -495,7 +495,13 @@
         { "column": "region", "property": true },
         { "column": "total_speakers", "property": true },
         { "column": "language_count", "property": true },
-        { "column": "license", "target": "license" }
+        { "column": "license", "target": "license" },
+        { "column": "wikidata_qid", "target": "wikidata_qid" },
+        { "column": "source_url", "target": "source_url" },
+        { "column": "retrieved_at", "target": "retrieved_at" },
+        { "column": "confidence", "target": "confidence" },
+        { "column": "sources", "target": "source" },
+        { "column": "glottocode", "property": true, "note": "Glottolog family-level languoid id; the strong reconciliation key the hand-curated rows predate (113 US-1)" }
       ]
     },
     {

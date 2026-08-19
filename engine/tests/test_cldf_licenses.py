@@ -38,7 +38,11 @@ _CATEGORY_DIR = _PACKAGE_ROOT / "inputs" / "categories"
 
 #: The sources 118 US-1 was asked to establish: Grambank and Concepticon before their
 #: first ingest, PHOIBLE re-verified because its repo/data split was flagged as unclear.
-_D4_SOURCES = {"grambank", "concepticon", "phoible"}
+#: Glottolog joined them in 113 US-1 — its ingest is the substrate run, and both 107's
+#: and 113's own descriptions had asserted the WRONG licence (CC-BY-SA-3.0), so it is
+#: exactly the case this registry exists for: the id is read from the release, not the
+#: tasklist.
+_D4_SOURCES = {"glottolog", "grambank", "concepticon", "phoible"}
 
 
 def test_the_d4_cldf_sources_are_verified_with_their_evidence() -> None:
@@ -104,9 +108,10 @@ def test_committed_categories_stamp_the_registry_license() -> None:
             f"{path.name}: stamps {spec.source.params.get('license')!r} but the "
             f"verified licence for {source!r} is {license_for(source)!r}"
         )
-    # All three D4(a) sources now ship a category (PHOIBLE before 118, Grambank in
-    # US-2, Concepticon in US-3), so the scan can never be vacuously green — and a
-    # registered source that loses its spec fails here rather than going unnoticed.
+    # All four D4(a) sources now ship a category (PHOIBLE before 118, Grambank in
+    # 118 US-2, Concepticon in 118 US-3, Glottolog from 107), so the scan can never be
+    # vacuously green — and a registered source that loses its spec fails here rather
+    # than going unnoticed.
     assert covered == _D4_SOURCES
 
 

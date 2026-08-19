@@ -510,6 +510,38 @@ TSV is the network-free source of truth the write-back + gate replay — CI neve
   `edgesWithUnresolvedEndpoint` ratchet never regresses). Build a `qid → minted-id` map in a first
   pass, then resolve the FK columns in a second pass.
 
+## Engine-derived additions — `acquire-glottolog-additions.ts` (113 US-1)
+
+A third shape of additions producer, for a domain whose acquisition is an **engine ingest**
+rather than a SPARQL query. The networked step is upstream and human-side (download a CLDF
+release → `engine/scripts/prepare_glottolog_release.py` → `pinakes_engine run
+inputs/jobs/glottolog.yml`); this script reads the **built, gitignored corpus**
+(`engine/out/<job>/corpus/nodes/*.tsv`) and curates it into the committed
+`scripts/data/*-additions.tsv` that `--add-rows` replays. Reusable rules it encodes:
+
+- **Reconcile in the producer, not only in `--add-rows`.** `buildCultureAdditions` silently
+  *skips* a candidate whose normalised name already exists (`duplicate-name`), so a producer
+  that emits everything leaves an unexplained gap between `candidates` and `added`. Applying
+  the same cascade **and** the write-back's own `normaliseName` up front made both runs report
+  `0 skipped, 0 conflicts` — every withholding is counted in the producer's own report instead.
+- **Resolve every foreign key through the reconciliation.** A child row's FK must point at the
+  *lexicon id* of its parent — the parent's existing curated id when it matched, the minted id
+  when it is new, **blank** when the parent was withheld. Emitting the upstream key (here a
+  glottocode) raw would dangle for any parent that already existed under a curated id.
+- **A blank FK beats a guessed one.** An ambiguous parent yields a blank cell (a missing edge),
+  never a best-effort match; the count is reported so the loss is visible.
+- Ids still dedup **corpus-wide** (the `ambiguousPinakesIds` ratchet keys on the raw
+  `pinakes_id` across every node type), and the reader must strip Neo4j header suffixes
+  (`csid:ID` → `csid`) and lift unmapped CLDF columns back out of the node `extra` overflow.
+
+**GOTCHA — `coverage-report.ts` used to write to the wrong directory.** Its `JSON_OUT`/`MD_OUT`
+still pointed at a flat `docs/` from before the Diátaxis split, so every run since produced a
+second, *untracked* pair and left the committed
+`docs/reference/coverage-report.json` + `docs/explanation/coverage-report.md` stale (its sibling
+`corpus-tier-report.ts` was already correct). Fixed in 113 US-1. If you add another report
+writer here, copy `corpus-tier-report.ts`'s constants, and check `git status` after the first
+run — an untracked output file beside a tracked one of the same name is the tell.
+
 ## Curated (non-networked) additions — `curate-route-additions.ts` (US-003)
 
 Not every domain is bulk-acquirable. Migration & trade routes need real **geometry** (a GeoJSON

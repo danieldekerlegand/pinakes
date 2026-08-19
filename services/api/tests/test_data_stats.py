@@ -147,8 +147,10 @@ def test_every_dataset_entry_has_the_same_four_required_keys(
 @pytest.mark.parametrize(
     ("name", "expected"),
     [
-        ("Language Families", 543),
-        ("Languages", 1099),
+        # 543 / 1,099 until the Glottolog 5.3 substrate ingest (113 US-1)
+        # appended 4,607 families and 7,599 languages.
+        ("Language Families", 5150),
+        ("Languages", 8698),
         ("Base Words (Concepts)", 1016),
         # 121,633 *lines*, but only 105,768 concept × language cells reach
         # `/api/scraping/coverage` — `loadForms` keys on the pair, so a repeated
@@ -166,8 +168,11 @@ def test_the_live_corpus_row_counts(name: str, expected: int) -> None:
 
 
 def test_the_live_language_coverage() -> None:
+    # `coordinates` is no longer every row: Glottolog gives a point for a language
+    # it has located, and 309 of the appended languoids (families and unlocated
+    # languages) carry none. Blank is the honest cell — a 0,0 would be the Atlantic.
     assert data_stats.language_coverage(LIVE_LEXICONS) == {
-        "coordinates": 1099,
+        "coordinates": 8389,
         "temporal": 0,
         "writingSystem": 0,
     }

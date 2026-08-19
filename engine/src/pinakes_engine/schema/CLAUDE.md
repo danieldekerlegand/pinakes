@@ -129,6 +129,43 @@ report shape (tier encoded in the sample `confidence`: 1.0 glottocode, 0.95 ISO)
 `scripts/reconcile_glottolog.py` (gitignored `out/.../report.{json,md}`); committed summary
 `docs/glottolog-reconciliation.md`.
 
+### What a REAL Glottolog release does that the fixture does not (113 US-1)
+
+`107` shipped the spec against an 8-row hand-written fixture. Running it against
+`glottolog-cldf` **v5.3** (27,177 languoids: 4,853 families / 8,618 languages / 13,706
+dialects) found two things the fixture had papered over. Both generalise: **never trust a
+fixture to tell you what a release's columns are.**
+
+- **The release ships NO `Parent_ID` column.** `languages.csv` carries `Family_ID` — the
+  family *root* — and the immediate parent lives in the `classification` **parameter** of
+  `values.csv`, as a slash-separated glottocode path from the root down to (not including)
+  the languoid. The adapter's inference chain is `Parent_ID → ParentID → Family_ID →
+  Language_ID`, so a raw release silently *succeeds* and flattens all 26,748 parented
+  languoids onto their 429 roots: a two-level star, not a genealogy. The fixture had
+  invented the column. `scripts/prepare_glottolog_release.py` materialises it from
+  `classification` (and passes a release that already ships it straight through) — the
+  Glottolog analogue of the WALS/PHOIBLE denormalisation step, category-side, no adapter
+  code.
+- **Entity resolution must be OFF (`fuzzy_threshold: "1.0"`, the 118 US-2 lever), for a
+  reason that is not Grambank's.** Glottolog nodes *are* entities — but a glottocode IS the
+  identity, and Glottolog carries no internal duplicates, so any merge is a false one.
+  Measured on the real release at the shipped 0.85 Jaro floor: 320 matched pairs and **135
+  distinct languoids destroyed** (131 dialects; the languages *Afghanistan Gorbat* and
+  *Tequistlateco Chontal*; the families *East Chadic A.2* and *West Chadic A.2-3*) —
+  Glottolog names are systematically near-twinned ("Coatlín Mixe" / "Camotlín Mixe"). The
+  `lang` block key cannot save it either: only 8,184 of 27,177 languoids carry an ISO 639-3
+  code, so 18,993 fall in one block. **Dedup against pinakes's own corpus is the
+  reconciliation step, not the ingest's job** — that one is offline, two-key, and never
+  auto-merges.
+
+The **family** half of the reconciliation is its own cascade
+(`reconcile_glottolog_families`): `families.tsv` has no ISO column, so it is **glottocode
+first, then normalised name**, the name tier existing only because the curated family rows
+predate the ingest and are keyed on prose ids (`sino_tibetan__sinitic`). Name folding is
+case + whitespace only — hyphens are meaning-bearing in family names, so `Ta-Ne-Omotic` vs
+`Tane Omotic` is reported `new` for triage rather than guessed into a merge. 113 US-1 added
+a `glottocode` column to `families.tsv` so the *strong* key exists from now on.
+
 ## WALS/PHOIBLE: attribute-fact nodes + language coverage (`typology_reconcile.py`, US-002)
 
 CLDF **enrichment** sources (WALS typology, PHOIBLE phonology — and the same shape will

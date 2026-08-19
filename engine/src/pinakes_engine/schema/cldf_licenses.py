@@ -86,6 +86,34 @@ class VerifiedLicense:
 #: Each entry was read from ``metadata_url`` on ``verified_on``; re-read it (rather
 #: than trusting a README or a secondary summary) before bumping a release.
 CLDF_LICENSES: dict[str, VerifiedLicense] = {
+    "glottolog": VerifiedLicense(
+        source="glottolog",
+        spdx="CC-BY-4.0",
+        declared="https://creativecommons.org/licenses/by/4.0/",
+        release=(
+            "Glottolog 5.3 as CLDF (glottolog/glottolog-cldf v5.3, "
+            "Glottolog database 5.3)"
+        ),
+        metadata_url=(
+            "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.3/cldf/"
+            "cldf-metadata.json"
+        ),
+        verified_on="2026-08-19",
+        note=(
+            "LICENCE CORRECTION carried by Decision D4(a) and executed here (113 "
+            "US-1): tasklists 107 and 113 were originally written stating Glottolog "
+            "is CC-BY-SA-3.0. It is not, and stamping it share-alike would have "
+            "propagated a duty the licence does not impose onto the permissive core. "
+            "The v5.3 release's own `cldf/cldf-metadata.json` declares "
+            '`"dc:license": "https://creativecommons.org/licenses/by/4.0/"`, its '
+            'top-level `metadata.json` declares `"license": "CC-BY-4.0"`, and the '
+            "repository ships the CC BY 4.0 legal code as LICENSE — three agreeing "
+            "statements, no repo/data split to resolve. Note the release's own "
+            '`dc:title` is stale ("Glottolog database 5.2.1 as CLDF") while '
+            "`metadata.json`, the CHANGELOG and the tag all read 5.3; that is an "
+            "upstream title bug and does not touch the licence."
+        ),
+    ),
     "grambank": VerifiedLicense(
         source="grambank",
         spdx="CC-BY-4.0",

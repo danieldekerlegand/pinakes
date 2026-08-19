@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.3.0",
+  "schemaVersion": "1.4.0",
   "source": "pinakes",
   "cascade": [
     "wikidata_qid",
@@ -9,8 +9,8 @@
     "fuzzy name"
   ],
   "totals": {
-    "nodes": 6722,
-    "matched": 2461,
+    "nodes": 18928,
+    "matched": 14667,
     "ambiguous": 297,
     "likelyNew": 3964
   },
@@ -66,15 +66,15 @@
     },
     {
       "type": "language",
-      "count": 1099,
-      "matched": 971,
+      "count": 8698,
+      "matched": 8570,
       "ambiguous": 60,
       "likelyNew": 68
     },
     {
       "type": "language-family",
-      "count": 543,
-      "matched": 0,
+      "count": 5150,
+      "matched": 4607,
       "ambiguous": 45,
       "likelyNew": 498
     },
@@ -137,12 +137,12 @@
   ],
   "keyCoverage": {
     "languages": {
-      "total": 1099,
-      "withIso639": 1031,
-      "withGlottocode": 576
+      "total": 8698,
+      "withIso639": 7876,
+      "withGlottocode": 8175
     },
     "withWikidataQid": 2042,
-    "withRegion": 2701,
+    "withRegion": 14817,
     "duplicateCsidsDropped": 0
   },
   "ambiguities": [

@@ -20,13 +20,23 @@ import {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
-const JSON_OUT = path.join(REPO_ROOT, "docs", "coverage-report.json");
-const MD_OUT = path.join(REPO_ROOT, "docs", "coverage-report.md");
+// The two committed artifacts, at the paths the docstring above names and the live-corpus
+// parity test reads. They used to be written to a flat `docs/` (pre-Diátaxis), so every run
+// since silently produced a second, untracked pair and left the committed ones stale — found
+// regenerating the snapshots for the Glottolog substrate ingest (113 US-1). Its sibling
+// `corpus-tier-report.ts` already writes to the split layout; these now match it.
+const JSON_OUT = path.join(REPO_ROOT, "docs", "reference", "coverage-report.json");
+const MD_OUT = path.join(REPO_ROOT, "docs", "explanation", "coverage-report.md");
 
 /** Pure: renders the coverage report as a Markdown document (deterministic). */
 export function renderMarkdown(report: CoverageReport): string {
   const lines: string[] = [];
   lines.push("# Data Coverage Report");
+  lines.push("");
+  // The docs/explanation/ status banner, emitted rather than hand-maintained: the file is
+  // regenerated on every data change, so a hand-written "Updated:" date would be a lie by
+  // the next run. Freshness is the git history of this file.
+  lines.push("> **Status:** Current · **Owner:** pinakes · _generated — do not hand-edit_");
   lines.push("");
   lines.push(
     "Actual lexicon row counts vs the roadmap / data-population targets per domain. " +

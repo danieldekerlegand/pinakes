@@ -33,6 +33,11 @@ import sys
 from pathlib import Path
 
 from pinakes_engine.schema.glottolog_reconcile import (
+    LANGUAGE_LEVEL,
+    read_glottolog_nodes_by_level,
+    read_language_lexicon,
+    reconcile_glottolog,
+    reconcile_glottolog_against_families,
     reconcile_glottolog_against_languages,
     render_markdown,
 )
@@ -45,6 +50,7 @@ DEFAULT_CORPUS_NODES = (
     _PACKAGE_ROOT / "out" / "glottolog" / "corpus" / "nodes" / "language.tsv"
 )
 DEFAULT_LEXICON = _REPO_ROOT / "data" / "source" / "lexicons" / "languages.tsv"
+DEFAULT_FAMILIES = _REPO_ROOT / "data" / "source" / "lexicons" / "families.tsv"
 DEFAULT_OUT_DIR = _PACKAGE_ROOT / "out" / "glottolog" / "reconciliation"
 
 
@@ -52,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus-nodes", type=Path, default=DEFAULT_CORPUS_NODES)
     parser.add_argument("--lexicon", type=Path, default=DEFAULT_LEXICON)
+    parser.add_argument("--families", type=Path, default=DEFAULT_FAMILIES)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = parser.parse_args(argv)
 
@@ -73,9 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(summary.to_dict(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    (args.out_dir / "report.md").write_text(
-        render_markdown(summary), encoding="utf-8"
-    )
+    (args.out_dir / "report.md").write_text(render_markdown(summary), encoding="utf-8")
 
     print(
         f"glottolog reconcile: ingested={summary.incoming_total} "
@@ -84,6 +89,53 @@ def main(argv: list[str] | None = None) -> int:
         f"union_distinct={summary.union_distinct}"
     )
     print(f"wrote {args.out_dir}/report.json + report.md")
+
+    # The whole-catalogue report above counts dialects too. The curated spine 119 audits
+    # is languages + families, so each level is also reported on its own — a
+    # matched count over 27k languoids would otherwise read as coverage of the
+    # 1,099 curated language rows that it is not.
+    by_level = read_glottolog_nodes_by_level(args.corpus_nodes)
+    language_level = reconcile_glottolog(
+        by_level.get(LANGUAGE_LEVEL, []), read_language_lexicon(args.lexicon)
+    )
+    (args.out_dir / "languages.report.json").write_text(
+        json.dumps(language_level.to_dict(), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    (args.out_dir / "languages.report.md").write_text(
+        render_markdown(language_level), encoding="utf-8"
+    )
+    print(
+        f"glottolog language-level reconcile: ingested={language_level.incoming_total} "
+        f"existing={language_level.existing_total} matched={language_level.matched} "
+        f"new={language_level.new} ambiguous={language_level.ambiguous} "
+        f"union_distinct={language_level.union_distinct}"
+    )
+    print(f"wrote {args.out_dir}/languages.report.json + languages.report.md")
+
+    # The family half runs its own cascade against its own lexicon: families.tsv has no
+    # ISO code, so the fallback tier is the normalised name (see
+    # ``reconcile_glottolog_families``). Skipped, not faked, when that file is absent.
+    if args.families.is_file():
+        families = reconcile_glottolog_against_families(
+            args.corpus_nodes, args.families
+        )
+        (args.out_dir / "families.report.json").write_text(
+            json.dumps(families.to_dict(), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        (args.out_dir / "families.report.md").write_text(
+            render_markdown(families), encoding="utf-8"
+        )
+        print(
+            f"glottolog families reconcile: ingested={families.incoming_total} "
+            f"existing={families.existing_total} matched={families.matched} "
+            f"new={families.new} ambiguous={families.ambiguous} "
+            f"union_distinct={families.union_distinct}"
+        )
+        print(f"wrote {args.out_dir}/families.report.json + families.report.md")
+    else:
+        print(f"note: no families lexicon at {args.families}; family half skipped")
     return 0
 
 

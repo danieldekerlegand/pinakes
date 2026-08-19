@@ -54,7 +54,7 @@ partition by licence class (see *License-partitioned redistribution* below).
 
 | Dataset | Version | License (SPDX) | Obligations | Coverage | Category / report |
 | --- | --- | --- | --- | --- | --- |
-| **Glottolog** languoid catalogue (CLDF) | v5.x CLDF release | `CC-BY-4.0` | Attribute Glottolog | Languoids as `Language`/`LanguageFamily` nodes with `DESCENDS_FROM` hierarchy | `categories/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../../engine/docs/glottolog-reconciliation.md) |
+| **Glottolog** languoid catalogue (CLDF) | **5.3** CLDF release (`glottolog/glottolog-cldf` v5.3) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below; **not** CC-BY-SA, which two tasklist descriptions had asserted) | Attribute Glottolog | **27,177 languoids** — 4,853 families, 8,618 languages, 13,706 dialects — with the real immediate-parent `DESCENDS_FROM` genealogy (26,748 edges); the language + family spine also lands in `data/source/lexicons/{languages,families}.tsv` (113 US-1) | `categories/glottolog.yml`, `jobs/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../../engine/docs/glottolog-reconciliation.md) |
 | **WALS** (World Atlas of Language Structures, CLDF) | 2020 CLDF release | `CC-BY-4.0` | Attribute WALS | Structural typology feature-facts keyed by glottocode | `categories/wals.yml`; [`docs/wals-phoible-reconciliation.md`](../../engine/docs/wals-phoible-reconciliation.md) |
 | **Grambank** grammatical features (CLDF) | v1.0 CLDF release (`grambank/grambank` v1.0.2) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Grambank | 195 binary/ordinal feature-facts x 2,467 languoids = **441,663 datapoints**, keyed by glottocode (the release ships **no** ISO 639-3 codes) | `categories/grambank.yml`, `jobs/grambank.yml`; [`docs/grambank-reconciliation.md`](../../engine/docs/grambank-reconciliation.md) |
 | **Concepticon** concept sets (CLDF Wordlist) | v3.4.0 CLDF release (`concepticon/concepticon-cldf`, from `concepticon-data` v3.4.0) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Concepticon | **4,034 concept sets** as `ConceptSet` nodes (gloss + definition + semantic field), the catalogue `words-base.tsv` was informally transcribed from; cross-linguistic, so no language key | `categories/concepticon.yml`, `jobs/concepticon.yml`; [`docs/concepticon-reconciliation.md`](../../engine/docs/concepticon-reconciliation.md) |
@@ -68,18 +68,20 @@ never assumed for "all of Lexibank". Per-source coverage numbers (facts / langua
 matched vs new) live in each committed reconciliation report linked above; the packaged corpus's
 per-licence-class record counts live in the release manifest's `licenses` block.
 
-## CLDF release licence verification (D4(a) — tasklist 118 US-1)
+## CLDF release licence verification (D4(a) — tasklists 118 US-1, 113 US-1)
 
 Decision D4(a) ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
 §2) makes the published CLLD datasets the linguistics substrate, and 117 moved licence
 tiering to **admission** — so each dataset's SPDX id must be established from **its own CLDF
 release metadata** *before* any record is ingested, never from a README, a sibling dataset, or
-a secondary summary. The verification below was performed on **2026-08-18**; the machine-readable
-form (with the same citations) is
-`engine/src/pinakes_engine/schema/cldf_licenses.py`, pinned by `engine/tests/test_cldf_licenses.py`.
+a secondary summary. The verifications below were performed on **2026-08-18** (Grambank, Concepticon, PHOIBLE)
+and **2026-08-19** (Glottolog, before its substrate ingest); the machine-readable form (with the
+same citations) is `engine/src/pinakes_engine/schema/cldf_licenses.py`, pinned by
+`engine/tests/test_cldf_licenses.py`.
 
 | Source | Release verified | Declared `dc:license` | SPDX stamped | Read from |
 | --- | --- | --- | --- | --- |
+| **Glottolog** | Glottolog 5.3 as CLDF (`glottolog/glottolog-cldf` v5.3) | `https://creativecommons.org/licenses/by/4.0/` | `CC-BY-4.0` (attribution — permissive core) | [`cldf/cldf-metadata.json`](https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.3/cldf/cldf-metadata.json) |
 | **Grambank** | Grambank v1.0 (repo `grambank/grambank` v1.0.2) | `https://creativecommons.org/licenses/by/4.0/` | `CC-BY-4.0` (attribution) | [`cldf/StructureDataset-metadata.json`](https://raw.githubusercontent.com/grambank/grambank/master/cldf/StructureDataset-metadata.json) |
 | **Concepticon** | CLLD Concepticon as CLDF dataset — `concepticon-data` v3.4.0 (`concepticon/concepticon-cldf` v3.4.0-1-g568d3f1) | `{"url": "https://creativecommons.org/licenses/by/4.0/", "name": "Creative Commons Attribution 4.0 International License"}` | `CC-BY-4.0` (attribution) | [`cldf/Wordlist-metadata.json`](https://raw.githubusercontent.com/concepticon/concepticon-cldf/master/cldf/Wordlist-metadata.json) |
 | **PHOIBLE** (re-verified) | PHOIBLE 2.0.1 (`cldf-datasets/phoible` v2.0.1-1-g7cde4cb, generated from `phoible/dev` v2.0-54-g435f657) | `https://creativecommons.org/licenses/by/4.0/` — **conflicts with the publisher's own portal**, see below | `CC-BY-SA-3.0` (share-alike — unchanged) | [`cldf/StructureDataset-metadata.json`](https://raw.githubusercontent.com/cldf-datasets/phoible/master/cldf/StructureDataset-metadata.json) |
@@ -90,6 +92,19 @@ classify `unknown` at admission. **No source is currently blocked as unverified*
 (`UNVERIFIED_CLDF_SOURCES` is empty); a source whose licence could not be established from its
 own release metadata would be recorded there and would **not** be ingested — an unverifiable
 licence is fail-closed `unknown`, i.e. all-rights-reserved, not a permissive default.
+
+**Glottolog — a licence two tasklists had wrong.** The `107` and `113` tasklist descriptions
+both stated Glottolog is `CC-BY-SA-3.0`. It is not, and the error is not cosmetic: stamping a
+27,177-row substrate share-alike would have propagated a duty the licence does not impose onto
+the permissive core, and — because 117 stores the tier at admission — the mistake would have been
+unrepairable downstream. Three of Glottolog's own statements agree on `CC-BY-4.0`: the CLDF
+release's `dc:license` (the deed URL, cited above), the release's top-level
+[`metadata.json`](https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.3/metadata.json)
+(`"license": "CC-BY-4.0"`), and the repository's `LICENSE`, which is the CC BY 4.0 legal code.
+There is no repo-vs-data split to resolve. One upstream oddity worth recording so a future
+re-verification is not alarmed by it: the v5.3 release's `dc:title` still reads *"Glottolog
+database 5.2.1 as CLDF"* while `metadata.json`, the `CHANGELOG` and the git tag all read 5.3 —
+a stale title, not a licence or content discrepancy.
 
 **Concepticon — the open question, closed.** The curation repository
 `concepticon/concepticon-data` carries **no LICENSE file** (`raw.githubusercontent.com` returns
@@ -285,6 +300,8 @@ When adding a new dataset:
 
 *Last updated: 2026-08-19 — Concepticon concept sets ingested as a graph-side breadth source
 and reconciled against `words-base.tsv` (D4(a), tasklist 118 US-3).
+2026-08-19 — Glottolog 5.3 licence verified `CC-BY-4.0` (correcting the CC-BY-SA-3.0 both
+107's and 113's descriptions asserted) ahead of the substrate ingest (D4(a), tasklist 113 US-1).
 2026-08-18 — CLDF release licence verification for Grambank, Concepticon and
 (re-verified) PHOIBLE, incl. the PHOIBLE repo-vs-data split (D4(a), tasklist 118 US-1).
 2026-07-13 — Phase-4 graph-side breadth sources (Glottolog, WALS, PHOIBLE, Lexibank/ABVD,

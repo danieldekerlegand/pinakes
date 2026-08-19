@@ -121,7 +121,15 @@
             ]
           },
           "timeOrigin": {
-            "kind": "string"
+            "kind": "union",
+            "of": [
+              {
+                "kind": "string"
+              },
+              {
+                "kind": "null"
+              }
+            ]
           },
           "timeEnd": {
             "kind": "union",

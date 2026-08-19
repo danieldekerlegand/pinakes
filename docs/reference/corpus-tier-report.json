@@ -1,5 +1,5 @@
 {
-  "totalNodeRows": 6722,
+  "totalNodeRows": 18928,
   "graphTier": "curated",
   "byTier": [
     {
@@ -22,11 +22,11 @@
     },
     {
       "tier": "quarantine",
-      "nodeRows": 4680,
+      "nodeRows": 16886,
       "withWikidataQid": 0,
-      "withSourceUrl": 24,
-      "withConfidence": 122,
-      "avgConfidence": 0.8746,
+      "withSourceUrl": 12230,
+      "withConfidence": 12328,
+      "avgConfidence": 0.8007,
       "fullyProvenanced": 0
     },
     {
@@ -53,7 +53,7 @@
     "containedNodeRows": 0,
     "syntheticFraction": 0
   },
-  "autoAdmissionReadyRate": 0.3038,
+  "autoAdmissionReadyRate": 0.1079,
   "files": [
     {
       "file": "archaeological-cultures.tsv",
@@ -124,7 +124,7 @@
     {
       "file": "families.tsv",
       "node": "language-family",
-      "nodeRows": 543,
+      "nodeRows": 5150,
       "autoAdmissionReady": 0
     },
     {
@@ -136,7 +136,7 @@
     {
       "file": "languages.tsv",
       "node": "language",
-      "nodeRows": 1099,
+      "nodeRows": 8698,
       "autoAdmissionReady": 552
     },
     {
