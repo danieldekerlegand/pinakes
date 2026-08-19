@@ -414,7 +414,7 @@ KINP identifier forms, and the §7.1 licence-class policy. Consumed by
   keeps its `Q` — an external authority's local id is not ours to lowercase. Our own locals are
   lowercased + percent-encoded by `csidToKinpCurie` per `docs/reference/canonical-schema.md` §3.1.
 
-## Wikibase property ontology — `wikibase-mapping.json` + `wikibase-mapping.ts` (121 US-1)
+## Wikibase property ontology — `wikibase-mapping.json` + `wikibase-mapping.ts` (121 US-1/US-2)
 
 Where every element of `canonical-schema.json` lands in the Wikibase data model — the
 D4(b) step-2 design. Prose companion: `docs/reference/wikibase-property-ontology.md`.
@@ -444,6 +444,23 @@ D4(b) step-2 design. Prose companion: `docs/reference/wikibase-property-ontology
   nothing. That is recorded as a known limitation, not worked around silently.
 - **Property/item keys here are stable KEYS, never `P<n>`/`Q<n>`.** A deployment mints
   its own ids; the bootstrap resolves keys to ids by label. Nothing may key on a `Q<n>`.
+- **US-2 added three blocks and a query directory.** `identity.resolution` (how a csid
+  and a QID resolve, the entity-map stability rule, the three minting paths),
+  `licenceModel` (the 117 tier as a reference snak, the partitions and their queries) and
+  `downstreamContract` (per consumer: what must change, what must not). The validator now
+  also fails when the licence partitions are not disjoint and total over the stored tiers,
+  when a minting path is missing, or when a consumer states only half its obligations.
+- **`contracts/wikibase-queries/*.rq` are TEMPLATES, and contracts stays fs-free.** A
+  deployment mints its own ids, so the files carry `{{P:key}}` / `{{Q:group:key}}` /
+  `{{V:binding}}` / `{{PREFIXES}}` placeholders. The contract only *declares* their paths —
+  reading and rendering them lives in `scripts/wikibase-roundtrip.ts`, because `web/`
+  imports `@contracts` and a `node:fs` import here would break the client build.
+- **The licence tier is a REFERENCE snak, and a statement's effective tier is the LEAST
+  restrictive of its references.** A licence belongs to the source, so a claim with two
+  sources has two; one permissive reference is enough to redistribute the claim (the
+  restricted reference block is dropped, not the statement). That is the inverse of
+  `license_gate.most_restrictive_license`, which is right for a *derived* edge and wrong
+  for a claim with independent warrants — do not "align" them.
 
 ## Express → FastAPI parity baseline — `parity/` (30-api-shell-parity US-1; FROZEN by 80-cutover US-2)
 

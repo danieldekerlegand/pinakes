@@ -1,0 +1,23 @@
+# The permissive core: exactly the statements that may enter a redistributable partition.
+#
+# `licenceModel.partitions.permissive-core` = the `core` tier (117's public-domain +
+# attribution admission) and the `unstamped` tier (structural rows with no third-party
+# content). A statement qualifies on ONE permissive reference block: its effective tier is
+# the least restrictive of its references, because a single free warrant is enough to
+# redistribute the claim (`licenceModel.statementTierRule`).
+#
+# The tier is a reference snak, not a statement property, because a licence belongs to the
+# SOURCE — but the selection is still per statement, which is what makes the tier a
+# first-class queryable attribute of the claim rather than a note attached to a row.
+#
+# Statement nodes are not rdf:typed by `infra/wikibase_rdf.py`, so `wikibase:rank` +
+# `prov:wasDerivedFrom` is what identifies one.
+{{PREFIXES}}
+SELECT DISTINCT ?entity ?csid ?statement WHERE {
+  ?statement wikibase:rank ?rank ;
+             prov:wasDerivedFrom ?reference .
+  ?reference pr:{{P:licence-tier}} ?tier .
+  VALUES ?tier { wd:{{Q:licence-tier:core}} wd:{{Q:licence-tier:unstamped}} }
+  ?entity ?statementProperty ?statement .
+  ?entity wdt:{{P:csid}} ?csid .
+}

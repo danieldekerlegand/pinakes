@@ -1,0 +1,26 @@
+# The restricted partition: exactly the share-alike / non-commercial statements, i.e. the
+# ones an export of the permissive core must leave out.
+#
+# `licenceModel.partitions.restricted` = the `share-alike` and `non-commercial` tiers. The
+# FILTER NOT EXISTS is the whole point: a statement that ALSO carries a permissive
+# reference is redistributable under that freer warrant, so it belongs to the permissive
+# core and must not be excluded here. Dropping the restricted reference BLOCK loses
+# nothing; dropping the statement would lose the claim. Without the filter the two result
+# sets would overlap and a redistributable fact would be silently withheld.
+#
+# `unknown` and `contained` are not in either partition — they are never published at all
+# (`licenceModel.partitions.withheld`), which is an admission decision, not a
+# redistribution one.
+{{PREFIXES}}
+SELECT DISTINCT ?entity ?csid ?statement ?tier WHERE {
+  ?statement wikibase:rank ?rank ;
+             prov:wasDerivedFrom ?reference .
+  ?reference pr:{{P:licence-tier}} ?tier .
+  VALUES ?tier { wd:{{Q:licence-tier:share-alike}} wd:{{Q:licence-tier:non-commercial}} }
+  FILTER NOT EXISTS {
+    ?statement prov:wasDerivedFrom/pr:{{P:licence-tier}} ?permissive .
+    FILTER(?permissive IN (wd:{{Q:licence-tier:core}}, wd:{{Q:licence-tier:unstamped}}))
+  }
+  ?entity ?statementProperty ?statement .
+  ?entity wdt:{{P:csid}} ?csid .
+}

@@ -1,0 +1,27 @@
+# csid -> entity, and (QID, class) -> entity: the two keys must reach the ONE entity.
+#
+# The csid is the corpus primary key and the Wikibase `Q<n>` is an internal handle the
+# store mints (`identity.entityIdIsMinted`), so resolution is a query, not a convention.
+# A QID-anchored csid (`cs:<type>:Q<n>`) states the same identity twice and both branches
+# below must bind the same `?entity`; an alias-minted csid has no `{{P:wikidata-qid}}`
+# statement at all and resolves through the first branch alone.
+#
+# The QID branch is constrained by the anchor class ON PURPOSE. A QID anchors at most one
+# entity per node type, not one entity overall — 14 QIDs in the corpus are carried by rows
+# of two canonical types (`knownLimitations.qid-anchor-not-globally-unique`), so an
+# unconstrained QID lookup would be ambiguous for them.
+#
+# Bindings: {{V:csid}} the csid, {{V:qid}} the bare QID, {{V:class}} the node-type class item.
+{{PREFIXES}}
+SELECT DISTINCT ?entity ?csid ?qid WHERE {
+  {
+    ?entity wdt:{{P:csid}} "{{V:csid}}" .
+  }
+  UNION
+  {
+    ?entity wdt:{{P:wikidata-qid}} "{{V:qid}}" ;
+            wdt:{{P:instance-of}} wd:{{V:class}} .
+  }
+  ?entity wdt:{{P:csid}} ?csid .
+  OPTIONAL { ?entity wdt:{{P:wikidata-qid}} ?qid }
+}

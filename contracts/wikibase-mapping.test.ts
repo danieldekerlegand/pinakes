@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   WIKIBASE_MAPPING,
@@ -7,8 +7,11 @@ import {
   CONSENSUS_DEPRECATED_CEILING,
   CONSENSUS_PREFERRED_FLOOR,
   assertValidWikibaseMapping,
+  downstreamConsumer,
   edgeColumnMapping,
+  effectiveLicenceTier,
   itemClassGroup,
+  licencePartitionFor,
   nodeColumnMapping,
   propertiesInPosition,
   propertyForEdgeToken,
@@ -491,5 +494,199 @@ describe("the property registry a bootstrap creates (121 US-1)", () => {
     for (const limitation of WIKIBASE_MAPPING.knownLimitations) {
       expect(limitation.workaround.length, limitation.id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("csid identity survives the migration (121 US-2 AC-1)", () => {
+  const resolution = WIKIBASE_MAPPING.identity.resolution;
+
+  it("keeps both keys as external-id statements on the entity", () => {
+    for (const key of [
+      WIKIBASE_MAPPING.identity.csidProperty,
+      WIKIBASE_MAPPING.identity.qidAnchorProperty,
+    ]) {
+      const declared = wikibaseProperty(key)!;
+      expect(declared.datatype, key).toBe("external-id");
+      expect(declared.positions, key).toContain("statement");
+    }
+    // The entity id stays the store's, so resolution stays a query.
+    expect(WIKIBASE_MAPPING.identity.entityIdIsMinted).toBe(true);
+    expect(
+      WIKIBASE_MAPPING.knownLimitations.map((l) => l.id),
+    ).toContain("entity-id-not-csid");
+  });
+
+  it("places all three csid minting paths, including the QID-free one", () => {
+    expect(resolution.mintingPaths.map((p) => p.path)).toEqual([
+      "qid-anchored",
+      "alias-anchored",
+      "name-anchored",
+    ]);
+    const alias = resolution.mintingPaths.find((p) => p.path === "alias-anchored")!;
+    // The alias-minted rows are the majority; a QID-keyed migration would lose them.
+    expect(alias.nodeRows).toBeGreaterThan(
+      resolution.mintingPaths.find((p) => p.path === "qid-anchored")!.nodeRows,
+    );
+    expect(resolution.query.endsWith(".rq")).toBe(true);
+  });
+
+  it("gives identity statements the anchor statement's reference block", () => {
+    // Otherwise the no-unreferenced-statement rule would exclude them, and a
+    // permissive-core export would carry facts unresolvable by their own key.
+    expect(resolution.referenceRule).toContain("SAME reference block");
+    const example = WIKIBASE_MAPPING.workedExamples.find(
+      (e) => e.id === "temporal-and-geographic-qualifiers",
+    ) as unknown as {
+      statements: { role?: string; reference?: unknown }[];
+    };
+    for (const statement of example.statements) {
+      if (statement.role === "identity" || statement.role === "identity-anchor") {
+        expect(statement.reference).toBe("same-as-anchor-statement");
+      }
+    }
+  });
+
+  it("is the drift gate: dropping a minting path fails", () => {
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((draft) => {
+          (draft.identity.resolution as { mintingPaths: unknown[] }).mintingPaths =
+            draft.identity.resolution.mintingPaths.filter(
+              (p) => p.path !== "name-anchored",
+            );
+        }),
+      ),
+    ).toThrow(/name-anchored csid minting path/);
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((draft) => {
+          (draft.identity.resolution as { query: string }).query =
+            "an inline query string";
+        }),
+      ),
+    ).toThrow(/not a committed .rq fixture/);
+  });
+});
+
+describe("the licence tier is a first-class statement attribute (121 US-2 AC-2)", () => {
+  const licence = WIKIBASE_MAPPING.licenceModel;
+
+  it("carries the 117 tier as an item drawn from the stored-tier vocabulary", () => {
+    const tierProperty = wikibaseProperty(licence.tierProperty)!;
+    expect(tierProperty.datatype).toBe("wikibase-item");
+    expect(tierProperty.positions).toContain(licence.position);
+    const group = itemClassGroup(licence.itemClassGroup)!;
+    expect(group.valueOf).toBe(licence.tierProperty);
+    for (const tier of EGRESS_POLICY.licensePolicy.storedTiers) {
+      expect(group.members.some((m) => m.key === tier), tier).toBe(true);
+    }
+    // The SPDX id rides along, so the tier can be audited against its input.
+    expect(wikibaseProperty(licence.spdxProperty)!.positions).toContain(licence.position);
+  });
+
+  it("partitions every stored tier exactly once", () => {
+    const group = itemClassGroup(licence.itemClassGroup)!;
+    const placed = Object.values(licence.partitions).flatMap((p) => p.tiers);
+    expect([...placed].sort()).toEqual(group.members.map((m) => m.key).sort());
+    for (const member of group.members) {
+      expect(licencePartitionFor(member.key), member.key).toBeDefined();
+    }
+    expect(licence.partitions["permissive-core"].tiers).toContain("core");
+    expect(licence.partitions["restricted"].tiers).toEqual([
+      "share-alike",
+      "non-commercial",
+    ]);
+    // Withheld tiers are an admission decision, so they get no redistribution query.
+    expect(licence.partitions["withheld"].query).toBeNull();
+    for (const name of ["permissive-core", "restricted"]) {
+      expect(licence.partitions[name].query, name).toMatch(
+        /^contracts\/wikibase-queries\/.+\.rq$/,
+      );
+    }
+  });
+
+  it("resolves a statement's tier from its least restrictive reference", () => {
+    // A licence belongs to the source, so a claim with two sources has two.
+    expect(licence.position).toBe("reference");
+    expect(licence.restrictivenessOrder[0]).toBe("unstamped");
+    expect(licence.restrictivenessOrder.at(-1)).toBe("contained");
+    expect(effectiveLicenceTier(["non-commercial", "core"])).toBe("core");
+    expect(licencePartitionFor(effectiveLicenceTier(["non-commercial", "core"])!)).toBe(
+      "permissive-core",
+    );
+    expect(licencePartitionFor(effectiveLicenceTier(["non-commercial"])!)).toBe(
+      "restricted",
+    );
+    expect(() => effectiveLicenceTier(["invented-tier"])).toThrow(/unknown licence tier/);
+  });
+
+  it("is the drift gate: an unplaced, doubly-placed or unordered tier fails", () => {
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((draft) => {
+          (draft.licenceModel.partitions["restricted"] as { tiers: string[] }).tiers = [
+            "share-alike",
+          ];
+        }),
+      ),
+    ).toThrow(/licence tier non-commercial is in no partition/);
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((draft) => {
+          (draft.licenceModel.partitions["withheld"] as { tiers: string[] }).tiers = [
+            "unknown",
+            "contained",
+            "core",
+          ];
+        }),
+      ),
+    ).toThrow(/licence tier core is in more than one partition/);
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((draft) => {
+          (draft.licenceModel as { restrictivenessOrder: string[] }).restrictivenessOrder =
+            ["core", "share-alike"];
+        }),
+      ),
+    ).toThrow(/restrictivenessOrder is not total/);
+  });
+});
+
+describe("what downstream must and must not change (121 US-2 AC-3)", () => {
+  const downstream = WIKIBASE_MAPPING.downstreamContract;
+
+  it("names every consumer of the shared id-space", () => {
+    for (const consumer of ["lugh corpus export", "insimul pack", "KGP grounding packs"]) {
+      expect(downstreamConsumer(consumer), consumer).toBeDefined();
+    }
+    for (const consumer of downstream.consumers) {
+      // A real, resolvable artifact — a consumer named without one is a promise
+      // nobody can check.
+      expect(
+        existsSync(resolve(process.cwd(), consumer.artifact)),
+        consumer.artifact,
+      ).toBe(true);
+      expect(consumer.mustNotChange.length).toBeGreaterThan(0);
+      expect(consumer.mustChange.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("states the cs: id-space is shared data, not a refactor surface", () => {
+    expect(downstream.invariant).toMatch(/corpus migration, not a refactor/);
+    expect(downstream.mustNotChange.join(" ")).toContain("cs:<type>:<local>");
+    // And that the store's own ids are not a key anyone may adopt.
+    expect(downstream.mustNotAdopt.join(" ")).toMatch(/Q<n>/);
+    expect(downstream.mustNotAdopt.join(" ")).toMatch(/P<n>/);
+  });
+
+  it("is the drift gate: a consumer that states only half fails", () => {
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((draft) => {
+          (draft.downstreamContract.consumers[0] as { mustChange: string[] }).mustChange =
+            [];
+        }),
+      ),
+    ).toThrow(/does not state both what must change and what must not/);
   });
 });

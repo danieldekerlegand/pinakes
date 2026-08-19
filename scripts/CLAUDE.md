@@ -846,6 +846,28 @@ The per-column authority table (`SPINE_FIELD_AUTHORITY`) is rendered into **both
 and `docs/reference/canonical-schema.md` §9.4, and the test asserts the committed §9.4 is that
 render verbatim — so a hand-edit of the schema reference is a red test rather than a silent
 divergence between what the schema says and what the audit counts.
+## Wikibase csid round trip + licence partitions — `wikibase-roundtrip.ts` (121 US-2)
+
+The proof that the D4(b) migration cannot break identity, and the only place the committed
+SPARQL fixtures in `contracts/wikibase-queries/` are read and rendered. Pure — no Wikibase,
+no network; run it with `npx tsx scripts/wikibase-roundtrip.ts` for a one-line summary.
+
+- **It mints csids with the export's own `mintCsid`**, imported from `export-for-engine.ts`.
+  Re-implementing it would prove the round trip of a second id-space rather than of the
+  corpus's, which is the one thing the proof must not do.
+- **Coverage is the whole node corpus** (6722 rows across 24 lexicons), not a slice —
+  2042 QID-anchored and 4680 alias-minted. The alias-minted majority is the population a
+  QID-keyed migration would silently lose, so it is asserted explicitly.
+- **`entityForQid` can be AMBIGUOUS and says so.** A QID anchors one entity *per node type*
+  (`cs:<type>:<QID>`), and 14 corpus QIDs are carried by two types. It returns every
+  candidate rather than picking one; constrain it with the node type to get a single answer.
+- **Entity-id stability lives in the import path, not the store.** `buildEntityIndex(rows,
+  existing)` reuses every recorded csid → `Q<n>` binding and mints only for unseen csids;
+  Wikibase itself would happily create a second item for the same csid.
+- **`licenceTierForSpdx` is an offline mirror of `license_gate.admission_for`, not an
+  authority.** The tier is an admission decision (117); the real import reads it from
+  admission. The test pins this function against the engine's `_SPDX_TO_CLASS` table by
+  parsing `license_class.py`, so a registered id cannot diverge unnoticed.
 
 ## Reconciliation dry-run (US-005)
 

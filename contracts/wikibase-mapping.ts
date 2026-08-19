@@ -140,6 +140,88 @@ export interface WikibaseEdgeTypeMapping {
   readonly edgeToken: string;
 }
 
+/** One of the three deterministic csid minting paths (`idScheme`). */
+export interface WikibaseMintingPath {
+  readonly path: "qid-anchored" | "alias-anchored" | "name-anchored";
+  readonly localPart: string;
+  readonly example: string;
+  /** Node rows in `data/source/lexicons` taking this path; re-measured by the harness test. */
+  readonly nodeRows: number;
+  readonly rule: string;
+}
+
+/** How a csid and a QID resolve to an entity, and how that stays stable (121 US-2). */
+export interface WikibaseIdentityResolution {
+  /** The committed SPARQL fixture that resolves either key. */
+  readonly query: string;
+  readonly byCsid: string;
+  readonly byQid: string;
+  readonly referenceRule: string;
+  readonly qidScope: {
+    readonly rule: string;
+    readonly measured: string;
+    readonly resolverBehaviour: string;
+    readonly pinnedBy: string;
+  };
+  readonly entityMap: {
+    readonly artifact: string;
+    readonly producedBy: string;
+    readonly rule: string;
+    readonly recoverable: string;
+  };
+  readonly mintingPaths: readonly WikibaseMintingPath[];
+  readonly harness: {
+    readonly module: string;
+    readonly test: string;
+    readonly claim: string;
+    readonly coverage: string;
+  };
+}
+
+/** One redistribution partition over the stored licence tiers. */
+export interface WikibaseLicencePartition {
+  readonly tiers: readonly string[];
+  /** The committed query that selects it, or `null` when the partition is never published. */
+  readonly query: string | null;
+  readonly meaning: string;
+  readonly selects: string | null;
+}
+
+/** The 117 licence tier as a queryable attribute of a statement (121 US-2). */
+export interface WikibaseLicenceModel {
+  readonly origin: string;
+  readonly spdxProperty: string;
+  readonly tierProperty: string;
+  readonly itemClassGroup: string;
+  readonly position: WikibasePosition;
+  readonly positionRationale: string;
+  /** Least to most restrictive; total over the licence-tier class group. */
+  readonly restrictivenessOrder: readonly string[];
+  readonly restrictivenessNote: string;
+  readonly statementTierRule: string;
+  readonly containment: string;
+  readonly partitions: Readonly<Record<string, WikibaseLicencePartition>>;
+  readonly corpusNote: string;
+}
+
+/** What one downstream consumer must change, and what it must not (121 US-2). */
+export interface WikibaseDownstreamConsumer {
+  readonly consumer: string;
+  /** A repo path or document the consumer is defined by. */
+  readonly artifact: string;
+  readonly mustNotChange: readonly string[];
+  readonly mustChange: readonly string[];
+  readonly rationale: string;
+}
+
+/** The obligations this migration places on everything that reads the corpus. */
+export interface WikibaseDownstreamContract {
+  readonly invariant: string;
+  readonly mustNotChange: readonly string[];
+  readonly mustNotAdopt: readonly string[];
+  readonly consumers: readonly WikibaseDownstreamConsumer[];
+}
+
 /** How the provenance quartet, the rubric and the unreferenced case are modelled. */
 export interface WikibaseProvenanceModel {
   readonly quartet: readonly string[];
@@ -209,7 +291,10 @@ export interface WikibaseMapping {
     readonly entityIdIsMinted: boolean;
     readonly rule: string;
     readonly invariant: string;
+    readonly resolution: WikibaseIdentityResolution;
   };
+  readonly licenceModel: WikibaseLicenceModel;
+  readonly downstreamContract: WikibaseDownstreamContract;
   readonly nodeColumns: readonly WikibaseColumnMapping[];
   readonly edgeColumns: readonly WikibaseColumnMapping[];
   readonly learnedInferenceColumns: readonly WikibaseColumnMapping[];
@@ -303,6 +388,49 @@ export function edgeColumnMapping(
   return WIKIBASE_MAPPING.edgeColumns.find((c) => c.column === column);
 }
 
+/** The redistribution partition a stored licence tier belongs to. */
+export function licencePartitionFor(tier: string): string | undefined {
+  const partitions = WIKIBASE_MAPPING.licenceModel.partitions;
+  return Object.keys(partitions).find((name) =>
+    partitions[name].tiers.includes(tier),
+  );
+}
+
+/**
+ * A statement's effective redistribution tier: the LEAST restrictive tier among its
+ * reference blocks, per `licenceModel.statementTierRule`. One permissive reference is
+ * enough to redistribute a claim — the restricted reference block is dropped, not the
+ * statement. Returns `undefined` for a statement with no reference block, which the
+ * provenance model refuses at import rather than admitting as unsourced-but-equal.
+ */
+export function effectiveLicenceTier(
+  referenceTiers: readonly string[],
+): string | undefined {
+  const order = WIKIBASE_MAPPING.licenceModel.restrictivenessOrder;
+  let best: string | undefined;
+  let bestRank = Number.POSITIVE_INFINITY;
+  for (const tier of referenceTiers) {
+    const rank = order.indexOf(tier);
+    if (rank < 0) {
+      throw new Error(`wikibase-mapping: unknown licence tier ${tier}`);
+    }
+    if (rank < bestRank) {
+      bestRank = rank;
+      best = tier;
+    }
+  }
+  return best;
+}
+
+/** The declared obligations for one downstream consumer. */
+export function downstreamConsumer(
+  consumer: string,
+): WikibaseDownstreamConsumer | undefined {
+  return WIKIBASE_MAPPING.downstreamContract.consumers.find(
+    (c) => c.consumer === consumer,
+  );
+}
+
 /** The inputs the rank rule reads for one statement. */
 export interface WikibaseRankInput {
   /**
@@ -368,7 +496,12 @@ export function wikibaseRankFor(input: WikibaseRankInput): WikibaseRank {
  * - every item-class group is total over its declared key source (canonical node types,
  *   the confidence rubric, the egress policy's stored licence tiers) and is the value
  *   set of a `wikibase-item` property;
- * - the rank model covers every trust tier with a real rank.
+ * - the rank model covers every trust tier with a real rank;
+ * - the identity resolution places all three csid minting paths and points at a
+ *   committed `.rq` fixture;
+ * - the licence partitions are disjoint and TOTAL over the stored licence tiers, so
+ *   "exactly the permissive core" is a claim about a complete cover;
+ * - every downstream consumer states both what must change and what must not.
  */
 export function assertValidWikibaseMapping(
   mapping: WikibaseMapping = WIKIBASE_MAPPING,
@@ -693,6 +826,96 @@ export function assertValidWikibaseMapping(
     if (declared === undefined || !declared.positions.includes("statement")) {
       throw new Error(
         `wikibase-mapping: identity property ${key} is not a declared statement property`,
+      );
+    }
+  }
+
+  // Identity resolution (121 US-2): the resolver query and the minting paths.
+  const resolution = mapping.identity.resolution;
+  if (!resolution.query.endsWith(".rq")) {
+    throw new Error(
+      `wikibase-mapping: identity resolution query ${resolution.query} is not a committed .rq fixture`,
+    );
+  }
+  const mintingPaths = new Set(resolution.mintingPaths.map((p) => p.path));
+  for (const path of ["qid-anchored", "alias-anchored", "name-anchored"] as const) {
+    if (!mintingPaths.has(path)) {
+      throw new Error(
+        `wikibase-mapping: identity resolution does not place the ${path} csid minting path`,
+      );
+    }
+  }
+
+  // The licence model (121 US-2): a first-class, selectable tier on every statement.
+  const licence = mapping.licenceModel;
+  for (const key of [licence.spdxProperty, licence.tierProperty]) {
+    const declared = property(key);
+    if (declared === undefined) {
+      throw new Error(`wikibase-mapping: licence model names undeclared property ${key}`);
+    }
+    if (!declared.positions.includes(licence.position)) {
+      throw new Error(
+        `wikibase-mapping: licence property ${key} does not declare ${licence.position} position`,
+      );
+    }
+  }
+  const tierGroup = group(licence.itemClassGroup);
+  if (tierGroup === undefined) {
+    throw new Error(
+      `wikibase-mapping: licence model references unknown item-class group ${licence.itemClassGroup}`,
+    );
+  }
+  const tierKeys = new Set(tierGroup.members.map((m) => m.key));
+  // The restrictiveness order has to be total: a tier missing from it has no
+  // position in the least-restrictive rule, so its statements land nowhere.
+  if (
+    licence.restrictivenessOrder.length !== tierKeys.size ||
+    !licence.restrictivenessOrder.every((tier) => tierKeys.has(tier))
+  ) {
+    throw new Error(
+      `wikibase-mapping: restrictivenessOrder is not total over the ${licence.itemClassGroup} group`,
+    );
+  }
+  // The partitions must be disjoint and total over the same tiers, or "exactly the
+  // permissive-core statements" is a claim about an incomplete cover.
+  const placed = new Set<string>();
+  for (const [name, partition] of Object.entries(licence.partitions)) {
+    for (const tier of partition.tiers) {
+      if (!tierKeys.has(tier)) {
+        throw new Error(
+          `wikibase-mapping: licence partition ${name} names unknown tier ${tier}`,
+        );
+      }
+      if (placed.has(tier)) {
+        throw new Error(
+          `wikibase-mapping: licence tier ${tier} is in more than one partition`,
+        );
+      }
+      placed.add(tier);
+    }
+    if (partition.query !== null && !partition.query.endsWith(".rq")) {
+      throw new Error(
+        `wikibase-mapping: licence partition ${name} query ${partition.query} is not a committed .rq fixture`,
+      );
+    }
+  }
+  for (const tier of tierKeys) {
+    if (!placed.has(tier)) {
+      throw new Error(
+        `wikibase-mapping: licence tier ${tier} is in no partition — it could be neither published nor withheld deliberately`,
+      );
+    }
+  }
+
+  // The downstream contract (121 US-2): every consumer says both halves.
+  const downstream = mapping.downstreamContract;
+  if (downstream.consumers.length === 0) {
+    throw new Error("wikibase-mapping: the downstream contract names no consumer");
+  }
+  for (const consumer of downstream.consumers) {
+    if (consumer.mustNotChange.length === 0 || consumer.mustChange.length === 0) {
+      throw new Error(
+        `wikibase-mapping: downstream consumer ${consumer.consumer} does not state both what must change and what must not`,
       );
     }
   }

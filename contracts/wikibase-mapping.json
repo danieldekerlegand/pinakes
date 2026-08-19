@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "canonical schema → Wikibase statement model",
   "description": "The machine-readable mapping from every element of contracts/canonical-schema.json to its destination in the Wikibase data model — an item class, a statement property, a qualifier, a reference snak, or the statement's rank (chief/121, D4(b) step 2 of 5). It exists because the value D4 buys is that statements + qualifiers + references + ranks are PRIMITIVES, and a column-for-column transliteration of the TSV would bury that value under a flat property per column. Every node type, edge type and column here has exactly one destination and a stated reason; assertValidWikibaseMapping() fails if the canonical schema grows an element this document has not placed, which is the same drift discipline `bun run check:contracts` applies to the generated bindings. Modelling method follows the peer-reviewed CIDOC-CRM-over-Wikibase practice and the FactGrid / Enslaved.org property schemes, WITHOUT adopting the CRM class vocabulary (docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md declines it). No bulk import follows from this document — that is chief/122.",
   "canonicalSchemaVersion": "1.4.0",
@@ -24,7 +24,168 @@
     "qidAnchorProperty": "wikidata-qid",
     "entityIdIsMinted": true,
     "rule": "The Wikibase entity id (`Q<n>`) is an INTERNAL handle minted by the store. The csid remains the corpus's primary key and is carried as a statement, so `csid -> entity` and `entity -> csid` are both queries. A QID-anchored csid (`cs:<type>:Q12345`) resolves by either key, and both must reach the same entity.",
-    "invariant": "The `cs:` id-space is SHARED DATA (with lugh and the client) and is not renamed, re-minted or re-scoped by this migration. Changing it is a corpus migration, not a refactor (CLAUDE.md). US-2 proves `csid -> entity -> csid` is the identity function over a real corpus slice, including for QID-free alias-minted csids."
+    "invariant": "The `cs:` id-space is SHARED DATA (with lugh and the client) and is not renamed, re-minted or re-scoped by this migration. Changing it is a corpus migration, not a refactor (CLAUDE.md). US-2 proves `csid -> entity -> csid` is the identity function over a real corpus slice, including for QID-free alias-minted csids.",
+    "resolution": {
+      "query": "contracts/wikibase-queries/entity-by-identity.rq",
+      "byCsid": "`?entity wdt:<csid> \"cs:<type>:<local>\"`. The csid statement is unique corpus-wide, so the lookup is total and single-valued: every admitted entity carries exactly one, and no two entities carry the same one (measured: 6722 node rows in data/source/lexicons mint 6722 distinct csids, no collisions and no blank local parts).",
+      "byQid": "`?entity wdt:<wikidata-qid> \"Q<n>\"`, constrained by the entity's anchor class. For a QID-anchored csid the two keys are the same fact stated twice — `cs:language:Q35668` and `Q35668` — and both MUST reach the one entity; the round-trip harness asserts it.",
+      "referenceRule": "An identity statement (`csid`, `pinakes-id`, `wikidata-qid`, and the declared identity anchors) carries the SAME reference block as its row's anchor statement: it came off the same row, so it has the same warrant. This is not decoration. `provenance.unreferencedStatementPolicy` admits no statement without a reference block, and a csid statement that fell outside the permissive-core partition would leave a redistributable export unresolvable by its own primary key — the export would carry facts nobody could address.",
+      "qidScope": {
+        "rule": "The `wikidata-qid` anchor is unique WITHIN a node type, not globally. `idScheme` scopes the local part by type (`cs:<type>:<QID>`), so one QID may legitimately anchor two entities of different types.",
+        "measured": "14 QIDs in data/source/lexicons are carried by rows of two different node types — e.g. Q478805 is both `cs:archaeological-culture:Q478805` and `cs:culture:Q478805`. This is not corruption: an archaeological culture and the living culture it is named for are two canonical entities that reconcile to one Wikidata item.",
+        "resolverBehaviour": "A QID lookup that does not constrain the class is AMBIGUOUS for those 14. The resolver returns every candidate rather than picking one; a caller that wants a single entity supplies the node type. `csid -> entity` is never ambiguous, which is exactly why the csid and not the QID is the primary key.",
+        "pinnedBy": "scripts/wikibase-roundtrip.test.ts"
+      },
+      "entityMap": {
+        "artifact": "build/wikibase-us2/entity-map.json",
+        "producedBy": "infra/wikibase-load-slice.py (chief/120 US-2)",
+        "rule": "The csid -> Q-id map the loader writes is the STABILITY mechanism. A re-import resolves an existing csid to its recorded entity and mints nothing; only a csid the map has never seen mints a new item. Stability is therefore a property of the import path, not of Wikibase — the store itself would happily create a second item for the same csid.",
+        "recoverable": "The map is a cache, not a second source of truth: it is fully reconstructible from the store by querying every `csid` statement, which is what makes a lost `build/` directory an inconvenience rather than a corpus migration."
+      },
+      "mintingPaths": [
+        {
+          "path": "qid-anchored",
+          "localPart": "the Wikidata QID verbatim",
+          "example": "cs:language:Q35668",
+          "nodeRows": 2042,
+          "rule": "A known QID IS the identity (`idScheme.anchors.all`). Both keys must reach the one entity."
+        },
+        {
+          "path": "alias-anchored",
+          "localPart": "the source's own stable row id (`pinakes_id`)",
+          "example": "cs:language:hit",
+          "nodeRows": 4680,
+          "rule": "No QID, so the entity has no `wikidata-qid` statement and resolves by csid alone. These are the rows a QID-keyed migration would silently lose, so the round-trip proof covers them explicitly."
+        },
+        {
+          "path": "name-anchored",
+          "localPart": "a readable slug plus a hash of the normalized (name, lang) pair",
+          "example": "cs:dish:ceviche-9a3f1c2d4e5f6a7b",
+          "nodeRows": 0,
+          "rule": "Minted by engine/src/pinakes_engine/schema/ids.py for acquired records whose source ships no stable id. No TSV lexicon row uses this path today (`mintCsid` in scripts/export-for-engine.ts implements only the first two), but the store must not assume the local part is a QID or a lexicon id."
+        }
+      ],
+      "harness": {
+        "module": "scripts/wikibase-roundtrip.ts",
+        "test": "scripts/wikibase-roundtrip.test.ts",
+        "claim": "`csid -> entity -> csid` is the identity function over the corpus, and a QID-anchored csid reaches the same entity by either key.",
+        "coverage": "Every node row of every node lexicon — 6722 rows across 24 files, 2042 of them QID-anchored and 4680 alias-minted — not a hand-picked slice."
+      }
+    }
+  },
+  "licenceModel": {
+    "origin": "chief/117 (tasks/chief/completed/117-license-tiering-at-ingest.json): the licence tier is selected ONCE at ingest and stored, never re-inferred at read time.",
+    "spdxProperty": "licence",
+    "tierProperty": "licence-tier",
+    "itemClassGroup": "licence-tier",
+    "position": "reference",
+    "positionRationale": "The tier rides the REFERENCE block, not the statement, because a licence is a property of the SOURCE and not of the claim. A statement asserted by a CC0 source and a CC-BY-SA source carries two licences at once, and a single statement-level property could not represent that at all — it would have to pick one, which is how a share-alike duty gets silently propagated onto a permissive core. Reference position keeps the tier queryable at STATEMENT granularity anyway (`?statement prov:wasDerivedFrom/pr:<licence-tier> ?tier`), which is what the acceptance criterion actually asks for, and it keeps `licence` and `licence tier` beside the `stated in` snak they describe.",
+    "restrictivenessOrder": [
+      "unstamped",
+      "core",
+      "share-alike",
+      "non-commercial",
+      "unknown",
+      "contained"
+    ],
+    "restrictivenessNote": "Least to most restrictive, mirroring `_RESTRICTIVENESS` in engine/src/pinakes_engine/schema/license_gate.py (`unstamped` carries no duty at all; `contained` is last because containment outranks licence and can never be selected out of a redistributable partition).",
+    "statementTierRule": "A statement's EFFECTIVE redistribution tier is the LEAST restrictive tier among its reference blocks. One permissive reference is enough to redistribute the claim: the restricted reference block is dropped from the export, the statement is not. This is the inverse of `most_restrictive_license`, which is right for a DERIVED edge (an inferred edge inherits every duty of both endpoints it was computed from) and wrong for a claim with independent warrants (a fact two sources both state is redistributable under the freer of the two).",
+    "containment": "A contained-tier row is diverted before its SPDX id is looked at (`partition_rows` in license_gate.py), so a contained statement's references are all contained and the least-restrictive rule cannot launder one into the core. No absorbing-tier special case is needed, and none is declared: an invented one would be a rule with no reachable input.",
+    "partitions": {
+      "permissive-core": {
+        "tiers": [
+          "core",
+          "unstamped"
+        ],
+        "query": "contracts/wikibase-queries/permissive-core-statements.rq",
+        "meaning": "Redistributable. `core` is the public-domain + attribution partition 117 admits; `unstamped` is a structural row carrying no third-party content, which is pinakes's own and therefore redistributable on the same terms.",
+        "selects": "Every statement with at least one reference block in these tiers."
+      },
+      "restricted": {
+        "tiers": [
+          "share-alike",
+          "non-commercial"
+        ],
+        "query": "contracts/wikibase-queries/restricted-statements.rq",
+        "meaning": "Carries a share-alike or non-commercial duty and must be selectable for EXCLUSION from a redistributable partition.",
+        "selects": "Every statement with at least one reference block in these tiers and NO reference block in the permissive-core tiers — so the two result sets are disjoint by construction and a statement rescued by a second, freer source is not excluded twice."
+      },
+      "withheld": {
+        "tiers": [
+          "unknown",
+          "contained"
+        ],
+        "query": null,
+        "meaning": "Never published under any partition. `unknown` is all-rights-reserved until a human registers the SPDX id; `contained` is personal-tier or generated-world content that containment keeps out regardless of licence. Neither is a redistribution question, so neither gets a redistribution query — an export selects the permissive core and reports these as excluded counts.",
+        "selects": null
+      }
+    },
+    "corpusNote": "data/source/lexicons carries no share-alike and no non-commercial row today (the stored SPDX values are CC0-1.0, CC-BY-4.0, and the literal `unknown` placeholder). The restricted query is therefore demonstrated on the worked example below rather than on a corpus row: the query has to exist and be right BEFORE the first CC-BY-SA source lands, because the alternative is discovering at ingest that the corpus cannot say which statements to exclude."
+  },
+  "downstreamContract": {
+    "invariant": "The `cs:` id-space is SHARED DATA — with lugh, with the Insimul bridge and with the atlas client — and changing it is a corpus migration, not a refactor (CLAUDE.md). This migration therefore changes where a csid is STORED and nothing about what a csid IS. No consumer's ids move.",
+    "mustNotChange": [
+      "The csid format `cs:<type>:<local>` and every minted value. A QID-anchored csid stays `cs:<type>:Q<n>`; an alias-minted csid stays `cs:<type>:<lexicon-id>`.",
+      "The rule that a known `wikidata_qid` IS the identity (`idScheme.anchors.all`).",
+      "`pinakes_id` as the canonical->lexicon write-back key.",
+      "The canonical node/edge type vocabularies, which the item classes and relation properties are named FROM rather than replaced by."
+    ],
+    "mustNotAdopt": [
+      "The Wikibase `Q<n>` entity id, as a stored or exported key. It is minted per deployment and a fresh instance assigns different ids to the same corpus (`knownLimitations.entity-id-not-csid`). A consumer that persists a Q-id has adopted a key that does not survive a rebuild.",
+      "A Wikibase property `P<n>` as a stable identifier. Consumers address properties by the registry KEY in this document; the bootstrap resolves keys to ids per deployment."
+    ],
+    "consumers": [
+      {
+        "consumer": "lugh corpus export",
+        "artifact": "docs/explanation/LUGH-EXTRACTION-PLAN.md",
+        "mustNotChange": [
+          "The csids in its manifests and training shards — they are the same ids, from the same id-space.",
+          "Its TSV-shaped input contract: lugh consumes the canonical export, which is produced by scripts/export-for-engine.ts from the TSV corpus and is unaffected by which store the graph is loaded into."
+        ],
+        "mustChange": [
+          "Nothing, until the store becomes the export's source (chief/122 and later). This mapping adds a destination for the corpus; it does not move lugh's input.",
+          "When it does move: the per-row licence column becomes a per-reference tier, so a shard built from the permissive core selects on `licenceModel.partitions.permissive-core` instead of filtering an SPDX column."
+        ],
+        "rationale": "lugh is a separate private repo on its own release cadence. A migration that required a synchronised change there would be a migration that could not be rolled back."
+      },
+      {
+        "consumer": "insimul pack",
+        "artifact": "scripts/export-insimul-pack.ts",
+        "mustNotChange": [
+          "`mintCsid` and the seeded csids — the pack's element ids are csids and Insimul's worlds reference them.",
+          "The predicate-mapping registry mirror it validates seeds against; relation vocabularies are upstreamed to koine, never changed here."
+        ],
+        "mustChange": [
+          "Nothing at this step.",
+          "On cutover: the pack's per-element provenance is read from the statement's reference block rather than from the row's four columns, which is a source change in one function, not a change to the pack format."
+        ],
+        "rationale": "The pack format is a published contract with a consumer (Insimul) outside this repo; the store is an implementation detail behind it."
+      },
+      {
+        "consumer": "KGP grounding packs",
+        "artifact": "scripts/export-entity-grounding.ts",
+        "mustNotChange": [
+          "The KINP CURIE derivation from a csid (`csidToKinpCurie` in contracts/kgp.ts) and the content-addressed pack envelope.",
+          "The KGP §7.1 licence manifest's class vocabulary — `licensePolicyFor` and egress-policy.json stay the one place the allowlist is stated."
+        ],
+        "mustChange": [
+          "Nothing at this step.",
+          "On cutover: the pack's licence manifest is computed from the statements' reference tiers instead of from the rows' SPDX cells. The classes it reports are the same classes; only where they are read from moves."
+        ],
+        "rationale": "The grounding pack is boundary-crossing output whose egress gate is defence in depth. Moving the store must not move that gate, so this mapping stores what the gate already reads rather than a new vocabulary it would have to learn."
+      },
+      {
+        "consumer": "the atlas client",
+        "artifact": "web/",
+        "mustNotChange": [
+          "It addresses entities by csid through the service's `/api` surface and never sees a Q-id. Nothing in the client is a function of the store."
+        ],
+        "mustChange": [
+          "Nothing, at this step or at cutover."
+        ],
+        "rationale": "Listed to make the absence explicit: a consumer with no required change is a fact worth recording, not an omission."
+      }
+    ]
   },
   "nodeColumns": [
     {
@@ -1444,6 +1605,16 @@
       "id": "entity-id-not-csid",
       "limitation": "Wikibase mints its own `Q<n>` entity ids and will not accept an imposed one, so the csid cannot be the entity id and a fresh deployment assigns different Q-ids to the same corpus.",
       "workaround": "The csid is a statement, and `csid -> entity` is a query. Nothing downstream may treat a Q-id as stable across deployments; the csid is the stable key, unchanged by the migration."
+    },
+    {
+      "id": "qid-anchor-not-globally-unique",
+      "limitation": "A Wikidata QID anchors at most one entity PER NODE TYPE, not one entity overall: 14 QIDs in the corpus are carried by rows of two different canonical types, so a QID lookup that does not constrain the class is ambiguous.",
+      "workaround": "`entity-by-identity.rq` constrains the QID branch by the anchor class, and the resolver returns every candidate rather than guessing when no type is supplied. The csid remains the unambiguous key; nothing downstream should resolve by bare QID."
+    },
+    {
+      "id": "no-share-alike-rows-to-test-against",
+      "limitation": "The corpus contains no share-alike or non-commercial row, so the restricted-statement query cannot be demonstrated against real data.",
+      "workaround": "Demonstrated on the `licence-tier-selectability` worked example, whose expected partition is pinned by a test. The first real CC-BY-SA source arrives through 117's admission gate, which stamps the tier this query selects on."
     }
   ],
   "workedExamples": [
@@ -1547,16 +1718,18 @@
           "property": "csid",
           "value": "cs:language:Q35668",
           "rank": "normal",
-          "role": "identity"
+          "role": "identity",
+          "reference": "same-as-anchor-statement"
         },
         {
           "property": "wikidata-qid",
           "value": "Q35668",
           "rank": "normal",
-          "role": "identity-anchor"
+          "role": "identity-anchor",
+          "reference": "same-as-anchor-statement"
         }
       ],
-      "reading": "One statement answers 'Hittite was a language, from -1650 to -1100, at 40N 35E, per UNESCO via Wikidata, at CC0, with a rubric-classed confidence'. In the TSV those eleven cells are eleven independent columns on one row with no expressed relationship to each other; here they are one claim, its scope, and its warrant."
+      "reading": "One statement answers 'Hittite was a language, from -1650 to -1100, at 40N 35E, per UNESCO via Wikidata, at CC0, with a rubric-classed confidence'. In the TSV those eleven cells are eleven independent columns on one row with no expressed relationship to each other; here they are one claim, its scope, and its warrant. The `csid` and `Wikidata QID` statements share that reference block rather than standing unsourced (`identity.resolution.referenceRule`), so the row's primary key travels inside the permissive-core partition its own licence puts it in."
     },
     {
       "id": "competing-claims-by-rank",
@@ -1594,6 +1767,61 @@
         }
       ],
       "reading": "The truthy projection returns exactly one homeland; all four stay addressable with their place, time window, consensus and source. `families.tsv` gives the same family one `region` cell, which is blank — the TSV resolves the disagreement by dropping the fact (DECISION-D4B-STORE-OUTCOME.md §3)."
+    },
+    {
+      "id": "licence-tier-selectability",
+      "criterion": "The 117 licence tier is a first-class, SPARQL-queryable attribute of each statement: one query returns exactly the permissive core, one returns exactly the share-alike / non-commercial statements.",
+      "note": "The corpus has no share-alike or non-commercial row yet (`licenceModel.corpusNote`), so this example is constructed rather than quoted. Its first claim IS a corpus row (`cs:language:Q35668`, the Hittite example above); the other two are the cases the corpus does not yet contain and the queries must already handle.",
+      "statements": [
+        {
+          "id": "hittite-anchor",
+          "subject": "cs:language:Q35668",
+          "property": "instance-of",
+          "referenceTiers": [
+            "core"
+          ],
+          "effectiveTier": "core",
+          "partition": "permissive-core",
+          "reading": "One CC0-1.0 reference. Redistributable."
+        },
+        {
+          "id": "share-alike-only",
+          "subject": "cs:language:Q35668",
+          "property": "descends-from",
+          "referenceTiers": [
+            "share-alike"
+          ],
+          "effectiveTier": "share-alike",
+          "partition": "restricted",
+          "reading": "A single CC-BY-SA reference. Selected by the restricted query and excluded from a redistributable partition — the whole point of storing the tier rather than noting it."
+        },
+        {
+          "id": "rescued-by-a-freer-source",
+          "subject": "cs:language:Q35668",
+          "property": "influenced-by",
+          "referenceTiers": [
+            "share-alike",
+            "core"
+          ],
+          "effectiveTier": "core",
+          "partition": "permissive-core",
+          "reading": "Two independent references for one claim, one CC-BY-SA and one CC0. The claim is redistributable under the freer warrant; the export drops the share-alike REFERENCE BLOCK and keeps the statement. The TSV cannot express this at all — two rows for the same fact are two claims, and picking one throws away the other's provenance."
+        }
+      ],
+      "queries": {
+        "permissive-core": "contracts/wikibase-queries/permissive-core-statements.rq",
+        "restricted": "contracts/wikibase-queries/restricted-statements.rq"
+      },
+      "expected": {
+        "permissive-core": [
+          "hittite-anchor",
+          "rescued-by-a-freer-source"
+        ],
+        "restricted": [
+          "share-alike-only"
+        ]
+      },
+      "reading": "The two queries partition the example exactly, and their disjointness is structural rather than conventional: the restricted query's FILTER NOT EXISTS is what stops `rescued-by-a-freer-source` from being excluded on the strength of a reference it does not need."
     }
   ]
 }

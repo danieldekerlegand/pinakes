@@ -147,19 +147,101 @@ The Indo-European homelands, from `urheimat-hypotheses.tsv`, reproduce
 `families.tsv` gives the same family one `region` cell, and it is blank: the TSV resolves
 the disagreement by dropping the fact.
 
-## 5. Identity
+## 5. Identity — the csid round trip
 
 Wikibase mints its own `Q<n>` entity ids and will not accept an imposed one, so **the csid
-cannot be the entity id**. It is carried as a statement, and `csid → entity` is a query.
-A QID-anchored csid (`cs:<type>:Q12345`) must resolve to the same entity by either key.
+cannot be the entity id**. It is carried as a statement, and resolution is a query:
 
-The `cs:` id-space is **shared data** (with lugh and the client) and is not renamed,
-re-minted or re-scoped by this migration — changing it is a corpus migration, not a
-refactor. Nothing downstream may treat a `Q<n>` as stable across deployments.
-`chief/121` US-2 proves the round trip; the same story states what each downstream
-consumer must and must not change.
+| Key | Lookup | Single-valued? |
+|---|---|---|
+| csid | `?e wdt:<csid> "cs:<type>:<local>"` | **Yes**, corpus-wide. 6722 node rows mint 6722 distinct csids — no collisions, no blanks. |
+| Wikidata QID | `?e wdt:<Wikidata QID> "Q<n>"` **plus the anchor class** | Yes *per node type*. Not globally — see below. |
 
-## 6. Known limitations
+`csid → entity → csid` is the identity function over the whole node corpus, not a sampled
+slice: [`scripts/wikibase-roundtrip.ts`](../../scripts/wikibase-roundtrip.ts) mints with the
+same `mintCsid` the canonical export uses and
+[its test](../../scripts/wikibase-roundtrip.test.ts) runs all 6722 rows through it —
+**2042 QID-anchored** (both keys must reach the one entity) and **4680 alias-minted**
+(no QID at all, which is precisely the population a QID-keyed migration would silently
+lose). The committed [`entity-by-identity.rq`](../../contracts/wikibase-queries/entity-by-identity.rq)
+is the same resolution as SPARQL, for `chief/121` US-3 to run against the live stack.
+
+**A QID is not a globally unique anchor.** `idScheme` scopes the local part by type, so
+one Wikidata item can anchor two canonical entities: 14 corpus QIDs are carried by rows of
+two node types — `Q478805` is both `cs:archaeological-culture:Q478805` and
+`cs:culture:Q478805`. That is not corruption (an archaeological culture and the living
+culture named for it *are* two entities that reconcile to one item); it means an
+unconstrained QID lookup is ambiguous for those 14. The resolver returns every candidate
+rather than picking one, and the csid — never ambiguous — stays the primary key.
+
+**Stability is a property of the import path, not of the store.** Wikibase would happily
+create a second item for the same csid. `build/wikibase-us2/entity-map.json` (written by
+`infra/wikibase-load-slice.py`) is what prevents it: a re-import resolves a known csid to
+its recorded item and mints nothing. The map is a cache, not a second source of truth — it
+is fully reconstructible by querying every `csid` statement, so losing `build/` is an
+inconvenience rather than a corpus migration.
+
+**Identity statements share the anchor statement's reference block.** They came off the
+same row, so they carry the same warrant. This is not tidiness: §3 admits no statement
+without a reference, and a `csid` statement that fell outside the permissive-core
+partition would leave a redistributable export unresolvable by its own primary key.
+
+## 6. The licence tier — selectable per statement
+
+`chief/117` selects a licence tier **once, at ingest**, and stores it. This mapping keeps
+it a stored decision and makes it queryable at statement granularity.
+
+It rides the **reference block** (`licence` = the SPDX id, `licence tier` = the 117 tier as
+an item), because a licence is a property of the *source*, not of the claim. A statement
+asserted by a CC0 source and a CC-BY-SA source carries two licences at once; a single
+statement-level property would have to pick one, which is exactly how a share-alike duty
+gets propagated onto a permissive core. Reference position keeps the selection per
+statement anyway — `?statement prov:wasDerivedFrom/pr:<licence tier> ?tier`.
+
+**A statement's effective tier is the *least* restrictive of its references.** One free
+warrant is enough to redistribute a claim: the restricted reference block is dropped from
+the export, the statement is not. (This is the inverse of `most_restrictive_license`, which
+is right for a *derived* edge — an inferred edge inherits every duty of both endpoints it
+was computed from — and wrong for a claim with independent warrants.)
+
+| Partition | Tiers | Query |
+|---|---|---|
+| `permissive-core` | `core`, `unstamped` | [`permissive-core-statements.rq`](../../contracts/wikibase-queries/permissive-core-statements.rq) — every statement with ≥1 permissive reference |
+| `restricted` | `share-alike`, `non-commercial` | [`restricted-statements.rq`](../../contracts/wikibase-queries/restricted-statements.rq) — ≥1 restricted reference **and no permissive one** |
+| `withheld` | `unknown`, `contained` | none — never published, which is an admission decision rather than a redistribution one |
+
+The partitions are disjoint and total over the stored tiers, and the validator fails if a
+tier is placed twice or not at all — "*exactly* the permissive core" is only a meaningful
+claim over a complete cover. The `FILTER NOT EXISTS` in the restricted query is what makes
+disjointness structural: without it, a statement rescued by a freer second source would be
+withheld on the strength of a reference it does not need.
+
+**The corpus has no share-alike or non-commercial row yet** (stored values are `CC0-1.0`,
+`CC-BY-4.0`, and the literal `unknown` placeholder on 2543 of 6722 node rows). The
+restricted query is therefore demonstrated on the `licence-tier-selectability` worked
+example rather than on corpus data. It has to exist and be right *before* the first CC-BY-SA
+source lands, because the alternative is discovering at ingest that the corpus cannot say
+what to exclude.
+
+## 7. What downstream must change — and must not
+
+The `cs:` id-space is **shared data** (lugh, the Insimul bridge, the atlas client) and
+changing it is a corpus migration, not a refactor. This migration changes where a csid is
+*stored* and nothing about what a csid *is*, so:
+
+| Consumer | Must not change | Must change |
+|---|---|---|
+| [lugh corpus export](../explanation/LUGH-EXTRACTION-PLAN.md) | the csids in its manifests and shards; its TSV-shaped input (the canonical export) | nothing now. On cutover: a permissive-core shard selects on the partition instead of filtering an SPDX column |
+| [insimul pack](../../scripts/export-insimul-pack.ts) | `mintCsid` and the seeded csids; the predicate-mapping registry mirror | nothing now. On cutover: per-element provenance is read from the reference block — one function, not a format change |
+| [KGP grounding packs](../../scripts/export-entity-grounding.ts) | `csidToKinpCurie`; the content-addressed envelope; the §7.1 licence-class vocabulary | nothing now. On cutover: the licence manifest is computed from reference tiers rather than row cells |
+| the atlas client (`web/`) | it addresses entities by csid through `/api` and never sees a `Q<n>` | nothing, now or at cutover |
+
+Two things **nobody** may adopt: a Wikibase `Q<n>` (minted per deployment — a consumer that
+persists one has adopted a key that does not survive a rebuild) and a `P<n>` (consumers
+address properties by the registry key in the contract; the bootstrap resolves keys to ids
+per deployment).
+
+## 8. Known limitations
 
 Recorded here rather than discovered during the import. Each carries a workaround in the
 contract's `knownLimitations` block:
@@ -170,11 +252,15 @@ contract's `knownLimitations` block:
 | `year-precision-dates` | `+YYYY-00-00T00:00:00Z` is not a legal `xsd:dateTime`; QLever drops the datatype and temporal filters silently miss. | Munge `00` month/day to `01`, as Wikidata's own exporter does (`infra/wikibase_rdf.py`). |
 | `entity-id-not-csid` | A fresh deployment assigns different `Q<n>` ids to the same corpus. | The csid is the stable key and is a statement; no consumer may key on a `Q<n>`. |
 | `export-stamps-one-acquisition-source` | The export stamps `source = "pinakes"` corpus-wide, so full-form tier classification cannot discriminate. | Rank uses the readiness form (§4). Removable once ingest records real per-row acquisition sources. |
+| `qid-anchor-not-globally-unique` | A QID anchors at most one entity *per node type*; 14 corpus QIDs are carried by two types, so a bare-QID lookup is ambiguous. | `entity-by-identity.rq` constrains the QID branch by the anchor class; the resolver reports the ambiguity instead of guessing (§5). |
+| `no-share-alike-rows-to-test-against` | The corpus has no share-alike or non-commercial row, so the restricted query cannot be run against real data. | Demonstrated on the `licence-tier-selectability` worked example, pinned by a test; real rows arrive through 117's admission gate (§6). |
 
-## 7. Related
+## 9. Related
 
 - [`contracts/wikibase-mapping.json`](../../contracts/wikibase-mapping.json) — the authority.
 - [`docs/reference/canonical-schema.md`](canonical-schema.md) — what is being mapped.
 - [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md) §5 — the store decision.
 - [`docs/decisions/DECISION-D4B-STORE-OUTCOME.md`](../decisions/DECISION-D4B-STORE-OUTCOME.md) — the measured GO, and the failure modes §6.4 this mapping designs around.
+- [`contracts/wikibase-queries/`](../../contracts/wikibase-queries/) — the committed SPARQL fixtures §5 and §6 point at.
+- [`scripts/wikibase-roundtrip.ts`](../../scripts/wikibase-roundtrip.ts) — the round-trip and licence-partition harness.
 - [`infra/README.md`](../../infra/README.md) — the `chief/120` stack the model is instantiated on.
