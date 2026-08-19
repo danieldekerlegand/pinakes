@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "canonical schema → Wikibase statement model",
   "description": "The machine-readable mapping from every element of contracts/canonical-schema.json to its destination in the Wikibase data model — an item class, a statement property, a qualifier, a reference snak, or the statement's rank (chief/121, D4(b) step 2 of 5). It exists because the value D4 buys is that statements + qualifiers + references + ranks are PRIMITIVES, and a column-for-column transliteration of the TSV would bury that value under a flat property per column. Every node type, edge type and column here has exactly one destination and a stated reason; assertValidWikibaseMapping() fails if the canonical schema grows an element this document has not placed, which is the same drift discipline `bun run check:contracts` applies to the generated bindings. Modelling method follows the peer-reviewed CIDOC-CRM-over-Wikibase practice and the FactGrid / Enslaved.org property schemes, WITHOUT adopting the CRM class vocabulary (docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md declines it). No bulk import follows from this document — that is chief/122.",
   "canonicalSchemaVersion": "1.4.0",
@@ -994,6 +994,16 @@
       "rationale": "The @contracts/confidence-rubric class that PRODUCED the number, as an item drawn from the `confidence-class` item group. This is the rubric's home in the store: the numeric prior stays a value on the statement, and the class it came from stays resolvable to the rubric entry, so re-calibrating a prior remains a one-place change and no consumer has to hard-code a confidence literal to recognise a class."
     },
     {
+      "key": "confidence-prior",
+      "label": "confidence prior",
+      "datatype": "quantity",
+      "positions": [
+        "statement"
+      ],
+      "role": "rubric",
+      "rationale": "The @contracts/confidence-rubric prior for one confidence CLASS, written on the class item by the bootstrap. Deliberately a different property from `confidence`: that one is a reference snak saying how confident this claim's provenance makes it, while this one is a fact about the class itself and therefore belongs in statement position on the class item. Sharing one property would make `confidence` mean two things and would let a class item's prior be mistaken for a claim's confidence. The value is READ from confidence-rubric.json at write time and never mirrored into this document."
+    },
+    {
       "key": "licence",
       "label": "licence",
       "datatype": "external-id",
@@ -1615,6 +1625,26 @@
       "id": "no-share-alike-rows-to-test-against",
       "limitation": "The corpus contains no share-alike or non-commercial row, so the restricted-statement query cannot be demonstrated against real data.",
       "workaround": "Demonstrated on the `licence-tier-selectability` worked example, whose expected partition is pinned by a test. The first real CC-BY-SA source arrives through 117's admission gate, which stamps the tier this query selects on."
+    },
+    {
+      "id": "qualifier-coordinate-has-no-value-node",
+      "limitation": "A coordinate in QUALIFIER position projects only its `geo:wktLiteral` form. `infra/wikibase_rdf.py` emits the numeric value node (`psv:` → `wikibase:geoLatitude`/`geoLongitude`) for MAINSNAKS only, so a bounding-box FILTER can run over an entity's coordinate but not over the geographic SCOPE of a statement — which is where this mapping puts it (`nodeColumns.lat`).",
+      "workaround": "Compare the WKT literal exactly, or filter outside the store against the derived read-indexes (chief/123). The fix is to extend `value_node_triples` to qualifier snaks; it belongs to chief/122 because the projection is shared by the updater and the bulk exporter and both paths must change together or the index and the store disagree."
+    },
+    {
+      "id": "supersession-has-no-stored-column",
+      "limitation": "The rank rule's first signal — 'a curation decision has recorded this claim as superseded' — has no canonical column and no property, so it cannot survive a re-import: re-running the import from the TSV recomputes the deprecated statement's rank as `normal`. The hard slice sets that rank from `hardSlice.syntheticStatements[].rank`, i.e. from the contract, not from the corpus.",
+      "workaround": "Until a curation decision has a home, `deprecated` is reachable from the corpus only through the `stub-needs-curation` zero-confidence signal and through `urheimat-hypotheses.tsv`'s consensus level. chief/122 must either add a canonical column for supersession or carry the decisions in a sidecar the import reads; recording that here is what stops the import from silently producing an all-normal store."
+    },
+    {
+      "id": "no-corpus-claim-reaches-preferred",
+      "limitation": "Under the readiness form of the trust tier (`ranks.trustTierInput`) no corpus row classifies `curated`, and only `urheimat-hypotheses.tsv` records a consensus level, so `preferred` is unreachable for every other competition group. The hard slice's competition therefore resolves `normal` vs `deprecated`, not `preferred` vs anything.",
+      "workaround": "None needed for correctness — the truthy projection returns the best-ranked claims, and a group whose best rank is `normal` projects exactly as a group whose best is `preferred` would. It becomes informative when ingest records real per-row acquisition sources (`knownLimitations.export-stamps-one-acquisition-source`) or when more lexicons record a consensus level."
+    },
+    {
+      "id": "wkt-literal-is-normalised-on-read",
+      "limitation": "A coordinate qualifier is written as `Point(35 40)` and comes back from QLever as `POINT(35.000000 40.000000)`: the query service normalises the `geo:wktLiteral` it returns, so the string a consumer reads is not the string the projection wrote.",
+      "workaround": "Parse the WKT rather than string-comparing it, and never key anything on the literal form. Measured on the hard slice (`hardSlice.cases[1]`), whose expectation quotes the normalised form for exactly this reason."
     }
   ],
   "workedExamples": [
@@ -1823,5 +1853,355 @@
       },
       "reading": "The two queries partition the example exactly, and their disjointness is structural rather than conventional: the restricted query's FILTER NOT EXISTS is what stops `rescued-by-a-freer-source` from being excluded on the strength of a reference it does not need."
     }
-  ]
+  ],
+  "bootstrap": {
+    "script": "infra/wikibase-bootstrap-ontology.py",
+    "artifact": "build/wikibase-us3/ontology.json",
+    "runner": "infra/measure-wikibase-us3.sh",
+    "rule": "Create every `properties[]` entry as a Wikibase property with its declared `label` and `datatype`, then every `itemClasses[].members[]` entry as an item with its declared `label` and `description`. Nothing is created by hand: a deployment mints its own `P<n>`/`Q<n>`, so an ontology assembled through the UI is one that cannot be reproduced, and every query and import script written against it is written against one machine.",
+    "resolution": "Create-or-reuse BY LABEL. Wikibase enforces label uniqueness on properties, so the label is the only stable handle a second run has — which is also why `assertValidWikibaseMapping` refuses a duplicate label.",
+    "idempotence": "A second run against the same instance creates nothing and returns the same ids. That is what makes `build/wikibase-us3/ontology.json` stable across re-runs, and it is the same discipline `identity.resolution.entityMap` applies to entities.",
+    "equivalence": {
+      "rule": "Two bootstraps onto two EMPTY instances must produce an equivalent ontology: the same property keys with the same labels and datatypes, and the same class items with the same labels and descriptions. They must NOT produce the same ids — `P<n>`/`Q<n>` are deployment-local handles (`knownLimitations.entity-id-not-csid`), and an equivalence rule that demanded identical ids would be a rule no fresh deployment could satisfy.",
+      "fingerprint": "sha256 over the sorted lines `property\\t<key>\\t<label>\\t<datatype>` and `item\\t<group>\\t<key>\\t<label>\\t<description>`. Sorted, so creation order cannot change the answer; ids are absent, so a deployment cannot change it either.",
+      "computedFrom": "What the instance actually holds, read back through `wbgetentities` — not the plan that was sent to it. A fingerprint of the plan agrees with itself no matter what the store did with the writes, which is the one thing this check must not do.",
+      "pinnedBy": "scripts/wikibase-bootstrap.test.ts, which runs `--self-test`: two independent empty instances, then a warm re-run."
+    },
+    "confidencePriors": {
+      "source": "contracts/confidence-rubric.json",
+      "property": "confidence-prior",
+      "rule": "Read `classes[<key>].prior` at write time and write it on the confidence-class item. The prior is never copied into this document: the rubric is its single source of truth, and CLAUDE.md forbids hard-coding a confidence literal."
+    },
+    "descriptionLimit": 250,
+    "descriptionLimitNote": "Wikibase truncates a description past this length, so the PLAN carries the truncated form. Otherwise the planned fingerprint and the one read back differ for a reason that is not drift, and a drift check that cries wolf is a drift check that gets switched off."
+  },
+  "hardSlice": {
+    "purpose": "A mapping that works only on the easy rows gets discovered to be wrong during the bulk import (chief/122), which is the expensive place to discover it. This is the deliberately hard slice the model is instantiated on first: the four shapes the TSV schema handles worst, each written to the chief/120 stack and queried back through a committed fixture.",
+    "runner": "infra/measure-wikibase-us3.sh",
+    "bootstrapScript": "infra/wikibase-bootstrap-ontology.py",
+    "loadScript": "infra/wikibase-hard-slice.py",
+    "artifact": "build/wikibase-us3/hard-slice.json",
+    "corpusSource": "build/corpus, produced by `npx tsx scripts/export-for-engine.ts` — the same canonical export chief/120 US-2 loaded, so every cell quoted below is a cell the graph holds.",
+    "syntheticPolicy": "Everything here is a corpus row unless it says `\"origin\": \"synthetic\"`. Synthetic material exists only where the corpus provably CANNOT supply the case: there is no share-alike or non-commercial row (`licenceModel.corpusNote`), and `languages.tsv` holds exactly one `family_id` per language, so a competing classification is not a row it can store — measured, no QID in the corpus carries two. Synthetic statements are written to the throwaway assessment instance and NEVER back to the TSVs; `data/source/lexicons` stays the source of truth and nothing here is an acquisition.",
+    "expectationVocabulary": {
+      "rows": "exact number of result rows",
+      "distinct": "var -> the number of distinct bindings that var must take",
+      "contains": "each {var, value} must appear in at least one row (substring match, so a literal can be named by its projected form). {var, item} instead names an item-class group member, resolved through the bootstrap's id map — a deployment-local Q-id must never be written into a contract.",
+      "excludes": "each {var, value} must appear in NO row"
+    },
+    "entities": [
+      {
+        "csid": "cs:language:Q5287",
+        "origin": "corpus",
+        "nodeType": "language",
+        "note": "Japanese. The subject of the competing-classification case."
+      },
+      {
+        "csid": "cs:language-family:japonic__japanesic",
+        "origin": "corpus",
+        "nodeType": "language-family",
+        "note": "The classification the corpus records, and an alias-minted csid — the value of the claim that wins the competition."
+      },
+      {
+        "csid": "cs:language-family:altaic",
+        "origin": "synthetic",
+        "nodeType": "language-family",
+        "label": "Altaic",
+        "description": "Proposed Altaic / Transeurasian language family (synthetic: not a corpus row).",
+        "note": "The corpus has no Altaic/Transeurasian family row, so the competing classification's VALUE has to be minted. The csid follows the corpus's own alias-anchored minting path (`identity.resolution.mintingPaths`), so if such a family is ever admitted to `families.tsv` under the id `altaic` it mints exactly this csid rather than colliding with a squatted one."
+      },
+      {
+        "csid": "cs:language:Q35668",
+        "origin": "corpus",
+        "nodeType": "language",
+        "note": "Hittite. The temporal + geographic case: the only shape of row that carries real time bounds AND real coordinates (workedExamples[0])."
+      },
+      {
+        "csid": "cs:archaeological-culture:Q35355",
+        "origin": "corpus",
+        "nodeType": "archaeological-culture",
+        "note": "Sumer. The source endpoint of the cross-domain lineage edge."
+      },
+      {
+        "csid": "cs:culture:Q128904",
+        "origin": "corpus",
+        "nodeType": "culture",
+        "note": "Elam. The target endpoint — a DIFFERENT canonical node type, which is what makes the edge cross-domain."
+      }
+    ],
+    "corpusEdges": [
+      {
+        "id": "japonic-classification",
+        "origin": "corpus",
+        "start": "cs:language:Q5287",
+        "end": "cs:language-family:japonic__japanesic",
+        "edgeToken": "DESCENDS_FROM",
+        "property": "descended-from",
+        "rank": "normal",
+        "rankInputs": {
+          "trustTier": "quarantine"
+        },
+        "rankRule": "rule order 3 — the base rank from the readiness trust tier. The edge row carries no `source_url`, so it is not reference-backed on its own merits and classifies `quarantine`, whose base rank is deliberately `normal` rather than `deprecated` (`ranks.trustTierRationale.quarantine`).",
+        "note": "The corpus's own classification of Japanese, exactly as `build/corpus/edges/descended-from.tsv` holds it."
+      },
+      {
+        "id": "sumer-elam-lineage",
+        "origin": "corpus",
+        "start": "cs:archaeological-culture:Q35355",
+        "end": "cs:culture:Q128904",
+        "edgeToken": "INFLUENCED_BY",
+        "property": "influenced-by",
+        "pinakesId": "cl-072",
+        "rank": "normal",
+        "rankInputs": {
+          "trustTier": "quarantine"
+        },
+        "rankRule": "rule order 3, as above.",
+        "note": "`cultural-lineages.tsv` row cl-072, one of only three canonical edges whose two endpoints are of different node types. Its `pinakes_id` rides as a QUALIFIER, which is what makes the statement addressable in its own right."
+      }
+    ],
+    "syntheticStatements": [
+      {
+        "id": "altaic-classification",
+        "origin": "synthetic",
+        "subject": "cs:language:Q5287",
+        "property": "descended-from",
+        "value": "cs:language-family:altaic",
+        "rank": "deprecated",
+        "rankInputs": {
+          "trustTier": "quarantine",
+          "superseded": true
+        },
+        "rankRule": "rule order 1 — a curation decision records the claim as superseded. The Altaic/Transeurasian grouping of Japanese is not the mainstream classification; recording that as a curation decision rather than as an invented consensus number is the honest form, because the corpus records no consensus level for it (`urheimat-hypotheses.tsv` is the only lexicon that records one at all).",
+        "reference": {
+          "statedIn": "Altaic languages (English Wikipedia)",
+          "referenceUrl": "https://en.wikipedia.org/wiki/Altaic_languages",
+          "licence": "CC-BY-SA-4.0",
+          "licenceTier": "share-alike",
+          "confidenceClass": "scraped-html"
+        },
+        "rationale": "The competing classification, and the share-alike statement, in one: a claim whose ONLY warrant is a share-alike encyclopedia is exactly what a redistributable export has to be able to leave out, and exactly what the corpus cannot currently hold — one `family_id` column, one licence column, no rank."
+      },
+      {
+        "id": "japonic-classification-second-reference",
+        "origin": "synthetic",
+        "attachesTo": "japonic-classification",
+        "reference": {
+          "statedIn": "Japanese language (English Wikipedia)",
+          "referenceUrl": "https://en.wikipedia.org/wiki/Japanese_language",
+          "licence": "CC-BY-SA-4.0",
+          "licenceTier": "share-alike",
+          "confidenceClass": "scraped-html"
+        },
+        "rationale": "A SECOND reference block on the corpus's own classification, and the case `licenceModel.statementTierRule` exists for: the claim now has a share-alike warrant and a CC0 one, so it is redistributable under the freer one. The restricted query must not select it, and the permissive-core query must — which is only decidable because the tier rides per reference block rather than per row. The TSV cannot express two sources for one fact at all."
+      }
+    ],
+    "cases": [
+      {
+        "key": "competing-classifications",
+        "criterion": "a language with competing classifications from two sources at different ranks",
+        "whyHard": "`languages.tsv` gives each language exactly ONE `family_id`, so the second classification is not a row the corpus can store — it is a row someone has to choose between, and the losing source's provenance is discarded. This is the same failure DECISION-D4B-STORE-OUTCOME.md §3 records for the Neo4j load, one level up.",
+        "subject": "cs:language:Q5287",
+        "queries": [
+          {
+            "query": "contracts/wikibase-queries/competing-classifications.rq",
+            "bindings": {
+              "csid": "cs:language:Q5287"
+            },
+            "expect": {
+              "rows": 3,
+              "distinct": {
+                "statement": 2,
+                "rank": 2
+              },
+              "contains": [
+                {
+                  "var": "valueCsid",
+                  "value": "cs:language-family:japonic__japanesic"
+                },
+                {
+                  "var": "valueCsid",
+                  "value": "cs:language-family:altaic"
+                },
+                {
+                  "var": "rank",
+                  "value": "NormalRank"
+                },
+                {
+                  "var": "rank",
+                  "value": "DeprecatedRank"
+                }
+              ]
+            },
+            "reading": "Two competing classifications, three reference blocks between them (the corpus claim carries two), two different ranks. Nothing was dropped to produce a single answer."
+          },
+          {
+            "query": "contracts/wikibase-queries/best-ranked-classification.rq",
+            "bindings": {
+              "csid": "cs:language:Q5287"
+            },
+            "expect": {
+              "rows": 1,
+              "contains": [
+                {
+                  "var": "valueCsid",
+                  "value": "cs:language-family:japonic__japanesic"
+                }
+              ],
+              "excludes": [
+                {
+                  "var": "valueCsid",
+                  "value": "cs:language-family:altaic"
+                }
+              ]
+            },
+            "reading": "The truthy projection still returns exactly ONE classification, so a consumer that wants a single family gets one — without the corpus having deleted the competitor to produce it."
+          }
+        ]
+      },
+      {
+        "key": "temporal-and-geographic-qualifiers",
+        "criterion": "a fact with temporal AND geographic qualifiers",
+        "whyHard": "In the TSV, `time_start`/`time_end`/`lat`/`lon` are columns of the ROW, so 'true at time T, in place P' is a convention each consumer re-implements. As qualifiers on the anchor statement they are part of the claim, and the store can answer the temporal question itself.",
+        "subject": "cs:language:Q35668",
+        "queries": [
+          {
+            "query": "contracts/wikibase-queries/qualified-fact.rq",
+            "bindings": {
+              "csid": "cs:language:Q35668"
+            },
+            "expect": {
+              "rows": 1,
+              "contains": [
+                {
+                  "var": "start",
+                  "value": "-1650-01-01"
+                },
+                {
+                  "var": "end",
+                  "value": "-1100-01-01"
+                },
+                {
+                  "var": "location",
+                  "value": "POINT(35.000000 40.000000)"
+                },
+                {
+                  "var": "class",
+                  "item": "node-type:language"
+                }
+              ]
+            },
+            "reading": "One statement — Hittite is a language — scoped to 1650–1100 BCE and to 40N 35E, with its reference block attached. The cells are `languages.tsv`'s own (workedExamples[0] quotes them). The coordinate comes back as `POINT(35.000000 40.000000)`: QLever normalises the `geo:wktLiteral` the projection wrote as `Point(35 40)`, so a consumer must parse the WKT rather than string-compare it against the stored form (`knownLimitations.qualifier-coordinate-has-no-value-node`)."
+          },
+          {
+            "query": "contracts/wikibase-queries/fact-true-at-time.rq",
+            "bindings": {
+              "moment": "-1400-01-01T00:00:00Z"
+            },
+            "expect": {
+              "rows": 1,
+              "contains": [
+                {
+                  "var": "csid",
+                  "value": "cs:language:Q35668"
+                }
+              ],
+              "excludes": [
+                {
+                  "var": "csid",
+                  "value": "cs:archaeological-culture:Q35355"
+                }
+              ]
+            },
+            "reading": "The temporal question asked IN the store: which scoped facts hold at 1400 BCE. Hittite's window contains it; Sumer's (-5500 to -1900) does not, and Japanese has no end bound at all, so neither answers. That the FILTER matches anything at all is the year-precision munge working (`knownLimitations.year-precision-dates`)."
+          }
+        ]
+      },
+      {
+        "key": "cross-domain-lineage",
+        "criterion": "a cross-domain lineage edge",
+        "whyHard": "The lineage DAG is the thing a per-domain store cannot hold: `cl-072` connects an archaeological culture to a culture, and the canonical export carries only three such cross-type edges. Its identity is its `pinakes_id`, which must survive as the statement's own key or two rows asserting the same pair collapse into one claim.",
+        "subject": "cl-072",
+        "queries": [
+          {
+            "query": "contracts/wikibase-queries/cross-domain-lineage.rq",
+            "bindings": {
+              "pinakesId": "cl-072"
+            },
+            "expect": {
+              "rows": 1,
+              "contains": [
+                {
+                  "var": "sourceCsid",
+                  "value": "cs:archaeological-culture:Q35355"
+                },
+                {
+                  "var": "targetCsid",
+                  "value": "cs:culture:Q128904"
+                },
+                {
+                  "var": "start",
+                  "value": "-3500-01-01"
+                },
+                {
+                  "var": "end",
+                  "value": "-2000-01-01"
+                }
+              ]
+            },
+            "reading": "The edge is found by its OWN identity rather than by its endpoints, comes back with both endpoint classes (which the query's FILTER requires to differ), and carries its time window as qualifiers and its licence tier on its reference. The tier is `unknown`: `cultural-lineages.tsv` stamps no licence, so the whole cross-domain layer currently lands in the withheld partition — a real finding, not a defect of the mapping."
+          }
+        ]
+      },
+      {
+        "key": "share-alike-statement",
+        "criterion": "a share-alike-licensed statement",
+        "whyHard": "The corpus has no share-alike row yet, so this is the case a redistribution filter would first meet in production rather than in a test. It also has to distinguish a claim whose ONLY warrant is share-alike from one that merely has a share-alike reference among others.",
+        "subject": "cs:language:Q5287",
+        "queries": [
+          {
+            "query": "contracts/wikibase-queries/restricted-statements.rq",
+            "bindings": {},
+            "expect": {
+              "rows": 3,
+              "distinct": {
+                "csid": 2,
+                "statement": 3
+              },
+              "contains": [
+                {
+                  "var": "csid",
+                  "value": "cs:language:Q5287"
+                },
+                {
+                  "var": "csid",
+                  "value": "cs:language-family:altaic"
+                }
+              ]
+            },
+            "reading": "Three statements in the slice may not be redistributed, across two entities: the Altaic classification, whose only reference is CC-BY-SA, and the two identity statements of the family it points at — an entity introduced by a share-alike source alone cannot even be NAMED in a permissive export, because its `csid` and `instance of` statements inherit that source's warrant (`identity.resolution.referenceRule`). The corpus's own classification of Japanese is NOT selected even though it now carries a share-alike reference too, because it also carries a CC0 one — the FILTER NOT EXISTS is what makes the two partitions disjoint rather than overlapping."
+          },
+          {
+            "query": "contracts/wikibase-queries/permissive-core-statements.rq",
+            "bindings": {},
+            "expect": {
+              "contains": [
+                {
+                  "var": "csid",
+                  "value": "cs:language:Q5287"
+                }
+              ],
+              "excludes": [
+                {
+                  "var": "csid",
+                  "value": "cs:language-family:altaic"
+                }
+              ]
+            },
+            "reading": "The other side of the same partition. The rescued classification is redistributable under its CC0 warrant (the share-alike reference block is dropped, not the statement), and the synthetic Altaic family — whose every statement is share-alike-only — appears nowhere in the core."
+          }
+        ]
+      }
+    ]
+  }
 }

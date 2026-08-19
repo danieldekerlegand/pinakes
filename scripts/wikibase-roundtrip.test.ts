@@ -23,6 +23,7 @@ import {
 } from "./wikibase-roundtrip.ts";
 import {
   WIKIBASE_MAPPING,
+  referencedQueries,
   effectiveLicenceTier,
   itemClassGroup,
   wikibaseProperty,
@@ -277,18 +278,16 @@ describe("the committed SPARQL fixtures (121 US-2)", () => {
       .readdirSync(QUERIES_DIR)
       .filter((f) => f.endsWith(".rq"))
       .sort();
-    expect(onDisk).toEqual([...FIXTURES].sort());
-
-    const declared = [
-      WIKIBASE_MAPPING.identity.resolution.query,
-      ...Object.values(WIKIBASE_MAPPING.licenceModel.partitions)
-        .map((p) => p.query)
-        .filter((q): q is string => q !== null),
-    ];
+    // The US-2 fixtures are the identity + licence ones; US-3's hard slice added five
+    // more. Both halves are compared against what the MAPPING references rather than
+    // against a list kept here, so a fixture nothing points at is an orphan and a
+    // declared query with no file is a dead reference — in either direction.
+    const declared = referencedQueries();
     for (const relative of declared) {
       expect(fs.existsSync(path.join(REPO_ROOT, relative)), relative).toBe(true);
     }
-    expect(declared.map((q) => path.basename(q)).sort()).toEqual([...FIXTURES].sort());
+    expect(onDisk).toEqual(declared.map((q) => path.basename(q)).sort());
+    for (const fixture of FIXTURES) expect(onDisk).toContain(fixture);
   });
 
   it("only names properties and class items the registry declares", () => {

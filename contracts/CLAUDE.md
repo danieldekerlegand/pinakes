@@ -414,7 +414,7 @@ KINP identifier forms, and the §7.1 licence-class policy. Consumed by
   keeps its `Q` — an external authority's local id is not ours to lowercase. Our own locals are
   lowercased + percent-encoded by `csidToKinpCurie` per `docs/reference/canonical-schema.md` §3.1.
 
-## Wikibase property ontology — `wikibase-mapping.json` + `wikibase-mapping.ts` (121 US-1/US-2)
+## Wikibase property ontology — `wikibase-mapping.json` + `wikibase-mapping.ts` (121 US-1..US-3)
 
 Where every element of `canonical-schema.json` lands in the Wikibase data model — the
 D4(b) step-2 design. Prose companion: `docs/reference/wikibase-property-ontology.md`.
@@ -455,6 +455,25 @@ D4(b) step-2 design. Prose companion: `docs/reference/wikibase-property-ontology
   `{{V:binding}}` / `{{PREFIXES}}` placeholders. The contract only *declares* their paths —
   reading and rendering them lives in `scripts/wikibase-roundtrip.ts`, because `web/`
   imports `@contracts` and a `node:fs` import here would break the client build.
+- **US-3 added `bootstrap` + `hardSlice`, and both are executable.** `bootstrap` says how
+  `infra/wikibase-bootstrap-ontology.py` derives the ontology from this document and what
+  "equivalent ontology" means (same labels/datatypes/descriptions — never the same
+  `P<n>`/`Q<n>`); `hardSlice` declares the four cases the model is proved on, their
+  entities and statements, and the committed query + expectation for each. The validator
+  now also fails when a hard-slice entity's node type has no class item, when a declared
+  rank is not the rank `wikibaseRankFor` yields from the declared inputs, when a statement
+  points at an entity the slice does not load, or when a case names a query outside
+  `contracts/wikibase-queries/`. **The `hardSlice` block is DATA the loader reads** — change
+  a case here and `infra/wikibase-hard-slice.py` runs the changed case; it holds no second
+  copy.
+- **A synthetic statement must say so, and must be unavoidable.** `hardSlice` marks its two
+  synthetic entries `origin: "synthetic"` because the corpus provably cannot supply them (no
+  share-alike row exists; `languages.tsv` has one `family_id` column, so no language carries
+  two classifications — measured, not assumed). Never add synthetic material for a case the
+  corpus *could* supply, and never write any of it back to `data/source/lexicons`.
+- **The rubric prior rides on `confidence-prior`, not `confidence`.** They are different
+  facts — what a CLASS's prior is, versus how confident a CLAIM's provenance makes it — and
+  the validator refuses to let one property carry both.
 - **The licence tier is a REFERENCE snak, and a statement's effective tier is the LEAST
   restrictive of its references.** A licence belongs to the source, so a claim with two
   sources has two; one permissive reference is enough to redistribute the claim (the

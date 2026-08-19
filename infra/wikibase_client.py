@@ -90,10 +90,23 @@ class Wikibase:
             raise RuntimeError("login() first")
         return self._csrf
 
-    def edit_entity(self, data: dict[str, Any], entity_id: str | None = None, new: str | None = None) -> dict[str, Any]:
+    def edit_entity(
+        self,
+        data: dict[str, Any],
+        entity_id: str | None = None,
+        new: str | None = None,
+        clear: bool = False,
+    ) -> dict[str, Any]:
+        """Create or edit one entity. `clear` REPLACES the entity's content.
+
+        Without it `wbeditentity` merges, so re-running a loader appends a second copy
+        of every claim it wrote last time — an idempotent load has to say so explicitly.
+        """
         values = {"action": "wbeditentity", "data": json.dumps(data), "token": self.csrf, "bot": "1"}
         if entity_id:
             values["id"] = entity_id
+            if clear:
+                values["clear"] = "1"
         else:
             values["new"] = new or "item"
         return self.call(values)["entity"]

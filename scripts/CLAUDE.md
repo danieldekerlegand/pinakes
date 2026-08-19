@@ -846,7 +846,7 @@ The per-column authority table (`SPINE_FIELD_AUTHORITY`) is rendered into **both
 and `docs/reference/canonical-schema.md` §9.4, and the test asserts the committed §9.4 is that
 render verbatim — so a hand-edit of the schema reference is a red test rather than a silent
 divergence between what the schema says and what the audit counts.
-## Wikibase csid round trip + licence partitions — `wikibase-roundtrip.ts` (121 US-2)
+## Wikibase csid round trip + licence partitions — `wikibase-roundtrip.ts` (121 US-2/US-3)
 
 The proof that the D4(b) migration cannot break identity, and the only place the committed
 SPARQL fixtures in `contracts/wikibase-queries/` are read and rendered. Pure — no Wikibase,
@@ -864,6 +864,14 @@ no network; run it with `npx tsx scripts/wikibase-roundtrip.ts` for a one-line s
 - **Entity-id stability lives in the import path, not the store.** `buildEntityIndex(rows,
   existing)` reuses every recorded csid → `Q<n>` binding and mints only for unseen csids;
   Wikibase itself would happily create a second item for the same csid.
+- **`wikibase-bootstrap.test.ts` runs the PYTHON bootstrap** (`python3
+  infra/wikibase-bootstrap-ontology.py --dry-run|--self-test`) rather than re-implementing
+  it, so the merge gate — which has no Docker — still checks that the bootstrap plans
+  exactly the contract's properties and class items and that two empty instances reach an
+  equivalent ontology. It also renders every committed `.rq` against the ids the BOOTSTRAP
+  plans, which is what stops a query referencing a property the bootstrap never creates.
+  `python3` is already a hard dependency of `.chief/verify.sh` (it JSON-parses changed
+  contracts), so this needs no skip.
 - **`licenceTierForSpdx` is an offline mirror of `license_gate.admission_for`, not an
   authority.** The tier is an admission decision (117); the real import reads it from
   admission. The test pins this function against the engine's `_SPDX_TO_CLASS` table by

@@ -263,6 +263,135 @@ export interface WikibaseRankModel {
   readonly truthyProjection: string;
 }
 
+/** How the scripted bootstrap creates the ontology, and what reproducible means (121 US-3). */
+export interface WikibaseBootstrap {
+  /** The script that derives the ontology from this document. */
+  readonly script: string;
+  /** Where it writes the deployment's id map. */
+  readonly artifact: string;
+  readonly runner: string;
+  readonly rule: string;
+  readonly resolution: string;
+  readonly idempotence: string;
+  readonly equivalence: {
+    readonly rule: string;
+    readonly fingerprint: string;
+    readonly computedFrom: string;
+    readonly pinnedBy: string;
+  };
+  readonly confidencePriors: {
+    readonly source: string;
+    /** Registry key of the property the prior is written with. */
+    readonly property: string;
+    readonly rule: string;
+  };
+  readonly descriptionLimit: number;
+  readonly descriptionLimitNote: string;
+}
+
+/** One expectation a hard-slice query's result set has to satisfy. */
+export interface WikibaseQueryExpectation {
+  /** Exact row count, when the case pins one. */
+  readonly rows?: number;
+  /** Variable → the number of distinct bindings it must take. */
+  readonly distinct?: Readonly<Record<string, number>>;
+  /** Each must appear in at least one row. `item` names an item-class member. */
+  readonly contains?: readonly {
+    readonly var: string;
+    readonly value?: string;
+    readonly item?: string;
+  }[];
+  /** Each must appear in no row. */
+  readonly excludes?: readonly {
+    readonly var: string;
+    readonly value?: string;
+    readonly item?: string;
+  }[];
+}
+
+/** One committed query run against the instantiated slice, with what it must return. */
+export interface WikibaseHardSliceQuery {
+  /** Repo-relative path of the committed `.rq` fixture. */
+  readonly query: string;
+  /** `{{V:…}}` bindings the fixture is rendered with. */
+  readonly bindings: Readonly<Record<string, string>>;
+  readonly expect: WikibaseQueryExpectation;
+  readonly reading: string;
+}
+
+/** One of the four shapes the TSV schema handles worst. */
+export interface WikibaseHardSliceCase {
+  readonly key: string;
+  /** The US-3 acceptance criterion this case is. */
+  readonly criterion: string;
+  readonly whyHard: string;
+  readonly subject: string;
+  readonly queries: readonly WikibaseHardSliceQuery[];
+}
+
+/** An entity the slice needs; `synthetic` ones are not corpus rows. */
+export interface WikibaseHardSliceEntity {
+  readonly csid: string;
+  readonly origin: "corpus" | "synthetic";
+  readonly nodeType: string;
+  readonly label?: string;
+  readonly description?: string;
+  readonly note: string;
+}
+
+/** A canonical edge written as a ranked statement, with the rank rule that produced it. */
+export interface WikibaseHardSliceEdge {
+  readonly id: string;
+  readonly origin: "corpus";
+  readonly start: string;
+  readonly end: string;
+  readonly edgeToken: string;
+  readonly property: string;
+  readonly pinakesId?: string;
+  readonly rank: WikibaseRank;
+  readonly rankInputs: WikibaseRankInput;
+  readonly rankRule: string;
+  readonly note: string;
+}
+
+/** A statement (or extra reference block) the corpus provably cannot supply. */
+export interface WikibaseHardSliceSyntheticStatement {
+  readonly id: string;
+  readonly origin: "synthetic";
+  /** Set when the entry adds a reference block to an existing statement instead. */
+  readonly attachesTo?: string;
+  readonly subject?: string;
+  readonly property?: string;
+  readonly value?: string;
+  readonly rank?: WikibaseRank;
+  readonly rankInputs?: WikibaseRankInput;
+  readonly rankRule?: string;
+  readonly reference: {
+    readonly statedIn: string;
+    readonly referenceUrl: string;
+    readonly licence: string;
+    readonly licenceTier: string;
+    readonly confidenceClass: string;
+  };
+  readonly rationale: string;
+}
+
+/** The hard slice the model is validated on before the bulk import (121 US-3). */
+export interface WikibaseHardSlice {
+  readonly purpose: string;
+  readonly runner: string;
+  readonly bootstrapScript: string;
+  readonly loadScript: string;
+  readonly artifact: string;
+  readonly corpusSource: string;
+  readonly syntheticPolicy: string;
+  readonly expectationVocabulary: Readonly<Record<string, string>>;
+  readonly entities: readonly WikibaseHardSliceEntity[];
+  readonly corpusEdges: readonly WikibaseHardSliceEdge[];
+  readonly syntheticStatements: readonly WikibaseHardSliceSyntheticStatement[];
+  readonly cases: readonly WikibaseHardSliceCase[];
+}
+
 /** Something the model cannot express, with the workaround, recorded here not in 122. */
 export interface WikibaseKnownLimitation {
   readonly id: string;
@@ -295,6 +424,8 @@ export interface WikibaseMapping {
   };
   readonly licenceModel: WikibaseLicenceModel;
   readonly downstreamContract: WikibaseDownstreamContract;
+  readonly bootstrap: WikibaseBootstrap;
+  readonly hardSlice: WikibaseHardSlice;
   readonly nodeColumns: readonly WikibaseColumnMapping[];
   readonly edgeColumns: readonly WikibaseColumnMapping[];
   readonly learnedInferenceColumns: readonly WikibaseColumnMapping[];
@@ -422,6 +553,30 @@ export function effectiveLicenceTier(
   return best;
 }
 
+/** One hard-slice case by key (121 US-3). */
+export function hardSliceCase(key: string): WikibaseHardSliceCase | undefined {
+  return WIKIBASE_MAPPING.hardSlice.cases.find((c) => c.key === key);
+}
+
+/** One hard-slice entity by csid. */
+export function hardSliceEntity(csid: string): WikibaseHardSliceEntity | undefined {
+  return WIKIBASE_MAPPING.hardSlice.entities.find((e) => e.csid === csid);
+}
+
+/** Every committed `.rq` fixture the mapping references, deduplicated. */
+export function referencedQueries(
+  mapping: WikibaseMapping = WIKIBASE_MAPPING,
+): string[] {
+  const paths = new Set<string>([mapping.identity.resolution.query]);
+  for (const partition of Object.values(mapping.licenceModel.partitions)) {
+    if (partition.query !== null) paths.add(partition.query);
+  }
+  for (const entry of mapping.hardSlice.cases) {
+    for (const query of entry.queries) paths.add(query.query);
+  }
+  return [...paths].sort();
+}
+
 /** The declared obligations for one downstream consumer. */
 export function downstreamConsumer(
   consumer: string,
@@ -471,7 +626,10 @@ export const CONSENSUS_DEPRECATED_CEILING = 0.3;
  * Pinned by `contracts/wikibase-mapping.test.ts` against the document, so the code and
  * the written-down rule cannot drift apart.
  */
-export function wikibaseRankFor(input: WikibaseRankInput): WikibaseRank {
+export function wikibaseRankFor(
+  input: WikibaseRankInput,
+  mapping: WikibaseMapping = WIKIBASE_MAPPING,
+): WikibaseRank {
   if (input.superseded === true) return "deprecated";
   if (input.confidence === 0) return "deprecated";
   if (typeof input.consensus === "number") {
@@ -479,7 +637,7 @@ export function wikibaseRankFor(input: WikibaseRankInput): WikibaseRank {
     if (input.consensus >= CONSENSUS_DEPRECATED_CEILING) return "normal";
     return "deprecated";
   }
-  return WIKIBASE_MAPPING.ranks.baseRankByTrustTier[input.trustTier];
+  return mapping.ranks.baseRankByTrustTier[input.trustTier];
 }
 
 /**
@@ -917,6 +1075,168 @@ export function assertValidWikibaseMapping(
       throw new Error(
         `wikibase-mapping: downstream consumer ${consumer.consumer} does not state both what must change and what must not`,
       );
+    }
+  }
+
+  // The bootstrap (121 US-3): the ontology is derived from this document, so the
+  // property it writes the rubric priors with has to be one this document declares.
+  const bootstrap = mapping.bootstrap;
+  const priorProperty = property(bootstrap.confidencePriors.property);
+  if (priorProperty === undefined || !priorProperty.positions.includes("statement")) {
+    throw new Error(
+      `wikibase-mapping: bootstrap writes confidence priors with ${bootstrap.confidencePriors.property}, which is not a declared statement property`,
+    );
+  }
+  if (priorProperty.key === mapping.provenance.confidenceRubricHome.valueProperty) {
+    // Sharing one property would make `confidence` mean both "how confident is this
+    // claim" and "what is this class's prior", and a reader could not tell which.
+    throw new Error(
+      "wikibase-mapping: the rubric prior must not reuse the statement confidence property",
+    );
+  }
+  if (!(bootstrap.descriptionLimit > 0)) {
+    throw new Error("wikibase-mapping: bootstrap declares no description limit");
+  }
+  for (const [field, value] of Object.entries({
+    script: bootstrap.script,
+    artifact: bootstrap.artifact,
+    runner: bootstrap.runner,
+    pinnedBy: bootstrap.equivalence.pinnedBy,
+  })) {
+    if (!value) {
+      throw new Error(`wikibase-mapping: bootstrap declares no ${field}`);
+    }
+  }
+
+  // The hard slice (121 US-3). Everything it names must resolve against the ontology
+  // this document declares: a case that referenced a renamed property would otherwise
+  // sit here reading as proof while the query it runs returned nothing.
+  const slice = mapping.hardSlice;
+  const memberOf = (group_: string, key: string): boolean =>
+    group(group_)?.members.some((m) => m.key === key) === true;
+
+  const entityCsids = new Set<string>();
+  for (const entity of slice.entities) {
+    entityCsids.add(entity.csid);
+    if (!memberOf("node-type", entity.nodeType)) {
+      throw new Error(
+        `wikibase-mapping: hard-slice entity ${entity.csid} is a ${entity.nodeType}, which has no class item`,
+      );
+    }
+    if (entity.origin === "synthetic" && !entity.label) {
+      throw new Error(
+        `wikibase-mapping: synthetic hard-slice entity ${entity.csid} has no label to create it under`,
+      );
+    }
+  }
+
+  const statementIds = new Set<string>();
+  for (const edge of slice.corpusEdges) {
+    statementIds.add(edge.id);
+    for (const endpoint of [edge.start, edge.end]) {
+      if (!entityCsids.has(endpoint)) {
+        throw new Error(
+          `wikibase-mapping: hard-slice edge ${edge.id} needs entity ${endpoint}, which the slice does not load`,
+        );
+      }
+    }
+    const declared = mapping.edgeTypes.find((e) => e.edgeToken === edge.edgeToken);
+    if (declared === undefined || declared.property !== edge.property) {
+      throw new Error(
+        `wikibase-mapping: hard-slice edge ${edge.id} writes ${edge.edgeToken} with ${edge.property}, which is not the relation property the mapping assigns it`,
+      );
+    }
+    // The declared rank must be the rank the rule produces from the declared inputs,
+    // or the slice would demonstrate a rank model this document does not describe.
+    const expected = wikibaseRankFor(edge.rankInputs, mapping);
+    if (expected !== edge.rank) {
+      throw new Error(
+        `wikibase-mapping: hard-slice edge ${edge.id} declares rank ${edge.rank}, but the rank rule yields ${expected}`,
+      );
+    }
+  }
+
+  for (const statement of slice.syntheticStatements) {
+    statementIds.add(statement.id);
+    if (statement.attachesTo !== undefined) {
+      if (!statementIds.has(statement.attachesTo)) {
+        throw new Error(
+          `wikibase-mapping: synthetic reference ${statement.id} attaches to unknown statement ${statement.attachesTo}`,
+        );
+      }
+    } else {
+      const relation = statement.property ? property(statement.property) : undefined;
+      if (relation === undefined || !relation.positions.includes("statement")) {
+        throw new Error(
+          `wikibase-mapping: synthetic statement ${statement.id} names no declared statement property`,
+        );
+      }
+      if (statement.value === undefined || !entityCsids.has(statement.value)) {
+        throw new Error(
+          `wikibase-mapping: synthetic statement ${statement.id} points at ${statement.value}, which the slice does not load`,
+        );
+      }
+      if (statement.subject === undefined || !entityCsids.has(statement.subject)) {
+        throw new Error(
+          `wikibase-mapping: synthetic statement ${statement.id} is about ${statement.subject}, which the slice does not load`,
+        );
+      }
+      const expected = wikibaseRankFor(statement.rankInputs!, mapping);
+      if (expected !== statement.rank) {
+        throw new Error(
+          `wikibase-mapping: synthetic statement ${statement.id} declares rank ${statement.rank}, but the rank rule yields ${expected}`,
+        );
+      }
+    }
+    if (!memberOf(licence.itemClassGroup, statement.reference.licenceTier)) {
+      throw new Error(
+        `wikibase-mapping: synthetic statement ${statement.id} cites licence tier ${statement.reference.licenceTier}, which has no class item`,
+      );
+    }
+    if (
+      !memberOf(
+        mapping.provenance.confidenceRubricHome.itemClassGroup,
+        statement.reference.confidenceClass,
+      )
+    ) {
+      throw new Error(
+        `wikibase-mapping: synthetic statement ${statement.id} cites confidence class ${statement.reference.confidenceClass}, which has no class item`,
+      );
+    }
+  }
+
+  if (slice.cases.length === 0) {
+    throw new Error("wikibase-mapping: the hard slice states no case");
+  }
+  for (const entry of slice.cases) {
+    if (entry.queries.length === 0) {
+      throw new Error(`wikibase-mapping: hard-slice case ${entry.key} runs no query`);
+    }
+    for (const query of entry.queries) {
+      if (!query.query.startsWith("contracts/wikibase-queries/") || !query.query.endsWith(".rq")) {
+        throw new Error(
+          `wikibase-mapping: hard-slice case ${entry.key} names ${query.query}, which is not a committed fixture`,
+        );
+      }
+      const expectations = [
+        ...(query.expect.contains ?? []),
+        ...(query.expect.excludes ?? []),
+      ];
+      for (const expectation of expectations) {
+        if ((expectation.value === undefined) === (expectation.item === undefined)) {
+          throw new Error(
+            `wikibase-mapping: hard-slice case ${entry.key} expects ?${expectation.var} with neither a value nor an item (or with both)`,
+          );
+        }
+        if (expectation.item !== undefined) {
+          const [groupName, key] = expectation.item.split(":");
+          if (!memberOf(groupName, key)) {
+            throw new Error(
+              `wikibase-mapping: hard-slice case ${entry.key} expects unknown class item ${expectation.item}`,
+            );
+          }
+        }
+      }
     }
   }
 

@@ -1,0 +1,18 @@
+# The truthy projection of the same subject: the ONE best-ranked classification.
+#
+# `wdt:` carries only best-ranked claims (`infra/wikibase_rdf.py` `best_rank`), so a
+# consumer that wants a single answer — the atlas, a KGP grounding pack, lugh's export —
+# still gets exactly one, WITHOUT the corpus having deleted the competing claim to
+# produce it. That is the whole argument for ranks over a single `family_id` column:
+# `ranks.truthyProjection` states the rule, and this query is what tests it.
+#
+# A deprecated claim never appears here and stays addressable through
+# `competing-classifications.rq`, which is the pair of properties a rank has to have.
+#
+# Bindings: {{V:csid}} the subject's csid.
+{{PREFIXES}}
+SELECT ?value ?valueCsid WHERE {
+  ?entity wdt:{{P:csid}} "{{V:csid}}" ;
+          wdt:{{P:descended-from}} ?value .
+  ?value wdt:{{P:csid}} ?valueCsid .
+}

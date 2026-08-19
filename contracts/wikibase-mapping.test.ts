@@ -12,8 +12,11 @@ import {
   effectiveLicenceTier,
   itemClassGroup,
   licencePartitionFor,
+  hardSliceCase,
+  hardSliceEntity,
   nodeColumnMapping,
   propertiesInPosition,
+  referencedQueries,
   propertyForEdgeToken,
   wikibaseProperty,
   wikibaseRankFor,
@@ -688,5 +691,205 @@ describe("what downstream must and must not change (121 US-2 AC-3)", () => {
         }),
       ),
     ).toThrow(/does not state both what must change and what must not/);
+  });
+});
+
+describe("the model is proved on a hard slice (121 US-3)", () => {
+  const slice = WIKIBASE_MAPPING.hardSlice;
+
+  it("covers the four shapes the TSV schema handles worst", () => {
+    expect(slice.cases.map((c) => c.key)).toEqual([
+      "competing-classifications",
+      "temporal-and-geographic-qualifiers",
+      "cross-domain-lineage",
+      "share-alike-statement",
+    ]);
+    for (const entry of slice.cases) {
+      expect(entry.criterion.length, entry.key).toBeGreaterThan(0);
+      expect(entry.whyHard.length, entry.key).toBeGreaterThan(0);
+      for (const query of entry.queries) {
+        expect(query.reading.length, query.query).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("runs only committed fixtures, and every referenced fixture exists", () => {
+    for (const path of referencedQueries()) {
+      expect(existsSync(resolve(process.cwd(), path)), path).toBe(true);
+    }
+    // The queries the four cases run are a superset of the two licence-partition ones,
+    // so the share-alike case is proved by the SAME text US-2 committed, not a variant.
+    const caseQueries = new Set(
+      slice.cases.flatMap((c) => c.queries.map((q) => q.query)),
+    );
+    for (const partition of Object.values(WIKIBASE_MAPPING.licenceModel.partitions)) {
+      if (partition.query !== null) expect(caseQueries).toContain(partition.query);
+    }
+  });
+
+  it("declares ranks the rank rule actually produces", () => {
+    for (const edge of slice.corpusEdges) {
+      expect(wikibaseRankFor(edge.rankInputs), edge.id).toBe(edge.rank);
+    }
+    for (const statement of slice.syntheticStatements) {
+      if (statement.attachesTo !== undefined) continue;
+      expect(wikibaseRankFor(statement.rankInputs!), statement.id).toBe(statement.rank);
+    }
+    // Two competing classifications of one subject, at two different ranks — which is
+    // the case `languages.tsv` cannot hold at all, since it has one `family_id` column.
+    const competing = [
+      ...slice.corpusEdges.filter((e) => e.property === "descended-from"),
+      ...slice.syntheticStatements.filter((s) => s.property === "descended-from"),
+    ];
+    expect(competing).toHaveLength(2);
+    expect(new Set(competing.map((s) => s.rank)).size).toBe(2);
+  });
+
+  it("quotes the corpus, and the cells it quotes are still the corpus's", () => {
+    // The temporal + geographic case, pinned to languages.tsv the way workedExamples[0]
+    // is: quote the cells, then re-read the TSV and compare, so it cannot rot silently.
+    const hittite = lexiconRow("languages.tsv", "hit");
+    const qualified = hardSliceCase("temporal-and-geographic-qualifiers")!;
+    expect(qualified.subject).toBe("cs:language:Q35668");
+    expect(hittite.wikidata_qid).toBe("Q35668");
+    const expectations = qualified.queries[0].expect.contains!;
+    const cell = (name: string) =>
+      expectations.find((e) => e.var === name)!.value!;
+    expect(cell("start")).toContain(hittite.time_origin);
+    expect(cell("end")).toContain(hittite.time_end);
+    expect(cell("location")).toContain(Number(hittite.longitude).toFixed(6));
+    expect(cell("location")).toContain(Number(hittite.latitude).toFixed(6));
+
+    // The cross-domain lineage edge, pinned to cultural-lineages.tsv.
+    const lineage = slice.corpusEdges.find((e) => e.pinakesId === "cl-072")!;
+    const row = lexiconRow("cultural-lineages.tsv", "cl-072");
+    const lineageCase = hardSliceCase("cross-domain-lineage")!;
+    const lineageCells = lineageCase.queries[0].expect.contains!;
+    expect(lineageCase.queries[0].bindings.pinakesId).toBe(row.id);
+    expect(lineageCells.find((e) => e.var === "start")!.value).toContain(row.time_start);
+    expect(lineageCells.find((e) => e.var === "end")!.value).toContain(row.time_end);
+    // Cross-domain means the endpoints are of DIFFERENT canonical node types.
+    expect(hardSliceEntity(lineage.start)!.nodeType).not.toBe(
+      hardSliceEntity(lineage.end)!.nodeType,
+    );
+  });
+
+  it("marks as synthetic exactly what the corpus cannot supply", () => {
+    // The corpus has no share-alike row (licenceModel.corpusNote), so the restricted
+    // case has to be constructed — and it says so rather than passing itself off as data.
+    expect(WIKIBASE_MAPPING.knownLimitations.map((l) => l.id)).toContain(
+      "no-share-alike-rows-to-test-against",
+    );
+    for (const statement of slice.syntheticStatements) {
+      expect(statement.origin).toBe("synthetic");
+      expect(statement.reference.referenceUrl).toMatch(/^https:\/\//);
+      expect(statement.rationale.length, statement.id).toBeGreaterThan(0);
+    }
+    const synthetic = slice.entities.filter((e) => e.origin === "synthetic");
+    expect(synthetic).toHaveLength(1);
+    // A synthetic csid still follows the corpus's own minting path, so it cannot squat
+    // an id a future acquisition would mint differently.
+    expect(synthetic[0].csid).toBe(`cs:${synthetic[0].nodeType}:altaic`);
+    expect(slice.syntheticPolicy).toMatch(/NEVER back to the TSVs/);
+  });
+
+  it("records what instantiating it could not express", () => {
+    const ids = WIKIBASE_MAPPING.knownLimitations.map((l) => l.id);
+    for (const id of [
+      "qualifier-coordinate-has-no-value-node",
+      "wkt-literal-is-normalised-on-read",
+      "supersession-has-no-stored-column",
+      "no-corpus-claim-reaches-preferred",
+    ]) {
+      expect(ids).toContain(id);
+    }
+  });
+
+  it("bootstraps the ontology from this document, with its own prior property", () => {
+    const bootstrap = WIKIBASE_MAPPING.bootstrap;
+    expect(bootstrap.script).toBe("infra/wikibase-bootstrap-ontology.py");
+    const prior = wikibaseProperty(bootstrap.confidencePriors.property)!;
+    expect(prior.datatype).toBe("quantity");
+    expect(prior.positions).toEqual(["statement"]);
+    expect(bootstrap.equivalence.rule).toMatch(/must NOT produce the same ids/);
+  });
+
+  it("fails on a hard slice that has drifted from the model", () => {
+    // An entity of a node type with no class item cannot be created at all.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          (d.hardSlice.entities as { nodeType: string }[])[0].nodeType = "starship";
+        }),
+      ),
+    ).toThrow(/has no class item/);
+
+    // A declared rank the rank rule does not produce would demonstrate a model this
+    // document does not describe.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          (d.hardSlice.corpusEdges as { rank: string }[])[0].rank = "preferred";
+        }),
+      ),
+    ).toThrow(/the rank rule yields/);
+
+    // A statement pointing at an entity the slice does not load.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          const statement = (d.hardSlice.syntheticStatements as { value?: string }[]).find(
+            (s) => s.value !== undefined,
+          )!;
+          statement.value = "cs:language:Q999999";
+        }),
+      ),
+    ).toThrow(/which the slice does not load/);
+
+    // A query that is not a committed fixture.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          (d.hardSlice.cases[0].queries as { query: string }[])[0].query =
+            "build/scratch/one-off.rq";
+        }),
+      ),
+    ).toThrow(/is not a committed fixture/);
+
+    // An expectation naming a class item no group declares.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          const query = d.hardSlice.cases[1].queries[0] as {
+            expect: { contains: { var: string; item?: string; value?: string }[] };
+          };
+          query.expect.contains = [{ var: "class", item: "node-type:starship" }];
+        }),
+      ),
+    ).toThrow(/unknown class item/);
+
+    // A prior written with a property that is not a statement property at all.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          (d.bootstrap.confidencePriors as { property: string }).property = "confidence";
+        }),
+      ),
+    ).toThrow(/not a declared statement property/);
+
+    // …and, once someone widens `confidence` to statement position, the prior still
+    // must not ride on it: one property would then mean both "how confident is this
+    // claim" and "what is this class's prior", and a reader could not tell which.
+    expect(() =>
+      assertValidWikibaseMapping(
+        mutated((d) => {
+          const confidence = d.properties.find((p) => p.key === "confidence") as {
+            positions: string[];
+          };
+          confidence.positions = ["reference", "statement"];
+          (d.bootstrap.confidencePriors as { property: string }).property = "confidence";
+        }),
+      ),
+    ).toThrow(/must not reuse the statement confidence property/);
   });
 });

@@ -1,0 +1,26 @@
+# Every classification a subject carries, with its rank, its source and its licence tier.
+#
+# This is the case the TSV cannot hold at all: `languages.tsv` gives each language ONE
+# `family_id`, so a second, competing classification from a second source is not a row
+# it can store — it is a row it has to choose between. (Measured: no QID in the corpus
+# carries two `family_id` values, because the schema makes that unrepresentable, not
+# because the field agrees.) Wikibase holds both as two ranked statements on one item,
+# each with its own reference block, and this query returns them together.
+#
+# Every statement is required to carry a reference (`provenance.unreferencedStatementPolicy`
+# refuses an unreferenced one at import), so `prov:wasDerivedFrom` is matched rather than
+# OPTIONAL: a classification that came back without a source here would be a defect, and
+# an OPTIONAL would hide it behind an empty cell.
+#
+# Bindings: {{V:csid}} the subject's csid.
+{{PREFIXES}}
+SELECT ?statement ?value ?valueCsid ?rank ?statedIn ?tier WHERE {
+  ?entity wdt:{{P:csid}} "{{V:csid}}" ;
+          p:{{P:descended-from}} ?statement .
+  ?statement ps:{{P:descended-from}} ?value ;
+             wikibase:rank ?rank ;
+             prov:wasDerivedFrom ?reference .
+  ?value wdt:{{P:csid}} ?valueCsid .
+  ?reference pr:{{P:stated-in}} ?statedIn ;
+             pr:{{P:licence-tier}} ?tier .
+}

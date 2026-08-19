@@ -254,8 +254,39 @@ contract's `knownLimitations` block:
 | `export-stamps-one-acquisition-source` | The export stamps `source = "pinakes"` corpus-wide, so full-form tier classification cannot discriminate. | Rank uses the readiness form (§4). Removable once ingest records real per-row acquisition sources. |
 | `qid-anchor-not-globally-unique` | A QID anchors at most one entity *per node type*; 14 corpus QIDs are carried by two types, so a bare-QID lookup is ambiguous. | `entity-by-identity.rq` constrains the QID branch by the anchor class; the resolver reports the ambiguity instead of guessing (§5). |
 | `no-share-alike-rows-to-test-against` | The corpus has no share-alike or non-commercial row, so the restricted query cannot be run against real data. | Demonstrated on the `licence-tier-selectability` worked example, pinned by a test; real rows arrive through 117's admission gate (§6). |
+| `qualifier-coordinate-has-no-value-node` | A coordinate in *qualifier* position projects only its WKT literal — the numeric `psv:`/`geoLatitude` value node is emitted for mainsnaks only — so a bounding-box FILTER cannot run over a statement's geographic scope. | Compare the WKT, or filter outside the store (`chief/123`). The projection fix belongs to `chief/122`: the updater and the bulk exporter share it and must change together. |
+| `wkt-literal-is-normalised-on-read` | `Point(35 40)` is written and `POINT(35.000000 40.000000)` comes back — QLever normalises the literal it returns. | Parse the WKT; never key on its literal form. The hard slice's expectation quotes the normalised form for this reason. |
+| `supersession-has-no-stored-column` | The rank rule's supersession signal is a curation decision with no canonical column and no property, so it does not survive a re-import. | `chief/122` needs a column or a curation sidecar; until then a deprecated-by-decision rank is set by the loader, and the hard slice takes it from the contract. |
+| `no-corpus-claim-reaches-preferred` | Under the readiness tier form nothing classifies `curated`, and only `urheimat-hypotheses.tsv` records a consensus, so `preferred` is unreachable elsewhere. | Nothing to fix: a group whose best rank is `normal` projects exactly as one whose best is `preferred`. It becomes informative when ingest records per-row acquisition sources. |
 
-## 9. Related
+## 9. Proving it on the hard slice (`hardSlice`)
+
+A mapping that works on the easy rows gets found wrong during the bulk import, which is the
+expensive place to find it. So the model is **instantiated** on the `chief/120` stack before
+`chief/122` commits to it, on the four shapes the TSV schema handles worst — and every case
+is read back through a committed fixture in
+[`contracts/wikibase-queries/`](../../contracts/wikibase-queries/):
+
+| Case | The shape | Read back by |
+|---|---|---|
+| `competing-classifications` | Japanese classified two ways by two sources at two ranks — `languages.tsv` has one `family_id` column and can hold only one. | `competing-classifications.rq` (all of them) + `best-ranked-classification.rq` (the truthy one) |
+| `temporal-and-geographic-qualifiers` | Hittite, scoped to 1650–1100 BCE at 40N 35E, as qualifiers on the anchor statement. | `qualified-fact.rq` + `fact-true-at-time.rq` (the temporal question asked *in* the store) |
+| `cross-domain-lineage` | `cl-072`, Sumer (archaeological culture) → Elam (culture), found by its own `pinakes_id`. | `cross-domain-lineage.rq` |
+| `share-alike-statement` | A claim whose only warrant is CC-BY-SA, beside one rescued by a freer second source. | `restricted-statements.rq` + `permissive-core-statements.rq` |
+
+Two rules hold the slice honest. **The ontology is scripted, not clicked**
+([`infra/wikibase-bootstrap-ontology.py`](../../infra/wikibase-bootstrap-ontology.py)):
+every property and class item is derived from the contract, so two empty deployments reach
+an equivalent ontology — the same labels, datatypes and descriptions, digested into one
+fingerprint computed from what the instance *holds*, not from what was sent to it. **Nothing
+is invented**: every statement is a `build/corpus` row unless the contract marks it
+`synthetic`, which it does only where the corpus provably cannot supply the case, and
+synthetic material never reaches `data/source/lexicons`.
+
+Run it: `./infra/measure-wikibase-us3.sh`. Report:
+[`docs/reports/wikibase-property-ontology-us3.md`](../reports/wikibase-property-ontology-us3.md).
+
+## 10. Related
 
 - [`contracts/wikibase-mapping.json`](../../contracts/wikibase-mapping.json) — the authority.
 - [`docs/reference/canonical-schema.md`](canonical-schema.md) — what is being mapped.
@@ -264,3 +295,4 @@ contract's `knownLimitations` block:
 - [`contracts/wikibase-queries/`](../../contracts/wikibase-queries/) — the committed SPARQL fixtures §5 and §6 point at.
 - [`scripts/wikibase-roundtrip.ts`](../../scripts/wikibase-roundtrip.ts) — the round-trip and licence-partition harness.
 - [`infra/README.md`](../../infra/README.md) — the `chief/120` stack the model is instantiated on.
+- [`docs/reports/wikibase-property-ontology-us3.md`](../reports/wikibase-property-ontology-us3.md) — the measured instantiation of §9.

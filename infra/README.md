@@ -118,3 +118,40 @@ Three things that bite here specifically:
 - **Completion is the updater's checkpoint reaching the newest change id**, never "the
   triple count stopped rising". The updater pauses on QLever retries, and a
   count-based wait calls that finished.
+
+## US-3 — the property ontology, bootstrapped and proved on a hard slice (chief/121)
+
+```bash
+./infra/measure-wikibase-us3.sh
+```
+
+One command, from a cold checkout: prove the bootstrap offline, bootstrap two FRESH
+instances and compare them, prove a warm re-run is idempotent, instantiate the hard slice
+`contracts/wikibase-mapping.json` → `hardSlice` declares, and read every case back through
+the committed fixtures in `contracts/wikibase-queries/`. Results land in the gitignored
+`build/wikibase-us3/*.json`; the report is
+[`docs/reports/wikibase-property-ontology-us3.md`](../docs/reports/wikibase-property-ontology-us3.md).
+
+| File | Role |
+|---|---|
+| `wikibase-bootstrap-ontology.py` | derives every property and class item from the contract; `--dry-run` prints the plan, `--self-test` proves reproducibility with no network |
+| `wikibase-hard-slice.py` | writes the four hard cases and checks each committed query's result against the contract's expectation |
+
+Three things that bite here specifically:
+
+- **The ontology is DERIVED, never hand-made.** `wikibase-bootstrap-ontology.py` reads
+  `contracts/wikibase-mapping.json`; a property added to the contract is created on the next
+  run, and one created by hand in the UI is invisible to it. The equivalence check is a
+  fingerprint of what the instance *holds* (read back through `wbgetentities`), not of the
+  plan that was sent — a digest of the plan agrees with itself no matter what the store did.
+- **`--self-test` is what the merge gate runs** (through `scripts/wikibase-bootstrap.test.ts`),
+  because the gate has no Docker. It bootstraps three in-memory instances: two from empty,
+  which must reach the same ids, and one that has already minted entities, which must not —
+  and all three must reach the same fingerprint. The live run above proves the same against
+  real MediaWiki, whose label uniqueness and 250-character description limit the in-memory
+  stand-in only models.
+- **`wikibase-hard-slice.py` needs `uv run --all-packages python`**, unlike the other scripts
+  here: it imports `pinakes_engine.schema.license_gate.admission_for` rather than mirroring
+  the SPDX → licence-tier table, because a second copy of that table is a second place for it
+  to be wrong. It also writes with `clear=1` — `wbeditentity` merges by default, so a loader
+  that did not say so would append a second copy of every statement on its second run.
