@@ -98,6 +98,16 @@ class DBpediaSparqlAdapter(SourceAdapter):
             )
         params = category_spec.source.params
         endpoint = params.get("endpoint") or self._endpoint
+        retrieved_at = self._now().isoformat()
+        page_size = _page_size_param(params)
+        if page_size is None:
+            return self._iter_records(
+                self._bindings(endpoint, query), query, retrieved_at, params
+            )
+        return self._iter_pages(endpoint, query, page_size, retrieved_at, params)
+
+    def _bindings(self, endpoint: str, query: str) -> list[Any]:
+        """Run one SPARQL request and return its ``results.bindings`` list."""
         response = self._http.get(endpoint, {"query": query, "format": "json"})
         if response.status_code >= 400:
             raise DBpediaSparqlError(
@@ -117,8 +127,39 @@ class DBpediaSparqlAdapter(SourceAdapter):
             raise DBpediaSparqlError(
                 "DBpedia SPARQL response has no results.bindings list"
             )
-        retrieved_at = self._now().isoformat()
-        return self._iter_records(bindings, query, retrieved_at, params)
+        return bindings
+
+    def _iter_pages(
+        self,
+        endpoint: str,
+        query: str,
+        page_size: int,
+        retrieved_at: str,
+        params: Mapping[str, str],
+    ) -> Iterator[RawRecord]:
+        """Page a query with ``LIMIT``/``OFFSET`` until the endpoint runs dry.
+
+        The public DBpedia endpoint caps **every** result set (Virtuoso's
+        `ResultSetMaxRows`, 10,000 today) and reports the cap the same way it
+        reports a complete answer: a 200 with fewer rows than the query has. So a
+        declarative unbounded query is not "the whole source" at real scale — the
+        shipped influence query projects 26,870 rows and the endpoint returned
+        9,990 of them, a silent 63% loss (113 US-2). Setting
+        ``source.params.page_size`` makes the adapter walk the result set instead,
+        stopping on the first short page.
+
+        The category's query must therefore carry **no solution modifiers of its
+        own** (``LIMIT``/``OFFSET``) and **should carry ``ORDER BY``**: paging an
+        unordered result set is only as stable as the endpoint's plan.
+        """
+        offset = 0
+        while True:
+            page = f"{query.rstrip()}\nLIMIT {page_size} OFFSET {offset}"
+            bindings = self._bindings(endpoint, page)
+            yield from self._iter_records(bindings, query, retrieved_at, params)
+            if len(bindings) < page_size:
+                return
+            offset += page_size
 
     def _iter_records(
         self,
@@ -204,6 +245,24 @@ def _extract_qid(value: str) -> str | None:
 def _resource_name(uri: str) -> str:
     """Use a readable DBpedia local name when a query omits labels."""
     return uri.rstrip("/").rsplit("/", 1)[-1].replace("_", " ")
+
+
+def _page_size_param(params: Mapping[str, str]) -> int | None:
+    """``source.params.page_size`` as a positive int, or ``None`` when unset."""
+    raw = params.get("page_size")
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        size = int(str(raw).strip())
+    except ValueError as exc:
+        raise DBpediaSparqlError(
+            f"source.params.page_size must be an integer, got {raw!r}"
+        ) from exc
+    if size <= 0:
+        raise DBpediaSparqlError(
+            f"source.params.page_size must be positive, got {size}"
+        )
+    return size
 
 
 def _confidence_param(params: Mapping[str, str], default: float) -> float:

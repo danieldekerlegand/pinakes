@@ -676,10 +676,13 @@
         { "column": "time_period_start", "property": true },
         { "column": "time_period_end", "property": true },
         { "column": "time_period_label", "property": true },
-        { "column": "confidence", "property": true },
-        { "column": "sources", "property": true },
+        { "column": "confidence", "target": "confidence" },
+        { "column": "sources", "target": "source" },
         { "column": "notes", "property": true },
-        { "column": "license", "target": "license" }
+        { "column": "license", "target": "license" },
+        { "column": "wikidata_qid", "target": "wikidata_qid" },
+        { "column": "source_url", "target": "source_url" },
+        { "column": "retrieved_at", "target": "retrieved_at" }
       ]
     },
     {

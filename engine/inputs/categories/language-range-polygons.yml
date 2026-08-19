@@ -1,27 +1,76 @@
-# Glottolog-style language range boundaries in GeoJSON.
+# Language range polygons — the speaker-area SUBSTRATE, from Glottography.
 #
-# The shared cldf-dump adapter reads the FeatureCollection without a
-# source-specific Python module.  Glottocode is the primary attachment key and
-# ISO 639-3 is retained as the fallback key used by language reconciliation.
-# Geometry is preserved as JSON in the normalized record's overflow, while the
-# range metadata remains available to the map projection.
+# `language-range-polygons` is the one Phase-15 domain Wikidata cannot supply: it
+# carries no inline range geometry for these languages, and Glottolog publishes a
+# point coordinate per languoid, never an area (ROADMAP §8.4; tasklist 109). The
+# open source that does publish areas is **Glottography**
+# (https://github.com/Glottography), the CLLD organisation that digitises published
+# language maps into glottocode-keyed polygons as CLDF.
+#
+# The shared cldf-dump adapter reads the FeatureCollection without a source-specific
+# Python module. Glottocode is the primary attachment key and ISO 639-3 is retained
+# as the fallback key used by language reconciliation. Geometry is preserved as JSON
+# in the normalized record's overflow, while the range metadata remains available to
+# the map projection.
+#
+# ---------------------------------------------------------------------------
+# WHAT A REAL GLOTTOGRAPHY RELEASE DOES THAT THE FIXTURE DOES NOT (113 US-2,
+# measured against Glottography/asher2007world on 2026-08-19):
+#
+# 1. **Its feature properties are the RENDERING vocabulary.** `languages.geojson`
+#    carries `title` / `fill` / `fill-opacity` / `family` plus the CLDF reference
+#    `cldf:languageReference` — no `glottocode`, no `iso639_3`, no `name`. The
+#    adapter's inference chain finds none of its keys, so every area would attach to
+#    nothing. `engine/scripts/prepare_glottography_release.py` joins the sibling
+#    `languages.csv` on and rewrites the properties into the ones mapped below.
+# 2. **`ISO639P3code` is declared and EMPTY** — 0 of 4,062 contemporary areas carry
+#    one, exactly as Grambank's language table does. The `field.lang` mapping below
+#    therefore gains nothing today and costs nothing; the glottocode is the only
+#    live attachment key, and `schema/glottolog_reconcile.py`'s ISO tier is inert
+#    for this source.
+# 3. **The coordinates are digitisation-precise, not survey-precise** (15 decimal
+#    places over polygons traced from printed atlas pages — 93 MB for 4,062 areas).
+#    The preparation step simplifies at a stated tolerance (Douglas-Peucker, default
+#    0.01° ≈ 1.1 km, an order of magnitude finer than a 1:20,000,000 printed map's
+#    own resolution) and stamps `simplified_tolerance_degrees` on every feature, so
+#    the transformation is recorded in the corpus rather than implied by the size.
+#
+# `fuzzy_threshold: "1.0"` turns fuzzy entity resolution OFF, for the reason 118 US-2
+# established and 113 US-1 measured on Glottolog: a glottocode IS the identity, and
+# these names are near-twins by construction (each area is named for its language, so
+# "Northern Kurdish"/"Southern Kurdish", "West Makian"/"East Makian" are one Jaro
+# hair apart). Dedup against the curated corpus is the reconciliation step, not a
+# similarity pass inside the ingest.
+#
+# Provenance: source=glottography-asher2007world, license=CC-BY-4.0 — verified from
+# the release's own `dc:license` and registered with its citation in
+# `schema/cldf_licenses.py`; `tests/test_cldf_licenses.py` pins this cell against
+# that registry. The per-record `source_url` is the dataset repository (Glottography
+# publishes no per-area landing page — a per-glottocode URL would be fabricated).
+#
+# `source.query` points at the committed fixture slice so the job runs out of the box
+# and in CI (network-free). To ingest a full release: download one
+# (`Glottography/asher2007world`, `cldf/contemporary` or `cldf/traditional`), run the
+# preparation step above, and point this query at its output.
 id: language-range-polygons
 label: Language
-description: Glottolog-style historical and modern language range polygons.
+description: Glottography-digitised historical and modern language range polygons.
 source:
   type: dump
   query: tests/fixtures/language-ranges/glottolog-style.geojson
   params:
     adapter: cldf-dump
     format: geojson
-    source: glottolog-range-geojson
+    source: glottography-asher2007world
     license: CC-BY-4.0
-    url_template: https://glottolog.org/resource/languoid/id/{id}
+    confidence: "0.8"
+    url_template: https://github.com/Glottography/asher2007world
     field.name: name
     field.language_code: glottocode
     field.lang: iso639_3
     field.geometry: geometry
     field.parent_code: parent_glottocode
+    fuzzy_threshold: "1.0"
 dimensions:
   - geographic
   - linguistic

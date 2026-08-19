@@ -142,6 +142,36 @@ sentence (`GB301-samo1305`) truncated that record and failed the entire 441 663-
 stage. The reader now splits on `\n` alone, which is what JSON Lines means; regression test
 in `tests/test_grambank_category.py`.
 
+## Re-run on the Glottolog substrate (113 US-2)
+
+The numbers above are the 118 run, reconciled against the **1,099-row** hand-curated
+language lexicon. 113 US-1 replaced that spine with the Glottolog catalogue, so the
+ingest was re-executed against the same real release on 2026-08-19 and re-reconciled.
+The ingest is unchanged (441,663 facts, 2,467 languages, 100% CC-BY-4.0); **the join
+is transformed**:
+
+| metric | against 1 099 curated rows (118) | against the 8 698-row substrate (113) |
+| --- | --- | --- |
+| matched (already curated) | 348 (14%) | **2 156 (87%)** |
+| new (candidates to add) | 2 119 | **311** |
+| ambiguous (held for triage) | 0 | **0** |
+| union distinct | 3 218 | 9 009 |
+
+That is the D4(a) thesis measured on a second source: the substrate turns a typology
+release from *mostly new entities* into *mostly enrichment of entities pinakes already
+holds*. All 2,156 matches are on the **glottocode** tier (Grambank publishes no ISO
+codes), and the 311 that remain new are Grambank languages Glottolog files at
+dialect level, which 113 US-1 deliberately did not append to `languages.tsv`.
+
+**Committed per-language coverage:**
+[`docs/reference/grambank-language-coverage.tsv`](../../docs/reference/grambank-language-coverage.tsv)
+— one row per Grambank language (`glottocode`, `iso639_3`, `name`, `facts`,
+`lexicon_outcome`, `match_tier`, `matched_csid`), written by
+`scripts/reconcile_grambank.py` from the same
+`schema/glottolog_reconcile.classify_glottolog` cascade the summary counts, so the
+table and the summary beside it cannot disagree. It is the artifact that answers "is
+*my* language covered, and by how many features?", which no aggregate can.
+
 ## What is not here
 
 - **No edges.** A typology fact yields no linguistic edge of its own (`docs/sources-linguistic.md`),

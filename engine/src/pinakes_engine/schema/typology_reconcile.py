@@ -27,6 +27,7 @@ from pathlib import Path
 from .glottolog_reconcile import (
     GlottologNode,
     LexiconLanguage,
+    classify_glottolog,
     read_language_lexicon,
     reconcile_glottolog,
 )
@@ -39,6 +40,9 @@ OVERFLOW_COLUMN = "extra"
 
 #: Overflow key carrying the human-readable language name (for a readable report).
 LANGUAGE_NAME_KEY = "Language_Name"
+
+#: Canonical node type `distinct_language_nodes` mints its csids under.
+LANGUAGE_NODE_TYPE = "language"
 
 
 @dataclass(frozen=True)
@@ -280,6 +284,89 @@ def render_markdown(coverage: TypologyCoverage) -> str:
     else:
         lines.append("_none_")
     lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+@dataclass(frozen=True)
+class LanguageCoverageRow:
+    """One language's share of a typology ingest, and where it landed.
+
+    The aggregate coverage says *how many* languages a release describes; this says
+    **which**, with how many facts each, and whether the curated lexicon already has
+    that language (113 US-2). It is the artifact a reviewer reads to answer "is my
+    language covered?", which no count can answer.
+    """
+
+    glottocode: str
+    iso: str
+    name: str
+    facts: int
+    outcome: str
+    tier: str
+    matched_csid: str
+
+    def to_row(self) -> list[str]:
+        return [
+            self.glottocode,
+            self.iso,
+            self.name,
+            str(self.facts),
+            self.outcome,
+            self.tier,
+            self.matched_csid,
+        ]
+
+
+#: Header of the per-language coverage TSV.
+LANGUAGE_COVERAGE_HEADER = (
+    "glottocode",
+    "iso639_3",
+    "name",
+    "facts",
+    "lexicon_outcome",
+    "match_tier",
+    "matched_csid",
+)
+
+
+def build_language_coverage(
+    facts: list[FactNode], languages: list[LexiconLanguage]
+) -> list[LanguageCoverageRow]:
+    """Per-language fact counts + lexicon outcome, glottocode-sorted.
+
+    Runs the *same* cascade as :func:`build_coverage` (via
+    :func:`~pinakes_engine.schema.glottolog_reconcile.classify_glottolog`), so the
+    per-language table and the summary beside it can never disagree.
+    """
+    counts: dict[str, int] = {}
+    for fact in facts:
+        key = _language_key(fact)
+        counts[key] = counts.get(key, 0) + 1
+    nodes = distinct_language_nodes(facts)
+    # `distinct_language_nodes` mints `cs:language:<blocking key>`, so the key a
+    # node's facts were counted under is recoverable from its csid — no reliance on
+    # two dicts happening to share an insertion order.
+    rows = [
+        LanguageCoverageRow(
+            glottocode=classified.node.glottocode,
+            iso=classified.node.iso,
+            name=classified.node.name,
+            facts=counts.get(
+                classified.node.csid.removeprefix(f"cs:{LANGUAGE_NODE_TYPE}:"), 0
+            ),
+            outcome=classified.outcome,
+            tier=classified.tier,
+            matched_csid=classified.matched_csid,
+        )
+        for classified in classify_glottolog(nodes, languages)
+    ]
+    return sorted(rows, key=lambda row: (row.glottocode, row.name))
+
+
+def render_language_coverage_tsv(rows: list[LanguageCoverageRow]) -> str:
+    """Serialise per-language coverage as a committed TSV (deterministic)."""
+    lines = [DELIMITER.join(LANGUAGE_COVERAGE_HEADER)]
+    lines.extend(DELIMITER.join(row.to_row()) for row in rows)
     return "\n".join(lines) + "\n"
 
 

@@ -200,6 +200,45 @@ class). Driver `scripts/reconcile_typology.py`; committed summary
   `license` column (via `_carry_provenance`), so the corpus is queryable by licence
   class. `typology_reconcile`'s `facts_by_license` is the coverage proof.
 
+## Glottography speaker areas: a range ingest is a *preparation* problem (113 US-2)
+
+`categories/language-range-polygons.yml` reads a GeoJSON FeatureCollection through the
+shared cldf-dump adapter, and 109 wrote it against a hand-made "Glottolog-style" fixture.
+A real [Glottography](https://github.com/Glottography) release
+(`Glottography/asher2007world`: 4,062 contemporary + 4,500 traditional speaker areas,
+CC-BY-4.0) does not have that shape, and `engine/scripts/prepare_glottography_release.py`
+is what bridges it — the sibling of `prepare_glottolog_release.py`:
+
+- **The feature properties are the RENDERING vocabulary** — `title` / `fill` /
+  `fill-opacity` / `family` plus `cldf:languageReference`. There is no `glottocode`, no
+  `iso639_3`, no `name`, so the adapter's inference chain finds nothing and every area
+  attaches to nothing. The language metadata is in a *sibling table* (`languages.csv`)
+  and has to be joined on by glottocode.
+- **`ISO639P3code` is declared and EMPTY** (0 of 4,062), exactly as in Grambank. Any
+  cascade's ISO tier is inert for this source; the glottocode is the only live key.
+- **Digitisation precision is not survey precision.** 2.2 M positions at up to 15 decimal
+  places over polygons traced from *printed atlas pages* (~20 km per mm of ink) — 93 MB.
+  The prepare step simplifies (Douglas–Peucker, default 0.01° ≈ 1.1 km, + 4-decimal
+  rounding) to 12.35% of the positions and stamps `simplified_tolerance_degrees` on every
+  feature so the loss is recorded in the corpus, not implied by the file size. **An area
+  smaller than the tolerance is kept whole at finer precision, never dropped** — 6 of the
+  4,062 are, and they are precisely the languages a range map is most useful for.
+- Same `fuzzy_threshold: "1.0"` lever as Grambank/Glottolog: each area is named for its
+  language, so "West Makian"/"East Makian" sit one Jaro hair apart.
+- **Register a CLDF licence per DATASET, not per publisher.** Glottography's ~30 datasets
+  do **not** share one licence (three read `NOASSERTION`), so `cldf_licenses.py` keys
+  `glottography-asher2007world`, not `glottography`.
+
+## `classify_glottolog` is the one implementation of the language cascade (113 US-2)
+
+`glottolog_reconcile.classify_glottolog(nodes, languages)` returns one `NodeOutcome` per
+languoid (`matched` / `ambiguous` / `new`, plus the tier and the row it landed on);
+`reconcile_glottolog` counts those outcomes, and `typology_reconcile.build_language_coverage`
+lists them. Add a per-language report by consuming that function — never by re-implementing
+the cascade beside it, or a coverage table will eventually disagree with the summary it is
+filed next to. `scripts/reconcile_grambank.py --coverage-tsv` writes the committed
+`docs/reference/grambank-language-coverage.tsv` this way.
+
 ## Grambank: when neither typology lever works (`categories/grambank.yml`, 118 US-2)
 
 Grambank v1.0 (195 grammatical features x 2,467 languoids, 441,663 datapoints) is the same

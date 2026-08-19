@@ -213,6 +213,60 @@ def _index(
     return out
 
 
+@dataclass(frozen=True)
+class NodeOutcome:
+    """One languoid's classification, with the tier and the row it landed on.
+
+    The per-node form of :func:`reconcile_glottolog`'s aggregate summary — what a
+    *per-language* coverage report needs and a count cannot give (113 US-2).
+    """
+
+    node: GlottologNode
+    outcome: str
+    matched_csid: str = ""
+    confidence: float = 0.0
+    tier: str = ""
+
+
+def classify_glottolog(
+    nodes: list[GlottologNode], languages: list[LexiconLanguage]
+) -> list[NodeOutcome]:
+    """Run the glottocode → ISO 639-3 cascade over *nodes*, one outcome each.
+
+    The single implementation of the cascade: :func:`reconcile_glottolog` counts
+    these, and the per-language coverage reports list them, so a report can never
+    disagree with the summary it is filed beside.
+    """
+    by_glottocode = _index(languages, "glottocode")
+    by_iso = _index(languages, "iso")
+    outcomes: list[NodeOutcome] = []
+    for node in nodes:
+        candidates: list[LexiconLanguage] | None = None
+        confidence = 0.0
+        tier = ""
+        if node.glottocode and node.glottocode in by_glottocode:
+            candidates = by_glottocode[node.glottocode]
+            confidence = GLOTTOCODE_CONFIDENCE
+            tier = "glottocode"
+        elif node.iso and node.iso in by_iso:
+            candidates = by_iso[node.iso]
+            confidence = ISO_CONFIDENCE
+            tier = "iso639-3"
+        if not candidates:
+            outcomes.append(NodeOutcome(node=node, outcome="new"))
+            continue
+        outcomes.append(
+            NodeOutcome(
+                node=node,
+                outcome="matched" if len(candidates) == 1 else "ambiguous",
+                matched_csid=candidates[0].csid,
+                confidence=confidence,
+                tier=tier,
+            )
+        )
+    return outcomes
+
+
 def reconcile_glottolog(
     nodes: list[GlottologNode],
     languages: list[LexiconLanguage],
@@ -225,30 +279,21 @@ def reconcile_glottolog(
     falls back to its ISO 639-3 code. Exactly one candidate ⇒ ``matched``; more than
     one ⇒ ``ambiguous`` (never auto-merged); none ⇒ ``new``.
     """
-    by_glottocode = _index(languages, "glottocode")
-    by_iso = _index(languages, "iso")
     matched: list[OutcomeSample] = []
     new: list[OutcomeSample] = []
     ambiguous: list[OutcomeSample] = []
-    for node in nodes:
-        candidates: list[LexiconLanguage] | None = None
-        confidence = 0.0
-        if node.glottocode and node.glottocode in by_glottocode:
-            candidates = by_glottocode[node.glottocode]
-            confidence = GLOTTOCODE_CONFIDENCE
-        elif node.iso and node.iso in by_iso:
-            candidates = by_iso[node.iso]
-            confidence = ISO_CONFIDENCE
-        if not candidates:
+    for classified in classify_glottolog(nodes, languages):
+        node = classified.node
+        if classified.outcome == "new":
             new.append(OutcomeSample(csid=node.csid, name=node.name))
-        else:
-            item = OutcomeSample(
-                csid=node.csid,
-                name=node.name,
-                matched_csid=candidates[0].csid,
-                confidence=confidence,
-            )
-            (matched if len(candidates) == 1 else ambiguous).append(item)
+            continue
+        item = OutcomeSample(
+            csid=node.csid,
+            name=node.name,
+            matched_csid=classified.matched_csid,
+            confidence=classified.confidence,
+        )
+        (matched if classified.outcome == "matched" else ambiguous).append(item)
     return ReconciliationSummary(
         domain="glottolog",
         incoming_total=len(nodes),

@@ -152,6 +152,18 @@ meaning-bearing distinctions, not noise.
   provenance completeness 1.000, dangling-edge rate 0, connectivity 100%; 44 382 Datalog
   facts exported.
 
+## Re-verified at population scale (113 US-2)
+
+118 US-1 cleared Concepticon's licence (CC-BY-4.0, read from the release's own
+`dc:license` — the *curation* repo ships none), which is what the 113 US-2 acceptance
+gates the run on, so the full ingest was re-executed against
+`concepticon/concepticon-cldf` on 2026-08-19: **4,034 concept sets, 4,036 corpus nodes
+/ 8,068 edges, corpus QA ok, 100% CC-BY-4.0**, and the reconciliation numbers below
+reproduced **exactly** (762 matched / 3,262 new / 10 ambiguous against the 1,016
+curated `words-base.tsv` rows). They are unchanged because the join is to
+`words-base.tsv`, which this run did not touch — unlike the typology and range ingests,
+Concepticon's counterpart lexicon is not the language spine 113 US-1 grew.
+
 ## What is not here
 
 - **No lexicon write-back.** `words-base.tsv` is untouched; the 3 262 new sets and the 10

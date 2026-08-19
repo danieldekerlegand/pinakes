@@ -256,6 +256,27 @@ def test_the_committed_tier_report_matches_a_fresh_python_build() -> None:
     assert quality.build_corpus_tier_report(LIVE_LEXICONS) == committed
 
 
+def test_the_live_corpus_now_meets_every_phase_15_target() -> None:
+    """15/15 — `language-range-polygons` was the last domain under target.
+
+    It sat at 135/200 because nobody publishes range polygons Wikidata could supply;
+    113 US-2 landed the Glottography speaker areas onto the Glottolog language spine
+    (`engine/docs/language-range-reconciliation.md`). This asserts the *live corpus*,
+    not the committed snapshot, so a regression in the data shows up here.
+    """
+    report = quality.build_coverage_report(LIVE_LEXICONS)
+    assert report["underTarget"] == []
+    assert report["allMet"] is True
+    assert report["domainsMet"] == len(quality.ROADMAP_TARGETS)
+    polygons = next(
+        domain
+        for domain in report["domains"]
+        if domain["domain"] == "language-range-polygons"
+    )
+    assert polygons["met"] is True
+    assert polygons["actual"] >= 200
+
+
 def test_every_tracked_target_file_exists_in_the_corpus() -> None:
     for target in quality.ROADMAP_TARGETS:
         assert (LIVE_LEXICONS / str(target["file"])).is_file()

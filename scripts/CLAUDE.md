@@ -534,6 +534,38 @@ inputs/jobs/glottolog.yml`); this script reads the **built, gitignored corpus**
   `pinakes_id` across every node type), and the reader must strip Neo4j header suffixes
   (`csid:ID` → `csid`) and lift unmapped CLDF columns back out of the node `extra` overflow.
 
+### Two more of the same shape — `acquire-language-range-additions.ts` / `acquire-dbpedia-influence-additions.ts` (113 US-2)
+
+Both follow the rules above. What they add:
+
+- **GOTCHA — the engine's corpus TSVs are ESCAPED; decode before `JSON.parse`.**
+  `engine/src/pinakes_engine/schema/tsvio.py` writes every cell through a lossless escape
+  (`\` → `\\`, TAB → `\t`, CR/LF likewise). The Glottolog producer never noticed because its
+  `extra` overflow held plain strings. The range producer's overflow holds **nested JSON**
+  (the geometry), whose quotes arrive as `\\"` — so a raw `JSON.parse` of the overflow cell
+  throws, `overflowOf` falls back to `{}`, and every row reads as "no geometry" **silently**
+  (the first run emitted 0 rows from a 4,062-row corpus and reported success). `decodeCell`
+  reverses the escape in a single left-to-right scan; copy it into any new corpus reader.
+- **An `attribute` target lexicon has no `name` column, but the write-back still needs a
+  unique name.** `buildCultureAdditions` skips a candidate whose `name` is blank (`invalid`)
+  or whose normalised name repeats (`duplicate-name`) — even when the target has no such
+  column to write it to. So a producer for `language-range-polygons.tsv` /
+  `cultural-lineages.tsv` must synthesise a name that is unique **per row**, from the keys
+  (`"Aari speaker area (aari1239)"`, `"influenced-by <source> <target>"`), or the batch
+  silently loses its second row for every repeated label.
+- **Never stamp `wikidata_qid` on an EDGE row.** The write-back dedups on that column, so an
+  edge row carrying its subject's QID makes that subject's *second* edge read as a
+  `duplicate-qid` skip. Edge rows leave it blank; their identity is the endpoint pair.
+- **Skip, never displace.** The range producer skips a language that already carries a
+  curated polygon of the same `range_type`; the influence producer skips an ordered pair
+  `cultural-lineages.tsv` already relates under *any* type. Both count the skip.
+- **A geometry ingest is a size decision, and it belongs in the prepare step.**
+  `engine/scripts/prepare_glottography_release.py` simplifies (Douglas–Peucker + rounding)
+  at a stated tolerance and stamps `simplified_tolerance_degrees` on every feature, which
+  the producer copies into the row's `notes`. 93 MB → 7 MB with 12.35% of the positions
+  retained; a transformation this large has to be legible in the corpus, not just in a
+  commit message.
+
 **GOTCHA — `coverage-report.ts` used to write to the wrong directory.** Its `JSON_OUT`/`MD_OUT`
 still pointed at a flat `docs/` from before the Diátaxis split, so every run since produced a
 second, *untracked* pair and left the committed

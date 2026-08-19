@@ -1,0 +1,23 @@
+# Language-range corpus job — acquire + normalize + stitch the Glottography speaker
+# areas into a graph-side corpus. Run with:
+#   uv run pinakes_engine run jobs/language-ranges.yml
+#
+# Ingests categories/language-range-polygons.yml (CC-BY-4.0, verified in
+# schema/cldf_licenses.py) through the reusable cldf-dump adapter: one **Language**
+# node per digitised speaker area, keyed by glottocode, carrying the range geometry in
+# its `extra` overflow. Points at the committed fixture slice by default (network-free);
+# prepare a real Glottography release with scripts/prepare_glottography_release.py and
+# repoint the category's source.query at its output to build the whole catalogue.
+# Output lands under out/language-ranges/ (gitignored).
+#
+# min_component_fraction is relaxed to 0.0 for the same reason as jobs/typology.yml: a
+# speaker area is a per-language attribute star linked only to its synthetic
+# type/category hubs — the join to data/source/lexicons/languages.tsv is the
+# reconciliation the additions producer runs (scripts/acquire-language-range-additions.ts),
+# not descent connectivity.
+name: language-ranges
+description: Glottography-digitised language range polygons, keyed by glottocode.
+categories:
+  - ../categories/language-range-polygons.yml
+output_root: ../../out/language-ranges
+min_component_fraction: 0.0

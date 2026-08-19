@@ -156,6 +156,38 @@ CLDF_LICENSES: dict[str, VerifiedLicense] = {
             "release, so that is the artifact whose terms apply."
         ),
     ),
+    "glottography-asher2007world": VerifiedLicense(
+        source="glottography-asher2007world",
+        spdx="CC-BY-4.0",
+        declared="https://creativecommons.org/licenses/by/4.0/",
+        release=(
+            "Glottography dataset derived from Asher & Moseley 2007 \"Atlas of the "
+            "World's Languages\" (Glottography/asher2007world, Zenodo concept DOI "
+            "10.5281/zenodo.15287257)"
+        ),
+        metadata_url=(
+            "https://raw.githubusercontent.com/Glottography/asher2007world/HEAD/"
+            "cldf/contemporary/contemporary-metadata.json"
+        ),
+        verified_on="2026-08-19",
+        note=(
+            "The range-polygon source 109 asked for and D4(a) makes the substrate "
+            "for it (113 US-2). Verified per DATASET, not per organisation: "
+            "Glottography publishes ~30 digitised map datasets and they do NOT share "
+            "one licence — github's licence detection reads NOASSERTION on "
+            "wurm1981pacific, haynie2019modern and bowern2021australia, so a "
+            "`glottography` blanket key would have stamped a licence some of them do "
+            "not carry. asher2007world states CC-BY-4.0 three times over: the "
+            "release's own contemporary/traditional CLDF metadata declares "
+            '`"dc:license": "https://creativecommons.org/licenses/by/4.0/"`, the '
+            'repository\'s top-level `metadata.json` declares `"license": '
+            '"CC-BY-4.0"`, and the README repeats it in prose. The underlying atlas '
+            "(Asher & Moseley 2007, Routledge) is of course not itself open — what "
+            "is licensed here is Glottography's geo-referenced digitisation, which "
+            "is the artifact pinakes ingests, and its `dc:bibliographicCitation` "
+            "carries the atlas citation onto every record."
+        ),
+    ),
     "phoible": VerifiedLicense(
         source="phoible",
         spdx="CC-BY-SA-3.0",

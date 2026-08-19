@@ -68,14 +68,15 @@ never assumed for "all of Lexibank". Per-source coverage numbers (facts / langua
 matched vs new) live in each committed reconciliation report linked above; the packaged corpus's
 per-licence-class record counts live in the release manifest's `licenses` block.
 
-## CLDF release licence verification (D4(a) — tasklists 118 US-1, 113 US-1)
+## CLDF release licence verification (D4(a) — tasklists 118 US-1, 113 US-1/US-2)
 
 Decision D4(a) ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
 §2) makes the published CLLD datasets the linguistics substrate, and 117 moved licence
 tiering to **admission** — so each dataset's SPDX id must be established from **its own CLDF
 release metadata** *before* any record is ingested, never from a README, a sibling dataset, or
 a secondary summary. The verifications below were performed on **2026-08-18** (Grambank, Concepticon, PHOIBLE)
-and **2026-08-19** (Glottolog, before its substrate ingest); the machine-readable form (with the
+and **2026-08-19** (Glottolog, before its substrate ingest; Glottography's `asher2007world`,
+before the range-polygon ingest); the machine-readable form (with the
 same citations) is `engine/src/pinakes_engine/schema/cldf_licenses.py`, pinned by
 `engine/tests/test_cldf_licenses.py`.
 
@@ -84,6 +85,7 @@ same citations) is `engine/src/pinakes_engine/schema/cldf_licenses.py`, pinned b
 | **Glottolog** | Glottolog 5.3 as CLDF (`glottolog/glottolog-cldf` v5.3) | `https://creativecommons.org/licenses/by/4.0/` | `CC-BY-4.0` (attribution — permissive core) | [`cldf/cldf-metadata.json`](https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.3/cldf/cldf-metadata.json) |
 | **Grambank** | Grambank v1.0 (repo `grambank/grambank` v1.0.2) | `https://creativecommons.org/licenses/by/4.0/` | `CC-BY-4.0` (attribution) | [`cldf/StructureDataset-metadata.json`](https://raw.githubusercontent.com/grambank/grambank/master/cldf/StructureDataset-metadata.json) |
 | **Concepticon** | CLLD Concepticon as CLDF dataset — `concepticon-data` v3.4.0 (`concepticon/concepticon-cldf` v3.4.0-1-g568d3f1) | `{"url": "https://creativecommons.org/licenses/by/4.0/", "name": "Creative Commons Attribution 4.0 International License"}` | `CC-BY-4.0` (attribution) | [`cldf/Wordlist-metadata.json`](https://raw.githubusercontent.com/concepticon/concepticon-cldf/master/cldf/Wordlist-metadata.json) |
+| **Glottography — `asher2007world`** | Speaker areas derived from Asher & Moseley 2007 *Atlas of the World's Languages* (`Glottography/asher2007world`, Zenodo concept DOI [10.5281/zenodo.15287257](https://doi.org/10.5281/zenodo.15287257)) | `https://creativecommons.org/licenses/by/4.0/` | `CC-BY-4.0` (attribution — permissive core) | [`cldf/contemporary/contemporary-metadata.json`](https://raw.githubusercontent.com/Glottography/asher2007world/HEAD/cldf/contemporary/contemporary-metadata.json) |
 | **PHOIBLE** (re-verified) | PHOIBLE 2.0.1 (`cldf-datasets/phoible` v2.0.1-1-g7cde4cb, generated from `phoible/dev` v2.0-54-g435f657) | `https://creativecommons.org/licenses/by/4.0/` — **conflicts with the publisher's own portal**, see below | `CC-BY-SA-3.0` (share-alike — unchanged) | [`cldf/StructureDataset-metadata.json`](https://raw.githubusercontent.com/cldf-datasets/phoible/master/cldf/StructureDataset-metadata.json) |
 
 Both `CC-BY-4.0` and `CC-BY-SA-3.0` are already registered in `_SPDX_TO_CLASS`
@@ -92,6 +94,17 @@ classify `unknown` at admission. **No source is currently blocked as unverified*
 (`UNVERIFIED_CLDF_SOURCES` is empty); a source whose licence could not be established from its
 own release metadata would be recorded there and would **not** be ingested — an unverifiable
 licence is fail-closed `unknown`, i.e. all-rights-reserved, not a permissive default.
+
+**Glottography — verified per DATASET, not per organisation.** Glottography publishes ~30
+digitised map datasets and they do **not** share one licence: github's licence detection reads
+`NOASSERTION` on `wurm1981pacific`, `haynie2019modern` and `bowern2021australia`. A blanket
+`glottography` registry key would therefore have stamped a licence some of those datasets do not
+carry, which is the same class of error as the Glottolog one below with the sign reversed. Only
+the dataset pinakes actually ingests is registered, and `asher2007world` states `CC-BY-4.0` three
+times over (both CLDF metadata files, the repository `metadata.json`, and the README). The
+underlying *atlas* (Asher & Moseley 2007, Routledge) is of course not open — what is licensed
+here is Glottography's geo-referenced digitisation, and its `dc:bibliographicCitation` carries
+the atlas citation onto every ingested record.
 
 **Glottolog — a licence two tasklists had wrong.** The `107` and `113` tasklist descriptions
 both stated Glottolog is `CC-BY-SA-3.0`. It is not, and the error is not cosmetic: stamping a
@@ -172,7 +185,7 @@ licence before write-back; it must not use `unknown` as a way to bypass the gate
 | Dataset | Source | License | Notes |
 | --- | --- | --- | --- |
 | `data/source/lexicons/language-ranges.tsv` | Manual curation from historical atlases | CC-BY | 8 language range polygons with temporal validity |
-| `data/source/lexicons/language-range-polygons.tsv` | Glottolog-style GeoJSON boundary source plus manual curation | CC-BY-4.0 | 135 range polygons; two additional Mandarin polygons are attached by ISO 639-3/glottocode |
+| `data/source/lexicons/language-range-polygons.tsv` | **Glottography `asher2007world`** (speaker areas digitised from Asher & Moseley 2007, *Atlas of the World's Languages*) plus manual curation | CC-BY-4.0 | 3,880 range polygons — 135 curated + 3,745 ingested and matched onto the language spine by glottocode (113 US-2). Geometry is **Douglas–Peucker simplified at 0.01°** and each row's `notes` records it; see [`docs/language-range-reconciliation.md`](../../engine/docs/language-range-reconciliation.md) |
 | `data/source/lexicons/archaeological-sites.tsv` | Wikidata (Q839954), manual curation from archaeological records | CC0 / CC-BY / Mixed | 550 sites (151 curated + 399 Wikidata-acquired; US-002) |
 | `data/source/lexicons/archaeological-cultures.tsv` | Wikidata (Q465299), manual curation | CC0 / CC-BY / Mixed | 277 prehistoric cultures with predecessor/successor edges (US-003) |
 | `data/source/lexicons/civilizations.tsv` | Wikidata, manual curation from historical sources | CC0 / CC-BY / Mixed | 170 civilizations (pilot + manual) |
@@ -298,7 +311,13 @@ When adding a new dataset:
 
 ---
 
-*Last updated: 2026-08-19 — Concepticon concept sets ingested as a graph-side breadth source
+*Last updated: 2026-08-19 — Glottography `asher2007world` speaker areas verified `CC-BY-4.0` and
+ingested as the `language-range-polygons` source (135 → 3,880 rows), and DBpedia's
+`dbo:influencedBy` pull executed at full scale into the share-alike overlay (0 pairs reconciled
+onto curated rows — the graphs do not intersect; see
+[`docs/dbpedia-influence-reconciliation.md`](../../engine/docs/dbpedia-influence-reconciliation.md))
+(D4(a), tasklist 113 US-2).
+2026-08-19 — Concepticon concept sets ingested as a graph-side breadth source
 and reconciled against `words-base.tsv` (D4(a), tasklist 118 US-3).
 2026-08-19 — Glottolog 5.3 licence verified `CC-BY-4.0` (correcting the CC-BY-SA-3.0 both
 107's and 113's descriptions asserted) ahead of the substrate ingest (D4(a), tasklist 113 US-1).
