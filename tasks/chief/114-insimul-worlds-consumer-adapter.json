@@ -27,8 +27,8 @@
         "The ingest resolves types/relations through contracts/bridge-insimul.json + the vendored registry mirror (a predicate the bridge does not authorize is a named rejection, never silently coined), and a malformed row goes down the bad-record path rather than aborting the run.",
         "A hermetic test over a small in-repo world-export fixture asserts the tier, provenance, and bridge-resolved shape; `uv run --all-packages pytest -q engine/tests` passes and the engine gate is green (`uv run ruff check .` + `uv run mypy src` from engine/)."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "engine suite 2314 passed, 41 skipped (28 new in tests/test_insimul_world_tsv.py); engine gate green: `uv run ruff check .` all checks passed + `uv run mypy src` no issues in 126 source files; CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS. Hermetic fixtures tests/fixtures/insimul/world-tsv{,-malformed}/ pin the synthetic tier, worldId/seed provenance, bridge-resolved shape and the 9 named rejection reasons."
     },
     {
       "id": "US-2",
