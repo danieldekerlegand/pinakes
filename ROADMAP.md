@@ -10,7 +10,7 @@ corpus is populated (14/15 domains at target); now in a **production-hardening +
 with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
 ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)): ingest the
 published CLDF corpora instead of hand-curating them, tier by licence **at ingest**, and adopt
-**Wikibase** as the canonical store · **Last updated:** 2026-08-11
+**Wikibase** as the canonical store · **Last updated:** 2026-08-18
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
@@ -50,8 +50,11 @@ which is pinakes's actual differentiator, and the countable residual the catalog
 **Where the corpus lives — restated by D4(b).** **Wikibase** becomes the canonical store, because
 statements + qualifiers + references + ranks make *"true at time T, place P, per source S"* a
 primitive rather than a TSV convention. Neo4j and DuckDB become **derived read-indexes**; TSV
-becomes **import/export only**. This is a 2–3 month program (Phase D) gated on a measured
-go/no-go, with **Oxigraph + the Wikibase data model** as the documented fallback.
+becomes **import/export only**. This is a 2–3 month program (Phase D) that was gated on a measured
+go/no-go — **the gate passed GO on 2026-08-18**
+([`docs/decisions/DECISION-D4B-STORE-OUTCOME.md`](docs/decisions/DECISION-D4B-STORE-OUTCOME.md)),
+and **Oxigraph + the Wikibase data model** remains the documented fallback, retained as a live
+reversal rather than taken.
 
 **⚠ How a licence attaches — restated by D4/F5.** Corpus tiering by licence happens **at ingest**,
 not at publication. Obligations propagate off-repo (pinakes → `lugh`'s training corpus → trained
@@ -67,7 +70,8 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
 - **Persistence:** Neo4j (graph) · TSV corpus under `data/source/lexicons/` · DuckDB analytical
   index · JSON runtime stores. No SQL app DB. **TSV is still the source of truth until Phase D's
   `124` cutover lands** — the D4(b) end state (Wikibase canonical, Neo4j/DuckDB derived) is
-  decided but unbuilt, and `CLAUDE.md`'s "TSV-first" invariant remains in force meanwhile.
+  decided and now measured (`120`'s ops gate passed GO) but unbuilt, and `CLAUDE.md`'s
+  "TSV-first" invariant remains in force meanwhile.
 - **Corpus at scale:** **14 of 15** Phase-15 data-population targets met (170 civilizations, 550
   archaeological sites, 277 archaeological cultures, 206 deities, 115 writing systems, 101
   cuisines, …). The one exception is **`language-range-polygons`, landed at 133/200** — Wikidata
@@ -220,7 +224,7 @@ built."** Source: [`docs/reference/capability-bus.md`](docs/reference/capability
 `agora:67-kcb-grant-issuer`) and **lugh** (the `lugh:agent:finetune` manifest that retires the
 transitional advertisement in `112`; lugh `210` is the consumer waiting on `115`).
 
-### Phase D — Wikibase as the canonical store — ⬜ planned (scale: L — a 2–3 month program)
+### Phase D — Wikibase as the canonical store — 🚧 in progress (scale: L — a 2–3 month program)
 
 **Decided by D4(b) on 2026-08-11** ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md) §5).
 Wikibase natively models **statements + qualifiers + references + ranks**, so *"true at time T,
@@ -238,17 +242,29 @@ so `121` may follow the modelling *method* without adopting the class vocabulary
 own guidance says it may demand dedicated sysadmin attention; an **inherited migration** — the
 Blazegraph-era query service is end-of-life, the WDQS graph split went live **2025-05-09** and the
 legacy endpoint sunset **Dec 2025**, so a new deployment lands on QLever-era tooling rather than on
-what most tutorials assume; and realistically **2–3 months** across the five rows below. The
-**documented fallback**, a legitimate outcome rather than a failure: **Oxigraph** (Apache-2.0,
-single binary, no updater, no MediaWiki) with the Wikibase *data model* replicated on top.
+what most tutorials assume; and realistically **2–3 months** across the five rows below.
+
+**✅ The gate passed — GO, on 2026-08-18** ([`docs/decisions/DECISION-D4B-STORE-OUTCOME.md`](docs/decisions/DECISION-D4B-STORE-OUTCOME.md)).
+`120` stood the stack up on **QLever v0.5.48** (the migration is spent, not pending), loaded a
+1,752-item slice, and measured it: **682 MiB** resident and **283 MB** on disk at slice scale, a
+**13.4 s** cold start, **24.46 API edits/s** on import, and the statement model keeping four
+competing Indo-European homeland claims — with place, time, source and rank — where `families.tsv`
+holds a blank cell. The **Oxigraph fallback was not taken** and is retained as a live reversal, its
+shape and its triggers written down. Three measured findings bind the rows below: the **updater
+cannot be the bulk-import path** (1.54 changes/s against a 50×-faster write-then-rebuild), **SPARQL
+never goes on the atlas read path** (QLever loses 3 of 4 read benchmarks — DuckDB wins every
+question, Neo4j wins two of three — which makes `123` load-bearing rather than optional), and the
+**MariaDB backup obligation starts at `124`**, because until the authority flips the whole store is
+reconstructible by re-running `122`. Evidence:
+[US-1](docs/reports/wikibase-assessment-us1.md) · [US-2](docs/reports/wikibase-assessment-us2.md).
 
 | Status | Milestone | Tasklist |
 |---|---|---|
-| ⬜ | **Assess + ops gate** — stand the four-service stack up reproducibly on non-EOL query tooling, load a representative corpus slice, benchmark import throughput and the atlas's real read patterns against today's Neo4j/DuckDB timings, and record the **go / Oxigraph-fallback decision with the numbers attached**. *The whole program is gated on this row* · L | `chief/120-wikibase-assessment-and-ops-gate` *(proposed)* |
+| ✅ | **Assess + ops gate** — the four-service stack stood up reproducibly on QLever v0.5.48, a 1,752-item / 16,081-statement slice loaded and benchmarked against today's Neo4j/DuckDB timings, and the **decision recorded: GO, with the numbers attached** ([outcome](docs/decisions/DECISION-D4B-STORE-OUTCOME.md)) · L | `chief/120-wikibase-assessment-and-ops-gate` |
 | ⬜ | **Property ontology** — map every canonical-schema node type, edge type and column to an item / property / qualifier / reference / rank (validator-enforced, no silent gaps): temporal + geographic scoping as qualifiers, the provenance quartet as references, trust tier → rank, `cs:` csid identity + Wikidata anchoring preserved, and the `117` licence tier queryable at statement granularity · L | `chief/121-wikibase-property-ontology` *(proposed)* |
-| ⬜ | **Corpus import** — an idempotent, resumable, re-runnable import under the `121` mapping with a **completeness proof that fails loudly**: every column landed, every reference preserved, every tier reconciling with the corpus-tier report. *TSV stays the source of truth throughout, so this is safe to re-run* · L | `chief/122-wikibase-corpus-import` *(proposed)* |
-| ⬜ | **Derived read-index rebuild** — Neo4j + DuckDB rebuilt from the store, reproducibly and from empty, with the atlas read path unchanged and benchmarked against the `120` baseline; no write path to an index survives outside the rebuild · L | `chief/123-derived-read-index-rebuild` *(proposed)* |
-| ⬜ | **Cutover** — **rollback rehearsed first**, then writes go to the store, TSV becomes a deterministic import/export projection (the `91`/`102` DOI packaging keeps working off it), and every document asserting the TSV-first authority — starting with `CLAUDE.md`'s first invariant — is corrected · L | `chief/124-wikibase-cutover` *(proposed)* |
+| ⬜ | **Corpus import** — an idempotent, resumable, re-runnable import under the `121` mapping with a **completeness proof that fails loudly**: every column landed, every reference preserved, every tier reconciling with the corpus-tier report. **Import then rebuild** — `120` measured the incremental updater at 1.54 changes/s against a 50×-faster bulk export + reindex, so the updater is a steady-state trickle and never the import path. *TSV stays the source of truth throughout, so this is safe to re-run* · L | `chief/122-wikibase-corpus-import` *(proposed)* |
+| ⬜ | **Derived read-index rebuild** — Neo4j + DuckDB rebuilt from the store, reproducibly and from empty, with the atlas read path unchanged and benchmarked against the `120` baseline; no write path to an index survives outside the rebuild. **Load-bearing, not optional**: `120` measured QLever losing 3 of 4 atlas read patterns, so failing this row is a documented trigger to reverse to the Oxigraph fallback · L | `chief/123-derived-read-index-rebuild` *(proposed)* |
+| ⬜ | **Cutover** — **rollback rehearsed first**, then writes go to the store, TSV becomes a deterministic import/export projection (the `91`/`102` DOI packaging keeps working off it), and every document asserting the TSV-first authority — starting with `CLAUDE.md`'s first invariant — is corrected. Also acquires the program's **one new ops obligation**: a rehearsed MariaDB backup/restore, since the revision history is the only thing in the stack not reconstructible from TSV · L | `chief/124-wikibase-cutover` *(proposed)* |
 
 *Depends on:* a strict chain — `120` → `121` → `122` → `123` → `124`. `122` additionally depends on
 `117` (a record must already carry its tier at admission; importing first and tiering later would
