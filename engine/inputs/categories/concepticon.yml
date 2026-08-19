@@ -1,0 +1,103 @@
+# Concepticon's concept sets, ingested straight from the CLLD CLDF release through
+# the reusable cldf-dump adapter (tasklist 118 US-3, Decision D4(a) §2). No new
+# adapter code: `src/pinakes_engine/acquire/cldf.py` resolves the release's tables
+# from its own metadata and emits one record per row of the table this spec names.
+#
+# Concepticon (https://concepticon.clld.org) is the concept-set catalogue that
+# `data/source/lexicons/words-base.tsv` has always been *informally* derived from
+# (docs/explanation/ATTRIBUTION.md, "Core Language Data"): every curated row already
+# carries a `concepticon` gloss and a `concepticon_id`, transcribed by hand. This
+# ingest makes the upstream release itself a first-class corpus, so the base-concept
+# vocabulary is a maintained catalogue rather than a transcription — 4,034 concept
+# sets in v3.4.0 against the 768 distinct sets words-base references.
+#
+# The ingest does NOT rewrite words-base.tsv. Curated cells are never overwritten
+# (Guiding Principle #8): the join is a **reconciliation** report
+# (schema/concepticon_reconcile.py, driver scripts/reconcile_concepticon.py,
+# committed summary engine/docs/concepticon-reconciliation.md), and an ambiguous
+# concept set is held for human triage, never auto-merged.
+#
+# ---------------------------------------------------------------------------
+# WHY `values_table: concepticon.csv` — Concepticon's payload is its PARAMETER table
+#
+# Concepticon publishes as a CLDF **Wordlist**, not a StructureDataset, and its
+# tables are named for what they hold rather than for their CLDF role:
+#
+#   concepticon.csv  — ParameterTable   -> THE CONCEPT SETS (this ingest's payload)
+#   glosses.csv      — FormTable        -> the elicitation glosses (~14 MB)
+#   concepts.csv     — a plain table    -> the concept-list entries (~55 MB)
+#   conceptlists.csv — ContributionTable, languages.csv — LanguageTable, ...
+#
+# The adapter emits either the language table (`records: languages`) or the row-level
+# table (`records: values`), so the concept sets are reached by naming the row-level
+# table explicitly. Two consequences, both deliberate:
+#
+#   * `values_table: concepticon.csv` — otherwise `records: values` would default to
+#     glosses.csv and emit one node per elicitation gloss, which is not a concept set.
+#   * `parameters_table: concepticon.csv` — the parameter role's filename fallbacks
+#     include `concepts.csv`, so leaving it unset makes a full run read the 55 MB
+#     concept-list table for nothing. Naming the same table here is also the honest
+#     answer: concepticon.csv IS this release's ParameterTable. A concept-set row
+#     carries no `Parameter_ID`, so the value->parameter join simply does not fire
+#     and nothing is enriched from it.
+#
+# `records: languages` is NOT the route: it would infer `language_code` from the
+# row's `ID` and stamp a concept-set number into the column that means "glottocode".
+#
+# The release's `dc:license` is a JSON **object** here (`{"url": …, "name": …}`),
+# which the adapter's metadata-licence fallback does not parse — irrelevant, because
+# the licence is always stated explicitly below from the verified registry, but worth
+# knowing before relying on that fallback for any CLLD Wordlist.
+# ---------------------------------------------------------------------------
+#
+# `fuzzy_threshold: "1.0"` turns fuzzy entity resolution OFF (schema/pipeline.py
+# `category_fuzzy_threshold`), for the same reason Grambank does. Concepticon glosses
+# are short and deliberately near-twin — `BRANCH` vs `BRANCH (BIFURCATION)`, `THINK`
+# vs `THINK (REFLECT)`, `MONEY` vs `MONKEY` — and are all one fuzzy block (`lang` is
+# blank: a concept set is cross-linguistic and belongs to no language). Concepticon's
+# id IS the identity; a merge on gloss similarity would destroy exactly the
+# distinctions the catalogue exists to make. Measured with the real `find_fuzzy_pairs`
+# over the real 4,034 sets of v3.4.0, the 0.85 floor proposes 223 merges spanning 299
+# concept sets — among them NETTLE/KETTLE, FOG/FROG, KNEEL/KNEE, MONEY/MONKEY,
+# FATHER'S SISTER/MOTHER'S SISTER and BLOW (WITH MOUTH)/BLOW (WITH NOSE), i.e. exactly
+# the minimal pairs a comparative-concept catalogue exists to keep apart. Exact-gloss
+# identity still applies (and cannot fire — the release's glosses are unique).
+#
+# Mappings (CLDF column -> canonical field, engine/docs/data-model.md):
+#   Name        -> name          (the concept-set gloss, e.g. `NAPE (OF NECK)`)
+#   Description -> description   (the definition)
+# Every unmapped column (Semantic_Field, Ontological_Category, ColumnSpec,
+# Replacement_ID) rides into the node's `extra` overflow; the reconciler reads
+# Semantic_Field back out of it for a legible report.
+#
+# Provenance: source=concepticon, license=CC-BY-4.0 — read from the release's own
+# `dc:license` and registered with its citation in schema/cldf_licenses.py (118 US-1,
+# which is what unblocked this ingest: the *curation* repo concepticon-data ships no
+# LICENSE at all, the CLDF release does). `tests/test_cldf_licenses.py` pins this cell
+# against that registry. confidence=0.8 (curated-verified rubric class).
+#
+# `source.query` points at the committed fixture slice (14 real concept sets from
+# v3.4.0) so the job runs out of the box and in CI (network-free). Repoint it at a
+# full CLDF checkout — `git clone https://github.com/concepticon/concepticon-cldf`
+# and point at its `cldf/` directory — to ingest the whole catalogue.
+id: concepticon
+label: ConceptSet
+description: Concepticon concept sets — the comparative-concept catalogue behind words-base.
+source:
+  type: dump
+  query: tests/fixtures/concepticon
+  params:
+    adapter: cldf-dump
+    records: values
+    values_table: concepticon.csv
+    parameters_table: concepticon.csv
+    source: concepticon
+    license: CC-BY-4.0
+    confidence: "0.8"
+    id_column: ID
+    url_template: https://concepticon.clld.org/parameters/{id}
+    field.name: Name
+    field.description: Description
+    fuzzy_threshold: "1.0"
+dimensions:
+  - linguistic

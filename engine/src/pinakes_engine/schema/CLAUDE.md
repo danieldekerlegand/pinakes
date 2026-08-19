@@ -163,6 +163,105 @@ class). Driver `scripts/reconcile_typology.py`; committed summary
   `license` column (via `_carry_provenance`), so the corpus is queryable by licence
   class. `typology_reconcile`'s `facts_by_license` is the coverage proof.
 
+## Grambank: when neither typology lever works (`categories/grambank.yml`, 118 US-2)
+
+Grambank v1.0 (195 grammatical features x 2,467 languoids, 441,663 datapoints) is the same
+attribute-fact ingest as WALS — one **Typology** node per (language, feature), keyed by
+glottocode — but it rides the reusable **`cldf-dump`** adapter straight off the release's
+StructureDataset (no denormalisation step, unlike `wals.yml`/`phoible.yml`, which predate
+106). It is also the source that proved **both** WALS/PHOIBLE levers above can fail at once,
+so read this before adding the next typology category:
+
+- **Lever 1 is unavailable: Grambank ships no ISO 639-3 codes.** Its `languages.csv`
+  *declares* `ISO639P3code` and leaves it empty for all 2,467 languages (`ID` == `Glottocode`
+  is the only language key). So `lang` is blank on every node and the `(:LABEL, lang)` fuzzy
+  block degenerates to ONE block over the whole ingest. Never assume a CLDF column that
+  exists is populated — check, and pin the check
+  (`test_grambank_category.py::test_grambank_v1_ships_no_iso_codes_so_lang_is_blank` fails
+  the day upstream fills it).
+- **Lever 2 is impossible: the feature names are near-twins by construction.** Grambank
+  features are survey questions differing by one word ("…where **sex** is a factor in class
+  assignment?" GB051 / "…**shape**…" GB052 / "…**animacy**…" GB053 / "…**plant status**…"
+  GB054). Measured over the real 195 parameters at the 0.85 Jaro floor: **94** of them
+  fuzzy-merge with another under the WALS-style `"<Feature>: <Value>"` name, and neither the
+  bare `GB0NN` id (1,852 merged pairs — short ids lose to digit permutations) nor the
+  `Grambank_ID_desc` mnemonic (63) is better. There is no "distinct enough" name here.
+
+Two knobs, both category-only, replace them:
+
+1. **`field.name: ID`** — Grambank's own **valueset id** (`GB020-stan1293`, the id behind
+   `grambank.clld.org/valuesets/GB020-stan1293`). Unique per (language, feature) *by
+   construction*, so the exact-name pass and the csid mint (which anchors a source-less node
+   on `(name, lang)`) cannot collide even with `lang` blank. The readable payload is not
+   lost: the adapter still sets `parameter_name` + `value`, and every unmapped column rides
+   into the `extra` overflow.
+2. **`fuzzy_threshold: "1.0"`** — the new third lever, `pipeline.category_fuzzy_threshold`.
+   A category declares it in `source.params`; `normalize_records` defaults to it, and
+   `merge_rows` **skips the Splink pass entirely** at 1.0 (identical names are already linked
+   by the exact-name pass). This is the honest statement for *any* attribute-fact category:
+   two facts are never the same thing however alike their labels read, so entity resolution
+   does not apply to them. It is also what makes a 441k-row ingest tractable.
+
+The counterfactual is a test, not a claim: the same committed 24-datapoint fixture collapses
+to **3** nodes under the WALS-style spec
+(`test_the_wals_style_spec_would_lose_most_of_the_same_fixture`). Coverage driver
+`scripts/reconcile_grambank.py` (reuses `typology_reconcile.build_coverage`); committed
+summary `docs/grambank-reconciliation.md`.
+
+- **A raw U+2028 in a source value used to destroy the acquire→normalize round-trip.**
+  `record_to_jsonl` writes with `ensure_ascii=False`, so U+2028 / U+2029 / U+0085 stay raw —
+  legal inside a JSON string, but `str.splitlines()` breaks on them, and
+  `pipeline.read_raw_records` used to split that way. One Samoan example sentence in Grambank
+  (`GB301-samo1305`) was enough to fail the whole 441k-row normalize stage. The reader now
+  splits on `\n` alone: **JSON Lines is newline-delimited, so never parse it with
+  `splitlines()`.**
+
+## Concepticon: reaching a CLDF release's *parameter* table (`concepticon_reconcile.py`, 118 US-3)
+
+Concepticon v3.4.0 (4,034 comparative concept sets) is the first ingest whose payload is the
+release's **`ParameterTable`** rather than its value or language table — `categories/concepticon.yml`
+on the same `cldf-dump` adapter, still with no adapter code. Three things generalise to any
+CLLD *catalogue* release:
+
+- **Name the row table explicitly, both ways.** Concepticon's CLDF Wordlist names its tables
+  for what they hold, not for their CLDF role: `concepticon.csv` is the ParameterTable (the
+  concept sets), `glosses.csv` the FormTable, `concepts.csv` (55 MB) the concept-list entries.
+  So the spec sets **`values_table: concepticon.csv`** (else `records: values` defaults to
+  `glosses.csv` and emits elicitation glosses, not concept sets) **and**
+  `parameters_table: concepticon.csv` (else the parameter role's filename fallbacks match
+  `concepts.csv` and a full run reads 55 MB for nothing — the value→parameter join cannot
+  fire anyway, since a ParameterTable row has no `Parameter_ID`).
+- **`records: languages` is a trap for a non-language table.** `_language_fields` *infers*
+  `language_code` from the row's `ID` when no glottocode column exists, so routing a
+  parameter table through the language mode stamps a concept-set number into the column that
+  means glottocode. `records: values` on an explicitly-named table infers nothing.
+- **`dc:license` is not consistently typed.** Grambank/PHOIBLE declare a string; Concepticon
+  declares an object (`{"url": …, "name": …}`), which `_metadata_license` does not parse. Only
+  ever harmless because every category states its licence explicitly from `cldf_licenses.py` —
+  do not lean on that fallback for a CLLD Wordlist.
+
+`fuzzy_threshold: "1.0"` again (the Grambank lever, above), for a *different* reason worth
+keeping straight: concept sets **are** entities, but their glosses are minimal pairs by
+design and `lang` is blank (a concept set is cross-linguistic), so the whole catalogue is one
+fuzzy block. Measured with the real `find_fuzzy_pairs` over the real 4,034 sets at the 0.85
+floor: **223 merge pairs spanning 299 sets** — `NETTLE`/`KETTLE`, `FOG`/`FROG`, `KNEEL`/`KNEE`,
+`MONEY`/`MONKEY`, `FATHER'S SISTER`/`MOTHER'S SISTER`. Concepticon's id *is* the identity.
+
+**The reconciler is read-only, and its cascade is id-first, then gloss.** The catalogue id has
+no canonical schema column, so it rides in the node's `extra` overflow (the adapter leaves the
+release's `ID` unmapped) and `read_concept_set_nodes` lifts it back out — the same overflow
+round-trip the Lexibank cognate-set id uses. Gloss comparison folds only the
+underscore-for-space convention `words-base.tsv` transcribes with (`NAPE_(OF_NECK)` ≡
+`NAPE (OF NECK)`); the parentheticals are meaning-bearing. Anything short of full agreement is
+**ambiguous** and held for a human — including both sides of a *crossed pair*, where a curated
+row's `concepticon_id` and its `concepticon` gloss name different concept sets (the real run
+found four: `MONEY`/1350 is really MONKEY, `DRIVE`/808 is really DRIP, `BRANCH`/826 is really
+BRANCH (BIFURCATION), `THINK_(REFLECT)`/2271 is really THINK) and Concepticon's reserved id
+`0` (`<NA>`, "not yet mapped"), which 249 curated rows point at. Nothing is ever written back
+to the lexicon (Guiding Principle #8), and a test hashes `words-base.tsv` before and after a
+reconcile run to prove it. Driver `scripts/reconcile_concepticon.py`; committed summary
+`docs/concepticon-reconciliation.md`.
+
 ## Lexibank wordlists + COGNATE_WITH cognate stars (`lexibank_reconcile.py`, US-003)
 
 A Lexibank CLDF **wordlist** (ABVD) is the same attribute-fact ingest as WALS/PHOIBLE —
@@ -256,6 +355,33 @@ never a permissive class** (verify-before-redistribute). `REDISTRIBUTION` carrie
 against each CC deed; the share-alike ML caveat is deliberately hedged (whether trained weights
 are an "adaptation" of a CC-BY-SA DB is unsettled). Distinct from `lexibank_licenses.py`, which
 maps a *dataset id* → SPDX; this maps an *SPDX id* → class. No I/O — unit-test without a build.
+
+## Verified CLDF release licences (`cldf_licenses.py`, 118 US-1)
+
+The evidence-bearing registry behind admission for the CLLD-published substrate (Decision
+D4(a)): a **pinakes source id** → `VerifiedLicense(spdx, declared, release, metadata_url,
+verified_on, note)`. Sibling of `lexibank_licenses.py` (which keys a *Lexibank dataset id*),
+distinct from `license_class.py` (which keys an *SPDX id* → class). Two rules it exists to
+enforce, both learned the expensive way:
+
+- **Read the licence from the release's own CLDF metadata, never from a README or a sibling
+  dataset**, and commit the URL + release you read it at so a reviewer can re-check rather
+  than take it on faith. Concepticon is why: `concepticon/concepticon-data` carries **no
+  LICENSE file at all** (404), and only the CLDF release's `dc:license` establishes CC-BY-4.0.
+- **Never let a re-packaging loosen a licence, and never default one.** `license_for` *raises*
+  for an unregistered source (no fallback — a source that cannot be verified goes in
+  `UNVERIFIED_CLDF_SOURCES` and is not ingested; `unknown` is all-rights-reserved). Where a
+  publisher contradicts itself, stamp the **more restrictive** statement and record the
+  conflict on the entry: PHOIBLE's CLDF release declares `dc:license` CC-BY-**4.0** while
+  phoible.org's own footer still asserts CC-BY-**SA**-3.0, so pinakes keeps `CC-BY-SA-3.0`.
+  Separately, `phoible/dev` being **GPL-3.0** is a *code* repo licence — pinakes reads only
+  the `cldf-datasets/phoible` data distribution, so no GPL duty attaches. Prose + citations:
+  `docs/explanation/ATTRIBUTION.md` § *CLDF release licence verification*.
+
+`test_cldf_licenses.py` pins that every registered id is known to `_SPDX_TO_CLASS` (so nothing
+classifies `unknown` at admission), and **scans every committed `inputs/categories/*.yml`**:
+any spec whose `source.params.source` is a registry key must stamp the registry's SPDX. A new
+CLDF category is therefore covered the moment it lands — register the licence first.
 
 ## Reconciling an acquired corpus against a lexicon (`lexicon_reconcile.py`)
 

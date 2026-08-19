@@ -1,0 +1,24 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/csvw",
+    {
+      "@language": "en"
+    }
+  ],
+  "dc:conformsTo": "http://cldf.clld.org/v1.0/terms.rdf#Wordlist",
+  "dc:title": "CLLD Concepticon as CLDF dataset",
+  "dc:identifier": "https://concepticon.clld.org",
+  "dc:license": {
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "icon": "cc-by.png",
+    "name": "Creative Commons Attribution 4.0 International License"
+  },
+  "tables": [
+    {
+      "url": "languages.csv"
+    },
+    {
+      "url": "concepticon.csv"
+    }
+  ]
+}

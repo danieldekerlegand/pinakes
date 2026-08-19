@@ -83,6 +83,30 @@ def test_fuzzy_near_duplicate_name_merges() -> None:
     assert record["reason"] == MergeReason.FUZZY_NAME.value
 
 
+def test_threshold_of_one_skips_the_fuzzy_pass_entirely() -> None:
+    """An attribute-fact category opts out of entity resolution with ``1.0``.
+
+    ``1.0`` means "identical names only", which the exact-name pass already
+    covers, so ``merge_rows`` skips Splink outright and near-duplicates survive as
+    separate rows — the behaviour ``categories/grambank.yml`` relies on (118 US-2,
+    ``pipeline.category_fuzzy_threshold``). Exact duplicates still merge.
+    """
+    near = merge_rows(
+        [
+            _row("cs:dish:a", name="Anticuchos"),
+            _row("cs:dish:b", name="Anticucho"),
+        ],
+        fuzzy_threshold=1.0,
+    )
+    assert len(near) == 2
+
+    exact = merge_rows(
+        [_row("cs:dish:a", name="Ceviche"), _row("cs:dish:b", name="Ceviche")],
+        fuzzy_threshold=1.0,
+    )
+    assert len(exact) == 1
+
+
 def test_splink_reports_blocked_comparisons() -> None:
     rows = [_row(f"cs:dish:{i}", name=f"Concept {i:03d}") for i in range(120)]
     pairs, stats = find_fuzzy_pairs(rows, 0.85)

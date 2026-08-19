@@ -1,6 +1,6 @@
 # Data Attribution & Licensing
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
 
 This document tracks data sources, licenses, and attribution requirements for all datasets used in pinakes.
 
@@ -47,7 +47,7 @@ explorer detail panel + graph search results surface the tier alongside the prov
 
 These sources break the Wikidata-only dependency (Phase 4 of the neurosymbolic roadmap). They
 are **graph-corpus** ingests — they land as nodes/edges in the pinakes-engine corpus (via the
-tabular-dump / kaikki adapters under `engine/`), **not** as `data/source/lexicons/*.tsv`
+tabular-dump / cldf-dump / kaikki adapters under `engine/`), **not** as `data/source/lexicons/*.tsv`
 rows — so they never touch curated lexicon values. Each is ingested category-only with a
 per-record SPDX `license` on every node (schema v1.1), which is what lets the packaged corpus
 partition by licence class (see *License-partitioned redistribution* below).
@@ -56,7 +56,9 @@ partition by licence class (see *License-partitioned redistribution* below).
 | --- | --- | --- | --- | --- | --- |
 | **Glottolog** languoid catalogue (CLDF) | v5.x CLDF release | `CC-BY-4.0` | Attribute Glottolog | Languoids as `Language`/`LanguageFamily` nodes with `DESCENDS_FROM` hierarchy | `categories/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../../engine/docs/glottolog-reconciliation.md) |
 | **WALS** (World Atlas of Language Structures, CLDF) | 2020 CLDF release | `CC-BY-4.0` | Attribute WALS | Structural typology feature-facts keyed by glottocode | `categories/wals.yml`; [`docs/wals-phoible-reconciliation.md`](../../engine/docs/wals-phoible-reconciliation.md) |
-| **PHOIBLE** phoneme inventories (CLDF) | 2.0 | `CC-BY-SA-3.0` ⚠ share-alike | Attribute PHOIBLE **and** re-license derivatives share-alike | Phoneme-inventory facts keyed by glottocode | `categories/phoible.yml`; same report as WALS |
+| **Grambank** grammatical features (CLDF) | v1.0 CLDF release (`grambank/grambank` v1.0.2) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Grambank | 195 binary/ordinal feature-facts x 2,467 languoids = **441,663 datapoints**, keyed by glottocode (the release ships **no** ISO 639-3 codes) | `categories/grambank.yml`, `jobs/grambank.yml`; [`docs/grambank-reconciliation.md`](../../engine/docs/grambank-reconciliation.md) |
+| **Concepticon** concept sets (CLDF Wordlist) | v3.4.0 CLDF release (`concepticon/concepticon-cldf`, from `concepticon-data` v3.4.0) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Concepticon | **4,034 concept sets** as `ConceptSet` nodes (gloss + definition + semantic field), the catalogue `words-base.tsv` was informally transcribed from; cross-linguistic, so no language key | `categories/concepticon.yml`, `jobs/concepticon.yml`; [`docs/concepticon-reconciliation.md`](../../engine/docs/concepticon-reconciliation.md) |
+| **PHOIBLE** phoneme inventories (CLDF) | 2.0.1 CLDF release | `CC-BY-SA-3.0` ⚠ share-alike (re-verified — see *CLDF release licence verification* below) | Attribute PHOIBLE **and** re-license derivatives share-alike | Phoneme-inventory facts keyed by glottocode | `categories/phoible.yml`; same report as WALS |
 | **Lexibank — ABVD** (Austronesian Basic Vocabulary Database, CLDF) | CLDF release | `CC-BY-4.0` (per-dataset — Lexibank varies) | Attribute ABVD | `Wordform` facts + `COGNATE_WITH` cognate stars; ≥ 500 distinct languages | `categories/lexibank-abvd.yml`, `schema/lexibank_licenses.py`; [`docs/lexibank-reconciliation.md`](../../engine/docs/lexibank-reconciliation.md) |
 | **kaikki.org** parsed Wiktionary (wiktextract, JSONL) | rolling extract | `CC-BY-SA-3.0` ⚠ share-alike (dual GFDL) | Attribute Wiktionary contributors **and** re-license derivatives share-alike | Etymology edges: `DERIVED_FROM` / `BORROWED_FROM` / `COGNATE_WITH` | `acquire/kaikki.py`, `categories/kaikki.yml`; [`docs/kaikki-reconciliation.md`](../../engine/docs/kaikki-reconciliation.md) |
 
@@ -65,6 +67,57 @@ record from `schema/lexibank_licenses.py` (verified against the dataset's own CL
 never assumed for "all of Lexibank". Per-source coverage numbers (facts / languages / edges,
 matched vs new) live in each committed reconciliation report linked above; the packaged corpus's
 per-licence-class record counts live in the release manifest's `licenses` block.
+
+## CLDF release licence verification (D4(a) — tasklist 118 US-1)
+
+Decision D4(a) ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
+§2) makes the published CLLD datasets the linguistics substrate, and 117 moved licence
+tiering to **admission** — so each dataset's SPDX id must be established from **its own CLDF
+release metadata** *before* any record is ingested, never from a README, a sibling dataset, or
+a secondary summary. The verification below was performed on **2026-08-18**; the machine-readable
+form (with the same citations) is
+`engine/src/pinakes_engine/schema/cldf_licenses.py`, pinned by `engine/tests/test_cldf_licenses.py`.
+
+| Source | Release verified | Declared `dc:license` | SPDX stamped | Read from |
+| --- | --- | --- | --- | --- |
+| **Grambank** | Grambank v1.0 (repo `grambank/grambank` v1.0.2) | `https://creativecommons.org/licenses/by/4.0/` | `CC-BY-4.0` (attribution) | [`cldf/StructureDataset-metadata.json`](https://raw.githubusercontent.com/grambank/grambank/master/cldf/StructureDataset-metadata.json) |
+| **Concepticon** | CLLD Concepticon as CLDF dataset — `concepticon-data` v3.4.0 (`concepticon/concepticon-cldf` v3.4.0-1-g568d3f1) | `{"url": "https://creativecommons.org/licenses/by/4.0/", "name": "Creative Commons Attribution 4.0 International License"}` | `CC-BY-4.0` (attribution) | [`cldf/Wordlist-metadata.json`](https://raw.githubusercontent.com/concepticon/concepticon-cldf/master/cldf/Wordlist-metadata.json) |
+| **PHOIBLE** (re-verified) | PHOIBLE 2.0.1 (`cldf-datasets/phoible` v2.0.1-1-g7cde4cb, generated from `phoible/dev` v2.0-54-g435f657) | `https://creativecommons.org/licenses/by/4.0/` — **conflicts with the publisher's own portal**, see below | `CC-BY-SA-3.0` (share-alike — unchanged) | [`cldf/StructureDataset-metadata.json`](https://raw.githubusercontent.com/cldf-datasets/phoible/master/cldf/StructureDataset-metadata.json) |
+
+Both `CC-BY-4.0` and `CC-BY-SA-3.0` are already registered in `_SPDX_TO_CLASS`
+(`engine/src/pinakes_engine/schema/license_class.py`), so no record from these sources can
+classify `unknown` at admission. **No source is currently blocked as unverified**
+(`UNVERIFIED_CLDF_SOURCES` is empty); a source whose licence could not be established from its
+own release metadata would be recorded there and would **not** be ingested — an unverifiable
+licence is fail-closed `unknown`, i.e. all-rights-reserved, not a permissive default.
+
+**Concepticon — the open question, closed.** The curation repository
+`concepticon/concepticon-data` carries **no LICENSE file** (`raw.githubusercontent.com` returns
+`404`), which is what left Concepticon's terms unestablished. Its CLDF **release** settles it
+from its own metadata: `dc:license` is the CC BY 4.0 deed URL with the full licence name, and
+`concepticon/concepticon-cldf` ships the CC BY 4.0 legal code as its `LICENSE`. pinakes ingests
+the CLDF release, so that is the artifact whose terms apply. (`data/source/lexicons/words-base.tsv`
+is documented under *Core Language Data* as informally derived from Concepticon; 118 US-3 turned
+that into a reconciled ingest of the release itself — 4,034 concept sets, of which 762 match a
+curated row, 3,262 are new breadth and 10 are held for triage.)
+
+**PHOIBLE — the repo-vs-data split, resolved.** Three artifacts, three different statements,
+and they must not be conflated:
+
+| Artifact | What it is | Licence, as published | Does pinakes redistribute it? |
+| --- | --- | --- | --- |
+| [`phoible/dev`](https://github.com/phoible/dev) | The upstream **development repository** — its README describes it as "scripts used in the development and testing of PHOIBLE", e.g. code to aggregate the raw donor databases | **GPL-3.0** — its [`LICENSE`](https://raw.githubusercontent.com/phoible/dev/master/LICENSE) is the GNU General Public License v3 verbatim | **No.** No bytes are taken from it. |
+| [`cldf-datasets/phoible`](https://github.com/cldf-datasets/phoible) | The **CLDF data distribution** (`cldf/values.csv` et al.) — the artifact `categories/phoible.yml` reads | `CC-BY-4.0` — both its [`LICENSE`](https://raw.githubusercontent.com/cldf-datasets/phoible/master/LICENSE) (CC BY 4.0 legal code) and its `dc:license` | **Yes** — this, and only this. |
+| [phoible.org](https://phoible.org) | The publisher's own portal for the same data | "**Creative Commons Attribution-ShareAlike 3.0 Unported License**" (page footer, with the `by-sa/3.0` deed link and badge) | n/a — same data, different statement |
+
+So the GPL-3.0 is on the **code** repository and the Creative Commons terms are on the **data**;
+pinakes redistributes only the data, and therefore inherits **no GPL obligation**. The two
+*data* statements nevertheless disagree with each other. A re-packager cannot drop a
+share-alike duty the rightsholder is still asserting on its own site, so pinakes keeps the
+**more restrictive** reading: PHOIBLE records stay stamped `CC-BY-SA-3.0` and stay in the
+share-alike overlay, exactly as shipped. If the CC-BY-4.0 reading is ever confirmed with the
+rightsholder, relaxing the stamp is a deliberate, evidence-backed change to
+`cldf_licenses.py` — not something a re-ingest may do silently.
 
 ## Curated lexicon license admission (US-1)
 
@@ -96,7 +149,7 @@ licence before write-back; it must not use `unknown` as a way to bypass the gate
 | --- | --- | --- | --- |
 | `data/source/lexicons/families.tsv` | Glottolog, Ethnologue structure, manual curation | CC-BY / Mixed | 543 language families and subfamilies |
 | `data/source/lexicons/languages.tsv` | Glottolog, Ethnologue, Wikipedia; UNESCO endangerment status via Wikidata (P1999) | CC-BY / CC0 / Mixed | 1,099 languages; UNESCO vitality enrichment on 549 rows (US-006) |
-| `data/source/lexicons/words-base.tsv` | CLDF Concepticon, Swadesh lists | CC-BY | Base word concepts for comparison |
+| `data/source/lexicons/words-base.tsv` | CLDF Concepticon, Swadesh lists | CC-BY | 1,016 base word concepts for comparison; each row's `concepticon`/`concepticon_id` cells were transcribed by hand, and the release itself is now ingested and reconciled against them (**never** written back) — see [`docs/concepticon-reconciliation.md`](../../engine/docs/concepticon-reconciliation.md) |
 | `data/source/lexicons/words.tsv` | Wiktionary, CLDF, manual scraping | CC-BY-SA / Mixed | Word forms and IPA transcriptions |
 
 ## Geospatial Data
@@ -230,5 +283,9 @@ When adding a new dataset:
 
 ---
 
-*Last updated: 2026-07-13 — Phase-4 graph-side breadth sources (Glottolog, WALS, PHOIBLE,
-Lexibank/ABVD, kaikki/Wiktionary) + license-partitioned redistribution added (source-breadth US-005).*
+*Last updated: 2026-08-19 — Concepticon concept sets ingested as a graph-side breadth source
+and reconciled against `words-base.tsv` (D4(a), tasklist 118 US-3).
+2026-08-18 — CLDF release licence verification for Grambank, Concepticon and
+(re-verified) PHOIBLE, incl. the PHOIBLE repo-vs-data split (D4(a), tasklist 118 US-1).
+2026-07-13 — Phase-4 graph-side breadth sources (Glottolog, WALS, PHOIBLE, Lexibank/ABVD,
+kaikki/Wiktionary) + license-partitioned redistribution added (source-breadth US-005).*

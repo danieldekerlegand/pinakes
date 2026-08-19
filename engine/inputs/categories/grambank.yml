@@ -1,0 +1,87 @@
+# Grambank v1.0 grammatical-feature values, ingested straight from the release's
+# CLDF StructureDataset through the reusable cldf-dump adapter (tasklist 118 US-2,
+# Decision D4(a) §2). No new adapter code: `src/pinakes_engine/acquire/cldf.py`
+# resolves values.csv / languages.csv / parameters.csv from the release metadata and
+# joins each value row to its language and its parameter.
+#
+# Grambank (https://grambank.clld.org) is the largest open **typological** release
+# not previously ingested here: 195 binary/ordinal grammatical features coded over
+# 2,467 languoids (441,663 datapoints in v1.0), keyed — like WALS — on the
+# glottocode, which makes it WALS's natural partner on the same join key.
+#
+# Like WALS/PHOIBLE this is *enrichment*, not a genealogy: each value is a fact
+# about a language ("language X codes feature GB020 as 1"), so a row lands as its own
+# **Typology** attribute-fact node keyed by the language's glottocode
+# (`language_code`). The reconciler (schema/typology_reconcile.py) rolls the facts up
+# per language and joins them to the Glottolog-anchored language nodes /
+# data/source/lexicons/languages.tsv by the glottocode -> ISO 639-3 cascade — a
+# reconciliation, not a graph descent edge. See engine/docs/grambank-reconciliation.md.
+#
+# ---------------------------------------------------------------------------
+# TWO THINGS GRAMBANK DOES DIFFERENTLY FROM WALS/PHOIBLE — both are why the two
+# knobs below are set the way they are (schema/CLAUDE.md, "typology-ingest gotchas"):
+#
+# 1. **The release ships NO ISO 639-3 codes.** languages.csv declares the
+#    `ISO639P3code` column but it is EMPTY for all 2,467 languages (verified against
+#    the v1.0 release, 2026-08-18) — Grambank's language key is the glottocode alone
+#    (`ID` == `Glottocode`). The adapter lifts `ISO639P3code` onto `lang`
+#    automatically when a release populates it (pinned by tests/test_cldf.py), so
+#    this spec needs no mapping and gains one for free the day upstream fills the
+#    column; today every Grambank node's `lang` is blank. Consequence: `lang` cannot
+#    serve as the per-language fuzzy-merge BLOCK key here the way it does for
+#    WALS/PHOIBLE — every fact would fall in ONE block. Hence (3).
+#
+# 2. **Grambank feature names are near-twins by design.** The features are survey
+#    questions that differ by a single word ("...where sex is a factor in class
+#    assignment?" GB051 vs "...where shape..." GB052 vs "...animacy..." GB053 vs
+#    "...plant status..." GB054), so ANY name synthesised from them — question,
+#    `GB0NN` id, or the `Grambank_ID_desc` mnemonic — scores far above the 0.85
+#    fuzzy floor. Measured on the real 195 parameters: 94 of them fuzzy-merge with
+#    another under the WALS-style "<Feature>: <Value>" name. A "distinct-enough
+#    name" is therefore not achievable for Grambank; the name must be *identifying*.
+#
+# So `field.name: ID` maps Grambank's own **valueset id** (`GB020-stan1293` — the id
+# behind https://grambank.clld.org/valuesets/GB020-stan1293) onto `name`: unique per
+# (language, feature) by construction, so neither the exact-name pass nor the csid
+# mint (which anchors a source-less node on `(name, lang)`) can ever collide, even
+# with `lang` blank. The readable payload is NOT lost — the adapter puts the feature
+# question on `parameter_name` and the code on `value`, and every unmapped column
+# (Code_ID, Comment, Source, Source_comment, Coders, Language_ID) rides into the
+# node's `extra` overflow.
+#
+# 3. `fuzzy_threshold: "1.0"` turns fuzzy entity resolution OFF for this category
+#    (schema/pipeline.py `category_fuzzy_threshold`). Attribute facts are not
+#    entities: two facts are never the same thing however alike their labels read,
+#    and with `lang` blank the whole 441k-row ingest would otherwise be one fuzzy
+#    block. Exact-name identity still applies (and cannot fire — see above).
+# ---------------------------------------------------------------------------
+#
+# Provenance: source=grambank, license=CC-BY-4.0 — verified from the release's own
+# `dc:license` and registered with its citation in schema/cldf_licenses.py (118 US-1);
+# `tests/test_cldf_licenses.py` pins this cell against that registry.
+# confidence=0.8 (curated-verified rubric class).
+#
+# `source.query` points at the committed fixture slice (4 languages x 6 features,
+# real rows from the v1.0 release) so the job runs out of the box and in CI
+# (network-free). Repoint it at a full CLDF checkout — `git clone
+# https://github.com/grambank/grambank` and point at its `cldf/` directory — to
+# ingest the whole catalogue; no denormalisation step is needed, unlike wals.yml /
+# phoible.yml, which predate the cldf-dump adapter.
+id: grambank
+label: Typology
+description: Grambank grammatical-feature values (typology) as language-keyed attribute facts.
+source:
+  type: dump
+  query: tests/fixtures/grambank
+  params:
+    adapter: cldf-dump
+    records: values
+    source: grambank
+    license: CC-BY-4.0
+    confidence: "0.8"
+    id_column: ID
+    url_template: https://grambank.clld.org/valuesets/{id}
+    field.name: ID
+    fuzzy_threshold: "1.0"
+dimensions:
+  - linguistic

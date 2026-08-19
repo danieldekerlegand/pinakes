@@ -1,0 +1,25 @@
+ID,Language_ID,Parameter_ID,Value,Code_ID,Comment,Source,Source_comment,Coders
+GB020-stan1293,stan1293,GB020,1,GB020-1,The definite article is 'the.',g_HuddlestonPullum_English[368],Huddleston & Pullum (2002:368),IC;JG;JLA
+GB021-stan1293,stan1293,GB021,1,GB021-1,The indefinite article is 'a' or at times 'an',g_HuddlestonPullum_English[371],Huddleston & Pullum (2002:371),IC;JG;JLA
+GB051-stan1293,stan1293,GB051,0,GB051-0,"There is no gender agreement between dependents and head noun, but personal pronouns and their antecedents can agree in sex within NP structure","g_HuddlestonPullum_English[485, 1680-1683]","Huddleston & Pullum (2002:485, 1680-1683)",IC;JG;JLA
+GB052-stan1293,stan1293,GB052,0,GB052-0,,g_HuddlestonPullum_English[485],Huddleston & Pullum (2002:485),IC;JG;JLA
+GB053-stan1293,stan1293,GB053,0,GB053-0,,g_HuddlestonPullum_English[485],Huddleston & Pullum (2002:485),IC;JG;JLA
+GB054-stan1293,stan1293,GB054,0,GB054-0,,g_HuddlestonPullum_English[485],Huddleston & Pullum (2002:485),IC;JG;JLA
+GB020-mand1415,mand1415,GB020,0,GB020-0,Mandarin has no articles.,50906[283];g_Wiedenhof_Mandarin[127-128],Huang and Li and Li (2009:283); Wiedenhof (2015:127-128),JG;MY
+GB021-mand1415,mand1415,GB021,0,GB021-0,Mandarin has no articles.,50906[283];g_Wiedenhof_Mandarin[127-128],Huang and Li and Li (2009:283); Wiedenhof (2015:127-128),JG;MY
+GB051-mand1415,mand1415,GB051,0,GB051-0,Mandarin has no noun class.,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]","Huang & Shi (2016:199-255, 276, 401); Wiedenhof (2015:1-463)",JG;MY
+GB052-mand1415,mand1415,GB052,0,GB052-0,Mandarin has no noun class.,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]","Huang & Shi (2016:199-255, 276, 401); Wiedenhof (2015:1-463)",JG;MY
+GB053-mand1415,mand1415,GB053,0,GB053-0,Mandarin has no noun class.,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]","Huang & Shi (2016:199-255, 276, 401); Wiedenhof (2015:1-463)",JG;MY
+GB054-mand1415,mand1415,GB054,0,GB054-0,Mandarin has no noun class.,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]","Huang & Shi (2016:199-255, 276, 401); Wiedenhof (2015:1-463)",JG;MY
+GB020-hawa1245,hawa1245,GB020,1,GB020-1,,g_ElbertPukui_Hawaiian[154],Elbert & Pukui 1979:154,NP
+GB021-hawa1245,hawa1245,GB021,1,GB021-1,,g_ElbertPukui_Hawaiian[154-157],Elbert & Pukui 1979:154-157,NP
+GB051-hawa1245,hawa1245,GB051,0,GB051-0,No noun class/gender system in Hawaiian,g_ElbertPukui_Hawaiian[7],Elbert & Pukui 1979:7,NP
+GB052-hawa1245,hawa1245,GB052,0,GB052-0,No noun class/gender system in Hawaiian,g_ElbertPukui_Hawaiian[7],Elbert & Pukui 1979:7,NP
+GB053-hawa1245,hawa1245,GB053,0,GB053-0,No noun class/gender system in Hawaiian,g_ElbertPukui_Hawaiian[7],Elbert & Pukui 1979:7,NP
+GB054-hawa1245,hawa1245,GB054,0,GB054-0,No noun class/gender system in Hawaiian,g_ElbertPukui_Hawaiian[7],Elbert & Pukui 1979:7,NP
+GB020-abad1241,abad1241,GB020,?,,Author states there is a possible example of an article but further investigating needs to be done.,s_OaPaul_Gabadi[17],Oa & Paul 2013:17,JLA
+GB021-abad1241,abad1241,GB021,?,,Author states there is a possible example of an article but further investigating needs to be done.,s_OaPaul_Gabadi[17],Oa & Paul 2013:17,JLA
+GB051-abad1241,abad1241,GB051,0,GB051-0,Passim,s_OaPaul_Gabadi[1-39],Oa & Paul 2013:1-39,JLA
+GB052-abad1241,abad1241,GB052,0,GB052-0,Passim,s_OaPaul_Gabadi[1-39],Oa & Paul 2013:1-39,JLA
+GB053-abad1241,abad1241,GB053,0,GB053-0,Passim,s_OaPaul_Gabadi[1-39],Oa & Paul 2013:1-39,JLA
+GB054-abad1241,abad1241,GB054,0,GB054-0,Passim,s_OaPaul_Gabadi[1-39],Oa & Paul 2013:1-39,JLA
