@@ -14,7 +14,14 @@ Ported off `server/routes/capability-bus.ts`:
     is route-by-lookup, never a proxy).
 ``GET /api/kcb/status``
     Whether registration with the discovery registry succeeded, and the standing
-    fact that the capabilities are served regardless.
+    fact that the capabilities are served regardless — plus whether the KCB §5
+    grant gate is enforced on this process, and against whose issuer.
+
+**The invocation verbs are grant-gated, the describe verbs are not.** ``fetch``
+and ``subscribe`` pass through :mod:`pinakes.routers._grant` (KCB §5); the
+manifest, the capability directory and the status document are §3 discovery
+reads, and a manifest a peer must already hold a grant to read is a manifest
+nobody can discover.
 
 **A surface wrapper only.** Nothing here resolves, reconciles or queries
 anything; the manifest is `contracts/capability-manifest.json` and every
@@ -33,7 +40,7 @@ from typing import Any
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
 
-from pinakes.kcb import registry
+from pinakes.kcb import grants, registry
 from pinakes.kcb.fetch import KnowledgeFetchUnavailable, fetch_slice, subscribe_delta
 from pinakes.kcb.manifest import (
     MANIFEST_WELL_KNOWN_PATH,
@@ -41,6 +48,7 @@ from pinakes.kcb.manifest import (
     manifest_for,
 )
 from pinakes.kcb.signing import is_manifest_signed, sign_manifest_for_serving
+from pinakes.routers._grant import grant_refusal
 from pinakes.routers._origin import origin_for
 
 router = APIRouter(tags=["kcb"])
@@ -109,6 +117,7 @@ async def capabilities(request: Request) -> dict[str, Any]:
 
 @router.get("/api/kcb/fetch", response_model=None)
 async def fetch_knowledge(
+    request: Request,
     port: str = Query(default="grounding-pack"),
     limit: str | None = Query(default=None),
     cursor: str | None = Query(default=None),
@@ -116,6 +125,9 @@ async def fetch_knowledge(
     license_classes: str | None = Query(default=None, alias="license-classes"),
 ) -> dict[str, Any] | JSONResponse:
     """Fetch a bounded page from the published KGP grounding-pack snapshot."""
+    refusal = grant_refusal(request, "fetch")
+    if refusal is not None:
+        return refusal
     try:
         return fetch_slice(
             port=port,
@@ -138,6 +150,7 @@ async def fetch_knowledge(
 
 @router.get("/api/kcb/subscribe", response_model=None)
 async def subscribe_knowledge(
+    request: Request,
     port: str = Query(default="grounding-pack"),
     basis: str | None = Query(default=None),
     limit: str | None = Query(default=None),
@@ -146,6 +159,9 @@ async def subscribe_knowledge(
     license_classes: str | None = Query(default=None, alias="license-classes"),
 ) -> dict[str, Any] | JSONResponse:
     """Deliver a bounded KGP §6 delta for a knowledge-port subscriber."""
+    refusal = grant_refusal(request, "subscribe")
+    if refusal is not None:
+        return refusal
     try:
         return subscribe_delta(
             port=port,
@@ -181,4 +197,8 @@ async def status() -> dict[str, Any]:
         # clone ⇒ false.
         "signed": is_manifest_signed(sign_manifest_for_serving(manifest)),
         "registry": registry.registration().as_dict(),
+        # Whether an invocation on this process needs a grant, and whose. An
+        # operator asking "is the §5 gate on here?" gets an answer from the
+        # surface rather than from the deployment's environment.
+        "grants": grants.enforcement_status(),
     }

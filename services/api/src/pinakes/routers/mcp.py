@@ -29,7 +29,13 @@ from typing import Any
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 
-from pinakes.kcb.mcp import MCP_ROUTE_PATH, METHOD_NOT_ALLOWED, handle_payload
+from pinakes.kcb import grants
+from pinakes.kcb.mcp import (
+    INVALID_REQUEST,
+    MCP_ROUTE_PATH,
+    METHOD_NOT_ALLOWED,
+    handle_payload,
+)
 
 router = APIRouter(tags=["kcb"])
 
@@ -64,7 +70,24 @@ async def mcp_post(request: Request) -> Response:
             },
         )
 
-    responses = handle_payload(payload)
+    try:
+        presented_grant = grants.presented_from_header(
+            request.headers.get(grants.GRANT_HEADER)
+        )
+    except grants.GrantError as exc:
+        # An unreadable header never reaches a tool: a grant that cannot be
+        # parsed is the caller's to fix, and forwarding it as "absent" would
+        # grade it as "not authorized" instead.
+        return JSONResponse(
+            status_code=exc.status,
+            content={
+                "jsonrpc": "2.0",
+                "error": {"code": INVALID_REQUEST, "message": str(exc)},
+                "id": None,
+            },
+        )
+
+    responses = handle_payload(payload, presented_grant=presented_grant)
     if not responses:
         # Notifications only: accepted, nothing to say back.
         return Response(status_code=202)
