@@ -16,7 +16,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { nodeFiles } from "@contracts/lexicon-mapping";
+import { mappedFiles, nodeFiles } from "@contracts/lexicon-mapping";
+import { STORED_LICENSE_TIERS, type StoredLicenseTier } from "@contracts/egress-policy";
 import {
   CONTAINED_TRUST_TIERS,
   classifyContainedTier,
@@ -118,6 +119,36 @@ export interface CorpusContainmentReport {
   syntheticFraction: number;
 }
 
+/**
+ * Re-exported so a report reader gets the tier vocabulary from the module it
+ * reads the counts from. Authored in `@contracts/egress-policy` — the same five
+ * partitions pinakes-engine's `schema/license_gate.py` stores at admission.
+ */
+export type { StoredLicenseTier };
+
+/**
+ * Licence-tier composition of the **complete** lexicon corpus — every mapped
+ * file, not just the node ones, because a share-alike duty rides on an edge or
+ * attribute row exactly as it does on a node.
+ *
+ * `unknown` is the number that matters: it is fail-closed, so it counts both the
+ * literal `unknown` sentinel a row carries until a human verifies its source and
+ * any stored value the tier vocabulary does not recognise. **A growth in
+ * `unknown` means a source was ingested without a verified licence** — 113 US-3
+ * makes that a failure rather than a note (`checkUnknownLicenseRatchet`).
+ */
+export interface CorpusLicenseComposition {
+  /** Rows across every mapped lexicon file present on disk. */
+  totalRows: number;
+  /** Row counts per tier, in {@link STORED_LICENSE_TIERS} (admission) order. */
+  byTier: Array<{ tier: StoredLicenseTier; rows: number }>;
+  /**
+   * The distinct stored values behind the `unknown` bucket, most-frequent first
+   * — so a regression names the offending licence cell instead of a number.
+   */
+  unregistered: Array<{ license: string; rows: number }>;
+}
+
 export interface CorpusTierReport {
   /** Total classified node rows across all node lexicons. */
   totalNodeRows: number;
@@ -136,6 +167,8 @@ export interface CorpusTierReport {
     nodeRows: number;
     autoAdmissionReady: number;
   }>;
+  /** Redistribution-tier composition of the complete lexicon corpus. */
+  licenseComposition: CorpusLicenseComposition;
 }
 
 /** Normalise a confidence cell to 0–1 (files may store 0–100). `null` if unparseable. */
@@ -157,7 +190,7 @@ function normaliseConfidence(raw: string): number | null {
  */
 export function computeCorpusTiers(
   files: Array<{ file: string; node: string; header: string[]; rows: string[][] }>,
-): CorpusTierReport {
+): Omit<CorpusTierReport, "licenseComposition"> {
   const buckets = new Map<
     TrustTier,
     { rows: number; qid: number; url: number; conf: number; confSum: number; full: number }
@@ -247,6 +280,83 @@ export function computeCorpusTiers(
 }
 
 /**
+ * The license *class* of an SPDX id — the family without its version, so version
+ * bumps don't change the partition (`CC-BY-4.0`→`CC-BY`, `CC-BY-SA-3.0`→`CC-BY-SA`,
+ * `CC0-1.0`→`CC0`). A non-versioned/unrecognised id is its own class.
+ */
+export function licenseClass(spdx: string): string {
+  return spdx.trim().replace(/-\d+(\.\d+)*$/, "");
+}
+
+/**
+ * Resolve a stored SPDX value to the partition it was admitted into. Mirrors
+ * pinakes-engine's `schema/license_gate.admission_for`, and is deliberately
+ * narrower than the KGP class vocabulary: an unrecognised value is fail-closed
+ * `unknown`, never quietly permissive. A blank cell is `unstamped` — reserved for
+ * structural rows that carry no third-party content.
+ */
+export function licenseTierOf(spdx: string): StoredLicenseTier {
+  const value = spdx.trim();
+  if (value === "") return "unstamped";
+  const family = licenseClass(value);
+  if (family === "CC0" || family === "CC-BY") return "core";
+  if (family === "CC-BY-SA") return "share-alike";
+  if (family === "CC-BY-NC" || family === "CC-BY-NC-SA") return "non-commercial";
+  return "unknown";
+}
+
+/**
+ * Pure: tally the licence tier of every row of the given parsed files. A file
+ * with no `license` column contributes `unstamped` rows (it stores no licence to
+ * classify), which keeps `totalRows` the corpus's real row count rather than the
+ * subset that happens to be stamped.
+ */
+export function computeLicenseComposition(
+  files: Array<{ header: string[]; rows: string[][] }>,
+): CorpusLicenseComposition {
+  const byTier = new Map<StoredLicenseTier, number>(
+    STORED_LICENSE_TIERS.map((tier) => [tier, 0]),
+  );
+  const unregistered = new Map<string, number>();
+  let totalRows = 0;
+  for (const f of files) {
+    const licenseIdx = f.header.indexOf("license");
+    for (const row of f.rows) {
+      const stored = licenseIdx !== -1 ? (row[licenseIdx] ?? "").trim() : "";
+      const tier = licenseTierOf(stored);
+      byTier.set(tier, (byTier.get(tier) ?? 0) + 1);
+      if (tier === "unknown") {
+        unregistered.set(stored, (unregistered.get(stored) ?? 0) + 1);
+      }
+      totalRows++;
+    }
+  }
+  return {
+    totalRows,
+    byTier: STORED_LICENSE_TIERS.map((tier) => ({ tier, rows: byTier.get(tier) ?? 0 })),
+    unregistered: [...unregistered.entries()]
+      .map(([license, rows]) => ({ license, rows }))
+      .sort((a, b) => b.rows - a.rows || a.license.localeCompare(b.license)),
+  };
+}
+
+/** Reads every mapped lexicon present on disk and tallies its licence tiers. */
+export function buildLicenseComposition(lexiconsDir: string): CorpusLicenseComposition {
+  const files: Array<{ header: string[]; rows: string[][] }> = [];
+  for (const file of [...mappedFiles()].sort((a, b) => a.localeCompare(b))) {
+    const filePath = path.join(lexiconsDir, file);
+    if (!fs.existsSync(filePath)) continue;
+    files.push(parseTsvFile(filePath));
+  }
+  return computeLicenseComposition(files);
+}
+
+/** The `unknown`-tier row count of a composition — the ratcheted number. */
+export function unknownLicenseRows(composition: CorpusLicenseComposition): number {
+  return composition.byTier.find((b) => b.tier === "unknown")?.rows ?? 0;
+}
+
+/**
  * Reads the node lexicons from `lexiconsDir` and builds the deterministic
  * corpus-tier report (no timestamp) — the committed-report + `/api/data-quality`
  * source of truth for tier composition.
@@ -260,7 +370,10 @@ export function buildCorpusTierReport(lexiconsDir: string): CorpusTierReport {
     files.push({ file, node, header, rows });
   }
   files.sort((a, b) => a.file.localeCompare(b.file));
-  return computeCorpusTiers(files);
+  return {
+    ...computeCorpusTiers(files),
+    licenseComposition: buildLicenseComposition(lexiconsDir),
+  };
 }
 
 /**

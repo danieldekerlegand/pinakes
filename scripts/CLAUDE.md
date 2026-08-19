@@ -598,15 +598,23 @@ per-record cell map (never hand-type TSV with many JSON columns — one stray ta
   `NOT_TRADE_GOODS` is the explicit escape for non-commodities (tr-026's "royal dispatches" is
   correspondence; it belongs in the route `description`, which already carries it).
 - **GOTCHA — a node-lexicon row change cascades into the private `lugh` repo, not just `docs/`.**
-  The two-snapshot rule below is incomplete: five more committed manifests are built from the live
-  corpus and asserted against a fresh build by lugh's tests — they moved there with the `ml/`
-  workspace (`docs/explanation/LUGH-EXTRACTION-PLAN.md`). After changing any node lexicon, regenerate them
-  **in your lugh checkout**: `pinakes-export-triples`, `pinakes-export-verbalizations`,
-  `pinakes-export-kgqa`, then `pinakes-export-queries`, then `pinakes-eval-kgqa` — **in that
-  order**, because the later ones read the splits the earlier ones write. Their tests are
-  `skipif(not <export_dir>.exists())`, so in a checkout that has never run the export they
-  silently **skip** and a stale manifest looks green; running the export is what un-gates them.
-  Nothing in pinakes's own gate covers this — the cascade is now cross-repo.
+  The two-snapshot rule below is incomplete: **six** more committed manifests are built from the
+  live corpus and asserted against a fresh build by lugh's tests — they moved there with the `ml/`
+  workspace (`docs/explanation/LUGH-EXTRACTION-PLAN.md`). After changing any node lexicon, point
+  `$LUGH_CORPUS_DIR` at this repo's `build/corpus` and regenerate them **in your lugh checkout**:
+  `lugh-export-triples`, `lugh-export-verbalizations`, `lugh-export-kgqa`, then
+  `lugh-export-queries`, then `lugh-eval-kgqa` — **in that order**, because the later ones read
+  the splits the earlier ones write — plus `lugh-export-scallop`. Their tests are
+  `skipif(not corpus_available())`, so in a checkout that has never pulled a corpus they silently
+  **skip** and a stale manifest looks green; pointing `$LUGH_CORPUS_DIR` at a corpus is what
+  un-gates them. Nothing in pinakes's own gate covers this — the cascade is cross-repo.
+  Two corrections 113 US-3 measured while running it, both of which cost a red test:
+  **the console scripts are `lugh-*`, not `pinakes-*`** (renamed by lugh's `chief/370` US-2 —
+  `docs/reference/console-script-rename.md` over there; the `pinakes-*` spellings no longer
+  exist), and **`lugh-export-scallop` is the sixth** — `manifests/scallop-export-manifest.json`
+  is built from the same live corpus and was the one red manifest after the documented five had
+  been regenerated. The full run record, with before/after counts, is
+  [`docs/explanation/lugh-corpus-cascade.md`](../docs/explanation/lugh-corpus-cascade.md).
 - **`--add-rows` now also ensures a `sources` column.** `buildCultureAdditions` calls
   `ensureColumns(target, [...ADDITION_PROVENANCE_COLUMNS, "sources"])`, so a target lexicon with no
   citation column today (migration-routes / trade-routes) gets one, and every appended row records

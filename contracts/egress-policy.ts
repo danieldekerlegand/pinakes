@@ -117,6 +117,9 @@ export const STORED_LICENSE_TIERS = [
   "unknown",
 ] as const;
 
+/** The stored partition a record's SPDX licence was admitted into. */
+export type StoredLicenseTier = (typeof STORED_LICENSE_TIERS)[number];
+
 /**
  * Where this policy lives, repo-relative. The policy knows its own path so the two
  * documents that point *at* it — the capability manifest's `x_pinakes.egressPolicy`

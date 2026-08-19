@@ -25,6 +25,46 @@ The readiness table above classifies with `source` omitted, so it cannot see whe
 | personal | 0 |
 | synthetic | 0 |
 
+## Licence-tier composition
+
+The **redistribution** partition every row of the *complete* corpus was admitted into (`STORED_LICENSE_TIERS`) — node, edge and attribute files alike, because a share-alike duty rides on an edge row exactly as it does on a node. This is a different axis from the trust tiers above: trust asks whether a row would auto-admit, licence asks what may be redistributed and under which terms. `unknown` is fail-closed and **ratcheted** — a growth means a source was ingested without a verified licence and is a build failure.
+
+**154972 rows across the complete corpus.**
+
+| Licence tier | Rows | Share | What it permits |
+|---|---:|---:|---|
+| Permissive core | 21539 | 13.9% | CC0 / CC-BY — redistributable, credit only |
+| Share-alike overlay | 7 | 0% | CC-BY-SA — redistributable, duty inherited by adaptations |
+| Non-commercial | 0 | 0% | CC-BY-NC(-SA) — quarantined from commercial redistribution |
+| Unstamped (structural) | 0 | 0% | blank cell — structural rows carrying no third-party content |
+| Unknown (fail-closed) | 133426 | 86.1% | unverified or unregistered — all-rights-reserved until a human checks |
+
+The stored values behind `unknown`, most-frequent first — the licence curation backlog, named rather than totalled. A value here that reads as *data* rather than as a licence is a misaligned grid, not a licensing question: it means those rows have more columns than the header declares, so the `license` index lands on some other field.
+
+| Stored `license` cell | Rows |
+|---|---:|
+| `unknown` | 133358 |
+| `["cmn"]` | 13 |
+| `["arb"]` | 7 |
+| `["hin"]` | 5 |
+| `["eng"]` | 4 |
+| `["que"]` | 4 |
+| `["spa"]` | 4 |
+| `["tur"]` | 4 |
+| `["latin","ancient-greek"]` | 3 |
+| `["latin"]` | 3 |
+| `["nah"]` | 3 |
+| `["tur","arb"]` | 3 |
+| `["yor"]` | 3 |
+| `["grc","latin"]` | 2 |
+| `["grc"]` | 2 |
+| `["peo"]` | 2 |
+| `["tur","cmn","arb"]` | 2 |
+| `["peo","arb","egy","arc"]` | 1 |
+| `["peo","arb","egy"]` | 1 |
+| `["tur","cmn"]` | 1 |
+| `associated_language_ids` | 1 |
+
 ## Per node-file readiness
 
 | File | Node type | Rows | Auto-admission ready |

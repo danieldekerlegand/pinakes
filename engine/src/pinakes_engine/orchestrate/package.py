@@ -93,7 +93,11 @@ class PackageResult:
 
 
 def package_corpus(
-    source: str | Path, out_dir: str | Path, *, name: str | None = None
+    source: str | Path,
+    out_dir: str | Path,
+    *,
+    name: str | None = None,
+    allow_restricted_licenses: bool = False,
 ) -> PackageResult:
     """Package the corpus at *source* into ``<out_dir>/<name>.tar.gz`` + manifest.
 
@@ -102,9 +106,15 @@ def package_corpus(
             (one holding ``nodes/`` and ``edges/``).
         out_dir: Directory the archive and manifest are written to.
         name: Artifact name (default: the source directory's name).
+        allow_restricted_licenses: Package the **share-alike overlay** rather than
+            the permissive core — see :func:`_assert_permissive_core_only`. Off by
+            default, so the artifact downstream consumers pull is core-only unless
+            an overlay was asked for by name.
 
     Raises:
-        PackageError: If *source* is not a directory or holds no corpus.
+        PackageError: If *source* is not a directory, holds no corpus, holds a
+            contained-tier record, or (unless *allow_restricted_licenses*) holds a
+            share-alike or non-commercial record.
     """
     source = Path(source)
     out_dir = Path(out_dir)
@@ -113,6 +123,8 @@ def package_corpus(
 
     members = _select_members(source)
     _assert_no_personal_tier(source, members)
+    if not allow_restricted_licenses:
+        _assert_permissive_core_only(source, members)
     files = _collect(source, members)
     if not files:
         raise PackageError(f"{source} holds no files to package")
@@ -357,6 +369,92 @@ def _int_map(value: Any) -> dict[str, int]:
         for key, count in value.items()
         if isinstance(key, str) and isinstance(count, int)
     }
+
+
+def _assert_permissive_core_only(source: Path, members: Sequence[str]) -> None:
+    """Refuse to package a corpus that holds a share-alike or non-commercial record.
+
+    The packaged artifact is the **permissive core** — the one a downstream
+    training consumer pulls (lugh's ``lugh-pull-corpus``, corpus-handoff.md) and
+    feeds to a fine-tune. A share-alike row silently riding along would propagate
+    a duty CC-BY/CC0 does not impose onto everything adapted from the corpus, and
+    a non-commercial row would propagate a restriction; D4(a) keeps the overlay
+    *distinct from* the core for exactly that reason, and this is that separation
+    made structural rather than incidental.
+
+    Symmetric to :func:`_assert_no_personal_tier`, but on the licence axis: it
+    reads the ``license`` column of every ``nodes/*.tsv`` and ``edges/*.tsv``, and
+    classifies through :func:`~pinakes_engine.schema.license_gate.admission_for`,
+    so what is refused here is exactly what was stored at admission.
+
+    ``unknown``-tier rows are deliberately **not** refused: they are the licence
+    curation backlog (a row whose source nobody has verified yet), governed by the
+    ratchet on ``docs/reference/corpus-tier-report.json`` rather than by this gate,
+    and the grounding packs already filter them out by licence *class*. Refusing
+    them here would block every publication until the backlog is cleared.
+
+    Pass ``allow_restricted_licenses=True`` to package the overlay itself — the one
+    caller for which a share-alike record is the point, not a leak.
+    """
+    from pinakes_engine.schema.license_gate import (
+        NON_COMMERCIAL_TIER,
+        SHARE_ALIKE_TIER,
+    )
+
+    refused = {
+        SHARE_ALIKE_TIER: (
+            "a share-alike duty must not be propagated onto the permissive core "
+            "(D4(a): the overlay is kept distinct)"
+        ),
+        NON_COMMERCIAL_TIER: (
+            "non-commercial records are quarantined from every commercially "
+            "redistributable partition"
+        ),
+    }
+    base = source / "corpus" if "corpus" in members else source
+    for kind in ("nodes", "edges"):
+        directory = base / kind
+        if not directory.is_dir():
+            continue
+        for tsv in sorted(directory.glob("*.tsv")):
+            offender = _first_restricted_license(tsv, set(refused))
+            if offender is None:
+                continue
+            spdx, tier = offender
+            raise PackageError(
+                f"refusing to package {source}: {tsv} holds a {tier} record "
+                f"(license={spdx!r}); {refused[tier]}. Publish it as an overlay "
+                "(allow_restricted_licenses=True) or withdraw the rows."
+            )
+
+
+def _first_restricted_license(
+    tsv: Path, refused_tiers: set[str]
+) -> tuple[str, str] | None:
+    """Return the first ``(license, tier)`` in *tsv* landing in *refused_tiers*."""
+    from pinakes_engine.schema.license_gate import admission_for
+
+    try:
+        with tsv.open("r", encoding="utf-8") as handle:
+            header = handle.readline()
+            if not header:
+                return None
+            columns = header.rstrip("\n").split(_TSV_DELIMITER)
+            try:
+                idx = columns.index(_LICENSE_COLUMN)
+            except ValueError:
+                return None
+            for line in handle:
+                cells = line.rstrip("\n").split(_TSV_DELIMITER)
+                if idx >= len(cells):
+                    continue
+                spdx = cells[idx].strip()
+                tier = admission_for(spdx).tier
+                if tier in refused_tiers:
+                    return spdx, tier
+    except OSError:
+        return None
+    return None
 
 
 def _license_partition(source: Path, members: Sequence[str]) -> dict[str, Any]:

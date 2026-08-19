@@ -34,6 +34,7 @@ Three things here are contract rather than implementation detail:
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -52,6 +53,13 @@ from pinakes_engine.orchestrate.tiers import (
     is_personal_source,
     is_synthetic_source,
 )
+from pinakes_engine.schema.license_gate import (
+    CORE_TIER,
+    NON_COMMERCIAL_TIER,
+    SHARE_ALIKE_TIER,
+    UNKNOWN_TIER,
+    UNSTAMPED_TIER,
+)
 
 from pinakes.analytics.jsmath import round_to
 from pinakes.analytics.tsv import js_number
@@ -63,6 +71,18 @@ TRUST_TIERS: tuple[str, ...] = (
     TIER_AUTO_ADMITTED,
     TIER_QUARANTINE,
     TIER_INFERRED,
+)
+
+#: The **licence** axis — `@contracts/egress-policy`'s `STORED_LICENSE_TIERS`, which
+#: is `schema/license_gate.LICENSE_TIERS` without ``contained`` (containment is a
+#: provenance partition, and no lexicon row can be contained). Admission order:
+#: most-permissive first, fail-closed last.
+STORED_LICENSE_TIERS: tuple[str, ...] = (
+    CORE_TIER,
+    SHARE_ALIKE_TIER,
+    NON_COMMERCIAL_TIER,
+    UNSTAMPED_TIER,
+    UNKNOWN_TIER,
 )
 
 #: The foreign keys checked between lexicon files, in report order.
@@ -475,6 +495,83 @@ def compute_corpus_tiers(
     }
 
 
+def mapped_files() -> list[str]:
+    """`mappedFiles()` — every lexicon file the mapping declares, node or not."""
+    document = lexicon_mapping.document()
+    return [str(entry["file"]) for entry in document.get("files", [])]
+
+
+def license_tier_of(spdx: str) -> str:
+    """The partition a stored SPDX value was admitted into.
+
+    Mirrors `lib/data-quality-scorer.ts`'s ``licenseTierOf``, which is the family
+    rule (version-independent: ``CC-BY-4.0`` and a future ``CC-BY-5.0`` are both
+    ``core``). :func:`pinakes_engine.schema.license_gate.admission_for` is the
+    registry rule, and the two are held equal over every value the live corpus
+    actually stores by ``test_data_quality``; a value where they diverge is an
+    SPDX id nobody registered, which is the thing the ``unknown`` ratchet exists
+    to catch.
+    """
+    value = spdx.strip()
+    if not value:
+        return UNSTAMPED_TIER
+    family = re.sub(r"-\d+(\.\d+)*$", "", value)
+    if family in {"CC0", "CC-BY"}:
+        return CORE_TIER
+    if family == "CC-BY-SA":
+        return SHARE_ALIKE_TIER
+    if family in {"CC-BY-NC", "CC-BY-NC-SA"}:
+        return NON_COMMERCIAL_TIER
+    return UNKNOWN_TIER
+
+
+def compute_license_composition(
+    files: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Pure: tally the licence tier of every row of the given parsed files.
+
+    A file with no ``license`` column contributes ``unstamped`` rows, so
+    ``totalRows`` is the corpus's real row count rather than the stamped subset.
+    """
+    by_tier: dict[str, int] = {tier: 0 for tier in STORED_LICENSE_TIERS}
+    unregistered: dict[str, int] = {}
+    total_rows = 0
+    for entry in files:
+        header = list(entry["header"])
+        license_index = _index_of(header, "license")
+        for row in entry["rows"]:
+            stored = _cell(row, license_index).strip() if license_index != -1 else ""
+            tier = license_tier_of(stored)
+            by_tier[tier] += 1
+            if tier == UNKNOWN_TIER:
+                unregistered[stored] = unregistered.get(stored, 0) + 1
+            total_rows += 1
+    return {
+        "totalRows": total_rows,
+        "byTier": [
+            {"tier": tier, "rows": by_tier[tier]} for tier in STORED_LICENSE_TIERS
+        ],
+        "unregistered": [
+            {"license": license_value, "rows": rows}
+            for license_value, rows in sorted(
+                unregistered.items(), key=lambda item: (-item[1], item[0])
+            )
+        ],
+    }
+
+
+def build_license_composition(lexicons: Path) -> dict[str, Any]:
+    """Read every mapped lexicon present on disk and tally its licence tiers."""
+    files: list[dict[str, Any]] = []
+    for name in sorted(mapped_files()):
+        path = lexicons / name
+        if not path.is_file():
+            continue
+        header, rows = parse_tsv_file(path)
+        files.append({"header": header, "rows": rows})
+    return compute_license_composition(files)
+
+
 def build_corpus_tier_report(lexicons: Path) -> dict[str, Any]:
     """Read the node lexicons and build the deterministic tier report."""
     files: list[dict[str, Any]] = []
@@ -492,7 +589,10 @@ def build_corpus_tier_report(lexicons: Path) -> dict[str, Any]:
             }
         )
     files.sort(key=lambda entry: str(entry["file"]))
-    return compute_corpus_tiers(files)
+    return {
+        **compute_corpus_tiers(files),
+        "licenseComposition": build_license_composition(lexicons),
+    }
 
 
 # ── The whole report ─────────────────────────────────────────────────────────

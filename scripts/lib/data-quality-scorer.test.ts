@@ -7,9 +7,14 @@ import {
   generateDataQualityReport,
   computeCorpusTiers,
   buildCorpusTierReport,
+  buildLicenseComposition,
+  computeLicenseComposition,
+  licenseTierOf,
+  unknownLicenseRows,
   ROADMAP_TARGETS,
 } from "./data-quality-scorer";
 import { ALL_TRUST_TIERS } from "@contracts/trust-tier";
+import { STORED_LICENSE_TIERS } from "@contracts/egress-policy";
 
 const LEXICONS_DIR = path.resolve(import.meta.dirname, "../../data/source/lexicons");
 const COMMITTED_REPORT = path.resolve(import.meta.dirname, "../../docs/reference/coverage-report.json");
@@ -181,5 +186,94 @@ describe("corpus tiers against the live corpus", () => {
     const summed = report.tierComposition.byTier.reduce((s, b) => s + b.nodeRows, 0);
     expect(summed).toBe(report.tierComposition.totalNodeRows);
     expect(report.tierComposition.totalNodeRows).toBeGreaterThan(0);
+  });
+});
+
+describe("licence-tier composition (pure)", () => {
+  it("classifies a stored SPDX value into its admission partition", () => {
+    expect(licenseTierOf("CC0-1.0")).toBe("core");
+    expect(licenseTierOf("CC-BY-4.0")).toBe("core");
+    expect(licenseTierOf("CC-BY-SA-3.0")).toBe("share-alike");
+    expect(licenseTierOf("CC-BY-NC-SA-4.0")).toBe("non-commercial");
+    expect(licenseTierOf("")).toBe("unstamped");
+    expect(licenseTierOf("   ")).toBe("unstamped");
+    // Fail-closed: the sentinel a row carries until a human verifies its source,
+    // and anything the vocabulary does not recognise, both land in `unknown`.
+    expect(licenseTierOf("unknown")).toBe("unknown");
+    expect(licenseTierOf("MIT")).toBe("unknown");
+    expect(licenseTierOf('["cmn"]')).toBe("unknown");
+  });
+
+  it("counts every row, including files that store no licence at all", () => {
+    const composition = computeLicenseComposition([
+      {
+        header: ["id", "license"],
+        rows: [["a", "CC-BY-4.0"], ["b", "CC-BY-SA-4.0"], ["c", "unknown"], ["d", ""]],
+      },
+      // No `license` column — its rows are unstamped, not skipped.
+      { header: ["id", "name"], rows: [["e", "one"], ["f", "two"]] },
+    ]);
+    expect(composition.totalRows).toBe(6);
+    expect(composition.byTier).toEqual([
+      { tier: "core", rows: 1 },
+      { tier: "share-alike", rows: 1 },
+      { tier: "non-commercial", rows: 0 },
+      { tier: "unstamped", rows: 3 },
+      { tier: "unknown", rows: 1 },
+    ]);
+    expect(composition.unregistered).toEqual([{ license: "unknown", rows: 1 }]);
+  });
+
+  it("emits a bucket per stored tier in admission order, even when empty", () => {
+    const composition = computeLicenseComposition([]);
+    expect(composition.byTier.map((b) => b.tier)).toEqual([...STORED_LICENSE_TIERS]);
+    expect(composition.totalRows).toBe(0);
+    expect(composition.unregistered).toEqual([]);
+  });
+
+  it("names the unregistered values most-frequent first, ties by value", () => {
+    const composition = computeLicenseComposition([
+      {
+        header: ["license"],
+        rows: [["MIT"], ["MIT"], ["zzz"], ["aaa"], ["unknown"], ["unknown"], ["unknown"]],
+      },
+    ]);
+    expect(composition.unregistered).toEqual([
+      { license: "unknown", rows: 3 },
+      { license: "MIT", rows: 2 },
+      { license: "aaa", rows: 1 },
+      { license: "zzz", rows: 1 },
+    ]);
+  });
+});
+
+describe("licence tiers against the live corpus", () => {
+  it("the committed tier report carries the live licence composition", () => {
+    const committed = JSON.parse(fs.readFileSync(COMMITTED_TIER_REPORT, "utf-8"));
+    expect(committed.licenseComposition).toEqual(buildLicenseComposition(LEXICONS_DIR));
+  });
+
+  it("no unknown-licence growth: the ratchet 113 US-3 set on the Phase-B corpus", () => {
+    // 133,426 is the count on `main` *before* the Phase-B run — measured, not
+    // assumed — and the run left it exactly there: Glottolog, Grambank,
+    // Concepticon and the Glottography ranges all landed CC-BY-4.0, so the whole
+    // +15,951 rows went to `core`. A rise here means a source was ingested
+    // without a verified licence (113 US-3 AC2): register its SPDX id in the
+    // engine's schema/license_class.py and stamp the rows, or withdraw the ingest.
+    const composition = buildLicenseComposition(LEXICONS_DIR);
+    expect(unknownLicenseRows(composition)).toBeLessThanOrEqual(133426);
+  });
+
+  it("the Phase-B acquisitions all landed in the permissive core", () => {
+    const composition = buildLicenseComposition(LEXICONS_DIR);
+    const rowsFor = (tier: string) =>
+      composition.byTier.find((b) => b.tier === tier)!.rows;
+    // The share-alike overlay is the 7 curated CC-BY-SA rows that predate the run:
+    // DBpedia's CC-BY-SA-3.0 influence pull landed 0 rows in the corpus
+    // (engine/docs/dbpedia-influence-reconciliation.md), so nothing grew it, and
+    // no non-commercial source has ever been admitted.
+    expect(rowsFor("core")).toBeGreaterThanOrEqual(21539);
+    expect(rowsFor("share-alike")).toBe(7);
+    expect(rowsFor("non-commercial")).toBe(0);
   });
 });

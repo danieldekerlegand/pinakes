@@ -400,3 +400,99 @@ def test_an_absent_corpus_is_a_500_not_a_clean_bill_of_health(
     response = unbuilt_client.get("/api/data-quality")
     assert response.status_code == 500
     assert response.json() == {"message": "Failed to generate data quality report"}
+
+
+# ── Licence-tier composition (113 US-3) ──────────────────────────────────────
+
+
+def test_license_tier_of_classifies_each_stored_partition() -> None:
+    assert quality.license_tier_of("CC0-1.0") == "core"
+    assert quality.license_tier_of("CC-BY-4.0") == "core"
+    assert quality.license_tier_of("CC-BY-SA-3.0") == "share-alike"
+    assert quality.license_tier_of("CC-BY-NC-SA-4.0") == "non-commercial"
+    assert quality.license_tier_of("") == "unstamped"
+    assert quality.license_tier_of("   ") == "unstamped"
+    # Fail-closed on both the sentinel and anything unrecognised.
+    assert quality.license_tier_of("unknown") == "unknown"
+    assert quality.license_tier_of("MIT") == "unknown"
+
+
+def test_compute_license_composition_counts_unstamped_files_too() -> None:
+    composition = quality.compute_license_composition(
+        [
+            {
+                "header": ["id", "license"],
+                "rows": [
+                    ["a", "CC-BY-4.0"],
+                    ["b", "CC-BY-SA-4.0"],
+                    ["c", "unknown"],
+                    ["d", ""],
+                ],
+            },
+            {"header": ["id", "name"], "rows": [["e", "one"], ["f", "two"]]},
+        ]
+    )
+    assert composition["totalRows"] == 6
+    assert composition["byTier"] == [
+        {"tier": "core", "rows": 1},
+        {"tier": "share-alike", "rows": 1},
+        {"tier": "non-commercial", "rows": 0},
+        {"tier": "unstamped", "rows": 3},
+        {"tier": "unknown", "rows": 1},
+    ]
+    assert composition["unregistered"] == [{"license": "unknown", "rows": 1}]
+
+
+def test_the_committed_tier_report_carries_the_live_license_composition() -> None:
+    committed = json.loads(
+        (REPO_ROOT / "docs" / "reference" / "corpus-tier-report.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert committed["licenseComposition"] == quality.build_license_composition(
+        LIVE_LEXICONS
+    )
+
+
+def test_the_family_rule_agrees_with_the_engine_registry_on_every_stored_value() -> (
+    None
+):
+    """The report's family rule and admission's registry rule label the corpus alike.
+
+    `license_tier_of` strips the version (so a version bump never moves a row);
+    `license_gate.admission_for` looks the exact SPDX id up in a registry. They can
+    only diverge on an id nobody registered — which is precisely what the `unknown`
+    ratchet is for — so over the values the live corpus actually stores they must
+    agree, and this is the check that says so rather than assuming it.
+    """
+    from pinakes_engine.schema.license_gate import admission_for
+
+    stored: set[str] = set()
+    for name in sorted(quality.mapped_files()):
+        path = LIVE_LEXICONS / name
+        if not path.is_file():
+            continue
+        header, rows = quality.parse_tsv_file(path)
+        index = quality._index_of(header, "license")
+        if index == -1:
+            continue
+        stored.update(quality._cell(row, index).strip() for row in rows)
+
+    assert stored, "the live corpus stores no licence cells at all"
+    for value in sorted(stored):
+        assert quality.license_tier_of(value) == admission_for(value).tier, value
+
+
+def test_the_live_corpus_carries_no_unknown_licence_growth() -> None:
+    """The 113 US-3 ratchet, asserted against the live corpus.
+
+    133,426 is the count on `main` before the Phase-B run; the run added 15,951
+    rows and all of them landed `core`, so this held exactly. A rise means a
+    source was ingested without a verified licence (AC2) — register its SPDX id
+    in the engine's `schema/license_class.py` and stamp the rows, or withdraw it.
+    """
+    composition = quality.build_license_composition(LIVE_LEXICONS)
+    by_tier = {bucket["tier"]: bucket["rows"] for bucket in composition["byTier"]}
+    assert by_tier["unknown"] <= 133426
+    assert by_tier["share-alike"] == 7
+    assert by_tier["non-commercial"] == 0

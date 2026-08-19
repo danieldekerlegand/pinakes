@@ -24,14 +24,34 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   buildCorpusTierReport,
+  unknownLicenseRows,
+  type CorpusLicenseComposition,
   type CorpusTierReport,
 } from "./lib/data-quality-scorer";
 import { trustTierMeta } from "@contracts/trust-tier";
+import type { StoredLicenseTier } from "@contracts/egress-policy";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
 const JSON_OUT = path.join(REPO_ROOT, "docs", "reference", "corpus-tier-report.json");
 const MD_OUT = path.join(REPO_ROOT, "docs", "explanation", "corpus-tier-report.md");
+
+/** Reader-facing names for the stored partitions (the report is read by humans). */
+const LICENSE_TIER_LABELS: Record<StoredLicenseTier, string> = {
+  core: "Permissive core",
+  "share-alike": "Share-alike overlay",
+  "non-commercial": "Non-commercial",
+  unstamped: "Unstamped (structural)",
+  unknown: "Unknown (fail-closed)",
+};
+
+const LICENSE_TIER_MEANING: Record<StoredLicenseTier, string> = {
+  core: "CC0 / CC-BY \u2014 redistributable, credit only",
+  "share-alike": "CC-BY-SA \u2014 redistributable, duty inherited by adaptations",
+  "non-commercial": "CC-BY-NC(-SA) \u2014 quarantined from commercial redistribution",
+  unstamped: "blank cell \u2014 structural rows carrying no third-party content",
+  unknown: "unverified or unregistered \u2014 all-rights-reserved until a human checks",
+};
 
 /** Count fail-closed license cells across the complete lexicon corpus. */
 export function countUnknownLicenseRows(lexiconsDir: string): number {
@@ -47,6 +67,45 @@ export function countUnknownLicenseRows(lexiconsDir: string): number {
     }
   }
   return count;
+}
+
+/**
+ * The licence ratchet (113 US-3): `unknown` is fail-closed, so a row lands there
+ * exactly when nobody has verified what its source permits. Growth therefore means
+ * an acquisition landed without a verified licence — **a failure, not a note** — and
+ * regenerating the snapshot must not be the way to launder it. Returns the refusal
+ * message, or `null` when the count held or fell.
+ *
+ * `previous` is the committed snapshot; a snapshot predating this field ratchets
+ * nothing (there is no prior count to compare against, not a licence to grow).
+ */
+export function checkUnknownLicenseRatchet(
+  previous: CorpusLicenseComposition | undefined,
+  next: CorpusLicenseComposition,
+): string | null {
+  if (previous === undefined) return null;
+  const before = unknownLicenseRows(previous);
+  const after = unknownLicenseRows(next);
+  if (after <= before) return null;
+  const grew = new Map(previous.unregistered.map((u) => [u.license, u.rows]));
+  const offenders = next.unregistered
+    .filter((u) => u.rows > (grew.get(u.license) ?? 0))
+    .map((u) => `${u.license} (${(grew.get(u.license) ?? 0)} \u2192 ${u.rows})`);
+  return (
+    `corpus-tier-report: unknown-licence rows grew ${before} \u2192 ${after} ` +
+    `(+${after - before}). A source was ingested without a verified licence; ` +
+    `register its SPDX id in pinakes-engine's schema/license_class.py and stamp the ` +
+    `rows, or withdraw the ingest. Grew: ${offenders.join(", ") || "(no new value \u2014 an existing one gained rows)"}`
+  );
+}
+
+/** The committed snapshot's licence composition, or `undefined` if it has none yet. */
+export function committedLicenseComposition(
+  jsonPath: string = JSON_OUT,
+): CorpusLicenseComposition | undefined {
+  if (!fs.existsSync(jsonPath)) return undefined;
+  const parsed = JSON.parse(fs.readFileSync(jsonPath, "utf-8")) as Partial<CorpusTierReport>;
+  return parsed.licenseComposition;
 }
 
 /** Pure: renders the tier report as a Markdown document (deterministic). */
@@ -114,6 +173,46 @@ export function renderMarkdown(
     lines.push(`| ${b.tier} | ${b.nodeRows} |`);
   }
   lines.push("");
+  lines.push("## Licence-tier composition");
+  lines.push("");
+  lines.push(
+    "The **redistribution** partition every row of the *complete* corpus was " +
+      "admitted into (`STORED_LICENSE_TIERS`) — node, edge and attribute files alike, " +
+      "because a share-alike duty rides on an edge row exactly as it does on a node. " +
+      "This is a different axis from the trust tiers above: trust asks whether a row " +
+      "would auto-admit, licence asks what may be redistributed and under which terms. " +
+      "`unknown` is fail-closed and **ratcheted** — a growth means a source was " +
+      "ingested without a verified licence and is a build failure.",
+  );
+  lines.push("");
+  lines.push(`**${report.licenseComposition.totalRows} rows across the complete corpus.**`);
+  lines.push("");
+  lines.push("| Licence tier | Rows | Share | What it permits |");
+  lines.push("|---|---:|---:|---|");
+  for (const b of report.licenseComposition.byTier) {
+    const share =
+      report.licenseComposition.totalRows > 0
+        ? `${Math.round((b.rows / report.licenseComposition.totalRows) * 1000) / 10}%`
+        : "\u2014";
+    lines.push(`| ${LICENSE_TIER_LABELS[b.tier]} | ${b.rows} | ${share} | ${LICENSE_TIER_MEANING[b.tier]} |`);
+  }
+  lines.push("");
+  if (report.licenseComposition.unregistered.length > 0) {
+    lines.push(
+      "The stored values behind `unknown`, most-frequent first — the licence " +
+        "curation backlog, named rather than totalled. A value here that reads as " +
+        "*data* rather than as a licence is a misaligned grid, not a licensing " +
+        "question: it means those rows have more columns than the header declares, " +
+        "so the `license` index lands on some other field.",
+    );
+    lines.push("");
+    lines.push("| Stored `license` cell | Rows |");
+    lines.push("|---|---:|");
+    for (const u of report.licenseComposition.unregistered) {
+      lines.push(`| \`${u.license}\` | ${u.rows} |`);
+    }
+    lines.push("");
+  }
   lines.push("## Per node-file readiness");
   lines.push("");
   lines.push("| File | Node type | Rows | Auto-admission ready |");
@@ -151,10 +250,26 @@ if (
   import.meta.url.endsWith(process.argv[1].replace(/^file:\/\//, ""))
 ) {
   const report = buildReport(LEXICONS_DIR);
-  writeReport(report);
-  const readyPct = Math.round(report.autoAdmissionReadyRate * 1000) / 10;
-  console.log(
-    `corpus-tier-report: ${report.totalNodeRows} node rows, ${readyPct}% auto-admission-ready`,
+  // Ratchet BEFORE writing: overwriting the snapshot is what would erase the
+  // evidence, so an unverified-licence ingest must not be able to regenerate its
+  // way past the check.
+  const refusal = checkUnknownLicenseRatchet(
+    committedLicenseComposition(),
+    report.licenseComposition,
   );
-  console.log(`  wrote ${path.relative(REPO_ROOT, JSON_OUT)} + ${path.relative(REPO_ROOT, MD_OUT)}`);
+  if (refusal !== null) {
+    console.error(refusal);
+    process.exitCode = 1;
+  } else {
+    writeReport(report);
+    const readyPct = Math.round(report.autoAdmissionReadyRate * 1000) / 10;
+    const licence = report.licenseComposition.byTier
+      .map((b) => `${b.tier} ${b.rows}`)
+      .join(", ");
+    console.log(
+      `corpus-tier-report: ${report.totalNodeRows} node rows, ${readyPct}% auto-admission-ready`,
+    );
+    console.log(`  licence tiers (${report.licenseComposition.totalRows} rows): ${licence}`);
+    console.log(`  wrote ${path.relative(REPO_ROOT, JSON_OUT)} + ${path.relative(REPO_ROOT, MD_OUT)}`);
+  }
 }

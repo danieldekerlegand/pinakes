@@ -6,11 +6,11 @@
 > open reference for tracing any modern culture back through millennia.*
 
 **Status:** Feature-complete & architecturally consolidated — the atlas *engine* is built and the
-corpus is populated (14/15 domains at target); now in a **production-hardening + data-growth** tail
-with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
+corpus is populated (**15/15** domains at target, closed by Phase B); now in a
+**production-hardening + data-growth** tail with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
 ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)): ingest the
 published CLDF corpora instead of hand-curating them, tier by licence **at ingest**, and adopt
-**Wikibase** as the canonical store · **Last updated:** 2026-08-18
+**Wikibase** as the canonical store · **Last updated:** 2026-08-19
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
@@ -91,6 +91,15 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   unregistered ids are refused. Share-alike (PHOIBLE, kaikki — `CC-BY-SA-3.0`) and non-commercial
   (Seshat — `CC-BY-NC-SA-4.0`) records are reported in excluded-tier manifests rather than
   entering permissive-core downstream exports. `117` is the head of the D4 chain.
+  **Phase B's composition, measured after the run** (113 US-3,
+  [`docs/explanation/corpus-tier-report.md`](docs/explanation/corpus-tier-report.md)): of 154,972 corpus
+  rows, **21,539 permissive core / 7 share-alike overlay / 0 non-commercial / 133,426 unknown** —
+  all 15,951 rows the CLDF substrates landed went to the core (Glottolog, Grambank, Concepticon and
+  the Glottography ranges are every one CC-BY-4.0), so `unknown` did not move and is now
+  **ratcheted**: a growth in it fails the build rather than reading as a note. `unknown` is the
+  licence *curation backlog* (121,633 of it is `words.tsv`), not a known-restrictive licence, and
+  `orchestrate/package._assert_permissive_core_only` refuses to publish a corpus artifact holding a
+  share-alike or non-commercial row at all.
 - **Fabric:** serves its KCB manifest / AgentCard, resolves KINP identity, advertises the KFT
   `finetune` capability (dispatched to the `lugh` checkout). *Caveat:* since the `80` Python-only
   cutover the `finetune` MCP tool is **advertised but its invoke degrades** — the Python service
