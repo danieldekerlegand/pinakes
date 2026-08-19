@@ -4,7 +4,7 @@
 
 
 /** The schema `version` these bindings were generated from. */
-export const CANONICAL_SCHEMA_VERSION = "1.3.0";
+export const CANONICAL_SCHEMA_VERSION = "1.4.0";
 
 /** The canonical TSV column delimiter. */
 export const CANONICAL_DELIMITER_TOKEN = "\t";
@@ -325,3 +325,32 @@ export const CANONICAL_NODE_HEADER_ROW = "csid:ID\t:LABEL\tname\tlang\twikidata_
 
 /** The ordered edge header row (`:START_ID\t:END_ID\t:TYPE\t…`). */
 export const CANONICAL_EDGE_HEADER_ROW = ":START_ID\t:END_ID\t:TYPE\tweight:float\ttime_start:int\ttime_end:int\tpinakes_id\tsource\tsource_url\tsource_query\tretrieved_at\tconfidence:float\tlicense";
+
+/** The learned (model-produced) edge probability column — NOT the curated 'confidence'. */
+export const CANONICAL_LEARNED_PROBABILITY_COLUMN = "learned_probability";
+
+/** The reasoning scope/run that produced a learned probability. */
+export const CANONICAL_REASONING_SCOPE_COLUMN = "reasoning_scope";
+
+/** A learned-inference edge column `field`. */
+export type CanonicalEdgeInferenceField =
+  | "learned_probability"
+  | "reasoning_scope";
+
+/** Learned-inference edge fields — graph-owned, appended after the canonical header, never written back. */
+export const CANONICAL_EDGE_INFERENCE_COLUMNS = [
+  "learned_probability",
+  "reasoning_scope",
+] as const;
+
+/** The learned-inference header cells, in the order they append. */
+export const CANONICAL_EDGE_INFERENCE_HEADER_CELLS = [
+  "learned_probability:float",
+  "reasoning_scope",
+] as const;
+
+/** The canonical edge header row EXTENDED with the learned-inference cells. */
+export const CANONICAL_EDGE_INFERENCE_HEADER_ROW = ":START_ID\t:END_ID\t:TYPE\tweight:float\ttime_start:int\ttime_end:int\tpinakes_id\tsource\tsource_url\tsource_query\tretrieved_at\tconfidence:float\tlicense\tlearned_probability:float\treasoning_scope";
+
+/** Inclusive `[min, max]` bounds a learned probability must fall in. */
+export const CANONICAL_LEARNED_PROBABILITY_RANGE = [0, 1] as const;

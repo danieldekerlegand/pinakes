@@ -29,6 +29,7 @@ ColumnRole = Literal[
     "start_id",
     "end_id",
     "type",
+    "inference",
 ]
 
 #: A declared canonical node type ``name``.
@@ -167,7 +168,7 @@ class CanonicalEdgeType:
     to_types: tuple[str, ...]
 
 #: The schema ``version`` these bindings were generated from.
-VERSION: Final = "1.3.0"
+VERSION: Final = "1.4.0"
 
 #: The canonical TSV column delimiter.
 DELIMITER: Final = "\t"
@@ -448,6 +449,32 @@ NODE_HEADER_ROW: Final = "csid:ID\t:LABEL\tname\tlang\twikidata_qid\tgetty_id\ta
 
 #: The ordered edge header row (``:START_ID<TAB>:END_ID<TAB>:TYPE<TAB>...``).
 EDGE_HEADER_ROW: Final = ":START_ID\t:END_ID\t:TYPE\tweight:float\ttime_start:int\ttime_end:int\tpinakes_id\tsource\tsource_url\tsource_query\tretrieved_at\tconfidence:float\tlicense"
+
+#: The learned (model-produced) edge probability column -- NOT the curated ``confidence``.
+LEARNED_PROBABILITY_COLUMN: Final = "learned_probability"
+
+#: The reasoning scope/run that produced a learned probability.
+REASONING_SCOPE_COLUMN: Final = "reasoning_scope"
+
+#: The learned-inference edge columns, APPENDED after :data:`EDGE_COLUMNS` -- never
+#: inside it (the canonical tuple is the prefix the agora translation engine renders).
+EDGE_INFERENCE_COLUMNS: Final[tuple[CanonicalColumn, ...]] = (
+    CanonicalColumn(field="learned_probability", header="learned_probability:float", type="float", role="inference", required=False),
+    CanonicalColumn(field="reasoning_scope", header="reasoning_scope", type="string", role="inference", required=False),
+)
+
+#: Learned-inference edge fields -- graph-owned, never written back to the lexicons.
+EDGE_INFERENCE_FIELDS: Final[tuple[str, ...]] = (
+    "learned_probability",
+    "reasoning_scope",
+)
+
+#: The canonical edge header row EXTENDED with the learned-inference cells.
+EDGE_INFERENCE_HEADER_ROW: Final = ":START_ID\t:END_ID\t:TYPE\tweight:float\ttime_start:int\ttime_end:int\tpinakes_id\tsource\tsource_url\tsource_query\tretrieved_at\tconfidence:float\tlicense\tlearned_probability:float\treasoning_scope"
+
+#: Inclusive lower/upper bound a learned probability must fall in.
+LEARNED_PROBABILITY_MIN: Final = 0.0
+LEARNED_PROBABILITY_MAX: Final = 1.0
 
 _NODE_TYPE_BY_NAME: Final[Mapping[str, CanonicalNodeType]] = MappingProxyType(
     {node_type.name: node_type for node_type in NODE_TYPES}

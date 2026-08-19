@@ -1,6 +1,6 @@
 # Canonical Node/Edge Schema — the shared data contract
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
 
 **Status:** Ratified (US-001) · **Last updated:** 2026-07-02
 **Machine-readable source of truth:** [`contracts/canonical-schema.json`](../../contracts/canonical-schema.json)
@@ -72,6 +72,10 @@ Each node type has a kebab-case canonical `name` and a PascalCase Neo4j `:LABEL`
 | `battle` | `Battle` | A military engagement or conflict event |
 | `place` | `Place` | A geographic place, settlement, or site |
 | `migration-route` | `MigrationRoute` | A route of human or cultural migration |
+| `asset` | `Asset` | A content-addressed media asset (csid local part = sha256 of the file bytes); personal tier (v1.2) |
+| `character` | `Character` | A person in a generated Insimul world; synthetic tier (v1.3) |
+| `building` | `Building` | A built structure on a settlement lot in a generated Insimul world; synthetic tier (v1.3) |
+| `business` | `Business` | A commercial establishment in a generated Insimul world; synthetic tier (v1.3) |
 
 The vocabulary is **extensible** — add an entry to `nodeTypes` in the JSON (and a row
 here). US-002 maps every `data/source/lexicons/*.tsv` onto one of these types.
@@ -99,6 +103,13 @@ token so the two graphs share relationship semantics.
 | `cognate-with` | `COGNATE_WITH` | Terms sharing a common ancestral form |
 | `derived-from` | `DERIVED_FROM` | A cultural artifact/style/dish derived from an ancestor |
 | `syncretized-with` | `SYNCRETIZED_WITH` | Religious/deity syncretism between traditions |
+| `depicts` | `DEPICTS` | An asset visually depicts an entity; personal tier (v1.2) |
+| `mentions` | `MENTIONS` | An asset textually mentions an entity; personal tier (v1.2) |
+| `parent-of` | `PARENT_OF` | Genealogical parenthood, canonical order (parent, child); synthetic tier (v1.3) |
+| `spouse-of` | `SPOUSE_OF` | Marriage, symmetric — the two stored directions collapse to one edge (v1.3) |
+| `employed-by` | `EMPLOYED_BY` | A character works for a business (v1.3) |
+| `resides-in` | `RESIDES_IN` | A character dwells in a building — occupancy, not containment (v1.3) |
+| `caused-by` | `CAUSED_BY` | Event causality, canonical order (effect, cause); endpoint-unconstrained (v1.3) |
 
 > **Naming note.** The PRD lists the concept as `descended-from`; the Neo4j `:TYPE`
 > token is pinakes-engine's pre-existing **`DESCENDS_FROM`** so both graphs use one
@@ -204,6 +215,10 @@ cell `name` / `name:int` / `name:float`.
 | `pinakes_id` | alias | original lexicon row id (round-trip key) |
 | `source`, `source_url`, `source_query`, `retrieved_at`, `confidence:float`, `license` | **provenance** | same as nodes; `source_query` (edge citation) + `license` added in schema **v1.1** |
 
+Two further cells — `learned_probability:float` and `reasoning_scope` — are declared by the
+contract's `learnedInference` block and **append after** the row above rather than sitting in
+it. See §4.5.
+
 ### Mandatory provenance (US-006 + US-003)
 
 `source`, `source_url`, `retrieved_at`, `confidence`, and (schema **v1.1**, US-003) the SPDX
@@ -280,12 +295,79 @@ for the thousands of pre-rubric rows is out of scope for US-001, and the corpus-
 edit to `contracts/confidence-rubric.json` (+ the Python mirror), after which the affected
 acquire scripts re-emit and the snapshots are regenerated.
 
+### 4.5 Learned inference — `learned_probability` + `reasoning_scope` (schema v1.4)
+
+> **Alias.** Cross-repo references — lugh `210-scallop-virtuous-loop-writeback`, insimul `210`
+> — call this extension **"canonical schema v1.2"**. That label was coined before this
+> contract reached 1.3.0, so it never matched a real version here; it lands as **v1.4.0**, the
+> next bump from the version on disk. When you read "canonical schema v1.2" in a lugh or
+> insimul tasklist, it means *this section*. (Actual v1.2.0 was the Argos `asset` vocabulary
+> and v1.3.0 the Insimul Bridge-2 vocabulary — both unrelated.)
+
+A trained edge-scorer produces a **soft probability** per edge. Storing it in `confidence`
+would be a category error, and the whole point of this extension is to make that error
+impossible to make silently:
+
+| | `confidence:float` | `learned_probability:float` |
+|---|---|---|
+| Question it answers | *How much do we trust the **source** of this row?* | *How likely does the trained scorer think this edge is **true**?* |
+| Where the number comes from | the curated per-provenance-class prior in [`contracts/confidence-rubric.json`](../../contracts/confidence-rubric.json) (§4.4) | a model, over the graph |
+| `role` | `provenance` (required) | `inference` (optional) |
+| Who **reads** it | trust-tier + attribution evaluators ([`contracts/trust-tier.ts`](../../contracts/trust-tier.ts), the convergence-QA attribution gate), the confidence rubric | learned-inference consumers only (lugh's Scallop write-back, probabilistic / ProbLog evaluation) |
+| Who **writes** it | acquisition, linkers, the export | a reasoning run |
+
+Neither is ever merged into, averaged with, or defaulted from the other. A trust-tier
+evaluator that read `learned_probability` would be laundering a model output into a
+provenance claim; a scorer that overwrote `confidence` would destroy the curated prior. Both
+may ride the same row.
+
+`reasoning_scope` is the companion marker: it names the reasoning **scope/run** that produced
+the probability (e.g. `scallop:edge-scorer@2026-08-01`), so a consistency or tier evaluator
+can partition learned values by producer instead of treating every model's output as one
+population. It is meaningless without a probability. The naming follows CIDOC-CRMinf's
+**`I5 Inference Making`** — *the activity that produced the belief* — the one piece of CRM
+vocabulary [`DECISION-ONTOLOGY-CIDOC-CRM.md`](../decisions/DECISION-ONTOLOGY-CIDOC-CRM.md)
+adopts (CRM itself was declined; only this naming carries over, so that a future CRM
+projection of the reasoning provenance is mechanical rather than invented).
+
+**Placement: an extension, not a canonical cell.** `learnedInference.placement` is
+`extension` — the two cells are **appended after** the canonical edge header, never inserted
+into it, which is the same rule pinakes-engine's `parent_code` / `extra` follow
+([`schema/mapper.py`](../../engine/src/pinakes_engine/schema/mapper.py)). The canonical tuple
+is the prefix the embedded agora translation engine renders, so a column *inside* it would
+break byte-parity with a repo pinakes does not own. Consequences:
+
+- `edgeHeaderRow()` is unchanged (13 cells) and is a strict prefix of
+  `edgeInferenceHeaderRow()` (15 cells) — a canonical-only consumer needs no change at all,
+  and the committed export keeps emitting the canonical row.
+- A producer of learned edges writes the extended header; every reader here is keyed on the
+  header, so it sees the extension the way it already sees `parent_code`/`extra`.
+
+**Ownership: graph-owned, `writeBack: false`.** Both columns are produced by a reasoning run
+over the graph and are never curated in a lexicon, so the write-back path must never push
+them into `data/source/lexicons/*.tsv` — they join the non-writeback set alongside provenance
+(§9.2).
+
+**Consuming it.** TS: `edgeInferenceColumns()`, `edgeInferenceHeaderRow()`,
+`isValidLearnedProbability(v)` from `@contracts/canonical-schema`. Python:
+`pinakes_contracts.canonical_schema`'s `EDGE_INFERENCE_COLUMNS` (full `CanonicalColumn`
+objects, so `parse_column` reads their headers), `EDGE_INFERENCE_FIELDS`,
+`EDGE_INFERENCE_HEADER_ROW`, `LEARNED_PROBABILITY_MIN` / `LEARNED_PROBABILITY_MAX`. Never
+restate the bounds or the column names — both languages read them from the same JSON block.
+
+**Upstream landing.** This is the pinakes-side change lugh `210`'s writeback is contract-bound
+to propose rather than fork; lugh re-vendors its byte-mirror once this is on `main`. Under the
+Wikibase migration (D4(b), [`DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
+§5) the probability becomes a statement **qualifier** and the scope a **reference**; these two
+columns are the transitional carrier until `121`'s property ontology gives both a home.
+
 ## 5. Validation
 
 - **Compile time:** `contracts/canonical-schema.ts` asserts the JSON against the
   `CanonicalSchema` type, so structural drift breaks `npm run check`.
 - **Runtime:** `assertValidCanonicalSchema()` checks every column's `type`/`role`, the
-  structural columns per family, and that each provenance name resolves to a real
+  structural columns per family, that each provenance name resolves to a real column, and
+  that the §4.5 learned-inference columns are well-typed and do not shadow a canonical edge
   column. Covered by `contracts/canonical-schema.test.ts`.
 - **Python side:** validate exported headers against `contracts/canonical-schema.json`
   before ingestion (US-004/US-008).
@@ -552,6 +634,7 @@ the filesystem. The report lands at `build/corpus/writeback/report.json` (gitign
 | Core descriptive fields with a lexicon column (`name`, `aliases`, `language_code`, `script`, `region`, `time_start`/`time_end`, `lat`/`lon`, `description`, …) | **pinakes (human-curated)** | Filled only when blank; disagreements are conflicts, kept unless `--overwrite` |
 | Provenance, confidence & licence (`source`, `source_url`, `source_query`, `retrieved_at`, `confidence`, `license`) | **pinakes** (see `NON_WRITEBACK_FIELDS`) | Never written — pinakes owns citations/confidence/licence; the graph's `source`/`confidence` are for triage only |
 | Relationships / edges | **pinakes-engine graph** (correlation system-of-record) | Not written back to lexicons at all |
+| Learned inference (`learned_probability`, `reasoning_scope`) — §4.5 | **pinakes-engine graph** (a reasoning run) | Never written — `learnedInference.writeBack` is `false`; they join the non-writeback set |
 | Graph-only enrichments with **no** lexicon column (external ids like `wikidata_qid`/`getty_id`, graph-derived metrics) | pinakes-engine graph | No lexicon home → stay in the graph (surfaced, not written) |
 
 Rule of thumb: **pinakes owns the CPU-domain / curated columns; the graph owns

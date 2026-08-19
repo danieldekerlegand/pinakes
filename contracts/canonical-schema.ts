@@ -22,11 +22,14 @@
 import canonicalSchemaJson from "./canonical-schema.json";
 import {
   CANONICAL_EDGE_HEADER_ROW,
+  CANONICAL_EDGE_INFERENCE_COLUMNS,
+  CANONICAL_EDGE_INFERENCE_HEADER_ROW,
   CANONICAL_NODE_HEADER_ROW,
 } from "./generated/canonical-schema";
 
 export type {
   CanonicalEdgeField,
+  CanonicalEdgeInferenceField,
   CanonicalEdgeTypeName,
   CanonicalEdgeTypeToken,
   CanonicalNodeField,
@@ -35,12 +38,18 @@ export type {
 } from "./generated/canonical-schema";
 export {
   CANONICAL_EDGE_HEADER_ROW,
+  CANONICAL_EDGE_INFERENCE_COLUMNS,
+  CANONICAL_EDGE_INFERENCE_HEADER_CELLS,
+  CANONICAL_EDGE_INFERENCE_HEADER_ROW,
   CANONICAL_EDGE_TYPE_NAMES,
   CANONICAL_EDGE_TYPE_TOKENS,
   CANONICAL_LABEL_BY_NODE_TYPE,
+  CANONICAL_LEARNED_PROBABILITY_COLUMN,
+  CANONICAL_LEARNED_PROBABILITY_RANGE,
   CANONICAL_NODE_HEADER_ROW,
   CANONICAL_NODE_LABELS,
   CANONICAL_NODE_TYPE_NAMES,
+  CANONICAL_REASONING_SCOPE_COLUMN,
   CANONICAL_SCHEMA_VERSION,
   CANONICAL_TOKEN_BY_EDGE_TYPE,
 } from "./generated/canonical-schema";
@@ -58,7 +67,8 @@ export type CanonicalColumnRole =
   | "core" // required/near-required identity + display columns
   | "dimension" // temporal / geographic / linguistic / genetic columns
   | "provenance" // source / trust columns
-  | "alias"; // retained cross-project id (e.g. `pinakes_id`)
+  | "alias" // retained cross-project id (e.g. `pinakes_id`)
+  | "inference"; // graph-owned, model-produced value (schema v1.4) — NOT provenance
 
 /** One column in a node or edge header row. */
 export interface CanonicalColumn {
@@ -90,6 +100,46 @@ export interface CanonicalEdgeType {
   readonly to: readonly string[];
 }
 
+/**
+ * The learned-inference extension (schema **v1.4**, the label cross-repo references
+ * call "canonical schema v1.2" — see `docs/reference/canonical-schema.md` §4.5).
+ *
+ * A soft, *model-produced* edge probability plus the reasoning scope/run that
+ * produced it. Deliberately **not** provenance: `confidence` is the curated
+ * per-provenance-class prior (`contracts/confidence-rubric.json`) and says how much
+ * the *source* is trusted; `learnedProbability` says how likely a trained scorer
+ * thinks the edge is *true*. Both may ride the same row; neither ever defaults from
+ * or overwrites the other.
+ */
+export interface CanonicalLearnedInference {
+  /** Which column family the two columns extend (`edge`). */
+  readonly family: string;
+  /**
+   * `extension` — the cells are **appended after** the canonical header, never
+   * inserted into it. The canonical tuple is the prefix the embedded agora
+   * translation engine renders, so a column inside it would break byte-parity;
+   * this is the same rule pinakes-engine's `parent_code` / `extra` follow.
+   */
+  readonly placement: string;
+  /** The extension columns, in the order they append. */
+  readonly columns: readonly CanonicalColumn[];
+  /** The soft-probability column's `field` (`learned_probability`). */
+  readonly probabilityColumn: string;
+  /** The reasoning scope/run marker's `field` (`reasoning_scope`). */
+  readonly scopeColumn: string;
+  /** Inclusive bounds a learned probability must fall in. */
+  readonly probabilityRange: { readonly min: number; readonly max: number };
+  /** The curated column this one must never be conflated with (`confidence`). */
+  readonly distinctFrom: string;
+  /** `false` — graph-owned; the write-back path never pushes these to a lexicon. */
+  readonly writeBack: boolean;
+  readonly notes: string;
+  readonly placementNotes: string;
+  readonly writeBackNotes: string;
+  /** Who reads which of the two probabilities. */
+  readonly reads: Readonly<Record<string, string>>;
+}
+
 /** The identity / reconciliation scheme. */
 export interface CanonicalIdScheme {
   readonly primaryKey: string;
@@ -117,6 +167,7 @@ export interface CanonicalSchema {
     readonly node: readonly string[];
     readonly edge: readonly string[];
   };
+  readonly learnedInference: CanonicalLearnedInference;
   readonly nodeTypes: readonly CanonicalNodeType[];
   readonly edgeTypes: readonly CanonicalEdgeType[];
 }
@@ -142,6 +193,7 @@ const COLUMN_ROLES: ReadonlySet<string> = new Set([
   "dimension",
   "provenance",
   "alias",
+  "inference",
 ]);
 
 /**
@@ -178,6 +230,37 @@ export function assertValidCanonicalSchema(
   };
   check("node");
   check("edge");
+  // The learned-inference extension columns are declared outside both families
+  // (they append to the edge header rather than sitting in it), so they need their
+  // own pass — and they must NOT shadow a canonical edge column.
+  const edgeFields = new Set(schema.edge.columns.map((c) => c.field));
+  for (const column of schema.learnedInference.columns) {
+    if (!COLUMN_TYPES.has(column.type)) {
+      throw new Error(
+        `canonical-schema: learned-inference column ${column.field} has unknown type ${column.type}`,
+      );
+    }
+    if (!COLUMN_ROLES.has(column.role)) {
+      throw new Error(
+        `canonical-schema: learned-inference column ${column.field} has unknown role ${column.role}`,
+      );
+    }
+    if (edgeFields.has(column.field)) {
+      throw new Error(
+        `canonical-schema: learned-inference column ${column.field} duplicates a canonical edge column`,
+      );
+    }
+  }
+  for (const field of [
+    schema.learnedInference.probabilityColumn,
+    schema.learnedInference.scopeColumn,
+  ]) {
+    if (!schema.learnedInference.columns.some((c) => c.field === field)) {
+      throw new Error(
+        `canonical-schema: learned-inference names ${field}, which it does not declare`,
+      );
+    }
+  }
   if (!schema.node.columns.some((c) => c.role === "id")) {
     throw new Error("canonical-schema: node family requires an :ID column");
   }
@@ -212,6 +295,33 @@ export function nodeProvenanceColumns(): readonly string[] {
 /** Provenance field names required on every edge row. */
 export function edgeProvenanceColumns(): readonly string[] {
   return CANONICAL_SCHEMA.provenanceColumns.edge;
+}
+
+/**
+ * The learned-inference edge fields (`learned_probability`, `reasoning_scope`) —
+ * optional, graph-owned, and never written back into the curated lexicons.
+ */
+export function edgeInferenceColumns(): readonly string[] {
+  return CANONICAL_EDGE_INFERENCE_COLUMNS;
+}
+
+/**
+ * The edge header row extended with the learned-inference cells — what a producer
+ * of learned edges (lugh's Scallop write-back) writes. {@link edgeHeaderRow} stays
+ * the canonical prefix of it.
+ */
+export function edgeInferenceHeaderRow(): string {
+  return CANONICAL_EDGE_INFERENCE_HEADER_ROW;
+}
+
+/**
+ * Whether `value` is a well-formed learned probability: a finite number inside the
+ * contract's inclusive `probabilityRange`. A blank cell is *absent*, not invalid —
+ * callers skip the check rather than passing an empty string here.
+ */
+export function isValidLearnedProbability(value: number): boolean {
+  const { min, max } = CANONICAL_SCHEMA.learnedInference.probabilityRange;
+  return Number.isFinite(value) && value >= min && value <= max;
 }
 
 /** Look up a canonical node type by its kebab-case `name`. */

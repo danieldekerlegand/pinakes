@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "title": "pinakes-engine ↔ pinakes canonical node/edge schema",
   "description": "The single canonical data contract both projects target. Node and edge column contracts mirror pinakes-engine's typed Neo4j-import headers (engine/src/pinakes_engine/schema/headers.py) so pinakes exports are import-compatible without transformation. See docs/reference/canonical-schema.md for the prose specification and the per-lexicon mapping table.",
   "delimiter": "\t",
@@ -67,6 +67,26 @@
   "provenanceColumns": {
     "node": ["source", "source_url", "retrieved_at", "confidence", "license"],
     "edge": ["source", "source_url", "retrieved_at", "confidence", "license"]
+  },
+  "learnedInference": {
+    "family": "edge",
+    "placement": "extension",
+    "columns": [
+      { "field": "learned_probability", "header": "learned_probability:float", "type": "float", "role": "inference", "required": false },
+      { "field": "reasoning_scope", "header": "reasoning_scope", "type": "string", "role": "inference", "required": false }
+    ],
+    "probabilityColumn": "learned_probability",
+    "scopeColumn": "reasoning_scope",
+    "probabilityRange": { "min": 0, "max": 1 },
+    "distinctFrom": "confidence",
+    "writeBack": false,
+    "notes": "Schema v1.4 — the extension cross-repo references (lugh 210, insimul 210) call 'canonical schema v1.2'; see docs/reference/canonical-schema.md \u00a74.5. A soft, MODEL-PRODUCED probability on an edge plus the reasoning scope/run that produced it. `learned_probability` is deliberately NOT provenance and NOT `confidence`: `confidence` is the curated per-provenance-class prior from contracts/confidence-rubric.json and answers 'how much do we trust the SOURCE of this row', while `learned_probability` answers 'how likely does the trained scorer think this edge is TRUE' and carries no trust claim. Both may ride the same row; neither is ever merged into, averaged with, or defaulted from the other. `reasoning_scope` names the scope/run that produced the value (e.g. `scallop:edge-scorer@2026-08-01`) so a consistency/tier evaluator can partition learned values by producer; it is meaningless without a probability. Named after CIDOC-CRMinf's I5 Inference Making \u2014 the ACTIVITY that produced the belief \u2014 the one piece of CRM vocabulary docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md adopts.",
+    "placementNotes": "`placement: extension` means these two cells are APPENDED after the canonical edge header, never inserted into it \u2014 the same rule pinakes-engine's `parent_code`/`extra` follow (engine/src/pinakes_engine/schema/mapper.py). The canonical tuple is the prefix the embedded agora translation engine renders, so a column inside it would break byte-parity with a repo pinakes does not own. A reader keyed on the header sees the extension; a canonical-only consumer sees the unchanged prefix.",
+    "writeBackNotes": "`writeBack: false` \u2014 both columns are GRAPH-OWNED. They are produced by a reasoning run over the graph, never curated in a lexicon, so the write-back path must never push them into data/source/lexicons/*.tsv (docs/reference/canonical-schema.md \u00a79.2).",
+    "reads": {
+      "learned_probability": "Learned-inference consumers (lugh's Scallop edge-scorer writeback, probabilistic/ProbLog evaluation). Trust-tier classification and the attribution gate MUST NOT read it.",
+      "confidence": "Trust-tier + attribution evaluators (contracts/trust-tier.ts, the convergence-QA attribution gate) and the confidence rubric. A learned scorer MUST NOT overwrite it."
+    }
   },
   "nodeTypes": [
     { "name": "language", "label": "Language", "description": "A natural language or genealogical language node." },

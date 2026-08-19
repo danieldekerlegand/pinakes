@@ -84,6 +84,21 @@ interface SchemaEdgeType {
   readonly to: readonly string[];
 }
 
+/**
+ * The learned-inference extension (schema v1.4): a model probability + its scope,
+ * APPENDED after the canonical edge header rather than declared inside it.
+ */
+interface SchemaLearnedInference {
+  readonly family: string;
+  readonly placement: string;
+  readonly columns: readonly SchemaColumn[];
+  readonly probabilityColumn: string;
+  readonly scopeColumn: string;
+  readonly probabilityRange: { readonly min: number; readonly max: number };
+  readonly distinctFrom: string;
+  readonly writeBack: boolean;
+}
+
 interface CanonicalSchemaDoc {
   readonly version: string;
   readonly delimiter: string;
@@ -93,6 +108,7 @@ interface CanonicalSchemaDoc {
     readonly node: readonly string[];
     readonly edge: readonly string[];
   };
+  readonly learnedInference: SchemaLearnedInference;
   readonly nodeTypes: readonly SchemaNodeType[];
   readonly edgeTypes: readonly SchemaEdgeType[];
 }
@@ -220,6 +236,9 @@ function canonicalSchemaTs(doc: CanonicalSchemaDoc): string {
   const edgeTokens = doc.edgeTypes.map((t) => t.type);
   const nodeHeader = doc.node.columns.map((c) => c.header).join(doc.delimiter);
   const edgeHeader = doc.edge.columns.map((c) => c.header).join(doc.delimiter);
+  const inference = doc.learnedInference;
+  const inferenceFields = inference.columns.map((c) => c.field);
+  const inferenceCells = inference.columns.map((c) => c.header);
 
   return [
     tsBanner(
@@ -254,6 +273,21 @@ function canonicalSchemaTs(doc: CanonicalSchemaDoc): string {
     tsTuple("CANONICAL_EDGE_PROVENANCE_COLUMNS", doc.provenanceColumns.edge, "Provenance fields required on every edge row."),
     `/** The ordered node header row (\`csid:ID\\t:LABEL\\t…\`). */\nexport const CANONICAL_NODE_HEADER_ROW = ${str(nodeHeader)};\n`,
     `/** The ordered edge header row (\`:START_ID\\t:END_ID\\t:TYPE\\t…\`). */\nexport const CANONICAL_EDGE_HEADER_ROW = ${str(edgeHeader)};\n`,
+    `/** The learned (model-produced) edge probability column — NOT the curated 'confidence'. */\nexport const CANONICAL_LEARNED_PROBABILITY_COLUMN = ${str(inference.probabilityColumn)};\n`,
+    `/** The reasoning scope/run that produced a learned probability. */\nexport const CANONICAL_REASONING_SCOPE_COLUMN = ${str(inference.scopeColumn)};\n`,
+    tsUnion("CanonicalEdgeInferenceField", inferenceFields, "A learned-inference edge column `field`."),
+    tsTuple(
+      "CANONICAL_EDGE_INFERENCE_COLUMNS",
+      inferenceFields,
+      "Learned-inference edge fields — graph-owned, appended after the canonical header, never written back.",
+    ),
+    tsTuple(
+      "CANONICAL_EDGE_INFERENCE_HEADER_CELLS",
+      inferenceCells,
+      "The learned-inference header cells, in the order they append.",
+    ),
+    `/** The canonical edge header row EXTENDED with the learned-inference cells. */\nexport const CANONICAL_EDGE_INFERENCE_HEADER_ROW = ${str([edgeHeader, ...inferenceCells].join(doc.delimiter))};\n`,
+    `/** Inclusive \`[min, max]\` bounds a learned probability must fall in. */\nexport const CANONICAL_LEARNED_PROBABILITY_RANGE = [${inference.probabilityRange.min}, ${inference.probabilityRange.max}] as const;\n`,
   ].join("\n");
 }
 
@@ -265,9 +299,18 @@ function canonicalColumnPy(column: SchemaColumn): string {
 }
 
 function canonicalSchemaPy(doc: CanonicalSchemaDoc): string {
-  const columns = [...doc.node.columns, ...doc.edge.columns];
+  // The extension columns carry their own `role` (`inference`), so the literal
+  // vocabularies below must be computed over them as well.
+  const columns = [
+    ...doc.node.columns,
+    ...doc.edge.columns,
+    ...doc.learnedInference.columns,
+  ];
   const nodeHeader = doc.node.columns.map((c) => c.header).join(doc.delimiter);
   const edgeHeader = doc.edge.columns.map((c) => c.header).join(doc.delimiter);
+  const inference = doc.learnedInference;
+  const inferenceFields = inference.columns.map((c) => c.field);
+  const inferenceCells = inference.columns.map((c) => c.header);
 
   const nodeTypes = doc.nodeTypes
     .map(
@@ -369,6 +412,16 @@ function canonicalSchemaPy(doc: CanonicalSchemaDoc): string {
     ),
     `#: The ordered node header row (\`\`csid:ID<TAB>:LABEL<TAB>...\`\`).\nNODE_HEADER_ROW: Final = ${str(nodeHeader)}\n`,
     `#: The ordered edge header row (\`\`:START_ID<TAB>:END_ID<TAB>:TYPE<TAB>...\`\`).\nEDGE_HEADER_ROW: Final = ${str(edgeHeader)}\n`,
+    `#: The learned (model-produced) edge probability column -- NOT the curated \`\`confidence\`\`.\nLEARNED_PROBABILITY_COLUMN: Final = ${str(inference.probabilityColumn)}\n`,
+    `#: The reasoning scope/run that produced a learned probability.\nREASONING_SCOPE_COLUMN: Final = ${str(inference.scopeColumn)}\n`,
+    `#: The learned-inference edge columns, APPENDED after :data:\`EDGE_COLUMNS\` -- never\n#: inside it (the canonical tuple is the prefix the agora translation engine renders).\nEDGE_INFERENCE_COLUMNS: Final[tuple[CanonicalColumn, ...]] = (\n${inference.columns.map(canonicalColumnPy).join("\n")}\n)\n`,
+    pyTuple(
+      "EDGE_INFERENCE_FIELDS",
+      inferenceFields,
+      "Learned-inference edge fields -- graph-owned, never written back to the lexicons.",
+    ),
+    `#: The canonical edge header row EXTENDED with the learned-inference cells.\nEDGE_INFERENCE_HEADER_ROW: Final = ${str([edgeHeader, ...inferenceCells].join(doc.delimiter))}\n`,
+    `#: Inclusive lower/upper bound a learned probability must fall in.\nLEARNED_PROBABILITY_MIN: Final = ${pyFloat(inference.probabilityRange.min)}\nLEARNED_PROBABILITY_MAX: Final = ${pyFloat(inference.probabilityRange.max)}\n`,
     [
       "_NODE_TYPE_BY_NAME: Final[Mapping[str, CanonicalNodeType]] = MappingProxyType(",
       "    {node_type.name: node_type for node_type in NODE_TYPES}",

@@ -57,7 +57,7 @@ Rules:
 - `canonical-schema.json` is the **machine-readable source of truth** for the shared
   pinakes-engine ↔ pinakes node/edge model. `canonical-schema.ts` types it and
   exposes accessors (`nodeHeaderRow`, `edgeHeaderRow`, `*ProvenanceColumns`,
-  `nodeTypeByName`, …). Consume from `@contracts/canonical-schema`; never fork the JSON.
+  `edgeInferenceColumns`, `edgeInferenceHeaderRow`, `nodeTypeByName`, …). Consume from `@contracts/canonical-schema`; never fork the JSON.
 - Column contracts mirror pinakes-engine's Neo4j-import headers
   (`engine/.../schema/headers.py`). Prose + mapping tables live in
   `docs/reference/canonical-schema.md`.
@@ -123,9 +123,9 @@ Rules:
   (`scripts/corpus-tier-report.ts`), asserted against the live corpus by
   `data-quality-scorer.test.ts`; regenerate after a node-lexicon QID/URL coverage change.
 
-## Canonical schema v1.2 / v1.3 — the bridge vocabularies
+## Canonical schema v1.2 / v1.3 / v1.4 — the bridge vocabularies + learned inference
 
-`canonical-schema.json` is at **v1.3.0**. Two bridges own its post-1.1 additions:
+`canonical-schema.json` is at **v1.4.0**. Two bridges own its post-1.1 vocabulary additions:
 
 - **v1.2 (the media-analysis bridge)** — the `asset` node type (label `Asset`, the `sha256:`
   id-space; a content-addressed media node, technical props ride in overflow) and the
@@ -137,6 +137,15 @@ Rules:
   occupancy edges are endpoint-constrained; `caused-by` is deliberately **unconstrained** — a
   truth event has no canonical node type, so Bridge 2 anchors truths on `myth-motif` (the type
   the registry already pairs them with, entry 6) rather than coining an `event` type.
+- **v1.4 (115-canonical-schema-v1-2)** — NOT a vocabulary bump: the `learnedInference`
+  block, an **edge extension** carrying `learned_probability:float` (a soft, model-produced
+  probability, `role: inference`) + `reasoning_scope`. `placement: "extension"` is
+  load-bearing: the cells **append after** `edge.columns`, never inside it, so
+  `CANONICAL_EDGE_HEADER_ROW` is untouched and the embedded agora translation engine stays
+  byte-identical (this is the same rule `parent_code`/`extra` follow). `learned_probability`
+  is deliberately **not** `confidence` — see `docs/reference/canonical-schema.md` §4.5 for the
+  who-reads-which table. Cross-repo tasklists call this "canonical schema v1.2"; that label
+  predates 1.3.0 and is recorded as an alias in §4.5.
 
 Bumping the schema version / node+edge vocab has a **cross-language blast radius** — when you
 touch node/edge types again, update in lockstep (all pinned by tests):
