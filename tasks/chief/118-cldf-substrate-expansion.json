@@ -27,8 +27,8 @@
         "The PHOIBLE repository-vs-data split is explicitly resolved and written down: which artifact is GPL-3.0 (code) and which is CC-BY-SA (data), and the statement that pinakes redistributes only the data \u2014 with the evidence cited, not asserted.",
         "Every newly-verified id is present in `_SPDX_TO_CLASS` in engine/src/pinakes_engine/schema/license_class.py (or a registration is added), so no ingested record can classify `unknown` at admission; a test pins each new source's category spec licence against the registry."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Verified from each release's own CLDF metadata (2026-08-18, fetched live): Grambank v1.0 dc:license=creativecommons.org/licenses/by/4.0/ -> CC-BY-4.0; Concepticon (concepticon-cldf, concepticon-data v3.4.0) dc:license object url -> CC-BY-4.0 (its curation repo concepticon-data returns 404 for LICENSE, which is why the release, not the repo, is the authority); PHOIBLE 2.0.1 CLDF release declares CC-BY-4.0 but phoible.org still asserts CC-BY-SA-3.0 -> kept the more restrictive CC-BY-SA-3.0, and the GPL-3.0 on phoible/dev is the CODE repo (pinakes reads only cldf-datasets/phoible data). Both ids already classify non-unknown in _SPDX_TO_CLASS (CC-BY-4.0 attribution, CC-BY-SA-3.0 share-alike); UNVERIFIED_CLDF_SOURCES is empty so nothing is blocked. New schema/cldf_licenses.py registry + tests/test_cldf_licenses.py (5 passed) which scans every inputs/categories/*.yml and pins any registered source's spec licence against the registry (phoible covered today, grambank/concepticon auto-covered when US-2/US-3 land). engine ruff: All checks passed; engine mypy: Success, no issues in 127 source files; CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS, 2358 passed, 41 skipped."
     },
     {
       "id": "US-2",
