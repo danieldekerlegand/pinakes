@@ -39,6 +39,14 @@ exports are import-compatible with `neo4j-admin import` **without transformation
 > add-a-domain checklist) is the runbook
 > [`engine/docs/convergence-build.md`](../../engine/docs/convergence-build.md).
 
+> **Why this and not CIDOC-CRM?** Asked and answered on 2026-08-18, so it need not be
+> re-derived: CIDOC-CRM (ISO 21127) was assessed against this model and **DECLINED** —
+> 46.4% of exported nodes and 98.2% of exported edges have no CRM expression, and its
+> only type-to-type relation (`P127 has broader term`) would encode genealogical descent
+> as taxonomic subsumption. The reasons, the crosswalk for the 39.1% that *does* map, and
+> the conditions for re-opening are in
+> [`docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md`](../decisions/DECISION-ONTOLOGY-CIDOC-CRM.md).
+
 ---
 
 ## 1. Node types

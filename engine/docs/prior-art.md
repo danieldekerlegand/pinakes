@@ -87,6 +87,10 @@ path as original engineering. Leads worth evaluating (from fetched-but-unverifie
   CIDOC-CRM, Europeana, Nomisma (only seen as a Pleiades link target), and World
   Historical Gazetteer were **named but not independently verified** — confirm their
   dumps/endpoints/licenses before relying on them.
+  **CIDOC-CRM is now verified and closed:** assessed against the canonical model on
+  2026-08-18 and **DECLINED** as pinakes's ontology (46.4% of nodes and 98.2% of edges
+  have no CRM expression) — see
+  [`docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md`](../../docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md).
 - The Neo4j **export-back-to-TSV** direction and specific tools (APOC export, py2neo,
   neomodel) need hands-on verification for faithful schema re-serialization.
 - **Linguistic** sources (language-family trees, etymological networks) and **genetic**
