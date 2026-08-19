@@ -1,0 +1,1599 @@
+{
+  "version": "1.0.0",
+  "title": "canonical schema → Wikibase statement model",
+  "description": "The machine-readable mapping from every element of contracts/canonical-schema.json to its destination in the Wikibase data model — an item class, a statement property, a qualifier, a reference snak, or the statement's rank (chief/121, D4(b) step 2 of 5). It exists because the value D4 buys is that statements + qualifiers + references + ranks are PRIMITIVES, and a column-for-column transliteration of the TSV would bury that value under a flat property per column. Every node type, edge type and column here has exactly one destination and a stated reason; assertValidWikibaseMapping() fails if the canonical schema grows an element this document has not placed, which is the same drift discipline `bun run check:contracts` applies to the generated bindings. Modelling method follows the peer-reviewed CIDOC-CRM-over-Wikibase practice and the FactGrid / Enslaved.org property schemes, WITHOUT adopting the CRM class vocabulary (docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md declines it). No bulk import follows from this document — that is chief/122.",
+  "canonicalSchemaVersion": "1.4.0",
+  "destinations": {
+    "term": "The element becomes a Wikibase TERM (label, description, alias) or selects the term language. Terms are not statements: they carry no qualifiers, no references and no rank, which is exactly right for a name and exactly wrong for a fact.",
+    "item-class": "The element becomes an ITEM used as a class value — the object of the anchor `instance of` statement.",
+    "statement": "The element becomes a statement PROPERTY in main-snak position on the entity item.",
+    "qualifier": "The element becomes a QUALIFIER snak on the statement it scopes, so 'true at time T, in place P' needs no per-consumer convention.",
+    "reference": "The element becomes a snak inside the statement's REFERENCE block — provenance attached to the claim it supports rather than to the row that happened to carry it.",
+    "structural": "The element carries no value of its own: it is the shape of the statement (its subject, its value, or which property carries it).",
+    "not-modelled": "Deliberately absent from the Wikibase model. Requires a `reason`; recorded as a known limitation rather than discovered during the import."
+  },
+  "anchorStatement": {
+    "property": "instance-of",
+    "rule": "Every entity item gets exactly one anchor statement, `instance of <class item>`, selected by the node's `:LABEL`. It is the statement a node's own temporal and geographic scoping qualifies, and the statement a node's provenance references.",
+    "rationale": "A node row is not a single fact, so its dimension columns have no single fact to qualify unless one is designated. Designating the class-membership statement is the least invented choice available: it is the one claim every node makes, it is the claim the time and place columns actually bound (a language existed, there, then), and it gives node rows the same statement/qualifier/reference/rank shape as edge rows instead of a second, flatter model for half the corpus.",
+    "consequence": "'True at time T, in place P, per source S' is expressible for a NODE, not only for an edge. A consumer reads scoping off the anchor statement's qualifiers in both cases."
+  },
+  "identity": {
+    "primaryKey": "csid",
+    "csidProperty": "csid",
+    "qidAnchorProperty": "wikidata-qid",
+    "entityIdIsMinted": true,
+    "rule": "The Wikibase entity id (`Q<n>`) is an INTERNAL handle minted by the store. The csid remains the corpus's primary key and is carried as a statement, so `csid -> entity` and `entity -> csid` are both queries. A QID-anchored csid (`cs:<type>:Q12345`) resolves by either key, and both must reach the same entity.",
+    "invariant": "The `cs:` id-space is SHARED DATA (with lugh and the client) and is not renamed, re-minted or re-scoped by this migration. Changing it is a corpus migration, not a refactor (CLAUDE.md). US-2 proves `csid -> entity -> csid` is the identity function over a real corpus slice, including for QID-free alias-minted csids."
+  },
+  "nodeColumns": [
+    {
+      "column": "csid",
+      "destination": "statement",
+      "property": "csid",
+      "rationale": "The primary key, as its own statement. Not the entity id: Wikibase mints Q-ids and refuses an imposed one."
+    },
+    {
+      "column": ":LABEL",
+      "destination": "item-class",
+      "property": "instance-of",
+      "itemClassGroup": "node-type",
+      "rationale": "The canonical node type token selects the class item that is the value of the anchor `instance of` statement."
+    },
+    {
+      "column": "name",
+      "destination": "term",
+      "term": "label",
+      "rationale": "The entity's primary label, in the `lang` term language."
+    },
+    {
+      "column": "lang",
+      "destination": "term",
+      "term": "term-language",
+      "rationale": "Selects the term language code the label, description and aliases are written under; it is not itself a value."
+    },
+    {
+      "column": "wikidata_qid",
+      "destination": "statement",
+      "property": "wikidata-qid",
+      "alsoFeeds": "rank",
+      "rationale": "The QID anchor. Also one of the three inputs the derived trust tier is computed from."
+    },
+    {
+      "column": "getty_id",
+      "destination": "statement",
+      "property": "getty-id",
+      "rationale": "An external-authority anchor."
+    },
+    {
+      "column": "aliases",
+      "destination": "term",
+      "term": "aliases",
+      "rationale": "Alternative names, as Wikibase aliases rather than as repeated statements — an alias is a naming fact about the entity, and Wikibase's own search reconciles against the alias table."
+    },
+    {
+      "column": "description",
+      "destination": "term",
+      "term": "description",
+      "rationale": "The entity's short description, in the `lang` term language."
+    },
+    {
+      "column": "pinakes_id",
+      "destination": "statement",
+      "property": "pinakes-id",
+      "rationale": "The originating lexicon row id, so the canonical->lexicon mapping survives write-back."
+    },
+    {
+      "column": "time_start",
+      "destination": "qualifier",
+      "property": "start-time",
+      "qualifies": "anchor-statement",
+      "rationale": "Opens the interval the entity's class membership holds over."
+    },
+    {
+      "column": "time_end",
+      "destination": "qualifier",
+      "property": "end-time",
+      "qualifies": "anchor-statement",
+      "rationale": "Closes that interval."
+    },
+    {
+      "column": "time_start_iso",
+      "destination": "qualifier",
+      "property": "start-time",
+      "qualifies": "anchor-statement",
+      "rationale": "The precision-bearing form of the same instant: it supplies the time value's precision, and projects into the SAME `start time` qualifier as `time_start` rather than a competing one."
+    },
+    {
+      "column": "period",
+      "destination": "qualifier",
+      "property": "applies-to-period",
+      "qualifies": "anchor-statement",
+      "rationale": "The named period the claim is scoped to."
+    },
+    {
+      "column": "lat",
+      "destination": "qualifier",
+      "property": "coordinate-location",
+      "qualifies": "anchor-statement",
+      "jointWith": [
+        "lon"
+      ],
+      "rationale": "Half of the globe-coordinate qualifier; written only together with `lon`, and never for the `(0, 0)` no-coordinate sentinel."
+    },
+    {
+      "column": "lon",
+      "destination": "qualifier",
+      "property": "coordinate-location",
+      "qualifies": "anchor-statement",
+      "jointWith": [
+        "lat"
+      ],
+      "rationale": "The other half of the same single qualifier."
+    },
+    {
+      "column": "place_qid",
+      "destination": "statement",
+      "property": "place-qid",
+      "rationale": "A declared place identity anchor (`idScheme.anchors.place`), so it stays on the entity; geographic scoping is `coordinate-location` / `applies-to-place`."
+    },
+    {
+      "column": "tgn_id",
+      "destination": "statement",
+      "property": "tgn-id",
+      "rationale": "A declared place identity anchor."
+    },
+    {
+      "column": "pleiades_id",
+      "destination": "statement",
+      "property": "pleiades-id",
+      "rationale": "A declared place identity anchor."
+    },
+    {
+      "column": "language_code",
+      "destination": "statement",
+      "property": "language-code",
+      "rationale": "A declared language identity anchor."
+    },
+    {
+      "column": "script",
+      "destination": "statement",
+      "property": "writing-system",
+      "rationale": "The entity's writing system, as an item."
+    },
+    {
+      "column": "etymology",
+      "destination": "statement",
+      "property": "etymology",
+      "rationale": "Free-text etymological note."
+    },
+    {
+      "column": "derived_from_csid",
+      "destination": "statement",
+      "property": "derived-from",
+      "rationale": "A relation encoded as a node column. It reuses the SAME property as the canonical `derived-from` edge type rather than minting a parallel one — two properties for one relation is exactly the divergence a mapping exists to prevent."
+    },
+    {
+      "column": "source",
+      "destination": "reference",
+      "property": "stated-in",
+      "alsoFeeds": "rank",
+      "rationale": "The acquisition-source id, first snak of the statement's reference block."
+    },
+    {
+      "column": "source_url",
+      "destination": "reference",
+      "property": "reference-url",
+      "alsoFeeds": "rank",
+      "rationale": "The citation URL."
+    },
+    {
+      "column": "source_query",
+      "destination": "reference",
+      "property": "source-query",
+      "rationale": "The retrieval query, and for an exported lexicon row the original bibliographic citations — so the acquisition is reproducible, not merely attributed."
+    },
+    {
+      "column": "retrieved_at",
+      "destination": "reference",
+      "property": "retrieved",
+      "rationale": "When the source was read."
+    },
+    {
+      "column": "confidence",
+      "destination": "reference",
+      "property": "confidence",
+      "alsoFeeds": "rank",
+      "rationale": "The rubric prior, accompanied by a `confidence class` snak naming the rubric class that produced it."
+    },
+    {
+      "column": "license",
+      "destination": "reference",
+      "property": "licence",
+      "rationale": "The stored SPDX id, accompanied by a `licence tier` snak carrying the 117 admission decision."
+    }
+  ],
+  "edgeColumns": [
+    {
+      "column": ":START_ID",
+      "destination": "structural",
+      "rationale": "The subject item the statement hangs on. It carries no value of its own — it IS the statement's placement."
+    },
+    {
+      "column": ":END_ID",
+      "destination": "structural",
+      "rationale": "The statement's main-snak value (the target item). Structural for the same reason."
+    },
+    {
+      "column": ":TYPE",
+      "destination": "statement",
+      "propertySource": "edge-type",
+      "rationale": "Selects WHICH property carries the statement, from the edge-type property registry below."
+    },
+    {
+      "column": "weight",
+      "destination": "qualifier",
+      "property": "weight",
+      "qualifies": "self",
+      "rationale": "This claim's strength, per this source."
+    },
+    {
+      "column": "time_start",
+      "destination": "qualifier",
+      "property": "start-time",
+      "qualifies": "self",
+      "rationale": "Opens the interval the relation held over — the case the TSV cannot express without a per-consumer convention."
+    },
+    {
+      "column": "time_end",
+      "destination": "qualifier",
+      "property": "end-time",
+      "qualifies": "self",
+      "rationale": "Closes that interval."
+    },
+    {
+      "column": "pinakes_id",
+      "destination": "qualifier",
+      "property": "pinakes-id",
+      "qualifies": "self",
+      "rationale": "The statement's own identity. Two lexicon rows asserting the same (subject, property, object) are two claims with two reference blocks, and this qualifier is what keeps them addressable apart instead of merged."
+    },
+    {
+      "column": "source",
+      "destination": "reference",
+      "property": "stated-in",
+      "alsoFeeds": "rank",
+      "rationale": "First snak of the statement's reference block."
+    },
+    {
+      "column": "source_url",
+      "destination": "reference",
+      "property": "reference-url",
+      "alsoFeeds": "rank",
+      "rationale": "The citation URL."
+    },
+    {
+      "column": "source_query",
+      "destination": "reference",
+      "property": "source-query",
+      "rationale": "The retrieval query."
+    },
+    {
+      "column": "retrieved_at",
+      "destination": "reference",
+      "property": "retrieved",
+      "rationale": "When the source was read."
+    },
+    {
+      "column": "confidence",
+      "destination": "reference",
+      "property": "confidence",
+      "alsoFeeds": "rank",
+      "rationale": "The rubric prior for this claim's provenance class."
+    },
+    {
+      "column": "license",
+      "destination": "reference",
+      "property": "licence",
+      "rationale": "The stored SPDX id plus its 117 tier."
+    }
+  ],
+  "learnedInferenceColumns": [
+    {
+      "column": "learned_probability",
+      "destination": "qualifier",
+      "property": "learned-probability",
+      "qualifies": "self",
+      "rationale": "A model belief about the edge, qualifying the statement it was computed for. Never a reference snak: it is not provenance."
+    },
+    {
+      "column": "reasoning_scope",
+      "destination": "qualifier",
+      "property": "reasoning-scope",
+      "qualifies": "self",
+      "rationale": "Names the run that produced the probability."
+    }
+  ],
+  "nodeTypes": [
+    {
+      "name": "language",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "language"
+    },
+    {
+      "name": "language-family",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "language-family"
+    },
+    {
+      "name": "writing-system",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "writing-system"
+    },
+    {
+      "name": "culture",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "culture"
+    },
+    {
+      "name": "archaeological-culture",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "archaeological-culture"
+    },
+    {
+      "name": "urheimat-hypothesis",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "urheimat-hypothesis"
+    },
+    {
+      "name": "religion",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "religion"
+    },
+    {
+      "name": "deity",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "deity"
+    },
+    {
+      "name": "myth-motif",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "myth-motif"
+    },
+    {
+      "name": "art-tradition",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "art-tradition"
+    },
+    {
+      "name": "literary-tradition",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "literary-tradition"
+    },
+    {
+      "name": "cuisine",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "cuisine"
+    },
+    {
+      "name": "ingredient",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "ingredient"
+    },
+    {
+      "name": "trade-good",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "trade-good"
+    },
+    {
+      "name": "battle",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "battle"
+    },
+    {
+      "name": "place",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "place"
+    },
+    {
+      "name": "migration-route",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "migration-route"
+    },
+    {
+      "name": "asset",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "asset"
+    },
+    {
+      "name": "character",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "character"
+    },
+    {
+      "name": "building",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "building"
+    },
+    {
+      "name": "business",
+      "destination": "item-class",
+      "itemClassGroup": "node-type",
+      "itemClassKey": "business"
+    }
+  ],
+  "edgeTypes": [
+    {
+      "name": "descended-from",
+      "destination": "statement",
+      "property": "descended-from",
+      "edgeToken": "DESCENDS_FROM"
+    },
+    {
+      "name": "split-from",
+      "destination": "statement",
+      "property": "split-from",
+      "edgeToken": "SPLIT_FROM"
+    },
+    {
+      "name": "merged-with",
+      "destination": "statement",
+      "property": "merged-with",
+      "edgeToken": "MERGED_WITH"
+    },
+    {
+      "name": "influenced-by",
+      "destination": "statement",
+      "property": "influenced-by",
+      "edgeToken": "INFLUENCED_BY"
+    },
+    {
+      "name": "conquered-by",
+      "destination": "statement",
+      "property": "conquered-by",
+      "edgeToken": "CONQUERED_BY"
+    },
+    {
+      "name": "absorbed-into",
+      "destination": "statement",
+      "property": "absorbed-into",
+      "edgeToken": "ABSORBED_INTO"
+    },
+    {
+      "name": "spoken-in",
+      "destination": "statement",
+      "property": "spoken-in",
+      "edgeToken": "SPOKEN_IN"
+    },
+    {
+      "name": "located-in",
+      "destination": "statement",
+      "property": "located-in",
+      "edgeToken": "LOCATED_IN"
+    },
+    {
+      "name": "contemporary-with",
+      "destination": "statement",
+      "property": "contemporary-with",
+      "edgeToken": "CONTEMPORARY_WITH"
+    },
+    {
+      "name": "part-of-period",
+      "destination": "statement",
+      "property": "part-of-period",
+      "edgeToken": "PART_OF_PERIOD"
+    },
+    {
+      "name": "borrowed-from",
+      "destination": "statement",
+      "property": "borrowed-from",
+      "edgeToken": "BORROWED_FROM"
+    },
+    {
+      "name": "cognate-with",
+      "destination": "statement",
+      "property": "cognate-with",
+      "edgeToken": "COGNATE_WITH"
+    },
+    {
+      "name": "derived-from",
+      "destination": "statement",
+      "property": "derived-from",
+      "edgeToken": "DERIVED_FROM"
+    },
+    {
+      "name": "syncretized-with",
+      "destination": "statement",
+      "property": "syncretized-with",
+      "edgeToken": "SYNCRETIZED_WITH"
+    },
+    {
+      "name": "depicts",
+      "destination": "statement",
+      "property": "depicts",
+      "edgeToken": "DEPICTS"
+    },
+    {
+      "name": "mentions",
+      "destination": "statement",
+      "property": "mentions",
+      "edgeToken": "MENTIONS"
+    },
+    {
+      "name": "parent-of",
+      "destination": "statement",
+      "property": "parent-of",
+      "edgeToken": "PARENT_OF"
+    },
+    {
+      "name": "spouse-of",
+      "destination": "statement",
+      "property": "spouse-of",
+      "edgeToken": "SPOUSE_OF"
+    },
+    {
+      "name": "employed-by",
+      "destination": "statement",
+      "property": "employed-by",
+      "edgeToken": "EMPLOYED_BY"
+    },
+    {
+      "name": "resides-in",
+      "destination": "statement",
+      "property": "resides-in",
+      "edgeToken": "RESIDES_IN"
+    },
+    {
+      "name": "caused-by",
+      "destination": "statement",
+      "property": "caused-by",
+      "edgeToken": "CAUSED_BY"
+    }
+  ],
+  "properties": [
+    {
+      "key": "csid",
+      "label": "csid",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity",
+      "rationale": "The canonical primary key, carried as an ordinary statement rather than smuggled into the entity id. Wikibase mints Q-ids itself and will not accept an imposed one, so the csid cannot BE the entity id; making it a statement keeps `csid -> entity` a query rather than a convention, and keeps the shared `cs:` id-space unchanged by the migration."
+    },
+    {
+      "key": "pinakes-id",
+      "label": "pinakes id",
+      "datatype": "external-id",
+      "positions": [
+        "statement",
+        "qualifier"
+      ],
+      "role": "identity",
+      "rationale": "The originating lexicon row id (canonical-schema `aliasColumn`). In statement position it preserves the canonical->lexicon mapping for write-back; in QUALIFIER position on an edge statement it is the statement's own identity, which is what keeps two lexicon rows asserting the same relation from collapsing into one claim (DECISION-D4B-STORE-OUTCOME.md §3: `cultural-lineages.tsv` holds `lc-001` and `lc-077` for the same French INFLUENCED_BY English pair, and the Neo4j load discards the second row's provenance)."
+    },
+    {
+      "key": "wikidata-qid",
+      "label": "Wikidata QID",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity-anchor",
+      "rationale": "The Wikidata anchor. `idScheme.anchors.all` makes a known QID the identity, so this property is the second key every QID-anchored entity must be resolvable by; US-2's round-trip proof asserts both keys reach the same entity."
+    },
+    {
+      "key": "getty-id",
+      "label": "Getty id",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity-anchor",
+      "rationale": "Getty ULAN/AAT identifier, an external authority the corpus already reconciles against."
+    },
+    {
+      "key": "language-code",
+      "label": "language code",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity-anchor",
+      "rationale": "`idScheme.anchors.language`. A language node's ISO 639 / Glottolog code is an identity anchor, not a description of it."
+    },
+    {
+      "key": "place-qid",
+      "label": "place QID",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity-anchor",
+      "rationale": "`idScheme.anchors.place`. Declared an identity anchor by the schema, so it stays in statement position on the entity; geographic SCOPING of a claim is carried by `coordinate-location` / `applies-to-place` qualifiers instead."
+    },
+    {
+      "key": "tgn-id",
+      "label": "Getty TGN id",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity-anchor",
+      "rationale": "`idScheme.anchors.place`. Same reasoning as `place-qid`."
+    },
+    {
+      "key": "pleiades-id",
+      "label": "Pleiades id",
+      "datatype": "external-id",
+      "positions": [
+        "statement"
+      ],
+      "role": "identity-anchor",
+      "rationale": "`idScheme.anchors.place`. Same reasoning as `place-qid`."
+    },
+    {
+      "key": "instance-of",
+      "label": "instance of",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "classification",
+      "rationale": "The ANCHOR STATEMENT: it asserts the entity's membership in its canonical node class, and it is the statement the node's own temporal and geographic scoping qualifies. Giving every node one designated statement to scope is what makes 'true at time T, in place P' a primitive for nodes as well as for edges, instead of a per-consumer convention over loose item-level columns."
+    },
+    {
+      "key": "writing-system",
+      "label": "writing system",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "attribute",
+      "rationale": "The `script` column. An item value rather than a string because a script (ISO 15924) is itself a canonical `writing-system` node."
+    },
+    {
+      "key": "etymology",
+      "label": "etymology",
+      "datatype": "string",
+      "positions": [
+        "statement"
+      ],
+      "role": "attribute",
+      "rationale": "Free-text etymological note. Kept a string deliberately: the structured form is the `borrowed-from` / `cognate-with` / `derived-from` relations, and promoting prose to a relation would fabricate structure the corpus does not have."
+    },
+    {
+      "key": "start-time",
+      "label": "start time",
+      "datatype": "time",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "temporal-scope",
+      "rationale": "Opens the interval a statement holds over. `time_start` (an integer year) and `time_start_iso` (a precision-bearing ISO string) project into this ONE property: two temporal encodings on the same statement is how a consumer ends up filtering on the wrong one. Year-precision values are munged to `-01-01` before they are written, because Wikibase's `+YYYY-00-00T00:00:00Z` is not a legal `xsd:dateTime` and QLever silently drops its datatype (DECISION-D4B-STORE-OUTCOME.md §6.4)."
+    },
+    {
+      "key": "end-time",
+      "label": "end time",
+      "datatype": "time",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "temporal-scope",
+      "rationale": "Closes the interval a statement holds over (`time_end`). Same precision handling as `start-time`."
+    },
+    {
+      "key": "applies-to-period",
+      "label": "applies to period",
+      "datatype": "wikibase-item",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "temporal-scope",
+      "rationale": "The named period a statement is scoped to (`period`), as an item rather than a label, so 'Bronze Age' is one referent instead of one string per lexicon."
+    },
+    {
+      "key": "coordinate-location",
+      "label": "coordinate location",
+      "datatype": "globe-coordinate",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "geographic-scope",
+      "rationale": "`lat` and `lon` jointly. A globe-coordinate qualifier, not a pair of item-level numbers: the coordinate scopes the claim it hangs on, and a claim can hold at two places at two times. The corpus's `(0, 0)` sentinel means 'no coordinate recorded' and is NOT written as Null Island."
+    },
+    {
+      "key": "applies-to-place",
+      "label": "applies to place",
+      "datatype": "wikibase-item",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "geographic-scope",
+      "rationale": "The place a statement is scoped to, as an item. Distinct from the `located-in` RELATION: `located-in` asserts containment as a fact about the entity, `applies-to-place` restricts the validity of some other claim. No canonical column feeds it today — it is the destination for lexicon place references that reach the graph as extension properties."
+    },
+    {
+      "key": "range-geometry",
+      "label": "range geometry",
+      "datatype": "string",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "geographic-scope",
+      "rationale": "The range polygon a statement is scoped to, as WKT. `string` and not `geo-shape` on purpose: Wikibase's `geo-shape` datatype stores a pointer to a Commons map-data page, which a local deployment has no equivalent of. No canonical column feeds it today — the geometry lives in `language-range-polygons.tsv` / `civilization-boundaries.tsv` as a retained lexicon property (contracts/lexicon-mapping.json), so this is the destination waiting for it rather than a column already mapped."
+    },
+    {
+      "key": "weight",
+      "label": "weight",
+      "datatype": "quantity",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "attribute",
+      "rationale": "The edge `weight`. A qualifier, because a weight is a property of the specific claim (this source's estimate of this relation's strength), not of the relation in general."
+    },
+    {
+      "key": "learned-probability",
+      "label": "learned probability",
+      "datatype": "quantity",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "inference",
+      "rationale": "The learned-inference extension's model probability. A QUALIFIER and explicitly NOT a reference snak: canonical-schema.json states it is 'deliberately NOT provenance and NOT confidence' — it answers 'how likely does the scorer think this edge is true', not 'how much do we trust the source'. Putting it in the reference block would merge the two, which the schema forbids."
+    },
+    {
+      "key": "reasoning-scope",
+      "label": "reasoning scope",
+      "datatype": "string",
+      "positions": [
+        "qualifier"
+      ],
+      "role": "inference",
+      "rationale": "Names the reasoning run that produced `learned-probability` (e.g. `scallop:edge-scorer@2026-08-01`). Meaningless without a probability, so it rides the same statement as a sibling qualifier."
+    },
+    {
+      "key": "stated-in",
+      "label": "stated in",
+      "datatype": "string",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The `source` ACQUISITION-SOURCE ID (`pinakes`, `wikidata`, `inferred:<linker>`, or a `;`-joined merge of them) — the machine-readable token the reconciler keys on, not a bibliographic citation. First snak of the reference block: provenance stops being row-level metadata and becomes a property of the statement it actually supports."
+    },
+    {
+      "key": "reference-url",
+      "label": "reference URL",
+      "datatype": "url",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The `source_url`. `url` datatype so a malformed citation fails at write time rather than at read time."
+    },
+    {
+      "key": "source-query",
+      "label": "source query",
+      "datatype": "string",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The `source_query` — the query or selector the value was retrieved by, and, for a lexicon row, the original bibliographic citations the canonical export preserves here when it stamps `source = \"pinakes\"` (scripts/export-for-engine.ts). It is what makes an acquisition reproducible rather than merely attributed, so it is a reference snak in its own right and not a note on `stated-in`."
+    },
+    {
+      "key": "retrieved",
+      "label": "retrieved",
+      "datatype": "time",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The `retrieved_at` timestamp, as a `time` value rather than a string so 'what did this source say before date D' is a filter and not a string comparison."
+    },
+    {
+      "key": "confidence",
+      "label": "confidence",
+      "datatype": "quantity",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The rubric prior for this statement's provenance class. Reference position, because confidence is a claim about the SOURCE, and a statement with two references may legitimately carry two different confidences."
+    },
+    {
+      "key": "confidence-class",
+      "label": "confidence class",
+      "datatype": "wikibase-item",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The @contracts/confidence-rubric class that PRODUCED the number, as an item drawn from the `confidence-class` item group. This is the rubric's home in the store: the numeric prior stays a value on the statement, and the class it came from stays resolvable to the rubric entry, so re-calibrating a prior remains a one-place change and no consumer has to hard-code a confidence literal to recognise a class."
+    },
+    {
+      "key": "licence",
+      "label": "licence",
+      "datatype": "external-id",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The stored SPDX id (`license`), verbatim as admission recorded it."
+    },
+    {
+      "key": "licence-tier",
+      "label": "licence tier",
+      "datatype": "wikibase-item",
+      "positions": [
+        "reference"
+      ],
+      "role": "provenance",
+      "rationale": "The `117` ingest-time licence tier, as an item from the `licence-tier` group. Derived once at admission by engine/src/pinakes_engine/schema/license_gate.py and carried onto the statement, never re-inferred from the SPDX id at read time — the whole point of D4 §4 is that the tier is an admission decision. US-2 proves a single SPARQL query selects exactly the permissive-core statements."
+    },
+    {
+      "key": "descended-from",
+      "label": "descends from",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `DESCENDS_FROM` edge as a statement whose value is the target item.",
+      "edgeType": "descended-from",
+      "edgeToken": "DESCENDS_FROM"
+    },
+    {
+      "key": "split-from",
+      "label": "split from",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `SPLIT_FROM` edge as a statement whose value is the target item.",
+      "edgeType": "split-from",
+      "edgeToken": "SPLIT_FROM"
+    },
+    {
+      "key": "merged-with",
+      "label": "merged with",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `MERGED_WITH` edge as a statement whose value is the target item.",
+      "edgeType": "merged-with",
+      "edgeToken": "MERGED_WITH"
+    },
+    {
+      "key": "influenced-by",
+      "label": "influenced by",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `INFLUENCED_BY` edge as a statement whose value is the target item.",
+      "edgeType": "influenced-by",
+      "edgeToken": "INFLUENCED_BY"
+    },
+    {
+      "key": "conquered-by",
+      "label": "conquered by",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `CONQUERED_BY` edge as a statement whose value is the target item.",
+      "edgeType": "conquered-by",
+      "edgeToken": "CONQUERED_BY"
+    },
+    {
+      "key": "absorbed-into",
+      "label": "absorbed into",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `ABSORBED_INTO` edge as a statement whose value is the target item.",
+      "edgeType": "absorbed-into",
+      "edgeToken": "ABSORBED_INTO"
+    },
+    {
+      "key": "spoken-in",
+      "label": "spoken in",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `SPOKEN_IN` edge as a statement whose value is the target item.",
+      "edgeType": "spoken-in",
+      "edgeToken": "SPOKEN_IN"
+    },
+    {
+      "key": "located-in",
+      "label": "located in",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `LOCATED_IN` edge as a statement whose value is the target item.",
+      "edgeType": "located-in",
+      "edgeToken": "LOCATED_IN"
+    },
+    {
+      "key": "contemporary-with",
+      "label": "contemporary with",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `CONTEMPORARY_WITH` edge as a statement whose value is the target item.",
+      "edgeType": "contemporary-with",
+      "edgeToken": "CONTEMPORARY_WITH"
+    },
+    {
+      "key": "part-of-period",
+      "label": "part of period",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `PART_OF_PERIOD` edge as a statement whose value is the target item.",
+      "edgeType": "part-of-period",
+      "edgeToken": "PART_OF_PERIOD"
+    },
+    {
+      "key": "borrowed-from",
+      "label": "borrowed from",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `BORROWED_FROM` edge as a statement whose value is the target item.",
+      "edgeType": "borrowed-from",
+      "edgeToken": "BORROWED_FROM"
+    },
+    {
+      "key": "cognate-with",
+      "label": "cognate with",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `COGNATE_WITH` edge as a statement whose value is the target item.",
+      "edgeType": "cognate-with",
+      "edgeToken": "COGNATE_WITH"
+    },
+    {
+      "key": "derived-from",
+      "label": "derived from",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `DERIVED_FROM` edge as a statement whose value is the target item.",
+      "edgeType": "derived-from",
+      "edgeToken": "DERIVED_FROM"
+    },
+    {
+      "key": "syncretized-with",
+      "label": "syncretized with",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `SYNCRETIZED_WITH` edge as a statement whose value is the target item.",
+      "edgeType": "syncretized-with",
+      "edgeToken": "SYNCRETIZED_WITH"
+    },
+    {
+      "key": "depicts",
+      "label": "depicts",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `DEPICTS` edge as a statement whose value is the target item.",
+      "edgeType": "depicts",
+      "edgeToken": "DEPICTS"
+    },
+    {
+      "key": "mentions",
+      "label": "mentions",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `MENTIONS` edge as a statement whose value is the target item.",
+      "edgeType": "mentions",
+      "edgeToken": "MENTIONS"
+    },
+    {
+      "key": "parent-of",
+      "label": "parent of",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `PARENT_OF` edge as a statement whose value is the target item.",
+      "edgeType": "parent-of",
+      "edgeToken": "PARENT_OF"
+    },
+    {
+      "key": "spouse-of",
+      "label": "spouse of",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `SPOUSE_OF` edge as a statement whose value is the target item.",
+      "edgeType": "spouse-of",
+      "edgeToken": "SPOUSE_OF"
+    },
+    {
+      "key": "employed-by",
+      "label": "employed by",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `EMPLOYED_BY` edge as a statement whose value is the target item.",
+      "edgeType": "employed-by",
+      "edgeToken": "EMPLOYED_BY"
+    },
+    {
+      "key": "resides-in",
+      "label": "resides in",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `RESIDES_IN` edge as a statement whose value is the target item.",
+      "edgeType": "resides-in",
+      "edgeToken": "RESIDES_IN"
+    },
+    {
+      "key": "caused-by",
+      "label": "caused by",
+      "datatype": "wikibase-item",
+      "positions": [
+        "statement"
+      ],
+      "role": "relation",
+      "rationale": "Carries the canonical `CAUSED_BY` edge as a statement whose value is the target item.",
+      "edgeType": "caused-by",
+      "edgeToken": "CAUSED_BY"
+    }
+  ],
+  "itemClasses": [
+    {
+      "group": "node-type",
+      "labelPattern": "pinakes class: {key}",
+      "valueOf": "instance-of",
+      "keysFrom": "canonical-schema.json nodeTypes[].name",
+      "rationale": "One class item per canonical node type, and the value of every entity's `instance of` anchor statement. Items rather than a string vocabulary because a class is itself something statements are made about (its label, its description, its relationship to a broader class), which a literal cannot carry.",
+      "members": [
+        {
+          "key": "language",
+          "label": "pinakes class: language",
+          "description": "A natural language or genealogical language node."
+        },
+        {
+          "key": "language-family",
+          "label": "pinakes class: language-family",
+          "description": "A language family / stock / branch grouping."
+        },
+        {
+          "key": "writing-system",
+          "label": "pinakes class: writing-system",
+          "description": "A script or writing system (ISO 15924)."
+        },
+        {
+          "key": "culture",
+          "label": "pinakes class: culture",
+          "description": "A living or historical culture / civilization."
+        },
+        {
+          "key": "archaeological-culture",
+          "label": "pinakes class: archaeological-culture",
+          "description": "A material-culture horizon attested archaeologically."
+        },
+        {
+          "key": "urheimat-hypothesis",
+          "label": "pinakes class: urheimat-hypothesis",
+          "description": "A proposed homeland hypothesis for a language family."
+        },
+        {
+          "key": "religion",
+          "label": "pinakes class: religion",
+          "description": "A religion or religious tradition."
+        },
+        {
+          "key": "deity",
+          "label": "pinakes class: deity",
+          "description": "A god, goddess, or divine figure."
+        },
+        {
+          "key": "myth-motif",
+          "label": "pinakes class: myth-motif",
+          "description": "A recurring narrative motif in myth."
+        },
+        {
+          "key": "art-tradition",
+          "label": "pinakes class: art-tradition",
+          "description": "An artistic tradition or style lineage."
+        },
+        {
+          "key": "literary-tradition",
+          "label": "pinakes class: literary-tradition",
+          "description": "A literary tradition or corpus."
+        },
+        {
+          "key": "cuisine",
+          "label": "pinakes class: cuisine",
+          "description": "A regional or cultural cuisine."
+        },
+        {
+          "key": "ingredient",
+          "label": "pinakes class: ingredient",
+          "description": "A food ingredient or foodstuff."
+        },
+        {
+          "key": "trade-good",
+          "label": "pinakes class: trade-good",
+          "description": "A commodity moved along trade networks."
+        },
+        {
+          "key": "battle",
+          "label": "pinakes class: battle",
+          "description": "A military engagement or conflict event."
+        },
+        {
+          "key": "place",
+          "label": "pinakes class: place",
+          "description": "A geographic place, settlement, or site."
+        },
+        {
+          "key": "migration-route",
+          "label": "pinakes class: migration-route",
+          "description": "A route of human or cultural migration."
+        },
+        {
+          "key": "asset",
+          "label": "pinakes class: asset",
+          "description": "A content-addressed media asset (csid local part = sha256 of the file bytes), ingested from a media-analysis producer's to_canonical projection. A personal-tier file node carrying technical properties (container/duration/codec/width/height, in overflow); the sha256: id-space of the predicate-mapping registry (v1.2 addition)."
+        },
+        {
+          "key": "character",
+          "label": "pinakes class: character",
+          "description": "A person in a generated Insimul world (person/1 — first/last name, gender, birth year, occupation, alive flag). The canonical vocabulary's first person-family type; synthetic trust tier, world-scoped provenance (v1.3 addition, insimul-bridge US-003)."
+        },
+        {
+          "key": "building",
+          "label": "pinakes class: building",
+          "description": "A built structure on a settlement lot in a generated Insimul world (lot/1, lot_building/2 — building type, address, occupants). Synthetic trust tier (v1.3 addition, insimul-bridge US-003)."
+        },
+        {
+          "key": "business",
+          "label": "pinakes class: business",
+          "description": "A commercial establishment in a generated Insimul world (business/1, business_type/2 — owner, founder, founding year). Synthetic trust tier (v1.3 addition, insimul-bridge US-003)."
+        }
+      ]
+    },
+    {
+      "group": "confidence-class",
+      "labelPattern": "pinakes confidence class: {key}",
+      "valueOf": "confidence-class",
+      "keysFrom": "confidence-rubric.json order[]",
+      "rationale": "One item per @contracts/confidence-rubric class. The item carries the class IDENTITY only; the numeric prior is not duplicated here, because contracts/confidence-rubric.json is its single source of truth and CLAUDE.md forbids hard-coding a confidence literal. A bootstrap reads the prior from the rubric at write time.",
+      "members": [
+        {
+          "key": "qid-anchored",
+          "label": "pinakes confidence class: qid-anchored",
+          "description": "The record's identity IS a resolved external authority (Wikidata QID, Getty ULAN/AAT, Pleiades, PetScan class membership, an infobox keyed to an entity)."
+        },
+        {
+          "key": "named-in-linker",
+          "label": "pinakes confidence class: named-in-linker",
+          "description": "Produced by the ontology named-in linker: a high-precision string+type match of a mention to a canonical entity."
+        },
+        {
+          "key": "referenced-wikidata",
+          "label": "pinakes confidence class: referenced-wikidata",
+          "description": "A Wikidata acquisition whose statement is backed by an explicit reference or external authority (UNESCO endangerment P1999, Glottolog code P1394) or whose class is filtered by a strong notability floor (sitelinks)."
+        },
+        {
+          "key": "exact-reconciled",
+          "label": "pinakes confidence class: exact-reconciled",
+          "description": "A lexicon row reconciled to a global QID by an exact blocking-key match (ISO code, glottocode, or an unambiguous normalized (name,type,region) key)."
+        },
+        {
+          "key": "curated-verified",
+          "label": "pinakes confidence class: curated-verified",
+          "description": "A hand-curated record anchored to a manually verified Wikidata QID (confirmed against the entity description via wbsearchentities)."
+        },
+        {
+          "key": "unreferenced-wikidata",
+          "label": "pinakes confidence class: unreferenced-wikidata",
+          "description": "A bulk Wikidata class-membership acquisition (WDQS) taken as-is, with no per-statement reference."
+        },
+        {
+          "key": "fuzzy-reconciled",
+          "label": "pinakes confidence class: fuzzy-reconciled",
+          "description": "A lexicon row reconciled to a QID by a fuzzy label match (near-string, transliteration)."
+        },
+        {
+          "key": "inferred",
+          "label": "pinakes confidence class: inferred",
+          "description": "A fact derived by an inference or linker step with no external anchor on the value itself (e."
+        },
+        {
+          "key": "scraped-html",
+          "label": "pinakes confidence class: scraped-html",
+          "description": "Extracted by brittle HTML scraping (selectors break, tables shift)."
+        },
+        {
+          "key": "legacy-curated",
+          "label": "pinakes confidence class: legacy-curated",
+          "description": "A human-curated lexicon row that predates the rubric and carries no explicit confidence cell — 'present but unverified'."
+        },
+        {
+          "key": "stub-needs-curation",
+          "label": "pinakes confidence class: stub-needs-curation",
+          "description": "An auto-minted placeholder node for an unresolved edge endpoint (US-007)."
+        }
+      ]
+    },
+    {
+      "group": "licence-tier",
+      "labelPattern": "pinakes licence tier: {key}",
+      "valueOf": "licence-tier",
+      "keysFrom": "egress-policy.json licensePolicy.storedTiers[] plus the contained partition",
+      "rationale": "One item per stored licence tier. The `contained` partition is present even though egress-policy's `storedTiers` omits it, because engine's license_gate.py diverts personal/synthetic rows there and a tier with no item would make those statements unselectable — which is the failure mode a redistribution filter must not have.",
+      "members": [
+        {
+          "key": "core",
+          "label": "pinakes licence tier: core",
+          "description": "Statements admitted into the core licence partition."
+        },
+        {
+          "key": "share-alike",
+          "label": "pinakes licence tier: share-alike",
+          "description": "Statements admitted into the share-alike licence partition."
+        },
+        {
+          "key": "non-commercial",
+          "label": "pinakes licence tier: non-commercial",
+          "description": "Statements admitted into the non-commercial licence partition."
+        },
+        {
+          "key": "unstamped",
+          "label": "pinakes licence tier: unstamped",
+          "description": "Statements admitted into the unstamped licence partition."
+        },
+        {
+          "key": "unknown",
+          "label": "pinakes licence tier: unknown",
+          "description": "Statements admitted into the unknown licence partition."
+        },
+        {
+          "key": "contained",
+          "label": "pinakes licence tier: contained",
+          "description": "Statements admitted into the contained licence partition."
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "quartet": [
+      "source",
+      "source_url",
+      "retrieved_at",
+      "confidence"
+    ],
+    "referenceProperties": [
+      "stated-in",
+      "reference-url",
+      "source-query",
+      "retrieved",
+      "confidence",
+      "confidence-class",
+      "licence",
+      "licence-tier"
+    ],
+    "rule": "The provenance columns become ONE reference block on the statement they support. A statement asserted by two sources carries two reference blocks, each with its own confidence and its own licence — which is the case the TSV cannot represent at all, because a row has one provenance quartet and one row per fact.",
+    "confidenceRubricHome": {
+      "valueProperty": "confidence",
+      "classProperty": "confidence-class",
+      "itemClassGroup": "confidence-class",
+      "rule": "The numeric prior is written as a `confidence` snak in the reference block; the rubric CLASS that produced it is written as a `confidence class` snak whose value is an item from the `confidence-class` group. The priors themselves are not copied into the store — contracts/confidence-rubric.json stays their single source of truth, and a bootstrap reads them from there at write time.",
+      "rationale": "Two failure modes are being avoided at once. Writing only the number loses which class produced it, so a re-calibration of the rubric could never be applied to existing statements. Writing the priors into the store as data would fork the rubric, and CLAUDE.md forbids hard-coding a confidence literal precisely so there is one place to tune. Storing value + class reference keeps re-calibration a one-place change AND keeps every statement's class recoverable."
+    },
+    "unreferencedStatementPolicy": {
+      "policy": "reject",
+      "rule": "A statement whose reference block would be empty is REFUSED at import and reported; it is never written. The canonical schema marks `source`, `source_url`, `retrieved_at`, `confidence` and `license` required on both node and edge rows, so a reference-free statement is a defect in the row, not a weaker claim.",
+      "notSilentlyPromoted": "It is specifically NOT written at normal rank with an empty reference. An unsourced statement that sits alongside sourced ones at the same rank is indistinguishable from them in the truthy projection, which would let an unattributed claim win a competition it should not have entered. Refusing it keeps the failure loud and located at the row.",
+      "structuralRows": "Structural rows carrying no third-party content are not an exception: admission stamps them `unstamped` (engine/src/pinakes_engine/schema/license_gate.py), so their reference block still carries `stated in`, `licence` and `licence tier` snaks. There is no admitted statement in the store without a reference block.",
+      "enforcedBy": "chief/122's completeness proof, which must fail loudly rather than skip the row."
+    },
+    "derivedTrustTier": {
+      "storedAsProperty": false,
+      "rule": "The trust tier is NOT written as a property. contracts/trust-tier.ts computes it from `source`, `wikidata_qid` and `source_url`, and all three have destinations in this mapping (a reference snak, a statement, a reference snak), so the tier stays derivable inside the store and stays a derived value — never a new canonical column, exactly as trust-tier.ts requires. Rank is lossy with respect to the tier, and this is why that is not a loss."
+    }
+  },
+  "ranks": {
+    "values": [
+      "preferred",
+      "normal",
+      "deprecated"
+    ],
+    "rule": [
+      {
+        "order": 1,
+        "condition": "an explicit supersession signal is present",
+        "rank": "deprecated",
+        "signals": [
+          "the statement's confidence is 0.0 — the `stub-needs-curation` rubric class, an auto-minted placeholder for an unresolved endpoint rather than a fact",
+          "a curation decision has recorded the claim as superseded"
+        ]
+      },
+      {
+        "order": 2,
+        "condition": "the source itself records a consensus level for the claim",
+        "rank": "by consensus band",
+        "bands": [
+          {
+            "atLeast": 0.8,
+            "rank": "preferred"
+          },
+          {
+            "atLeast": 0.3,
+            "rank": "normal"
+          },
+          {
+            "below": 0.3,
+            "rank": "deprecated"
+          }
+        ],
+        "note": "A source-recorded consensus OUTRANKS the tier-derived base rank, because the trust tier says how much the PROVENANCE is trusted while the consensus says what the FIELD concluded, and for competing scholarly claims the second is the question rank exists to answer. The bands are the ones chief/120 measured against `urheimat-hypotheses.tsv` (infra/wikibase-statement-model.py): they return exactly one truthy Indo-European homeland and keep the two rejected hypotheses addressable."
+      },
+      {
+        "order": 3,
+        "condition": "otherwise, the base rank from the derived trust tier",
+        "rank": "by trust tier"
+      }
+    ],
+    "baseRankByTrustTier": {
+      "curated": "preferred",
+      "auto-admitted": "normal",
+      "quarantine": "normal",
+      "inferred": "normal"
+    },
+    "trustTierInput": {
+      "form": "readiness",
+      "rule": "The tier feeding step 3 is computed by contracts/trust-tier.ts `classifyTrustTier` with `source` OMITTED — the readiness form — except when the row's `source` carries an `inferred:<linker>` token, where the full form is used because the linker origin is the whole signal.",
+      "rationale": "The canonical export stamps `source = \"pinakes\"` on every corpus row and preserves the bibliographic citations in `source_query` (scripts/export-for-engine.ts), so the full-form classification returns `curated` for the entire corpus and a tier-derived rank would carry no information at all. The readiness form asks the question rank actually needs answered — is this claim QID-anchored and reference-backed on its own merits — and it is the form this repo's own tier reports already use (scripts/lib/data-quality-scorer.ts, docs/explanation/corpus-tier-report.md).",
+      "consequence": "`curated` is reachable only for a statement whose `source` names human curation independently of the export stamp. A future ingest that records real per-row acquisition sources makes the full form usable and this exception removable; until then, recording it here is what keeps the near-degenerate case from being mistaken for a working rule."
+    },
+    "trustTierRationale": {
+      "curated": "Human vetting through the pinakes lexicon gate is the strongest signal the corpus has, so a curated claim wins a competition against an acquired one.",
+      "auto-admitted": "QID-anchored and reference-backed, but unvetted — a normal claim, and the truthy answer whenever nothing curated competes with it.",
+      "quarantine": "Deliberately NOT deprecated. Wikibase's `deprecated` means 'known to be wrong or superseded'; quarantine means 'not yet vetted'. Mapping it to deprecated would assert the corpus knows the fact is false, which it does not, and would silently drop every unvetted fact out of the truthy projection — data loss wearing a rank's clothes. The quarantine partition is enforced by the egress policy, which is where an admission decision belongs; rank is not a second, weaker access-control mechanism.",
+      "inferred": "Linker-minted scaffolding is normal for the same reason in reverse: deprecating it would make every inferred edge invisible to the truthy projection the graph traverses. Its low confidence and `inferred:<linker>` citation are already in the reference block, so a consumer that wants to exclude it can, by provenance rather than by rank."
+    },
+    "groupInvariant": "Rank is scoped to a competition group — the statements sharing one (subject, property). A lone preferred statement is indistinguishable from a normal one in the truthy projection, so promoting every curated claim is harmless. Two curated claims that disagree are BOTH preferred and the truthy projection returns both: that is the honest answer for 'two vetted sources disagree and the corpus has not chosen', and it is strictly better than the TSV's answer, which is to drop one.",
+    "truthyProjection": "`wdt:` carries best-ranked claims only — preferred if any exist in the group, else normal. Deprecated claims stay addressable through the full `p:`/`ps:` statement path, so nothing is lost by deprecating a claim, only demoted."
+  },
+  "knownLimitations": [
+    {
+      "id": "geo-shape-datatype",
+      "limitation": "Wikibase's `geo-shape` datatype stores a pointer to a Commons map-data page, which a standalone deployment has no equivalent of, so range polygons cannot use it.",
+      "workaround": "`range-geometry` is a `string` qualifier holding WKT. QLever indexes it as a literal, so containment queries run outside the store against the derived read-indexes (chief/123), not over SPARQL."
+    },
+    {
+      "id": "year-precision-dates",
+      "limitation": "Wikibase encodes a year-precision date as `+YYYY-00-00T00:00:00Z`, which is not a legal `xsd:dateTime`; QLever drops the datatype and every temporal FILTER then misses (DECISION-D4B-STORE-OUTCOME.md §6.4).",
+      "workaround": "Munge month and day `00` to `01` on export, as Wikidata's own RDF exporter does. Already implemented in infra/wikibase_rdf.py `xsd_moment`."
+    },
+    {
+      "id": "export-stamps-one-acquisition-source",
+      "limitation": "The canonical export stamps `source = \"pinakes\"` on every row, so the full-form trust-tier classification returns `curated` corpus-wide and cannot discriminate between claims.",
+      "workaround": "Rank uses the readiness form of the classifier (`ranks.trustTierInput`), which is what this repo's tier reports already do. Removable once ingest records real per-row acquisition sources; not a defect this mapping can fix."
+    },
+    {
+      "id": "entity-id-not-csid",
+      "limitation": "Wikibase mints its own `Q<n>` entity ids and will not accept an imposed one, so the csid cannot be the entity id and a fresh deployment assigns different Q-ids to the same corpus.",
+      "workaround": "The csid is a statement, and `csid -> entity` is a query. Nothing downstream may treat a Q-id as stable across deployments; the csid is the stable key, unchanged by the migration."
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "temporal-and-geographic-qualifiers",
+      "criterion": "Temporal and geographic scoping are statement qualifiers, demonstrated on a real corpus row.",
+      "lexicon": "data/source/lexicons/languages.tsv",
+      "lexiconRowId": "hit",
+      "csid": "cs:language:Q35668",
+      "sourceCells": {
+        "name": "Hittite",
+        "time_origin": "-1650",
+        "time_end": "-1100",
+        "latitude": "40",
+        "longitude": "35",
+        "wikidata_qid": "Q35668",
+        "confidence": "0.9",
+        "license": "CC0-1.0",
+        "source_url": "http://www.wikidata.org/entity/Q35668"
+      },
+      "terms": {
+        "label": "Hittite",
+        "language": "en"
+      },
+      "statements": [
+        {
+          "property": "instance-of",
+          "value": {
+            "itemClassGroup": "node-type",
+            "itemClassKey": "language"
+          },
+          "role": "anchor-statement",
+          "rank": "normal",
+          "rankReason": "No supersession signal and no source-recorded consensus, so rule step 3 applies: the readiness-form trust tier is `auto-admitted` (QID-anchored `Q35668` AND reference-backed `source_url`), whose base rank is normal.",
+          "qualifiers": [
+            {
+              "property": "start-time",
+              "fromColumns": [
+                "time_start"
+              ],
+              "value": "-1650-01-01T00:00:00Z",
+              "precision": "year"
+            },
+            {
+              "property": "end-time",
+              "fromColumns": [
+                "time_end"
+              ],
+              "value": "-1100-01-01T00:00:00Z",
+              "precision": "year"
+            },
+            {
+              "property": "coordinate-location",
+              "fromColumns": [
+                "lat",
+                "lon"
+              ],
+              "value": {
+                "latitude": 40.0,
+                "longitude": 35.0
+              }
+            }
+          ],
+          "reference": [
+            {
+              "property": "stated-in",
+              "fromColumn": "source"
+            },
+            {
+              "property": "reference-url",
+              "fromColumn": "source_url",
+              "value": "http://www.wikidata.org/entity/Q35668"
+            },
+            {
+              "property": "retrieved",
+              "fromColumn": "retrieved_at"
+            },
+            {
+              "property": "confidence",
+              "fromColumn": "confidence",
+              "value": 0.9
+            },
+            {
+              "property": "confidence-class",
+              "itemClassGroup": "confidence-class",
+              "itemClassKey": "referenced-wikidata"
+            },
+            {
+              "property": "licence",
+              "fromColumn": "license",
+              "value": "CC0-1.0"
+            },
+            {
+              "property": "licence-tier",
+              "itemClassGroup": "licence-tier",
+              "itemClassKey": "core"
+            }
+          ]
+        },
+        {
+          "property": "csid",
+          "value": "cs:language:Q35668",
+          "rank": "normal",
+          "role": "identity"
+        },
+        {
+          "property": "wikidata-qid",
+          "value": "Q35668",
+          "rank": "normal",
+          "role": "identity-anchor"
+        }
+      ],
+      "reading": "One statement answers 'Hittite was a language, from -1650 to -1100, at 40N 35E, per UNESCO via Wikidata, at CC0, with a rubric-classed confidence'. In the TSV those eleven cells are eleven independent columns on one row with no expressed relationship to each other; here they are one claim, its scope, and its warrant."
+    },
+    {
+      "id": "competing-claims-by-rank",
+      "criterion": "Competing claims are ranked, and the rank rule is the one written down above.",
+      "lexicon": "data/source/lexicons/urheimat-hypotheses.tsv",
+      "subject": {
+        "itemClassGroup": "node-type",
+        "itemClassKey": "language-family",
+        "note": "the `indo-european` family item; the four hypotheses are four statements on it, not four unrelated rows"
+      },
+      "claims": [
+        {
+          "lexiconRowId": "ie-steppe",
+          "consensus": 0.85,
+          "rank": "preferred",
+          "region": "Pontic-Caspian Steppe"
+        },
+        {
+          "lexiconRowId": "ie-anatolian",
+          "consensus": 0.35,
+          "rank": "normal",
+          "region": "Anatolia"
+        },
+        {
+          "lexiconRowId": "ie-armenian-highland",
+          "consensus": 0.15,
+          "rank": "deprecated",
+          "region": "Armenian Highland"
+        },
+        {
+          "lexiconRowId": "ie-balkans",
+          "consensus": 0.1,
+          "rank": "deprecated",
+          "region": "Balkans"
+        }
+      ],
+      "reading": "The truthy projection returns exactly one homeland; all four stay addressable with their place, time window, consensus and source. `families.tsv` gives the same family one `region` cell, which is blank — the TSV resolves the disagreement by dropping the fact (DECISION-D4B-STORE-OUTCOME.md §3)."
+    }
+  ]
+}

@@ -414,6 +414,37 @@ KINP identifier forms, and the §7.1 licence-class policy. Consumed by
   keeps its `Q` — an external authority's local id is not ours to lowercase. Our own locals are
   lowercased + percent-encoded by `csidToKinpCurie` per `docs/reference/canonical-schema.md` §3.1.
 
+## Wikibase property ontology — `wikibase-mapping.json` + `wikibase-mapping.ts` (121 US-1)
+
+Where every element of `canonical-schema.json` lands in the Wikibase data model — the
+D4(b) step-2 design. Prose companion: `docs/reference/wikibase-property-ontology.md`.
+
+- **NOT a codegen source.** It is deliberately absent from `CONTRACT_SOURCES` in
+  `scripts/gen-contract-bindings.ts` — nothing needs a literal union out of it, and no
+  Python consumer reads it yet, so it follows the `egress-policy.json` /
+  `bridge-insimul.json` pattern: neutral JSON + a hand-written typed accessor +
+  `assertValid*`. Add it to `CONTRACT_SOURCES` only when a Python half genuinely needs it.
+- **`assertValidWikibaseMapping` IS the drift gate.** It fails when a canonical node
+  type, edge type or column has no destination, so the mapping cannot silently fall
+  behind a `canonical-schema.json` change. Adding a column to the canonical schema
+  therefore means placing it here too — the failure names the column.
+- **The validator resolves lookups against its ARGUMENT, not `WIKIBASE_MAPPING`.**
+  The module-level `wikibaseProperty()` / `itemClassGroup()` accessors read the committed
+  document; the validator builds its own maps from `mapping`. A drift gate that consults
+  the good copy while checking a bad one passes everything.
+- **Vocabularies it must not fork.** The confidence-rubric priors are NOT copied into the
+  item-class group (only the class keys are) — `confidence-rubric.json` stays their one
+  home, per the no-hard-coded-confidence-literal invariant. Licence tiers are checked
+  against `egress-policy.json`'s `storedTiers`, plus `license_gate.py`'s `contained`
+  partition, which that list omits.
+- **`wikibaseRankFor` is the written-down rank rule as code**, and the test pins the two
+  against each other. Note the readiness-form trust tier (`ranks.trustTierInput`): the
+  canonical export stamps `source = "pinakes"` corpus-wide, so the full-form
+  classification returns `curated` for everything and a tier-derived rank would say
+  nothing. That is recorded as a known limitation, not worked around silently.
+- **Property/item keys here are stable KEYS, never `P<n>`/`Q<n>`.** A deployment mints
+  its own ids; the bootstrap resolves keys to ids by label. Nothing may key on a `Q<n>`.
+
 ## Express → FastAPI parity baseline — `parity/` (30-api-shell-parity US-1; FROZEN by 80-cutover US-2)
 
 `parity/openapi.json` is the machine-readable contract the Python service
