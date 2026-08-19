@@ -33,7 +33,9 @@ Two divergences from the Express tool set, both deliberate:
   handler resolves `lugh:agent:finetune` through the KCB registry and sends a
   stateless MCP call to the absolute endpoint in lugh's published manifest.
   A job outside lugh's specialization is refused before dialing and carries the
-  KFT report plus agora's general-trainer identity.
+  KFT report plus agora's general-trainer identity, and so is one whose §7
+  admission-time estimate is over the presented grant's `budget_units` ceiling
+  (:mod:`pinakes.kcb.budget`).
 """
 
 from __future__ import annotations
@@ -48,7 +50,7 @@ from pinakes.acquire import ACQUISITION_CATALOG, resolve_acquisition_category
 from pinakes.acquire import job as acquire_job
 from pinakes.engine import datalog
 from pinakes.engine.errors import EngineError, EngineFailure, EngineUnavailable
-from pinakes.kcb import registry
+from pinakes.kcb import budget, grants, registry
 from pinakes.kcb.fetch import fetch_slice, subscribe_delta
 from pinakes.kcb.manifest import capability, capability_manifest
 from pinakes.paths import lexicons_dir
@@ -396,6 +398,20 @@ def _job_envelope(job: Any) -> None:
             )
 
 
+def _budget_envelope(job: Any, grant: grants.Grant | None) -> None:
+    """KFT §7: refuse a run whose admission-time estimate is over the ceiling.
+
+    The grant carries the ceiling (:mod:`pinakes.kcb.grants` verified it); the
+    estimate is per job, resolved from the cardinality the job declares
+    (:mod:`pinakes.kcb.budget`). Asked *before* lugh is dialed, because §7 says a
+    run over the ceiling is "rejected before it starts". Inert when the bus is
+    unenforced or the grant states no ceiling — an absent ceiling is unbounded.
+    """
+    report = budget.ceiling_refusal(job, grant)
+    if report is not None:
+        raise FinetuneRefused(report)
+
+
 def _provider_result(payload: Any) -> Any:
     """Unwrap a peer's stateless MCP JSON-RPC response."""
     if not isinstance(payload, dict):
@@ -625,22 +641,60 @@ _DISPATCH: dict[str, tuple[str, str]] = {
     "finetune_subscribe": ("finetune_subscribe", "finetune subscribe"),
 }
 
+#: Which manifest capability a tool invokes, and therefore which `x_grant` scope
+#: authorizes it (KCB §5). `finetune_subscribe` is the stream verb of the same
+#: capability — KFT §6's async pair is one authorization, not two, and a caller
+#: that could invoke a run must be able to watch the run it invoked.
+_TOOL_CAPABILITY: dict[str, str] = {
+    "resolve": "resolve",
+    "reconcile": "reconcile",
+    "query": "query",
+    "fetch": "fetch",
+    "subscribe": "subscribe",
+    "finetune": "finetune",
+    "finetune_subscribe": "finetune",
+}
+
 
 def call_tool(
-    name: str, args: dict[str, Any], handlers: ToolHandlers | None = None
+    name: str,
+    args: dict[str, Any],
+    handlers: ToolHandlers | None = None,
+    *,
+    presented_grant: Any = None,
 ) -> dict[str, Any]:
     """Run one tool, mapping every failure onto a tool *result*.
 
     An "unavailable" backend degrades like the HTTP 503 path, an unusable
     upstream response like the 502 path, and any other raise is contained too — a
     tool call never crashes the server.
+
+    *presented_grant* is the KCB §5 capability grant the caller offered — off the
+    per-call ``_meta`` (§4.1) or the request header. It is authorized **before**
+    the handler runs, so an unauthorized invocation costs nothing; with no issuer
+    configured the check is a no-op and the tool behaves exactly as it did. The
+    verified grant then carries the KFT §7 ``budget_units`` ceiling `finetune`
+    admission is gated on, which is why the grant is kept rather than discarded.
     """
     entry = _DISPATCH.get(name)
     if entry is None:
         return _error(f"Unknown tool: {name}")
     attribute, context = entry
+    try:
+        grant = grants.enforce(presented_grant, _TOOL_CAPABILITY[name])
+    except grants.GrantError as exc:
+        return _error(
+            f"{context} requires a capability grant"
+            if exc.unauthorized
+            else f"{context} was presented an unreadable grant",
+            str(exc),
+            status=exc.status,
+            grant_required=f"invoke:{_TOOL_CAPABILITY[name]}",
+        )
     handler = getattr(handlers if handlers is not None else LIVE_HANDLERS, attribute)
     try:
+        if name == "finetune":
+            _budget_envelope(args.get("job"), grant)
         return _ok(handler(args))
     except EngineUnavailable as exc:
         return _error(f"{context} is unavailable", str(exc))
@@ -671,8 +725,28 @@ def _server_info() -> dict[str, str]:
     }
 
 
+def _grant_from_meta(params: dict[str, Any], fallback: Any) -> Any:
+    """The grant this call presented: per-call ``_meta`` first, then the header.
+
+    KCB §4.1 makes the per-request ``_meta`` the home of a capability grant on
+    the pinned (stateless) MCP wire — *"a capability grant (§5) and the invoked
+    capability's version travel per call, which is exactly what per-request
+    `_meta` is for"*. The transport header is the fallback so a plain HTTP client
+    presents its grant the same way it does at ``/api/kcb/fetch``.
+    """
+    meta = params.get("_meta")
+    if isinstance(meta, dict):
+        presented = meta.get(grants.GRANT_META_KEY, meta.get("grant"))
+        if presented is not None and presented != "":
+            return presented
+    return fallback
+
+
 def handle_message(
-    message: Any, handlers: ToolHandlers | None = None
+    message: Any,
+    handlers: ToolHandlers | None = None,
+    *,
+    presented_grant: Any = None,
 ) -> dict[str, Any] | None:
     """One JSON-RPC message in, its response out — or ``None`` for a notification.
 
@@ -711,7 +785,12 @@ def handle_message(
         arguments = params.get("arguments")
         return _rpc_result(
             message_id,
-            call_tool(name, arguments if isinstance(arguments, dict) else {}, handlers),
+            call_tool(
+                name,
+                arguments if isinstance(arguments, dict) else {},
+                handlers,
+                presented_grant=_grant_from_meta(params, presented_grant),
+            ),
         )
     return _rpc_error(message_id, METHOD_NOT_FOUND, f"Method not found: {method}")
 
@@ -729,17 +808,23 @@ def _rpc_error(message_id: Any, code: int, message: str) -> dict[str, Any]:
 
 
 def handle_payload(
-    payload: Any, handlers: ToolHandlers | None = None
+    payload: Any,
+    handlers: ToolHandlers | None = None,
+    *,
+    presented_grant: Any = None,
 ) -> list[dict[str, Any]]:
     """A whole POST body — one message or a batch — into its responses.
 
     An all-notification batch yields no responses, which the route answers with a
     202 and an empty body (the MCP streamable-HTTP rule).
+
+    *presented_grant* is the transport-level grant (the ``X-Koine-Grant`` header)
+    every message in the batch inherits unless it carries its own in ``_meta``.
     """
     messages = payload if isinstance(payload, list) else [payload]
     responses: list[dict[str, Any]] = []
     for message in messages:
-        response = handle_message(message, handlers)
+        response = handle_message(message, handlers, presented_grant=presented_grant)
         if response is not None:
             responses.append(response)
     return responses

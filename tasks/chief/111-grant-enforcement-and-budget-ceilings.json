@@ -26,8 +26,8 @@
         "The applicable gates pass: `uv run --all-packages pytest services/api/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`.",
         "`bun run check:contracts` passes if the capability-manifest/contract source changed."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Gate PASS end to end: bun run check + check:scripts, vitest 2632 passed/8 skipped, engine 2286 passed/41 skipped, services/api 2101 passed (38 of them the new tests/test_grants.py), ruff clean, mypy 'no issues found in 251 source files', check:contracts in sync. New kcb/grants.py verifies a presented grant against the agora grant issuer's published key set (agora/grants \u2014 the 67-kcb-grant-issuer dep is BUILT, tasks/chief/completed/): ed25519 over the issuer's own canonical bytes, rotation honoured through each key's not_after overlap, refusals graded 403/422 in the issuer's vocabulary. Gated surfaces are the invocation verbs (/api/kcb/{fetch,subscribe} + MCP tools/call, grant in per-call _meta per KCB 4.1 or on X-Koine-Grant); describe surfaces stay open per KCB 3. Required scope is read off the manifest's x_grant, so enforcement cannot drift from auth.grants_required. Enforcement is active exactly when an issuer key source is configured, then fails closed; /api/kcb/status reports it. Manifest authNote rewritten + manifestVersion 0.4.0 -> 0.5.0, so check:contracts was re-run after gen:contracts."
     },
     {
       "id": "US-2",
@@ -38,8 +38,8 @@
         "A test asserts an over-ceiling finetune request is refused and an under-ceiling one admitted, using a fixture grant (no live orchestrator required for the test).",
         "`.chief/verify.sh` passes; the capability-manifest JSON parses."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Gate PASS end to end: CHIEF_BASE_BRANCH=main .chief/verify.sh -> verify: PASS (vitest 2632 passed/8 skipped, engine 2286 passed/41 skipped, services/api 2115 passed \u2014 14 of them the new KFT \u00a77 section of tests/test_grants.py, ruff 'All checks passed!', mypy 'no issues found in 252 source files', check:contracts in sync, capability-manifest.json parses). New kcb/budget.py spends the ceiling the verified grant carries: call_tool now KEEPS grants.enforce()'s return and asks budget.ceiling_refusal(job, grant) before the lugh:agent:finetune peer is dialed \u2014 \u00a77's 'rejected before it starts' means before the job leaves this process (a test fails the run if resolve_provider is reached). The estimate is per job, ceil(rows \u00d7 epochs \u00d7 0.5) gpu-seconds with rows summed off the inline dataset.header[].recordCount (FT-P) and epochs off hyperparams.epochs (absent \u21d2 one pass), because FT-E says the static cost.est_units cannot gate a variable-size job; a job resolving no cardinality (KGP packs) falls back to that published figure marked basis: published-est-units, and an unreadable recordCount is refused malformed-job rather than defaulted to zero. Refusal is the \u00a78.1 graded over-budget report carrying the ceiling + {units, rows, epochs, rate, basis}, with NO route_to[] (a ceiling belongs to the grant, not the provider). Fixture-grant tests only \u2014 no live orchestrator: 4000-row/2-epoch job refused at a 500 ceiling, admitted at 4000; absent ceiling unbounded; finetune_subscribe never gated. Manifest authNote extended + manifestVersion 0.5.0 -> 0.5.1 (gen:contracts re-run); docs/reference/capability-bus.md gained the ceiling section and lost the stale 'Not yet built' bullet."
     }
   ]
 }

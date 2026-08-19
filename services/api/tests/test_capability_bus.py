@@ -289,7 +289,7 @@ def test_status_answers_before_any_registration_settles(
     body = unbuilt_client.get("/api/kcb/status").json()
 
     assert body["identity"] == "pinakes:agent:resolver"
-    assert body["manifestVersion"] == "0.4.0"
+    assert body["manifestVersion"] == "0.5.1"
     assert body["signed"] is False
     assert body["registry"]["servingDirectly"] is True
 

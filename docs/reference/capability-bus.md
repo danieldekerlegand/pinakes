@@ -33,7 +33,7 @@ project can *discover* those surfaces in KCB terms and dial them directly.
 |---|---|
 | Source of truth | `contracts/capability-manifest.json` (typed accessors: `contracts/capability-manifest.ts`) |
 | Identity | `pinakes:agent:resolver` → `https://id.koine.example/agent/pinakes/resolver` |
-| KCB version | 0.2.0 (manifest revision `x_pinakes.manifestVersion` — `0.2.0` when the MCP/A2A fronts + signing landed, `0.3.0` when the specialized KFT `finetune` capability joined, `0.4.0` when the manifest stopped deciding its own dialect/egress and started pointing at `contracts/egress-policy.json`) |
+| KCB version | 0.2.0 (manifest revision `x_pinakes.manifestVersion` — `0.2.0` when the MCP/A2A fronts + signing landed, `0.3.0` when the specialized KFT `finetune` capability joined, `0.4.0` when the manifest stopped deciding its own dialect/egress and started pointing at `contracts/egress-policy.json`, `0.5.0` when `auth.grants_required` stopped being shape-only and started being enforced, `0.5.1` when the grant's `budget_units` ceiling became a hard admission gate on `finetune`) |
 | Served at | `GET /.well-known/kcb-manifest.json`, `GET /api/kcb/manifest` |
 | Invocation fronts | `endpoints.mcp` = `/mcp` (MCP tools), `endpoints.a2a` = `/.well-known/agent-card.json` (A2A agent-card), `endpoints.http` = `/api/kcb` (plain HTTP) |
 
@@ -213,6 +213,83 @@ slot + the canonical serializer stay in `contracts/`, mirroring `contracts/kgp.t
 | `PINAKES_SIGNING_PRIVATE_KEY` | unset | PEM (or base64-DER PKCS8) Ed25519 private key. Unset ⇒ served unsigned. |
 | `PINAKES_SIGNING_KEY_ID` | derived | `signing.key_id` to publish. Unset ⇒ derived from the public-key fingerprint (`ed25519:<hash>`) so a configured key always has a stable, non-empty id. |
 
+## Grant enforcement (KCB §5)
+
+`auth.grants_required` used to fix the grant **shape** and stop there. It is now **enforced**:
+`services/api/src/pinakes/kcb/grants.py` is Pinakes's relying-party half of §5, beside agora's
+`apr_grant.erl` (its provider router) and `agora_trainer.grant` (its trainer).
+
+**Issuance is emphatically not ours.** The issuer is agora's `grants/` service — the reference
+runtime for what §5 leaves to *"the control-plane host's infra"* — and the split it states is the
+one implemented here: *"nothing here enforces anything, and nothing there mints anything."* Nothing
+in this repo mints, rotates or attenuates a grant.
+
+| | |
+|---|---|
+| Presented on | `X-Koine-Grant` (a `<verb>:<scope>` token, or the whole issued grant as JSON) |
+| …or, on MCP | the per-call `_meta["koine/grant"]` — KCB §4.1: *"a capability grant (§5) … travel[s] per call, which is exactly what per-request `_meta` is for"* |
+| Gated surfaces | the **invocation** verbs: `GET /api/kcb/{fetch,subscribe}` and every `tools/call` on `/mcp` |
+| Open surfaces | the **describe** verbs: the manifest (both fronts), `/api/kcb/capabilities`, `/api/kcb/status` — §3 discovery is a crawl of unauthenticated reads, and a manifest a peer must already hold a grant to read is one nobody can discover |
+| Required scope | the invoked capability's own `x_grant`, read off the manifest (never restated), which `assertValidCapabilityManifest` already pins to `auth.grants_required` |
+
+The four questions asked of every presented grant are the ones the issuer's `verify.ts` fixes —
+is this a grant at all, was it signed by a key this issuer published, does the signature cover
+*these* claims, is it still inside its lifetime — and the refusal is **graded the issuer's way**, so
+an operator reading two services' logs reads one vocabulary:
+
+| Refusal | Status |
+|---|---|
+| no grant presented | `403` |
+| not a grant: unknown verb, malformed ceiling, no signature, unreadable `expires_at` | `422` |
+| signed by a key that is not published, or one whose overlap ended | `403` |
+| signature does not cover these claims | `403` |
+| past `expires_at` | `403` |
+| a grant that does not cover this capability | `403` |
+
+**Rotation is honoured by polling, not by coordination.** A grant is a bearer credential already in
+somebody else's hands when the key under it changes, so the issuer publishes the outgoing key with
+the instant it stops verifying (`not_after`) for a declared overlap window. Pinakes polls
+`GET <issuer>/keys`, holds the answer for a short TTL, and verifies **locally** — asymmetric signing
+exists precisely so nothing dials the issuer per invocation. A poll that fails keeps verifying
+against the last published set rather than refusing every in-flight grant over a transient outage;
+each key still ages out on its own `not_after`.
+
+**Optional-env degrade, then fail closed.** Enforcement is active exactly when an issuer key source
+is configured; with neither variable set the bus serves as it did before, and `GET /api/kcb/status`
+reports which state the process is in under `grants` (`enforced`, `issuer`, `keyIds`). Once
+configured, every refusal is a refusal — including an unreachable issuer.
+
+| Env var | Default | Meaning |
+|---|---|---|
+| `KCB_GRANT_ISSUER_URL` | unset | The grant issuer's base URL; its key set is polled from `<base>/keys`. |
+| `KCB_GRANT_ISSUER_KEYS` | unset | That key set inline — exactly the JSON `GET /keys` serves. For an air-gapped deployment, and the seam the suite mints against. |
+| `KCB_GRANT_ISSUER_TIMEOUT_MS` | `5000` | Key-poll timeout. |
+| `KCB_GRANT_ISSUER_KEYS_TTL_MS` | `60000` | How long a polled key set is held before re-polling. Keep it well inside the issuer's rotation overlap. |
+
+### The `budget_units` ceiling (KFT §7)
+
+A verified grant carries a **spend ceiling**, and `services/api/src/pinakes/kcb/budget.py` is what
+spends it: `finetune` admission checks the job's projected cost against `budget_units` **before the
+`lugh:agent:finetune` peer is dialed** — KFT §7's *"a run whose projected `cost` exceeds the ceiling
+is rejected before it starts"*, where "before it starts" means before the job leaves this process.
+`cost.meter`/`est_units` no longer merely publish the figure a caller gates on.
+
+| | |
+|---|---|
+| Estimate | `ceil(rows × epochs × 0.5)` `gpu-seconds` — `rows` summed off the inline `dataset.header[].recordCount` (FT-P), `epochs` from `hyperparams.epochs` (absent ⇒ one pass) |
+| Why not `cost.est_units` | §7 (FT-E): the manifest's static figure *"cannot gate a variable-size job whose data is `fetch`ed lazily"*, so the estimate is resolved per job |
+| Unresolvable cardinality | A KGP-pack job declares no rows — a pack id is a reference, and inventing a count is the fabrication FT-P replaces. The published `cost.est_units` gates instead, marked `basis: published-est-units`; never *unbounded* |
+| Unreadable `recordCount` | Refused `malformed-job`, never defaulted to zero — an estimate nobody can enforce reads exactly like one that fits |
+| No ceiling on the grant | Unbounded, and only an absent ceiling is |
+| Refusal | The §8.1 graded `over-budget` report, carrying the ceiling and the `{units, rows, epochs, rate, basis}` the estimate was built from, so a caller can repair rather than re-guess |
+| `route_to[]` | **Absent.** A ceiling belongs to the grant, not to the provider: the repair is a grant that covers the run, or a smaller run. §8.1 — *"an empty route is a truthful answer and a wrong one is worse than none"*, and a cloud trainer would breach the §4.2 `local-only` gate this provider exists to hold |
+
+The `0.5` rate is a **declared planning constant, not a measurement**, and it is the same one
+lugh's own admission publishes — the run is finally settled against lugh's estimate, which
+re-checks `recordCount` when it fetches the file (§7, FT-P). Two relying parties reading one rate
+is what keeps a job admitted here from being refused there for arithmetic rather than for policy.
+`finetune_subscribe` is not gated on the ceiling: watching a run spends no `gpu-seconds`.
+
 ## The registry is a cache, never a dependency
 
 KCB §3 makes the discovery registry an index over the providers' own surfaces
@@ -262,12 +339,6 @@ dialect must agree with the manifest and the policy, or the suite goes red.
 
 ## Not yet built
 
-- **Grant enforcement.** `auth.grants_required` fixes the grant *shape* only; issuance,
-  rotation, and spend ceilings live in the orchestrator's workforce governance (KCB §5). Pinakes's
-  own HTTP surfaces keep enforcing `server/services/api-auth.ts` until a grant issuer exists.
 - **KGP `subscribe` verb.** Knowledge ports expose `subscribe` alongside `fetch`; the
   grounding-pack subscriber reads the published KGP §6 delta artifact and validates its basis
   pack id. This is distinct from `finetune_subscribe`, which streams KFT §6 telemetry.
-- **Grant-gated spend ceilings for `finetune`.** `cost.meter`/`est_units` publish the figure a
-  caller gates on (KFT §7), but Pinakes does not yet check a `budget_units` ceiling at admission
-  — that needs the grant issuer above.

@@ -19,6 +19,7 @@ from pinakes.geo import boundaries as boundary_handles
 from pinakes.ingest import family_scraper, mythology_scraper
 from pinakes.ingest import http as ingest_http
 from pinakes.ingest import jobs as ingest_jobs
+from pinakes.kcb import grants as kcb_grants
 from pinakes.kcb import registry as kcb_registry
 from pinakes.learning import quiz as quiz_handles
 from pinakes.parity import ParityCoverage, ParityRoute, load_parity_routes
@@ -180,13 +181,15 @@ def reset_alias_index() -> Iterator[None]:
 def reset_kcb(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Unconfigure the bus, and forget any registration attempt.
 
-    Three env vars change what the KCB fronts serve — a public origin, a signing
-    key, a discovery registry — and a checkout has none of them. Clearing them is
-    what makes "the served manifest is byte-identical to the contract" a property
-    of the code rather than of whoever ran the suite. `registry` also caches its
-    one attempt in module state, in the same family as `reset_write_guard`: left
-    set, the first test to hit `/api/kcb/*` would decide what every later test
-    sees under `registry`.
+    Several env vars change what the KCB fronts serve — a public origin, a
+    signing key, a discovery registry, a grant issuer — and a checkout has none
+    of them. Clearing them is what makes "the served manifest is byte-identical
+    to the contract" a property of the code rather than of whoever ran the suite,
+    and it is what keeps the §5 grant gate off for every test that is not about
+    it. `registry` also caches its one attempt in module state, and `grants`
+    caches the issuer's published keys, both in the same family as
+    `reset_write_guard`: left set, the first test to hit `/api/kcb/*` would
+    decide what every later test sees.
     """
     for variable in (
         "PINAKES_PUBLIC_ORIGIN",
@@ -194,11 +197,17 @@ def reset_kcb(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "PINAKES_SIGNING_KEY_ID",
         kcb_registry.REGISTRY_URL_ENV,
         kcb_registry.REGISTRY_TIMEOUT_ENV,
+        kcb_grants.ISSUER_URL_ENV,
+        kcb_grants.ISSUER_KEYS_ENV,
+        kcb_grants.ISSUER_TIMEOUT_ENV,
+        kcb_grants.ISSUER_KEYS_TTL_ENV,
     ):
         monkeypatch.delenv(variable, raising=False)
     kcb_registry.reset_registration()
+    kcb_grants.reset_issuer_keys()
     yield
     kcb_registry.reset_registration()
+    kcb_grants.reset_issuer_keys()
 
 
 @pytest.fixture(autouse=True)
