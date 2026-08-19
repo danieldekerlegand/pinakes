@@ -86,6 +86,34 @@ class VerifiedLicense:
 #: Each entry was read from ``metadata_url`` on ``verified_on``; re-read it (rather
 #: than trusting a README or a secondary summary) before bumping a release.
 CLDF_LICENSES: dict[str, VerifiedLicense] = {
+    "glottolog": VerifiedLicense(
+        source="glottolog",
+        spdx="CC-BY-4.0",
+        declared="https://creativecommons.org/licenses/by/4.0/",
+        release=(
+            "Glottolog 5.3 as CLDF (glottolog/glottolog-cldf v5.3, "
+            "Glottolog database 5.3)"
+        ),
+        metadata_url=(
+            "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.3/cldf/"
+            "cldf-metadata.json"
+        ),
+        verified_on="2026-08-19",
+        note=(
+            "LICENCE CORRECTION carried by Decision D4(a) and executed here (113 "
+            "US-1): tasklists 107 and 113 were originally written stating Glottolog "
+            "is CC-BY-SA-3.0. It is not, and stamping it share-alike would have "
+            "propagated a duty the licence does not impose onto the permissive core. "
+            "The v5.3 release's own `cldf/cldf-metadata.json` declares "
+            '`"dc:license": "https://creativecommons.org/licenses/by/4.0/"`, its '
+            'top-level `metadata.json` declares `"license": "CC-BY-4.0"`, and the '
+            "repository ships the CC BY 4.0 legal code as LICENSE — three agreeing "
+            "statements, no repo/data split to resolve. Note the release's own "
+            '`dc:title` is stale ("Glottolog database 5.2.1 as CLDF") while '
+            "`metadata.json`, the CHANGELOG and the tag all read 5.3; that is an "
+            "upstream title bug and does not touch the licence."
+        ),
+    ),
     "grambank": VerifiedLicense(
         source="grambank",
         spdx="CC-BY-4.0",
@@ -126,6 +154,38 @@ CLDF_LICENSES: dict[str, VerifiedLicense] = {
             'Commons Attribution 4.0 International License"}`, and the release repo '
             "ships the CC BY 4.0 legal code as its LICENSE. pinakes ingests the CLDF "
             "release, so that is the artifact whose terms apply."
+        ),
+    ),
+    "glottography-asher2007world": VerifiedLicense(
+        source="glottography-asher2007world",
+        spdx="CC-BY-4.0",
+        declared="https://creativecommons.org/licenses/by/4.0/",
+        release=(
+            "Glottography dataset derived from Asher & Moseley 2007 \"Atlas of the "
+            "World's Languages\" (Glottography/asher2007world, Zenodo concept DOI "
+            "10.5281/zenodo.15287257)"
+        ),
+        metadata_url=(
+            "https://raw.githubusercontent.com/Glottography/asher2007world/HEAD/"
+            "cldf/contemporary/contemporary-metadata.json"
+        ),
+        verified_on="2026-08-19",
+        note=(
+            "The range-polygon source 109 asked for and D4(a) makes the substrate "
+            "for it (113 US-2). Verified per DATASET, not per organisation: "
+            "Glottography publishes ~30 digitised map datasets and they do NOT share "
+            "one licence — github's licence detection reads NOASSERTION on "
+            "wurm1981pacific, haynie2019modern and bowern2021australia, so a "
+            "`glottography` blanket key would have stamped a licence some of them do "
+            "not carry. asher2007world states CC-BY-4.0 three times over: the "
+            "release's own contemporary/traditional CLDF metadata declares "
+            '`"dc:license": "https://creativecommons.org/licenses/by/4.0/"`, the '
+            'repository\'s top-level `metadata.json` declares `"license": '
+            '"CC-BY-4.0"`, and the README repeats it in prose. The underlying atlas '
+            "(Asher & Moseley 2007, Routledge) is of course not itself open — what "
+            "is licensed here is Glottography's geo-referenced digitisation, which "
+            "is the artifact pinakes ingests, and its `dc:bibliographicCitation` "
+            "carries the atlas citation onto every record."
         ),
     ),
     "phoible": VerifiedLicense(

@@ -38,8 +38,12 @@ import json
 import sys
 from pathlib import Path
 
+from pinakes_engine.schema.glottolog_reconcile import read_language_lexicon
 from pinakes_engine.schema.typology_reconcile import (
+    build_language_coverage,
+    read_fact_nodes,
     reconcile_typology_against_languages,
+    render_language_coverage_tsv,
     render_markdown,
 )
 
@@ -50,6 +54,10 @@ _REPO_ROOT = _PACKAGE_ROOT.parent
 _CORPUS_NODES = _PACKAGE_ROOT / "out" / "grambank" / "corpus" / "nodes"
 DEFAULT_LEXICON = _REPO_ROOT / "data" / "source" / "lexicons" / "languages.tsv"
 DEFAULT_OUT_DIR = _PACKAGE_ROOT / "out" / "grambank" / "reconciliation"
+#: The committed per-language coverage table (one row per Grambank language).
+DEFAULT_COVERAGE_TSV = (
+    _REPO_ROOT / "docs" / "reference" / "grambank-language-coverage.tsv"
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -57,6 +65,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--corpus-nodes", type=Path, default=_CORPUS_NODES)
     parser.add_argument("--lexicon", type=Path, default=DEFAULT_LEXICON)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    parser.add_argument(
+        "--coverage-tsv",
+        type=Path,
+        default=DEFAULT_COVERAGE_TSV,
+        help="committed per-language coverage table to write (one row per language)",
+    )
     args = parser.parse_args(argv)
 
     node_files = {"typology": args.corpus_nodes / "typology.tsv"}
@@ -84,6 +98,19 @@ def main(argv: list[str] | None = None) -> int:
         render_markdown(coverage), encoding="utf-8"
     )
 
+    # The per-language table: which languages the release covers, with how many
+    # facts each and whether the curated lexicon already has them. Committed,
+    # unlike the run report, because it is the artifact a reviewer reads.
+    facts = [
+        fact
+        for node_type, path in node_files.items()
+        if path.is_file()
+        for fact in read_fact_nodes(path, node_type=node_type)
+    ]
+    rows = build_language_coverage(facts, read_language_lexicon(args.lexicon))
+    args.coverage_tsv.parent.mkdir(parents=True, exist_ok=True)
+    args.coverage_tsv.write_text(render_language_coverage_tsv(rows), encoding="utf-8")
+
     r = coverage.reconciliation
     print(
         f"grambank reconcile: facts={coverage.total_facts} "
@@ -92,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         f"licenses={','.join(coverage.licenses)}"
     )
     print(f"wrote {args.out_dir}/report.json + report.md")
+    print(f"wrote {args.coverage_tsv} ({len(rows)} languages)")
     return 0
 
 

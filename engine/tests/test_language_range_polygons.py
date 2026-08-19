@@ -43,12 +43,18 @@ def test_geojson_range_polygons_attach_by_glottocode_and_iso() -> None:
         "MultiPolygon"
     )
     assert all(
-        record.provenance.source == "glottolog-range-geojson"
+        record.provenance.source == "glottography-asher2007world"
         and record.provenance.license == "CC-BY-4.0"
         and record.provenance.retrieved_at == _FIXED_NOW.isoformat()
         for record in records
     )
-    assert by_glottocode["mand1415"].provenance.source_url.endswith("/mand1415")
+    # Glottography publishes no per-area landing page, so every record carries the
+    # dataset URL rather than a fabricated per-glottocode one.
+    assert all(
+        record.provenance.source_url
+        == "https://github.com/Glottography/asher2007world"
+        for record in records
+    )
 
 
 def test_geojson_polygons_survive_canonical_language_mapping() -> None:

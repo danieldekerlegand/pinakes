@@ -77,6 +77,8 @@ import {
 } from "@contracts/canonical-schema";
 import { nodeFiles, lexiconMappingByFile } from "@contracts/lexicon-mapping";
 import { isContainedSource } from "@contracts/trust-tier";
+import { STORED_LICENSE_TIERS, type StoredLicenseTier } from "@contracts/egress-policy";
+import { licenseClass, licenseTierOf } from "./lib/data-quality-scorer";
 import { RESOLVER_IDENTITY, type KnowledgeDialect } from "@contracts/capability-manifest";
 import {
   KGP_VERSION,
@@ -161,30 +163,22 @@ export const FIXTURE_GENERATED_AT = "2026-01-01T00:00:00.000Z";
 /** Default allowed license *classes* (families, version-independent) — CC0 + CC-BY. */
 export const DEFAULT_LICENSE_CLASSES: readonly string[] = ["CC0", "CC-BY"];
 
-/** The redistribution partitions selected once by the admission gate. */
-export type LicenseTier = "core" | "share-alike" | "non-commercial" | "unstamped" | "unknown";
+/**
+ * The redistribution partitions selected once by the admission gate — the egress
+ * policy's `STORED_LICENSE_TIERS`, re-exported under the name this module's
+ * consumers already pin.
+ */
+export type LicenseTier = StoredLicenseTier;
 
-export const LICENSE_TIERS: readonly LicenseTier[] = [
-  "core",
-  "share-alike",
-  "non-commercial",
-  "unstamped",
-  "unknown",
-];
+export const LICENSE_TIERS: readonly LicenseTier[] = [...STORED_LICENSE_TIERS];
 
 /**
- * Resolve the stored SPDX value to the tier selected at admission. This is deliberately
- * narrower than the KGP class vocabulary: an unregistered value is fail-closed `unknown`.
+ * Resolve the stored SPDX value to the tier selected at admission. One
+ * implementation, in `lib/data-quality-scorer` — the corpus-tier report counts
+ * the whole corpus with the same function these packs filter on, so a pack and
+ * the report can never disagree about what a row's licence entitles it to.
  */
-export function licenseTierForStoredLicense(spdx: string): LicenseTier {
-  const value = spdx.trim();
-  if (value === "") return "unstamped";
-  const family = licenseClass(value);
-  if (family === "CC0" || family === "CC-BY") return "core";
-  if (family === "CC-BY-SA") return "share-alike";
-  if (family === "CC-BY-NC" || family === "CC-BY-NC-SA") return "non-commercial";
-  return "unknown";
-}
+export const licenseTierForStoredLicense = licenseTierOf;
 
 /** Reconciliation keys carried per entity (the analyzer's offline grounding cascade). */
 export interface GroundingReconciliation {
@@ -392,14 +386,9 @@ export function parseAliases(value: string): string[] {
   return out;
 }
 
-/**
- * The license *class* of an SPDX id — the family without its version, so version
- * bumps don't change the filter (`CC-BY-4.0`→`CC-BY`, `CC-BY-SA-3.0`→`CC-BY-SA`,
- * `CC0-1.0`→`CC0`). A non-versioned/unknown id is its own class.
- */
-export function licenseClass(spdx: string): string {
-  return spdx.trim().replace(/-\d+(\.\d+)*$/, "");
-}
+
+/** Re-exported so a pack consumer reads the family rule from the module it filters with. */
+export { licenseClass };
 
 /** Whether a stored tier is admitted by the requested SPDX-family allowlist. */
 export function licenseTierAllowed(

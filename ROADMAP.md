@@ -6,11 +6,11 @@
 > open reference for tracing any modern culture back through millennia.*
 
 **Status:** Feature-complete & architecturally consolidated — the atlas *engine* is built and the
-corpus is populated (14/15 domains at target); now in a **production-hardening + data-growth** tail
-with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
+corpus is populated (**15/15** domains at target, closed by Phase B); now in a
+**production-hardening + data-growth** tail with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
 ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)): ingest the
 published CLDF corpora instead of hand-curating them, tier by licence **at ingest**, and adopt
-**Wikibase** as the canonical store · **Last updated:** 2026-08-18
+**Wikibase** as the canonical store · **Last updated:** 2026-08-19
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
@@ -72,11 +72,13 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   `124` cutover lands** — the D4(b) end state (Wikibase canonical, Neo4j/DuckDB derived) is
   decided and now measured (`120`'s ops gate passed GO) but unbuilt, and `CLAUDE.md`'s
   "TSV-first" invariant remains in force meanwhile.
-- **Corpus at scale:** **14 of 15** Phase-15 data-population targets met (170 civilizations, 550
+- **Corpus at scale:** **15 of 15** Phase-15 data-population targets met (170 civilizations, 550
   archaeological sites, 277 archaeological cultures, 206 deities, 115 writing systems, 101
-  cuisines, …). The one exception is **`language-range-polygons`, landed at 133/200** — Wikidata
-  carries no inline range polygons for the corpus, so closing the gap needs a non-Wikidata source
-  (see Phase B). This is honestly flagged in the live `/api/data-quality` coverage report.
+  cuisines, …). The last exception, **`language-range-polygons`**, closed in Phase B at
+  **3,880/200**: Wikidata carries no inline range polygons, so the source is Glottography's
+  digitisation of Asher & Moseley 2007 (CC-BY-4.0), matched onto the Glottolog language spine by
+  glottocode (113 US-2, `engine/docs/language-range-reconciliation.md`). Verified in the live
+  `/api/data-quality` coverage report.
 - **The curated spine is the expensive half, and D4(a) retires it.** 1,099 hand-curated language
   rows + 543 family rows stand against Glottolog's published, maintained catalogue — and
   [`docs/explanation/corpus-tier-report.md`](docs/explanation/corpus-tier-report.md) shows the spend is not buying
@@ -89,6 +91,15 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   unregistered ids are refused. Share-alike (PHOIBLE, kaikki — `CC-BY-SA-3.0`) and non-commercial
   (Seshat — `CC-BY-NC-SA-4.0`) records are reported in excluded-tier manifests rather than
   entering permissive-core downstream exports. `117` is the head of the D4 chain.
+  **Phase B's composition, measured after the run** (113 US-3,
+  [`docs/explanation/corpus-tier-report.md`](docs/explanation/corpus-tier-report.md)): of 154,972 corpus
+  rows, **21,539 permissive core / 7 share-alike overlay / 0 non-commercial / 133,426 unknown** —
+  all 15,951 rows the CLDF substrates landed went to the core (Glottolog, Grambank, Concepticon and
+  the Glottography ranges are every one CC-BY-4.0), so `unknown` did not move and is now
+  **ratcheted**: a growth in it fails the build rather than reading as a note. `unknown` is the
+  licence *curation backlog* (121,633 of it is `words.tsv`), not a known-restrictive licence, and
+  `orchestrate/package._assert_permissive_core_only` refuses to publish a corpus artifact holding a
+  share-alike or non-commercial row at all.
 - **Fabric:** serves its KCB manifest / AgentCard, resolves KINP identity, advertises the KFT
   `finetune` capability (dispatched to the `lugh` checkout). *Caveat:* since the `80` Python-only
   cutover the `finetune` MCP tool is **advertised but its invoke degrades** — the Python service
@@ -149,7 +160,7 @@ atlas PRD; 7–15 the deep-history PRD.
 | ✅ | 13 — Platform & infrastructure (DuckDB index, bbox tiling, faceted search, PWA/offline, i18n/RTL) | Ralph `platform-infra` @963c07b |
 | ✅ | 14 — Speculative & long-term (DNA-to-culture, IPA/music audio, AI insights, AR/VR, living dataset) — *several features ship with fallbacks pending real assets (see Phase A)* | Ralph `speculative` @ed5a7f2 |
 | ✅ | Convergence — data-layer schema + Python ingest/graph + app graph integration + operationalize | Ralph `data-layer-convergence`/`pinakes-convergence-python`/`graph-app-integration`/`operationalize-graph` |
-| 🚧 | 15 — Data population at scale — **14/15 domains at target**; `language-range-polygons` at **133/200** (no Wikidata polygons — closed in Phase B) | Ralph `data-population` |
+| ✅ | 15 — Data population at scale — **15/15 domains at target**; `language-range-polygons` closed **135 → 3,880** by the Glottography speaker-area ingest (113 US-2) | Ralph `data-population` |
 
 > The Feb-2026 [`COMPREHENSIVE_ROADMAP`](docs/archive/roadmap/COMPREHENSIVE_ROADMAP.md) predates this
 > work; its "2/6 domains / Phase-6 pending" status is **superseded** — those domains and polish
@@ -198,7 +209,7 @@ is displaced.
 | ⬜ | **Glottolog** 5.x CLDF category spec — the authoritative open language-family tree (`DESCENDS_FROM` genealogy), now the language/family **substrate** rather than a top-up. *Licence corrected in the D4 review: `CC-BY-4.0`, not CC-BY-SA-3.0* · M | `chief/107-glottolog-cldf-adapter` *(proposed)* |
 | ⬜ | **Grambank + Concepticon** CLDF specs — the rest of the CLLD-published substrate (195 features × 2,400+ languages; the concept-set catalogue `words-base.tsv` is informally derived from), with **licence due diligence as story one** (Concepticon has no SPDX on its repo; PHOIBLE's repo is GPL-3.0 while its data is CC-BY-SA) · M | `chief/118-cldf-substrate-expansion` *(proposed)* |
 | ⬜ | **DBpedia `dbo:influencedBy`** adapter — broader (noisier) `INFLUENCED_BY`/derivation coverage; license-aware (CC-BY-SA → the share-alike overlay tier) SPARQL/dump ingest (sources-genetic §"Next") · M | `chief/108-dbpedia-influencedby-adapter` *(proposed)* |
-| ⬜ | A **non-Wikidata `language-range-polygons`** source to close **133/200** — historical/modern range GeoJSON boundaries. *Stays curated/ingested here because nobody publishes it: Glottolog carries point coordinates, not ranges* · M | `chief/109-language-range-polygon-source` *(proposed)* |
+| ⬜ | A **non-Wikidata `language-range-polygons`** source to close **133/200** — historical/modern range GeoJSON boundaries. *Somebody does publish them after all: **Glottography** digitises published language maps into glottocode-keyed CLDF GeoJSON; `asher2007world` (CC-BY-4.0) landed 3,745 areas in 113 US-2* · M | `chief/109-language-range-polygon-source` *(proposed)* |
 | ⬜ | **Run the acquisitions** — execute the population the adapters only enable, at substrate scale: Glottolog (~8,600 language-level languoids inside ~26k), Grambank, the DBpedia edge pull, the range-polygon push; land committed TSVs through the ingest tier gate, re-baseline convergence-QA, regenerate the pinned snapshots + the lugh-checkout manifests, verify domain coverage *and* licence-tier composition. *Needs live egress for the acquire steps (CI stays network-free via the committed replay TSVs)* · M/L | `chief/113-run-phase-b-acquisitions` *(proposed, **rewritten** for D4)* |
 | ⬜ | **Retire hand-curation into the ingest, and redirect it** — audit the 1,099 language + 543 family rows as superseded / additive / unmatched, retire the superseded ones without losing a curated value, guard against the spine silently re-growing by hand, and stand the **cross-domain lineage DAG** (cuisine · religion · genetics · trade × language) up as a first-class curated artifact with a schema, a coverage report and a target · M/L | `chief/119-retire-handcuration-into-ingest` *(proposed)* |
 | ⬜ | **Insimul worlds consumer adapter** (Bridge-2, cross-repo) — ingest insimul world exports into the canonical graph as the **`synthetic`** corpus tier (world_id + seed provenance, proprietary licence, containment from every open-data surface, `based_on` never `same_as`); the pinakes consumer half insimul's `210-insimul-acquisition-adapter` names · M | `chief/114-insimul-worlds-consumer-adapter` *(proposed)* |

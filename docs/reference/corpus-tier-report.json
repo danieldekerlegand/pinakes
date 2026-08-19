@@ -1,5 +1,5 @@
 {
-  "totalNodeRows": 6722,
+  "totalNodeRows": 18928,
   "graphTier": "curated",
   "byTier": [
     {
@@ -22,11 +22,11 @@
     },
     {
       "tier": "quarantine",
-      "nodeRows": 4680,
+      "nodeRows": 16886,
       "withWikidataQid": 0,
-      "withSourceUrl": 24,
-      "withConfidence": 122,
-      "avgConfidence": 0.8746,
+      "withSourceUrl": 12230,
+      "withConfidence": 12328,
+      "avgConfidence": 0.8007,
       "fullyProvenanced": 0
     },
     {
@@ -53,7 +53,7 @@
     "containedNodeRows": 0,
     "syntheticFraction": 0
   },
-  "autoAdmissionReadyRate": 0.3038,
+  "autoAdmissionReadyRate": 0.1079,
   "files": [
     {
       "file": "archaeological-cultures.tsv",
@@ -124,7 +124,7 @@
     {
       "file": "families.tsv",
       "node": "language-family",
-      "nodeRows": 543,
+      "nodeRows": 5150,
       "autoAdmissionReady": 0
     },
     {
@@ -136,7 +136,7 @@
     {
       "file": "languages.tsv",
       "node": "language",
-      "nodeRows": 1099,
+      "nodeRows": 8698,
       "autoAdmissionReady": 552
     },
     {
@@ -199,5 +199,116 @@
       "nodeRows": 115,
       "autoAdmissionReady": 68
     }
-  ]
+  ],
+  "licenseComposition": {
+    "totalRows": 154972,
+    "byTier": [
+      {
+        "tier": "core",
+        "rows": 21539
+      },
+      {
+        "tier": "share-alike",
+        "rows": 7
+      },
+      {
+        "tier": "non-commercial",
+        "rows": 0
+      },
+      {
+        "tier": "unstamped",
+        "rows": 0
+      },
+      {
+        "tier": "unknown",
+        "rows": 133426
+      }
+    ],
+    "unregistered": [
+      {
+        "license": "unknown",
+        "rows": 133358
+      },
+      {
+        "license": "[\"cmn\"]",
+        "rows": 13
+      },
+      {
+        "license": "[\"arb\"]",
+        "rows": 7
+      },
+      {
+        "license": "[\"hin\"]",
+        "rows": 5
+      },
+      {
+        "license": "[\"eng\"]",
+        "rows": 4
+      },
+      {
+        "license": "[\"que\"]",
+        "rows": 4
+      },
+      {
+        "license": "[\"spa\"]",
+        "rows": 4
+      },
+      {
+        "license": "[\"tur\"]",
+        "rows": 4
+      },
+      {
+        "license": "[\"latin\",\"ancient-greek\"]",
+        "rows": 3
+      },
+      {
+        "license": "[\"latin\"]",
+        "rows": 3
+      },
+      {
+        "license": "[\"nah\"]",
+        "rows": 3
+      },
+      {
+        "license": "[\"tur\",\"arb\"]",
+        "rows": 3
+      },
+      {
+        "license": "[\"yor\"]",
+        "rows": 3
+      },
+      {
+        "license": "[\"grc\",\"latin\"]",
+        "rows": 2
+      },
+      {
+        "license": "[\"grc\"]",
+        "rows": 2
+      },
+      {
+        "license": "[\"peo\"]",
+        "rows": 2
+      },
+      {
+        "license": "[\"tur\",\"cmn\",\"arb\"]",
+        "rows": 2
+      },
+      {
+        "license": "[\"peo\",\"arb\",\"egy\",\"arc\"]",
+        "rows": 1
+      },
+      {
+        "license": "[\"peo\",\"arb\",\"egy\"]",
+        "rows": 1
+      },
+      {
+        "license": "[\"tur\",\"cmn\"]",
+        "rows": 1
+      },
+      {
+        "license": "associated_language_ids",
+        "rows": 1
+      }
+    ]
+  }
 }

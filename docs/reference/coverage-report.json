@@ -58,13 +58,13 @@
     {
       "domain": "language-range-polygons",
       "file": "language-range-polygons.tsv",
-      "actual": 135,
+      "actual": 3880,
       "target": 200,
       "targetLabel": "200+",
       "kind": "roadmap",
       "source": "roadmap §8.4",
-      "met": false,
-      "percentOfTarget": 0.675
+      "met": true,
+      "percentOfTarget": 19.4
     },
     {
       "domain": "trade-routes",
@@ -166,10 +166,8 @@
       "percentOfTarget": 1.017
     }
   ],
-  "domainsMet": 14,
-  "domainsUnderTarget": 1,
-  "underTarget": [
-    "language-range-polygons"
-  ],
-  "allMet": false
+  "domainsMet": 15,
+  "domainsUnderTarget": 0,
+  "underTarget": [],
+  "allMet": true
 }

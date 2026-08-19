@@ -7,15 +7,19 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from pinakes_engine.acquire import (
     DBPEDIA_LICENSE,
     DBPEDIA_SPARQL_ENDPOINT,
     DBpediaSparqlAdapter,
+    DBpediaSparqlError,
     HttpClient,
     HttpResponse,
     build_adapter,
     load_category,
 )
+from pinakes_engine.acquire.categories import CategorySpec, SourceSpec
 from pinakes_engine.ontology import (
     Dimension,
     run_linkers,
@@ -52,11 +56,30 @@ class _FakeTransport:
         return HttpResponse(url=url, status_code=200, text=self.body, headers={})
 
 
-def _client(tmp_path: Path, transport: _FakeTransport) -> HttpClient:
+def _with_params(spec: CategorySpec, **overrides: str | None) -> CategorySpec:
+    """A copy of *spec* with ``source.params`` overridden (the spec is frozen)."""
+    params = dict(spec.source.params)
+    for key, value in overrides.items():
+        if value is None:
+            params.pop(key, None)
+        else:
+            params[key] = value
+    source = SourceSpec(type=spec.source.type, query=spec.source.query, params=params)
+    return CategorySpec(
+        id=spec.id,
+        label=spec.label,
+        description=spec.description,
+        source=source,
+        dimensions=spec.dimensions,
+        links=spec.links,
+    )
+
+
+def _client(tmp_path: Path, transport: object) -> HttpClient:
     return HttpClient(
         cache_dir=tmp_path,
         min_interval=0.0,
-        transport=transport,
+        transport=transport,  # type: ignore[arg-type]
         sleep=lambda _: None,
     )
 
@@ -150,6 +173,82 @@ def test_duplicate_dbpedia_edge_merges_with_wikidata_provenance() -> None:
     )
     assert merged["license"] == DBPEDIA_LICENSE
     assert merged["confidence"] == "1.0"
+
+
+class _PagingTransport:
+    """Serves a fixed number of rows, `page_size` at a time, like the endpoint."""
+
+    def __init__(self, rows: int) -> None:
+        self.rows = rows
+        self.calls: list[dict[str, str]] = []
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: Mapping[str, str] | None,
+        headers: Mapping[str, str],
+        timeout: float,
+    ) -> HttpResponse:
+        query = dict(params or {})["query"]
+        self.calls.append(dict(params or {}))
+        limit = int(query.rsplit("LIMIT ", 1)[1].split()[0])
+        offset = int(query.rsplit("OFFSET ", 1)[1].split()[0])
+        served = max(0, min(limit, self.rows - offset))
+        bindings = [
+            {
+                "subject": {"value": f"http://dbpedia.org/resource/S{offset + i}"},
+                "influencedBy": {"value": "http://dbpedia.org/resource/T"},
+                "subjectQid": {
+                    "value": f"http://www.wikidata.org/entity/Q{offset + i}"
+                },
+                "influencedByQid": {"value": "http://www.wikidata.org/entity/Q9"},
+            }
+            for i in range(served)
+        ]
+        body = json.dumps({"results": {"bindings": bindings}})
+        return HttpResponse(url=url, status_code=200, text=body, headers={})
+
+
+def test_a_paged_query_walks_the_result_set_past_the_endpoint_row_cap(
+    tmp_path: Path,
+) -> None:
+    """The live endpoint truncates silently; `page_size` is what walks past it."""
+    transport = _PagingTransport(rows=25)
+    spec = _with_params(load_category(_CATEGORY), page_size="10")
+    adapter = DBpediaSparqlAdapter(_client(tmp_path, transport), now=lambda: _FIXED_NOW)
+
+    records = list(adapter.fetch(spec))
+
+    assert len(records) == 25
+    # 3 full pages then a short one, which is the stop condition.
+    assert [q["query"].rsplit("OFFSET ", 1)[1] for q in transport.calls] == [
+        "0",
+        "10",
+        "20",
+    ]
+    # The record's provenance cites the CATEGORY's query, not the paged rewrite.
+    assert "LIMIT" not in records[0].provenance.source_query
+
+
+def test_an_unpaged_query_is_still_a_single_request(tmp_path: Path) -> None:
+    transport = _FakeTransport(_FIXTURE.read_text(encoding="utf-8"))
+    spec = _with_params(load_category(_CATEGORY), page_size=None)
+    adapter = DBpediaSparqlAdapter(_client(tmp_path, transport), now=lambda: _FIXED_NOW)
+
+    assert len(list(adapter.fetch(spec))) == 3
+    assert len(transport.calls) == 1
+    assert "LIMIT" not in transport.calls[0][2]["query"]
+
+
+def test_a_nonsense_page_size_fails_closed(tmp_path: Path) -> None:
+    transport = _FakeTransport(_FIXTURE.read_text(encoding="utf-8"))
+    adapter = DBpediaSparqlAdapter(_client(tmp_path, transport), now=lambda: _FIXED_NOW)
+    for bad in ("nope", "0", "-5"):
+        spec = _with_params(load_category(_CATEGORY), page_size=bad)
+        with pytest.raises(DBpediaSparqlError):
+            list(adapter.fetch(spec))
 
 
 def test_factory_builds_dbpedia_adapter_and_category_is_valid(tmp_path: Path) -> None:

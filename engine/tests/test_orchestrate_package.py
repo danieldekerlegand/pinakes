@@ -25,9 +25,13 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _manifest_of(source: Path, out_dir: Path) -> dict:
+def _manifest_of(
+    source: Path, out_dir: Path, *, allow_restricted_licenses: bool = False
+) -> dict:
     """Package *source* and return its parsed manifest JSON."""
-    result = package_corpus(source, out_dir)
+    result = package_corpus(
+        source, out_dir, allow_restricted_licenses=allow_restricted_licenses
+    )
     return json.loads(result.manifest.read_text(encoding="utf-8"))
 
 
@@ -114,7 +118,13 @@ def _job_root_with_licenses(tmp_path: Path) -> Path:
 
 
 def test_manifest_partitions_records_by_license_and_class(tmp_path: Path) -> None:
-    manifest = _manifest_of(_job_root_with_licenses(tmp_path), tmp_path / "dist")
+    # A mixed-licence corpus is the share-alike OVERLAY, not the permissive core,
+    # so it packages only under the explicit opt-in (`_assert_permissive_core_only`).
+    manifest = _manifest_of(
+        _job_root_with_licenses(tmp_path),
+        tmp_path / "dist",
+        allow_restricted_licenses=True,
+    )
     licenses = manifest["licenses"]
     assert licenses["record_count"] == 6
     assert licenses["records_by_license"] == {
@@ -137,7 +147,13 @@ def test_manifest_partitions_records_by_license_and_class(tmp_path: Path) -> Non
 def test_manifest_embeds_spdx_registry_and_redistribution_statement(
     tmp_path: Path,
 ) -> None:
-    manifest = _manifest_of(_job_root_with_licenses(tmp_path), tmp_path / "dist")
+    # A mixed-licence corpus is the share-alike OVERLAY, not the permissive core,
+    # so it packages only under the explicit opt-in (`_assert_permissive_core_only`).
+    manifest = _manifest_of(
+        _job_root_with_licenses(tmp_path),
+        tmp_path / "dist",
+        allow_restricted_licenses=True,
+    )
     licenses = manifest["licenses"]
     # The embedded SPDX registry maps every present id to its class.
     assert licenses["class_registry"] == {
@@ -258,3 +274,85 @@ def test_cli_package_reports_errors(
 
     assert exit_code == 2
     assert "error:" in capsys.readouterr().err
+
+
+# ── The permissive-core licence gate (113 US-3) ──────────────────────────────
+
+
+def _job_root_with_license(tmp_path: Path, spdx: str) -> Path:
+    """A minimal job root whose single node row carries *spdx*."""
+    root = tmp_path / "out" / "one"
+    _write(
+        root / "corpus" / "nodes" / "entities.tsv",
+        f"csid:ID\tname\tlicense\nc:1\tA\t{spdx}\n",
+    )
+    _write(root / "catalog.json", "{}\n")
+    return root
+
+
+@pytest.mark.parametrize(
+    ("spdx", "tier"),
+    [
+        ("CC-BY-SA-3.0", "share-alike"),
+        ("CC-BY-SA-4.0", "share-alike"),
+        ("CC-BY-NC-4.0", "non-commercial"),
+        ("CC-BY-NC-SA-4.0", "non-commercial"),
+    ],
+)
+def test_package_refuses_a_restricted_licence_by_default(
+    tmp_path: Path, spdx: str, tier: str
+) -> None:
+    # The published artifact is the permissive core a training consumer pulls, so
+    # a share-alike duty (or a non-commercial restriction) may not ride along.
+    with pytest.raises(PackageError) as excinfo:
+        package_corpus(_job_root_with_license(tmp_path, spdx), tmp_path / "dist")
+    assert f"holds a {tier} record" in str(excinfo.value)
+    assert spdx in str(excinfo.value)
+
+
+def test_package_refuses_a_restricted_licence_on_an_edge_too(tmp_path: Path) -> None:
+    root = tmp_path / "out" / "edgy"
+    _write(root / "corpus" / "nodes" / "entities.tsv", "csid:ID\tname\nc:1\tA\n")
+    _write(
+        root / "corpus" / "edges" / "edges.tsv",
+        ":START_ID\t:END_ID\tlicense\nc:1\tc:1\tCC-BY-SA-4.0\n",
+    )
+    _write(root / "catalog.json", "{}\n")
+    with pytest.raises(PackageError, match="holds a share-alike record"):
+        package_corpus(root, tmp_path / "dist")
+
+
+@pytest.mark.parametrize("spdx", ["CC0-1.0", "CC-BY-4.0", "", "unknown", "WTFPL"])
+def test_package_admits_core_unstamped_and_unknown_rows(
+    tmp_path: Path, spdx: str
+) -> None:
+    # `unknown` is the licence curation backlog, ratcheted on the corpus-tier
+    # report rather than gated here — refusing it would block every publication
+    # until the backlog is cleared.
+    result = package_corpus(_job_root_with_license(tmp_path, spdx), tmp_path / "dist")
+    assert result.archive.is_file()
+
+
+def test_the_overlay_opt_in_packages_a_share_alike_corpus(tmp_path: Path) -> None:
+    result = package_corpus(
+        _job_root_with_license(tmp_path, "CC-BY-SA-4.0"),
+        tmp_path / "dist",
+        allow_restricted_licenses=True,
+    )
+    assert result.archive.is_file()
+    assert result.licenses["records_by_class"] == {"share-alike": 1}
+
+
+def test_publish_corpus_applies_the_core_gate(tmp_path: Path) -> None:
+    # `publish_corpus` is what writes the release lugh pulls, so the gate has to
+    # hold there and not only on the lower-level packager.
+    from pinakes_engine.orchestrate.publish import publish_corpus
+
+    corpus = tmp_path / "corpus"
+    _write(
+        corpus / "nodes" / "entities.tsv",
+        "csid:ID\tname\tlicense\nc:1\tA\tCC-BY-SA-4.0\n",
+    )
+    _write(corpus / "edges" / "edges.tsv", ":START_ID\t:END_ID\nc:1\tc:1\n")
+    with pytest.raises(PackageError, match="holds a share-alike record"):
+        publish_corpus(corpus, tmp_path / "dist")

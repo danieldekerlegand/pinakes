@@ -90,6 +90,7 @@ def test_spatial_search_requires_two_numeric_coordinates(
 # ── The routes over a corpus ─────────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("no_engine_corpus")
 def test_global_search_answers_the_seeded_corpus(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:
@@ -113,6 +114,7 @@ def test_global_search_degrades_to_local_only_with_no_engine_corpus(
     assert all(result["source"] == "local" for result in body["results"])
 
 
+@pytest.mark.usefixtures("no_engine_corpus")
 def test_the_filter_params_are_echoed_and_applied(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:

@@ -68,6 +68,7 @@ def test_metrics_returns_the_canonical_document(unbuilt_client: TestClient) -> N
     assert payload["node_count"] == 3
 
 
+@pytest.mark.usefixtures("no_engine_corpus")
 def test_a_missing_corpus_is_503_available_false(unbuilt_client: TestClient) -> None:
     response = unbuilt_client.get("/api/graph/metrics")
 
@@ -308,6 +309,7 @@ def test_a_rejected_query_is_502_not_503(
 # ── Availability ─────────────────────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("no_engine_corpus")
 def test_status_reports_both_halves(
     unbuilt_client: TestClient, fake_graph: Any
 ) -> None:
@@ -322,6 +324,7 @@ def test_status_reports_both_halves(
     assert isinstance(payload["checkedAt"], int)
 
 
+@pytest.mark.usefixtures("no_engine_corpus")
 def test_status_is_200_even_with_both_halves_down(
     unbuilt_client: TestClient,
 ) -> None:

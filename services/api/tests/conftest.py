@@ -396,6 +396,20 @@ def corpus_env(corpus_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return corpus_root
 
 
+@pytest.fixture
+def no_engine_corpus(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Guarantee the engine layer finds **no** corpus, whatever is on disk.
+
+    The corpus path defaults to the gitignored `build/corpus`, so a test that
+    asserts the absent-corpus behaviour was really asserting "this developer has
+    never run `scripts/export-for-engine.ts`". That held until 113 US-1, whose
+    snapshot regeneration builds `build/corpus` as a matter of course — five tests
+    then failed locally and passed in CI, which is the worst way for a suite to be
+    wrong. Depend on this fixture instead of on the checkout's state.
+    """
+    monkeypatch.setenv(engine_corpus.CORPUS_ENV, "/nonexistent/corpus")
+
+
 # ── A fake Neo4j driver ──────────────────────────────────────────────────────
 #
 # The `neo4j` driver's own types are `Mapping`s over their properties, so the

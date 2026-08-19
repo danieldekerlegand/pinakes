@@ -1,18 +1,18 @@
 {
-  "schemaVersion": "1.3.0",
+  "schemaVersion": "1.4.0",
   "source": "pinakes",
   "nodeTypes": [
     {
       "type": "language",
       "label": "Language",
       "file": "nodes/language.tsv",
-      "count": 1099
+      "count": 8698
     },
     {
       "type": "language-family",
       "label": "LanguageFamily",
       "file": "nodes/language-family.tsv",
-      "count": 636
+      "count": 5243
     },
     {
       "type": "writing-system",
@@ -110,7 +110,7 @@
       "type": "descended-from",
       "token": "DESCENDS_FROM",
       "file": "edges/descended-from.tsv",
-      "count": 1683
+      "count": 13452
     },
     {
       "type": "split-from",
@@ -156,8 +156,8 @@
     }
   ],
   "totals": {
-    "nodes": 6849,
-    "edges": 5836,
+    "nodes": 19055,
+    "edges": 17605,
     "nodeTypes": 17,
     "edgeTypes": 8
   },
@@ -313,30 +313,30 @@
         "confidence",
         "license"
       ],
-      "total": 6849,
+      "total": 19055,
       "byType": [
         {
           "type": "language",
-          "count": 1099,
+          "count": 8698,
           "nonEmpty": {
-            "source": 1099,
-            "source_url": 576,
-            "source_query": 576,
-            "retrieved_at": 576,
-            "confidence": 1099,
-            "license": 1099
+            "source": 8698,
+            "source_url": 8175,
+            "source_query": 8175,
+            "retrieved_at": 8175,
+            "confidence": 8698,
+            "license": 8698
           }
         },
         {
           "type": "language-family",
-          "count": 636,
+          "count": 5243,
           "nonEmpty": {
-            "source": 636,
-            "source_url": 0,
-            "source_query": 0,
-            "retrieved_at": 0,
-            "confidence": 636,
-            "license": 636
+            "source": 5243,
+            "source_url": 4607,
+            "source_query": 4607,
+            "retrieved_at": 4607,
+            "confidence": 5243,
+            "license": 5243
           }
         },
         {
@@ -521,12 +521,12 @@
         }
       ],
       "nonEmpty": {
-        "source": 6849,
-        "source_url": 2066,
-        "source_query": 2562,
-        "retrieved_at": 2066,
-        "confidence": 6849,
-        "license": 6849
+        "source": 19055,
+        "source_url": 14272,
+        "source_query": 14768,
+        "retrieved_at": 14272,
+        "confidence": 19055,
+        "license": 19055
       }
     },
     "edge": {
@@ -538,18 +538,18 @@
         "confidence",
         "license"
       ],
-      "total": 5836,
+      "total": 17605,
       "byType": [
         {
           "type": "descended-from",
-          "count": 1683,
+          "count": 13452,
           "nonEmpty": {
-            "source": 1683,
+            "source": 13452,
             "source_url": 0,
-            "source_query": 704,
+            "source_query": 12473,
             "retrieved_at": 0,
-            "confidence": 1683,
-            "license": 1683
+            "confidence": 13452,
+            "license": 13452
           }
         },
         {
@@ -638,21 +638,21 @@
         }
       ],
       "nonEmpty": {
-        "source": 5836,
+        "source": 17605,
         "source_url": 0,
-        "source_query": 1103,
+        "source_query": 12872,
         "retrieved_at": 0,
-        "confidence": 5836,
-        "license": 5836
+        "confidence": 17605,
+        "license": 17605
       },
       "citationsWithoutCanonicalColumn": 0
     },
     "flags": [
-      "node.source_query: 2562/6849 rows preserve the original pinakes citation.",
-      "edge.source_url: 0/5836 edges carry a URL; left blank, never fabricated.",
-      "edge.retrieved_at: 0/5836 edges carry a retrieval timestamp; left blank, never fabricated.",
-      "edge.source_query: 1103/5836 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
-      "license: 6849/6849 nodes and 5836/5836 edges carry a stored SPDX license."
+      "node.source_query: 14768/19055 rows preserve the original pinakes citation.",
+      "edge.source_url: 0/17605 edges carry a URL; left blank, never fabricated.",
+      "edge.retrieved_at: 0/17605 edges carry a retrieval timestamp; left blank, never fabricated.",
+      "edge.source_query: 12872/17605 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
+      "license: 19055/19055 nodes and 17605/17605 edges carry a stored SPDX license."
     ]
   }
 }

@@ -4,8 +4,11 @@
 `scripts/export-for-engine.ts` still reads it to write the canonical
 `build/corpus/` TSVs. This module is the *dedup* reader only, and the two are
 pinned to each other by :func:`test_the_live_corpus_yields_the_recorded_totals`
-— 5,836 edges and 1,531 skips, which is what the TypeScript extracts from the
-same directory.
+— 17,605 edges and 1,531 skips, which is what the TypeScript extracts from the
+same directory. (It was 5,836 edges until the Glottolog 5.3 substrate ingest;
+the 11,769 new ones are the `descended-from` genealogy the 12,206 appended
+language + family rows carry. Skips did not move: every appended foreign key is
+resolved through the reconciliation, so none of them is a dangling endpoint.)
 
 The rest of the file is the per-rule coverage that number cannot give you: a
 count would stay right while a *direction* flipped.
@@ -23,7 +26,7 @@ from pinakes.paths import LEXICONS_RELPATH, repo_root
 #: What `extractAllCanonicalEdges("data/source/lexicons")` returns today. A
 #: change here is a change to the corpus or to the mapping, never to this file
 #: alone — regenerate on the TypeScript side and move both together.
-LIVE_EDGE_COUNT = 5836
+LIVE_EDGE_COUNT = 17605
 LIVE_SKIPPED_COUNT = 1531
 
 

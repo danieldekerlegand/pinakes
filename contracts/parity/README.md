@@ -60,3 +60,20 @@ today is specified by `GET /api/openapi.json`
 and covered by its own tests under `services/api/tests/`. The only legitimate
 edit here is a deletion — retiring a route the baseline promised, which is a
 decision to break a client, not a bookkeeping change.
+
+### The one recorded shape that has been widened, and why (113 US-1)
+
+`get-languages` recorded `timeOrigin` as `string`, because every one of the 1,099
+hand-curated language rows the Express app was recorded against happened to carry a
+date of origin. Glottolog does not publish one, so the 7,599 languoids the substrate
+ingest appended answer `null` — and the honest alternative, inventing a date to keep
+the recorded type, is the thing this repo's provenance rules exist to forbid. The
+fixture's `timeOrigin` is therefore now `string | null`, matching `nativeName`,
+`timeEnd`, `region` and `iso639_1`, which were already recorded that way.
+
+This is not the *narrowing* the rule above forbids. `contracts/types.ts` has always
+declared `timeOrigin?: string | null` on `Language`; the recording was accidentally
+never-null, not contractually never-null, and the widening makes the baseline
+describe the declared contract rather than one corpus's luck. Treat it as the bar for
+any future edit here: a recorded shape may only be widened to something the *client's
+own* type already tolerates, and the reason goes in this section.

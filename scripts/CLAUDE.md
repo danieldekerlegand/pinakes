@@ -510,6 +510,70 @@ TSV is the network-free source of truth the write-back + gate replay — CI neve
   `edgesWithUnresolvedEndpoint` ratchet never regresses). Build a `qid → minted-id` map in a first
   pass, then resolve the FK columns in a second pass.
 
+## Engine-derived additions — `acquire-glottolog-additions.ts` (113 US-1)
+
+A third shape of additions producer, for a domain whose acquisition is an **engine ingest**
+rather than a SPARQL query. The networked step is upstream and human-side (download a CLDF
+release → `engine/scripts/prepare_glottolog_release.py` → `pinakes_engine run
+inputs/jobs/glottolog.yml`); this script reads the **built, gitignored corpus**
+(`engine/out/<job>/corpus/nodes/*.tsv`) and curates it into the committed
+`scripts/data/*-additions.tsv` that `--add-rows` replays. Reusable rules it encodes:
+
+- **Reconcile in the producer, not only in `--add-rows`.** `buildCultureAdditions` silently
+  *skips* a candidate whose normalised name already exists (`duplicate-name`), so a producer
+  that emits everything leaves an unexplained gap between `candidates` and `added`. Applying
+  the same cascade **and** the write-back's own `normaliseName` up front made both runs report
+  `0 skipped, 0 conflicts` — every withholding is counted in the producer's own report instead.
+- **Resolve every foreign key through the reconciliation.** A child row's FK must point at the
+  *lexicon id* of its parent — the parent's existing curated id when it matched, the minted id
+  when it is new, **blank** when the parent was withheld. Emitting the upstream key (here a
+  glottocode) raw would dangle for any parent that already existed under a curated id.
+- **A blank FK beats a guessed one.** An ambiguous parent yields a blank cell (a missing edge),
+  never a best-effort match; the count is reported so the loss is visible.
+- Ids still dedup **corpus-wide** (the `ambiguousPinakesIds` ratchet keys on the raw
+  `pinakes_id` across every node type), and the reader must strip Neo4j header suffixes
+  (`csid:ID` → `csid`) and lift unmapped CLDF columns back out of the node `extra` overflow.
+
+### Two more of the same shape — `acquire-language-range-additions.ts` / `acquire-dbpedia-influence-additions.ts` (113 US-2)
+
+Both follow the rules above. What they add:
+
+- **GOTCHA — the engine's corpus TSVs are ESCAPED; decode before `JSON.parse`.**
+  `engine/src/pinakes_engine/schema/tsvio.py` writes every cell through a lossless escape
+  (`\` → `\\`, TAB → `\t`, CR/LF likewise). The Glottolog producer never noticed because its
+  `extra` overflow held plain strings. The range producer's overflow holds **nested JSON**
+  (the geometry), whose quotes arrive as `\\"` — so a raw `JSON.parse` of the overflow cell
+  throws, `overflowOf` falls back to `{}`, and every row reads as "no geometry" **silently**
+  (the first run emitted 0 rows from a 4,062-row corpus and reported success). `decodeCell`
+  reverses the escape in a single left-to-right scan; copy it into any new corpus reader.
+- **An `attribute` target lexicon has no `name` column, but the write-back still needs a
+  unique name.** `buildCultureAdditions` skips a candidate whose `name` is blank (`invalid`)
+  or whose normalised name repeats (`duplicate-name`) — even when the target has no such
+  column to write it to. So a producer for `language-range-polygons.tsv` /
+  `cultural-lineages.tsv` must synthesise a name that is unique **per row**, from the keys
+  (`"Aari speaker area (aari1239)"`, `"influenced-by <source> <target>"`), or the batch
+  silently loses its second row for every repeated label.
+- **Never stamp `wikidata_qid` on an EDGE row.** The write-back dedups on that column, so an
+  edge row carrying its subject's QID makes that subject's *second* edge read as a
+  `duplicate-qid` skip. Edge rows leave it blank; their identity is the endpoint pair.
+- **Skip, never displace.** The range producer skips a language that already carries a
+  curated polygon of the same `range_type`; the influence producer skips an ordered pair
+  `cultural-lineages.tsv` already relates under *any* type. Both count the skip.
+- **A geometry ingest is a size decision, and it belongs in the prepare step.**
+  `engine/scripts/prepare_glottography_release.py` simplifies (Douglas–Peucker + rounding)
+  at a stated tolerance and stamps `simplified_tolerance_degrees` on every feature, which
+  the producer copies into the row's `notes`. 93 MB → 7 MB with 12.35% of the positions
+  retained; a transformation this large has to be legible in the corpus, not just in a
+  commit message.
+
+**GOTCHA — `coverage-report.ts` used to write to the wrong directory.** Its `JSON_OUT`/`MD_OUT`
+still pointed at a flat `docs/` from before the Diátaxis split, so every run since produced a
+second, *untracked* pair and left the committed
+`docs/reference/coverage-report.json` + `docs/explanation/coverage-report.md` stale (its sibling
+`corpus-tier-report.ts` was already correct). Fixed in 113 US-1. If you add another report
+writer here, copy `corpus-tier-report.ts`'s constants, and check `git status` after the first
+run — an untracked output file beside a tracked one of the same name is the tell.
+
 ## Curated (non-networked) additions — `curate-route-additions.ts` (US-003)
 
 Not every domain is bulk-acquirable. Migration & trade routes need real **geometry** (a GeoJSON
@@ -534,15 +598,23 @@ per-record cell map (never hand-type TSV with many JSON columns — one stray ta
   `NOT_TRADE_GOODS` is the explicit escape for non-commodities (tr-026's "royal dispatches" is
   correspondence; it belongs in the route `description`, which already carries it).
 - **GOTCHA — a node-lexicon row change cascades into the private `lugh` repo, not just `docs/`.**
-  The two-snapshot rule below is incomplete: five more committed manifests are built from the live
-  corpus and asserted against a fresh build by lugh's tests — they moved there with the `ml/`
-  workspace (`docs/explanation/LUGH-EXTRACTION-PLAN.md`). After changing any node lexicon, regenerate them
-  **in your lugh checkout**: `pinakes-export-triples`, `pinakes-export-verbalizations`,
-  `pinakes-export-kgqa`, then `pinakes-export-queries`, then `pinakes-eval-kgqa` — **in that
-  order**, because the later ones read the splits the earlier ones write. Their tests are
-  `skipif(not <export_dir>.exists())`, so in a checkout that has never run the export they
-  silently **skip** and a stale manifest looks green; running the export is what un-gates them.
-  Nothing in pinakes's own gate covers this — the cascade is now cross-repo.
+  The two-snapshot rule below is incomplete: **six** more committed manifests are built from the
+  live corpus and asserted against a fresh build by lugh's tests — they moved there with the `ml/`
+  workspace (`docs/explanation/LUGH-EXTRACTION-PLAN.md`). After changing any node lexicon, point
+  `$LUGH_CORPUS_DIR` at this repo's `build/corpus` and regenerate them **in your lugh checkout**:
+  `lugh-export-triples`, `lugh-export-verbalizations`, `lugh-export-kgqa`, then
+  `lugh-export-queries`, then `lugh-eval-kgqa` — **in that order**, because the later ones read
+  the splits the earlier ones write — plus `lugh-export-scallop`. Their tests are
+  `skipif(not corpus_available())`, so in a checkout that has never pulled a corpus they silently
+  **skip** and a stale manifest looks green; pointing `$LUGH_CORPUS_DIR` at a corpus is what
+  un-gates them. Nothing in pinakes's own gate covers this — the cascade is cross-repo.
+  Two corrections 113 US-3 measured while running it, both of which cost a red test:
+  **the console scripts are `lugh-*`, not `pinakes-*`** (renamed by lugh's `chief/370` US-2 —
+  `docs/reference/console-script-rename.md` over there; the `pinakes-*` spellings no longer
+  exist), and **`lugh-export-scallop` is the sixth** — `manifests/scallop-export-manifest.json`
+  is built from the same live corpus and was the one red manifest after the documented five had
+  been regenerated. The full run record, with before/after counts, is
+  [`docs/explanation/lugh-corpus-cascade.md`](../docs/explanation/lugh-corpus-cascade.md).
 - **`--add-rows` now also ensures a `sources` column.** `buildCultureAdditions` calls
   `ensureColumns(target, [...ADDITION_PROVENANCE_COLUMNS, "sources"])`, so a target lexicon with no
   citation column today (migration-routes / trade-routes) gets one, and every appended row records
