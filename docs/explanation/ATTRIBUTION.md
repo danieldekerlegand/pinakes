@@ -47,7 +47,7 @@ explorer detail panel + graph search results surface the tier alongside the prov
 
 These sources break the Wikidata-only dependency (Phase 4 of the neurosymbolic roadmap). They
 are **graph-corpus** ingests — they land as nodes/edges in the pinakes-engine corpus (via the
-tabular-dump / kaikki adapters under `engine/`), **not** as `data/source/lexicons/*.tsv`
+tabular-dump / cldf-dump / kaikki adapters under `engine/`), **not** as `data/source/lexicons/*.tsv`
 rows — so they never touch curated lexicon values. Each is ingested category-only with a
 per-record SPDX `license` on every node (schema v1.1), which is what lets the packaged corpus
 partition by licence class (see *License-partitioned redistribution* below).
@@ -56,6 +56,7 @@ partition by licence class (see *License-partitioned redistribution* below).
 | --- | --- | --- | --- | --- | --- |
 | **Glottolog** languoid catalogue (CLDF) | v5.x CLDF release | `CC-BY-4.0` | Attribute Glottolog | Languoids as `Language`/`LanguageFamily` nodes with `DESCENDS_FROM` hierarchy | `categories/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../../engine/docs/glottolog-reconciliation.md) |
 | **WALS** (World Atlas of Language Structures, CLDF) | 2020 CLDF release | `CC-BY-4.0` | Attribute WALS | Structural typology feature-facts keyed by glottocode | `categories/wals.yml`; [`docs/wals-phoible-reconciliation.md`](../../engine/docs/wals-phoible-reconciliation.md) |
+| **Grambank** grammatical features (CLDF) | v1.0 CLDF release (`grambank/grambank` v1.0.2) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Grambank | 195 binary/ordinal feature-facts x 2,467 languoids = **441,663 datapoints**, keyed by glottocode (the release ships **no** ISO 639-3 codes) | `categories/grambank.yml`, `jobs/grambank.yml`; [`docs/grambank-reconciliation.md`](../../engine/docs/grambank-reconciliation.md) |
 | **PHOIBLE** phoneme inventories (CLDF) | 2.0.1 CLDF release | `CC-BY-SA-3.0` ⚠ share-alike (re-verified — see *CLDF release licence verification* below) | Attribute PHOIBLE **and** re-license derivatives share-alike | Phoneme-inventory facts keyed by glottocode | `categories/phoible.yml`; same report as WALS |
 | **Lexibank — ABVD** (Austronesian Basic Vocabulary Database, CLDF) | CLDF release | `CC-BY-4.0` (per-dataset — Lexibank varies) | Attribute ABVD | `Wordform` facts + `COGNATE_WITH` cognate stars; ≥ 500 distinct languages | `categories/lexibank-abvd.yml`, `schema/lexibank_licenses.py`; [`docs/lexibank-reconciliation.md`](../../engine/docs/lexibank-reconciliation.md) |
 | **kaikki.org** parsed Wiktionary (wiktextract, JSONL) | rolling extract | `CC-BY-SA-3.0` ⚠ share-alike (dual GFDL) | Attribute Wiktionary contributors **and** re-license derivatives share-alike | Etymology edges: `DERIVED_FROM` / `BORROWED_FROM` / `COGNATE_WITH` | `acquire/kaikki.py`, `categories/kaikki.yml`; [`docs/kaikki-reconciliation.md`](../../engine/docs/kaikki-reconciliation.md) |

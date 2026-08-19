@@ -38,9 +38,9 @@ and the published alternatives are better resourced than we are:
 | Dataset | Scale | Licence | Status here |
 |---|---|---|---|
 | **Glottolog** (CLDF) | ~8,600 language-level languoids inside ~26k total | `CC-BY-4.0` | adapter `107`, run `113` |
-| **Grambank** (CLDF) | 195 features × 2,400+ languages | `CC-BY-4.0` | **not ingested** → `118` |
+| **Grambank** (CLDF) | 195 features × 2,467 languoids (441,663 datapoints) | `CC-BY-4.0` (verified from the release's own `dc:license`, `118` US-1) | ✅ shipped in `118` US-2 — `categories/grambank.yml` on the `cldf-dump` adapter; `engine/docs/grambank-reconciliation.md` |
 | **WALS** (CLDF) | 192 features × 2,600+ languages | `CC-BY-4.0` | ✅ shipped |
-| **PHOIBLE** (CLDF) | 3,000+ languages | data `CC-BY-SA-3.0` ⚠ *repo is GPL-3.0 — verify the split* | ✅ shipped; split to re-verify in `118` |
+| **PHOIBLE** (CLDF) | 3,000+ languages | data `CC-BY-SA-3.0` (kept — the GPL-3.0 is on the *code* repo `phoible/dev`; split resolved in `118` US-1) | ✅ shipped |
 | **Concepticon** | concept-set catalogue | ⚠ **no SPDX on the repo — verify before ingest** | informal today → `118` |
 | **Lexibank / ABVD** (CLDF) | ≥500 languages | `CC-BY-4.0` (per-dataset) | ✅ shipped |
 | **wiktextract / kaikki** | etymologies | `CC-BY-SA-3.0` ⚠ share-alike propagates | ✅ shipped |

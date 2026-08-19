@@ -1,0 +1,7 @@
+ID,Name,Grambank_ID_desc,Informativity
+GB020,Are there definite or specific articles?,GB020 ARTDef,definitearticles
+GB021,Do indefinite nominals commonly have indefinite articles?,GB021 ARTIndef,indef
+GB051,Is there a gender/noun class system where sex is a factor in class assignment?,GB051 GenderSex,gendersex
+GB052,Is there a gender/noun class system where shape is a factor in class assignment?,GB052 GenderShape,gendershape
+GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,GB053 GenderAnimacy,genderanimacy
+GB054,Is there a gender/noun class system where plant status is a factor in class assignment?,GB054 GenderPlants,genderplant

@@ -1,0 +1,29 @@
+# Grambank typology corpus job — acquire + normalize + stitch the Grambank v1.0
+# grammatical-feature catalogue into a graph-side corpus. Run with:
+#   uv run pinakes_engine run jobs/grambank.yml
+#
+# Ingests categories/grambank.yml (CC-BY-4.0, verified in schema/cldf_licenses.py)
+# straight from the release's CLDF StructureDataset via the reusable cldf-dump
+# adapter — one **Typology** attribute-fact node per (language, feature) datapoint,
+# keyed by the language's glottocode. Like WALS/PHOIBLE this is enrichment: the join
+# to the language lexicon is a reconciliation (schema/typology_reconcile.py, driver
+# scripts/reconcile_grambank.py), NOT a graph descent edge.
+#
+# Grambank gets its own job rather than joining jobs/typology.yml because its scale
+# is a different order (441,663 datapoints vs the WALS/PHOIBLE fixture slices) and
+# because it opts out of fuzzy entity resolution in its category spec — keeping the
+# two jobs separate keeps the WALS/PHOIBLE corpus byte-stable while Grambank is
+# rebuilt. Points at the committed fixture slice by default (network-free); repoint
+# the category's source.query at a full `grambank/grambank` CLDF checkout to build
+# the whole catalogue. Output lands under out/grambank/ (gitignored).
+#
+# min_component_fraction is relaxed to 0.0 for the same reason as jobs/typology.yml:
+# typology facts are disjoint per-language attribute stars (each links only to its
+# synthetic type/category hubs), so the corpus legitimately fragments — the language
+# join is the reconciliation, not descent connectivity.
+name: grambank
+description: Grambank grammatical-feature facts, language-keyed by glottocode.
+categories:
+  - ../categories/grambank.yml
+output_root: ../../out/grambank
+min_component_fraction: 0.0

@@ -1,0 +1,23 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/csvw",
+    {
+      "@language": "en"
+    }
+  ],
+  "dc:conformsTo": "http://cldf.clld.org/v1.0/terms.rdf#StructureDataset",
+  "dc:title": "Grambank v1.0",
+  "dc:identifier": "https://grambank.clld.org",
+  "dc:license": "https://creativecommons.org/licenses/by/4.0/",
+  "tables": [
+    {
+      "url": "languages.csv"
+    },
+    {
+      "url": "parameters.csv"
+    },
+    {
+      "url": "values.csv"
+    }
+  ]
+}

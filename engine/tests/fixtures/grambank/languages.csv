@@ -1,0 +1,5 @@
+ID,Name,Macroarea,Latitude,Longitude,Glottocode,ISO639P3code,provenance,Family_name,Family_level_ID,Language_level_ID,level,lineage
+stan1293,English,Eurasia,53.0,-1.0,stan1293,,JG-JLA-IC_stan1293.tsv,Indo-European,indo1319,stan1293,language,indo1319/clas1257/germ1287/nort3152/west2793/nort3175/angl1264/angl1265/late1254/merc1242/macr1271
+mand1415,Mandarin Chinese,Eurasia,40.0209,116.228,mand1415,,MY-JG_mand1415.tsv,Sino-Tibetan,sino1245,mand1415,language,sino1245/sini1245/clas1255/midd1354/nort3155/mand1471
+hawa1245,Hawaiian,Papunesia,19.6297,-155.43,hawa1245,,NP_hawa1245.tsv,Austronesian,aust1307,hawa1245,language,aust1307/mala1545/cent2237/east2712/ocea1241/cent2060/east2445/poly1242/nucl1485/nort3246/solo1260/cent2298/east2449/cent2062
+abad1241,Abadi,Papunesia,-9.03389,146.992,abad1241,,JLA_abad1241.tsv,Austronesian,aust1307,abad1241,language,aust1307/mala1545/cent2237/east2712/ocea1241/west2818/papu1253/peri1258/cent2070/west2850

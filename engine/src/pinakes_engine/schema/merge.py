@@ -106,6 +106,11 @@ def merge_rows(
     cluster is merged into one row, and singletons pass through unchanged. The
     output preserves input order by each cluster's earliest member.
 
+    A *fuzzy_threshold* of ``1.0`` disables the fuzzy pass entirely (identical
+    names are already linked by the exact-name pass), which is how a category of
+    **attribute facts** rather than entities opts out of entity resolution — see
+    :func:`~pinakes_engine.schema.pipeline.category_fuzzy_threshold`.
+
     A merge is also refused across a **containment partition** boundary
     (:func:`~pinakes_engine.orchestrate.tiers.containment_partition`), so a
     contained-tier row — a generated Insimul world's entity, a personal-tier fact
@@ -122,7 +127,12 @@ def merge_rows(
     _link_by_exact_key(clusters, materialized, _qid, MergeReason.WIKIDATA_QID)
     _link_by_exact_key(clusters, materialized, _getty, MergeReason.GETTY_ID)
     _link_by_exact_key(clusters, materialized, _name_key, MergeReason.EXACT_NAME)
-    _link_by_fuzzy_name(clusters, materialized, fuzzy_threshold)
+    # ``1.0`` asks for identical names only — which the exact-name pass above has
+    # already linked — so the fuzzy pass is skipped outright rather than run with
+    # a threshold nothing can clear. That is how an attribute-fact category opts
+    # out of entity resolution (``pipeline.category_fuzzy_threshold``).
+    if fuzzy_threshold < 1.0:
+        _link_by_fuzzy_name(clusters, materialized, fuzzy_threshold)
 
     groups: dict[int, list[int]] = {}
     for index in range(len(materialized)):

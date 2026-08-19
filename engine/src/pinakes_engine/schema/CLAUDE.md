@@ -163,6 +163,59 @@ class). Driver `scripts/reconcile_typology.py`; committed summary
   `license` column (via `_carry_provenance`), so the corpus is queryable by licence
   class. `typology_reconcile`'s `facts_by_license` is the coverage proof.
 
+## Grambank: when neither typology lever works (`categories/grambank.yml`, 118 US-2)
+
+Grambank v1.0 (195 grammatical features x 2,467 languoids, 441,663 datapoints) is the same
+attribute-fact ingest as WALS — one **Typology** node per (language, feature), keyed by
+glottocode — but it rides the reusable **`cldf-dump`** adapter straight off the release's
+StructureDataset (no denormalisation step, unlike `wals.yml`/`phoible.yml`, which predate
+106). It is also the source that proved **both** WALS/PHOIBLE levers above can fail at once,
+so read this before adding the next typology category:
+
+- **Lever 1 is unavailable: Grambank ships no ISO 639-3 codes.** Its `languages.csv`
+  *declares* `ISO639P3code` and leaves it empty for all 2,467 languages (`ID` == `Glottocode`
+  is the only language key). So `lang` is blank on every node and the `(:LABEL, lang)` fuzzy
+  block degenerates to ONE block over the whole ingest. Never assume a CLDF column that
+  exists is populated — check, and pin the check
+  (`test_grambank_category.py::test_grambank_v1_ships_no_iso_codes_so_lang_is_blank` fails
+  the day upstream fills it).
+- **Lever 2 is impossible: the feature names are near-twins by construction.** Grambank
+  features are survey questions differing by one word ("…where **sex** is a factor in class
+  assignment?" GB051 / "…**shape**…" GB052 / "…**animacy**…" GB053 / "…**plant status**…"
+  GB054). Measured over the real 195 parameters at the 0.85 Jaro floor: **94** of them
+  fuzzy-merge with another under the WALS-style `"<Feature>: <Value>"` name, and neither the
+  bare `GB0NN` id (1,852 merged pairs — short ids lose to digit permutations) nor the
+  `Grambank_ID_desc` mnemonic (63) is better. There is no "distinct enough" name here.
+
+Two knobs, both category-only, replace them:
+
+1. **`field.name: ID`** — Grambank's own **valueset id** (`GB020-stan1293`, the id behind
+   `grambank.clld.org/valuesets/GB020-stan1293`). Unique per (language, feature) *by
+   construction*, so the exact-name pass and the csid mint (which anchors a source-less node
+   on `(name, lang)`) cannot collide even with `lang` blank. The readable payload is not
+   lost: the adapter still sets `parameter_name` + `value`, and every unmapped column rides
+   into the `extra` overflow.
+2. **`fuzzy_threshold: "1.0"`** — the new third lever, `pipeline.category_fuzzy_threshold`.
+   A category declares it in `source.params`; `normalize_records` defaults to it, and
+   `merge_rows` **skips the Splink pass entirely** at 1.0 (identical names are already linked
+   by the exact-name pass). This is the honest statement for *any* attribute-fact category:
+   two facts are never the same thing however alike their labels read, so entity resolution
+   does not apply to them. It is also what makes a 441k-row ingest tractable.
+
+The counterfactual is a test, not a claim: the same committed 24-datapoint fixture collapses
+to **3** nodes under the WALS-style spec
+(`test_the_wals_style_spec_would_lose_most_of_the_same_fixture`). Coverage driver
+`scripts/reconcile_grambank.py` (reuses `typology_reconcile.build_coverage`); committed
+summary `docs/grambank-reconciliation.md`.
+
+- **A raw U+2028 in a source value used to destroy the acquire→normalize round-trip.**
+  `record_to_jsonl` writes with `ensure_ascii=False`, so U+2028 / U+2029 / U+0085 stay raw —
+  legal inside a JSON string, but `str.splitlines()` breaks on them, and
+  `pipeline.read_raw_records` used to split that way. One Samoan example sentence in Grambank
+  (`GB301-samo1305`) was enough to fail the whole 441k-row normalize stage. The reader now
+  splits on `\n` alone: **JSON Lines is newline-delimited, so never parse it with
+  `splitlines()`.**
+
 ## Lexibank wordlists + COGNATE_WITH cognate stars (`lexibank_reconcile.py`, US-003)
 
 A Lexibank CLDF **wordlist** (ABVD) is the same attribute-fact ingest as WALS/PHOIBLE —

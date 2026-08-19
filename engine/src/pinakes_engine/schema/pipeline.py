@@ -68,6 +68,13 @@ PINAKES_EXPORT_ADAPTER = "pinakes-export"
 #: preserve csids verbatim, no dedup re-mint. See :func:`_normalize_insimul`.
 INSIMUL_EXPORT_ADAPTER = "insimul"
 
+#: ``source.params`` key a category uses to override the dedup fuzzy-name
+#: threshold. ``1.0`` means "identical names only", which the exact-name pass
+#: already covers, so it turns fuzzy entity resolution **off** for that category
+#: — the setting an *attribute-fact* ingest wants (see
+#: :func:`category_fuzzy_threshold`).
+FUZZY_THRESHOLD_PARAM = "fuzzy_threshold"
+
 
 class PipelineError(ValueError):
     """Raised when raw records cannot be read or laid out as TSV."""
@@ -92,6 +99,15 @@ def read_raw_records(path: str | Path) -> list[RawRecord]:
     Each non-blank line is a ``{"fields": {...}, "provenance": {...}}`` object
     (the shape :func:`pinakes_engine.acquire.writer.record_to_jsonl` emits).
 
+    Lines are split on ``\\n`` alone, never with :meth:`str.splitlines`: JSON
+    Lines is newline-delimited by definition, and ``splitlines`` also breaks on
+    U+2028 / U+2029 / U+0085 and the vertical-tab family — which are *legal*
+    inside a JSON string and which ``json.dumps(ensure_ascii=False)`` therefore
+    leaves raw. A single U+2028 in one source comment (Grambank v1.0 has one, in
+    a Samoan example sentence) would otherwise truncate that record and fail the
+    whole normalize stage. ``read_text`` opens in universal-newline mode, so
+    ``\\r\\n`` has already become ``\\n`` by here.
+
     Raises:
         PipelineError: If the file is unreadable, a line is not JSON, or a
             record is missing its ``fields`` / ``provenance``.
@@ -102,7 +118,7 @@ def read_raw_records(path: str | Path) -> list[RawRecord]:
     except OSError as exc:
         raise PipelineError(f"cannot read raw records {path}: {exc}") from exc
     records: list[RawRecord] = []
-    for lineno, raw in enumerate(text.splitlines(), start=1):
+    for lineno, raw in enumerate(text.split("\n"), start=1):
         line = raw.strip()
         if not line:
             continue
@@ -140,13 +156,49 @@ def _record_from_obj(obj: object, path: Path, lineno: int) -> RawRecord:
     )
 
 
+def category_fuzzy_threshold(
+    category: CategorySpec, *, default: float = DEFAULT_FUZZY_THRESHOLD
+) -> float:
+    """The dedup fuzzy-name threshold *category* asks for (*default* when unset).
+
+    Most categories acquire **entities**, where two rows with near-identical
+    names usually are one thing, so the default 0.85 floor is right. An
+    *attribute-fact* category (WALS/Grambank typology, PHOIBLE segments, Lexibank
+    forms) acquires **facts about** a language instead: two facts are never the
+    same thing however alike their labels read, and a systematic fact-naming
+    scheme makes them read very alike indeed. Such a category sets
+    ``source.params.fuzzy_threshold: "1.0"`` — identical names only, which the
+    exact-name pass already handles — so no fuzzy pass runs and no fact is
+    collapsed into another.
+
+    Raises:
+        PipelineError: If the value is not a number in ``[0, 1]``.
+    """
+    raw = category.source.params.get(FUZZY_THRESHOLD_PARAM)
+    if raw is None or not str(raw).strip():
+        return default
+    try:
+        value = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise PipelineError(
+            f"category {category.id!r}: source.params.{FUZZY_THRESHOLD_PARAM} "
+            f"must be a number between 0 and 1, got {raw!r}"
+        ) from exc
+    if not 0.0 <= value <= 1.0:
+        raise PipelineError(
+            f"category {category.id!r}: source.params.{FUZZY_THRESHOLD_PARAM} "
+            f"must be between 0 and 1, got {value}"
+        )
+    return value
+
+
 def normalize_records(
     records: Iterable[RawRecord],
     category: CategorySpec,
     *,
     reconciler: WikidataReconciler | None = None,
     getty_index: GettyIndex | None = None,
-    fuzzy_threshold: float = DEFAULT_FUZZY_THRESHOLD,
+    fuzzy_threshold: float | None = None,
 ) -> NormalizationResult:
     """Run *records* through map → anchor → reconcile → dedup → edges.
 
@@ -155,6 +207,11 @@ def normalize_records(
     returned rows are unsorted — :func:`write_result` imposes the canonical
     order on write.
 
+    *fuzzy_threshold* defaults to whatever the category declares
+    (:func:`category_fuzzy_threshold`), so a fact ingest can turn fuzzy entity
+    resolution off in its own spec rather than at every call site; passing a
+    value here overrides the spec.
+
     A pinakes export category (``source.params.adapter ==
     ``pinakes-export``) takes a shorter path: its records already ship the
     canonical shape (their own ``:LABEL`` / ``csid`` / ``:TYPE``), so they are
@@ -162,6 +219,8 @@ def normalize_records(
     split into nodes and edges, and the nodes are deduped — no field rename,
     anchoring, reconciliation, or category/type synthesis.
     """
+    if fuzzy_threshold is None:
+        fuzzy_threshold = category_fuzzy_threshold(category)
     # Licence admission precedes mapping, deduplication, linking, and write-back.
     # Insimul is the deliberate exception: its proprietary unknown licence remains
     # in a contained synthetic partition and is blocked by the publication gate.

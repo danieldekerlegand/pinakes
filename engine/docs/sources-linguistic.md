@@ -16,6 +16,7 @@ existing acquisition stack.
 | **Glottolog** 5.x | ~26k languoids; full genealogical family trees; glottocodes + ISO 639-3 | CLDF StructureDataset (CSV, tab/comma); GitHub + Zenodo dumps | CC-BY-SA 3.0 | Dump adapter (not yet built — `chief/107`, proposed) |
 | **Wikidata** language-family properties | Languages, families, proto-languages as items; lexemes for etymology | SPARQL → native TSV/CSV/JSON | CC0 1.0 | **Yes** — existing `wikidata-sparql` adapter |
 | **WALS** (2020) | ~2.6k languages × ~190 structural features (phonology/grammar/lexicon) | CLDF StructureDataset (CSV); GitHub + Zenodo dumps | CC-BY 4.0 | **Yes** — shipped dump adapter (US-002; see Decision §3) |
+| **Grambank** v1.0 | 195 binary/ordinal grammatical features × 2,467 languoids = 441,663 datapoints; glottocode-keyed (**no ISO 639-3 codes**) | CLDF StructureDataset (CSV); GitHub + Zenodo | CC-BY 4.0 | **Yes** — shipped on the reusable `cldf-dump` adapter, category-only (118 US-2) |
 | **PHOIBLE** 2.0 | ~3k inventories, ~2.1k languages; segment/phoneme inventories | CLDF dataset (CSV); GitHub + Zenodo dumps | CC-BY-SA 3.0 | **Yes** — shipped dump adapter (US-002; see Decision §3) |
 | **Lexibank** wordlists (e.g. ABVD) | Concept/form wordlists across languages, many with expert cognate judgements; ABVD alone spans ~1,050 glottocodes | CLDF Wordlist (CSV); GitHub + Zenodo dumps | Per-dataset (mostly CC-BY 4.0) | Dump adapter — category-only |
 | **Wiktionary** etymology (via **kaikki.org** / wiktextract) | Broad cross-language etymologies/cognates/borrowings — the template vocabulary machine-parsed to structured JSON | kaikki.org JSONL (one object per word sense group) | CC-BY-SA 3.0 + GFDL | **Yes** — `kaikki` JSONL adapter |
@@ -48,6 +49,23 @@ themselves yield the linguistic *edges*. Both are clean CLDF/CSV dumps; WALS is
 CC-BY 4.0, PHOIBLE CC-BY-SA 3.0. **Both shipped** as dump-adapter ingests
 (US-002 — Decision §3 records them done), so of the CLDF trio only Glottolog's
 adapter remains to build (`chief/107`).
+
+### Grambank
+WALS's natural partner: the same glottocode key, a different question set. Grambank v1.0
+codes 195 **binary/ordinal grammatical** features over 2,467 languoids — 441,663 datapoints,
+the largest open typological release — and ships as a plain CLDF StructureDataset, so it is a
+category-only ingest on the reusable `cldf-dump` adapter (`categories/grambank.yml` +
+`jobs/grambank.yml`), with no denormalisation step. Like WALS it is enrichment: each
+datapoint is a `Typology` attribute-fact node keyed by glottocode, and the language join is a
+reconciliation, not a descent edge.
+
+Two Grambank-specific traps, both documented with their measurements in
+`docs/grambank-reconciliation.md`: the release ships **no ISO 639-3 codes at all** (the
+`ISO639P3code` column exists and is empty for every language), and its feature names are
+survey questions differing by one word, so *no* name synthesised from them survives the
+dedup's fuzzy pass. The category therefore names each fact by Grambank's own **valueset id**
+(`GB020-stan1293`) and turns fuzzy entity resolution off (`fuzzy_threshold: "1.0"`) — the
+setting any attribute-fact ingest should carry.
 
 ### Lexibank wordlists (ABVD)
 Lexibank aggregates hundreds of independently-published CLDF **wordlist** datasets
@@ -112,4 +130,5 @@ language nodes to Glottolog), `P5238` `combines lexemes`, `P5920` `root`.
 - Wikidata `derived from lexeme` (P5191) — <https://www.wikidata.org/wiki/Property:P5191>
 - Wikidata `mode of derivation` (P5886) — <https://www.wikidata.org/wiki/Property:P5886>
 - WALS CLDF — <https://github.com/cldf-datasets/wals>
+- Grambank CLDF — <https://github.com/grambank/grambank>, portal <https://grambank.clld.org>
 - PHOIBLE — <https://en.wikipedia.org/wiki/PHOIBLE>, CLDF <https://github.com/cldf-datasets/phoible>
