@@ -26,8 +26,8 @@
         "The applicable gates pass: `uv run --all-packages pytest services/api/tests`, `uv run --all-packages ruff check services/api`, `uv run --directory services/api --all-packages mypy`.",
         "`bun run check:contracts` passes if the capability-manifest/contract source changed."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Gate PASS end to end: bun run check + check:scripts, vitest 2632 passed/8 skipped, engine 2286 passed/41 skipped, services/api 2101 passed (38 of them the new tests/test_grants.py), ruff clean, mypy 'no issues found in 251 source files', check:contracts in sync. New kcb/grants.py verifies a presented grant against the agora grant issuer's published key set (agora/grants \u2014 the 67-kcb-grant-issuer dep is BUILT, tasks/chief/completed/): ed25519 over the issuer's own canonical bytes, rotation honoured through each key's not_after overlap, refusals graded 403/422 in the issuer's vocabulary. Gated surfaces are the invocation verbs (/api/kcb/{fetch,subscribe} + MCP tools/call, grant in per-call _meta per KCB 4.1 or on X-Koine-Grant); describe surfaces stay open per KCB 3. Required scope is read off the manifest's x_grant, so enforcement cannot drift from auth.grants_required. Enforcement is active exactly when an issuer key source is configured, then fails closed; /api/kcb/status reports it. Manifest authNote rewritten + manifestVersion 0.4.0 -> 0.5.0, so check:contracts was re-run after gen:contracts."
     },
     {
       "id": "US-2",

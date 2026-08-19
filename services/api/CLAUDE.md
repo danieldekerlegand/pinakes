@@ -364,6 +364,52 @@ that serves three approximately.
   with no languages. Every recorded request is required to be side-effect free, so that read
   is safe — do not extend it to anything that writes.
 
+## Grant enforcement on the bus — `kcb/grants.py` + `routers/_grant.py` (pinakes:111 US-1)
+
+The KCB §5 gate. `auth.grants_required` used to fix the grant *shape* and stop there; a
+presented grant is now verified against the control-plane host's grant issuer (agora's
+`grants/` service) before any capability is invoked. Full contract in
+`docs/reference/capability-bus.md` § "Grant enforcement (KCB §5)".
+
+- **This repo enforces and never mints.** The issuer's own README draws the line — *"nothing
+  here enforces anything, and nothing there mints anything"* — and this module is the third
+  relying party, beside agora's `apr_grant.erl` and `agora_trainer.grant`. Do not grow an
+  issuance, rotation or attenuation path here; a grant this service minted would be a grant
+  it authorized itself with.
+- **Nothing is imported across the repo boundary** (koine ADR-0001). What is shared is the
+  wire, and `tests/test_grants.py` is the proof: `_mint` is a transliteration of the
+  issuer's `issuer.ts` + `canonicalGrantBytes`, so the suite mints the way the issuer mints
+  and verifies the way `verify.ts` verifies. `test_the_canonical_grant_bytes_are_the_issuers
+  _own_serialization` pins the byte string — an integral ceiling is `250`, never `250.0`,
+  because a Python float is different bytes and therefore an unverifiable signature. Same
+  family of trap as `canonical_json`'s `ensure_ascii=False`.
+- **Optional-env degrade, then fail closed.** The gate is active exactly when
+  `$KCB_GRANT_ISSUER_URL` or `$KCB_GRANT_ISSUER_KEYS` is set — the `PINAKES_SIGNING_PRIVATE_KEY`
+  shape — and once it is, an unreachable issuer, an unknown key and a missing grant are all
+  refusals. `GET /api/kcb/status` reports which state the process is in under `grants`, so the
+  question is answerable from the surface rather than from the deployment's environment.
+  `conftest.py`'s autouse `reset_kcb` clears the two variables and the polled key cache.
+- **Refusals are graded 403/422 and the split is not cosmetic**: `403` you are not authorized
+  (absent, expired, unpublished key, too narrow), `422` you sent something that is not a grant
+  (unknown verb, malformed ceiling, no signature). It is the issuer's own vocabulary, so an
+  operator reading two services' logs reads one. **A malformed ceiling is a refusal, never
+  "no ceiling"** — an authorization input the caller failed to state can never widen what it
+  may do — and only an *absent* one is unbounded.
+- **Invocation is gated, discovery is not.** `/api/kcb/{fetch,subscribe}` and every
+  `tools/call` on `/mcp`; the manifest, `/api/kcb/capabilities` and `/api/kcb/status` stay
+  open, because a manifest a peer must already hold a grant to read is one nobody can
+  discover (§3). On MCP the grant rides in the per-call `_meta["koine/grant"]` (KCB §4.1 —
+  the pinned stateless wire has nowhere else to put it) with the `X-Koine-Grant` header as
+  the transport-level fallback.
+- **The required scope is read off the manifest's own `x_grant`**, never restated here, so
+  what is enforced is exactly what `auth.grants_required` advertises — and
+  `assertValidCapabilityManifest` already pins those two to each other. A capability the
+  manifest does not declare raises `KeyError` rather than gating on a scope no caller could
+  be granted.
+- **`routers/_grant.py` returns its refusal, it does not raise it** — the `_auth.py` shape,
+  for the same reason: a raised `HTTPException` is `{"detail": …}` and these routes answer
+  `{"error", "detail"}`. Two lines per guarded handler, and no exception handler on `app.py`.
+
 ## Deliberate divergences from `server/`
 
 - Unknown `/api/*`, `/mcp*`, `/.well-known/*` URLs return **404 JSON**, not the
