@@ -257,6 +257,33 @@ against each CC deed; the share-alike ML caveat is deliberately hedged (whether 
 are an "adaptation" of a CC-BY-SA DB is unsettled). Distinct from `lexibank_licenses.py`, which
 maps a *dataset id* → SPDX; this maps an *SPDX id* → class. No I/O — unit-test without a build.
 
+## Verified CLDF release licences (`cldf_licenses.py`, 118 US-1)
+
+The evidence-bearing registry behind admission for the CLLD-published substrate (Decision
+D4(a)): a **pinakes source id** → `VerifiedLicense(spdx, declared, release, metadata_url,
+verified_on, note)`. Sibling of `lexibank_licenses.py` (which keys a *Lexibank dataset id*),
+distinct from `license_class.py` (which keys an *SPDX id* → class). Two rules it exists to
+enforce, both learned the expensive way:
+
+- **Read the licence from the release's own CLDF metadata, never from a README or a sibling
+  dataset**, and commit the URL + release you read it at so a reviewer can re-check rather
+  than take it on faith. Concepticon is why: `concepticon/concepticon-data` carries **no
+  LICENSE file at all** (404), and only the CLDF release's `dc:license` establishes CC-BY-4.0.
+- **Never let a re-packaging loosen a licence, and never default one.** `license_for` *raises*
+  for an unregistered source (no fallback — a source that cannot be verified goes in
+  `UNVERIFIED_CLDF_SOURCES` and is not ingested; `unknown` is all-rights-reserved). Where a
+  publisher contradicts itself, stamp the **more restrictive** statement and record the
+  conflict on the entry: PHOIBLE's CLDF release declares `dc:license` CC-BY-**4.0** while
+  phoible.org's own footer still asserts CC-BY-**SA**-3.0, so pinakes keeps `CC-BY-SA-3.0`.
+  Separately, `phoible/dev` being **GPL-3.0** is a *code* repo licence — pinakes reads only
+  the `cldf-datasets/phoible` data distribution, so no GPL duty attaches. Prose + citations:
+  `docs/explanation/ATTRIBUTION.md` § *CLDF release licence verification*.
+
+`test_cldf_licenses.py` pins that every registered id is known to `_SPDX_TO_CLASS` (so nothing
+classifies `unknown` at admission), and **scans every committed `inputs/categories/*.yml`**:
+any spec whose `source.params.source` is a registry key must stamp the registry's SPDX. A new
+CLDF category is therefore covered the moment it lands — register the licence first.
+
 ## Reconciling an acquired corpus against a lexicon (`lexicon_reconcile.py`)
 
 `lexicon_reconcile.py` is the thin data layer that folds a domain acquired from
