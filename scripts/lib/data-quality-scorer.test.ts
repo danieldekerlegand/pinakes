@@ -135,6 +135,44 @@ describe("corpus tiers against the live corpus", () => {
     expect(committed).toEqual(fresh);
   });
 
+  it("discloses the corpus's synthetic fraction, and it is zero", () => {
+    const report = buildCorpusTierReport(LEXICONS_DIR);
+    // Generated-world rows land in the graph corpus under the `synthetic` tier
+    // and never in `data/source/lexicons/*.tsv`, so the disclosure doubles as a
+    // leak detector: a non-zero count here means containment failed upstream.
+    expect(report.containment.byTier.map((b) => b.tier)).toEqual([
+      "personal",
+      "synthetic",
+    ]);
+    expect(report.containment.containedNodeRows).toBe(0);
+    expect(report.containment.syntheticFraction).toBe(0);
+  });
+
+  it("counts a contained-tier row when one is present", () => {
+    const report = computeCorpusTiers([
+      {
+        file: "languages.tsv",
+        node: "language",
+        header: ["wikidata_qid", "source_url", "confidence", "source"],
+        rows: [
+          ["Q150", "https://www.wikidata.org/wiki/Q150", "0.9", "pinakes"],
+          ["", "insimul:world:w-laterre", "0.6", "insimul"],
+        ],
+      },
+    ]);
+
+    expect(report.containment.containedNodeRows).toBe(1);
+    expect(report.containment.byTier).toEqual([
+      { tier: "personal", nodeRows: 0 },
+      { tier: "synthetic", nodeRows: 1 },
+    ]);
+    expect(report.containment.syntheticFraction).toBe(0.5);
+    // The readiness axis still classifies every row — containment is reported
+    // beside `byTier`, it does not remove rows from it.
+    const summed = report.byTier.reduce((s, b) => s + b.nodeRows, 0);
+    expect(summed).toBe(report.totalNodeRows);
+  });
+
   it("generateDataQualityReport surfaces the tierComposition section", () => {
     const report = generateDataQualityReport();
     expect(report.tierComposition).toBeDefined();

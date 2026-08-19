@@ -105,6 +105,14 @@ def merge_rows(
     different ``wikidata_qid`` or ``getty_id`` is refused), each multi-row
     cluster is merged into one row, and singletons pass through unchanged. The
     output preserves input order by each cluster's earliest member.
+
+    A merge is also refused across a **containment partition** boundary
+    (:func:`~pinakes_engine.orchestrate.tiers.containment_partition`), so a
+    contained-tier row — a generated Insimul world's entity, a personal-tier fact
+    — never collapses onto a real-world row (or onto another world's), however
+    exactly their names match. That is the KINP §4.3 identity firewall: lineage
+    from a seeded entity to the real one it was modelled on rides in
+    ``derived_from_csid``, never in a shared csid.
     """
     materialized = list(rows)
     if not materialized:
@@ -165,14 +173,25 @@ class _Clusters:
 
     Each root tracks the set of distinct ``wikidata_qid`` and ``getty_id`` in its
     cluster; a union that would grow either set beyond one is rejected so two
-    explicitly different entities never collapse. Each root also accumulates the
+    explicitly different entities never collapse. Each root also carries its
+    **containment partition**
+    (:func:`~pinakes_engine.orchestrate.tiers.containment_partition`): a union
+    across two partitions is refused outright, which is the KINP §4.3 identity
+    firewall on the merge path — a generated-world row is ``based_on`` a real one
+    and must never be name-collapsed onto it. Each root also accumulates the
     :class:`MergeReason`\\ s that linked its members.
     """
 
     def __init__(self, rows: Sequence[Row]) -> None:
+        # Lazy import: ``orchestrate.tiers`` sits above ``schema`` in the layering
+        # (it reads the qa/metrics stack), so the edge stays runtime-only — the
+        # same shape ``orchestrate.package`` and ``datalog.export`` use.
+        from pinakes_engine.orchestrate.tiers import containment_partition
+
         self._parent = list(range(len(rows)))
         self._qids = [{q} if (q := _qid(r)) else set[str]() for r in rows]
         self._gettys = [{g} if (g := _getty(r)) else set[str]() for r in rows]
+        self._partitions = [containment_partition(row) for row in rows]
         self.reasons: list[set[MergeReason]] = [set() for _ in rows]
 
     def find(self, index: int) -> int:
@@ -187,12 +206,15 @@ class _Clusters:
         """Merge the clusters of *a* and *b*, recording *reason*.
 
         Returns ``False`` (leaving both clusters intact) when the union would
-        unite two different ``wikidata_qid`` or ``getty_id``.
+        unite two different ``wikidata_qid`` or ``getty_id``, or two different
+        containment partitions (the identity firewall).
         """
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
             self.reasons[ra].add(reason)
             return True
+        if self._partitions[ra] != self._partitions[rb]:
+            return False
         if len(self._qids[ra] | self._qids[rb]) > 1:
             return False
         if len(self._gettys[ra] | self._gettys[rb]) > 1:

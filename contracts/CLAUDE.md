@@ -117,7 +117,9 @@ Rules:
   so every exported lexicon row is `source=pinakes` → `curated` in the graph. The corpus-tier
   report therefore tracks **auto-admission readiness** (classify each curated node row by its own
   provenance, `source` omitted → `auto-admitted` iff QID + `source_url`, else `quarantine`) — the
-  growth metric, not the graph tier. Committed snapshot `docs/reference/corpus-tier-report.json`
+  growth metric, not the graph tier. Its `containment` block is the one part that *does* read
+  `source`: it counts the contained-tier rows (expected zero) so the corpus discloses its own
+  synthetic fraction, and a non-zero value is a leak. Committed snapshot `docs/reference/corpus-tier-report.json`
   (`scripts/corpus-tier-report.ts`), asserted against the live corpus by
   `data-quality-scorer.test.ts`; regenerate after a node-lexicon QID/URL coverage change.
 
@@ -156,9 +158,17 @@ touch node/edge types again, update in lockstep (all pinned by tests):
   embeds the registry version in `x_pinakes` and is content-addressed, so a registry re-vendor
   changes its `packId` — regenerate it (`packJson(buildFixturePack())` → `FIXTURE_PACK_PATH`)
   or `export-insimul-pack.test.ts` goes red.
-- `contracts/trust-tier.ts` is the **app-facing display** mirror of `classify_tier` and knows only
-  the four trust rungs; neither bridge partition (`personal`, `synthetic`) is mirrored there,
-  by precedent — they never reach the app corpus.
+- `contracts/trust-tier.ts`'s **trust axis** (`TrustTier`, `ALL_TRUST_TIERS`, `TRUST_TIER_META`)
+  is the app-facing display mirror of `classify_tier` and still knows only the four rungs —
+  do not add a bridge partition to it, or every `byTier` report and provenance badge grows a
+  bucket that is always empty. The two partitions are mirrored **beside** it instead
+  (114-insimul-worlds US-2): `ContainedTier` / `CONTAINED_TRUST_TIERS` / `SYNTHETIC_SOURCES` /
+  `isContainedSource` / `classifyContainedTier`, the mirror of `tiers.CONTAINED_TIERS`. They
+  classify from `source` alone, which the readiness reports deliberately omit, so they answer a
+  different question: *where did this row come from*, not *how good is it*. Two consumers:
+  `scripts/export-entity-grounding.ts` drops a contained row before any other cell is read (so
+  no pack, and no projection of one, can carry one), and `scripts/lib/data-quality-scorer.ts`
+  reports the `containment` block of the corpus-tier report.
 
 ## KCB capability manifest — `capability-manifest.json` + `capability-manifest.ts`
 

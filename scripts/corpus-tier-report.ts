@@ -93,6 +93,27 @@ export function renderMarkdown(
     );
   }
   lines.push("");
+  lines.push("## Containment disclosure");
+  lines.push("");
+  lines.push(
+    "The readiness table above classifies with `source` omitted, so it cannot see " +
+      "where a row came from. This does: it counts the node rows belonging to a " +
+      "**contained** tier (`tiers.CONTAINED_TIERS`) — a personal-tier source, or a " +
+      "generated Insimul world — which are excluded from every open-data surface by " +
+      "construction and are expected to read zero here.",
+  );
+  lines.push("");
+  lines.push(
+    `**${report.containment.containedNodeRows} contained node rows; ` +
+      `synthetic fraction ${Math.round(report.containment.syntheticFraction * 1000) / 10}%.**`,
+  );
+  lines.push("");
+  lines.push("| Contained tier | Node rows |");
+  lines.push("|---|---:|");
+  for (const b of report.containment.byTier) {
+    lines.push(`| ${b.tier} | ${b.nodeRows} |`);
+  }
+  lines.push("");
   lines.push("## Per node-file readiness");
   lines.push("");
   lines.push("| File | Node type | Rows | Auto-admission ready |");

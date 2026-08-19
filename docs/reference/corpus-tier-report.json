@@ -39,6 +39,20 @@
       "fullyProvenanced": 0
     }
   ],
+  "containment": {
+    "byTier": [
+      {
+        "tier": "personal",
+        "nodeRows": 0
+      },
+      {
+        "tier": "synthetic",
+        "nodeRows": 0
+      }
+    ],
+    "containedNodeRows": 0,
+    "syntheticFraction": 0
+  },
   "autoAdmissionReadyRate": 0.3038,
   "files": [
     {

@@ -52,6 +52,7 @@ from pinakes_engine.schema.ids import (
     normalize_type,
 )
 from pinakes_engine.schema.license_gate import (
+    CONTAINED_TIER,
     CORE_TIER,
     LICENSE_TIERS,
     NON_COMMERCIAL_TIER,
@@ -175,6 +176,7 @@ __all__ = [
     "EDGE_PROPERTY_TYPES",
     "ESCAPE",
     "INSTANCE_OF",
+    "CONTAINED_TIER",
     "LICENSE_TIERS",
     "NON_COMMERCIAL_TIER",
     "PINAKES_EDGE_TYPE_MAP",

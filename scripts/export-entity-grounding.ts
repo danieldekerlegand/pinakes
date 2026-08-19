@@ -47,6 +47,15 @@
  * committed fixture snapshot (`scripts/data/entity-grounding-snapshot.json`, built from
  * `scripts/data/entity-grounding-fixture/`) pins the shape.
  *
+ * **Contained tiers never enter a pack.** A lexicon row whose `source` names a
+ * contained-tier producer (`@contracts/trust-tier`'s `isContainedSource` — the mirror
+ * of `tiers.CONTAINED_TIERS`: a personal-tier source, or a generated Insimul world) is
+ * dropped in {@link buildEntityGrounding} before any other cell is read. The corpus
+ * holds none today (generated-world rows land in the graph corpus under the `synthetic`
+ * tier, never in `data/source/lexicons/*.tsv`), so this is containment *by construction*
+ * rather than a filter someone must remember to pass — and it survives every projection
+ * of the pack, since `export-insimul-pack.ts` re-uses this builder verbatim.
+ *
  * **License-filterable:** `--license-classes CC0,CC-BY` (default) keeps only entities
  * whose SPDX license belongs to an allowed *class* (family, version-independent —
  * `CC-BY-4.0`→`CC-BY`, `CC0-1.0`→`CC0`). A share-alike source (`CC-BY-SA-*`) is
@@ -67,6 +76,7 @@ import {
   nodeTypeByName,
 } from "@contracts/canonical-schema";
 import { nodeFiles, lexiconMappingByFile } from "@contracts/lexicon-mapping";
+import { isContainedSource } from "@contracts/trust-tier";
 import { RESOLVER_IDENTITY, type KnowledgeDialect } from "@contracts/capability-manifest";
 import {
   KGP_VERSION,
@@ -461,6 +471,15 @@ export function buildEntityGrounding(
     for (const row of rows) {
       const pinakesId = cell(row, idIdx);
       if (pinakesId === "") continue;
+      // Containment, before anything else is read off the row: a row whose
+      // `source` names a contained-tier producer (`tiers.CONTAINED_TIERS` —
+      // a personal-tier source, or a generated Insimul world) is not open data
+      // and can never enter a grounding pack. Dropping it here rather than
+      // filtering downstream is what makes the exclusion structural: every pack
+      // this module builds, and every projection of one (`export-insimul-pack.ts`
+      // re-uses this builder verbatim), inherits it and no license-class or
+      // domain filter can select such a row back in.
+      if (citationIdx >= 0 && isContainedSource(cell(row, citationIdx))) continue;
       const rawQid = cell(row, qidIdx);
       const csid = mintCsid(node, pinakesId, rawQid);
       if (seenCsids.has(csid)) continue;
