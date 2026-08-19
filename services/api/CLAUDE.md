@@ -409,6 +409,17 @@ presented grant is now verified against the control-plane host's grant issuer (a
 - **`routers/_grant.py` returns its refusal, it does not raise it** — the `_auth.py` shape,
   for the same reason: a raised `HTTPException` is `{"detail": …}` and these routes answer
   `{"error", "detail"}`. Two lines per guarded handler, and no exception handler on `app.py`.
+- **The verified grant is kept, not discarded: `kcb/budget.py` spends its ceiling**
+  (pinakes:111 US-2). KFT §7 makes `budget_units` a hard admission gate on `finetune`, so
+  `call_tool` asks `budget.ceiling_refusal` before the `lugh:agent:finetune` peer is dialed
+  — "rejected before it starts" means before the job leaves this process. The estimate is
+  **per job** (`ceil(rows × epochs × 0.5)`, rows summed off the inline `dataset.header`
+  `recordCount`, FT-P), because §7 says the manifest's static `cost.est_units` "cannot gate a
+  variable-size job"; a job that declares no rows falls back to that published figure, marked
+  `basis: published-est-units` so it is never read as a resolved one. The rate is the same
+  declared planning constant lugh's admission publishes — keep the two in step, or a job
+  admitted here is refused there for arithmetic rather than for policy. An `over-budget`
+  report carries **no `route_to[]`**: a ceiling belongs to the grant, not to the provider.
 
 ## Deliberate divergences from `server/`
 

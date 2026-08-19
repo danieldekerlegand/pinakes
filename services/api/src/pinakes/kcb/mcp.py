@@ -33,7 +33,9 @@ Two divergences from the Express tool set, both deliberate:
   handler resolves `lugh:agent:finetune` through the KCB registry and sends a
   stateless MCP call to the absolute endpoint in lugh's published manifest.
   A job outside lugh's specialization is refused before dialing and carries the
-  KFT report plus agora's general-trainer identity.
+  KFT report plus agora's general-trainer identity, and so is one whose §7
+  admission-time estimate is over the presented grant's `budget_units` ceiling
+  (:mod:`pinakes.kcb.budget`).
 """
 
 from __future__ import annotations
@@ -48,7 +50,7 @@ from pinakes.acquire import ACQUISITION_CATALOG, resolve_acquisition_category
 from pinakes.acquire import job as acquire_job
 from pinakes.engine import datalog
 from pinakes.engine.errors import EngineError, EngineFailure, EngineUnavailable
-from pinakes.kcb import grants, registry
+from pinakes.kcb import budget, grants, registry
 from pinakes.kcb.fetch import fetch_slice, subscribe_delta
 from pinakes.kcb.manifest import capability, capability_manifest
 from pinakes.paths import lexicons_dir
@@ -396,6 +398,20 @@ def _job_envelope(job: Any) -> None:
             )
 
 
+def _budget_envelope(job: Any, grant: grants.Grant | None) -> None:
+    """KFT §7: refuse a run whose admission-time estimate is over the ceiling.
+
+    The grant carries the ceiling (:mod:`pinakes.kcb.grants` verified it); the
+    estimate is per job, resolved from the cardinality the job declares
+    (:mod:`pinakes.kcb.budget`). Asked *before* lugh is dialed, because §7 says a
+    run over the ceiling is "rejected before it starts". Inert when the bus is
+    unenforced or the grant states no ceiling — an absent ceiling is unbounded.
+    """
+    report = budget.ceiling_refusal(job, grant)
+    if report is not None:
+        raise FinetuneRefused(report)
+
+
 def _provider_result(payload: Any) -> Any:
     """Unwrap a peer's stateless MCP JSON-RPC response."""
     if not isinstance(payload, dict):
@@ -656,14 +672,16 @@ def call_tool(
     *presented_grant* is the KCB §5 capability grant the caller offered — off the
     per-call ``_meta`` (§4.1) or the request header. It is authorized **before**
     the handler runs, so an unauthorized invocation costs nothing; with no issuer
-    configured the check is a no-op and the tool behaves exactly as it did.
+    configured the check is a no-op and the tool behaves exactly as it did. The
+    verified grant then carries the KFT §7 ``budget_units`` ceiling `finetune`
+    admission is gated on, which is why the grant is kept rather than discarded.
     """
     entry = _DISPATCH.get(name)
     if entry is None:
         return _error(f"Unknown tool: {name}")
     attribute, context = entry
     try:
-        grants.enforce(presented_grant, _TOOL_CAPABILITY[name])
+        grant = grants.enforce(presented_grant, _TOOL_CAPABILITY[name])
     except grants.GrantError as exc:
         return _error(
             f"{context} requires a capability grant"
@@ -675,6 +693,8 @@ def call_tool(
         )
     handler = getattr(handlers if handlers is not None else LIVE_HANDLERS, attribute)
     try:
+        if name == "finetune":
+            _budget_envelope(args.get("job"), grant)
         return _ok(handler(args))
     except EngineUnavailable as exc:
         return _error(f"{context} is unavailable", str(exc))

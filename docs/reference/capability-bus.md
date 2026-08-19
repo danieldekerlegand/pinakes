@@ -33,7 +33,7 @@ project can *discover* those surfaces in KCB terms and dial them directly.
 |---|---|
 | Source of truth | `contracts/capability-manifest.json` (typed accessors: `contracts/capability-manifest.ts`) |
 | Identity | `pinakes:agent:resolver` → `https://id.koine.example/agent/pinakes/resolver` |
-| KCB version | 0.2.0 (manifest revision `x_pinakes.manifestVersion` — `0.2.0` when the MCP/A2A fronts + signing landed, `0.3.0` when the specialized KFT `finetune` capability joined, `0.4.0` when the manifest stopped deciding its own dialect/egress and started pointing at `contracts/egress-policy.json`, `0.5.0` when `auth.grants_required` stopped being shape-only and started being enforced) |
+| KCB version | 0.2.0 (manifest revision `x_pinakes.manifestVersion` — `0.2.0` when the MCP/A2A fronts + signing landed, `0.3.0` when the specialized KFT `finetune` capability joined, `0.4.0` when the manifest stopped deciding its own dialect/egress and started pointing at `contracts/egress-policy.json`, `0.5.0` when `auth.grants_required` stopped being shape-only and started being enforced, `0.5.1` when the grant's `budget_units` ceiling became a hard admission gate on `finetune`) |
 | Served at | `GET /.well-known/kcb-manifest.json`, `GET /api/kcb/manifest` |
 | Invocation fronts | `endpoints.mcp` = `/mcp` (MCP tools), `endpoints.a2a` = `/.well-known/agent-card.json` (A2A agent-card), `endpoints.http` = `/api/kcb` (plain HTTP) |
 
@@ -266,6 +266,30 @@ configured, every refusal is a refusal — including an unreachable issuer.
 | `KCB_GRANT_ISSUER_TIMEOUT_MS` | `5000` | Key-poll timeout. |
 | `KCB_GRANT_ISSUER_KEYS_TTL_MS` | `60000` | How long a polled key set is held before re-polling. Keep it well inside the issuer's rotation overlap. |
 
+### The `budget_units` ceiling (KFT §7)
+
+A verified grant carries a **spend ceiling**, and `services/api/src/pinakes/kcb/budget.py` is what
+spends it: `finetune` admission checks the job's projected cost against `budget_units` **before the
+`lugh:agent:finetune` peer is dialed** — KFT §7's *"a run whose projected `cost` exceeds the ceiling
+is rejected before it starts"*, where "before it starts" means before the job leaves this process.
+`cost.meter`/`est_units` no longer merely publish the figure a caller gates on.
+
+| | |
+|---|---|
+| Estimate | `ceil(rows × epochs × 0.5)` `gpu-seconds` — `rows` summed off the inline `dataset.header[].recordCount` (FT-P), `epochs` from `hyperparams.epochs` (absent ⇒ one pass) |
+| Why not `cost.est_units` | §7 (FT-E): the manifest's static figure *"cannot gate a variable-size job whose data is `fetch`ed lazily"*, so the estimate is resolved per job |
+| Unresolvable cardinality | A KGP-pack job declares no rows — a pack id is a reference, and inventing a count is the fabrication FT-P replaces. The published `cost.est_units` gates instead, marked `basis: published-est-units`; never *unbounded* |
+| Unreadable `recordCount` | Refused `malformed-job`, never defaulted to zero — an estimate nobody can enforce reads exactly like one that fits |
+| No ceiling on the grant | Unbounded, and only an absent ceiling is |
+| Refusal | The §8.1 graded `over-budget` report, carrying the ceiling and the `{units, rows, epochs, rate, basis}` the estimate was built from, so a caller can repair rather than re-guess |
+| `route_to[]` | **Absent.** A ceiling belongs to the grant, not to the provider: the repair is a grant that covers the run, or a smaller run. §8.1 — *"an empty route is a truthful answer and a wrong one is worse than none"*, and a cloud trainer would breach the §4.2 `local-only` gate this provider exists to hold |
+
+The `0.5` rate is a **declared planning constant, not a measurement**, and it is the same one
+lugh's own admission publishes — the run is finally settled against lugh's estimate, which
+re-checks `recordCount` when it fetches the file (§7, FT-P). Two relying parties reading one rate
+is what keeps a job admitted here from being refused there for arithmetic rather than for policy.
+`finetune_subscribe` is not gated on the ceiling: watching a run spends no `gpu-seconds`.
+
 ## The registry is a cache, never a dependency
 
 KCB §3 makes the discovery registry an index over the providers' own surfaces
@@ -318,6 +342,3 @@ dialect must agree with the manifest and the policy, or the suite goes red.
 - **KGP `subscribe` verb.** Knowledge ports expose `subscribe` alongside `fetch`; the
   grounding-pack subscriber reads the published KGP §6 delta artifact and validates its basis
   pack id. This is distinct from `finetune_subscribe`, which streams KFT §6 telemetry.
-- **Grant-gated spend ceilings for `finetune`.** `cost.meter`/`est_units` publish the figure a
-  caller gates on (KFT §7), but Pinakes does not yet check a `budget_units` ceiling at admission —
-  the enforcement seam above verifies the grant that carries the ceiling, and nothing spends it yet.

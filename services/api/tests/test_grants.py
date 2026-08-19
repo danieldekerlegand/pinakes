@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
-from pinakes.kcb import grants
+from pinakes.kcb import budget, grants, registry
 from pinakes.kcb.manifest import capability_manifest
 
 GRANTEE = "example:agent:principal"
@@ -498,3 +498,281 @@ def test_an_unreadable_grant_header_never_reaches_a_tool(
 
     assert response.status_code == 422
     assert response.json()["error"]["message"].startswith("the presented grant")
+
+
+# ── The ceiling half (KFT §7: what a verified grant's budget_units buys) ─────
+
+
+def _finetune(
+    client: TestClient, job: dict[str, Any], grant: Any
+) -> dict[str, Any]:
+    """One `tools/call` of `finetune`, presenting *grant* per KCB §4.1."""
+    response = client.post(
+        "/mcp",
+        json=_tools_call(
+            "finetune",
+            {"job": job, "stub": True},
+            _meta={grants.GRANT_META_KEY: grant},
+        ),
+    )
+    return _tool_payload(response)
+
+
+def _records_job(record_count: int, **extra: Any) -> dict[str, Any]:
+    """A job whose cardinality is resolvable — the FT-P inline header."""
+    return {
+        "modality": "text-generation",
+        "method": "qlora",
+        "dataset": {
+            "records": ["kmi:asset:rows"],
+            "header": {"datasetKind": "rule-sft", "recordCount": record_count},
+        },
+        **extra,
+    }
+
+
+def test_an_over_ceiling_finetune_job_is_refused_before_the_peer_is_dialed(
+    unbuilt_client: TestClient, issuer: Mint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """KFT §7: a run whose estimate exceeds the ceiling is rejected before it starts.
+
+    Before it *starts* is before the job leaves this process — so the provider is
+    never resolved, let alone dialed, and an over-budget run costs nobody a
+    round trip.
+    """
+    monkeypatch.setattr(
+        registry,
+        "resolve_provider",
+        lambda identity: pytest.fail("an over-ceiling job must not be dialed"),
+    )
+
+    payload = _finetune(
+        unbuilt_client,
+        # 4000 rows × 2 epochs × 0.5 = 4000 gpu-seconds, against a 500 ceiling.
+        _records_job(4000, hyperparams={"epochs": 2}),
+        issuer(scope="invoke:finetune", budget_units=500),
+    )
+
+    assert payload["error"] == "finetune refused the job"
+    report = payload["report"]
+    assert report["code"] == budget.OVER_BUDGET
+    assert report["rejected"] is True
+    assert report[grants.CEILING_KEY] == 500
+    assert report["cost"]["units"] == 4000
+    assert report["cost"]["rows"] == 4000
+    assert report["cost"]["basis"] == budget.BASIS_DECLARED
+    assert report["grant"] == "invoke:finetune"
+
+
+def test_an_under_ceiling_finetune_job_is_admitted(
+    unbuilt_client: TestClient, issuer: Mint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same job under a ceiling that covers it reaches the provider.
+
+    "Admitted" is proved by the *next* failure: with no registry configured the
+    peer cannot be resolved, and a lookup this test watches happen is a gate this
+    test watched let the job past.
+    """
+    dialed: list[str] = []
+
+    def resolve(identity: str) -> dict[str, Any]:
+        dialed.append(identity)
+        raise registry.ProviderLookupError(f"no registry to resolve {identity}")
+
+    monkeypatch.setattr(registry, "resolve_provider", resolve)
+
+    payload = _finetune(
+        unbuilt_client,
+        _records_job(4000, hyperparams={"epochs": 2}),
+        issuer(scope="invoke:finetune", budget_units=4000),
+    )
+
+    assert dialed == [registry.LUGH_FINETUNE_IDENTITY]
+    assert payload["error"] == "finetune is unavailable"
+
+
+def test_the_ceiling_is_the_grants_own_and_an_absent_one_is_unbounded(
+    unbuilt_client: TestClient, issuer: Mint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A grant with no `budget_units` states no ceiling, so nothing is refused."""
+    dialed: list[str] = []
+
+    def resolve(identity: str) -> dict[str, Any]:
+        dialed.append(identity)
+        raise registry.ProviderLookupError("no registry")
+
+    monkeypatch.setattr(registry, "resolve_provider", resolve)
+
+    payload = _finetune(
+        unbuilt_client,
+        _records_job(10_000_000),
+        issuer(scope="invoke:finetune"),
+    )
+
+    assert dialed == [registry.LUGH_FINETUNE_IDENTITY]
+    assert payload.get("report", {}).get("code") != budget.OVER_BUDGET
+
+
+def test_an_unresolvable_cardinality_is_gated_on_the_published_figure(
+    unbuilt_client: TestClient, issuer: Mint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A KGP-pack job declares no rows, so the manifest's own est_units gates it.
+
+    FT-P's reason for existing: a pack id is a reference, and inventing a row
+    count is the fabrication it replaces. The published figure is never
+    *unbounded*, so the ceiling stays a gate.
+    """
+    monkeypatch.setattr(
+        registry,
+        "resolve_provider",
+        lambda identity: pytest.fail("an over-ceiling job must not be dialed"),
+    )
+    published = budget.published_est_units()
+
+    payload = _finetune(
+        unbuilt_client,
+        {"modality": "text-generation", "dataset": {"knowledge": ["kgp:pack:lore"]}},
+        issuer(scope="invoke:finetune", budget_units=published - 1),
+    )
+
+    report = payload["report"]
+    assert report["code"] == budget.OVER_BUDGET
+    assert report["cost"]["basis"] == budget.BASIS_PUBLISHED
+    assert report["cost"]["units"] == published
+    assert report["cost"]["rows"] is None
+
+
+def test_a_ceiling_that_covers_the_published_figure_admits_a_pack_job(
+    unbuilt_client: TestClient, issuer: Mint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dialed: list[str] = []
+
+    def resolve(identity: str) -> dict[str, Any]:
+        dialed.append(identity)
+        raise registry.ProviderLookupError("no registry")
+
+    monkeypatch.setattr(registry, "resolve_provider", resolve)
+
+    payload = _finetune(
+        unbuilt_client,
+        {"modality": "text-generation", "dataset": {"knowledge": ["kgp:pack:lore"]}},
+        issuer(scope="invoke:finetune", budget_units=budget.published_est_units()),
+    )
+
+    assert dialed == [registry.LUGH_FINETUNE_IDENTITY]
+    assert payload["error"] == "finetune is unavailable"
+
+
+def test_an_unreadable_record_count_is_refused_not_defaulted(
+    unbuilt_client: TestClient, issuer: Mint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An estimate nobody can enforce reads exactly like one that fits."""
+    monkeypatch.setattr(
+        registry,
+        "resolve_provider",
+        lambda identity: pytest.fail("an unreadable job must not be dialed"),
+    )
+
+    payload = _finetune(
+        unbuilt_client,
+        _records_job("lots"),  # type: ignore[arg-type]
+        issuer(scope="invoke:finetune", budget_units=1_000_000),
+    )
+
+    assert payload["report"]["code"] == budget.MALFORMED_JOB
+    assert budget.CEILING_COUNT_KEY in payload["report"]["message"]
+
+
+def test_watching_a_run_spends_nothing_so_the_stream_verb_is_not_gated(
+    unbuilt_client: TestClient, issuer: Mint
+) -> None:
+    """KFT §6's stream verb costs no gpu-seconds; a ceiling never refuses it."""
+    response = unbuilt_client.post(
+        "/mcp",
+        json=_tools_call(
+            "finetune_subscribe",
+            {"runId": "run-1"},
+            _meta={
+                grants.GRANT_META_KEY: issuer(
+                    scope="invoke:finetune", budget_units=0
+                )
+            },
+        ),
+    )
+
+    payload = _tool_payload(response)
+    assert payload.get("report", {}).get("code") != budget.OVER_BUDGET
+    assert "unavailable" in payload["error"]
+
+
+def test_the_gate_is_inert_on_an_unenforced_bus(
+    unbuilt_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No issuer ⇒ no verified grant ⇒ no ceiling: the bus serves as it did."""
+    dialed: list[str] = []
+
+    def resolve(identity: str) -> dict[str, Any]:
+        dialed.append(identity)
+        raise registry.ProviderLookupError("no registry")
+
+    monkeypatch.setattr(registry, "resolve_provider", resolve)
+
+    payload = _finetune(unbuilt_client, _records_job(10_000_000), None)
+
+    assert dialed == [registry.LUGH_FINETUNE_IDENTITY]
+    assert payload["error"] == "finetune is unavailable"
+
+
+# ── The estimate itself (KFT §7 FT-E/FT-P, in step with lugh's) ──────────────
+
+
+def test_the_estimate_is_rows_times_epochs_times_the_declared_rate() -> None:
+    estimate = budget.estimate_job_cost(_records_job(1000, hyperparams={"epochs": 3}))
+
+    assert estimate.rows == 1000
+    assert estimate.epochs == 3.0
+    assert estimate.rate == budget.GPU_SECONDS_PER_ROW_EPOCH
+    assert estimate.units == 1500
+    assert estimate.meter == budget.COST_METER
+    assert estimate.basis == budget.BASIS_DECLARED
+
+
+def test_a_positional_header_array_sums_its_record_counts() -> None:
+    """FT-O: one header per `dataset.records[]` entry; the run trains on all of them."""
+    job = {
+        "dataset": {
+            "records": ["kmi:asset:a", "kmi:asset:b"],
+            "header": [{"recordCount": 400}, {"recordCount": 600}],
+        }
+    }
+
+    assert budget.estimate_job_cost(job).rows == 1000
+
+
+def test_an_absent_epoch_count_estimates_one_pass() -> None:
+    estimate = budget.estimate_job_cost(_records_job(10))
+
+    assert estimate.epochs == budget.DEFAULT_EPOCHS
+    assert estimate.units == 5
+
+
+def test_a_fractional_estimate_rounds_up_never_down() -> None:
+    """Half a gpu-second of spend is spend; the ceiling is not rounded away."""
+    assert budget.estimate_job_cost(_records_job(1)).units == 1
+
+
+def test_an_unreadable_record_count_raises_rather_than_resolving_to_zero() -> None:
+    for count in (True, -1, 12.5, "10"):
+        with pytest.raises(budget.UnreadableCardinality):
+            budget.estimate_job_cost(_records_job(count))  # type: ignore[arg-type]
+
+
+def test_the_published_figure_is_the_manifests_own_finetune_cost() -> None:
+    """Read off the manifest, never restated — the caller gates on that figure."""
+    manifest = capability_manifest()
+    entry = next(
+        item for item in manifest["capabilities"] if item["name"] == "finetune"
+    )
+
+    assert budget.published_est_units() == entry["cost"]["est_units"]
+    assert entry["cost"]["meter"] == budget.COST_METER
