@@ -45,6 +45,11 @@ so naming it from outside is fine.
 | `qlever` | SPARQL query service | QLever `commit-347cd13` (2026-07-24), not Blazegraph |
 | `updater` | RecentChanges → QLever SPARQL UPDATE bridge | Python 3.13.7-slim, locally built |
 
+The updater's RDF projection lives in `wikibase_rdf.py`, **shared** with
+`wikibase-export-rdf.py`. Both paths must emit the same triples for the same entity:
+a rebuilt index that disagrees with what the updater would have written is a silent
+corruption that only surfaces later as a query returning the wrong answer.
+
 All image references use immutable manifest digests; the Wikibase image is pinned to its amd64
 platform because the 7.1.0 registry manifest has no arm64 variant. The QLever
 image is deliberately a commit tag because its registry did not publish a semver tag for
@@ -76,3 +81,40 @@ and upgrade path are in `docs/reports/wikibase-assessment-us1.md`: QLever's upda
 and Wikimedia's QLever migration infrastructure are the normative references. Upgrading
 this stack means updating the QLever commit digest and rerunning `measure-wikibase.sh`
 before changing the pinned deployment.
+
+## US-2 — corpus slice, read benchmarks, and the statement model
+
+```bash
+./infra/measure-wikibase-us2.sh
+```
+
+One command, from a cold checkout: fresh volumes, load a representative corpus slice,
+measure import throughput and updater lag, benchmark the atlas's read patterns against
+QLever / Neo4j / DuckDB, exercise the statement model, and rebuild the index from a
+bulk RDF export. Results land in the gitignored `build/wikibase-us2/*.json`; the
+report is [`docs/reports/wikibase-assessment-us2.md`](../docs/reports/wikibase-assessment-us2.md).
+
+| File | Role |
+|---|---|
+| `wikibase_client.py` | stdlib-only MediaWiki/Wikibase API client, snak builders, SPARQL helper |
+| `wikibase_rdf.py` | the Wikibase → RDF projection, shared by the updater and the exporter |
+| `wikibase-load-slice.py` | loads the slice from `build/corpus`, records items/statements per second |
+| `wikibase-wait-drain.py` | blocks until the updater's checkpoint reaches the newest change, and times it |
+| `wikibase-benchmark-reads.py` | the three atlas read patterns × three engines, over one pinned slice |
+| `wikibase-statement-model.py` | the competing-claims case: qualifiers, references and ranks |
+| `wikibase-export-rdf.py` | bulk N-Triples export of the whole store |
+| `wikibase-rebuild-qlever.sh` | export + reindex, the documented remedy for a delta-heavy index |
+
+Three things that bite here specifically:
+
+- **The slice is taken from `build/corpus`, not from the raw TSVs.** That is what makes
+  the read benchmark a comparison of engines rather than of two different datasets —
+  Neo4j is loaded from the same canonical export. Run `npx tsx scripts/export-for-engine.ts`
+  first (the measure script does it for you if `build/corpus` is missing).
+- **Compose resolves a relative bind mount against `infra/`, not the repo root.** The
+  `QLEVER_SEED` override is therefore `${PWD}`-anchored. A relative path silently
+  becomes `infra/<path>`, and Docker mounts an empty directory rather than failing —
+  which reads downstream as an extremely fast rebuild of an empty store.
+- **Completion is the updater's checkpoint reaching the newest change id**, never "the
+  triple count stopped rising". The updater pauses on QLever retries, and a
+  count-based wait calls that finished.

@@ -66,7 +66,12 @@ services:
       - "7019:7019"
     volumes:
       - qlever-index:/data/index
-      - ${PWD}/infra/qlever/seed.nt:/data/seed.nt:ro
+      # US-2 measures QLever's documented remedy for a delta-heavy index — rebuild
+      # from an RDF dump — by pointing this at build/wikibase-us2/store.nt.
+      # Absolute, like the neo4j mount in docker-compose.yml: compose resolves a
+      # relative bind mount against THIS file's directory, so `./build/...` would
+      # silently become `infra/build/...` and Docker would mount an empty directory.
+      - ${QLEVER_SEED:-${PWD}/infra/qlever/seed.nt}:/data/seed.nt:ro
     healthcheck:
       test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7019'"]
       interval: 5s
