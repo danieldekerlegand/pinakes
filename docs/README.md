@@ -1,6 +1,6 @@
 # pinakes documentation
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
 
 **pinakes** is the knowledge and data hub — scraping, data correspondences, and visualization over a Wikidata-anchored canonical graph. Its ML half was split out to **lugh**; generic format translation is moving to **agora**. It is bound for open-source release, so nothing commercial belongs here.
 
@@ -60,6 +60,14 @@ The map. Structured per the ecosystem
 
 - [Decision D4 — ingest CLDF, adopt Wikibase, tier by licence at ingest](decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
 - [Decision — CIDOC-CRM is DECLINED as pinakes's canonical model (crosswalk retained)](decisions/DECISION-ONTOLOGY-CIDOC-CRM.md)
+- [Decision D4(b) outcome — Wikibase confirmed canonical; the Oxigraph fallback retained, not taken](decisions/DECISION-D4B-STORE-OUTCOME.md)
+
+## Reports
+
+*measurement-oriented — what was observed, on a dated run*
+
+- [Wikibase assessment — US-1](reports/wikibase-assessment-us1.md)
+- [Wikibase assessment — US-2](reports/wikibase-assessment-us2.md)
 
 ## Runbooks
 

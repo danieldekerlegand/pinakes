@@ -1,6 +1,6 @@
 # Decision D4 — ingest CLDF, adopt Wikibase, tier by licence at ingest
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
 
 **Status:** Canonical decision, taken 2026-08-11. Both halves approved.
 **Source:** `~/Development/rosetta/strategy/DECISIONS.md` D4 (+ finding F5), from the completed
@@ -118,6 +118,18 @@ depend on it.
 
 ## 5. D4(b) — Wikibase as the canonical store
 
+> **✅ OUTCOME RECORDED 2026-08-18 — GO.** `120` stood the four-service stack up, loaded a
+> corpus slice, measured it, and confirmed Wikibase as canonical with the numbers attached:
+> [`DECISION-D4B-STORE-OUTCOME.md`](DECISION-D4B-STORE-OUTCOME.md). The Oxigraph fallback
+> below was **not taken** and is retained as a live reversal (that record's §5 states the
+> triggers, §7 its shape). Three measured findings bind the rest of the program: the
+> **updater cannot be the bulk-import path** (1.54 changes/s vs 50×-faster write-then-rebuild,
+> so `122` imports and rebuilds); **SPARQL is never on the atlas read path** (QLever loses 3
+> of 4 read benchmarks, which makes `123`'s derived read-indexes load-bearing rather than
+> optional); and the **backup obligation starts at `124`**, not before — until the authority
+> flips, the whole store is reconstructible from TSV by re-running `122`. Evidence:
+> [US-1](../reports/wikibase-assessment-us1.md) · [US-2](../reports/wikibase-assessment-us2.md).
+
 **Why.** Wikibase natively models **statements + qualifiers + references + ranks**, so
 *"true at time T, place P, per source S"* is a **primitive** rather than a TSV convention
 every reader has to reconstruct. Two competing classifications from two sources become two
@@ -149,7 +161,7 @@ curation UI and the ecosystem tooling. `120` US-3 must record the outcome either
 
 | # | Tasklist | Delivers | Gate |
 |---|---|---|---|
-| `120` | assessment + ops gate | the stack stood up for real, measured import/query numbers, the **go / fallback decision with numbers attached** | the whole program is gated on this |
+| `120` | assessment + ops gate | the stack stood up for real, measured import/query numbers, the **go / fallback decision with numbers attached** | ✅ **passed — GO** ([outcome](DECISION-D4B-STORE-OUTCOME.md)) |
 | `121` | property ontology | canonical-schema → items/properties/qualifiers/references/ranks, csid identity preserved, licence tier queryable | round-trip proof on a deliberately hard slice |
 | `122` | corpus import | idempotent, resumable, re-runnable import with a **completeness proof that fails loudly** | TSV is still source of truth — safe to re-run |
 | `123` | derived read-index rebuild | Neo4j + DuckDB rebuilt from the store, reproducibly; atlas read path unchanged and no slower | benchmarked against the `120` baseline |
@@ -178,3 +190,5 @@ reading a stale invariant writes to the wrong authority.
   `117` re-points.
 - [`engine/docs/sources-linguistic.md`](../../engine/docs/sources-linguistic.md) — the vetted
   CLDF source candidates.
+- [`DECISION-D4B-STORE-OUTCOME.md`](DECISION-D4B-STORE-OUTCOME.md) — **the §5 outcome**:
+  GO, with the `120` measurements as evidence and the Oxigraph fallback kept live.
