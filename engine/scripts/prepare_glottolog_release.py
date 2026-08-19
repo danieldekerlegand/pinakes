@@ -27,6 +27,14 @@ The emitted directory is a minimal CLDF release carrying only the language table
     # then point categories/glottolog.yml's source.query at out/glottolog/release
     uv run pinakes_engine run jobs/glottolog.yml
 
+It also emits, on ``--index``, the flat **languoid index** the corpus audit reads
+(``scripts/data/glottolog-languoid-index.tsv``): one row per languoid carrying
+exactly the fields Glottolog *publishes* — glottocode, name, ISO 639-3, level,
+immediate parent, family root, macroarea, countries and coordinates.  The ingest
+appends only the languoids that reconciled as *new*, so the additions TSVs alone
+cannot say what Glottolog holds about a curated row it **matched**; the index can,
+and it is the committed replay source tasklist 119's delta report joins against.
+
 Network-free by construction: the download of the release itself is the only
 networked step, and it happens outside this script.
 """
@@ -48,6 +56,24 @@ CLASSIFICATION_PARAMETER = "classification"
 PARENT_COLUMN = "Parent_ID"
 #: The languoid levels Glottolog assigns.
 LANGUOID_LEVELS = ("family", "language", "dialect")
+
+#: Columns of the flat languoid index (``--index``), in emission order.  Each one
+#: is a field Glottolog publishes; a lexicon column absent from this list is a
+#: field the catalogue does **not** carry, which is what makes a curated row
+#: additive rather than superseded.
+INDEX_COLUMNS = (
+    "glottocode",
+    "name",
+    "iso639_3",
+    "level",
+    "parent_glottocode",
+    "family_glottocode",
+    "is_isolate",
+    "region",
+    "countries",
+    "latitude",
+    "longitude",
+)
 
 
 @dataclass(frozen=True)
@@ -188,6 +214,52 @@ def write_release(
     )
 
 
+def languoid_index_rows(
+    rows: Iterable[Mapping[str, str]],
+) -> list[dict[str, str]]:
+    """Reduce prepared release rows to the flat languoid index.
+
+    One row per languoid, keyed on its glottocode, holding only what Glottolog
+    publishes.  Sorted by glottocode so the emitted file is deterministic — the
+    audit that joins against it is pinned by a test, and a reordering would read
+    as a corpus change.
+    """
+    indexed: list[dict[str, str]] = []
+    for row in rows:
+        glottocode = (row.get("Glottocode") or row.get("ID") or "").strip()
+        if not glottocode:
+            continue
+        indexed.append(
+            {
+                "glottocode": glottocode,
+                "name": (row.get("Name") or "").strip(),
+                "iso639_3": (row.get("ISO639P3code") or "").strip(),
+                "level": (row.get("Level") or "").strip(),
+                "parent_glottocode": (row.get(PARENT_COLUMN) or "").strip(),
+                "family_glottocode": (row.get("Family_ID") or "").strip(),
+                "is_isolate": "true" if (row.get("Is_Isolate") or "").strip() else "",
+                "region": (row.get("Macroarea") or "").strip(),
+                "countries": (row.get("Countries") or "").strip(),
+                "latitude": (row.get("Latitude") or "").strip(),
+                "longitude": (row.get("Longitude") or "").strip(),
+            }
+        )
+    indexed.sort(key=lambda entry: entry["glottocode"])
+    return indexed
+
+
+def write_languoid_index(path: Path, rows: Iterable[Mapping[str, str]]) -> int:
+    """Write the flat languoid index as a TSV; returns the row count."""
+    indexed = languoid_index_rows(rows)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["\t".join(INDEX_COLUMNS)]
+    lines.extend(
+        "\t".join(entry[column] for column in INDEX_COLUMNS) for entry in indexed
+    )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(indexed)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -198,6 +270,15 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         required=True,
         help="directory to write the prepared release into",
+    )
+    parser.add_argument(
+        "--index",
+        type=Path,
+        default=None,
+        help=(
+            "also write the flat languoid index TSV here "
+            "(the committed replay source the corpus audit joins against)"
+        ),
     )
     args = parser.parse_args(argv)
 
@@ -215,6 +296,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(json.dumps(summary.to_dict(), indent=2, ensure_ascii=False))
     print(f"wrote {args.out}/languages.csv + cldf-metadata.json")
+    if args.index is not None:
+        indexed = write_languoid_index(args.index, rows)
+        print(f"wrote {args.index} ({indexed} languoids)")
     return 0
 
 
