@@ -114,6 +114,20 @@ ALL_TIERS: tuple[str, ...] = (
     TIER_SYNTHETIC,
 )
 
+#: The **contained** tiers, in report order. Neither is a rung on the trust
+#: ladder — each is an orthogonal partition whose records may never reach an
+#: open-data surface (:data:`TIER_PERSONAL` for privacy, :data:`TIER_SYNTHETIC`
+#: because a generated world does not exist and is proprietary). The single
+#: vocabulary every containment gate reads;
+#: :data:`pinakes_engine.datalog.export.CONTAINED_TIERS` names the same two in the
+#: same order as ``--tier`` tokens.
+CONTAINED_TIERS: tuple[str, ...] = (TIER_PERSONAL, TIER_SYNTHETIC)
+
+#: The ``source_query`` key an Insimul world export stamps its world id under —
+#: what scopes one contained partition apart from another
+#: (:func:`containment_partition`).
+_WORLD_ID_KEY = "worldId"
+
 #: The ``inferred:<linker>`` provenance prefix a linker-minted row carries.
 _INFERRED_PREFIX = "inferred:"
 
@@ -450,6 +464,60 @@ def assert_no_synthetic_records(rows: Sequence[Row], *, context: str) -> None:
         )
 
 
+def is_contained_source(source_cell: str) -> bool:
+    """Whether a raw ``source`` cell names a :data:`CONTAINED_TIERS` source.
+
+    The union of :func:`is_personal_source` and :func:`is_synthetic_source` — the
+    one predicate an open-data surface asks of a row before emitting it.
+    """
+    return is_personal_source(source_cell) or is_synthetic_source(source_cell)
+
+
+def contained_records(rows: Sequence[Row]) -> list[Row]:
+    """Return every *row* whose tier is one of :data:`CONTAINED_TIERS`."""
+    return [row for row in rows if classify_tier(row) in CONTAINED_TIERS]
+
+
+def assert_no_contained_records(rows: Sequence[Row], *, context: str) -> None:
+    """Assert no *row* is contained-tier, raising that tier's containment error.
+
+    The combined form of :func:`assert_no_personal_records` /
+    :func:`assert_no_synthetic_records` for a surface that must exclude both. The
+    personal (privacy) violation is reported first when a corpus somehow holds
+    each, because it is the stricter invariant.
+    """
+    assert_no_personal_records(rows, context=context)
+    assert_no_synthetic_records(rows, context=context)
+
+
+def containment_partition(row: Row) -> str:
+    """The identity partition *row* belongs to — the merge firewall's grouping key.
+
+    ``""`` for an ordinary (open) row, so the real-world corpus is one partition
+    and merges across it are unaffected. A contained-tier row instead answers
+    ``"<tier>:<scope>"``, where *scope* is the ``worldId=`` stamped in its
+    ``source_query`` (blank when the source declares none). Two rows in different
+    partitions describe different things *by construction* — a generated
+    "Marie Laterre" is ``based_on`` the real one, never the same entity, and two
+    worlds' Maries are not each other either — so
+    :func:`pinakes_engine.schema.merge.merge_rows` refuses to unite them however
+    similar their names are (KINP §4.3, the identity firewall).
+    """
+    tier = classify_tier(row)
+    if tier not in CONTAINED_TIERS:
+        return ""
+    return f"{tier}:{_containment_scope(row)}"
+
+
+def _containment_scope(row: Row) -> str:
+    """The ``worldId=`` value in *row*'s ``source_query`` (``""`` when absent)."""
+    for part in _scalar(row, "source_query").split(_SOURCE_DELIMITER):
+        key, sep, value = part.partition("=")
+        if sep and key.strip() == _WORLD_ID_KEY:
+            return value.strip()
+    return ""
+
+
 @dataclass(frozen=True)
 class TierQaReport:
     """The per-tier QA verdict for a corpus.
@@ -573,6 +641,7 @@ def _scalar(row: Row, key: str) -> str:
 
 __all__ = [
     "ALL_TIERS",
+    "CONTAINED_TIERS",
     "DEFAULT_TIER_GATES",
     "PERSONAL_SOURCES",
     "SYNTHETIC_SOURCES",
@@ -587,11 +656,15 @@ __all__ = [
     "TierComposition",
     "TierQaReport",
     "TieredManifest",
+    "assert_no_contained_records",
     "assert_no_personal_records",
     "assert_no_synthetic_records",
     "build_tier_manifest",
     "classify_tier",
+    "contained_records",
+    "containment_partition",
     "evaluate_tiers",
+    "is_contained_source",
     "is_personal_source",
     "is_synthetic_source",
     "manifest_for_tier_dataset",

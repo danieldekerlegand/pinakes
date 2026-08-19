@@ -192,6 +192,35 @@ Copy the personal-tier reasoning verbatim when extending either — they are one
 - **`SYNTHETIC_SOURCES` is the single source list** (same rule as `PERSONAL_SOURCES`).
   Unit coverage: `tests/test_insimul.py`.
 
+## Containment, and the identity firewall on the merge path (114-insimul-worlds US-2)
+
+The two partitions above are one vocabulary — `CONTAINED_TIERS = (personal, synthetic)`,
+with `is_contained_source` / `contained_records` / `assert_no_contained_records` as the
+combined form of each tier's own predicate. `datalog/export.py` names the same two, in
+the same order, as its `--tier` tokens. **Read this set; never re-enumerate the tiers.**
+
+- **Containment is structural on three surfaces, not a filter a caller must remember.**
+  (1) `schema/license_gate.partition_rows` diverts a contained row into the
+  `CONTAINED_TIER` partition *before* its SPDX id is looked at, so no licence-class
+  filter over `core`/`share-alike`/… can select one back in — and it stays counted, which
+  is the excluded-record tally. (2) `orchestrate/package.py` refuses to package a corpus
+  holding one, which is what makes the release/DOI-snapshot path (`publish.py` →
+  `package_corpus` → `record_doi`) safe end-to-end. (3) `datalog/export.tier_row_filter(None)`
+  drops both tiers from the public program. The TypeScript half is
+  `@contracts/trust-tier`'s `isContainedSource`, called by `scripts/export-entity-grounding.ts`.
+- **`containment_partition(row)` is the KINP §4.3 identity firewall on the merge path**,
+  and it closes a hole the admission checks could not reach. US-1 stops a world row from
+  *claiming* a real identity (no `wikidata_qid`, no real csid, no edge into a real node),
+  but `schema/merge.py` clusters on **name** too — and the bridge's two `typeReuseOnly`
+  rows (`place`, `myth-motif`) put a generated node under a *real* canonical `:LABEL`, so
+  a generated "Bellevue" and the real one share the exact-name key and Splink's blocking
+  key. `_Clusters.union` now refuses any union across two partitions, so lineage stays in
+  `derived_from_csid` (projected as a `derived_from/2` Datalog fact) and never becomes a
+  shared csid. The partition is `"<tier>:<worldId from source_query>"`, so two *worlds*
+  do not merge with each other either; within one world dedup is untouched (the synthetic
+  gate's 0% duplicate floor still needs it).
+- Unit coverage: `tests/test_insimul_containment.py` (the three surfaces + the firewall).
+
 ## Identity preservation — collapse same-QID nodes across types (US-004)
 
 `csid` is `cs:<node-type>:<QID>`, so the **same** Wikidata entity typed differently by

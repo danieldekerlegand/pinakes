@@ -41,11 +41,16 @@ from typing import Any
 
 from pinakes_contracts import lexicon_mapping
 from pinakes_engine.orchestrate.tiers import (
+    CONTAINED_TIERS,
     TIER_AUTO_ADMITTED,
     TIER_CURATED,
     TIER_INFERRED,
+    TIER_PERSONAL,
     TIER_QUARANTINE,
+    TIER_SYNTHETIC,
     classify_tier,
+    is_personal_source,
+    is_synthetic_source,
 )
 
 from pinakes.analytics.jsmath import round_to
@@ -346,6 +351,20 @@ def node_files() -> list[dict[str, str]]:
     ]
 
 
+def _contained_tier(source: str) -> str | None:
+    """The contained tier a raw ``source`` cell belongs to, else ``None``.
+
+    Mirrors `@contracts/trust-tier`'s ``classifyContainedTier`` and the
+    personal-before-synthetic precedence of
+    :func:`~pinakes_engine.orchestrate.tiers.classify_tier`.
+    """
+    if is_personal_source(source):
+        return TIER_PERSONAL
+    if is_synthetic_source(source):
+        return TIER_SYNTHETIC
+    return None
+
+
 def compute_corpus_tiers(
     files: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
@@ -355,11 +374,21 @@ def compute_corpus_tiers(
     on the way out, and the question this report asks is the readiness one: would
     the row auto-admit on its own merits (QID-anchored *and* reference-backed) or
     quarantine? Deterministic: no clock, no filesystem.
+
+    The ``containment`` block is the one part that *does* read ``source``: it
+    counts the rows belonging to a contained tier
+    (:data:`~pinakes_engine.orchestrate.tiers.CONTAINED_TIERS`), so the report
+    discloses the corpus's synthetic fraction instead of leaving it to be
+    inferred from a view that cannot see it. It reads zero for the curated
+    lexicon corpus — generated-world rows land in the graph corpus under the
+    ``synthetic`` tier and never in ``data/source/lexicons/*.tsv`` — and that zero
+    is both the disclosure and the leak detector.
     """
     buckets: dict[str, dict[str, float]] = {
         tier: {"rows": 0, "qid": 0, "url": 0, "conf": 0, "confSum": 0.0, "full": 0}
         for tier in TRUST_TIERS
     }
+    contained: dict[str, int] = dict.fromkeys(CONTAINED_TIERS, 0)
     total_node_rows = 0
     summaries: list[dict[str, Any]] = []
 
@@ -369,12 +398,17 @@ def compute_corpus_tiers(
         qid_index = _index_of(header, "wikidata_qid")
         url_index = _index_of(header, "source_url")
         conf_index = _index_of(header, "confidence")
+        source_index = _index_of(header, "source")
         ready = 0
         for row in rows:
             qid = _cell(row, qid_index).strip() if qid_index != -1 else ""
             url = _cell(row, url_index).strip() if url_index != -1 else ""
             raw_confidence = _cell(row, conf_index) if conf_index != -1 else ""
             confidence = normalise_confidence(raw_confidence)
+            source = _cell(row, source_index) if source_index != -1 else ""
+            contained_tier = _contained_tier(source)
+            if contained_tier is not None:
+                contained[contained_tier] += 1
             tier = classify_tier({"wikidata_qid": qid, "source_url": url})
             bucket = buckets[tier]
             bucket["rows"] += 1
@@ -423,6 +457,17 @@ def compute_corpus_tiers(
         # own provenance says — that is what `byTier` is *not* measuring.
         "graphTier": TIER_CURATED,
         "byTier": by_tier,
+        "containment": {
+            "byTier": [
+                {"tier": tier, "nodeRows": contained[tier]} for tier in CONTAINED_TIERS
+            ],
+            "containedNodeRows": sum(contained.values()),
+            "syntheticFraction": (
+                round_to(contained[TIER_SYNTHETIC] / total_node_rows, 4)
+                if total_node_rows > 0
+                else 0
+            ),
+        },
         "autoAdmissionReadyRate": (
             round_to(ready_rows / total_node_rows, 4) if total_node_rows > 0 else 0
         ),

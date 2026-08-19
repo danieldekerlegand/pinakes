@@ -14,6 +14,17 @@ Every lexicon row is human-curated, so in the shared graph the whole app corpus 
 | Quarantine | 4680 | 0 | 24 | 0 | 87% |
 | Inferred | 0 | 0 | 0 | 0 | — |
 
+## Containment disclosure
+
+The readiness table above classifies with `source` omitted, so it cannot see where a row came from. This does: it counts the node rows belonging to a **contained** tier (`tiers.CONTAINED_TIERS`) — a personal-tier source, or a generated Insimul world — which are excluded from every open-data surface by construction and are expected to read zero here.
+
+**0 contained node rows; synthetic fraction 0%.**
+
+| Contained tier | Node rows |
+|---|---:|
+| personal | 0 |
+| synthetic | 0 |
+
 ## Per node-file readiness
 
 | File | Node type | Rows | Auto-admission ready |

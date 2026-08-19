@@ -279,6 +279,46 @@ def test_the_live_report_agrees_with_itself_across_its_four_sections() -> None:
     assert tiers["graphTier"] == "curated"
 
 
+def test_the_live_report_discloses_a_zero_synthetic_fraction() -> None:
+    # The corpus honestly states what fraction of it is *not* open data. It is
+    # zero — generated-world rows land in the graph corpus under the `synthetic`
+    # tier and never in `data/source/lexicons/*.tsv` — so this doubles as a leak
+    # detector: a non-zero count means containment failed upstream.
+    containment = quality.build_corpus_tier_report(LIVE_LEXICONS)["containment"]
+
+    assert [bucket["tier"] for bucket in containment["byTier"]] == [
+        "personal",
+        "synthetic",
+    ]
+    assert containment["containedNodeRows"] == 0
+    assert containment["syntheticFraction"] == 0
+
+
+def test_a_contained_row_is_counted_and_disclosed() -> None:
+    report = quality.compute_corpus_tiers(
+        [
+            {
+                "file": "languages.tsv",
+                "node": "language",
+                "header": ["wikidata_qid", "source_url", "confidence", "source"],
+                "rows": [
+                    ["Q150", "https://www.wikidata.org/wiki/Q150", "0.9", "pinakes"],
+                    ["", "insimul:world:w-laterre", "0.6", "insimul"],
+                ],
+            }
+        ]
+    )
+
+    assert report["containment"]["containedNodeRows"] == 1
+    assert report["containment"]["byTier"] == [
+        {"tier": "personal", "nodeRows": 0},
+        {"tier": "synthetic", "nodeRows": 1},
+    ]
+    assert report["containment"]["syntheticFraction"] == 0.5
+    # Containment is reported *beside* the readiness axis, not carved out of it.
+    assert sum(b["nodeRows"] for b in report["byTier"]) == report["totalNodeRows"]
+
+
 # ── The route ────────────────────────────────────────────────────────────────
 
 

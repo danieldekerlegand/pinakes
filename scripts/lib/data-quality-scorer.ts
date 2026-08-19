@@ -18,8 +18,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { nodeFiles } from "@contracts/lexicon-mapping";
 import {
+  CONTAINED_TRUST_TIERS,
+  classifyContainedTier,
   classifyTrustTier,
   ALL_TRUST_TIERS,
+  type ContainedTier,
   type TrustTier,
 } from "@contracts/trust-tier";
 
@@ -93,6 +96,28 @@ export interface TierBucket {
  * reference-backed — or quarantine?). The higher the auto-admitted share, the
  * more of the curated corpus has converged with the global identity space.
  */
+/**
+ * Contained-tier disclosure (`tiers.CONTAINED_TIERS`). {@link CorpusTierReport.byTier}
+ * answers the *readiness* question and classifies with `source` omitted, so it
+ * cannot see where a row came from; this block does — it counts the reported node
+ * rows whose `source` names a contained-tier producer, so the corpus states its
+ * own synthetic fraction rather than leaving it to be inferred.
+ *
+ * Every count here is expected to be **zero** for the curated lexicon corpus:
+ * generated-world rows land in the graph corpus under the `synthetic` tier and
+ * never in `data/source/lexicons/*.tsv`. Reporting the zero is the point — it is
+ * the disclosure *and* the leak detector, and a non-zero value means a contained
+ * row reached a surface it is excluded from by construction.
+ */
+export interface CorpusContainmentReport {
+  /** Contained-tier row counts, in {@link CONTAINED_TRUST_TIERS} order. */
+  byTier: Array<{ tier: ContainedTier; nodeRows: number }>;
+  /** Total contained-tier node rows across every contained tier. */
+  containedNodeRows: number;
+  /** Synthetic node rows as a fraction of {@link CorpusTierReport.totalNodeRows}. */
+  syntheticFraction: number;
+}
+
 export interface CorpusTierReport {
   /** Total classified node rows across all node lexicons. */
   totalNodeRows: number;
@@ -100,6 +125,8 @@ export interface CorpusTierReport {
   graphTier: TrustTier;
   /** Readiness composition by tier, in {@link ALL_TRUST_TIERS} order. */
   byTier: TierBucket[];
+  /** Contained-tier disclosure — what fraction of the corpus is not open data. */
+  containment: CorpusContainmentReport;
   /** Fraction of node rows that would auto-admit on their own provenance. */
   autoAdmissionReadyRate: number;
   /** Per node-file readiness breakdown. */
@@ -139,17 +166,26 @@ export function computeCorpusTiers(
     buckets.set(tier, { rows: 0, qid: 0, url: 0, conf: 0, confSum: 0, full: 0 });
   }
   let totalNodeRows = 0;
+  const contained = new Map<ContainedTier, number>(
+    CONTAINED_TRUST_TIERS.map((tier) => [tier, 0]),
+  );
   const fileSummaries: CorpusTierReport["files"] = [];
 
   for (const f of files) {
     const qidIdx = f.header.indexOf("wikidata_qid");
     const urlIdx = f.header.indexOf("source_url");
     const confIdx = f.header.indexOf("confidence");
+    const sourceIdx = f.header.indexOf("source");
     let fileReady = 0;
     for (const row of f.rows) {
       const qid = qidIdx !== -1 ? (row[qidIdx] ?? "").trim() : "";
       const url = urlIdx !== -1 ? (row[urlIdx] ?? "").trim() : "";
       const confRaw = confIdx !== -1 ? (row[confIdx] ?? "") : "";
+      const containedTier =
+        sourceIdx !== -1 ? classifyContainedTier(row[sourceIdx] ?? "") : null;
+      if (containedTier !== null) {
+        contained.set(containedTier, (contained.get(containedTier) ?? 0) + 1);
+      }
       const conf = normaliseConfidence(confRaw);
       const tier = classifyTrustTier({ wikidataQid: qid, sourceUrl: url });
       const b = buckets.get(tier)!;
@@ -186,10 +222,24 @@ export function computeCorpusTiers(
   });
 
   const ready = buckets.get("auto-admitted")!.rows;
+  const containedNodeRows = CONTAINED_TRUST_TIERS.reduce(
+    (sum, tier) => sum + (contained.get(tier) ?? 0),
+    0,
+  );
+  const syntheticRows = contained.get("synthetic") ?? 0;
   return {
     totalNodeRows,
     graphTier: "curated",
     byTier,
+    containment: {
+      byTier: CONTAINED_TRUST_TIERS.map((tier) => ({
+        tier,
+        nodeRows: contained.get(tier) ?? 0,
+      })),
+      containedNodeRows,
+      syntheticFraction:
+        totalNodeRows > 0 ? Math.round((syntheticRows / totalNodeRows) * 10000) / 10000 : 0,
+    },
     autoAdmissionReadyRate:
       totalNodeRows > 0 ? Math.round((ready / totalNodeRows) * 10000) / 10000 : 0,
     files: fileSummaries.sort((a, b) => a.file.localeCompare(b.file)),

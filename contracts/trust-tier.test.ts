@@ -5,6 +5,12 @@ import {
   TRUST_TIER_META,
   trustTierMeta,
   PINAKES_SOURCE,
+  CONTAINED_TRUST_TIERS,
+  PERSONAL_SOURCES,
+  classifyContainedTier,
+  isContainedSource,
+  isPersonalSource,
+  isSyntheticSource,
 } from "./trust-tier";
 
 describe("classifyTrustTier — parity with Python tiers.classify_tier", () => {
@@ -98,5 +104,40 @@ describe("trust tier metadata", () => {
       expect(meta.description.length).toBeGreaterThan(0);
       expect(meta.tier).toBe(tier);
     }
+  });
+});
+
+describe("contained tiers (the containment partitions)", () => {
+  it("CONTAINED_TRUST_TIERS mirrors tiers.CONTAINED_TIERS, in order", () => {
+    expect(CONTAINED_TRUST_TIERS).toEqual(["personal", "synthetic"]);
+    // Orthogonal to the trust axis, never a rung on it.
+    for (const tier of CONTAINED_TRUST_TIERS) {
+      expect(ALL_TRUST_TIERS).not.toContain(tier as unknown as string);
+    }
+  });
+
+  it("classifies a generated-world source as synthetic", () => {
+    expect(classifyContainedTier("insimul")).toBe("synthetic");
+    expect(isSyntheticSource("insimul")).toBe(true);
+    expect(isContainedSource("insimul")).toBe(true);
+  });
+
+  it("reads a merged, `;`-joined source the way classify_tier does", () => {
+    expect(classifyContainedTier("pinakes;insimul")).toBe("synthetic");
+    expect(isContainedSource(" insimul ; wikidata ")).toBe(true);
+  });
+
+  it("ordinary provenance is not contained", () => {
+    for (const source of ["pinakes", "wikidata", "inferred:named_in", "", null]) {
+      expect(classifyContainedTier(source)).toBeNull();
+      expect(isContainedSource(source)).toBe(false);
+    }
+    // A source that merely *mentions* a contained one is not a token match.
+    expect(isContainedSource("insimulacrum")).toBe(false);
+  });
+
+  it("pinakes bundles no personal-tier producer", () => {
+    expect(PERSONAL_SOURCES).toEqual([]);
+    expect(isPersonalSource("anything")).toBe(false);
   });
 });

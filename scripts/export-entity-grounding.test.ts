@@ -143,6 +143,70 @@ describe("export-entity-grounding", () => {
     });
   });
 
+  describe("containment (tiers.CONTAINED_TIERS)", () => {
+    it("drops a contained-tier row before any other cell is read", () => {
+      const dir = makeFixtureDir({
+        "languages.tsv": [
+          ["id", "name", "iso639_1", "sources", "license"],
+          ["fr", "French", "fr", "pinakes", "CC0-1.0"],
+          // A generated-world row that somehow reached a lexicon: proprietary,
+          // synthetic-tier, and excluded from the pack by construction.
+          ["world", "Bellevuese", "bv", "insimul", "LicenseRef-Insimul-Proprietary"],
+        ],
+      });
+      try {
+        // `licenseClasses: null` disables the licence filter entirely, so the
+        // drop under test is the containment one and nothing else.
+        const entities = buildEntityGrounding(dir, { licenseClasses: null });
+        expect(entities.map((e) => e.name)).toEqual(["French"]);
+        expect(JSON.stringify(entities)).not.toContain("insimul");
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it("no license-class filter can select a contained row back in", () => {
+      const dir = makeFixtureDir({
+        "languages.tsv": [
+          ["id", "name", "iso639_1", "sources", "license"],
+          // Even wearing the most permissive licence in the registry: containment
+          // is decided by provenance and outranks the licence, exactly as
+          // `license_gate.partition_rows` decides it on the Python side.
+          ["world", "Bellevuese", "bv", "insimul", "CC0-1.0"],
+        ],
+      });
+      try {
+        expect(buildEntityGrounding(dir, { licenseClasses: null })).toEqual([]);
+        expect(buildEntityGrounding(dir, { licenseClasses: ["CC0"] })).toEqual([]);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it("carries the exclusion into the KGP pack and its assertions", () => {
+      const dir = makeFixtureDir({
+        "languages.tsv": [
+          ["id", "name", "iso639_1", "sources", "wikidata_qid", "license"],
+          ["fr", "French", "fr", "pinakes", "Q150", "CC0-1.0"],
+          ["world", "Bellevuese", "bv", "insimul", "Q999999", "CC0-1.0"],
+        ],
+      });
+      try {
+        const entities = buildEntityGrounding(dir);
+        const pack = buildGroundingPack(entities, {
+          generatedAt: FIXTURE_GENERATED_AT,
+        });
+        expect(pack.count).toBe(1);
+        expect(pack.entities.map((e) => e.csid)).toEqual(["cs:language:Q150"]);
+        // The anchor assertions are derived from the entity list, so a dropped
+        // row cannot mint a claim that leaks its csid either.
+        expect(JSON.stringify(pack)).not.toContain("Q999999");
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  });
+
   describe("license exclusion", () => {
     it("excludes entities whose license class is not allowed (row-level license wins)", () => {
       const dir = makeFixtureDir({

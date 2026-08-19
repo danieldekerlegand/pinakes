@@ -134,3 +134,61 @@ export function classifyTrustTier(input: TrustTierInput): TrustTier {
 export function trustTierMeta(tier: TrustTier): TrustTierMeta {
   return TRUST_TIER_META[tier];
 }
+
+/**
+ * The **contained** tiers — the TS mirror of `tiers.py`'s `CONTAINED_TIERS`.
+ * Neither is a rung on the trust ladder above: each is an orthogonal *provenance
+ * partition* whose rows may never reach an open-data surface. `personal` is the
+ * privacy partition (facts derived from a user's own private files); `synthetic`
+ * is the Insimul-bridge partition (facts read out of a *generated* world —
+ * proprietary, and describing a world that does not exist).
+ *
+ * A row's containment is decided from `source` alone, so unlike
+ * {@link classifyTrustTier} — which this repo's reports deliberately call with
+ * `source` omitted, to ask the auto-admission *readiness* question — it is a
+ * statement about where the row came from, not about how good it is.
+ */
+export type ContainedTier = "personal" | "synthetic";
+
+/** Every contained tier, in report order (mirrors `tiers.CONTAINED_TIERS`). */
+export const CONTAINED_TRUST_TIERS: readonly ContainedTier[] = [
+  "personal",
+  "synthetic",
+] as const;
+
+/**
+ * Acquisition-source ids whose rows are personal-tier. Empty by default —
+ * pinakes bundles no personal-tier producer (mirrors `tiers.PERSONAL_SOURCES`).
+ */
+export const PERSONAL_SOURCES: readonly string[] = [] as const;
+
+/** Acquisition-source ids whose rows are synthetic-tier (`tiers.SYNTHETIC_SOURCES`). */
+export const SYNTHETIC_SOURCES: readonly string[] = ["insimul"] as const;
+
+/** Whether a raw `source` cell names a personal-tier source. */
+export function isPersonalSource(source: string | null | undefined): boolean {
+  return sourceTokens(source).some((t) => PERSONAL_SOURCES.includes(t));
+}
+
+/** Whether a raw `source` cell names a synthetic-tier (generated-world) source. */
+export function isSyntheticSource(source: string | null | undefined): boolean {
+  return sourceTokens(source).some((t) => SYNTHETIC_SOURCES.includes(t));
+}
+
+/** Whether a raw `source` cell names any contained-tier source. */
+export function isContainedSource(source: string | null | undefined): boolean {
+  return isPersonalSource(source) || isSyntheticSource(source);
+}
+
+/**
+ * The contained tier a raw `source` cell belongs to, or `null` when the row is
+ * ordinary (open) data. Personal wins over synthetic when a merged `source`
+ * somehow names both — the same precedence as `tiers.classify_tier`.
+ */
+export function classifyContainedTier(
+  source: string | null | undefined,
+): ContainedTier | null {
+  if (isPersonalSource(source)) return "personal";
+  if (isSyntheticSource(source)) return "synthetic";
+  return null;
+}

@@ -25,6 +25,14 @@ NON_COMMERCIAL_TIER = "non-commercial"
 UNSTAMPED_TIER = "unstamped"
 #: A useful diagnostic partition for rows supplied outside the admission gate.
 UNKNOWN_TIER = "unknown"
+#: The partition a **contained-tier** record lands in — a personal-tier fact or a
+#: generated Insimul world's row
+#: (:data:`~pinakes_engine.orchestrate.tiers.CONTAINED_TIERS`). Its SPDX id is
+#: never consulted: containment outranks licence, so such a row is diverted here
+#: *before* classification and can therefore never be selected out of a
+#: redistributable partition. Publication paths read the other tiers; this one
+#: exists so the diverted rows stay counted rather than silently vanishing.
+CONTAINED_TIER = "contained"
 
 LICENSE_TIERS: tuple[str, ...] = (
     CORE_TIER,
@@ -32,6 +40,7 @@ LICENSE_TIERS: tuple[str, ...] = (
     NON_COMMERCIAL_TIER,
     UNSTAMPED_TIER,
     UNKNOWN_TIER,
+    CONTAINED_TIER,
 )
 
 #: Higher values carry a more restrictive redistribution duty.
@@ -120,9 +129,26 @@ def partition_rows(rows: Iterable[Row]) -> dict[str, list[Row]]:
     particular, a non-commercial row is returned only in ``non-commercial`` and can
     never be selected from the core partition.  The returned lists retain input
     order, making the partition suitable for deterministic write-back.
+
+    A **contained-tier** row — personal-tier, or a generated Insimul world's
+    (:data:`~pinakes_engine.orchestrate.tiers.CONTAINED_TIERS`) — is diverted to
+    :data:`CONTAINED_TIER` before its SPDX id is looked at, so no licence-class
+    filter over this partition can ever emit one.  That is the containment
+    invariant made structural rather than conventional: the rows stay *counted*
+    (a caller reporting an excluded-record tally reads them there) but are
+    unreachable from every redistributable tier.
     """
+    # Lazy import: ``orchestrate.tiers`` layers above ``schema``, so the edge is
+    # runtime-only (the shape ``orchestrate.package`` and ``datalog.export`` use).
+    from pinakes_engine.orchestrate.tiers import is_contained_source
+
     partitions: dict[str, list[Row]] = {tier: [] for tier in LICENSE_TIERS}
     for row in rows:
+        source_value = row.get("source")
+        source = source_value if isinstance(source_value, str) else ""
+        if is_contained_source(source):
+            partitions[CONTAINED_TIER].append(row)
+            continue
         license_value = row.get("license")
         spdx = license_value.strip() if isinstance(license_value, str) else ""
         partitions[admission_for(spdx).tier].append(row)
