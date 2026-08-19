@@ -42,5 +42,6 @@
       "passes": true,
       "notes": "engine 2331 passed / 41 skipped (17 new in tests/test_insimul_containment.py); services 2065 passed; vitest 2642 passed / 8 skipped; engine gate green (`uv run ruff check .` all checks passed + `uv run mypy src` no issues in 126 source files); `uv run --directory services/api --all-packages mypy` no issues in 248 source files; CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS (incl. json parse of docs/reference/corpus-tier-report.json). Firewall + containment tests verified load-bearing by temporarily removing each guard (3 engine + 2 vitest failures)."
     }
-  ]
+  ],
+  "mergedToMain": "7ee760b8"
 }
