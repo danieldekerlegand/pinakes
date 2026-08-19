@@ -355,9 +355,28 @@ objects, so `parse_column` reads their headers), `EDGE_INFERENCE_FIELDS`,
 `EDGE_INFERENCE_HEADER_ROW`, `LEARNED_PROBABILITY_MIN` / `LEARNED_PROBABILITY_MAX`. Never
 restate the bounds or the column names — both languages read them from the same JSON block.
 
+**What the engine does with them.** pinakes-engine accepts the extension on every surface a
+written-back edge crosses, and does so by reading the contract rather than restating it
+(115 US-2; `engine/tests/test_learned_inference.py` covers each with *and* without the cells):
+
+| Surface | Behaviour |
+|---|---|
+| `schema/headers.py` | `EdgeSchema.canonical_with_inference()` is `canonical()` + the two cells; `EDGE_PROPERTY_TYPES` folds in their declared types, so `learned_probability:int` is rejected as import-incompatible. `is_valid_learned_probability(v)` is the Python twin of the TS guard. |
+| `schema/validate.py` | An edge file carrying the columns must hold a probability inside `[0, 1]`; a `reasoning_scope` with no probability is an error (it names the run that produced a *value*). A file without the columns validates exactly as before. |
+| `schema/mapper.py` | `map_pinakes_edge` / `map_preserving_edge` carry the cells through, range-checked, and never touch `confidence`. |
+| `schema/pipeline.py` | `edge_schema_for(rows)` widens an edge file's header **only** when a row carries a value, so no committed output moves. |
+| `datalog/edges.py` | Projects `rel_learned/4` + `rel_scope/4` — separate relations from `rel_conf/4` / `rel_source/4`, never merged with or defaulted from them. Out-of-range is rejected, not clamped. ProbLog keeps both companions *certain* (`engine/docs/datalog.md`). |
+| `scripts/import-from-engine.ts` | Both fields join `NON_WRITEBACK_FIELDS`, derived from `learnedInference.writeBack === false`. |
+
+The convergence-QA drift gate needs no change and gets none: the cells are declared outside
+`edge.columns`, so they are neither a missing canonical provenance column nor an unmapped
+lexicon one. A test pins that reasoning so moving them *into* the canonical tuple fails with
+an explanation rather than downstream.
+
 **Upstream landing.** This is the pinakes-side change lugh `210`'s writeback is contract-bound
-to propose rather than fork; lugh re-vendors its byte-mirror once this is on `main`. Under the
-Wikibase migration (D4(b), [`DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
+to propose rather than fork; with the contract (US-1) and the engine-side acceptance above
+(US-2) on `main`, lugh `210`'s `dependsOn` is satisfied and it re-vendors its byte-mirror.
+Under the Wikibase migration (D4(b), [`DECISION-D4-CLDF-AND-WIKIBASE.md`](../decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
 §5) the probability becomes a statement **qualifier** and the scope a **reference**; these two
 columns are the transitional carrier until `121`'s property ontology gives both a home.
 

@@ -156,6 +156,8 @@ binary predicate per `:TYPE` — the two are interchangeable views:
 | `located_in/2`, `originates_from/2`, `created_by/2`, … | typed projection of a single `:TYPE` |
 | `rel_conf/4` | `rel_conf(Type, Start, End, Conf)` — optional edge confidence (falls back to legacy `weight`) |
 | `rel_source/4` | `rel_source(Type, Start, End, Source)` — optional edge provenance (see [Provenance](#provenance)) |
+| `rel_learned/4` | `rel_learned(Type, Start, End, P)` — optional **model-produced** probability (see [Learned inference](#learned-inference)) |
+| `rel_scope/4` | `rel_scope(Type, Start, End, Scope)` — the reasoning run behind that probability |
 
 ### Provenance
 
@@ -250,6 +252,9 @@ idempotent.
 - `rel_source(t, A, B, Source)` — an optional companion exposing the edge's
   **provenance** as a queryable fact (mirroring `rel_conf/4`), emitted **only**
   when the row carries a source (see [Provenance](#provenance)).
+- `rel_learned(t, A, B, P)` / `rel_scope(t, A, B, Scope)` — the learned-inference
+  pair, emitted **only** when the row carries the optional v1.4 extension columns
+  (see [Learned inference](#learned-inference)).
 
 Both views carry the **same atom** for the type, so a query pivots between them
 freely: `rel(located_in, A, B)` mirrors `located_in(A, B)`. Each fact carries
@@ -288,6 +293,48 @@ rel(located_in, 'cs:dish:Q42', 'cs:place:Q123').  % source: wikidata
 located_in('cs:dish:Q42', 'cs:place:Q123').  % source: wikidata
 rel_conf(located_in, 'cs:dish:Q42', 'cs:place:Q123', 0.9).  % source: wikidata
 rel_source(located_in, 'cs:dish:Q42', 'cs:place:Q123', wikidata).  % source: wikidata
+
+```
+
+### Learned inference
+
+An edge row may carry the optional **learned-inference extension** (canonical
+schema v1.4 — `learned_probability:float` + `reasoning_scope`, appended after the
+canonical edge header; see `docs/reference/canonical-schema.md` §4.5). When it
+does, the projection emits two more companions:
+
+| Predicate | Meaning |
+|---|---|
+| `rel_learned/4` | `rel_learned(Type, Start, End, P)` — a trained scorer's probability that the edge is **true** |
+| `rel_scope/4` | `rel_scope(Type, Start, End, Scope)` — the reasoning scope/run that produced it |
+
+`rel_learned/4` is deliberately a **separate relation from `rel_conf/4`**, not a
+second way to populate it. `rel_conf` carries the *curated* confidence — how much
+the source of the row is trusted — while `rel_learned` carries a *model output*.
+Merging them would launder one claim into the other, so an evaluator asks for the
+one it means by name and can never silently receive the other. Neither is
+defaulted from the other: an edge with a learned probability and no `confidence`
+emits `rel_learned/4` and **no** `rel_conf/4`.
+
+A probability outside `[0, 1]` is rejected (`DatalogError`) rather than clamped —
+a scorer emitting `1.4` is broken, and admitting it would put a non-probability
+into a probabilistic program. In the ProbLog dialect both companions stay
+**certain**, exactly like `rel_conf`/`rel_source`: annotating `rel_learned` with
+the edge's confidence would multiply two unrelated numbers together.
+
+```python
+>>> row = {":START_ID": "cs:dish:Q42", ":END_ID": "cs:place:Q123",
+...        ":TYPE": "LOCATED_IN", "confidence": "0.9", "source": "wikidata",
+...        "learned_probability": "0.42",
+...        "reasoning_scope": "scallop:edge-scorer@2026-08-01"}
+>>> for fact in edge_facts(row):
+...     print(fact.render())
+rel(located_in, 'cs:dish:Q42', 'cs:place:Q123').  % source: wikidata
+located_in('cs:dish:Q42', 'cs:place:Q123').  % source: wikidata
+rel_conf(located_in, 'cs:dish:Q42', 'cs:place:Q123', 0.9).  % source: wikidata
+rel_source(located_in, 'cs:dish:Q42', 'cs:place:Q123', wikidata).  % source: wikidata
+rel_learned(located_in, 'cs:dish:Q42', 'cs:place:Q123', 0.42).  % source: wikidata
+rel_scope(located_in, 'cs:dish:Q42', 'cs:place:Q123', 'scallop:edge-scorer@2026-08-01').  % source: wikidata
 
 ```
 

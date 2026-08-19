@@ -95,6 +95,25 @@ header-keyed, so moving it out cost nothing — the linguistic linker still read
 persisted column at `build_corpus` time. Need a new column? Add it to
 `contracts/canonical-schema.json` first, or make it an extension.
 
+**The contract can declare an extension too.** Canonical schema v1.4's
+`learnedInference` block (`learned_probability:float` + `reasoning_scope`) is declared in
+`contracts/canonical-schema.json` but carries `placement: "extension"`, so it appends
+after `EdgeSchema.canonical()` rather than joining it —
+`EdgeSchema.canonical_with_inference()` is the extended header. 115 US-1 learned the hard
+way that putting a cell *inside* the canonical edge tuple breaks nine tests at once via the
+embedded agora engine; **assume extension-first for any new column.** Two rules follow for
+extension columns generally:
+
+- **Widen the output header only when a value is present.** `pipeline.edge_schema_for(rows)`
+  returns `canonical()` unless some row carries a learned cell. `write_rows` writes only the
+  columns its schema names, so a carried value under a narrow schema is dropped *silently* —
+  and widening unconditionally would move every committed golden.
+- **A new column that is a number is not automatically the same KIND of number as an
+  existing one.** `learned_probability` (a model output) and `confidence` (a curated
+  provenance prior) never merge, average, or default from each other — in `_carry_edge_provenance`,
+  in `validate.py`, and in the Datalog projection (`rel_learned/4` is its own relation, not a
+  second way to populate `rel_conf/4`).
+
 ## Glottolog: two-key language reconciliation (`glottolog_reconcile.py`, US-001)
 
 The sibling of `lexicon_reconcile.py` for **languages**, but it does NOT reuse

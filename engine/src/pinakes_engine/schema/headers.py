@@ -170,6 +170,41 @@ _CANONICAL_EDGE_COLUMNS: tuple[Column, ...] = tuple(
     parse_column(column.header) for column in contract.EDGE_COLUMNS
 )
 
+#: The learned-inference **extension** columns (canonical schema v1.4, the
+#: contract's ``learnedInference`` block; ``docs/reference/canonical-schema.md``
+#: §4.5): a model-produced ``learned_probability`` and the ``reasoning_scope``
+#: that produced it. Like ``parent_code`` / ``extra`` they hang off the END of the
+#: canonical tuple and are never inside it — :data:`_CANONICAL_EDGE_COLUMNS` stays
+#: byte-identical, so the embedded agora translation engine is unaffected. Parsed
+#: from the contract's own header cells, as the canonical columns are.
+_EDGE_INFERENCE_COLUMNS: tuple[Column, ...] = tuple(
+    parse_column(column.header) for column in contract.EDGE_INFERENCE_COLUMNS
+)
+
+#: The soft, MODEL-produced edge probability. Deliberately **not** ``confidence``,
+#: which is the curated per-provenance-class prior — see §4.5 for the table of
+#: which evaluator reads which. Nothing here may merge, average or default one
+#: into the other.
+LEARNED_PROBABILITY_KEY = contract.LEARNED_PROBABILITY_COLUMN
+
+#: The reasoning scope/run that produced a :data:`LEARNED_PROBABILITY_KEY` value
+#: (e.g. ``scallop:edge-scorer@2026-08-01``). Meaningless without a probability.
+REASONING_SCOPE_KEY = contract.REASONING_SCOPE_COLUMN
+
+#: Inclusive bounds a learned probability must fall in — the contract's own
+#: ``learnedInference.probabilityRange``, never a second literal.
+LEARNED_PROBABILITY_MIN = contract.LEARNED_PROBABILITY_MIN
+LEARNED_PROBABILITY_MAX = contract.LEARNED_PROBABILITY_MAX
+
+
+def is_valid_learned_probability(value: float) -> bool:
+    """True iff *value* lies inside the contract's learned-probability range.
+
+    The Python twin of ``isValidLearnedProbability`` in
+    ``@contracts/canonical-schema``; both read the same JSON bounds.
+    """
+    return LEARNED_PROBABILITY_MIN <= value <= LEARNED_PROBABILITY_MAX
+
 
 #: Property names the node data model types, with their required type.
 #: A property column whose name appears here must carry the matching suffix.
@@ -182,11 +217,21 @@ NODE_PROPERTY_TYPES: dict[str, PropertyType] = {
 }
 
 #: Property names the edge data model types, with their required type.
+#:
+#: The learned-inference extension columns are folded in from the contract rather
+#: than restated, so a producer that writes ``learned_probability:int`` (or an
+#: untyped ``learned_probability``) is rejected as import-incompatible exactly as
+#: a mistyped ``confidence`` is.
 EDGE_PROPERTY_TYPES: dict[str, PropertyType] = {
     "weight": PropertyType.FLOAT,
     "time_start": PropertyType.INT,
     "time_end": PropertyType.INT,
     "confidence": PropertyType.FLOAT,
+    **{
+        column.name: column.type
+        for column in _EDGE_INFERENCE_COLUMNS
+        if isinstance(column, PropertyColumn)
+    },
 }
 
 
@@ -280,6 +325,23 @@ class EdgeSchema:
         parsed from the generated binding.
         """
         return cls(_CANONICAL_EDGE_COLUMNS)
+
+    @classmethod
+    def canonical_with_inference(cls) -> EdgeSchema:
+        """The canonical edge header plus the learned-inference extension (§4.5).
+
+        :meth:`canonical`'s columns are a strict **prefix** of these, so a
+        canonical-only consumer reading either header is unaffected; a producer of
+        learned edges (lugh's Scallop write-back) writes this one.
+        """
+        return cls((*_CANONICAL_EDGE_COLUMNS, *_EDGE_INFERENCE_COLUMNS))
+
+    def carries_learned_inference(self) -> bool:
+        """True iff this header carries the learned-probability column."""
+        return any(
+            isinstance(c, PropertyColumn) and c.name == LEARNED_PROBABILITY_KEY
+            for c in self.columns
+        )
 
 
 def render_node_header(schema: NodeSchema) -> str:

@@ -33,7 +33,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { CANONICAL_SCHEMA } from "@contracts/canonical-schema";
+import { CANONICAL_SCHEMA, edgeInferenceColumns } from "@contracts/canonical-schema";
 import { nodeFiles, lexiconMappingByFile } from "@contracts/lexicon-mapping";
 import { EXPORT_DIR, EXPORT_SOURCE } from "./export-for-engine.ts";
 
@@ -45,10 +45,17 @@ export const WRITEBACK_DIR = path.join(EXPORT_DIR, "writeback");
 
 /**
  * Canonical fields excluded from write-back. These are either the join key /
- * structural id (`pinakes_id`) or pinakes-owned provenance / confidence
- * columns that must be preserved, not overwritten from the graph (AC2). The lexicon
- * column mapped to canonical `source` actually holds bibliographic citations — never
- * clobber it with the acquisition-source id.
+ * structural id (`pinakes_id`), pinakes-owned provenance / confidence
+ * columns that must be preserved, not overwritten from the graph (AC2), or the
+ * graph-owned learned-inference cells. The lexicon column mapped to canonical
+ * `source` actually holds bibliographic citations — never clobber it with the
+ * acquisition-source id.
+ *
+ * The learned-inference fields (`learned_probability`, `reasoning_scope`, schema
+ * v1.4 §4.5) join the set by *reading the contract*, not by being retyped here:
+ * `learnedInference.writeBack` is `false`, so a run of a trained edge-scorer can
+ * never push a model output into a curated lexicon. Adding a third such column to
+ * the contract puts it in this set automatically.
  */
 export const NON_WRITEBACK_FIELDS: ReadonlySet<string> = new Set([
   "csid",
@@ -61,6 +68,7 @@ export const NON_WRITEBACK_FIELDS: ReadonlySet<string> = new Set([
   "retrieved_at",
   "confidence",
   "license",
+  ...(CANONICAL_SCHEMA.learnedInference.writeBack ? [] : edgeInferenceColumns()),
 ]);
 
 /** One applied write-back edit (enrichment or, under `overwrite`, a resolved conflict). */

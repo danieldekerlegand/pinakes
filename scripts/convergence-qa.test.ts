@@ -3,6 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { lexiconMappingByFile } from "@contracts/lexicon-mapping";
+import { CANONICAL_SCHEMA, edgeInferenceColumns } from "@contracts/canonical-schema";
+import { EDGE_PROVENANCE_FIELDS } from "./export-for-engine";
 import {
   buildConvergenceQA,
   detectDrift,
@@ -49,6 +51,21 @@ function writeCleanMappedFile(dir: string, file: string, id: string): string[] {
 describe("convergence-qa (US-008)", () => {
   describe("detectDrift", () => {
     it("reports no drift on the real lexicons corpus (clean)", () => {
+      expect(detectDrift(REAL_LEXICONS)).toEqual([]);
+    });
+
+    it("the learned-inference extension is not drift (schema v1.4 §4.5)", () => {
+      // The two v1.4 cells are declared OUTSIDE `edge.columns`, so the gate must
+      // see them as neither a missing canonical provenance column nor an unmapped
+      // one. Assert the shape that makes that true rather than only the green
+      // result above, so a future move of these cells INTO the canonical tuple
+      // fails here with a reason instead of somewhere downstream.
+      expect(CANONICAL_SCHEMA.learnedInference.placement).toBe("extension");
+      const edgeFields = new Set(CANONICAL_SCHEMA.edge.columns.map((c) => c.field));
+      for (const field of edgeInferenceColumns()) {
+        expect(edgeFields.has(field)).toBe(false);
+        expect(EDGE_PROVENANCE_FIELDS as readonly string[]).not.toContain(field);
+      }
       expect(detectDrift(REAL_LEXICONS)).toEqual([]);
     });
 

@@ -19,7 +19,15 @@ invariants the data model guarantees:
   cannot emit nor an exporter accept a type the rest of the system does not
   understand;
 * **provenance non-empty** — every row names a ``source`` ("no fact without a
-  source").
+  source");
+* **learned inference well-formed** — an edge carrying the optional
+  ``learned_probability`` extension (canonical schema v1.4,
+  ``docs/reference/canonical-schema.md`` §4.5) holds a value inside the
+  contract's ``[0, 1]`` range and names the ``reasoning_scope`` that produced it.
+  The check is deliberately separate from ``confidence``: the two columns are
+  never merged, defaulted from one another, or substituted — a blank
+  ``learned_probability`` does **not** fall back to the curated confidence, and a
+  present one places no constraint on it.
 
 Each problem is reported as a :class:`ValidationError` carrying the file, the
 line (``1`` is the header), and the offending column, so failures point straight
@@ -36,7 +44,15 @@ from pathlib import Path
 # Import from the leaf registry module, not the ``ontology`` package, to avoid a
 # circular import: the package pulls in the linkers, which depend on the schema.
 from pinakes_engine.ontology.registry import is_registered
-from pinakes_engine.schema.headers import Column, SchemaError
+from pinakes_engine.schema.headers import (
+    LEARNED_PROBABILITY_KEY,
+    LEARNED_PROBABILITY_MAX,
+    LEARNED_PROBABILITY_MIN,
+    REASONING_SCOPE_KEY,
+    Column,
+    SchemaError,
+    is_valid_learned_probability,
+)
 from pinakes_engine.schema.tsvio import Row, TsvError, column_key, read_rows
 
 #: Header strings every node file must carry (structural keys + provenance).
@@ -114,6 +130,7 @@ def validate_directory(directory: str | Path) -> list[ValidationError]:
             errors.extend(_check_typed_columns(path, columns, numbered))
             errors.extend(_check_provenance(path, numbered))
             errors.extend(_check_edge_types(path, numbered))
+            errors.extend(_check_learned_inference(path, columns, numbered))
             edge_files.append((path, columns, numbered))
 
     known = set(node_csids)
@@ -251,6 +268,66 @@ def _collect_csids(
             )
         else:
             seen[csid] = (path, line)
+    return errors
+
+
+def _check_learned_inference(
+    path: Path, columns: tuple[Column, ...], numbered: list[tuple[int, Row]]
+) -> list[ValidationError]:
+    """Report malformed learned-inference cells on an edge file.
+
+    The extension is **optional**: a file whose header carries neither column is
+    returned clean without inspecting a single row, so every pre-v1.4 edge file
+    validates exactly as before. When the columns are present, two things are
+    checked per row:
+
+    * a populated ``learned_probability`` lies inside the contract's inclusive
+      range (a value that parses as a float but sits outside ``[0, 1]`` is not a
+      probability; :func:`_check_typed_columns` catches the unparsable case);
+    * a populated ``reasoning_scope`` is accompanied by a probability — the scope
+      names the run that produced a value, so it is meaningless alone (§4.5).
+
+    Nothing here reads ``confidence``. A learned probability is a model output,
+    the curated confidence is a provenance prior, and neither may stand in for
+    the other.
+    """
+    present = {c.header for c in columns}
+    has_probability = any(
+        header.split(":", 1)[0] == LEARNED_PROBABILITY_KEY for header in present
+    )
+    has_scope = REASONING_SCOPE_KEY in present
+    if not (has_probability or has_scope):
+        return []
+
+    errors: list[ValidationError] = []
+    for line, row in numbered:
+        probability = _scalar(row, LEARNED_PROBABILITY_KEY)
+        scope = _scalar(row, REASONING_SCOPE_KEY)
+        if probability:
+            try:
+                value = float(probability)
+            except ValueError:
+                continue  # unparsable — already reported by _check_typed_columns
+            if not is_valid_learned_probability(value):
+                errors.append(
+                    ValidationError(
+                        path,
+                        line,
+                        f"{LEARNED_PROBABILITY_KEY}:float",
+                        f"{value!r} is outside the learned-probability range "
+                        f"[{LEARNED_PROBABILITY_MIN}, {LEARNED_PROBABILITY_MAX}]",
+                    )
+                )
+        elif scope:
+            errors.append(
+                ValidationError(
+                    path,
+                    line,
+                    REASONING_SCOPE_KEY,
+                    f"{REASONING_SCOPE_KEY} {scope!r} names a reasoning run but "
+                    f"the row carries no {LEARNED_PROBABILITY_KEY}",
+                )
+            )
     return errors
 
 

@@ -36,7 +36,11 @@ from pinakes_engine.acquire.categories import CategorySpec
 from pinakes_engine.acquire.records import Provenance, RawRecord
 from pinakes_engine.schema.anchor import GettyIndex, anchor_rows
 from pinakes_engine.schema.categorize import categorize_rows
-from pinakes_engine.schema.headers import EdgeSchema
+from pinakes_engine.schema.headers import (
+    LEARNED_PROBABILITY_KEY,
+    REASONING_SCOPE_KEY,
+    EdgeSchema,
+)
 from pinakes_engine.schema.ids import IdError, normalize_type
 from pinakes_engine.schema.license_gate import admit_records
 from pinakes_engine.schema.mapper import (
@@ -279,10 +283,13 @@ def write_result(
     one file per ``:TYPE`` (each filename a slug of that type), then written in
     the schema's canonical column and row order so the output is byte-stable.
     Returns the node and edge file paths written, each sorted by path.
+
+    Each edge file's header is chosen by :func:`edge_schema_for` over the rows
+    actually going into it, so a file with no learned-inference values is
+    byte-identical to its pre-v1.4 self and one carrying them keeps them.
     """
     out_dir = Path(out_dir)
     schema = node_schema()
-    edge_schema = EdgeSchema.canonical()
 
     node_files: list[Path] = []
     for type_name, rows in _group(result.nodes, _primary_label).items():
@@ -293,10 +300,33 @@ def write_result(
     edge_files: list[Path] = []
     for type_name, rows in _group(result.edges, _edge_type).items():
         path = out_dir / "edges" / f"{_slug(type_name)}.tsv"
-        write_edge_rows(path, edge_schema, rows)
+        write_edge_rows(path, edge_schema_for(rows), rows)
         edge_files.append(path)
 
     return sorted(node_files), sorted(edge_files)
+
+
+def edge_schema_for(rows: Iterable[Row]) -> EdgeSchema:
+    """The narrowest edge header that writes *rows* without losing a cell.
+
+    The canonical header unless some row carries the optional learned-inference
+    extension (canonical schema v1.4, ``docs/reference/canonical-schema.md``
+    §4.5), in which case the extended one. :func:`write_rows` writes only the
+    columns its schema names, so a learned probability arriving on a row would
+    otherwise be dropped *silently* — the failure mode that makes an extension
+    column worse than no column at all.
+
+    Widening only when a value is present keeps every existing output
+    byte-identical: no corpus edge carries these cells today, so no committed
+    golden moves.
+    """
+    rows = list(rows)
+    if any(
+        row.get(LEARNED_PROBABILITY_KEY) or row.get(REASONING_SCOPE_KEY)
+        for row in rows
+    ):
+        return EdgeSchema.canonical_with_inference()
+    return EdgeSchema.canonical()
 
 
 def _group(rows: Iterable[Row], key: Callable[[Row], str]) -> dict[str, list[Row]]:
