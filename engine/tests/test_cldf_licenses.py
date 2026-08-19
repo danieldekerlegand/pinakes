@@ -104,9 +104,10 @@ def test_committed_categories_stamp_the_registry_license() -> None:
             f"{path.name}: stamps {spec.source.params.get('license')!r} but the "
             f"verified licence for {source!r} is {license_for(source)!r}"
         )
-    # PHOIBLE ships today, so the scan can never be vacuously green; Grambank and
-    # Concepticon join it as US-2 / US-3 land their specs.
-    assert "phoible" in covered
+    # All three D4(a) sources now ship a category (PHOIBLE before 118, Grambank in
+    # US-2, Concepticon in US-3), so the scan can never be vacuously green — and a
+    # registered source that loses its spec fails here rather than going unnoticed.
+    assert covered == _D4_SOURCES
 
 
 def test_an_unverified_source_fails_closed() -> None:

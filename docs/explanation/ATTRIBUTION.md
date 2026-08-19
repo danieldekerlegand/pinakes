@@ -57,6 +57,7 @@ partition by licence class (see *License-partitioned redistribution* below).
 | **Glottolog** languoid catalogue (CLDF) | v5.x CLDF release | `CC-BY-4.0` | Attribute Glottolog | Languoids as `Language`/`LanguageFamily` nodes with `DESCENDS_FROM` hierarchy | `categories/glottolog.yml`; [`docs/glottolog-reconciliation.md`](../../engine/docs/glottolog-reconciliation.md) |
 | **WALS** (World Atlas of Language Structures, CLDF) | 2020 CLDF release | `CC-BY-4.0` | Attribute WALS | Structural typology feature-facts keyed by glottocode | `categories/wals.yml`; [`docs/wals-phoible-reconciliation.md`](../../engine/docs/wals-phoible-reconciliation.md) |
 | **Grambank** grammatical features (CLDF) | v1.0 CLDF release (`grambank/grambank` v1.0.2) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Grambank | 195 binary/ordinal feature-facts x 2,467 languoids = **441,663 datapoints**, keyed by glottocode (the release ships **no** ISO 639-3 codes) | `categories/grambank.yml`, `jobs/grambank.yml`; [`docs/grambank-reconciliation.md`](../../engine/docs/grambank-reconciliation.md) |
+| **Concepticon** concept sets (CLDF Wordlist) | v3.4.0 CLDF release (`concepticon/concepticon-cldf`, from `concepticon-data` v3.4.0) | `CC-BY-4.0` (verified — see *CLDF release licence verification* below) | Attribute Concepticon | **4,034 concept sets** as `ConceptSet` nodes (gloss + definition + semantic field), the catalogue `words-base.tsv` was informally transcribed from; cross-linguistic, so no language key | `categories/concepticon.yml`, `jobs/concepticon.yml`; [`docs/concepticon-reconciliation.md`](../../engine/docs/concepticon-reconciliation.md) |
 | **PHOIBLE** phoneme inventories (CLDF) | 2.0.1 CLDF release | `CC-BY-SA-3.0` ⚠ share-alike (re-verified — see *CLDF release licence verification* below) | Attribute PHOIBLE **and** re-license derivatives share-alike | Phoneme-inventory facts keyed by glottocode | `categories/phoible.yml`; same report as WALS |
 | **Lexibank — ABVD** (Austronesian Basic Vocabulary Database, CLDF) | CLDF release | `CC-BY-4.0` (per-dataset — Lexibank varies) | Attribute ABVD | `Wordform` facts + `COGNATE_WITH` cognate stars; ≥ 500 distinct languages | `categories/lexibank-abvd.yml`, `schema/lexibank_licenses.py`; [`docs/lexibank-reconciliation.md`](../../engine/docs/lexibank-reconciliation.md) |
 | **kaikki.org** parsed Wiktionary (wiktextract, JSONL) | rolling extract | `CC-BY-SA-3.0` ⚠ share-alike (dual GFDL) | Attribute Wiktionary contributors **and** re-license derivatives share-alike | Etymology edges: `DERIVED_FROM` / `BORROWED_FROM` / `COGNATE_WITH` | `acquire/kaikki.py`, `categories/kaikki.yml`; [`docs/kaikki-reconciliation.md`](../../engine/docs/kaikki-reconciliation.md) |
@@ -96,8 +97,9 @@ licence is fail-closed `unknown`, i.e. all-rights-reserved, not a permissive def
 from its own metadata: `dc:license` is the CC BY 4.0 deed URL with the full licence name, and
 `concepticon/concepticon-cldf` ships the CC BY 4.0 legal code as its `LICENSE`. pinakes ingests
 the CLDF release, so that is the artifact whose terms apply. (`data/source/lexicons/words-base.tsv`
-is documented under *Core Language Data* as informally derived from Concepticon; 118 US-3 turns
-that into a reconciled ingest of the release itself.)
+is documented under *Core Language Data* as informally derived from Concepticon; 118 US-3 turned
+that into a reconciled ingest of the release itself — 4,034 concept sets, of which 762 match a
+curated row, 3,262 are new breadth and 10 are held for triage.)
 
 **PHOIBLE — the repo-vs-data split, resolved.** Three artifacts, three different statements,
 and they must not be conflated:
@@ -147,7 +149,7 @@ licence before write-back; it must not use `unknown` as a way to bypass the gate
 | --- | --- | --- | --- |
 | `data/source/lexicons/families.tsv` | Glottolog, Ethnologue structure, manual curation | CC-BY / Mixed | 543 language families and subfamilies |
 | `data/source/lexicons/languages.tsv` | Glottolog, Ethnologue, Wikipedia; UNESCO endangerment status via Wikidata (P1999) | CC-BY / CC0 / Mixed | 1,099 languages; UNESCO vitality enrichment on 549 rows (US-006) |
-| `data/source/lexicons/words-base.tsv` | CLDF Concepticon, Swadesh lists | CC-BY | Base word concepts for comparison |
+| `data/source/lexicons/words-base.tsv` | CLDF Concepticon, Swadesh lists | CC-BY | 1,016 base word concepts for comparison; each row's `concepticon`/`concepticon_id` cells were transcribed by hand, and the release itself is now ingested and reconciled against them (**never** written back) — see [`docs/concepticon-reconciliation.md`](../../engine/docs/concepticon-reconciliation.md) |
 | `data/source/lexicons/words.tsv` | Wiktionary, CLDF, manual scraping | CC-BY-SA / Mixed | Word forms and IPA transcriptions |
 
 ## Geospatial Data
@@ -281,7 +283,9 @@ When adding a new dataset:
 
 ---
 
-*Last updated: 2026-08-18 — CLDF release licence verification for Grambank, Concepticon and
+*Last updated: 2026-08-19 — Concepticon concept sets ingested as a graph-side breadth source
+and reconciled against `words-base.tsv` (D4(a), tasklist 118 US-3).
+2026-08-18 — CLDF release licence verification for Grambank, Concepticon and
 (re-verified) PHOIBLE, incl. the PHOIBLE repo-vs-data split (D4(a), tasklist 118 US-1).
 2026-07-13 — Phase-4 graph-side breadth sources (Glottolog, WALS, PHOIBLE, Lexibank/ABVD,
 kaikki/Wiktionary) + license-partitioned redistribution added (source-breadth US-005).*

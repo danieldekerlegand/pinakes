@@ -1,0 +1,29 @@
+# Concepticon concept-set corpus job — acquire + normalize + stitch the Concepticon
+# concept-set catalogue into a graph-side corpus. Run with:
+#   uv run pinakes_engine run jobs/concepticon.yml
+#
+# Ingests categories/concepticon.yml (CC-BY-4.0, verified in schema/cldf_licenses.py
+# from the release's own dc:license — the *curation* repo ships no LICENCE at all)
+# straight from the CLDF Wordlist release via the reusable cldf-dump adapter: one
+# **ConceptSet** node per concept set, keyed by Concepticon's own stable id.
+#
+# This job does NOT touch data/source/lexicons/words-base.tsv. The join between the
+# release and the curated base-concept rows is a **reconciliation** report
+# (schema/concepticon_reconcile.py, driver scripts/reconcile_concepticon.py, committed
+# summary engine/docs/concepticon-reconciliation.md); ambiguous concept sets are held for
+# human triage and curated cells are never overwritten (Guiding Principle #8).
+#
+# Points at the committed fixture slice by default (network-free); repoint the
+# category's source.query at a full `concepticon/concepticon-cldf` CLDF checkout to
+# build the whole 4,034-set catalogue. Output lands under out/concepticon/ (gitignored).
+#
+# min_component_fraction is relaxed to 0.0 for the same reason as jobs/grambank.yml:
+# a concept set is a standalone catalogue entry linked only to its synthetic
+# type/dimension hubs, so the corpus legitimately fragments — the words-base join is
+# the reconciliation, not descent connectivity.
+name: concepticon
+description: Concepticon concept sets — the comparative-concept catalogue behind words-base.
+categories:
+  - ../categories/concepticon.yml
+output_root: ../../out/concepticon
+min_component_fraction: 0.0

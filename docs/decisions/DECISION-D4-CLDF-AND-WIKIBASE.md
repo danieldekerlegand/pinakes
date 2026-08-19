@@ -41,7 +41,7 @@ and the published alternatives are better resourced than we are:
 | **Grambank** (CLDF) | 195 features × 2,467 languoids (441,663 datapoints) | `CC-BY-4.0` (verified from the release's own `dc:license`, `118` US-1) | ✅ shipped in `118` US-2 — `categories/grambank.yml` on the `cldf-dump` adapter; `engine/docs/grambank-reconciliation.md` |
 | **WALS** (CLDF) | 192 features × 2,600+ languages | `CC-BY-4.0` | ✅ shipped |
 | **PHOIBLE** (CLDF) | 3,000+ languages | data `CC-BY-SA-3.0` (kept — the GPL-3.0 is on the *code* repo `phoible/dev`; split resolved in `118` US-1) | ✅ shipped |
-| **Concepticon** | concept-set catalogue | ⚠ **no SPDX on the repo — verify before ingest** | informal today → `118` |
+| **Concepticon** | concept-set catalogue — 4,034 concept sets (v3.4.0) | `CC-BY-4.0` (the *curation* repo has no LICENSE at all; the CLDF **release**'s own `dc:license` settles it, `118` US-1) | ✅ shipped in `118` US-3 — `categories/concepticon.yml` on the `cldf-dump` adapter; reconciled against `words-base.tsv`, never written back; `engine/docs/concepticon-reconciliation.md` |
 | **Lexibank / ABVD** (CLDF) | ≥500 languages | `CC-BY-4.0` (per-dataset) | ✅ shipped |
 | **wiktextract / kaikki** | etymologies | `CC-BY-SA-3.0` ⚠ share-alike propagates | ✅ shipped |
 

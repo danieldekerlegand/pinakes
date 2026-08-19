@@ -216,6 +216,52 @@ summary `docs/grambank-reconciliation.md`.
   splits on `\n` alone: **JSON Lines is newline-delimited, so never parse it with
   `splitlines()`.**
 
+## Concepticon: reaching a CLDF release's *parameter* table (`concepticon_reconcile.py`, 118 US-3)
+
+Concepticon v3.4.0 (4,034 comparative concept sets) is the first ingest whose payload is the
+release's **`ParameterTable`** rather than its value or language table — `categories/concepticon.yml`
+on the same `cldf-dump` adapter, still with no adapter code. Three things generalise to any
+CLLD *catalogue* release:
+
+- **Name the row table explicitly, both ways.** Concepticon's CLDF Wordlist names its tables
+  for what they hold, not for their CLDF role: `concepticon.csv` is the ParameterTable (the
+  concept sets), `glosses.csv` the FormTable, `concepts.csv` (55 MB) the concept-list entries.
+  So the spec sets **`values_table: concepticon.csv`** (else `records: values` defaults to
+  `glosses.csv` and emits elicitation glosses, not concept sets) **and**
+  `parameters_table: concepticon.csv` (else the parameter role's filename fallbacks match
+  `concepts.csv` and a full run reads 55 MB for nothing — the value→parameter join cannot
+  fire anyway, since a ParameterTable row has no `Parameter_ID`).
+- **`records: languages` is a trap for a non-language table.** `_language_fields` *infers*
+  `language_code` from the row's `ID` when no glottocode column exists, so routing a
+  parameter table through the language mode stamps a concept-set number into the column that
+  means glottocode. `records: values` on an explicitly-named table infers nothing.
+- **`dc:license` is not consistently typed.** Grambank/PHOIBLE declare a string; Concepticon
+  declares an object (`{"url": …, "name": …}`), which `_metadata_license` does not parse. Only
+  ever harmless because every category states its licence explicitly from `cldf_licenses.py` —
+  do not lean on that fallback for a CLLD Wordlist.
+
+`fuzzy_threshold: "1.0"` again (the Grambank lever, above), for a *different* reason worth
+keeping straight: concept sets **are** entities, but their glosses are minimal pairs by
+design and `lang` is blank (a concept set is cross-linguistic), so the whole catalogue is one
+fuzzy block. Measured with the real `find_fuzzy_pairs` over the real 4,034 sets at the 0.85
+floor: **223 merge pairs spanning 299 sets** — `NETTLE`/`KETTLE`, `FOG`/`FROG`, `KNEEL`/`KNEE`,
+`MONEY`/`MONKEY`, `FATHER'S SISTER`/`MOTHER'S SISTER`. Concepticon's id *is* the identity.
+
+**The reconciler is read-only, and its cascade is id-first, then gloss.** The catalogue id has
+no canonical schema column, so it rides in the node's `extra` overflow (the adapter leaves the
+release's `ID` unmapped) and `read_concept_set_nodes` lifts it back out — the same overflow
+round-trip the Lexibank cognate-set id uses. Gloss comparison folds only the
+underscore-for-space convention `words-base.tsv` transcribes with (`NAPE_(OF_NECK)` ≡
+`NAPE (OF NECK)`); the parentheticals are meaning-bearing. Anything short of full agreement is
+**ambiguous** and held for a human — including both sides of a *crossed pair*, where a curated
+row's `concepticon_id` and its `concepticon` gloss name different concept sets (the real run
+found four: `MONEY`/1350 is really MONKEY, `DRIVE`/808 is really DRIP, `BRANCH`/826 is really
+BRANCH (BIFURCATION), `THINK_(REFLECT)`/2271 is really THINK) and Concepticon's reserved id
+`0` (`<NA>`, "not yet mapped"), which 249 curated rows point at. Nothing is ever written back
+to the lexicon (Guiding Principle #8), and a test hashes `words-base.tsv` before and after a
+reconcile run to prove it. Driver `scripts/reconcile_concepticon.py`; committed summary
+`docs/concepticon-reconciliation.md`.
+
 ## Lexibank wordlists + COGNATE_WITH cognate stars (`lexibank_reconcile.py`, US-003)
 
 A Lexibank CLDF **wordlist** (ABVD) is the same attribute-fact ingest as WALS/PHOIBLE —

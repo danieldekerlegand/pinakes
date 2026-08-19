@@ -18,6 +18,7 @@ existing acquisition stack.
 | **WALS** (2020) | ~2.6k languages × ~190 structural features (phonology/grammar/lexicon) | CLDF StructureDataset (CSV); GitHub + Zenodo dumps | CC-BY 4.0 | **Yes** — shipped dump adapter (US-002; see Decision §3) |
 | **Grambank** v1.0 | 195 binary/ordinal grammatical features × 2,467 languoids = 441,663 datapoints; glottocode-keyed (**no ISO 639-3 codes**) | CLDF StructureDataset (CSV); GitHub + Zenodo | CC-BY 4.0 | **Yes** — shipped on the reusable `cldf-dump` adapter, category-only (118 US-2) |
 | **PHOIBLE** 2.0 | ~3k inventories, ~2.1k languages; segment/phoneme inventories | CLDF dataset (CSV); GitHub + Zenodo dumps | CC-BY-SA 3.0 | **Yes** — shipped dump adapter (US-002; see Decision §3) |
+| **Concepticon** v3.4.0 | 4,034 comparative **concept sets** (gloss + definition + semantic field + ontological category) — the catalogue `words-base.tsv` was transcribed from | CLDF **Wordlist** (CSV); GitHub + Zenodo | CC-BY 4.0 (on the *release*; the curation repo ships no LICENSE) | **Yes** — shipped on the reusable `cldf-dump` adapter, category-only (118 US-3) |
 | **Lexibank** wordlists (e.g. ABVD) | Concept/form wordlists across languages, many with expert cognate judgements; ABVD alone spans ~1,050 glottocodes | CLDF Wordlist (CSV); GitHub + Zenodo dumps | Per-dataset (mostly CC-BY 4.0) | Dump adapter — category-only |
 | **Wiktionary** etymology (via **kaikki.org** / wiktextract) | Broad cross-language etymologies/cognates/borrowings — the template vocabulary machine-parsed to structured JSON | kaikki.org JSONL (one object per word sense group) | CC-BY-SA 3.0 + GFDL | **Yes** — `kaikki` JSONL adapter |
 
@@ -66,6 +67,32 @@ survey questions differing by one word, so *no* name synthesised from them survi
 dedup's fuzzy pass. The category therefore names each fact by Grambank's own **valueset id**
 (`GB020-stan1293`) and turns fuzzy entity resolution off (`fuzzy_threshold: "1.0"`) — the
 setting any attribute-fact ingest should carry.
+
+### Concepticon
+The **concept-set catalogue** — 4,034 cross-linguistic comparative concepts, each with a
+gloss (`NAPE (OF NECK)`), a definition, a semantic field and an ontological category.
+`data/source/lexicons/words-base.tsv` has always carried a hand-transcribed `concepticon`
+gloss + `concepticon_id` on every row, so ingesting the release turns an informal
+transcription into a maintained upstream artifact
+(`categories/concepticon.yml` + `jobs/concepticon.yml`, category-only on the `cldf-dump`
+adapter). It is **not** a lexicon rewrite: the join is a reconciliation report
+(`schema/concepticon_reconcile.py`, `docs/concepticon-reconciliation.md`) and curated cells
+are never overwritten.
+
+Three things this source does unlike every other linguistic ingest here:
+
+- **The payload is the release's `ParameterTable`, not its value table.** Concepticon
+  publishes as a CLDF Wordlist whose tables are named for what they hold: `concepticon.csv`
+  is the ParameterTable (the concept sets), `glosses.csv` is the FormTable, `concepts.csv`
+  (55 MB) is the concept-list entries. The spec names `values_table` **and**
+  `parameters_table` explicitly — the first so the row source is the concept sets, the
+  second so a full run does not read the 55 MB fallback for nothing.
+- **A concept set belongs to no language**, so `lang` and `language_code` are blank by
+  design. `records: languages` would have been the wrong route twice over: it also infers
+  `language_code` from a row's `ID`, stamping a concept-set number into the glottocode column.
+- **Fuzzy entity resolution is off** (`fuzzy_threshold: "1.0"`). Measured over the real 4,034
+  sets at the 0.85 floor: 223 merge pairs spanning 299 sets — `NETTLE`/`KETTLE`, `FOG`/`FROG`,
+  `MONEY`/`MONKEY`, `BLOW (WITH MOUTH)`/`BLOW (WITH NOSE)`. Concepticon's id *is* the identity.
 
 ### Lexibank wordlists (ABVD)
 Lexibank aggregates hundreds of independently-published CLDF **wordlist** datasets
@@ -132,3 +159,4 @@ language nodes to Glottolog), `P5238` `combines lexemes`, `P5920` `root`.
 - WALS CLDF — <https://github.com/cldf-datasets/wals>
 - Grambank CLDF — <https://github.com/grambank/grambank>, portal <https://grambank.clld.org>
 - PHOIBLE — <https://en.wikipedia.org/wiki/PHOIBLE>, CLDF <https://github.com/cldf-datasets/phoible>
+- Concepticon CLDF — <https://github.com/concepticon/concepticon-cldf>, portal <https://concepticon.clld.org>
