@@ -59,6 +59,7 @@ The map. Structured per the ecosystem
 *immutable; superseded by a successor, never edited in place*
 
 - [Decision D4 — ingest CLDF, adopt Wikibase, tier by licence at ingest](decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)
+- [Decision — CIDOC-CRM is DECLINED as pinakes's canonical model (crosswalk retained)](decisions/DECISION-ONTOLOGY-CIDOC-CRM.md)
 
 ## Runbooks
 

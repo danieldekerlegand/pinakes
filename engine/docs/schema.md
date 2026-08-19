@@ -99,6 +99,26 @@ provenance of the source node that justified it.
 | `confidence` | `:float` | provenance: confidence in `[0, 1]` |
 | `license` | string | provenance: SPDX id of the record's distribution licence |
 
+### Learned-inference extension (canonical, but appended)
+
+`EdgeSchema.canonical_with_inference()` is `canonical()` plus these two, in this
+order. Unlike the acquisition extensions above they *are* declared by the
+contract — under its `learnedInference` block, whose `placement` is `extension` —
+so they append after the canonical tuple rather than sitting inside it, and
+`canonical()` stays a strict prefix (the shape agora's translation engine renders).
+Both are optional; see `docs/reference/canonical-schema.md` §4.5.
+
+| Column header | Type | Meaning |
+|---|---|---|
+| `learned_probability` | `:float` | a trained scorer's probability that the edge is **true**, in `[0, 1]`. **Not** `confidence`, which is the curated provenance prior — the two are never merged, averaged, or defaulted from one another |
+| `reasoning_scope` | string | the reasoning scope/run that produced the probability (e.g. `scallop:edge-scorer@2026-08-01`); meaningless without one |
+
+`pipeline.edge_schema_for(rows)` picks the header per file: the extended one only
+when a row actually carries a value, so a corpus with no learned edges writes
+byte-identical output. `validate_directory` range-checks a populated probability
+and rejects a scope that names no value; `datalog.edge_facts` projects them as
+`rel_learned/4` / `rel_scope/4`, never as `rel_conf/4` (`docs/datalog.md`).
+
 ## Type suffixes
 
 Only three property types are supported, because only these survive a
@@ -108,7 +128,7 @@ Only three property types are supported, because only these survive a
 |---|---|---|
 | *(none)* | string | every column not listed below |
 | `:int` | integer | `time_start`, `time_end` (on both nodes and edges) |
-| `:float` | float | `lat`, `lon`, `weight`, `confidence` |
+| `:float` | float | `lat`, `lon`, `weight`, `confidence`, `learned_probability` |
 
 The suffix is **mandatory** for the typed columns: a property column whose name
 the data model types but whose suffix disagrees is rejected at construction, so an

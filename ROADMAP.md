@@ -228,7 +228,10 @@ place P, per source S"* becomes a primitive instead of a TSV convention every re
 and two competing classifications become two ranked statements instead of a resolution the corpus
 has to bake in and lose. Proven in this exact domain — **FactGrid**, **Enslaved.org**, **Rhizome
 ArtBase**, plus a peer-reviewed CIDOC-CRM-over-Wikibase modelling method to follow rather than
-reinvent.
+reinvent. That is the *substrate* call; the *ontology* call is separate and was taken on
+2026-08-18 — **CIDOC-CRM is DECLINED** as pinakes's canonical model
+([`docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md`](docs/decisions/DECISION-ONTOLOGY-CIDOC-CRM.md)),
+so `121` may follow the modelling *method* without adopting the class vocabulary.
 
 **The costs are real and are encoded in the tasklists, not discovered during them:** a
 **four-service stack** (MediaWiki + relational store + triplestore query service + updater) whose

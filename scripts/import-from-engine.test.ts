@@ -12,7 +12,8 @@ import {
   loadEnrichmentFile,
 } from "./import-from-engine";
 import { buildExport, writeExport } from "./export-for-engine";
-import { CANONICAL_SCHEMA } from "@contracts/canonical-schema";
+import { CANONICAL_SCHEMA, edgeHeaderRow, edgeInferenceColumns } from "@contracts/canonical-schema";
+import { nodeFiles, lexiconMappingByFile } from "@contracts/lexicon-mapping";
 
 /** Write a `{ file: rows[][] }` map of TSVs into a fresh temp lexicons dir. */
 function makeFixtureDir(files: Record<string, string[][]>): string {
@@ -686,5 +687,64 @@ describe("import-from-engine / write-back (US-007)", () => {
       // The key column is not echoed into `values`.
       expect(records[0].values.id).toBeUndefined();
     });
+  });
+});
+
+describe("learned inference is graph-owned and never written back (schema v1.4 §4.5)", () => {
+  it("joins the non-writeback set straight from the contract", () => {
+    // Not retyped here: the set is built from `learnedInference.writeBack === false`,
+    // so a third graph-owned column added to the contract is excluded automatically.
+    expect(CANONICAL_SCHEMA.learnedInference.writeBack).toBe(false);
+    expect(edgeInferenceColumns().length).toBeGreaterThan(0);
+    for (const field of edgeInferenceColumns()) {
+      expect(NON_WRITEBACK_FIELDS.has(field)).toBe(true);
+    }
+  });
+
+  it("no lexicon column claims one as its canonical target", () => {
+    // The write-back only ever considers a canonical field a lexicon mapping names
+    // as a `target`. A mapping that grew such a target would make a model output
+    // writeable into curated data — the exact thing `writeBack: false` forbids —
+    // so assert the reverse map has nothing to exclude in the first place.
+    const targets = new Set(
+      nodeFiles().flatMap(({ file }) =>
+        (lexiconMappingByFile(file)?.columns ?? []).map((c) => c.target),
+      ),
+    );
+    for (const field of edgeInferenceColumns()) {
+      expect(targets.has(field)).toBe(false);
+    }
+  });
+
+  it("the lexicon export still emits the unextended canonical edge header", () => {
+    // Curated lexicons have no learned values to emit, so the outbound leg is
+    // byte-unchanged by v1.4; the extended header is a producer-side shape only.
+    const header = edgeHeaderRow();
+    for (const field of edgeInferenceColumns()) {
+      expect(header.split("\t")).not.toContain(field);
+    }
+  });
+
+  it("tolerates a canonical dir whose edges carry the extension", () => {
+    const dir = fullFixture();
+    try {
+      const canon = exportTo(dir);
+      // A reasoning run has written learned values onto an edge file. The
+      // write-back reads nodes, so this must be a clean no-op, not a parse error.
+      const edgesDir = path.join(canon, "edges");
+      fs.mkdirSync(edgesDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(edgesDir, "derived-from.tsv"),
+        `${CANONICAL_SCHEMA.learnedInference.columns.map((c) => c.header).join("\t")}\n0.42\tscallop:edge-scorer@2026-08-01\n`,
+      );
+
+      const { report } = buildWriteBack(canon, dir);
+
+      expect(report.totals.enrichments).toBe(0);
+      expect(report.totals.conflicts).toBe(0);
+      expect([...report.changes, ...report.conflicts].map((c) => c.field)).toEqual([]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

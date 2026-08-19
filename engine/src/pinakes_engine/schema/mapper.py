@@ -27,11 +27,16 @@ from collections.abc import Iterable
 from pinakes_engine.acquire.categories import CategorySpec
 from pinakes_engine.acquire.records import RawRecord
 from pinakes_engine.schema.headers import (
+    LEARNED_PROBABILITY_KEY,
+    LEARNED_PROBABILITY_MAX,
+    LEARNED_PROBABILITY_MIN,
     PARENT_CODE_KEY,
     PINAKES_ID_KEY,
+    REASONING_SCOPE_KEY,
     EdgeSchema,
     NodeSchema,
     PropertyColumn,
+    is_valid_learned_probability,
 )
 from pinakes_engine.schema.ids import IdError, csid_type, mint_csid, normalize_type
 from pinakes_engine.schema.normalize import (
@@ -260,7 +265,13 @@ def pinakes_node_schema() -> NodeSchema:
 
 def pinakes_edge_schema() -> EdgeSchema:
     """The canonical edge header — ``time_start``/``time_end``/``pinakes_id``
-    are canonical columns, so a pinakes edge needs no extension."""
+    are canonical columns, so a pinakes edge needs no extension.
+
+    A pinakes *lexicon* export never carries the learned-inference cells (they are
+    graph-owned, §4.5). A bridge that does carry them is written under
+    :meth:`~pinakes_engine.schema.headers.EdgeSchema.canonical_with_inference`,
+    chosen per-file by :func:`pinakes_engine.schema.pipeline.edge_schema_for`.
+    """
     return EdgeSchema.canonical()
 
 
@@ -371,7 +382,44 @@ def map_pinakes_edge(record: RawRecord) -> Row:
         row[PINAKES_ID_KEY] = alias
 
     _carry_edge_provenance(record, row)
+    _carry_learned_inference(fields, row)
     return row
+
+
+def _carry_learned_inference(fields: dict[str, str], row: Row) -> None:
+    """Carry the optional learned-inference cells (§4.5) onto an edge *row*.
+
+    Both columns are an **extension**, so they are copied only when the incoming
+    record actually carries them — a record without them produces the identical
+    row it produced before schema v1.4. Carrying them here is what stops a
+    write-back from lugh's Scallop edge-scorer being silently dropped on the way
+    in; :func:`pinakes_engine.schema.pipeline.edge_schema_for` then widens the
+    output header so they survive to disk.
+
+    The probability is range-checked on arrival (a value outside ``[0, 1]`` is not
+    a probability) and never touches ``confidence``, which
+    :func:`_carry_edge_provenance` owns.
+
+    Raises:
+        MapperError: If the learned probability is not a number in range.
+    """
+    learned = fields.get(LEARNED_PROBABILITY_KEY, "").strip()
+    if learned:
+        try:
+            value = float(learned)
+        except ValueError:
+            raise MapperError(
+                f"edge {LEARNED_PROBABILITY_KEY} {learned!r} is not a number"
+            ) from None
+        if not is_valid_learned_probability(value):
+            raise MapperError(
+                f"edge {LEARNED_PROBABILITY_KEY} {value!r} is outside "
+                f"[{LEARNED_PROBABILITY_MIN}, {LEARNED_PROBABILITY_MAX}]"
+            )
+        row[LEARNED_PROBABILITY_KEY] = learned
+    scope = fields.get(REASONING_SCOPE_KEY, "").strip()
+    if scope:
+        row[REASONING_SCOPE_KEY] = scope
 
 
 def _labels(raw: str) -> list[str]:
@@ -605,6 +653,7 @@ def map_preserving_edge(record: RawRecord, *, origin: str) -> Row:
             row[key] = value
 
     _carry_edge_provenance(record, row)
+    _carry_learned_inference(fields, row)
     return row
 
 

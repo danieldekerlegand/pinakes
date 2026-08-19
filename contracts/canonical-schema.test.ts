@@ -6,6 +6,9 @@ import {
   edgeHeaderRow,
   nodeProvenanceColumns,
   edgeProvenanceColumns,
+  edgeInferenceColumns,
+  edgeInferenceHeaderRow,
+  isValidLearnedProbability,
   nodeTypeByName,
   edgeTypeByName,
   nodeLabels,
@@ -134,8 +137,8 @@ describe("canonical schema contract (US-001)", () => {
     }
   });
 
-  it("is schema v1.3.0 with the asset node type + depicts/mentions edges", () => {
-    expect(CANONICAL_SCHEMA.version).toBe("1.3.0");
+  it("is schema v1.4.0 with the asset node type + depicts/mentions edges", () => {
+    expect(CANONICAL_SCHEMA.version).toBe("1.4.0");
     // v1.2 adds the sha256-identified `asset` node + its personal-tier edges.
     expect(nodeTypeByName("asset")?.label).toBe("Asset");
     expect(edgeTypeByName("depicts")?.type).toBe("DEPICTS");
@@ -176,6 +179,107 @@ describe("canonical schema contract (US-001)", () => {
       expect(license?.type).toBe("string");
       expect(license?.required).toBe(true);
     }
+  });
+
+  describe("learned inference (schema v1.4, the cross-repo 'v1.2' label)", () => {
+    it("declares the two columns as an appended edge EXTENSION, not canonical cells", () => {
+      const inference = CANONICAL_SCHEMA.learnedInference;
+      expect(inference.family).toBe("edge");
+      expect(inference.placement).toBe("extension");
+      expect(edgeInferenceColumns()).toEqual([
+        "learned_probability",
+        "reasoning_scope",
+      ]);
+      // The canonical edge tuple is untouched — it is the prefix the embedded
+      // agora translation engine renders, and a cell inside it breaks byte-parity.
+      for (const field of edgeInferenceColumns()) {
+        expect(
+          CANONICAL_SCHEMA.edge.columns.some((c) => c.field === field),
+        ).toBe(false);
+        expect(
+          CANONICAL_SCHEMA.node.columns.some((c) => c.field === field),
+        ).toBe(false);
+      }
+      expect(edgeInferenceHeaderRow().startsWith(`${edgeHeaderRow()}\t`)).toBe(
+        true,
+      );
+      expect(edgeInferenceHeaderRow().split("\t").slice(-2)).toEqual([
+        "learned_probability:float",
+        "reasoning_scope",
+      ]);
+    });
+
+    it("types the columns: an optional :float probability + a string scope", () => {
+      const byField = new Map(
+        CANONICAL_SCHEMA.learnedInference.columns.map((c) => [c.field, c]),
+      );
+      const probability = byField.get("learned_probability");
+      expect(probability?.header).toBe("learned_probability:float");
+      expect(probability?.type).toBe("float");
+      expect(probability?.role).toBe("inference");
+      expect(probability?.required).toBe(false);
+      const scope = byField.get("reasoning_scope");
+      expect(scope?.header).toBe("reasoning_scope");
+      expect(scope?.type).toBe("string");
+      expect(scope?.role).toBe("inference");
+      expect(scope?.required).toBe(false);
+    });
+
+    it("keeps them out of provenance — a learned value is not a trust claim", () => {
+      // Conflating the model probability with the curated `confidence` prior is
+      // the whole failure mode this extension exists to prevent.
+      for (const field of edgeInferenceColumns()) {
+        expect(edgeProvenanceColumns()).not.toContain(field);
+        expect(nodeProvenanceColumns()).not.toContain(field);
+      }
+      expect(CANONICAL_SCHEMA.learnedInference.distinctFrom).toBe("confidence");
+      expect(
+        CANONICAL_SCHEMA.edge.columns.find((c) => c.field === "confidence")
+          ?.role,
+      ).toBe("provenance");
+      // Graph-owned: the write-back path must never push these into a lexicon.
+      expect(CANONICAL_SCHEMA.learnedInference.writeBack).toBe(false);
+    });
+
+    it("bounds the probability to the contract's inclusive [0, 1]", () => {
+      expect(CANONICAL_SCHEMA.learnedInference.probabilityRange).toEqual({
+        min: 0,
+        max: 1,
+      });
+      for (const ok of [0, 0.5, 1]) {
+        expect(isValidLearnedProbability(ok)).toBe(true);
+      }
+      for (const bad of [-0.001, 1.001, Number.NaN, Number.POSITIVE_INFINITY]) {
+        expect(isValidLearnedProbability(bad)).toBe(false);
+      }
+    });
+
+    it("rejects an extension column that shadows a canonical edge column", () => {
+      const forked: typeof CANONICAL_SCHEMA = {
+        ...CANONICAL_SCHEMA,
+        learnedInference: {
+          ...CANONICAL_SCHEMA.learnedInference,
+          columns: [
+            {
+              field: "confidence",
+              header: "confidence:float",
+              type: "float",
+              role: "inference",
+              required: false,
+            },
+          ],
+          probabilityColumn: "confidence",
+          scopeColumn: "confidence",
+        },
+      };
+      expect(() => assertValidCanonicalSchema(forked)).toThrow(
+        /duplicates a canonical edge column/,
+      );
+    });
+
+    it("stays well-formed under the runtime validator", () => {
+      expect(() => assertValidCanonicalSchema()).not.toThrow();
+    });
   });
 
   it("retains the pinakes id as an alias column on both families", () => {

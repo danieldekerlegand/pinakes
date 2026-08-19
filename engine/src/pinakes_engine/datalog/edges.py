@@ -18,6 +18,14 @@ interchangeable views plus an optional strength companion:
   **provenance** as a *queryable* fact (mirroring ``rel_conf/4``), so a query can
   filter or join edges by where they came from rather than only reading the
   trailing ``% source:`` comment; emitted only when the row carries a source.
+* ``rel_learned(t, A, B, P)`` / ``rel_scope(t, A, B, Scope)`` — the learned-inference
+  pair (canonical schema v1.4, ``docs/reference/canonical-schema.md`` §4.5), emitted
+  only when the row carries the optional extension columns. ``rel_learned/4`` is a
+  **model-produced** probability and is deliberately a *separate relation* from
+  ``rel_conf/4``: a consistency or tier evaluator that wants the curated confidence
+  asks for ``rel_conf``, one that wants the learned score asks for ``rel_learned``,
+  and neither can silently receive the other. ``rel_scope/4`` names the reasoning
+  run behind the probability, the learned analogue of ``rel_source/4``.
 
 The generic and typed views use the *same* atom for the type — ``rel(located_in,
 A, B)`` mirrors ``located_in(A, B)`` — so a query can pivot between them freely.
@@ -31,7 +39,14 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from pinakes_engine.datalog import DatalogError, Fact
-from pinakes_engine.schema.headers import EdgeSchema
+from pinakes_engine.schema.headers import (
+    LEARNED_PROBABILITY_KEY,
+    LEARNED_PROBABILITY_MAX,
+    LEARNED_PROBABILITY_MIN,
+    REASONING_SCOPE_KEY,
+    EdgeSchema,
+    is_valid_learned_probability,
+)
 from pinakes_engine.schema.tsvio import Row, open_rows
 
 #: A well-formed edge ``:TYPE``: SCREAMING_SNAKE_CASE per ``docs/data-model.md``
@@ -83,6 +98,15 @@ def edge_facts(row: Row) -> list[Fact]:
     companion is emitted, so no null reaches the logic program. Every fact carries
     the row's ``source`` as provenance, and when a source is present a
     ``rel_source/4`` companion exposes it as a queryable fact.
+
+    A row carrying the optional learned-inference extension (§4.5) additionally
+    gets ``rel_learned/4`` and ``rel_scope/4``. The learned probability never
+    reaches ``rel_conf/4`` and never substitutes for a missing ``confidence`` —
+    the two are different claims, so they stay in different relations.
+
+    Raises:
+        DatalogError: If the row's learned probability does not parse as a float
+            or falls outside the contract's ``[0, 1]`` range.
     """
     start = _scalar(row, ":START_ID")
     end = _scalar(row, ":END_ID")
@@ -112,7 +136,45 @@ def edge_facts(row: Row) -> list[Fact]:
     if source is not None:
         facts.append(Fact("rel_source", (predicate, start, end, source), source=source))
 
+    # The learned-inference extension, each cell its own companion. Blank (the
+    # overwhelmingly common case — the columns are optional and absent from every
+    # pre-v1.4 file) emits nothing, so the fact stream is byte-identical for an
+    # edge that carries no learned value.
+    learned = _scalar(row, LEARNED_PROBABILITY_KEY)
+    if learned:
+        facts.append(
+            Fact(
+                "rel_learned",
+                (predicate, start, end, _learned_probability(learned)),
+                source=source,
+            )
+        )
+    scope = _scalar(row, REASONING_SCOPE_KEY)
+    if scope:
+        facts.append(Fact("rel_scope", (predicate, start, end, scope), source=source))
+
     return facts
+
+
+def _learned_probability(cell: str) -> float:
+    """Parse *cell* as a learned probability, enforcing the contract's range.
+
+    An out-of-range value is rejected rather than clamped: a scorer emitting
+    ``1.4`` is broken, and silently admitting it would put a number that is not a
+    probability into a probabilistic program.
+    """
+    try:
+        value = float(cell)
+    except ValueError:
+        raise DatalogError(
+            f"{LEARNED_PROBABILITY_KEY} {cell!r} is not a number"
+        ) from None
+    if not is_valid_learned_probability(value):
+        raise DatalogError(
+            f"{LEARNED_PROBABILITY_KEY} {value!r} is outside "
+            f"[{LEARNED_PROBABILITY_MIN}, {LEARNED_PROBABILITY_MAX}]"
+        )
+    return value
 
 
 def edge_file_facts(

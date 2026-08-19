@@ -38,6 +38,19 @@ const FIXTURE_DOCUMENTS: ContractDocuments = {
       ],
     },
     provenanceColumns: { node: ["license"], edge: [] },
+    learnedInference: {
+      family: "edge",
+      placement: "extension",
+      columns: [
+        { field: "learned_probability", header: "learned_probability:float", type: "float", role: "inference", required: false },
+        { field: "reasoning_scope", header: "reasoning_scope", type: "string", role: "inference", required: false },
+      ],
+      probabilityColumn: "learned_probability",
+      scopeColumn: "reasoning_scope",
+      probabilityRange: { min: 0, max: 1 },
+      distinctFrom: "confidence",
+      writeBack: false,
+    },
     nodeTypes: [
       { name: "language", label: "Language", description: "A language." },
       { name: "culture", label: "Culture", description: "A culture." },
@@ -117,6 +130,13 @@ describe("gen-contract-bindings — the pure core", () => {
       expect(source).toContain('"Language"');
       // The header row is joined on the contract's own delimiter, not a hard-coded tab.
       expect(source).toContain(String.raw`"csid:ID\t:LABEL\tlicense"`);
+      // The learned-inference extension reaches both languages from the same block,
+      // and appends to the canonical edge header rather than living inside it.
+      expect(source).toContain('"learned_probability"');
+      expect(source).toContain('"reasoning_scope"');
+      expect(source).toContain(
+        String.raw`":START_ID\t:END_ID\ttime_start:int\tlearned_probability:float\treasoning_scope"`,
+      );
     }
   });
 

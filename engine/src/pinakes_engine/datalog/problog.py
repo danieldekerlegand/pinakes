@@ -53,10 +53,18 @@ from pinakes_engine.schema.tsvio import Row, open_rows
 #: written side by side into one ``--out`` without colliding.
 PROBLOG_PROGRAM_NAME = "graph.problog.pl"
 
-#: The edge companion facts (``rel_conf/4``, ``rel_source/4``) that ride alongside
+#: The edge companion facts (``rel_conf/4``, ``rel_source/4``, and the
+#: learned-inference pair ``rel_learned/4`` / ``rel_scope/4``) that ride alongside
 #: the edge relation but are *metadata*, not the edge itself, so they stay certain
 #: (unannotated) rather than inheriting the edge's confidence.
-_EDGE_COMPANIONS = frozenset({"rel_conf", "rel_source"})
+#:
+#: ``rel_learned/4`` belongs here for a second, sharper reason: its argument is a
+#: MODEL-produced probability, not the curated confidence. Annotating it with the
+#: edge's confidence would multiply two unrelated numbers together and launder a
+#: provenance prior into a learned score (canonical schema §4.5). A ProbLog program
+#: that wants to reason over learned probabilities queries ``rel_learned/4``
+#: explicitly.
+_EDGE_COMPANIONS = frozenset({"rel_conf", "rel_source", "rel_learned", "rel_scope"})
 
 #: The ``%``-comment header documenting the ProbLog dialect and how confidence maps
 #: to probability. Static (like the SWI-Prolog header) so the file is
@@ -156,7 +164,8 @@ def annotate_edge_group(facts: Iterable[Fact]) -> list[AnnotatedFact]:
 
     *facts* is the group :func:`~pinakes_engine.datalog.edge_facts` projects from a
     single row — the generic ``rel/3``, the typed ``t/2``, and the optional
-    ``rel_conf/4`` / ``rel_source/4`` companions. The confidence carried by
+    ``rel_conf/4`` / ``rel_source/4`` / ``rel_learned/4`` / ``rel_scope/4``
+    companions. The confidence carried by
     ``rel_conf/4`` (its last argument) is lifted onto the two edge-relation facts;
     the companions stay certain (metadata about the edge, not the edge itself). A
     group with no ``rel_conf/4`` leaves the edge unannotated (absent confidence →
