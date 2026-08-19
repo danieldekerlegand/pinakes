@@ -1,15 +1,28 @@
-"""Insimul ``CanonicalWorldExport`` ingest adapter (insimul-bridge US-003, Bridge 2).
+"""Insimul world-export ingest adapter (Bridge 2 — "worlds as corpus").
 
-Insimul (``~/Development/workspace`` — hybrid-AI game-world authoring over a
-tau-prolog / Trealla symbolic layer) exports a generated world as a single
-**``CanonicalWorldExport``** JSON document (``@insimul/core``
-``packages/core/schemas/canonical-world-export.schema.json``, US-CE7): a
-``contractVersion`` / ``worldId`` / ``seed`` / ``predicateSchemaHash`` envelope
-around the world's WorldIR (``ir``) and the combined Prolog knowledge base
-(``prologKb``). This adapter reads such a file *from local disk* and emits one
-:class:`~pinakes_engine.acquire.records.RawRecord` per canonical node / edge, so
-every generated world becomes corpus — with its ground-truth rule set attached
-(:func:`world_rule_entries`).
+Insimul (hybrid-AI game-world authoring over a tau-prolog / Trealla symbolic
+layer) exports a generated world in **two shapes**, and this adapter is the
+consumer side of both:
+
+* the **canonical TSV pair** — ``nodes.tsv`` + ``edges.tsv`` in *this repo's own*
+  canonical column contract, written by Insimul's own emitter (its
+  ``210-insimul-acquisition-adapter``). The projection was already done by the
+  producer, so the ingest's job is admission: check the tier, the generative
+  provenance and the bridge-authorized vocabulary of every row, and refuse the
+  ones that do not hold up. See :func:`read_world_tsv`;
+* the **``CanonicalWorldExport`` JSON envelope** (``@insimul/core``
+  ``packages/core/schemas/canonical-world-export.schema.json``, US-CE7): a
+  ``contractVersion`` / ``worldId`` / ``seed`` / ``predicateSchemaHash`` envelope
+  around the world's WorldIR (``ir``) and the combined Prolog knowledge base
+  (``prologKb``). Here pinakes does the projection itself, emitting one
+  :class:`~pinakes_engine.acquire.records.RawRecord` per canonical node / edge —
+  with the world's ground-truth rule set attached (:func:`world_rule_entries`).
+
+A directory path selects the first, a file path the second. Both land the same
+rows in the same tier; only who performed the projection differs.
+
+The rest of this docstring describes the JSON path's projection, which the TSV
+path consumes the *result* of rather than repeating.
 
 Unlike an export that already ships final csids, the world export ships
 **Insimul's own** entity ids, which are MongoDB ObjectIds
@@ -77,18 +90,38 @@ Configuration (all under ``source.params`` unless noted):
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from pinakes_engine.acquire.adapters import SourceAdapter
 from pinakes_engine.acquire.categories import CategorySpec
+from pinakes_engine.acquire.insimul_bridge import (
+    UnauthorizedByBridgeError,
+    return_leg_authority,
+)
 from pinakes_engine.acquire.records import Provenance, RawRecord
 from pinakes_engine.confidence import confidence_for
+from pinakes_engine.schema.headers import (
+    DELIMITER,
+    Column,
+    EdgeSchema,
+    IdColumn,
+    NodeSchema,
+    PropertyColumn,
+    SchemaError,
+    StructuralColumn,
+    parse_edge_header,
+    parse_node_header,
+)
 from pinakes_engine.schema.ids import mint_csid
 
 if TYPE_CHECKING:  # pragma: no cover - types only
     from pinakes_engine.datalog.registry import RegistryEntry
+
+LOGGER = logging.getLogger(__name__)
 
 #: Provenance ``source`` id stamped on every Insimul-origin row. This is the
 #: acquisition-source id the trust-tier classifier keys on to route the row to the
@@ -251,7 +284,16 @@ class InsimulWorldAdapter(SourceAdapter):
     source_type = "dump"
 
     def fetch(self, category_spec: CategorySpec) -> Iterator[RawRecord]:
-        """Yield one :class:`RawRecord` per canonical row of the configured world."""
+        """Yield one :class:`RawRecord` per canonical row of the configured world.
+
+        Both shapes of a world export are accepted, told apart by what the path
+        *is*: a **directory** is the canonical TSV pair the Insimul-side emitter
+        writes (``nodes.tsv`` + ``edges.tsv``, already in this repo's own column
+        contract — see :func:`read_world_tsv`), a **file** is the
+        ``CanonicalWorldExport`` JSON envelope this adapter projects itself. The
+        two land the same rows in the same tier; only who did the projection
+        differs.
+        """
         params = category_spec.source.params
         raw_path = (category_spec.source.query or params.get("path") or "").strip()
         if not raw_path:
@@ -259,9 +301,14 @@ class InsimulWorldAdapter(SourceAdapter):
                 f"category {category_spec.id!r} has no world-export path "
                 "(source.query or source.params.path) to read"
             )
-        export = read_world_export(raw_path)
         source_name = params.get("source") or INSIMUL_SOURCE
         license_ = params.get("license") or INSIMUL_LICENSE
+        if Path(raw_path).is_dir():
+            ingest = read_world_tsv(
+                raw_path, source=source_name, license=license_
+            )
+            return iter(ingest.records)
+        export = read_world_export(raw_path)
         return iter(world_records(export, source=source_name, license=license_))
 
 
@@ -772,6 +819,478 @@ def world_rule_entries(export: WorldExport) -> tuple[RegistryEntry, ...]:
             )
         )
     return tuple(sorted(entries, key=lambda e: e.rule_id))
+
+
+# --- the canonical TSV world export (insimul 210) ---------------------------
+
+
+#: The node half of an Insimul canonical TSV world export.
+WORLD_NODES_FILE = "nodes.tsv"
+
+#: The edge half of an Insimul canonical TSV world export.
+WORLD_EDGES_FILE = "edges.tsv"
+
+#: The provenance columns lifted out of ``fields`` into :class:`Provenance` —
+#: :func:`pinakes_engine.schema.mapper.map_insimul_record` reads provenance from
+#: there, so leaving them in ``fields`` would duplicate them into the overflow.
+_PROVENANCE_COLUMNS = frozenset(
+    {
+        "source",
+        "source_url",
+        "source_query",
+        "retrieved_at",
+        "confidence",
+        "license",
+    }
+)
+
+#: Provenance columns the export must actually carry a header for. A file without
+#: them cannot be tier-classified at all, which is a contract fault, not a bad row.
+_REQUIRED_PROVENANCE_COLUMNS = ("source", "source_url", "retrieved_at", "license")
+
+#: The ``source_query`` key carrying the world a row was generated in.
+WORLD_ID_KEY = "worldId"
+
+#: The ``source_query`` key carrying the world's generation seed.
+SEED_KEY = "seed"
+
+# The named rejection reasons. A malformed / unauthorized row is counted under one
+# of these and skipped — never silently dropped, never coined into the graph, and
+# never allowed to abort the run (:mod:`pinakes_engine.acquire.run` cannot resume a
+# generator that raised, so the bad-record path has to live here).
+REJECT_COLUMN_COUNT = "column-count"
+REJECT_MISSING_CELL = "missing-required-cell"
+REJECT_UNAUTHORIZED = "unauthorized-by-bridge"
+REJECT_NON_SYNTHETIC_SOURCE = "non-synthetic-source"
+REJECT_LICENSE = "wrong-license"
+REJECT_WORLD_PROVENANCE = "missing-world-provenance"
+REJECT_WORLD_MISMATCH = "world-mismatch"
+REJECT_MALFORMED_PROVENANCE = "malformed-provenance"
+REJECT_UNSCOPED_CSID = "unscoped-csid"
+REJECT_UNSCOPED_ENDPOINT = "unscoped-endpoint"
+REJECT_IDENTITY_MERGE = "identity-merge"
+
+#: Every reason :func:`read_world_tsv` may name, for a caller that tallies them.
+REJECTION_REASONS: tuple[str, ...] = (
+    REJECT_COLUMN_COUNT,
+    REJECT_MISSING_CELL,
+    REJECT_UNAUTHORIZED,
+    REJECT_NON_SYNTHETIC_SOURCE,
+    REJECT_LICENSE,
+    REJECT_WORLD_PROVENANCE,
+    REJECT_WORLD_MISMATCH,
+    REJECT_MALFORMED_PROVENANCE,
+    REJECT_UNSCOPED_CSID,
+    REJECT_UNSCOPED_ENDPOINT,
+    REJECT_IDENTITY_MERGE,
+)
+
+
+@dataclass(frozen=True)
+class WorldTsvRejection:
+    """One row of a world export that did not survive admission.
+
+    Attributes:
+        file: The export file the row came from (``nodes.tsv`` / ``edges.tsv``).
+        line: The 1-based line number, header included.
+        reason: One of :data:`REJECTION_REASONS`.
+        detail: What was wrong, in the row's own terms.
+    """
+
+    file: str
+    line: int
+    reason: str
+    detail: str
+
+    def __str__(self) -> str:
+        return f"{self.file}:{self.line} [{self.reason}] {self.detail}"
+
+
+@dataclass(frozen=True)
+class WorldTsvIngest:
+    """The outcome of reading one canonical TSV world export.
+
+    Attributes:
+        world_id: The world every admitted row was generated in.
+        seed: The world's generation seed, carried as provenance.
+        records: The admitted records, nodes first, in file order.
+        rejections: Every row that did not survive admission, in file order.
+    """
+
+    world_id: str
+    seed: str
+    records: tuple[RawRecord, ...]
+    rejections: tuple[WorldTsvRejection, ...]
+
+    def rejections_by_reason(self) -> dict[str, int]:
+        """Rejection counts keyed by reason, in :data:`REJECTION_REASONS` order."""
+        counts = {reason: 0 for reason in REJECTION_REASONS}
+        for rejection in self.rejections:
+            counts[rejection.reason] += 1
+        return {reason: n for reason, n in counts.items() if n}
+
+
+def read_world_tsv(
+    root: str | Path,
+    *,
+    source: str = INSIMUL_SOURCE,
+    license: str = INSIMUL_LICENSE,
+    logger: logging.Logger = LOGGER,
+) -> WorldTsvIngest:
+    """Read the canonical TSV world export under *root* (insimul 210's artifact).
+
+    The producer writes ``nodes.tsv`` + ``edges.tsv`` in pinakes's own canonical
+    node/edge column contract, every row already carrying final world-scoped
+    csids and the full provenance sextet. This reads that pair back, admitting a
+    row only when it is genuinely a *contained generated-world* row:
+
+    * ``source`` names a synthetic acquisition source and ``license`` is the
+      declared proprietary SPDX id — **the tier is not defaulted**. A row that
+      would classify into a real-world tier is rejected, because a stamp added
+      here rather than found here is exactly the leak this bridge exists to
+      prevent;
+    * ``source_query`` carries ``worldId=`` **and** ``seed=``, and every row of an
+      export agrees on the world — the generative provenance an ingested fact can
+      never be traced without;
+    * the ``:LABEL`` / ``:TYPE`` is authorized by the bridge mapping's return leg
+      (:mod:`pinakes_engine.acquire.insimul_bridge`);
+    * the csid (and every edge endpoint) is world-scoped, and no row carries a
+      ``wikidata_qid`` — the KINP §4.3 identity firewall, which in a canonical
+      graph is structural: sharing a csid *is* a ``same_as`` merge.
+
+    A row failing any of those is a :class:`WorldTsvRejection` — counted, named
+    and logged, never emitted and never fatal. Only a *contract* fault (a missing
+    export, an unreadable file, a header that is not the canonical one) raises.
+
+    Args:
+        root: The export directory holding ``nodes.tsv`` / ``edges.tsv``.
+        source: The acquisition-source id every row must carry.
+        license: The SPDX id every row must carry.
+        logger: Where rejections are reported.
+
+    Raises:
+        InsimulExportError: If *root* is not a readable canonical TSV export.
+    """
+    return _WorldTsvReader(
+        Path(root), source=source, license=license, logger=logger
+    ).read()
+
+
+class _WorldTsvReader:
+    """One pass over a canonical TSV world export, collecting bad rows as it goes."""
+
+    def __init__(
+        self,
+        root: Path,
+        *,
+        source: str,
+        license: str,
+        logger: logging.Logger,
+    ) -> None:
+        self._root = root
+        self._source = source
+        self._license = license
+        self._logger = logger
+        self._authority = return_leg_authority()
+        self._rejections: list[WorldTsvRejection] = []
+        self._world_id = ""
+        self._seed = ""
+
+    def read(self) -> WorldTsvIngest:
+        nodes_file = self._root / WORLD_NODES_FILE
+        edges_file = self._root / WORLD_EDGES_FILE
+        if not self._root.is_dir():
+            raise InsimulExportError(
+                f"insimul world export {self._root} is not a directory"
+            )
+        if not nodes_file.is_file() and not edges_file.is_file():
+            raise InsimulExportError(
+                f"{self._root} is not an insimul canonical TSV world export: it "
+                f"holds neither {WORLD_NODES_FILE} nor {WORLD_EDGES_FILE}"
+            )
+
+        records: list[RawRecord] = []
+        for path, parse_header, admit in (
+            (nodes_file, parse_node_header, self._node_record),
+            (edges_file, parse_edge_header, self._edge_record),
+        ):
+            if path.is_file():
+                records.extend(self._read_file(path, parse_header, admit))
+
+        if not self._world_id and records:  # pragma: no cover - defensive
+            raise InsimulExportError(
+                f"{self._root} yielded rows with no world provenance"
+            )
+        return WorldTsvIngest(
+            world_id=self._world_id,
+            seed=self._seed,
+            records=tuple(records),
+            rejections=tuple(self._rejections),
+        )
+
+    # --- files ------------------------------------------------------------
+
+    def _read_file(
+        self,
+        path: Path,
+        parse_header: Callable[[str], NodeSchema | EdgeSchema],
+        admit: Callable[[dict[str, str], str, int], RawRecord | None],
+    ) -> list[RawRecord]:
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError as exc:  # pragma: no cover - is_file() already passed
+            raise InsimulExportError(f"cannot read {path}: {exc}") from exc
+        if not lines:
+            return []
+        try:
+            schema = parse_header(lines[0])
+        except SchemaError as exc:
+            raise InsimulExportError(
+                f"{path} has an invalid canonical header: {exc}"
+            ) from exc
+        names = [_header_field(column) for column in schema.columns]
+        missing = [c for c in _REQUIRED_PROVENANCE_COLUMNS if c not in names]
+        if missing:
+            raise InsimulExportError(
+                f"{path} has no {', '.join(missing)} column(s); a world export "
+                "whose provenance cannot be read cannot be tier-classified"
+            )
+
+        records: list[RawRecord] = []
+        for line_number, line in enumerate(lines[1:], start=2):
+            if not line:
+                continue
+            cells = line.split(DELIMITER)
+            if len(cells) != len(names):
+                self._reject(
+                    path.name,
+                    line_number,
+                    REJECT_COLUMN_COUNT,
+                    f"{len(cells)} column(s), header declares {len(names)}",
+                )
+                continue
+            row = dict(zip(names, cells, strict=True))
+            record = admit(row, path.name, line_number)
+            if record is not None:
+                records.append(record)
+        return records
+
+    # --- rows -------------------------------------------------------------
+
+    def _node_record(
+        self, row: dict[str, str], file: str, line: int
+    ) -> RawRecord | None:
+        csid = row.get("csid", "").strip()
+        label = row.get(":LABEL", "").strip()
+        if not csid or not label or not row.get("name", "").strip():
+            self._reject(
+                file, line, REJECT_MISSING_CELL, "node row needs csid, :LABEL, name"
+            )
+            return None
+        try:
+            node_type = self._authority.node_type_for_label(label)
+        except UnauthorizedByBridgeError as exc:
+            self._reject(file, line, REJECT_UNAUTHORIZED, str(exc))
+            return None
+        if row.get("wikidata_qid", "").strip():
+            # KINP §4.3: a QID *is* the identity in the canonical id scheme, so
+            # inheriting one would re-anchor the generated row onto the real
+            # entity — the merge the firewall forbids. Lineage rides in
+            # `derived_from_csid` and only there.
+            self._reject(
+                file,
+                line,
+                REJECT_IDENTITY_MERGE,
+                f"{csid} carries wikidata_qid "
+                f"{row['wikidata_qid'].strip()!r}; a generated entity is "
+                "based_on a real one, never same_as-merged onto it",
+            )
+            return None
+        provenance = self._provenance(row, file, line)
+        if provenance is None:
+            return None
+        if csid != self._scoped_csid(node_type, csid):
+            self._reject(
+                file,
+                line,
+                REJECT_UNSCOPED_CSID,
+                f"{csid} is not world-scoped "
+                f"(cs:{node_type}:{INSIMUL_SOURCE}:{self._world_id}:<entityId>)",
+            )
+            return None
+        return RawRecord(fields=_carried(row), provenance=provenance)
+
+    def _edge_record(
+        self, row: dict[str, str], file: str, line: int
+    ) -> RawRecord | None:
+        start = row.get(":START_ID", "").strip()
+        end = row.get(":END_ID", "").strip()
+        token = row.get(":TYPE", "").strip()
+        if not start or not end or not token:
+            self._reject(
+                file,
+                line,
+                REJECT_MISSING_CELL,
+                "edge row needs :START_ID, :END_ID, :TYPE",
+            )
+            return None
+        try:
+            self._authority.edge_type_for_token(token)
+        except UnauthorizedByBridgeError as exc:
+            self._reject(file, line, REJECT_UNAUTHORIZED, str(exc))
+            return None
+        provenance = self._provenance(row, file, line)
+        if provenance is None:
+            return None
+        unscoped = [c for c in (start, end) if not self._is_world_scoped(c)]
+        if unscoped:
+            # An edge into a real node would link a generated entity to the entity
+            # it was modelled on — lineage the firewall keeps in
+            # `derived_from_csid`, out of the graph's relation layer.
+            self._reject(
+                file,
+                line,
+                REJECT_UNSCOPED_ENDPOINT,
+                f"endpoint(s) {', '.join(unscoped)} are not in world "
+                f"{self._world_id!r}",
+            )
+            return None
+        return RawRecord(fields=_carried(row), provenance=provenance)
+
+    # --- provenance -------------------------------------------------------
+
+    def _provenance(
+        self, row: dict[str, str], file: str, line: int
+    ) -> Provenance | None:
+        """The row's provenance, or ``None`` after naming why it was refused."""
+        source = row.get("source", "").strip()
+        if source != self._source:
+            self._reject(
+                file,
+                line,
+                REJECT_NON_SYNTHETIC_SOURCE,
+                f"source={source!r}; a world export's rows must carry "
+                f"{self._source!r} — the token that classifies them synthetic",
+            )
+            return None
+        license_ = row.get("license", "").strip()
+        if license_ != self._license:
+            self._reject(
+                file,
+                line,
+                REJECT_LICENSE,
+                f"license={license_!r}, expected {self._license!r}; a generated "
+                "world is proprietary by construction",
+            )
+            return None
+
+        query = _source_query_fields(row.get("source_query", ""))
+        world_id = query.get(WORLD_ID_KEY, "")
+        seed = query.get(SEED_KEY, "")
+        if not world_id or not seed:
+            self._reject(
+                file,
+                line,
+                REJECT_WORLD_PROVENANCE,
+                f"source_query carries no {WORLD_ID_KEY}= / {SEED_KEY}= pair; "
+                "generative provenance is required, never defaulted",
+            )
+            return None
+        if not self._world_id:
+            self._world_id, self._seed = world_id, seed
+        if (world_id, seed) != (self._world_id, self._seed):
+            self._reject(
+                file,
+                line,
+                REJECT_WORLD_MISMATCH,
+                f"row is from world {world_id!r}/seed {seed!r}, the export "
+                f"opened with {self._world_id!r}/{self._seed!r}",
+            )
+            return None
+        expected_url = f"{INSIMUL_SOURCE}:world:{world_id}"
+        if row.get("source_url", "").strip() != expected_url:
+            self._reject(
+                file,
+                line,
+                REJECT_WORLD_MISMATCH,
+                f"source_url={row.get('source_url', '').strip()!r}, expected "
+                f"{expected_url!r}",
+            )
+            return None
+
+        try:
+            return Provenance(
+                source=source,
+                source_url=expected_url,
+                source_query=row.get("source_query", "").strip(),
+                retrieved_at=row.get("retrieved_at", "").strip(),
+                confidence=float(row.get("confidence", "").strip()),
+                license=license_,
+            )
+        except ValueError as exc:
+            self._reject(file, line, REJECT_MALFORMED_PROVENANCE, str(exc))
+            return None
+
+    # --- helpers ----------------------------------------------------------
+
+    def _scoped_csid(self, node_type: str, csid: str) -> str:
+        """*csid* re-derived from its own entity id, for an exact-match check."""
+        prefix = f"cs:{node_type}:{INSIMUL_SOURCE}:{self._world_id}:"
+        entity_id = csid[len(prefix) :] if csid.startswith(prefix) else ""
+        return f"{prefix}{entity_id}" if entity_id else ""
+
+    def _is_world_scoped(self, csid: str) -> bool:
+        """Whether *csid* is a csid this world's own export could have minted."""
+        return csid.startswith("cs:") and f":{INSIMUL_SOURCE}:{self._world_id}:" in csid
+
+    def _reject(self, file: str, line: int, reason: str, detail: str) -> None:
+        rejection = WorldTsvRejection(
+            file=file, line=line, reason=reason, detail=detail
+        )
+        self._rejections.append(rejection)
+        self._logger.warning(
+            "insimul world row rejected: %s",
+            rejection,
+            extra={
+                "event": "acquire.record_rejected",
+                "adapter": INSIMUL_SOURCE,
+                "file": file,
+                "line": line,
+                "reason": reason,
+            },
+        )
+
+
+def _carried(row: Mapping[str, str]) -> dict[str, str]:
+    """The row's non-empty, non-provenance cells — what the mapper reads."""
+    return {
+        key: value.strip()
+        for key, value in row.items()
+        if value.strip() and key not in _PROVENANCE_COLUMNS
+    }
+
+
+def _source_query_fields(source_query: str) -> dict[str, str]:
+    """Parse a ``k=v;k=v`` ``source_query`` cell into its pairs."""
+    fields: dict[str, str] = {}
+    for part in source_query.split(";"):
+        key, sep, value = part.partition("=")
+        if sep and key.strip():
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def _header_field(column: Column) -> str:
+    """The field name a canonical header *column* stores its cell under."""
+    if isinstance(column, IdColumn):
+        return column.name
+    if isinstance(column, StructuralColumn):
+        return column.field
+    if isinstance(column, PropertyColumn):
+        return column.name
+    raise InsimulExportError(  # pragma: no cover - Column is a closed union
+        f"unexpected header column {column!r}"
+    )
 
 
 # --- helpers ----------------------------------------------------------------

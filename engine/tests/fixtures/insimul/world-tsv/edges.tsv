@@ -1,0 +1,4 @@
+:START_ID	:END_ID	:TYPE	weight:float	time_start:int	time_end:int	pinakes_id	source	source_url	source_query	retrieved_at	confidence:float	license
+cs:character:insimul:w-laterre:c1	cs:character:insimul:w-laterre:c3	PARENT_OF					insimul	insimul:world:w-laterre	worldId=w-laterre;seed=seed-4711;contractVersion=insimul-grounding-v1;predicateSchemaHash=sha256:3f1c9a	2026-07-20T09:15:00+00:00	0.6	LicenseRef-Insimul-Proprietary
+cs:character:insimul:w-laterre:c1	cs:building:insimul:w-laterre:b1	RESIDES_IN					insimul	insimul:world:w-laterre	worldId=w-laterre;seed=seed-4711;contractVersion=insimul-grounding-v1;predicateSchemaHash=sha256:3f1c9a	2026-07-20T09:15:00+00:00	0.6	LicenseRef-Insimul-Proprietary
+cs:building:insimul:w-laterre:b1	cs:place:insimul:w-laterre:s1	LOCATED_IN					insimul	insimul:world:w-laterre	worldId=w-laterre;seed=seed-4711;contractVersion=insimul-grounding-v1;predicateSchemaHash=sha256:3f1c9a	2026-07-20T09:15:00+00:00	0.6	LicenseRef-Insimul-Proprietary

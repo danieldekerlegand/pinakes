@@ -120,13 +120,50 @@ presence of `:LABEL` vs `:TYPE`. The `pinakes_id` alias column rides through in
 schema live on the TS side (`scripts/export-for-engine.ts`,
 `contracts/canonical-schema.ts`); see `docs/reconcile-pinakes.md`.
 
-## insimul `CanonicalWorldExport` adapter (`insimul`, insimul-bridge US-003)
+## insimul world-export adapter (`insimul`, Bridge 2 — "worlds as corpus")
 
-`insimul.py` reads Insimul's `CanonicalWorldExport` — a **single JSON file**, not a
-directory: a `contractVersion`/`worldId`/`seed`/`predicateSchemaHash` envelope around the
-world's WorldIR (`ir`) and Prolog KB (`prologKb`). Wired in the factory's three places
-(`dump` `source_type`, disambiguated by `source.params.adapter: insimul`). Fixture:
-`tests/fixtures/insimul/world-export.json`; `tests/test_insimul.py` (40 tests).
+`insimul.py` is the consumer side of **both** shapes Insimul exports a generated world
+in, told apart by what the configured path *is*. Wired in the factory's three places
+(`dump` `source_type`, disambiguated by `source.params.adapter: insimul`).
+
+- **A file** → the `CanonicalWorldExport` JSON envelope (`contractVersion`/`worldId`/
+  `seed`/`predicateSchemaHash` around the world's WorldIR `ir` and Prolog KB `prologKb`).
+  pinakes does the projection itself — everything below this list describes that path.
+  Fixture: `tests/fixtures/insimul/world-export.json`; `tests/test_insimul.py` (40 tests).
+- **A directory** → the **canonical TSV pair** (`nodes.tsv` + `edges.tsv`) Insimul's own
+  emitter writes in *this repo's* column contract (its `210-insimul-acquisition-adapter`).
+  `read_world_tsv()` reads it; the projection is already done, so the ingest's whole job is
+  **admission**. Fixtures: `tests/fixtures/insimul/world-tsv{,-malformed}/`;
+  `tests/test_insimul_world_tsv.py` (28 tests).
+
+### The TSV path is admission, not projection
+
+- **The tier is FOUND on the row, never defaulted onto it.** A row is admitted only when
+  `source` is the synthetic acquisition source and `license` is the declared proprietary
+  SPDX id; a row that would classify into a real-world tier is rejected. Stamping a tier
+  here rather than reading one is exactly the leak this bridge exists to prevent.
+- **`source_query` must carry `worldId=` AND `seed=`**, every row of an export must agree
+  on them, and `source_url` must be `insimul:world:<worldId>`. No generative provenance,
+  no admission.
+- **The vocabulary is resolved, not transcribed** — `insimul_bridge.py` joins
+  `contracts/bridge-insimul.json`'s `direction: "return"` rows with the vendored registry
+  mirror (`contracts/predicate-mapping.json`, `projects.insimul.relations`) and the
+  canonical schema, and hands back the only `:LABEL`/`:TYPE` set the ingest may admit.
+  A row citing a registry entry the mirror does not declare is a `BridgeMappingError` (the
+  documents disagree); an unauthorized incoming token is an `UnauthorizedByBridgeError`
+  naming the token and the authorized set. `return_leg_authority()` is `lru_cache`d and
+  imports nothing from `insimul.py` — it answers what the contract permits, the adapter
+  decides what to do about it.
+- **The identity firewall is structural (KINP §4.3).** A csid that is not
+  `cs:<type>:insimul:<worldId>:<entityId>`, an edge endpoint outside the world, or any
+  `wikidata_qid` cell is rejected — in a canonical graph, sharing a csid *is* a `same_as`
+  merge. Lineage on a real entity rides in `derived_from_csid` and only there.
+- **GOTCHA — the bad-record path has to live in the adapter.** `acquire/run.py` cannot
+  resume a generator that raised (`_iter_records` yields one `None` and stops), so a
+  malformed row is collected as a named `WorldTsvRejection` (`REJECTION_REASONS`), logged,
+  and skipped. Only a *contract* fault raises `InsimulExportError`: a missing export, an
+  unreadable file, a header that is not the canonical one, or one with no provenance
+  columns to classify by.
 
 - **The adapter MINTS the csids, it does not read them.** Insimul entity ids are
   MongoDB ObjectIds unique *within a world only* — never
