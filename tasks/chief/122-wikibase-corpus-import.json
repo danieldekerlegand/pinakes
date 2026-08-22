@@ -40,8 +40,8 @@
         "Provenance survives at statement granularity: every imported statement that derived from a provenanced row carries its reference block (`source`, `source_url`, `retrieved_at`, `confidence`), and a test asserts the count of reference-free statements matches exactly the count of provenance-free source rows \u2014 no reference is invented and none is lost (never fabricate a URL, per the repo invariant).",
         "Every imported statement carries its 117 licence tier, and the two fixture SPARQL queries from 121 US-2 return record counts that reconcile exactly with the corpus-tier report's permissive-core / share-alike / non-commercial / unknown tallies \u2014 a mismatch fails the check."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Hermetic completeness proof: 6 passed; reports rows/entities/statements by node type, fails on unmapped and unlanded values, checks provenance quartet preservation without fabricating URLs, and reconciles 8 fixture permissive-core statements with licence-tier counts; Ruff and mypy green. The slice loader now materializes the 117 tier on every statement reference."
     },
     {
       "id": "US-3",

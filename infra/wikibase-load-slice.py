@@ -29,6 +29,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from pinakes_engine.schema.license_gate import admission_for  # noqa: E402
 from wikibase_client import (  # noqa: E402
     ApiError,
     Ontology,
@@ -123,7 +124,9 @@ def number(text: str) -> float | None:
         return None
 
 
-def reference_block(row: dict[str, str], properties: dict[str, str]) -> list[dict[str, list[dict[str, Any]]]]:
+def reference_block(
+    row: dict[str, str], properties: dict[str, str], ontology: Ontology
+) -> list[dict[str, list[dict[str, Any]]]]:
     """The provenance quartet, as a Wikibase reference block rather than four columns.
 
     This is the modelling claim D4 makes, applied: provenance stops being row-level
@@ -137,7 +140,16 @@ def reference_block(row: dict[str, str], properties: dict[str, str]) -> list[dic
         block[properties["reference URL"]] = [string_value(row["source_url"])]
     if row.get("retrieved_at"):
         block[properties["retrieved at"]] = [string_value(row["retrieved_at"])]
-    return [block] if block else []
+    confidence = number(row.get("confidence:float", ""))
+    if confidence is not None:
+        block[properties["confidence"]] = [quantity_value(confidence)]
+    # The tier was selected at admission (117) and is materialized on every reference.
+    tier = admission_for(row.get("license", "")).tier
+    tier_item = ontology.classes.get(f"licence-tier:{tier}")
+    if tier_item is None:
+        tier_item = ontology.ensure_class(f"licence-tier:{tier}")
+    block[properties["licence-tier"]] = [item_value(tier_item)]
+    return [block]
 
 
 def item_payload(row: dict[str, str], ontology: Ontology, properties: dict[str, str]) -> tuple[dict[str, Any], int]:
@@ -147,7 +159,7 @@ def item_payload(row: dict[str, str], ontology: Ontology, properties: dict[str, 
     if not description:
         description = f"{node_type(csid).replace('-', ' ')} in the pinakes corpus"
 
-    references = reference_block(row, properties)
+    references = reference_block(row, properties, ontology)
     claims: dict[str, list[dict[str, Any]]] = {}
 
     def add(property_label: str, value: dict[str, Any]) -> None:
@@ -184,7 +196,10 @@ def item_payload(row: dict[str, str], ontology: Ontology, properties: dict[str, 
 
 
 def edge_payload(
-    edges: list[dict[str, str]], entity_map: dict[str, str], properties: dict[str, str]
+    edges: list[dict[str, str]],
+    entity_map: dict[str, str],
+    ontology: Ontology,
+    properties: dict[str, str],
 ) -> tuple[dict[str, Any], int]:
     statements = []
     for edge in edges:
@@ -202,7 +217,7 @@ def edge_payload(
                 property_id,
                 item_value(entity_map[edge[":END_ID"]]),
                 qualifiers=qualifiers or None,
-                references=reference_block(edge, properties) or None,
+                references=reference_block(edge, properties, ontology) or None,
             )
         )
     return {"claims": statements}, len(statements)
@@ -270,7 +285,9 @@ def main() -> None:
         by_subject.setdefault(edge[":START_ID"], []).append(edge)
 
     def link(csid: str) -> None:
-        payload, statement_count = edge_payload(by_subject[csid], entity_map, properties)
+        payload, statement_count = edge_payload(
+            by_subject[csid], entity_map, ontology, properties
+        )
         wikibase.edit_entity(payload, entity_id=entity_map[csid])
         with lock:
             counters["edge_statements"] += statement_count
