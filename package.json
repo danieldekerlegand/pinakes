@@ -16,6 +16,7 @@
     "backfill:licenses": "tsx scripts/backfill-lexicon-licenses.ts",
     "insimul-pack": "tsx scripts/export-insimul-pack.ts",
     "convergence-qa": "tsx scripts/convergence-qa.ts",
+    "retire:curated-spine": "tsx scripts/retire-curated-spine.ts",
     "convergence-qa:baseline": "tsx scripts/convergence-qa.ts --write-baseline",
     "regen:registry-mirror": "tsx scripts/regen-registry-mirror.ts",
     "check:registry-mirror": "tsx scripts/regen-registry-mirror.ts --check",

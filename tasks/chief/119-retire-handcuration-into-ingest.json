@@ -38,8 +38,8 @@
         "UNMATCHED rows (reconstructed proto-languages, historical variants, dialect-level entries Glottolog does not carry) remain curated and are explicitly labelled as such in the corpus, so the residual curation surface is a known, countable set rather than an unbounded backlog — its size is recorded in the coverage report.",
         "`bun run convergence-qa` is green with the dedup-ratchet and attribution gates re-baselined only where counts legitimately moved, every pinned snapshot the change cascades into is regenerated per scripts/CLAUDE.md, and `.chief/verify.sh` passes."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Retired the Glottolog-covered spine through scripts/retire-curated-spine.ts: languages 7,599 INGESTED + 907 INGESTED_OVERLAY + 192 UNMATCHED_CURATED; families 4,654 + 159 + 337, with 529 unmatched residual rows explicitly labelled. The migration test preserves additive values and provenance while replacing published identity/genealogy fields. Regenerated engine-export and reconciliation snapshots; bun run convergence-qa PASS (0 drift, 0 attribution, 0 regression issues), .chief/verify.sh PASS (2,447 engine tests passed, 41 skipped; 2,727 JS tests passed, 8 skipped)."
     },
     {
       "id": "US-3",

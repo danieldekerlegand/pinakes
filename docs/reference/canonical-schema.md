@@ -721,6 +721,7 @@ cell that does **not** cite Glottolog, which is a curated citation and is kept.
 | `wikidata_qid` | **curated** (pinakes) | — | the release publishes no QID — pinakes's anchor is its own |
 | `glottocode` | **Glottolog** (ingest) | `glottocode` | Glottolog's own primary identifier |
 | `license` | provenance | — | stored at admission; never re-derived |
+| `curation_status` | structural | — | retirement marker, not corpus content |
 
 **`data/source/lexicons/families.tsv`**
 
@@ -741,6 +742,7 @@ cell that does **not** cite Glottolog, which is a curated citation and is kept.
 | `confidence` | provenance | — | rides with whichever side supplied the row |
 | `sources` | provenance | — | a non-Glottolog citation is curated and is kept |
 | `glottocode` | **Glottolog** (ingest) | `glottocode` | Glottolog's own primary identifier |
+| `curation_status` | structural | — | retirement marker, not corpus content |
 
 Rendered from `SPINE_FIELD_AUTHORITY` in
 [`scripts/curated-spine-delta-report.ts`](../../scripts/curated-spine-delta-report.ts) and pinned

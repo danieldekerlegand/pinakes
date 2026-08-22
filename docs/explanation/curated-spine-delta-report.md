@@ -28,8 +28,7 @@ How the curated rows resolved against the catalogue:
 
 | Match tier | Curated rows |
 |---|---:|
-| `glottocode` | 542 |
-| `iso639-3` | 365 |
+| `glottocode` | 907 |
 | `ambiguous` | 51 |
 | `none` | 141 |
 
@@ -50,10 +49,8 @@ How the curated rows resolved against the catalogue:
 | `time_end` | 99 | Glottolog does not publish this column |
 | `iso639_1` | 64 | Glottolog does not publish this column |
 | `historical_context` | 31 | Glottolog does not publish this column |
-| `family_id` | 25 | Glottolog publishes the column but holds no value here |
 | `chronological_order` | 16 | Glottolog does not publish this column |
 | `is_historical_variant` | 16 | Glottolog does not publish this column |
-| `iso639_2` | 1 | Glottolog publishes the column but holds no value here |
 
 ### Column authority after the swap — `languages.tsv`
 
@@ -89,6 +86,7 @@ How the curated rows resolved against the catalogue:
 | `wikidata_qid` | **curated** (pinakes) | — | the release publishes no QID — pinakes's anchor is its own |
 | `glottocode` | **Glottolog** (ingest) | `glottocode` | Glottolog's own primary identifier |
 | `license` | provenance | — | stored at admission; never re-derived |
+| `curation_status` | structural | — | retirement marker, not corpus content |
 
 ## `families.tsv`
 
@@ -104,7 +102,7 @@ How the curated rows resolved against the catalogue:
 
 | Match tier | Curated rows |
 |---|---:|
-| `name` | 206 |
+| `glottocode` | 206 |
 | `ambiguous` | 66 |
 | `none` | 271 |
 
@@ -113,7 +111,6 @@ How the curated rows resolved against the catalogue:
 | Column | Rows | Why it survives |
 |---|---:|---|
 | `description` | 159 | Glottolog does not publish this column |
-| `parent_id` | 7 | Glottolog publishes the column but holds no value here |
 
 ### Column authority after the swap — `families.tsv`
 
@@ -134,6 +131,7 @@ How the curated rows resolved against the catalogue:
 | `confidence` | provenance | — | rides with whichever side supplied the row |
 | `sources` | provenance | — | a non-Glottolog citation is curated and is kept |
 | `glottocode` | **Glottolog** (ingest) | `glottocode` | Glottolog's own primary identifier |
+| `curation_status` | structural | — | retirement marker, not corpus content |
 
 ## Cells that carry no curated information
 

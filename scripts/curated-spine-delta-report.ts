@@ -196,6 +196,7 @@ export const SPINE_FIELD_AUTHORITY: Readonly<Record<string, readonly ColumnAutho
     { column: "wikidata_qid", authority: "curated", evidence: [], note: "the release publishes no QID — pinakes's anchor is its own" },
     { column: "glottocode", authority: "glottolog", evidence: ["glottocode"], note: "Glottolog's own primary identifier" },
     { column: "license", authority: "provenance", evidence: [], note: "stored at admission; never re-derived" },
+    { column: "curation_status", authority: "structural", evidence: [], note: "retirement marker, not corpus content" },
   ],
   "families.tsv": [
     { column: "id", authority: "structural", evidence: [], note: "the lexicon row key" },
@@ -213,6 +214,7 @@ export const SPINE_FIELD_AUTHORITY: Readonly<Record<string, readonly ColumnAutho
     { column: "confidence", authority: "provenance", evidence: [], note: "rides with whichever side supplied the row" },
     { column: "sources", authority: "provenance", evidence: [], note: "a non-Glottolog citation is curated and is kept" },
     { column: "glottocode", authority: "glottolog", evidence: ["glottocode"], note: "Glottolog's own primary identifier" },
+    { column: "curation_status", authority: "structural", evidence: [], note: "retirement marker, not corpus content" },
   ],
 };
 

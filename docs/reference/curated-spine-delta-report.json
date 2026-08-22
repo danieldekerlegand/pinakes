@@ -30,8 +30,8 @@
         "UNMATCHED": 192
       },
       "curatedByTier": {
-        "glottocode": 542,
-        "iso639-3": 365,
+        "glottocode": 907,
+        "iso639-3": 0,
         "name": 0,
         "ambiguous": 51,
         "none": 141
@@ -103,11 +103,6 @@
           "rows": 31
         },
         {
-          "column": "family_id",
-          "kind": "unpublished-value",
-          "rows": 25
-        },
-        {
           "column": "chronological_order",
           "kind": "curated-only",
           "rows": 16
@@ -116,11 +111,6 @@
           "column": "is_historical_variant",
           "kind": "curated-only",
           "rows": 16
-        },
-        {
-          "column": "iso639_2",
-          "kind": "unpublished-value",
-          "rows": 1
         }
       ],
       "authority": [
@@ -326,6 +316,12 @@
           "authority": "provenance",
           "evidence": [],
           "note": "stored at admission; never re-derived"
+        },
+        {
+          "column": "curation_status",
+          "authority": "structural",
+          "evidence": [],
+          "note": "retirement marker, not corpus content"
         }
       ]
     },
@@ -350,9 +346,9 @@
         "UNMATCHED": 337
       },
       "curatedByTier": {
-        "glottocode": 0,
+        "glottocode": 206,
         "iso639-3": 0,
-        "name": 206,
+        "name": 0,
         "ambiguous": 66,
         "none": 271
       },
@@ -361,11 +357,6 @@
           "column": "description",
           "kind": "curated-only",
           "rows": 159
-        },
-        {
-          "column": "parent_id",
-          "kind": "unpublished-value",
-          "rows": 7
         }
       ],
       "authority": [
@@ -468,6 +459,12 @@
             "glottocode"
           ],
           "note": "Glottolog's own primary identifier"
+        },
+        {
+          "column": "curation_status",
+          "authority": "structural",
+          "evidence": [],
+          "note": "retirement marker, not corpus content"
         }
       ]
     }
