@@ -21,12 +21,16 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from prepare_glottolog_release import (  # noqa: E402
+    INDEX_COLUMNS,
     PARENT_COLUMN,
     immediate_parent,
+    languoid_index_rows,
+    main,
     prepare,
     read_classification,
     summarise,
     with_parent_column,
+    write_languoid_index,
     write_release,
 )
 
@@ -175,3 +179,72 @@ def test_the_summary_counts_the_levels_the_run_record_reports(tmp_path: Path) ->
 def test_a_directory_that_is_not_a_release_fails_loudly(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         prepare(tmp_path)
+
+
+def test_the_languoid_index_holds_only_what_glottolog_publishes(
+    tmp_path: Path,
+) -> None:
+    """The index is the audit's substrate reference — one row per languoid,
+    carrying the published fields and nothing pinakes invented."""
+    rows, _header, _metadata = prepare(_release(tmp_path / "cldf"))
+    indexed = languoid_index_rows(rows)
+    assert [entry["glottocode"] for entry in indexed] == sorted(
+        gid for gid, *_ in _LANGUOIDS
+    )
+    assert all(set(entry) == set(INDEX_COLUMNS) for entry in indexed)
+    mandarin = next(e for e in indexed if e["glottocode"] == "mand1415")
+    assert mandarin["name"] == "Mandarin Chinese"
+    assert mandarin["iso639_3"] == "cmn"
+    assert mandarin["level"] == "language"
+    # The IMMEDIATE parent, not the family root — the whole point of the prep step.
+    assert mandarin["parent_glottocode"] == "mand1471"
+    assert mandarin["family_glottocode"] == "sino1245"
+    assert mandarin["region"] == "Eurasia"
+    assert mandarin["countries"] == "CN"
+
+
+def test_the_languoid_index_covers_every_level_the_release_ships(
+    tmp_path: Path,
+) -> None:
+    """Dialect-level languoids ride in the index even though the ingest does not
+    append them: a curated dialect row still needs a counterpart to be found."""
+    rows, _header, _metadata = prepare(_release(tmp_path / "cldf"))
+    levels = {entry["level"] for entry in languoid_index_rows(rows)}
+    assert levels == {"family", "language", "dialect"}
+
+
+def test_writing_the_index_is_a_deterministic_tsv(tmp_path: Path) -> None:
+    rows, _header, _metadata = prepare(_release(tmp_path / "cldf"))
+    out = tmp_path / "nested" / "index.tsv"
+    assert write_languoid_index(out, rows) == len(_LANGUOIDS)
+    lines = out.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "\t".join(INDEX_COLUMNS)
+    assert len(lines) == len(_LANGUOIDS) + 1
+    # Sorted by glottocode, so a re-run is a git no-op rather than a reordering.
+    assert [line.split("\t")[0] for line in lines[1:]] == sorted(
+        gid for gid, *_ in _LANGUOIDS
+    )
+    write_languoid_index(out, rows)
+    assert out.read_text(encoding="utf-8").splitlines() == lines
+
+
+def test_the_cli_writes_the_index_only_when_asked(tmp_path: Path) -> None:
+    release = _release(tmp_path / "cldf")
+    index = tmp_path / "index.tsv"
+    assert main(["--release", str(release), "--out", str(tmp_path / "a")]) == 0
+    assert not index.exists()
+    assert (
+        main(
+            [
+                "--release",
+                str(release),
+                "--out",
+                str(tmp_path / "b"),
+                "--index",
+                str(index),
+            ]
+        )
+        == 0
+    )
+    assert index.exists()
+

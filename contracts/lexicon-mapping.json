@@ -501,7 +501,8 @@
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
         { "column": "sources", "target": "source" },
-        { "column": "glottocode", "property": true, "note": "Glottolog family-level languoid id; the strong reconciliation key the hand-curated rows predate (113 US-1)" }
+        { "column": "glottocode", "property": true, "note": "Glottolog family-level languoid id; the strong reconciliation key the hand-curated rows predate (113 US-1)" },
+        { "column": "curation_status", "property": true, "note": "retirement provenance marker; INGESTED, INGESTED_OVERLAY, or UNMATCHED_CURATED" }
       ]
     },
     {
@@ -739,7 +740,8 @@
         { "column": "retrieved_at", "target": "retrieved_at" },
         { "column": "confidence", "target": "confidence" },
         { "column": "sources", "target": "source" },
-        { "column": "license", "target": "license" }
+        { "column": "license", "target": "license" },
+        { "column": "curation_status", "property": true, "note": "retirement provenance marker; INGESTED, INGESTED_OVERLAY, or UNMATCHED_CURATED" }
       ]
     },
     {

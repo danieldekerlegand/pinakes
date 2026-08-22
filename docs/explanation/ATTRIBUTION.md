@@ -147,6 +147,38 @@ share-alike overlay, exactly as shipped. If the CC-BY-4.0 reading is ever confir
 rightsholder, relaxing the stamp is a deliberate, evidence-backed change to
 `cldf_licenses.py` — not something a re-ingest may do silently.
 
+### Committed Glottolog extracts, and who is authoritative for a spine column (119 US-1)
+
+Three artifacts in this repository are verbatim `CC-BY-4.0` extracts of the Glottolog 5.3 CLDF
+release and carry its attribution:
+
+| Artifact | What it holds |
+| --- | --- |
+| [`scripts/data/glottolog-languages-additions.tsv`](../../scripts/data/glottolog-languages-additions.tsv) | the 7,599 language-level languoids 113 appended to `languages.tsv` |
+| [`scripts/data/glottolog-families-additions.tsv`](../../scripts/data/glottolog-families-additions.tsv) | the 4,607 family-level languoids 113 appended to `families.tsv` |
+| [`scripts/data/glottolog-languoid-index.tsv`](../../scripts/data/glottolog-languoid-index.tsv) | **all 27,177** languoids, reduced to the fields Glottolog publishes — the network-free substrate reference the corpus audit joins against |
+
+Required citation, on every one of them: *Hammarström, Harald & Forkel, Robert & Haspelmath,
+Martin & Bank, Sebastian. Glottolog 5.3. Leipzig: Max Planck Institute for Evolutionary
+Anthropology. https://glottolog.org (CC-BY-4.0).* Each ingested row also carries it in its own
+`sources` cell, so the duty travels with the data and not only with this file.
+
+The index exists because the additions TSVs cannot answer the audit's question. The ingest
+appends only the languoids that reconciled as **new**, so for the 907 language rows and 206
+family rows Glottolog **matched**, no committed artifact said what the catalogue holds — and
+those are exactly the rows the retirement decision is about. It is written by
+[`engine/scripts/prepare_glottolog_release.py`](../../engine/scripts/prepare_glottolog_release.py)
+`--index` from a downloaded release, which is the only networked step.
+
+**Which side is authoritative for which spine column** is settled in
+[`docs/reference/canonical-schema.md`](../reference/canonical-schema.md) §9.4 — the schema
+reference is where a column's ownership belongs — and the row-by-row counts behind it are in
+[`curated-spine-delta-report.md`](curated-spine-delta-report.md). The short form, which is also
+the attribution consequence: identity, genealogy, codes, classification, macroarea, countries
+and coordinates come from **Glottolog** and carry its `CC-BY-4.0` citation; endonyms, speaker
+counts, vitality, temporal extent, writing system, `historical_context`, `wikidata_qid` and any
+non-Glottolog citation are **curated by pinakes** and carry their own.
+
 ## Curated lexicon license admission (US-1)
 
 Every `data/source/lexicons/*.tsv` now carries a stored per-row `license` column. The
@@ -297,15 +329,16 @@ an unrestricted or commercially redistributable release.
 
 When adding a new dataset:
 
-1. Record the source, license, and access date in this file
-2. Add the SPDX `license` value to every new TSV row at admission. If the upstream is mixed
+1. A published CLDF release is **INGESTED, never hand-curated** into `languages.tsv` or `families.tsv`; use the acquisition/retirement path and let the convergence-QA guard enforce this. Spend curation on the cross-domain lineage DAG (`docs/explanation/cross-domain-lineage-dag.md`) and the explicitly marked `UNMATCHED_CURATED` residual instead.
+2. Record the source, license, and access date in this file
+3. Add the SPDX `license` value to every new TSV row at admission. If the upstream is mixed
    or not verified, write the literal `unknown` sentinel and resolve it before redistribution;
    do not infer a permissive class from the `source` citation. The canonical export reads
    this stored cell and reports any legacy blank-cell fallback.
-3. Prefer CC0 or CC-BY sources
-4. If using CC-BY-SA data, note that derivatives must also be CC-BY-SA
-5. Never commit proprietary data to this repository
-6. For **acquired** rows (Wikidata/etc.), carry per-row provenance columns
+4. Prefer CC0 or CC-BY sources
+5. If using CC-BY-SA data, note that derivatives must also be CC-BY-SA
+6. Never commit proprietary data to this repository
+7. For **acquired** rows (Wikidata/etc.), carry per-row provenance columns
    (`wikidata_qid`, `source_url`, `retrieved_at`, `confidence`, `sources`) — the convergence-QA
    attribution gate (`npm run convergence-qa`) fails any acquired row missing them
 

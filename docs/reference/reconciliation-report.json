@@ -10,9 +10,9 @@
   ],
   "totals": {
     "nodes": 18928,
-    "matched": 14667,
+    "matched": 14873,
     "ambiguous": 297,
-    "likelyNew": 3964
+    "likelyNew": 3758
   },
   "byType": [
     {
@@ -74,9 +74,9 @@
     {
       "type": "language-family",
       "count": 5150,
-      "matched": 4607,
+      "matched": 4813,
       "ambiguous": 45,
-      "likelyNew": 498
+      "likelyNew": 292
     },
     {
       "type": "literary-tradition",
@@ -138,11 +138,11 @@
   "keyCoverage": {
     "languages": {
       "total": 8698,
-      "withIso639": 7876,
-      "withGlottocode": 8175
+      "withIso639": 7875,
+      "withGlottocode": 8523
     },
     "withWikidataQid": 2042,
-    "withRegion": 14817,
+    "withRegion": 14953,
     "duplicateCsidsDropped": 0
   },
   "ambiguities": [
@@ -474,14 +474,14 @@
           "csid": "cs:language:hnj",
           "pinakesId": "hnj",
           "name": "Hmong Njua",
-          "region": "Southeast Asia, China, Diaspora",
+          "region": "Eurasia",
           "confidence": 0.5
         },
         {
           "csid": "cs:language:mww",
           "pinakesId": "mww",
           "name": "Hmong Daw",
-          "region": "Southeast Asia, China, Diaspora",
+          "region": "Eurasia",
           "confidence": 0.5
         }
       ]
@@ -581,14 +581,14 @@
           "csid": "cs:language:sna",
           "pinakesId": "sna",
           "name": "Shona",
-          "region": "Southern Africa",
+          "region": "Africa",
           "confidence": 0.5
         },
         {
           "csid": "cs:language:snk",
           "pinakesId": "snk",
           "name": "Soninke",
-          "region": "West Africa",
+          "region": "Africa",
           "confidence": 0.5
         }
       ]
@@ -601,14 +601,14 @@
           "csid": "cs:language:sun",
           "pinakesId": "sun",
           "name": "Sundanese",
-          "region": "Southeast Asia",
+          "region": "Papunesia",
           "confidence": 0.5
         },
         {
           "csid": "cs:language:sus",
           "pinakesId": "sus",
           "name": "Susu",
-          "region": "West Africa",
+          "region": "Africa",
           "confidence": 0.5
         }
       ]

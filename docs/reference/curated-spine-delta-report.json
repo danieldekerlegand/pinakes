@@ -1,0 +1,472 @@
+{
+  "substrate": {
+    "index": "scripts/data/glottolog-languoid-index.tsv",
+    "languoids": 27177,
+    "byLevel": {
+      "dialect": 13706,
+      "family": 4853,
+      "language": 8618
+    }
+  },
+  "lexicons": [
+    {
+      "file": "languages.tsv",
+      "rows": 8698,
+      "ingestedRows": 7599,
+      "curatedRows": 1099,
+      "matchLevel": "language",
+      "cascade": [
+        "glottocode",
+        "iso639-3"
+      ],
+      "byClass": {
+        "SUPERSEDED": 7599,
+        "ADDITIVE": 907,
+        "UNMATCHED": 192
+      },
+      "curatedByClass": {
+        "SUPERSEDED": 0,
+        "ADDITIVE": 907,
+        "UNMATCHED": 192
+      },
+      "curatedByTier": {
+        "glottocode": 907,
+        "iso639-3": 0,
+        "name": 0,
+        "ambiguous": 51,
+        "none": 141
+      },
+      "retainedFields": [
+        {
+          "column": "status",
+          "kind": "curated-only",
+          "rows": 907
+        },
+        {
+          "column": "time_origin",
+          "kind": "curated-only",
+          "rows": 907
+        },
+        {
+          "column": "native_name",
+          "kind": "curated-only",
+          "rows": 792
+        },
+        {
+          "column": "writing_system",
+          "kind": "curated-only",
+          "rows": 788
+        },
+        {
+          "column": "total_speakers",
+          "kind": "curated-only",
+          "rows": 730
+        },
+        {
+          "column": "native_speakers",
+          "kind": "curated-only",
+          "rows": 714
+        },
+        {
+          "column": "endangerment_status",
+          "kind": "curated-only",
+          "rows": 536
+        },
+        {
+          "column": "source_url",
+          "kind": "curated-citation",
+          "rows": 536
+        },
+        {
+          "column": "sources",
+          "kind": "curated-citation",
+          "rows": 536
+        },
+        {
+          "column": "wikidata_qid",
+          "kind": "curated-only",
+          "rows": 536
+        },
+        {
+          "column": "time_end",
+          "kind": "curated-only",
+          "rows": 99
+        },
+        {
+          "column": "iso639_1",
+          "kind": "curated-only",
+          "rows": 64
+        },
+        {
+          "column": "historical_context",
+          "kind": "curated-only",
+          "rows": 31
+        },
+        {
+          "column": "chronological_order",
+          "kind": "curated-only",
+          "rows": 16
+        },
+        {
+          "column": "is_historical_variant",
+          "kind": "curated-only",
+          "rows": 16
+        }
+      ],
+      "authority": [
+        {
+          "column": "id",
+          "authority": "structural",
+          "evidence": [],
+          "note": "the lexicon row key"
+        },
+        {
+          "column": "name",
+          "authority": "glottolog",
+          "evidence": [
+            "name"
+          ],
+          "note": "Glottolog's languoid name"
+        },
+        {
+          "column": "native_name",
+          "authority": "curated",
+          "evidence": [],
+          "note": "the release publishes no endonym"
+        },
+        {
+          "column": "iso639_1",
+          "authority": "curated",
+          "evidence": [],
+          "note": "Glottolog publishes ISO 639-3 only"
+        },
+        {
+          "column": "iso639_2",
+          "authority": "glottolog",
+          "evidence": [
+            "iso639_3"
+          ],
+          "note": "the languoid's ISO 639-3 code"
+        },
+        {
+          "column": "family_id",
+          "authority": "glottolog",
+          "evidence": [
+            "parent_glottocode",
+            "family_glottocode"
+          ],
+          "note": "genealogy — the immediate parent, else the family root"
+        },
+        {
+          "column": "parent_language_id",
+          "authority": "glottolog",
+          "evidence": [
+            "parent_glottocode"
+          ],
+          "note": "genealogy — the immediate parent languoid"
+        },
+        {
+          "column": "region",
+          "authority": "glottolog",
+          "evidence": [
+            "region"
+          ],
+          "note": "Glottolog macroarea"
+        },
+        {
+          "column": "countries",
+          "authority": "glottolog",
+          "evidence": [
+            "countries"
+          ],
+          "note": "ISO 3166 country codes"
+        },
+        {
+          "column": "native_speakers",
+          "authority": "curated",
+          "evidence": [],
+          "note": "no speaker counts in the release"
+        },
+        {
+          "column": "total_speakers",
+          "authority": "curated",
+          "evidence": [],
+          "note": "no speaker counts in the release"
+        },
+        {
+          "column": "status",
+          "authority": "curated",
+          "evidence": [],
+          "note": "vitality is a separate CLDF dataset, not this one"
+        },
+        {
+          "column": "time_origin",
+          "authority": "curated",
+          "evidence": [],
+          "note": "no temporal extent in the catalogue"
+        },
+        {
+          "column": "time_end",
+          "authority": "curated",
+          "evidence": [],
+          "note": "no temporal extent in the catalogue"
+        },
+        {
+          "column": "classification",
+          "authority": "glottolog",
+          "evidence": [
+            "family_glottocode"
+          ],
+          "note": "the genealogy path IS the classification"
+        },
+        {
+          "column": "writing_system",
+          "authority": "curated",
+          "evidence": [],
+          "note": "the catalogue carries no script"
+        },
+        {
+          "column": "is_historical_variant",
+          "authority": "curated",
+          "evidence": [],
+          "note": "a pinakes distinction Glottolog does not draw"
+        },
+        {
+          "column": "is_dialect",
+          "authority": "glottolog",
+          "evidence": [
+            "level"
+          ],
+          "note": "Glottolog's languoid level"
+        },
+        {
+          "column": "chronological_order",
+          "authority": "curated",
+          "evidence": [],
+          "note": "a pinakes presentation order"
+        },
+        {
+          "column": "historical_context",
+          "authority": "curated",
+          "evidence": [],
+          "note": "curated prose — the clearest thing nobody publishes"
+        },
+        {
+          "column": "latitude",
+          "authority": "glottolog",
+          "evidence": [
+            "latitude"
+          ],
+          "note": "the languoid's point coordinate"
+        },
+        {
+          "column": "longitude",
+          "authority": "glottolog",
+          "evidence": [
+            "longitude"
+          ],
+          "note": "the languoid's point coordinate"
+        },
+        {
+          "column": "confidence",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "rides with whichever side supplied the row"
+        },
+        {
+          "column": "endangerment_status",
+          "authority": "curated",
+          "evidence": [],
+          "note": "Glottolog's AES ships in a different CLDF dataset"
+        },
+        {
+          "column": "retrieved_at",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "rides with whichever side supplied the row"
+        },
+        {
+          "column": "source_url",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "a non-Glottolog URL is a curated citation and is kept"
+        },
+        {
+          "column": "sources",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "a non-Glottolog citation is curated and is kept"
+        },
+        {
+          "column": "wikidata_qid",
+          "authority": "curated",
+          "evidence": [],
+          "note": "the release publishes no QID — pinakes's anchor is its own"
+        },
+        {
+          "column": "glottocode",
+          "authority": "glottolog",
+          "evidence": [
+            "glottocode"
+          ],
+          "note": "Glottolog's own primary identifier"
+        },
+        {
+          "column": "license",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "stored at admission; never re-derived"
+        },
+        {
+          "column": "curation_status",
+          "authority": "structural",
+          "evidence": [],
+          "note": "retirement marker, not corpus content"
+        }
+      ]
+    },
+    {
+      "file": "families.tsv",
+      "rows": 5150,
+      "ingestedRows": 4607,
+      "curatedRows": 543,
+      "matchLevel": "family",
+      "cascade": [
+        "glottocode",
+        "name"
+      ],
+      "byClass": {
+        "SUPERSEDED": 4654,
+        "ADDITIVE": 159,
+        "UNMATCHED": 337
+      },
+      "curatedByClass": {
+        "SUPERSEDED": 47,
+        "ADDITIVE": 159,
+        "UNMATCHED": 337
+      },
+      "curatedByTier": {
+        "glottocode": 206,
+        "iso639-3": 0,
+        "name": 0,
+        "ambiguous": 66,
+        "none": 271
+      },
+      "retainedFields": [
+        {
+          "column": "description",
+          "kind": "curated-only",
+          "rows": 159
+        }
+      ],
+      "authority": [
+        {
+          "column": "id",
+          "authority": "structural",
+          "evidence": [],
+          "note": "the lexicon row key"
+        },
+        {
+          "column": "name",
+          "authority": "glottolog",
+          "evidence": [
+            "name"
+          ],
+          "note": "Glottolog's languoid name"
+        },
+        {
+          "column": "parent_id",
+          "authority": "glottolog",
+          "evidence": [
+            "parent_glottocode"
+          ],
+          "note": "genealogy — the immediate parent family"
+        },
+        {
+          "column": "description",
+          "authority": "curated",
+          "evidence": [],
+          "note": "curated prose — the catalogue carries none"
+        },
+        {
+          "column": "taxonomic_level",
+          "authority": "glottolog",
+          "evidence": [
+            "level"
+          ],
+          "note": "Glottolog's languoid level"
+        },
+        {
+          "column": "region",
+          "authority": "glottolog",
+          "evidence": [
+            "region"
+          ],
+          "note": "Glottolog macroarea"
+        },
+        {
+          "column": "total_speakers",
+          "authority": "curated",
+          "evidence": [],
+          "note": "no speaker counts in the release"
+        },
+        {
+          "column": "language_count",
+          "authority": "curated",
+          "evidence": [],
+          "note": "derivable from the tree, but not published as a column"
+        },
+        {
+          "column": "license",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "stored at admission; never re-derived"
+        },
+        {
+          "column": "wikidata_qid",
+          "authority": "curated",
+          "evidence": [],
+          "note": "the release publishes no QID"
+        },
+        {
+          "column": "source_url",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "a non-Glottolog URL is a curated citation and is kept"
+        },
+        {
+          "column": "retrieved_at",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "rides with whichever side supplied the row"
+        },
+        {
+          "column": "confidence",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "rides with whichever side supplied the row"
+        },
+        {
+          "column": "sources",
+          "authority": "provenance",
+          "evidence": [],
+          "note": "a non-Glottolog citation is curated and is kept"
+        },
+        {
+          "column": "glottocode",
+          "authority": "glottolog",
+          "evidence": [
+            "glottocode"
+          ],
+          "note": "Glottolog's own primary identifier"
+        },
+        {
+          "column": "curation_status",
+          "authority": "structural",
+          "evidence": [],
+          "note": "retirement marker, not corpus content"
+        }
+      ]
+    }
+  ]
+}

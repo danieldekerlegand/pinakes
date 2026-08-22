@@ -110,7 +110,7 @@
       "type": "descended-from",
       "token": "DESCENDS_FROM",
       "file": "edges/descended-from.tsv",
-      "count": 13452
+      "count": 13379
     },
     {
       "type": "split-from",
@@ -157,7 +157,7 @@
   ],
   "totals": {
     "nodes": 19055,
-    "edges": 17605,
+    "edges": 17532,
     "nodeTypes": 17,
     "edgeTypes": 8
   },
@@ -538,18 +538,18 @@
         "confidence",
         "license"
       ],
-      "total": 17605,
+      "total": 17532,
       "byType": [
         {
           "type": "descended-from",
-          "count": 13452,
+          "count": 13379,
           "nonEmpty": {
-            "source": 13452,
+            "source": 13379,
             "source_url": 0,
-            "source_query": 12473,
+            "source_query": 12447,
             "retrieved_at": 0,
-            "confidence": 13452,
-            "license": 13452
+            "confidence": 13379,
+            "license": 13379
           }
         },
         {
@@ -638,21 +638,21 @@
         }
       ],
       "nonEmpty": {
-        "source": 17605,
+        "source": 17532,
         "source_url": 0,
-        "source_query": 12872,
+        "source_query": 12846,
         "retrieved_at": 0,
-        "confidence": 17605,
-        "license": 17605
+        "confidence": 17532,
+        "license": 17532
       },
       "citationsWithoutCanonicalColumn": 0
     },
     "flags": [
       "node.source_query: 14768/19055 rows preserve the original pinakes citation.",
-      "edge.source_url: 0/17605 edges carry a URL; left blank, never fabricated.",
-      "edge.retrieved_at: 0/17605 edges carry a retrieval timestamp; left blank, never fabricated.",
-      "edge.source_query: 12872/17605 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
-      "license: 19055/19055 nodes and 17605/17605 edges carry a stored SPDX license."
+      "edge.source_url: 0/17532 edges carry a URL; left blank, never fabricated.",
+      "edge.retrieved_at: 0/17532 edges carry a retrieval timestamp; left blank, never fabricated.",
+      "edge.source_query: 12846/17532 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
+      "license: 19055/19055 nodes and 17532/17532 edges carry a stored SPDX license."
     ]
   }
 }

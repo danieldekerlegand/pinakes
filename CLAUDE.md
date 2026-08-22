@@ -81,6 +81,9 @@ is Python. `build/` is generated output (e.g. `build/corpus/` — the canonical 
   the identity.
 - **Provenance rides on every row** (`source`/`source_url`/`retrieved_at`/`confidence`);
   never fabricate a URL. The convergence-QA attribution + dedup-ratchet gates enforce it.
+- **Published CLDF content is ingested, never hand-curated** into `languages.tsv` or
+  `families.tsv`; spend curation on the cross-domain lineage DAG and explicitly marked
+  `UNMATCHED_CURATED` residual rows. The convergence-QA spine guard enforces this rule.
 - **A node-lexicon change cascades**: regenerate `docs/reference/engine-export-manifest.json` +
   `docs/reference/reconciliation-report.json` (and re-baseline convergence-QA if dedup counts
   legitimately move); the lugh repo's manifests move too — see `scripts/CLAUDE.md`.

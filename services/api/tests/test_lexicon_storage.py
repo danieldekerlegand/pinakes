@@ -430,12 +430,12 @@ def test_find_by_id_returns_the_first_match() -> None:
         # answer against the committed corpus, pinned so a loader that starts
         # dropping rows says so.
         # 1,099 / 543 until the Glottolog 5.3 substrate ingest (113 US-1).
-        # `load_languages` reads 8,526 of the file's 8,698 rows, not all of them:
+        # `load_languages` reads 8,485 of the file's 8,698 rows, not all of them:
         # its own rule is that a language without a `family_id` is not a language,
         # and Glottolog's 183 isolates have no family by definition. That residual
         # is recorded in engine/docs/glottolog-reconciliation.md; it is the
         # loader's rule, not a parse failure.
-        (storage.load_languages, 8526),
+        (storage.load_languages, 8485),
         (storage.language_families_with_counts, 5150),
         (storage.load_civilizations, 170),
         (storage.load_archaeological_sites, 550),
@@ -1023,7 +1023,7 @@ def test_the_live_coverage_report_is_the_living_languages() -> None:
     """Historical variants and dialects are excluded, so this is shorter than
     `load_languages`. Sorted by raw word count, not by percentage."""
     coverage = forms.word_coverage_by_language(LIVE_LEXICONS)
-    assert len(coverage) == 8474
+    assert len(coverage) == 8434
     assert coverage[0]["wordCount"] == 1016
     assert coverage[0]["coveragePercent"] == 100
     assert [row["wordCount"] for row in coverage] == sorted(

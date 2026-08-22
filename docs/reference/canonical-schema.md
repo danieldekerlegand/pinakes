@@ -675,6 +675,80 @@ thing the graph may fill; anything already curated wins until a human opts into 
   the curated columns and flow **out** via the next export; they are never overwritten by an
   unattended inbound sync.
 
+### 9.4 Languoid field authority — Glottolog vs curated (D4(a), tasklist 119)
+
+§9.2 settles pinakes-vs-graph. This settles **pinakes-vs-published-catalogue** for the two
+spine lexicons, which is a different question: 113 landed Glottolog 5.3 as the language/family
+substrate, so for every column below there is now an answer to *which side is authoritative*.
+**What a published CLDF release covers is INGESTED, never hand-curated**; the curated columns
+are what the curation budget is actually for. The counts behind the mapping are in
+[`docs/explanation/curated-spine-delta-report.md`](../explanation/curated-spine-delta-report.md).
+
+`provenance` columns ride with whichever side supplied the row — except a `sources`/`source_url`
+cell that does **not** cite Glottolog, which is a curated citation and is kept.
+
+**`data/source/lexicons/languages.tsv`**
+
+| Column | Authoritative side | Evidence in the languoid index | Note |
+|---|---|---|---|
+| `id` | structural | — | the lexicon row key |
+| `name` | **Glottolog** (ingest) | `name` | Glottolog's languoid name |
+| `native_name` | **curated** (pinakes) | — | the release publishes no endonym |
+| `iso639_1` | **curated** (pinakes) | — | Glottolog publishes ISO 639-3 only |
+| `iso639_2` | **Glottolog** (ingest) | `iso639_3` | the languoid's ISO 639-3 code |
+| `family_id` | **Glottolog** (ingest) | `parent_glottocode` › `family_glottocode` | genealogy — the immediate parent, else the family root |
+| `parent_language_id` | **Glottolog** (ingest) | `parent_glottocode` | genealogy — the immediate parent languoid |
+| `region` | **Glottolog** (ingest) | `region` | Glottolog macroarea |
+| `countries` | **Glottolog** (ingest) | `countries` | ISO 3166 country codes |
+| `native_speakers` | **curated** (pinakes) | — | no speaker counts in the release |
+| `total_speakers` | **curated** (pinakes) | — | no speaker counts in the release |
+| `status` | **curated** (pinakes) | — | vitality is a separate CLDF dataset, not this one |
+| `time_origin` | **curated** (pinakes) | — | no temporal extent in the catalogue |
+| `time_end` | **curated** (pinakes) | — | no temporal extent in the catalogue |
+| `classification` | **Glottolog** (ingest) | `family_glottocode` | the genealogy path IS the classification |
+| `writing_system` | **curated** (pinakes) | — | the catalogue carries no script |
+| `is_historical_variant` | **curated** (pinakes) | — | a pinakes distinction Glottolog does not draw |
+| `is_dialect` | **Glottolog** (ingest) | `level` | Glottolog's languoid level |
+| `chronological_order` | **curated** (pinakes) | — | a pinakes presentation order |
+| `historical_context` | **curated** (pinakes) | — | curated prose — the clearest thing nobody publishes |
+| `latitude` | **Glottolog** (ingest) | `latitude` | the languoid's point coordinate |
+| `longitude` | **Glottolog** (ingest) | `longitude` | the languoid's point coordinate |
+| `confidence` | provenance | — | rides with whichever side supplied the row |
+| `endangerment_status` | **curated** (pinakes) | — | Glottolog's AES ships in a different CLDF dataset |
+| `retrieved_at` | provenance | — | rides with whichever side supplied the row |
+| `source_url` | provenance | — | a non-Glottolog URL is a curated citation and is kept |
+| `sources` | provenance | — | a non-Glottolog citation is curated and is kept |
+| `wikidata_qid` | **curated** (pinakes) | — | the release publishes no QID — pinakes's anchor is its own |
+| `glottocode` | **Glottolog** (ingest) | `glottocode` | Glottolog's own primary identifier |
+| `license` | provenance | — | stored at admission; never re-derived |
+| `curation_status` | structural | — | retirement marker, not corpus content |
+
+**`data/source/lexicons/families.tsv`**
+
+| Column | Authoritative side | Evidence in the languoid index | Note |
+|---|---|---|---|
+| `id` | structural | — | the lexicon row key |
+| `name` | **Glottolog** (ingest) | `name` | Glottolog's languoid name |
+| `parent_id` | **Glottolog** (ingest) | `parent_glottocode` | genealogy — the immediate parent family |
+| `description` | **curated** (pinakes) | — | curated prose — the catalogue carries none |
+| `taxonomic_level` | **Glottolog** (ingest) | `level` | Glottolog's languoid level |
+| `region` | **Glottolog** (ingest) | `region` | Glottolog macroarea |
+| `total_speakers` | **curated** (pinakes) | — | no speaker counts in the release |
+| `language_count` | **curated** (pinakes) | — | derivable from the tree, but not published as a column |
+| `license` | provenance | — | stored at admission; never re-derived |
+| `wikidata_qid` | **curated** (pinakes) | — | the release publishes no QID |
+| `source_url` | provenance | — | a non-Glottolog URL is a curated citation and is kept |
+| `retrieved_at` | provenance | — | rides with whichever side supplied the row |
+| `confidence` | provenance | — | rides with whichever side supplied the row |
+| `sources` | provenance | — | a non-Glottolog citation is curated and is kept |
+| `glottocode` | **Glottolog** (ingest) | `glottocode` | Glottolog's own primary identifier |
+| `curation_status` | structural | — | retirement marker, not corpus content |
+
+Rendered from `SPINE_FIELD_AUTHORITY` in
+[`scripts/curated-spine-delta-report.ts`](../../scripts/curated-spine-delta-report.ts) and pinned
+by `scripts/curated-spine-delta-report.test.ts`, so the reference and the audit cannot disagree
+about which side owns a column.
+
 ## 10. Convergence QA gate & drift detection (US-008)
 
 [`scripts/convergence-qa.ts`](../../scripts/convergence-qa.ts) is a single, network-free health

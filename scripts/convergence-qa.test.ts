@@ -8,6 +8,7 @@ import { EDGE_PROVENANCE_FIELDS } from "./export-for-engine";
 import {
   buildConvergenceQA,
   detectDrift,
+  detectHandCuratedPublishedSpine,
   detectAttributionGaps,
   detectRegressions,
   detectRegistryStaleness,
@@ -242,6 +243,44 @@ describe("convergence-qa (US-008)", () => {
     if (col === undefined) throw new Error(`${file} has no column for target ${target}`);
     return col;
   }
+
+  describe("published spine guard (US-3)", () => {
+    it("rejects an unmarked hand-curated row covered by Glottolog", () => {
+      const dir = tmpDir();
+      try {
+        const mapping = lexiconMappingByFile("languages.tsv")!;
+        const header = mapping.columns.map((c) => c.column);
+        const values: Record<string, string> = { id: "manual-aari", name: "Aari", glottocode: "aari1239", iso639_2: "aiw" };
+        fs.writeFileSync(path.join(dir, "languages.tsv"), [
+          header.join("\t"), header.map((column) => values[column] ?? "").join("\t"),
+        ].join("\n") + "\n");
+        const issues = detectHandCuratedPublishedSpine(
+          dir,
+          path.join(process.cwd(), "scripts", "data", "glottolog-languoid-index.tsv"),
+        );
+        expect(issues).toHaveLength(1);
+        expect(issues[0].message).toContain("Glottolog");
+        expect(detectDrift(dir).some((issue) => issue.kind === "hand-curated-published-spine")).toBe(true);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it("permits an explicitly marked unmatched residual", () => {
+      const dir = tmpDir();
+      try {
+        const mapping = lexiconMappingByFile("languages.tsv")!;
+        const header = mapping.columns.map((c) => c.column);
+        const values: Record<string, string> = { id: "proto-new", name: "Proto New", curation_status: "UNMATCHED_CURATED" };
+        fs.writeFileSync(path.join(dir, "languages.tsv"), [
+          header.join("\t"), header.map((column) => values[column] ?? "").join("\t"),
+        ].join("\n") + "\n");
+        expect(detectHandCuratedPublishedSpine(dir)).toEqual([]);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  });
 
   describe("detectAttributionGaps (US-001)", () => {
     it("requires source + source_url + retrieved_at + confidence on imported rows", () => {

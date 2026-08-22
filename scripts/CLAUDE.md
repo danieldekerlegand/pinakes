@@ -813,6 +813,40 @@ The JSON is asserted against the live corpus by `scripts/lib/data-quality-scorer
 `@contracts/trust-tier` (`classifyTrustTier`, the TS mirror of pinakes-engine's `orchestrate/tiers.py`);
 the report tracks **auto-admission readiness** (the whole curated corpus is `graphTier: curated`).
 
+## Curated-spine delta report — `curated-spine-delta-report.ts` (119 US-1)
+
+The audit D4(a)'s retirement decision is made ON: every row of `languages.tsv` and
+`families.tsv` classified against the Glottolog ingest as `SUPERSEDED` / `ADDITIVE` /
+`UNMATCHED`, with per-class counts and per-field evidence. Emits
+`docs/reference/curated-spine-delta-report.json` + `docs/explanation/curated-spine-delta-report.md`,
+both pinned against the live corpus by `scripts/curated-spine-delta-report.test.ts`.
+**Re-run `npx tsx scripts/curated-spine-delta-report.ts` after any change to the two spine
+lexicons**, or that test fails.
+
+Three rules here generalise to any "is the curated row still earning its keep?" audit:
+
+- **An additions TSV is not a substrate reference.** `scripts/data/glottolog-*-additions.tsv`
+  holds only the languoids that reconciled as **new** — so it is silent about exactly the rows
+  an audit is about (the 907 language + 206 family rows Glottolog *matched*). The committed
+  `scripts/data/glottolog-languoid-index.tsv` — all 27,177 languoids reduced to the published
+  fields, written by `engine/scripts/prepare_glottolog_release.py --index` — is what makes the
+  report answerable offline. If you ingest a catalogue you will later audit against, emit the
+  whole-catalogue key index at prepare time, not just the delta.
+- **Run the reconciliation cascade LEXICON-side.** The engine reconciles Glottolog-side (one
+  verdict per languoid); an audit needs one verdict per lexicon row. Same cascade, same
+  ambiguity rule — a key shared by two lexicon rows *or* resolving to two languoids is never
+  auto-merged — and the two directions then agree: 907 of 1,099 and 206 of 543, exactly the
+  numbers `engine/docs/glottolog-reconciliation.md` records.
+- **Declare the structural defaults.** A non-empty cell holding its column's default carries no
+  curated value (`latitude`/`longitude` `0` is the corpus's "unknown" placeholder on 982 of the
+  1,099 curated language rows; `is_dialect`/`is_historical_variant` `false`). Count them as
+  content and *every* row reads as additive on something nobody ever curated.
+
+The per-column authority table (`SPINE_FIELD_AUTHORITY`) is rendered into **both** the report
+and `docs/reference/canonical-schema.md` §9.4, and the test asserts the committed §9.4 is that
+render verbatim — so a hand-edit of the schema reference is a red test rather than a silent
+divergence between what the schema says and what the audit counts.
+
 ## Reconciliation dry-run (US-005)
 
 `reconciliation-report.ts` emits the keys pinakes-engine's reconciler keys on

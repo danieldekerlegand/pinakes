@@ -1,0 +1,18 @@
+{
+  "generatedBy": "scripts/retire-curated-spine.ts",
+  "statuses": {
+    "languages.tsv": {
+      "rows": 8698,
+      "ingested": 7599,
+      "ingestedOverlay": 907,
+      "unmatchedCurated": 192
+    },
+    "families.tsv": {
+      "rows": 5150,
+      "ingested": 4654,
+      "ingestedOverlay": 159,
+      "unmatchedCurated": 337
+    }
+  },
+  "residualUnmatchedCurated": 529
+}
