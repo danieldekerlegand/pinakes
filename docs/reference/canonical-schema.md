@@ -1,6 +1,6 @@
 # Canonical Node/Edge Schema — the shared data contract
 
-> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
 
 **Status:** Ratified (US-001) · **Last updated:** 2026-07-02
 **Machine-readable source of truth:** [`contracts/canonical-schema.json`](../../contracts/canonical-schema.json)
@@ -234,13 +234,13 @@ The export (§7) applies these rules concretely:
   — it is never dropped. Schema **v1.1** added `source_query` to the **edge** family too, so
   an edge that carried a citation now keeps it (the earlier
   `provenance.edge.citationsWithoutCanonicalColumn` residue is now permanently `0`).
-- **`license`** is the stored SPDX identifier admitted with the row. The exporter reads the
-  lexicon's `license` cell as its source of truth; it consults the legacy `SOURCE_LICENSES`
-  registry only for a blank cell and reports that fallback in the manifest. The literal
-  `unknown` sentinel is fail-closed and classifies as all-rights-reserved until curation
-  verifies and registers the upstream. pinakes-engine's `pinakes-export` adapter lifts the
-  row-level `license` cell into `Provenance.license` (a row cell wins over the export-level
-  `license` param).
+- **`license`** is the stored SPDX identifier admitted with the Wikibase statement. The TSV
+  projection carries that value and the exporter reads it from the projected `license` cell;
+  it consults the legacy `SOURCE_LICENSES` registry only for a blank legacy fixture cell and
+  reports that fallback in the manifest. The literal `unknown` sentinel is fail-closed and
+  classifies as all-rights-reserved until curation verifies and registers the upstream.
+  pinakes-engine's `pinakes-export` adapter lifts the projected row-level `license` cell into
+  `Provenance.license` (a row cell wins over the export-level `license` param).
 - **`source_url`** is filled only when a real `http(s)` URL is present in the source
   data; otherwise blank and flagged. URLs are **never fabricated**.
 - **`retrieved_at`** is blank — pinakes records no retrieval timestamp.
@@ -607,19 +607,18 @@ Each node is classified into exactly one **bucket**:
 [`engine/docs/reconcile-pinakes.md`](../../engine/docs/reconcile-pinakes.md)
 for how to feed the export into pinakes-engine's reconcile step.
 
-## 9. Bidirectional write-back & field ownership (US-007)
+## 9. Bidirectional projection & field ownership (US-007)
 
-The export (§7) is the **outbound** leg (lexicons → canonical → graph).
-[`scripts/import-from-engine.ts`](../../scripts/import-from-engine.ts) is the
-**return** leg: it reads the *enriched* canonical node TSVs pinakes-engine hands back
-(graph-derived values, filled gaps) and writes those facts into the lexicon rows they came
-from, so the two stores do not drift and `data/source/lexicons/*.tsv` stays a complete,
-graph-independent source of truth. Run it with `npx tsx scripts/import-from-engine.ts`
-(add `--overwrite` to apply graph values over curated ones; see below).
-`buildWriteBack(canonicalDir, lexiconsDir)` is pure; `writeWriteBack` / `runWriteBack` touch
-the filesystem. The report lands at `build/corpus/writeback/report.json` (gitignored).
+The store is the **canonical** write boundary. The export (§7) is the deterministic
+projection from a Wikibase snapshot to portable canonical TSV. The legacy
+[`scripts/import-from-engine.ts`](../../scripts/import-from-engine.ts) return leg remains
+available for importing a derived engine result into the store admission workflow, but it
+must not treat `data/source/lexicons/*.tsv` as an authority. The explicit store-to-TSV
+command is [`scripts/wikibase-store.ts`](../../scripts/wikibase-store.ts), and its manifest
+makes hand-edits to generated TSV fail closed. The report lands at
+`build/corpus/writeback/report.json` (gitignored).
 
-### 9.1 Write-back rules (conservative by default)
+### 9.1 Legacy projection rules (conservative by default)
 
 - **Join key = `pinakes_id`.** A canonical node is matched back to a lexicon row by the
   original pinakes id (the reverse of the §7 csid minting). Only canonical fields with a
@@ -650,30 +649,33 @@ the filesystem. The report lands at `build/corpus/writeback/report.json` (gitign
 | Field group | Authoritative side | Write-back disposition |
 |---|---|---|
 | Identity (`csid`, `pinakes_id`, `:LABEL`) | pinakes (ids) / schema (label) | Never written (join key / structural) |
-| Core descriptive fields with a lexicon column (`name`, `aliases`, `language_code`, `script`, `region`, `time_start`/`time_end`, `lat`/`lon`, `description`, …) | **pinakes (human-curated)** | Filled only when blank; disagreements are conflicts, kept unless `--overwrite` |
-| Provenance, confidence & licence (`source`, `source_url`, `source_query`, `retrieved_at`, `confidence`, `license`) | **pinakes** (see `NON_WRITEBACK_FIELDS`) | Never written — pinakes owns citations/confidence/licence; the graph's `source`/`confidence` are for triage only |
-| Relationships / edges | **pinakes-engine graph** (correlation system-of-record) | Not written back to lexicons at all |
+| Core descriptive fields with a lexicon column (`name`, `aliases`, `language_code`, `script`, `region`, `time_start`/`time_end`, `lat`/`lon`, `description`, …) | **Wikibase statements** | Curated edits are admitted with references and rank; the TSV projection is regenerated |
+| Provenance, confidence & licence (`source`, `source_url`, `source_query`, `retrieved_at`, `confidence`, `license`) | **Wikibase statement references** | Preserved at admission and carried into every export; never inferred from a TSV citation |
+| Relationships / edges | **Wikibase statements** | Projected to canonical edge TSV and derived indexes; never authored by editing generated TSV |
 | Learned inference (`learned_probability`, `reasoning_scope`) — §4.5 | **pinakes-engine graph** (a reasoning run) | Never written — `learnedInference.writeBack` is `false`; they join the non-writeback set |
-| Graph-only enrichments with **no** lexicon column (external ids like `wikidata_qid`/`getty_id`, graph-derived metrics) | pinakes-engine graph | No lexicon home → stay in the graph (surfaced, not written) |
+| Graph-only enrichments with **no** lexicon column (external ids like `wikidata_qid`/`getty_id`, graph-derived metrics) | Wikibase or derived index, as applicable | Store-owned values remain in the store; indexes are rebuilt projections |
 
-Rule of thumb: **pinakes owns the CPU-domain / curated columns; the graph owns
-correlation (edges) and external-authority enrichment.** A blank curated cell is the only
-thing the graph may fill; anything already curated wins until a human opts into `--overwrite`.
+Rule of thumb: **Wikibase owns admitted facts, references, ranks and licence tiers; Neo4j
+and DuckDB own only derived read projections.** The TSV corpus is a deterministic export,
+not an authoring surface; any correction must enter through store admission.
 
 ### 9.3 Sync cadence & ownership process
 
-- **Outbound** (lexicons → graph): run the export (§7) whenever lexicons change; feed
-  `build/corpus/` into pinakes-engine's reconcile + load. This is the frequent path.
-- **Inbound** (graph → lexicons): run the write-back **on demand**, after a graph enrichment
-  pass produces new facts — not on every graph write. Review `report.json` first:
+- **Outbound** (store → graph): run `scripts/wikibase-store.ts` to project a store snapshot,
+  then feed `build/corpus/` into pinakes-engine's reconcile + load. This is the release and
+  rebuild path.
+- **Admission** (curation/acquisition → store): submit statements through the Wikibase
+  write path with their references, rank and licence tier; never edit generated TSV directly.
+- **Legacy import** (graph → store): use the write-back report as an admission review, not as
+  permission to make the TSV authoritative. Review `report.json` first:
   - `enrichments` are safe gap-fills and can be committed as a data PR.
   - `conflicts` require a human decision per field; re-run with `--overwrite` only for fields
     the graph is meant to win (rare), otherwise fix the source and re-export.
   - `ambiguousIds` flag id-collisions to clean up in the lexicons (dedupe ids) before those
     rows can round-trip.
-- **Contribution-system edits** (human curation in the pinakes app) are authoritative for
-  the curated columns and flow **out** via the next export; they are never overwritten by an
-  unattended inbound sync.
+- **Contribution-system edits** (human curation in the pinakes app) are admitted as Wikibase
+  statements with their references and rank. The next TSV export carries the resulting
+  projection; generated TSV is never an unattended write target.
 
 ### 9.4 Languoid field authority — Glottolog vs curated (D4(a), tasklist 119)
 
@@ -786,10 +788,10 @@ a schema-drift check.
 **2. Attribution** (`detectAttributionGaps`) — every **acquisition-imported** row must carry full
 provenance. A row is imported iff its `wikidata_qid`-mapped cell is non-blank; each such row must
 have a non-blank `source`, `source_url`, `retrieved_at`, and `confidence` (the columns are named
-per file by `contracts/lexicon-mapping.json`, so this generalises across domains). It reads the
-**lexicons** (source of truth) — *not* the canonical export, which force-blanks
-`source_url`/`retrieved_at`. Files with no `wikidata_qid` mapping have no imported rows (all
-curated seed) and are skipped.
+per file by `contracts/lexicon-mapping.json`, so this generalises across domains). It reads the deterministic **TSV projection** — *not* the canonical export, which
+force-blanks `source_url`/`retrieved_at`. Files with no `wikidata_qid` mapping have no
+imported rows (all curated seed) and are skipped. The projection is regenerated from the
+Wikibase snapshot before this gate runs.
 
 **3. Dedup / reconciliation regression** (`detectRegressions`) — a monotone ratchet against
 `docs/reference/convergence-qa-baseline.json`. The gate fails if `duplicateCsids`,

@@ -479,7 +479,8 @@ archaeological site, ranked by `wikibase:sitelinks` as a notability floor), coll
 multi-value bindings per QID (earliest inception), reconciles against the existing `place`
 lexicons, and writes a committed `scripts/data/<domain>-additions.tsv` with **full provenance
 on every row** (`wikidata_qid`/`source_url`/`retrieved_at`/`confidence`/`sources`). The committed
-TSV is the network-free source of truth the write-back + gate replay — CI never hits Wikidata.
+TSV is a network-free replay fixture for write-back + gate verification — CI never hits Wikidata;
+the Wikibase store remains canonical.
 
 - **WDQS gotcha:** POST the query (form-encoded), read as text then `JSON.parse` (a timeout can
   return HTTP 200 with an HTML/partial body — retry with backoff, don't assume `res.ok` ⇒ JSON).

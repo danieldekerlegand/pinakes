@@ -1,6 +1,6 @@
 # pinakes-engine ↔ pinakes: Data-Layer Convergence Plan
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
 
 **Status:** Data-layer convergence **implemented** (US-001…US-008) · app-side graph
 integration **implemented** (`graph-app-integration` US-001…US-011) · **Last updated:** 2026-07-03
@@ -71,19 +71,19 @@ across pinakes's embedded FK columns too.
  │  YAML categories/blueprints → acquire (Wikidata dump/SPARQL, Getty, Pleiades,        │
  │                                + NEW: pinakes lexicons via the tabular adapter) │
  │      → normalize → reconcile (csid / wikidata_qid) → ontology link → QA gates         │
- │      → Wikibase snapshot → reproducible Neo4j/DuckDB read-index rebuild → Datalog       │
+ │      → Wikibase statements → store snapshot → reproducible Neo4j/DuckDB read-index rebuild │
  └───────────────────────────────────────────────────────────────────────────────────────┘
-        ▲ TSV = portable source of truth (both projects agree)   │ Cypher · Datalog · REST
-  human-curated edits (write-back) ──────────────────────────────▼
+        ▲ deterministic TSV import/export projection             │ Cypher · Datalog · REST
+  curation/acquisition writes to Wikibase ──────────────────────▼
  ┌─────────── pinakes (TypeScript) — presentation + domain compute ───────────────┐
- │  Express: Neo4j TS driver (relational queries) + FastAPI proxy (search / Datalog);   │
+ │  FastAPI: in-process engine and derived-index read routes; no direct index writes   │
  │           keeps TS-only domain compute (linguistic distance, etymology)              │
  │  React/Vite: UnifiedExplorer adapters, graph neighborhood views, provenance UI       │
  └───────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **One canonical model, one reconciliation cascade, one provenance model, one correlation
-  store.** TSV stays the portable, git-diffable source of truth on both sides.
+  store.** Wikibase is the authority; TSV stays the portable, git-diffable projection on both sides.
 - pinakes-engine's `tabular.py` already ingests arbitrary TSV/CSV, so pinakes's `data/source/lexicons/`
   become **just another acquisition source**.
 - pinakes queries the shared graph two ways: **Neo4j TS driver** for relational/graph
@@ -158,29 +158,33 @@ tree itself is gitignored (regenerate with the CLIs below).
 The round trip, with the exact command and artifact at each hop:
 
 ```
- data/source/lexicons/*.tsv  (source of truth, human-curated)
+ Wikibase store  (canonical statements, references, qualifiers, ranks)
       │
-      │ 1. EXPORT   npx tsx scripts/export-for-engine.ts
+      │ 1. PROJECT   npx tsx scripts/wikibase-store.ts <snapshot> <tsv-dir>
+      ▼
+ data/source/lexicons/*.tsv  (deterministic import/export projection)
+      │
+      │ 2. EXPORT   npx tsx scripts/export-for-engine.ts
       ▼
  build/corpus/nodes/<node-type>.tsv + edges/<edge-type>.tsv + manifest.json
       │              (source="pinakes" provenance; csid = cs:<node-type>:<QID>, else <pinakes-id>)
       │
-      │ 2. RECONCILE (dry-run, network-free)   npx tsx scripts/reconciliation-report.ts
+      │ 3. RECONCILE (dry-run, network-free)   npx tsx scripts/reconciliation-report.ts
       ▼              → keys.tsv + report.json  (matched / ambiguous / likely-new buckets)
       │
-      │ 3. INGEST + RECONCILE + LOAD  (Python — engine/)
+      │ 4. INGEST + RECONCILE + LOAD  (Python — engine/)
       ▼   tabular adapter → normalize → reconcile.py/merge.py → Neo4j load → Datalog
  shared graph  (Neo4j nodes/edges under shared labels + Datalog inference facts)
       │
-      │ 4. CONSUME  (pinakes TS)
-      ▼   Neo4j TS driver (relational/graph queries) + FastAPI proxy (search / Datalog)
+      │ 5. CONSUME  (pinakes TS)
+      ▼   FastAPI routes over Neo4j/DuckDB derived read-indexes
  pinakes app  (UnifiedExplorer adapters, graph views, provenance UI)
       │
-      │ 5. WRITE-BACK  npx tsx scripts/import-from-engine.ts  [--overwrite]
-      ▼   reads enriched canonical nodes/*.tsv → fills blank lexicon cells (gap-fill only)
- data/source/lexicons/*.tsv   (enriched; conflicts reported, never silently resolved)
+      │ 6. ADMISSION REVIEW  npx tsx scripts/import-from-engine.ts  [--overwrite]
+      ▼   derived facts are reviewed and admitted as Wikibase statements
+ Wikibase store  (canonical; references, qualifiers and ranks retained)
 
- GATE (any time, CI):  npx tsx scripts/convergence-qa.ts   # exits 1 on schema/id drift
+ GATE (any time, CI):  npx tsx scripts/convergence-qa.ts   # validates the TSV projection
 ```
 
 - **Steps 1, 2, 5, GATE are TypeScript in this repo** (`scripts/`). Step 3 is Python under
@@ -192,8 +196,9 @@ The round trip, with the exact command and artifact at each hop:
   CI. The full operational recipe — build the *live* corpus, load Neo4j, materialize Datalog,
   smoke-test from the app, plus refresh cadence and the add-a-domain checklist — is the
   runbook [`engine/docs/convergence-build.md`](../../engine/docs/convergence-build.md).
-- **TSV is the source of truth at both ends.** Nothing in the graph is authoritative for a
-  human-curated lexicon column — the graph enriches blanks and owns edges (see §10).
+- **Wikibase is the source of truth for admitted facts at both ends.** TSV is the portable
+  deterministic import/export projection; Neo4j and DuckDB are derived read-indexes, and no
+  graph or API path writes them directly.
 - **Provenance survives the whole trip:** every exported row carries `source`/`source_url`/
   `retrieved_at`/`confidence`; the original citation rides in the node `source_query`.
 
@@ -374,7 +379,7 @@ provenance columns as node/edge properties (`source`, `source_url`, `retrieved_a
 - **Sourced vs derived.** `classifyProvenance` marks a fact **sourced** when it carries a
   citation URL or a non-inference `source`, and **derived** when its `source` is an inference
   marker (`inference` / `datalog` / `derived` / `computed` / `correlation`) or it has nothing to
-  cite. The Datalog layer is a *derived* view of the TSV source of truth, so materialised
+  cite. The Datalog layer is a *derived* view of the Wikibase store, so materialised
   edges/nodes read as derived.
 - **Low-confidence flag.** `isLowConfidence` flags `confidence ≤ 0.5`; `formatConfidence`
   renders a rounded percent.
@@ -551,7 +556,7 @@ the template for retiring the remaining hand-rolled joins (`cross-domain-correla
 ## 11. Non-goals
 
 - Rewriting pinakes's backend or frontend language.
-- Abandoning TSV — it remains the portable source of truth on both sides.
+- Abandoning TSV as a format — it remains the portable, reviewable import/export projection.
 - Moving CPU-domain compute (linguistic distance, etymology) out of TS.
 
 ## 12. Ralph PRDs

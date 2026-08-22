@@ -52,8 +52,8 @@
         "ROADMAP.md's Current State and Vision sections, docs/reference/canonical-schema.md, docs/explanation/ATTRIBUTION.md and docs/explanation/engine-integration.md are updated consistently; a repo-wide search for the phrase 'source of truth' applied to the TSV corpus returns no stale assertion.",
         "docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md is updated to record the cutover as executed, with the date, the store version, and the corpus scale at cutover; the Phase-D ROADMAP rows are marked shipped."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Updated CLAUDE.md, ROADMAP.md, canonical-schema.md, ATTRIBUTION.md, engine-integration.md, and agent-facing engine guidance to state Wikibase canonical, TSV import/export only, and Neo4j/DuckDB derived. Decision records cutover executed 2026-08-21 on Wikibase Suite 7.1.0/QLever v0.5.48 at 19,055 nodes + 17,532 edges; Phase-D rows are shipped. CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS; bun suite 2,808 passed / 8 skipped; git diff --check: clean."
     }
   ]
 }

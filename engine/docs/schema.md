@@ -161,7 +161,7 @@ and `:ID` carries the primary-key name (`csid:ID`):
 
 ## Escaping rules
 
-TSV is the source of truth, so a field that itself contains a tab, newline, or
+TSV is the portable store projection, so a field that itself contains a tab, newline, or
 backslash must never corrupt the file. The writer applies one deterministic
 escape and the reader reverses it *exactly*:
 

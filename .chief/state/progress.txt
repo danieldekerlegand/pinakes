@@ -94,3 +94,23 @@ Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; `bun 
 Keep integrity checking in a dependency-free helper to avoid the existing rollback/export
 module cycle. Generated projection directories are detected by their manifest, preserving
 pure fixture-directory behavior while protecting release and engine consumers.
+
+## US-3 — Every document that states the authority now states the new one
+
+Replaced the TSV-first guidance with Wikibase-canonical guidance across `CLAUDE.md`,
+`ROADMAP.md`, `docs/reference/canonical-schema.md`, `docs/explanation/ATTRIBUTION.md`,
+`docs/explanation/engine-integration.md`, and related engine/agent documentation. The
+canonical schema now describes store admission and deterministic TSV projection; the
+roadmap and decision record mark Phase D shipped. The decision records the 2026-08-21
+cutover on Wikibase Suite 7.1.0/QLever v0.5.48 at 19,055 nodes and 17,532 edges.
+
+Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; full TS suite —
+2,808 passed / 8 skipped; `git diff --check` — clean; repo-wide authority search found no
+stale TSV corpus source-of-truth assertion.
+
+### Learnings for future iterations
+
+Authority documentation must distinguish the canonical Wikibase store from the deterministic
+TSV projection and from disposable Neo4j/DuckDB read-indexes. Historical task descriptions may
+retain migration wording, but active agent guidance and architecture/runbook docs must describe
+the post-cutover direction.

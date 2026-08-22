@@ -492,7 +492,7 @@ discovery of non-obvious cross-cultural links from the graph.
 4. **Prehistory matters.** Don't start at "recorded history." The most interesting stories begin with archaeological cultures we can only partially reconstruct.
 5. **Data over features.** A simple visualization with rich data is more valuable than a fancy visualization with sparse data. Prioritize data expansion.
 6. **Respect complexity.** Cultures don't have clean borders. Languages exist on continua. Identities overlap. The visualization should embrace fuzziness rather than forcing false precision.
-7. **TSV as source of truth.** Keep data in version-controlled TSV files. Build computed indexes (SQLite, etc.) at runtime. This keeps data portable, diffable, and contributor-friendly.
+7. **Wikibase as source of truth.** Keep admitted data in the canonical store; regenerate version-controlled TSV projections for portable, diffable, contributor-friendly releases and build computed indexes from the store.
 8. **Academic credibility.** This should be useful to researchers, not just casual browsers. Proper citation, stable identifiers, and data provenance are non-negotiable.
 
 ---

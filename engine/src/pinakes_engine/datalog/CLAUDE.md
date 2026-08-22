@@ -1,7 +1,7 @@
 # datalog/ — engine-neutral logic projection
 
-TSV is the source of truth; this package is a **derived, mechanical projection**
-of it into Prolog (`.pl`) and Soufflé (`.dl`). The layers stack:
+The Wikibase store is canonical; TSV is its portable projection. This package is a
+**derived, mechanical projection** of the store into Prolog (`.pl`) and Soufflé (`.dl`). The layers stack:
 `__init__.py` (Fact/render) → `nodes.py`/`edges.py` (project rows to facts) →
 `rules.py` (shared inference rules) → `prolog.py`/`souffle.py` (emit) →
 `export.py` (`collect_facts` + `export_dataset`) → `examples.py` (shipped `.pl`

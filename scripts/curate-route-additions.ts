@@ -12,7 +12,7 @@
  * description) so every row carries genuine provenance (`wikidata_qid` / `source_url` /
  * `retrieved_at` / `confidence` / `sources`) and reconciles against the corpus.
  *
- * This file is the network-free source of truth (like the acquired additions TSVs): running
+ * This file is the network-free replay fixture (like the acquired additions TSVs): running
  * it re-emits the committed additions TSVs deterministically; the write-back + QA gate then
  * operate on those. Waypoint coordinates are `[lng, lat]` approximations of the documented
  * corridor — sensible for the atlas, not survey-grade.
