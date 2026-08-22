@@ -15,3 +15,19 @@ Learnings for future iterations: the Wikibase snapshot is the store boundary; in
 artifacts must be rebuilt from that boundary rather than TSV. Keep wall-clock measurement
 out of content fingerprints, and preserve deprecated statements in the audit table while
 filtering them only in the explicit active view.
+
+## US-2 — The atlas read path is unchanged and no slower
+
+Added `docs/reports/derived-read-index-us2.md` with the parity protocol, the committed
+five-query benchmark table, the 2× regression threshold, and the explicitly enumerated
+149-vs-150 Neo4j relationship-collapse divergence. The full API suite passed (2,123
+passed); TypeScript checks, service Ruff/mypy, and `smoke:graph` (graceful stack-down
+skip) were clean. Generating the ignored canonical export did not make the browser run
+fully green: Playwright observed 34 passed / 4 skipped / 3 failed because the expected
+Mandarin detail and 45-artifact probes are absent from this checkout, and Docker is not
+available for the populated rebuilt-graph run. US-2 remains intentionally unmarked.
+
+Learnings for future iterations: `build/corpus` is generated and ignored, but e2e
+content probes depend on the generated corpus matching the checked-in fixture assumptions;
+rebuild it before diagnosing browser failures. A populated-graph verification still
+requires Docker/Neo4j, not merely the API server.
