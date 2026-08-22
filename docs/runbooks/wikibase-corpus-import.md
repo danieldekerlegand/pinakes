@@ -48,3 +48,35 @@ It checks the no-op second run, an added/changed/removed fixture delta, and inte
 resume. A live run should additionally record the API revision range and entity/statement
 counts in its output directory before proceeding to completeness verification in the next
 migration story.
+
+## Full-scale assessment run
+
+With the 120 assessment stack healthy, run the complete canonical export without deleting
+existing volumes:
+
+```sh
+./infra/measure-wikibase-full.sh
+```
+
+The command writes `build/wikibase-full/load-metrics.json`, `updater-drain.json`,
+`rdf-export-metrics.json`, and `footprint.txt`. `load-metrics.json` includes entity and
+statement counts by node/edge type, elapsed time, worker count, and throughput. The loader
+runs nodes first and edges second so every item reference is resolvable. It writes the
+entity map and measured artifacts only after the API phases complete; use the same output
+directory to retain those artifacts when resuming an interrupted operational run.
+
+Do not treat the updater as the bulk-import path. It is intentionally measured after the
+write completes, and the `updater-drain.json` checkpoint-to-newest-change test is the
+visibility lag to SPARQL. If that lag exceeds the timeout, stop the updater, preserve the
+output directory and checkpoint, and rebuild QLever from `store.nt` using the deployment's
+bulk-index procedure. Resume the updater only after the rebuilt endpoint is healthy.
+
+## Rollback
+
+A bad corpus run is rolled back by restoring the last known-good export and rerunning the
+same command against the Wikibase instance, not by deleting pages from MariaDB. Missing
+rows are retained at deprecated rank by the reconciliation policy, preserving their csid
+and references for audit. If the query index is suspect, take it out of service, export or
+restore the known-good store, rebuild the index, and verify with the completeness command
+before re-enabling reads. Keep the API revision range and all files under the output
+directory as the audit record.
