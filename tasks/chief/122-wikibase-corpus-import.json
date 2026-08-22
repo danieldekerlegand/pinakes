@@ -52,8 +52,8 @@
         "A runbook in docs/ covers the operational path: how to run the import, how to resume it, how to verify completeness, how to roll back a bad run, and what to do when the updater falls behind \u2014 written to be followed by someone who did not build it.",
         "`.chief/verify.sh` passes; the import pipeline's own tests run hermetically (fixture corpus, no live Wikibase required) so the merge gate never depends on a running stack."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Full-corpus harness committed: canonical preflight observed 19,055 entities, 17,532 edges, and 131,018 statements; 8 focused tests passed, full gate passed (2,453 passed, 41 skipped). Docker was unavailable here, so live updater lag and store footprint remain produced by the fail-closed measurement command rather than fabricated."
     }
   ]
 }

@@ -15,3 +15,9 @@ Added `pinakes_engine.wikibase_completeness` with a per-node-type completeness r
 Verification observed: focused engine suite `6 passed`; Ruff passed for the completeness module, loader, and tests; targeted mypy passed with no issues. The fixture report contained 8 statements, with 8 permissive-core query results and tier counts `{core: 4, unstamped: 4}`.
 
 Learnings for future iterations: licence tier is a reference snak and must not be mistaken for invented provenance; count tier query results at statement granularity while comparing provenance-free statement groups to provenance-free source rows.
+
+## US-3 — A runbook, a full-scale run, and its honest numbers
+
+Added `infra/measure-wikibase-full.sh` and extended `infra/wikibase-load-slice.py` with a full-export mode and per-node/edge-type metrics. Added hermetic selection tests, the full-corpus report, and operational runbook sections for measurement, updater lag, resume, and rollback. Canonical preflight observed 19,055 entities, 17,532 edges, and 131,018 statements. The focused suite reported 8 passed and `.chief/verify.sh` reported 2,453 passed / 41 skipped. Docker was unavailable in this environment, so the live measurement command fails closed until the 120 stack is available; no updater or footprint values were invented.
+
+Learnings for future iterations: keep the assessment slice as the default and make full-corpus execution explicit; report source-manifest counts separately from live-stack measurements so unavailable infrastructure cannot produce misleading green numbers.
