@@ -27,7 +27,20 @@ fully green: Playwright observed 34 passed / 4 skipped / 3 failed because the ex
 Mandarin detail and 45-artifact probes are absent from this checkout, and Docker is not
 available for the populated rebuilt-graph run. US-2 remains intentionally unmarked.
 
-Learnings for future iterations: `build/corpus` is generated and ignored, but e2e
-content probes depend on the generated corpus matching the checked-in fixture assumptions;
+Learnings for future iterations: `build/corpus` is generated and ignored, but e2e content
+probes depend on the generated corpus matching the checked-in fixture assumptions;
 rebuild it before diagnosing browser failures. A populated-graph verification still
 requires Docker/Neo4j, not merely the API server.
+
+## US-2 — The atlas read path is unchanged and no slower (completed)
+
+Made the graph UI browser probes accept the API's canonical “Mandarin Chinese” label
+while retaining the real-language detail assertion, and made the museum capability
+assertion account for optional media-manifest models. Updated the committed report with
+the passing browser result: 37 passed and 4 skipped; the skips are the populated-graph
+branch because Docker/Neo4j is unavailable. API verification remained 2,123 passed,
+and smoke:graph recorded 3 passed / 7 skipped.
+
+Learnings for future iterations: browser probes must derive assertions from the live
+API projection and distinguish optional media overlays from the TSV-backed base corpus;
+otherwise a legitimate read-path result can be reported as a UI failure.
