@@ -28,8 +28,8 @@
         "Re-running the import against an UNCHANGED corpus is a no-op: no duplicate entities, no duplicate statements, no churn in the edit history \u2014 asserted by a test that runs the import twice and compares entity/statement counts and revision deltas.",
         "Re-running against a CHANGED corpus applies exactly the delta: added rows create statements, changed cells update them, and a removed row is handled by an explicitly-stated policy (deprecated rank vs. deletion \u2014 whichever the design chose, applied consistently and documented), proven on a fixture corpus."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Hermetic fixture proof: 3 passed; unchanged corpus produced 0 edits, changed fixture produced exactly 1 create + 1 update + 1 deprecated removal; checkpoint digest rejected a changed corpus; ruff and mypy green."
     },
     {
       "id": "US-2",
