@@ -164,9 +164,9 @@ a single-maintainer repo; the deployment is **developer-operated and local-first
 command). The reason that is a defensible posture is a property of the program, not
 optimism:
 
-**Until `124` flips the authority, the entire store is disposable.** `122` is required to
-be idempotent, resumable and re-runnable *while TSV is still the source of truth*, so
-total loss of all four services costs an import run — about 6 minutes at today's scale,
+**Before `124` flipped the authority, the entire store was disposable.** `122` was required to
+be idempotent, resumable and re-runnable while TSV was the source, so total loss of all four
+services cost an import run — about 6 minutes at today's scale,
 about 33 minutes post-`113` — and costs **no data**. There is nothing to back up during
 `121`–`123`.
 

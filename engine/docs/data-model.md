@@ -6,7 +6,8 @@ mechanical projection.
 
 ## Design principles
 
-1. **TSV is the source of truth.** Neo4j and Datalog are derived, regenerable views.
+1. **Wikibase is the source of truth.** TSV is the deterministic import/export projection;
+   Neo4j and Datalog are derived, regenerable views.
 2. **Adopt Neo4j's CSV header conventions** (but tab-delimited) so `neo4j-admin import`
    consumes our files with minimal transformation and APOC export can reproduce them.
 3. **Every row carries provenance.** No fact without a source.

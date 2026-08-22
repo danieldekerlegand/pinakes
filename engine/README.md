@@ -1,6 +1,6 @@
 # pinakes-engine
 
-A TSV-first, multi-domain aggregation engine for cultural, socio-historical, and
+A Wikibase-backed, multi-domain aggregation engine with a deterministic TSV projection for cultural, socio-historical, and
 linguistic data. It scrapes sweeping categories ("every Peruvian dish", "every
 battle of the American Civil War"), normalizes them into one canonical tabular
 schema, links them across temporal / geographic / linguistic / genetic

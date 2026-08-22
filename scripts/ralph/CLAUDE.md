@@ -72,7 +72,7 @@ If there are still stories with `passes: false`, end your response normally (ano
 
 ## Project: pinakes — Commands, Conventions & Gotchas
 
-A TypeScript/React/Vite + Express app with **TSV-first storage** (`data/source/lexicons/*.tsv` is the source of truth; no Postgres/Drizzle in the live path). The Python data/correlation engine **pinakes-engine is vendored** at `engine/` (no nested `.git` — commits go to this monorepo). The authoritative integration design is `docs/explanation/engine-integration.md`.
+A TypeScript/React/Vite client backed by the FastAPI service with **Wikibase-canonical storage** (`data/source/lexicons/*.tsv` is import/export only; no Postgres/Drizzle in the live path). The Python data/correlation engine **pinakes-engine is vendored** at `engine/` (no nested `.git` — commits go to this monorepo). The authoritative integration design is `docs/explanation/engine-integration.md`.
 
 ### Quality-check commands by area
 
@@ -89,7 +89,7 @@ A TypeScript/React/Vite + Express app with **TSV-first storage** (`data/source/l
 ### Conventions & gotchas (read before editing)
 
 - **Keep `main` clean.** Each PRD runs on its `ralph/<feature>` branch created from `main`. Never commit directly to `main`.
-- **TSV is the source of truth.** Data lives in `data/source/lexicons/*.tsv`, loaded by `server/tsv-storage.ts`. Prefer extending TSV + loaders over introducing a database.
+- **Wikibase is the source of truth.** Data is admitted as Wikibase statements; `data/source/lexicons/*.tsv` is a generated import/export projection. Use `scripts/wikibase-store.ts` to regenerate it and keep Neo4j/DuckDB as derived read-indexes.
 - **The explorer is adapter-driven.** New datasets become a `DatasetAdapter` in `web/src/lib/visualization/adapters/` (declare dimensions; the generic visualizations follow). Don't hand-build per-dataset panels.
 - **Shared graph = correlation system-of-record.** Relational/graph queries go through Neo4j (via the graph app-integration work) + pinakes-engine's Datalog; keep CPU-domain compute (linguistic distance, etymology) in TS. See `docs/explanation/engine-integration.md`.
 - **pinakes-engine is vendored, not upstream-linked.** Python-side convergence work lives under `engine/`; use its own toolchain (mypy/pytest/ruff).

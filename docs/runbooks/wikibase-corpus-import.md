@@ -21,8 +21,17 @@ uv run --all-packages python infra/wikibase-import.py \
 The importer uses the MediaWiki API settings from `WIKIBASE_API`, `WIKIBASE_CONCEPT`,
 `WIKIBASE_USER`, and `WIKIBASE_PASSWORD` (the local compose defaults are used when these
 are absent). It writes the `csid` entity map and a checkpoint only after each successful
-entity edit. The source remains `data/source/lexicons/`; `build/corpus` is a generated
-input and can be rebuilt at any time.
+entity edit. Wikibase is the canonical write store; `data/source/lexicons/` is a generated,
+reviewable projection. The store-to-TSV projection is explicit and integrity checked:
+
+```sh
+bun run wikibase:export -- build/wikibase-export/store-snapshot.json build/corpus
+```
+
+This writes deterministic TSVs plus `.wikibase-export.json`, which records a SHA-256 for
+every generated file. Consumers must call the integrity check before reading the projection;
+a missing, stale, or hand-edited TSV fails closed rather than becoming an unreviewed store
+write. `build/corpus` can be regenerated at any time from the store snapshot.
 
 ## Resume and repeat
 
@@ -80,3 +89,28 @@ and references for audit. If the query index is suspect, take it out of service,
 restore the known-good store, rebuild the index, and verify with the completeness command
 before re-enabling reads. Keep the API revision range and all files under the output
 directory as the audit record.
+
+Before the authority flip, rehearse the legacy escape hatch from a store snapshot. The
+repeatable projection command is:
+
+```sh
+bun run wikibase:rollback -- build/wikibase-export/store-snapshot.json build/rollback-tsv
+```
+
+The snapshot is a JSON export of admitted entities (`csid`, node type, source lexicon,
+row columns, and store statements). The command writes deterministic TSV files and a
+`rollback-report.json`. Run the pre-migration path against that output by copying the
+TSVs into an isolated lexicon directory and running `bun run convergence-qa` (or the
+legacy build command used for the release), then compare the resulting manifest with the
+known-good manifest. The rehearsal test is hermetic and uses a Wikibase-like fixture:
+
+```sh
+bun run test scripts/wikibase-rollback.test.ts
+```
+
+TSV can preserve csid identity (by the node type plus `wikidata_qid` or stable `id`),
+all row-level provenance columns, and the stored licence tier. It cannot preserve
+statement-level references, qualifiers, or ranks; those are explicitly reported as the
+rollback cost and remain in the store audit snapshot. No store data is deleted during
+rollback: the store can be restored and the derived indexes rebuilt after the legacy
+projection has been validated.

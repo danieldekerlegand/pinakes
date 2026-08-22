@@ -9,7 +9,7 @@ confidence unless noted.
 The landscape is **mature at every layer**. Reuse infrastructure; build the
 connective tissue (canonical TSV schema, cross-dimensional linking, lossless
 round-trip, Datalog export, orchestration). No existing project offers a
-TSV-first, multi-domain aggregator that targets **both** Neo4j and Prolog/Datalog.
+Wikibase-backed, multi-domain aggregator that targets **both** Neo4j and Prolog/Datalog.
 
 ## Reusable building blocks
 
@@ -71,7 +71,7 @@ path as original engineering. Leads worth evaluating (from fetched-but-unverifie
 - **Soufflé** — high-performance Datalog (compiles to C++); our chosen bulk target.
 - **SWI-Prolog** — mature interactive Prolog; our chosen research/query target (`pyswip`).
 
-## Gaps a TSV-first multi-domain aggregator fills
+## Gaps a Wikibase-backed multi-domain aggregator fills
 
 1. Existing tools are **RDF/SPARQL-first**; none are **TSV-first** (TSV = portable,
    diffable, git-friendly, spreadsheet-openable).

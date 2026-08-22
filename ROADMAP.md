@@ -10,7 +10,7 @@ corpus is populated (**15/15** domains at target, closed by Phase B); now in a
 **production-hardening + data-growth** tail with a mined "second act" (Phases A–D below), re-shaped on 2026-08-11 by **decision D4**
 ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md)): ingest the
 published CLDF corpora instead of hand-curating them, tier by licence **at ingest**, and adopt
-**Wikibase** as the canonical store · **Last updated:** 2026-08-19
+**Wikibase** as the canonical store · **Last updated:** 2026-08-21
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
@@ -47,11 +47,11 @@ publishes: the **cross-domain lineage DAG** (cuisine · religion · genetics · 
 which is pinakes's actual differentiator, and the countable residual the catalogues do not cover
 (reconstructed proto-languages, historical variants, dialect-level entries, range polygons).
 
-**Where the corpus lives — restated by D4(b).** **Wikibase** becomes the canonical store, because
+**Where the corpus lives — restated by D4(b).** **Wikibase** is the canonical store, because
 statements + qualifiers + references + ranks make *"true at time T, place P, per source S"* a
-primitive rather than a TSV convention. Neo4j and DuckDB become **derived read-indexes**; TSV
-becomes **import/export only**. This is a 2–3 month program (Phase D) that was gated on a measured
-go/no-go — **the gate passed GO on 2026-08-18**
+primitive rather than a TSV convention. Neo4j and DuckDB are **derived read-indexes**; TSV is
+**import/export only**. The Phase-D cutover was rehearsed and executed on 2026-08-21 after its
+measured go/no-go gate passed **GO on 2026-08-18**
 ([`docs/decisions/DECISION-D4B-STORE-OUTCOME.md`](docs/decisions/DECISION-D4B-STORE-OUTCOME.md)),
 and **Oxigraph + the Wikibase data model** remains the documented fallback, retained as a live
 reversal rather than taken.
@@ -67,11 +67,10 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   the Python `culturescrape` engine were unified into one in-process service (`services/api` +
   `engine/`); Node/Express/Drizzle/DVC are gone. `contracts/` holds the shared schema with
   generated Python + TS bindings and a drift gate.
-- **Persistence:** Neo4j (graph) · TSV corpus under `data/source/lexicons/` · DuckDB analytical
-  index · JSON runtime stores. No SQL app DB. **TSV is still the source of truth until Phase D's
-  `124` cutover lands** — the D4(b) end state (Wikibase canonical, Neo4j/DuckDB derived) is
-  decided and now measured (`120`'s ops gate passed GO) but unbuilt, and `CLAUDE.md`'s
-  "TSV-first" invariant remains in force meanwhile.
+- **Persistence:** Wikibase (canonical statements and revision history) · Neo4j and DuckDB
+  (derived read-indexes) · deterministic TSV import/export projection under
+  `data/source/lexicons/` · JSON runtime stores. No SQL app DB. The store snapshot is the
+  rebuild boundary; the TSV projection remains the portable, reviewable release format.
 - **Corpus at scale:** **15 of 15** Phase-15 data-population targets met (170 civilizations, 550
   archaeological sites, 277 archaeological cultures, 206 deities, 115 writing systems, 101
   cuisines, …). The last exception, **`language-range-polygons`**, closed in Phase B at
@@ -115,7 +114,7 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
 One list, everything: shipped, in-progress, and planned. The **architecture** track (the TS→Python
 rewrite + fabric integration, driven by Chief) and the **product** track (atlas features + data,
 driven by the PRDs / Ralph / ralphy) ran in parallel and are both complete; Phases **A**–**D** are
-the mined-but-unbuilt "second act" (**B** re-shaped and **D** created by decision D4); the
+the mined "second act" (**B** re-shaped and **D** created by decision D4); the
 **Ongoing** and **Loose wishlist** blocks at the end cover
 steady-state and un-phased work. Status legend: **✅ shipped/merged · 🚧 partial / in-progress ·
 ⬜ not started**. The Tasklist column is the Chief tasklist that delivered a row (✅ merged) or the
@@ -235,7 +234,7 @@ built."** Source: [`docs/reference/capability-bus.md`](docs/reference/capability
 `agora:67-kcb-grant-issuer`) and **lugh** (the `lugh:agent:finetune` manifest that retires the
 transitional advertisement in `112`; lugh `210` is the consumer waiting on `115`).
 
-### Phase D — Wikibase as the canonical store — 🚧 in progress (scale: L — a 2–3 month program)
+### Phase D — Wikibase as the canonical store — ✅ shipped (cut over 2026-08-21)
 
 **Decided by D4(b) on 2026-08-11** ([`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md) §5).
 Wikibase natively models **statements + qualifiers + references + ranks**, so *"true at time T,
@@ -272,10 +271,10 @@ reconstructible by re-running `122`. Evidence:
 | Status | Milestone | Tasklist |
 |---|---|---|
 | ✅ | **Assess + ops gate** — the four-service stack stood up reproducibly on QLever v0.5.48, a 1,752-item / 16,081-statement slice loaded and benchmarked against today's Neo4j/DuckDB timings, and the **decision recorded: GO, with the numbers attached** ([outcome](docs/decisions/DECISION-D4B-STORE-OUTCOME.md)) · L | `chief/120-wikibase-assessment-and-ops-gate` |
-| ⬜ | **Property ontology** — map every canonical-schema node type, edge type and column to an item / property / qualifier / reference / rank (validator-enforced, no silent gaps): temporal + geographic scoping as qualifiers, the provenance quartet as references, trust tier → rank, `cs:` csid identity + Wikidata anchoring preserved, and the `117` licence tier queryable at statement granularity · L | `chief/121-wikibase-property-ontology` *(proposed)* |
-| ⬜ | **Corpus import** — an idempotent, resumable, re-runnable import under the `121` mapping with a **completeness proof that fails loudly**: every column landed, every reference preserved, every tier reconciling with the corpus-tier report. **Import then rebuild** — `120` measured the incremental updater at 1.54 changes/s against a 50×-faster bulk export + reindex, so the updater is a steady-state trickle and never the import path. *TSV stays the source of truth throughout, so this is safe to re-run* · L | `chief/122-wikibase-corpus-import` *(proposed)* |
-| ⬜ | **Derived read-index rebuild** — Neo4j + DuckDB rebuilt from the store, reproducibly and from empty, with the atlas read path unchanged and benchmarked against the `120` baseline; no write path to an index survives outside the rebuild. **Load-bearing, not optional**: `120` measured QLever losing 3 of 4 atlas read patterns, so failing this row is a documented trigger to reverse to the Oxigraph fallback · L | `chief/123-derived-read-index-rebuild` *(proposed)* |
-| ⬜ | **Cutover** — **rollback rehearsed first**, then writes go to the store, TSV becomes a deterministic import/export projection (the `91`/`102` DOI packaging keeps working off it), and every document asserting the TSV-first authority — starting with `CLAUDE.md`'s first invariant — is corrected. Also acquires the program's **one new ops obligation**: a rehearsed MariaDB backup/restore, since the revision history is the only thing in the stack not reconstructible from TSV · L | `chief/124-wikibase-cutover` *(proposed)* |
+| ✅ | **Property ontology** — every canonical-schema node type, edge type and column maps to an item / property / qualifier / reference / rank; temporal and geographic scope, provenance, trust rank, `cs:` identity and licence tier are preserved at statement granularity · L | `chief/121-wikibase-property-ontology` |
+| ✅ | **Corpus import** — idempotent, resumable import with completeness proof, references and licence tiers intact; bulk import is followed by a rebuild rather than using the slower updater · L | `chief/122-wikibase-corpus-import` |
+| ✅ | **Derived read-index rebuild** — Neo4j + DuckDB rebuild reproducibly from the store snapshot, with the atlas read path unchanged and no direct index writes · L | `chief/123-derived-read-index-rebuild` |
+| ✅ | **Cutover** — rollback rehearsed first; writes now go to Wikibase, TSV is a deterministic import/export projection, the `91`/`102` DOI packaging remains comparable, and authority documentation is aligned. MariaDB backup/restore is the new store obligation · L | `chief/124-wikibase-cutover` |
 
 *Depends on:* a strict chain — `120` → `121` → `122` → `123` → `124`. `122` additionally depends on
 `117` (a record must already carry its tier at admission; importing first and tiering later would

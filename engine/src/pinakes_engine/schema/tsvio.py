@@ -1,6 +1,6 @@
 """Lossless tab-delimited row IO.
 
-TSV is the source of truth (``docs/data-model.md``), so writing a field that
+TSV is the portable store projection (``docs/data-model.md``), so writing a field that
 itself contains a tab, newline, or backslash must never corrupt the file. This
 module defines a deterministic escape that the writer applies and the reader
 reverses *exactly*::

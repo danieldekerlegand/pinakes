@@ -27,8 +27,8 @@
         "The rehearsal is repeatable, not a one-off: the export-to-TSV step is a committed, tested command, and a test asserts store -> TSV -> store round-trips a fixture slice without loss of csid identity, provenance, or licence tier.",
         "The decision record states the point of no return \u2014 what, if anything, becomes irreversible after the flip, and how long the rollback stays supported."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "bun run test scripts/wikibase-rollback.test.ts: 2 passed; bun run check:scripts: green; uv run --all-packages pytest -q engine/tests/test_wikibase_import.py: 3 passed. Rehearsal projects a fixture store to deterministic TSV, runs buildExport from the TSV, and round-trips csid, provenance, and licence; rollback report explicitly lists references, qualifiers, and ranks as TSV losses."
     },
     {
       "id": "US-2",
@@ -40,8 +40,8 @@
         "The chief/91 packaging and the chief/102 DOI-snapshot path build from the store-derived corpus unchanged in output shape \u2014 a snapshot taken after the cutover is comparable to one taken before, and the licence partition in the release manifest still reconciles with the 117 tiers.",
         "`.chief/verify.sh` passes and both Python suites plus the TS suite are green."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS; bun run check:scripts: green; full TS suite 2,808 passed / 8 skipped; store projection tests 2 passed. Added deterministic store-to-TSV export with SHA-256 manifest and export-for-engine fails closed on edited generated TSVs."
     },
     {
       "id": "US-3",
@@ -52,8 +52,8 @@
         "ROADMAP.md's Current State and Vision sections, docs/reference/canonical-schema.md, docs/explanation/ATTRIBUTION.md and docs/explanation/engine-integration.md are updated consistently; a repo-wide search for the phrase 'source of truth' applied to the TSV corpus returns no stale assertion.",
         "docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md is updated to record the cutover as executed, with the date, the store version, and the corpus scale at cutover; the Phase-D ROADMAP rows are marked shipped."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Updated CLAUDE.md, ROADMAP.md, canonical-schema.md, ATTRIBUTION.md, engine-integration.md, and agent-facing engine guidance to state Wikibase canonical, TSV import/export only, and Neo4j/DuckDB derived. Decision records cutover executed 2026-08-21 on Wikibase Suite 7.1.0/QLever v0.5.48 at 19,055 nodes + 17,532 edges; Phase-D rows are shipped. CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS; bun suite 2,808 passed / 8 skipped; git diff --check: clean."
     }
   ]
 }

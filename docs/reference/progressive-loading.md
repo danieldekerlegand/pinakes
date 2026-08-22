@@ -27,7 +27,7 @@ load is lossless: no summary field is missing from the detail shape.
 The projection + pagination is pure and unit-tested in
 `server/services/entity-summary.ts` (`summarizeEntity`, `paginate`,
 `summarizeList`); the route (`server/routes/summaries.ts`) only maps a domain to
-its storage fetcher and parses query params. TSV remains the source of truth —
+its storage fetcher and parses query params. Wikibase remains the source of truth; TSV is the deterministic projection —
 this is a read-light view over the same records the legacy list endpoints return.
 
 ## Summary contract per domain

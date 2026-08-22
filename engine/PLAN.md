@@ -1,6 +1,6 @@
 # pinakes-engine — Master Plan
 
-> A TSV-first, multi-domain aggregation engine for cultural, socio-historical, and
+> A Wikibase-backed, multi-domain aggregation engine with a deterministic TSV projection for cultural, socio-historical, and
 > linguistic data. Scrapes sweeping categories ("every Peruvian dish", "every battle
 > of the American Civil War"), normalizes them into a canonical tabular schema,
 > links them across temporal / geographic / linguistic / genetic dimensions, and
@@ -40,7 +40,7 @@ shared entities and cross-dimensional edges into a single graph.
 - **Neo4j import stack** — `neo4j-admin import` (bulk seed), `LOAD CSV` (incremental), **APOC export-to-CSV** (reverse trip).
 
 **Build (the genuine gap):**
-- The **TSV-first canonical schema** and **entity-resolution layer** that turns heterogeneous sources into one coherent tabular model.
+- The **Wikibase canonical schema** and **entity-resolution layer** that turns heterogeneous sources into one coherent model, with TSV as the portable projection.
 - The **cross-dimensional ontology + link inference** (temporal/geographic/linguistic/genetic) — nobody offers this across domains; Pleiades does it only for the ancient world.
 - The **lossless TSV ↔ Neo4j round-trip** (existing tools import *or* export; none guarantee a faithful round-trip against a fixed TSV schema).
 - The **Prolog/Datalog exporter** — least-charted path; original engineering (leads: Nemo, VLog, RDFox, RDFlog theory).

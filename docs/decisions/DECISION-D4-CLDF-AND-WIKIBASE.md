@@ -1,6 +1,6 @@
 # Decision D4 — ingest CLDF, adopt Wikibase, tier by licence at ingest
 
-> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
 
 **Status:** Canonical decision, taken 2026-08-11. Both halves approved.
 **Source:** `~/Development/rosetta/strategy/DECISIONS.md` D4 (+ finding F5), from the completed
@@ -118,6 +118,14 @@ depend on it.
 
 ## 5. D4(b) — Wikibase as the canonical store
 
+> **✅ CUTOVER EXECUTED 2026-08-21.** Wikibase Suite **7.1.0** with QLever
+> **v0.5.48** is canonical. At the cutover snapshot, the deterministic projection
+> contained **19,055 nodes and 17,532 edges** across 17 node types and 8 edge types
+> (36,587 projected records; manifest: `docs/reference/engine-export-manifest.json`).
+> The store snapshot is the rebuild boundary, while TSV remains the portable import/export
+> format. Rollback was rehearsed before this flip; its 90-day degraded-support boundary is
+> recorded below.
+>
 > **✅ OUTCOME RECORDED 2026-08-18 — GO.** `120` stood the four-service stack up, loaded a
 > corpus slice, measured it, and confirmed Wikibase as canonical with the numbers attached:
 > [`DECISION-D4B-STORE-OUTCOME.md`](DECISION-D4B-STORE-OUTCOME.md). The Oxigraph fallback
@@ -155,17 +163,35 @@ CIDOC-CRM-over-Wikibase modelling method to follow rather than reinvent.
 **The documented fallback**, a legitimate outcome and not a failure: **Oxigraph**
 (Apache-2.0, single binary, no updater, no MediaWiki) with the Wikibase **data model**
 replicated on top. pinakes keeps statements/qualifiers/references/ranks and loses the
-curation UI and the ecosystem tooling. `120` US-3 must record the outcome either way.
+curation UI and the ecosystem tooling. `120` recorded the GO outcome; the fallback remains documented.
 
 ### The program
 
 | # | Tasklist | Delivers | Gate |
 |---|---|---|---|
 | `120` | assessment + ops gate | the stack stood up for real, measured import/query numbers, the **go / fallback decision with numbers attached** | ✅ **passed — GO** ([outcome](DECISION-D4B-STORE-OUTCOME.md)) |
-| `121` | property ontology | canonical-schema → items/properties/qualifiers/references/ranks, csid identity preserved, licence tier queryable | round-trip proof on a deliberately hard slice |
-| `122` | corpus import | idempotent, resumable, re-runnable import with a **completeness proof that fails loudly** | TSV is still source of truth — safe to re-run |
-| `123` | derived read-index rebuild | Neo4j + DuckDB rebuilt from the store, reproducibly; atlas read path unchanged and no slower | benchmarked against the `120` baseline |
-| `124` | cutover | writes go to the store; TSV becomes import/export only; every doc that states the authority is corrected | **rollback rehearsed before the flip** |
+| `121` | property ontology | canonical-schema → items/properties/qualifiers/references/ranks, csid identity preserved, licence tier queryable | ✅ shipped — round-trip proof on a deliberately hard slice |
+| `122` | corpus import | idempotent, resumable, re-runnable import with a **completeness proof that fails loudly** | ✅ shipped — store statements, references and tiers preserved |
+| `123` | derived read-index rebuild | Neo4j + DuckDB rebuilt from the store, reproducibly; atlas read path unchanged and no slower | ✅ shipped — benchmarked against the `120` baseline |
+| `124` | cutover | writes go to the store; TSV becomes import/export only; every doc that states the authority is corrected | ✅ shipped 2026-08-21 — rollback rehearsed before the flip |
+
+### Rollback boundary (124 US-1)
+
+The point of no return is the first admission of a write that exists only as a
+statement-level Wikibase feature: a qualifier, reference block, or rank with no
+lossless representation in the legacy TSV row. Until that point, the store can be
+projected to TSV and the pre-cutover build can be run from the projection. After it,
+rollback remains supported for **90 days after the cutover**, but it is a degraded
+rollback: the TSV projection is still valid for identity, row provenance, and licence,
+while statement references, qualifiers, and ranks must be retained in the store audit
+snapshot and reconciled manually before restoring the store.
+
+The escape hatch is exercised by `bun run wikibase:rollback -- <store-snapshot> <tsv-dir>`;
+the hermetic rehearsal and its round-trip assertions live in
+`scripts/wikibase-rollback.test.ts`. The command is deterministic and reports every
+store-only field rather than silently discarding it. No Wikibase entities are deleted by
+rollback; the known-good store is restored, then Neo4j and DuckDB are rebuilt from the
+validated TSV projection or restored store snapshot.
 
 **What does not change across the migration:** the `cs:` id-space stays stable and
 QID-anchored (it is shared data — with lugh and the client — so changing it is a corpus
@@ -173,10 +199,10 @@ migration, not a refactor); provenance still rides on every claim; the `117` tie
 stamped at admission and still gates every export; and `chief/91`/`102`'s citable DOI
 snapshots keep working, now fed from the store.
 
-**What `124` deliberately breaks:** `CLAUDE.md`'s first invariant — *"TSV-first.
-`data/source/lexicons/*.tsv` is the corpus source of truth"* — becomes false, and correcting
-every document that asserts it is one of `124`'s deliverables, not its epilogue. An agent
-reading a stale invariant writes to the wrong authority.
+**What `124` deliberately changed:** the former TSV-first authoring invariant is retired.
+`data/source/lexicons/*.tsv` is now a deterministic import/export projection, while Wikibase
+is the authority for admitted statements and their references, qualifiers, ranks and licence
+tiers. The updated agent guidance and architecture documents name this order explicitly.
 
 ---
 

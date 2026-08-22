@@ -55,3 +55,62 @@ Neo4j and DuckDB as derived read-indexes. The documented API write-path guard re
 Learnings for future iterations: keep local graph bring-up explicitly framed as compatibility smoke
 infrastructure; production freshness and recovery are governed by the Wikibase snapshot checkpoint,
 not by index timestamps or incremental repairs.
+
+## US-1 — Prove the rollback before flipping the authority
+
+Implemented `scripts/wikibase-rollback.ts` and its two-test rehearsal. The fixture store
+projects deterministically to TSV, the legacy `buildExport` path runs against that TSV,
+and TSV -> store preserves both QID-anchored and alias-minted csids, provenance, and
+licence. The report explicitly names statement references, qualifiers, and ranks as the
+fields the TSV format cannot carry. Added the documented `bun run wikibase:rollback`
+command, rollback runbook instructions, and the decision record's point-of-no-return and
+90-day support boundary. Updated the agent invariant to describe the rollback-safe
+migration authority.
+
+Verification observed: `bun run test scripts/wikibase-rollback.test.ts` — 2 passed;
+`bun run check:scripts` — green; `uv run --all-packages pytest -q
+engine/tests/test_wikibase_import.py` — 3 passed; `git diff --check` — clean.
+
+### Learnings for future iterations
+
+The legacy exporter accepts an isolated lexicon directory, so rollback rehearsal can run
+without Docker or a live Wikibase. Keep store-only statement metadata explicit in the
+projection report rather than silently flattening it into TSV.
+
+## US-2 — Writes go to the store; TSV becomes import/export only
+
+Added `scripts/wikibase-store.ts` and the `wikibase:export` command as the explicit
+store-to-TSV projection. It emits deterministic lexicon files and a `.wikibase-export.json`
+SHA-256 manifest. `export-for-engine` validates that manifest whenever it consumes a store
+projection, so a hand edit or missing generated file fails closed instead of being absorbed.
+Added hermetic tests for deterministic output and edit detection, and documented the cutover
+projection command in the Wikibase import runbook.
+
+Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; `bun run check:scripts`
+— green; full TS suite — 2,808 passed / 8 skipped; `git diff --check` — clean.
+
+### Learnings for future iterations
+
+Keep integrity checking in a dependency-free helper to avoid the existing rollback/export
+module cycle. Generated projection directories are detected by their manifest, preserving
+pure fixture-directory behavior while protecting release and engine consumers.
+
+## US-3 — Every document that states the authority now states the new one
+
+Replaced the TSV-first guidance with Wikibase-canonical guidance across `CLAUDE.md`,
+`ROADMAP.md`, `docs/reference/canonical-schema.md`, `docs/explanation/ATTRIBUTION.md`,
+`docs/explanation/engine-integration.md`, and related engine/agent documentation. The
+canonical schema now describes store admission and deterministic TSV projection; the
+roadmap and decision record mark Phase D shipped. The decision records the 2026-08-21
+cutover on Wikibase Suite 7.1.0/QLever v0.5.48 at 19,055 nodes and 17,532 edges.
+
+Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; full TS suite —
+2,808 passed / 8 skipped; `git diff --check` — clean; repo-wide authority search found no
+stale TSV corpus source-of-truth assertion.
+
+### Learnings for future iterations
+
+Authority documentation must distinguish the canonical Wikibase store from the deterministic
+TSV projection and from disposable Neo4j/DuckDB read-indexes. Historical task descriptions may
+retain migration wording, but active agent guidance and architecture/runbook docs must describe
+the post-cutover direction.

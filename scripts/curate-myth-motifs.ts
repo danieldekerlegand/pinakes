@@ -10,7 +10,7 @@
  * + description) so every row carries genuine provenance and reconciles against the corpus — the
  * same offline-curation pattern as curate-route-additions.ts.
  *
- * This file is the network-free source of truth: running it re-emits the committed additions TSV
+ * This file is the network-free replay fixture: running it re-emits the committed additions TSV
  * deterministically; the `--add-rows` write-back + QA gate then operate on that.
  *
  * Run:  npx tsx scripts/curate-myth-motifs.ts
