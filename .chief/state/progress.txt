@@ -76,3 +76,21 @@ engine/tests/test_wikibase_import.py` — 3 passed; `git diff --check` — clean
 The legacy exporter accepts an isolated lexicon directory, so rollback rehearsal can run
 without Docker or a live Wikibase. Keep store-only statement metadata explicit in the
 projection report rather than silently flattening it into TSV.
+
+## US-2 — Writes go to the store; TSV becomes import/export only
+
+Added `scripts/wikibase-store.ts` and the `wikibase:export` command as the explicit
+store-to-TSV projection. It emits deterministic lexicon files and a `.wikibase-export.json`
+SHA-256 manifest. `export-for-engine` validates that manifest whenever it consumes a store
+projection, so a hand edit or missing generated file fails closed instead of being absorbed.
+Added hermetic tests for deterministic output and edit detection, and documented the cutover
+projection command in the Wikibase import runbook.
+
+Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; `bun run check:scripts`
+— green; full TS suite — 2,808 passed / 8 skipped; `git diff --check` — clean.
+
+### Learnings for future iterations
+
+Keep integrity checking in a dependency-free helper to avoid the existing rollback/export
+module cycle. Generated projection directories are detected by their manifest, preserving
+pure fixture-directory behavior while protecting release and engine consumers.

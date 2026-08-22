@@ -21,8 +21,17 @@ uv run --all-packages python infra/wikibase-import.py \
 The importer uses the MediaWiki API settings from `WIKIBASE_API`, `WIKIBASE_CONCEPT`,
 `WIKIBASE_USER`, and `WIKIBASE_PASSWORD` (the local compose defaults are used when these
 are absent). It writes the `csid` entity map and a checkpoint only after each successful
-entity edit. The source remains `data/source/lexicons/`; `build/corpus` is a generated
-input and can be rebuilt at any time.
+entity edit. Wikibase is the canonical write store; `data/source/lexicons/` is a generated,
+reviewable projection. The store-to-TSV projection is explicit and integrity checked:
+
+```sh
+bun run wikibase:export -- build/wikibase-export/store-snapshot.json build/corpus
+```
+
+This writes deterministic TSVs plus `.wikibase-export.json`, which records a SHA-256 for
+every generated file. Consumers must call the integrity check before reading the projection;
+a missing, stale, or hand-edited TSV fails closed rather than becoming an unreviewed store
+write. `build/corpus` can be regenerated at any time from the store snapshot.
 
 ## Resume and repeat
 

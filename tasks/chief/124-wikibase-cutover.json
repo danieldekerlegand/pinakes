@@ -40,8 +40,8 @@
         "The chief/91 packaging and the chief/102 DOI-snapshot path build from the store-derived corpus unchanged in output shape \u2014 a snapshot taken after the cutover is comparable to one taken before, and the licence partition in the release manifest still reconciles with the 117 tiers.",
         "`.chief/verify.sh` passes and both Python suites plus the TS suite are green."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "CHIEF_BASE_BRANCH=main .chief/verify.sh: PASS; bun run check:scripts: green; full TS suite 2,808 passed / 8 skipped; store projection tests 2 passed. Added deterministic store-to-TSV export with SHA-256 manifest and export-for-engine fails closed on edited generated TSVs."
     },
     {
       "id": "US-3",

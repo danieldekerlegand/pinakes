@@ -52,6 +52,7 @@ import {
 import { nodeFiles, lexiconMappingByFile } from "@contracts/lexicon-mapping";
 import { confidenceForClass } from "@contracts/confidence-rubric";
 import { extractAllCanonicalEdges } from "./lib/canonical-edges.ts";
+import { STORE_EXPORT_MANIFEST, assertStoreExportUnchanged } from "./store-export-integrity.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
@@ -609,6 +610,10 @@ function buildNodesForFile(
  * grouped rows + manifest); {@link writeExport} performs the filesystem side.
  */
 export function buildExport(lexiconsDir: string = LEXICONS_DIR): BuiltExport {
+  // Generated store projections are guarded; ordinary fixture directories remain pure inputs.
+  if (fs.existsSync(path.join(lexiconsDir, STORE_EXPORT_MANIFEST))) {
+    assertStoreExportUnchanged(lexiconsDir);
+  }
   const nodeGroups = new Map<string, string[][]>();
   const idIndex = new Map<string, string>();
   const seenCsids = new Set<string>();
