@@ -1,0 +1,55 @@
+{
+  "generatedBy": "scripts/lineage-coverage-report.ts",
+  "source": "data/source/lexicons/cultural-lineages.tsv",
+  "schema": {
+    "node": "{id, name, domain}",
+    "edge": "{id, source_id, target_id, relationship_type, time_start?, time_end?, confidence, evidence_types, sources, license}",
+    "relationshipVocabulary": [
+      "DESCENDS_FROM",
+      "INFLUENCED_BY",
+      "DERIVED_FROM"
+    ]
+  },
+  "target": {
+    "minimumCrossDomainEdges": 100,
+    "domains": [
+      "cuisine",
+      "religion",
+      "genetics",
+      "trade",
+      "language"
+    ]
+  },
+  "totals": {
+    "edges": 95,
+    "resolvedEndpoints": 12,
+    "unresolvedEndpoints": 83
+  },
+  "crossDomainEdges": {
+    "cuisine->religion": 0,
+    "cuisine->genetics": 0,
+    "cuisine->trade": 0,
+    "cuisine->language": 0,
+    "religion->cuisine": 0,
+    "religion->genetics": 0,
+    "religion->trade": 0,
+    "religion->language": 0,
+    "genetics->cuisine": 0,
+    "genetics->religion": 0,
+    "genetics->trade": 0,
+    "genetics->language": 0,
+    "trade->cuisine": 0,
+    "trade->religion": 0,
+    "trade->genetics": 0,
+    "trade->language": 0,
+    "language->cuisine": 0,
+    "language->religion": 0,
+    "language->genetics": 0,
+    "language->trade": 0
+  },
+  "edgeTypes": {
+    "DERIVED_FROM": 5,
+    "DESCENDS_FROM": 83,
+    "INFLUENCED_BY": 7
+  }
+}

@@ -26,7 +26,7 @@ from pinakes.paths import LEXICONS_RELPATH, repo_root
 #: What `extractAllCanonicalEdges("data/source/lexicons")` returns today. A
 #: change here is a change to the corpus or to the mapping, never to this file
 #: alone — regenerate on the TypeScript side and move both together.
-LIVE_EDGE_COUNT = 17605
+LIVE_EDGE_COUNT = 17532
 LIVE_SKIPPED_COUNT = 1531
 
 

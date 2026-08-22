@@ -41,6 +41,7 @@ import {
   mappedFiles,
 } from "@contracts/lexicon-mapping";
 import { assertValidPredicateMapping } from "@contracts/predicate-mapping";
+import { LANGUOID_INDEX, type LanguoidIndexEntry } from "./curated-spine-delta-report";
 import {
   buildExport,
   EXPORT_DIR,
@@ -105,7 +106,8 @@ export interface DriftIssue {
     | "registry-stale"
     | "unmapped-lexicon-file"
     | "missing-source-column"
-    | "canonical-column-missing";
+    | "canonical-column-missing"
+    | "hand-curated-published-spine";
   readonly message: string;
   /** The lexicon file the issue relates to, when file-scoped. */
   readonly file?: string;
@@ -298,9 +300,75 @@ export function detectRegistryStaleness(
  * `*.tsv` present-but-unmapped, and any structural break in the canonical schema/mapping,
  * is drift.
  */
+const SPINE_FILES = new Set(["languages.tsv", "families.tsv"]);
+const RETIRED_STATUS = new Set(["INGESTED", "INGESTED_OVERLAY", "UNMATCHED_CURATED"]);
+const SPINE_INDEX_PATH = path.join(REPO_ROOT, LANGUOID_INDEX);
+
+function normaliseSpineName(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function readSpineIndex(indexPath: string): LanguoidIndexEntry[] {
+  if (!fs.existsSync(indexPath)) return [];
+  const lines = fs.readFileSync(indexPath, "utf8").split(/\r?\n/).filter(Boolean);
+  const headers = lines.shift()?.split("\t") ?? [];
+  return lines.map((line) => {
+    const cells = line.split("\t");
+    const row = Object.fromEntries(headers.map((header, i) => [header, cells[i] ?? ""]));
+    return {
+      glottocode: row.glottocode ?? "", name: row.name ?? "", iso639_3: row.iso639_3 ?? "",
+      level: row.level ?? "", parent_glottocode: row.parent_glottocode ?? "",
+      family_glottocode: row.family_glottocode ?? "", is_isolate: row.is_isolate ?? "",
+      region: row.region ?? "", countries: row.countries ?? "", latitude: row.latitude ?? "",
+      longitude: row.longitude ?? "",
+    };
+  });
+}
+
+/** Fail when an unmarked spine row duplicates a published Glottolog languoid. */
+export function detectHandCuratedPublishedSpine(
+  lexiconsDir: string = LEXICONS_DIR,
+  indexPath: string = SPINE_INDEX_PATH,
+): DriftIssue[] {
+  const index = readSpineIndex(indexPath);
+  if (index.length === 0) return [];
+  const issues: DriftIssue[] = [];
+  for (const file of SPINE_FILES) {
+    const table = readLexiconTable(path.join(lexiconsDir, file));
+    if (table === null) continue;
+    const statusIndex = table.headers.indexOf("curation_status");
+    const idIndex = table.headers.indexOf("id");
+    const nameIndex = table.headers.indexOf("name");
+    const glottoIndex = table.headers.indexOf("glottocode");
+    const isoIndex = table.headers.indexOf("iso639_2");
+    const level = file === "languages.tsv" ? "language" : "family";
+    const candidates = index.filter((entry) => entry.level === level);
+    for (const row of table.rows) {
+      const status = cellAt(row, statusIndex);
+      if (RETIRED_STATUS.has(status)) continue;
+      const glottocode = cellAt(row, glottoIndex).toLowerCase();
+      const iso = cellAt(row, isoIndex).toLowerCase();
+      const name = normaliseSpineName(cellAt(row, nameIndex));
+      const match = candidates.find((entry) =>
+        (glottocode !== "" && entry.glottocode.toLowerCase() === glottocode) ||
+        (file === "languages.tsv" && iso !== "" && entry.iso639_3.toLowerCase() === iso) ||
+        (name !== "" && normaliseSpineName(entry.name) === name),
+      );
+      if (match !== undefined) {
+        issues.push({
+          kind: "hand-curated-published-spine",
+          file,
+          message: `${file} row '${cellAt(row, idIndex)}' matches published Glottolog languoid '${match.glottocode}'. Add it through the Glottolog ingest, or explicitly label an unmatched residual with curation_status=UNMATCHED_CURATED.`,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
 export function detectDrift(
   lexiconsDir: string = LEXICONS_DIR,
-  opts: { registryProbe?: RegistryStalenessProbe } = {},
+  opts: { registryProbe?: RegistryStalenessProbe; substrateIndex?: string } = {},
 ): DriftIssue[] {
   const drift: DriftIssue[] = [];
 
@@ -341,6 +409,9 @@ export function detectDrift(
   //     TSV vocabulary BLOCKS — the remedy is `npm run regen:registry-mirror`, not a
   //     hand-edit. Absent the sibling checkout this is a no-op (no re-baseline needed).
   drift.push(...detectRegistryStaleness(opts.registryProbe ?? defaultRegistryProbe()));
+
+  // 2d. Published spine rows must arrive through ingest, not hand curation.
+  drift.push(...detectHandCuratedPublishedSpine(lexiconsDir, opts.substrateIndex));
 
   // 3. The canonical provenance columns the export relies on still exist (US-006).
   const nodeFieldSet = new Set(CANONICAL_SCHEMA.node.columns.map((c) => c.field));

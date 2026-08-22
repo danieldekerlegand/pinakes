@@ -336,12 +336,11 @@ def test_the_live_corpus_answers_the_recorded_express_response() -> None:
     """
     answer = gs.local_search("sumer", LIVE_LEXICONS)
     assert answer["query"] == "sumer"
-    assert answer["totalCount"] == 5
+    assert answer["totalCount"] == 4
     assert [
         (result["entityType"], result["id"], result["displayName"])
         for result in answer["results"]
     ] == [
-        ("language", "sux", "Sumerian"),
         ("language-family", "sumerian-family", "Sumerian"),
         ("language-family", "sumerian__sumerian_language", "Sumerian Language"),
         ("writing-system", "ws_026", "Cuneiform (Sumero-Akkadian)"),
@@ -350,10 +349,9 @@ def test_the_live_corpus_answers_the_recorded_express_response() -> None:
     assert answer["facets"]["entityType"] == [
         {"value": "language-family", "count": 2},
         {"value": "civilization", "count": 1},
-        {"value": "language", "count": 1},
         {"value": "writing-system", "count": 1},
     ]
-    assert answer["facets"]["source"] == [{"value": "local", "count": 5}]
+    assert answer["facets"]["source"] == [{"value": "local", "count": 4}]
     assert all(result["tier"] == "curated" for result in answer["results"])
 
 

@@ -783,9 +783,9 @@ def test_the_live_corpus_has_word_data_for_108_languages() -> None:
     available = set(lexicon.available_language_ids())
     languages = storage.load_languages(LIVE_LEXICONS)
     # Word data did not grow with the Glottolog substrate ingest — `words.tsv` is
-    # untouched — so the 108 stands while the denominator moved 1,099 -> 8,526.
-    assert len([one for one in languages if one["id"] in available]) == 108
-    assert len(languages) == 8526
+    # untouched — so the 103 stands while the denominator moved 1,099 -> 8,485.
+    assert len([one for one in languages if one["id"] in available]) == 103
+    assert len(languages) == 8485
 
 
 def test_every_live_parent_chain_terminates() -> None:
