@@ -167,6 +167,24 @@ curation UI and the ecosystem tooling. `120` US-3 must record the outcome either
 | `123` | derived read-index rebuild | Neo4j + DuckDB rebuilt from the store, reproducibly; atlas read path unchanged and no slower | benchmarked against the `120` baseline |
 | `124` | cutover | writes go to the store; TSV becomes import/export only; every doc that states the authority is corrected | **rollback rehearsed before the flip** |
 
+### Rollback boundary (124 US-1)
+
+The point of no return is the first admission of a write that exists only as a
+statement-level Wikibase feature: a qualifier, reference block, or rank with no
+lossless representation in the legacy TSV row. Until that point, the store can be
+projected to TSV and the pre-cutover build can be run from the projection. After it,
+rollback remains supported for **90 days after the cutover**, but it is a degraded
+rollback: the TSV projection is still valid for identity, row provenance, and licence,
+while statement references, qualifiers, and ranks must be retained in the store audit
+snapshot and reconciled manually before restoring the store.
+
+The escape hatch is exercised by `bun run wikibase:rollback -- <store-snapshot> <tsv-dir>`;
+the hermetic rehearsal and its round-trip assertions live in
+`scripts/wikibase-rollback.test.ts`. The command is deterministic and reports every
+store-only field rather than silently discarding it. No Wikibase entities are deleted by
+rollback; the known-good store is restored, then Neo4j and DuckDB are rebuilt from the
+validated TSV projection or restored store snapshot.
+
 **What does not change across the migration:** the `cs:` id-space stays stable and
 QID-anchored (it is shared data — with lugh and the client — so changing it is a corpus
 migration, not a refactor); provenance still rides on every claim; the `117` tier is still

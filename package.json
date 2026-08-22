@@ -14,6 +14,7 @@
     "smoke:graph": "tsx scripts/smoke-graph.ts",
     "entity-grounding": "tsx scripts/export-entity-grounding.ts",
     "backfill:licenses": "tsx scripts/backfill-lexicon-licenses.ts",
+    "wikibase:rollback": "tsx scripts/wikibase-rollback.ts",
     "insimul-pack": "tsx scripts/export-insimul-pack.ts",
     "convergence-qa": "tsx scripts/convergence-qa.ts",
     "retire:curated-spine": "tsx scripts/retire-curated-spine.ts",

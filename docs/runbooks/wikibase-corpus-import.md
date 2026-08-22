@@ -80,3 +80,28 @@ and references for audit. If the query index is suspect, take it out of service,
 restore the known-good store, rebuild the index, and verify with the completeness command
 before re-enabling reads. Keep the API revision range and all files under the output
 directory as the audit record.
+
+Before the authority flip, rehearse the legacy escape hatch from a store snapshot. The
+repeatable projection command is:
+
+```sh
+bun run wikibase:rollback -- build/wikibase-export/store-snapshot.json build/rollback-tsv
+```
+
+The snapshot is a JSON export of admitted entities (`csid`, node type, source lexicon,
+row columns, and store statements). The command writes deterministic TSV files and a
+`rollback-report.json`. Run the pre-migration path against that output by copying the
+TSVs into an isolated lexicon directory and running `bun run convergence-qa` (or the
+legacy build command used for the release), then compare the resulting manifest with the
+known-good manifest. The rehearsal test is hermetic and uses a Wikibase-like fixture:
+
+```sh
+bun run test scripts/wikibase-rollback.test.ts
+```
+
+TSV can preserve csid identity (by the node type plus `wikidata_qid` or stable `id`),
+all row-level provenance columns, and the stored licence tier. It cannot preserve
+statement-level references, qualifiers, or ranks; those are explicitly reported as the
+rollback cost and remain in the store audit snapshot. No store data is deleted during
+rollback: the store can be restored and the derived indexes rebuilt after the legacy
+projection has been validated.

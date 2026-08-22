@@ -65,9 +65,12 @@ is Python. `build/` is generated output (e.g. `build/corpus/` — the canonical 
 
 ## Invariants an agent must not violate
 
-- **TSV-first.** `data/source/lexicons/*.tsv` is the corpus source of truth; the graph and
-  every export derive from it. No SQL app DB. Path is `data/source/lexicons/`, never a
-  bare `lexicons/` literal (a wrong dir yields a cheerfully green empty report).
+- **Rollback-safe authority.** Before cutover, the Wikibase store is the migration target and
+  `data/source/lexicons/*.tsv` remains the legacy source/export shape. The committed
+  `scripts/wikibase-rollback.ts` projection is the escape hatch: it preserves csid identity,
+  row provenance, and licence while explicitly reporting statement-level fields TSV cannot
+  express. No SQL app DB. The corpus path is `data/source/lexicons/`, never a bare
+  `lexicons/` literal (a wrong dir yields a cheerfully green empty report).
 - **`contracts/*.json` is the source; bindings are generated.** Never hand-edit
   `contracts/generated/`, `contracts/python/`, or any generated file — edit the JSON, run
   `bun run gen:contracts`, commit both. The drift gate blocks anything else.

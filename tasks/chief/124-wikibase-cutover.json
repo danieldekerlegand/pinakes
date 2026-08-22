@@ -27,8 +27,8 @@
         "The rehearsal is repeatable, not a one-off: the export-to-TSV step is a committed, tested command, and a test asserts store -> TSV -> store round-trips a fixture slice without loss of csid identity, provenance, or licence tier.",
         "The decision record states the point of no return \u2014 what, if anything, becomes irreversible after the flip, and how long the rollback stays supported."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "bun run test scripts/wikibase-rollback.test.ts: 2 passed; bun run check:scripts: green; uv run --all-packages pytest -q engine/tests/test_wikibase_import.py: 3 passed. Rehearsal projects a fixture store to deterministic TSV, runs buildExport from the TSV, and round-trips csid, provenance, and licence; rollback report explicitly lists references, qualifiers, and ranks as TSV losses."
     },
     {
       "id": "US-2",

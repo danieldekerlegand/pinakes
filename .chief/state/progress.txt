@@ -55,3 +55,24 @@ Neo4j and DuckDB as derived read-indexes. The documented API write-path guard re
 Learnings for future iterations: keep local graph bring-up explicitly framed as compatibility smoke
 infrastructure; production freshness and recovery are governed by the Wikibase snapshot checkpoint,
 not by index timestamps or incremental repairs.
+
+## US-1 — Prove the rollback before flipping the authority
+
+Implemented `scripts/wikibase-rollback.ts` and its two-test rehearsal. The fixture store
+projects deterministically to TSV, the legacy `buildExport` path runs against that TSV,
+and TSV -> store preserves both QID-anchored and alias-minted csids, provenance, and
+licence. The report explicitly names statement references, qualifiers, and ranks as the
+fields the TSV format cannot carry. Added the documented `bun run wikibase:rollback`
+command, rollback runbook instructions, and the decision record's point-of-no-return and
+90-day support boundary. Updated the agent invariant to describe the rollback-safe
+migration authority.
+
+Verification observed: `bun run test scripts/wikibase-rollback.test.ts` — 2 passed;
+`bun run check:scripts` — green; `uv run --all-packages pytest -q
+engine/tests/test_wikibase_import.py` — 3 passed; `git diff --check` — clean.
+
+### Learnings for future iterations
+
+The legacy exporter accepts an isolated lexicon directory, so rollback rehearsal can run
+without Docker or a live Wikibase. Keep store-only statement metadata explicit in the
+projection report rather than silently flattening it into TSV.
