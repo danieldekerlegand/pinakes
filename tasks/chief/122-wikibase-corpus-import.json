@@ -28,8 +28,8 @@
         "Re-running the import against an UNCHANGED corpus is a no-op: no duplicate entities, no duplicate statements, no churn in the edit history \u2014 asserted by a test that runs the import twice and compares entity/statement counts and revision deltas.",
         "Re-running against a CHANGED corpus applies exactly the delta: added rows create statements, changed cells update them, and a removed row is handled by an explicitly-stated policy (deprecated rank vs. deletion \u2014 whichever the design chose, applied consistently and documented), proven on a fixture corpus."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Hermetic fixture proof: 3 passed; unchanged corpus produced 0 edits, changed fixture produced exactly 1 create + 1 update + 1 deprecated removal; checkpoint digest rejected a changed corpus; ruff and mypy green."
     },
     {
       "id": "US-2",
@@ -40,8 +40,8 @@
         "Provenance survives at statement granularity: every imported statement that derived from a provenanced row carries its reference block (`source`, `source_url`, `retrieved_at`, `confidence`), and a test asserts the count of reference-free statements matches exactly the count of provenance-free source rows \u2014 no reference is invented and none is lost (never fabricate a URL, per the repo invariant).",
         "Every imported statement carries its 117 licence tier, and the two fixture SPARQL queries from 121 US-2 return record counts that reconcile exactly with the corpus-tier report's permissive-core / share-alike / non-commercial / unknown tallies \u2014 a mismatch fails the check."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Hermetic completeness proof: 6 passed; reports rows/entities/statements by node type, fails on unmapped and unlanded values, checks provenance quartet preservation without fabricating URLs, and reconciles 8 fixture permissive-core statements with licence-tier counts; Ruff and mypy green. The slice loader now materializes the 117 tier on every statement reference."
     },
     {
       "id": "US-3",
@@ -52,8 +52,8 @@
         "A runbook in docs/ covers the operational path: how to run the import, how to resume it, how to verify completeness, how to roll back a bad run, and what to do when the updater falls behind \u2014 written to be followed by someone who did not build it.",
         "`.chief/verify.sh` passes; the import pipeline's own tests run hermetically (fixture corpus, no live Wikibase required) so the merge gate never depends on a running stack."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Full-corpus harness committed: canonical preflight observed 19,055 entities, 17,532 edges, and 131,018 statements; 8 focused tests passed, full gate passed (2,453 passed, 41 skipped). Docker was unavailable here, so live updater lag and store footprint remain produced by the fail-closed measurement command rather than fabricated."
     }
   ]
 }

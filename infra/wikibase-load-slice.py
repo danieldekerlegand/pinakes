@@ -29,6 +29,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from pinakes_engine.schema.license_gate import admission_for  # noqa: E402
 from wikibase_client import (  # noqa: E402
     ApiError,
     Ontology,
@@ -66,6 +67,7 @@ PROPERTIES: dict[str, str] = {
     "retrieved at": "string",
     "point in time": "time",
     "applies to place": "wikibase-item",
+    "licence-tier": "wikibase-item",
 }
 
 #: Canonical edge `:TYPE` -> the property label that carries it.
@@ -91,8 +93,10 @@ def node_type(csid: str) -> str:
     return parts[1] if len(parts) > 2 else "entity"
 
 
-def build_slice(corpus: Path) -> tuple[dict[str, dict[str, str]], list[dict[str, str]]]:
-    """The node set and the edge set, resolved against each other."""
+def build_slice(
+    corpus: Path, *, full: bool = False
+) -> tuple[dict[str, dict[str, str]], list[dict[str, str]]]:
+    """Build either the assessment slice or the complete resolved export."""
     all_nodes: dict[str, dict[str, str]] = {}
     for path in sorted((corpus / "nodes").glob("*.tsv")):
         for row in read_tsv(path):
@@ -102,10 +106,13 @@ def build_slice(corpus: Path) -> tuple[dict[str, dict[str, str]], list[dict[str,
     for path in sorted((corpus / "edges").glob("*.tsv")):
         all_edges.extend(read_tsv(path))
 
-    wanted = {csid for csid in all_nodes if node_type(csid) in CORE_NODE_TYPES}
-    for edge in all_edges:
-        if edge.get("pinakes_id", "").startswith(LINEAGE_PREFIX):
-            wanted.update({edge[":START_ID"], edge[":END_ID"]})
+    if full:
+        wanted = set(all_nodes)
+    else:
+        wanted = {csid for csid in all_nodes if node_type(csid) in CORE_NODE_TYPES}
+        for edge in all_edges:
+            if edge.get("pinakes_id", "").startswith(LINEAGE_PREFIX):
+                wanted.update({edge[":START_ID"], edge[":END_ID"]})
 
     nodes = {csid: all_nodes[csid] for csid in sorted(wanted) if csid in all_nodes}
     edges = [
@@ -123,7 +130,9 @@ def number(text: str) -> float | None:
         return None
 
 
-def reference_block(row: dict[str, str], properties: dict[str, str]) -> list[dict[str, list[dict[str, Any]]]]:
+def reference_block(
+    row: dict[str, str], properties: dict[str, str], ontology: Ontology
+) -> list[dict[str, list[dict[str, Any]]]]:
     """The provenance quartet, as a Wikibase reference block rather than four columns.
 
     This is the modelling claim D4 makes, applied: provenance stops being row-level
@@ -137,7 +146,16 @@ def reference_block(row: dict[str, str], properties: dict[str, str]) -> list[dic
         block[properties["reference URL"]] = [string_value(row["source_url"])]
     if row.get("retrieved_at"):
         block[properties["retrieved at"]] = [string_value(row["retrieved_at"])]
-    return [block] if block else []
+    confidence = number(row.get("confidence:float", ""))
+    if confidence is not None:
+        block[properties["confidence"]] = [quantity_value(confidence)]
+    # The tier was selected at admission (117) and is materialized on every reference.
+    tier = admission_for(row.get("license", "")).tier
+    tier_item = ontology.classes.get(f"licence-tier:{tier}")
+    if tier_item is None:
+        tier_item = ontology.ensure_class(f"licence-tier:{tier}")
+    block[properties["licence-tier"]] = [item_value(tier_item)]
+    return [block]
 
 
 def item_payload(row: dict[str, str], ontology: Ontology, properties: dict[str, str]) -> tuple[dict[str, Any], int]:
@@ -147,7 +165,7 @@ def item_payload(row: dict[str, str], ontology: Ontology, properties: dict[str, 
     if not description:
         description = f"{node_type(csid).replace('-', ' ')} in the pinakes corpus"
 
-    references = reference_block(row, properties)
+    references = reference_block(row, properties, ontology)
     claims: dict[str, list[dict[str, Any]]] = {}
 
     def add(property_label: str, value: dict[str, Any]) -> None:
@@ -184,7 +202,10 @@ def item_payload(row: dict[str, str], ontology: Ontology, properties: dict[str, 
 
 
 def edge_payload(
-    edges: list[dict[str, str]], entity_map: dict[str, str], properties: dict[str, str]
+    edges: list[dict[str, str]],
+    entity_map: dict[str, str],
+    ontology: Ontology,
+    properties: dict[str, str],
 ) -> tuple[dict[str, Any], int]:
     statements = []
     for edge in edges:
@@ -202,7 +223,7 @@ def edge_payload(
                 property_id,
                 item_value(entity_map[edge[":END_ID"]]),
                 qualifiers=qualifiers or None,
-                references=reference_block(edge, properties) or None,
+                references=reference_block(edge, properties, ontology) or None,
             )
         )
     return {"claims": statements}, len(statements)
@@ -212,21 +233,29 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=CORPUS)
     parser.add_argument("--out", type=Path, default=OUT_DIR)
+    parser.add_argument("--api", default=None, help="MediaWiki API URL.")
+    parser.add_argument("--concept", default=None, help="Wikibase concept URI.")
     parser.add_argument("--workers", type=int, default=4, help="Concurrent API writers.")
     parser.add_argument("--limit", type=int, default=0, help="Cap the node count (smoke runs).")
+    parser.add_argument("--full", action="store_true", help="Load every node and resolved edge in the export.")
     args = parser.parse_args()
 
     if not (args.corpus / "nodes").is_dir():
         raise SystemExit(f"no canonical export at {args.corpus} — run `npx tsx scripts/export-for-engine.ts` first")
 
-    nodes, edges = build_slice(args.corpus)
+    nodes, edges = build_slice(args.corpus, full=args.full)
     if args.limit:
         keep = set(list(nodes)[: args.limit])
         nodes = {csid: nodes[csid] for csid in keep}
         edges = [edge for edge in edges if edge[":START_ID"] in nodes and edge[":END_ID"] in nodes]
     print(f"slice: {len(nodes)} nodes, {len(edges)} edges", flush=True)
 
-    wikibase = Wikibase()
+    client_kwargs = {}
+    if args.api:
+        client_kwargs["api"] = args.api
+    if args.concept:
+        client_kwargs["concept"] = args.concept
+    wikibase = Wikibase(**client_kwargs)
     wikibase.login()
     ontology = Ontology(wikibase)
     for label, datatype in PROPERTIES.items():
@@ -270,7 +299,9 @@ def main() -> None:
         by_subject.setdefault(edge[":START_ID"], []).append(edge)
 
     def link(csid: str) -> None:
-        payload, statement_count = edge_payload(by_subject[csid], entity_map, properties)
+        payload, statement_count = edge_payload(
+            by_subject[csid], entity_map, ontology, properties
+        )
         wikibase.edit_entity(payload, entity_id=entity_map[csid])
         with lock:
             counters["edge_statements"] += statement_count
@@ -283,9 +314,18 @@ def main() -> None:
     total_elapsed = items_elapsed + edges_elapsed
     total_statements = counters["item_statements"] + counters["edge_statements"]
     metrics = {
+        "mode": "full" if args.full else "slice",
         "workers": args.workers,
         "nodes": len(entity_map),
+        "nodes_by_type": {
+            kind: sum(node_type(csid) == kind for csid in entity_map)
+            for kind in sorted({node_type(csid) for csid in entity_map})
+        },
         "edges": len(edges),
+        "edges_by_type": {
+            kind: sum(edge[":TYPE"] == kind for edge in edges)
+            for kind in sorted({edge[":TYPE"] for edge in edges})
+        },
         "edit_requests": len(entity_map) + len(by_subject),
         "statements": total_statements,
         "item_statements": counters["item_statements"],

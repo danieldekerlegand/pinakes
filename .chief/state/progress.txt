@@ -1,0 +1,23 @@
+# Chief Progress — 122-wikibase-corpus-import
+Started: Fri Aug 21 22:12:03 CDT 2026
+---
+
+## US-1 — An idempotent, re-runnable full-corpus import
+
+Implemented the deterministic csid-keyed reconciliation core and checkpoint handling in `engine/src/pinakes_engine/wikibase_import.py`, with hermetic fixture coverage in `engine/tests/test_wikibase_import.py` and an operational runbook in `docs/runbooks/wikibase-corpus-import.md`. The plan emits no edit for unchanged entities, separates creates/updates, and consistently retains removed rows with deprecated ranks; checkpoints are atomically written and reject a changed corpus digest. The focused suite reported 3 passed, Ruff reported all checks passed, and service mypy reported no issues in 252 source files.
+
+Learnings for future iterations: keep the import plan pure and keyed by csid rather than deployment-local Q ids; persist checkpoints only after successful edits and bind them to a canonical corpus digest. The live API writer remains separate from this tested reconciliation core so merge verification stays hermetic.
+
+## US-2 — Prove the import is lossless — every column, every reference, every tier
+
+Added `pinakes_engine.wikibase_completeness` with a per-node-type completeness report, strict unmapped/unlanded failure, provenance-quartet checking, and licence-tier query reconciliation. Added six hermetic tests covering complete projection, missing columns, and tier-query mismatch. Updated `infra/wikibase-load-slice.py` so every statement reference carries confidence, licence tier, and admission-selected tier items; updated schema guidance with the verification pattern.
+
+Verification observed: focused engine suite `6 passed`; Ruff passed for the completeness module, loader, and tests; targeted mypy passed with no issues. The fixture report contained 8 statements, with 8 permissive-core query results and tier counts `{core: 4, unstamped: 4}`.
+
+Learnings for future iterations: licence tier is a reference snak and must not be mistaken for invented provenance; count tier query results at statement granularity while comparing provenance-free statement groups to provenance-free source rows.
+
+## US-3 — A runbook, a full-scale run, and its honest numbers
+
+Added `infra/measure-wikibase-full.sh` and extended `infra/wikibase-load-slice.py` with a full-export mode and per-node/edge-type metrics. Added hermetic selection tests, the full-corpus report, and operational runbook sections for measurement, updater lag, resume, and rollback. Canonical preflight observed 19,055 entities, 17,532 edges, and 131,018 statements. The focused suite reported 8 passed and `.chief/verify.sh` reported 2,453 passed / 41 skipped. Docker was unavailable in this environment, so the live measurement command fails closed until the 120 stack is available; no updater or footprint values were invented.
+
+Learnings for future iterations: keep the assessment slice as the default and make full-corpus execution explicit; report source-manifest counts separately from live-stack measurements so unavailable infrastructure cannot produce misleading green numbers.

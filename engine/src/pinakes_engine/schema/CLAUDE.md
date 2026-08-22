@@ -1,5 +1,14 @@
 # schema/ — map → anchor → reconcile → dedup → edges
 
+## Wikibase import completeness proof
+
+`pinakes_engine.wikibase_completeness.completeness_check` compares source rows with the
+materialized `ImportEntity` projection. It reports counts by node type and fails closed
+on unmapped/unlanded values; `reconcile_tier_queries` compares fixture query counts with
+the stored licence-tier partition. Tier is a reference snak, so provenance-free counts
+must inspect the provenance quartet rather than treating the tier snak as invented
+provenance.
+
 ## `tsvio` — streaming reader (T-SR-US-002)
 
 `open_rows(path) -> (columns, Iterator[Row])` is the streaming reader: it reads the
