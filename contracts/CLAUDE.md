@@ -414,6 +414,73 @@ KINP identifier forms, and the §7.1 licence-class policy. Consumed by
   keeps its `Q` — an external authority's local id is not ours to lowercase. Our own locals are
   lowercased + percent-encoded by `csidToKinpCurie` per `docs/reference/canonical-schema.md` §3.1.
 
+## Wikibase property ontology — `wikibase-mapping.json` + `wikibase-mapping.ts` (121 US-1..US-3)
+
+Where every element of `canonical-schema.json` lands in the Wikibase data model — the
+D4(b) step-2 design. Prose companion: `docs/reference/wikibase-property-ontology.md`.
+
+- **NOT a codegen source.** It is deliberately absent from `CONTRACT_SOURCES` in
+  `scripts/gen-contract-bindings.ts` — nothing needs a literal union out of it, and no
+  Python consumer reads it yet, so it follows the `egress-policy.json` /
+  `bridge-insimul.json` pattern: neutral JSON + a hand-written typed accessor +
+  `assertValid*`. Add it to `CONTRACT_SOURCES` only when a Python half genuinely needs it.
+- **`assertValidWikibaseMapping` IS the drift gate.** It fails when a canonical node
+  type, edge type or column has no destination, so the mapping cannot silently fall
+  behind a `canonical-schema.json` change. Adding a column to the canonical schema
+  therefore means placing it here too — the failure names the column.
+- **The validator resolves lookups against its ARGUMENT, not `WIKIBASE_MAPPING`.**
+  The module-level `wikibaseProperty()` / `itemClassGroup()` accessors read the committed
+  document; the validator builds its own maps from `mapping`. A drift gate that consults
+  the good copy while checking a bad one passes everything.
+- **Vocabularies it must not fork.** The confidence-rubric priors are NOT copied into the
+  item-class group (only the class keys are) — `confidence-rubric.json` stays their one
+  home, per the no-hard-coded-confidence-literal invariant. Licence tiers are checked
+  against `egress-policy.json`'s `storedTiers`, plus `license_gate.py`'s `contained`
+  partition, which that list omits.
+- **`wikibaseRankFor` is the written-down rank rule as code**, and the test pins the two
+  against each other. Note the readiness-form trust tier (`ranks.trustTierInput`): the
+  canonical export stamps `source = "pinakes"` corpus-wide, so the full-form
+  classification returns `curated` for everything and a tier-derived rank would say
+  nothing. That is recorded as a known limitation, not worked around silently.
+- **Property/item keys here are stable KEYS, never `P<n>`/`Q<n>`.** A deployment mints
+  its own ids; the bootstrap resolves keys to ids by label. Nothing may key on a `Q<n>`.
+- **US-2 added three blocks and a query directory.** `identity.resolution` (how a csid
+  and a QID resolve, the entity-map stability rule, the three minting paths),
+  `licenceModel` (the 117 tier as a reference snak, the partitions and their queries) and
+  `downstreamContract` (per consumer: what must change, what must not). The validator now
+  also fails when the licence partitions are not disjoint and total over the stored tiers,
+  when a minting path is missing, or when a consumer states only half its obligations.
+- **`contracts/wikibase-queries/*.rq` are TEMPLATES, and contracts stays fs-free.** A
+  deployment mints its own ids, so the files carry `{{P:key}}` / `{{Q:group:key}}` /
+  `{{V:binding}}` / `{{PREFIXES}}` placeholders. The contract only *declares* their paths —
+  reading and rendering them lives in `scripts/wikibase-roundtrip.ts`, because `web/`
+  imports `@contracts` and a `node:fs` import here would break the client build.
+- **US-3 added `bootstrap` + `hardSlice`, and both are executable.** `bootstrap` says how
+  `infra/wikibase-bootstrap-ontology.py` derives the ontology from this document and what
+  "equivalent ontology" means (same labels/datatypes/descriptions — never the same
+  `P<n>`/`Q<n>`); `hardSlice` declares the four cases the model is proved on, their
+  entities and statements, and the committed query + expectation for each. The validator
+  now also fails when a hard-slice entity's node type has no class item, when a declared
+  rank is not the rank `wikibaseRankFor` yields from the declared inputs, when a statement
+  points at an entity the slice does not load, or when a case names a query outside
+  `contracts/wikibase-queries/`. **The `hardSlice` block is DATA the loader reads** — change
+  a case here and `infra/wikibase-hard-slice.py` runs the changed case; it holds no second
+  copy.
+- **A synthetic statement must say so, and must be unavoidable.** `hardSlice` marks its two
+  synthetic entries `origin: "synthetic"` because the corpus provably cannot supply them (no
+  share-alike row exists; `languages.tsv` has one `family_id` column, so no language carries
+  two classifications — measured, not assumed). Never add synthetic material for a case the
+  corpus *could* supply, and never write any of it back to `data/source/lexicons`.
+- **The rubric prior rides on `confidence-prior`, not `confidence`.** They are different
+  facts — what a CLASS's prior is, versus how confident a CLAIM's provenance makes it — and
+  the validator refuses to let one property carry both.
+- **The licence tier is a REFERENCE snak, and a statement's effective tier is the LEAST
+  restrictive of its references.** A licence belongs to the source, so a claim with two
+  sources has two; one permissive reference is enough to redistribute the claim (the
+  restricted reference block is dropped, not the statement). That is the inverse of
+  `license_gate.most_restrictive_license`, which is right for a *derived* edge and wrong
+  for a claim with independent warrants — do not "align" them.
+
 ## Express → FastAPI parity baseline — `parity/` (30-api-shell-parity US-1; FROZEN by 80-cutover US-2)
 
 `parity/openapi.json` is the machine-readable contract the Python service

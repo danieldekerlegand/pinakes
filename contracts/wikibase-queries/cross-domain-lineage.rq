@@ -1,0 +1,35 @@
+# One lineage edge, addressed by its OWN identity, with both endpoints' classes.
+#
+# Two things this proves at once:
+#
+#  1. **An edge statement is addressable.** `pinakes_id` is a QUALIFIER on the edge
+#     statement (`edgeColumns.pinakes_id`), so two lexicon rows asserting the same
+#     relation between the same pair stay two claims with two reference blocks.
+#     DECISION-D4B-STORE-OUTCOME.md §3 records the Neo4j load merging exactly that case
+#     (`lc-001` and `lc-077`) and discarding the second row's provenance.
+#  2. **The lineage DAG is cross-domain.** The FILTER is not decoration: it asserts the
+#     two endpoints are instances of DIFFERENT canonical classes, which is the shape D4
+#     identifies as pinakes's differentiator and the shape a per-domain store cannot hold.
+#
+# The relation property is a variable rather than a fixture constant, so the query works
+# for any canonical edge type — the statement is found by its identity, not by guessing
+# which of the 21 relation properties carries it. `?target` is pinned to an entity with a
+# csid so the value slot cannot bind a rank IRI or a qualifier literal.
+#
+# Bindings: {{V:pinakesId}} the edge row's `pinakes_id` (e.g. `cl-072`).
+{{PREFIXES}}
+SELECT ?statement ?relation ?source ?sourceCsid ?sourceClass ?target ?targetCsid ?targetClass ?start ?end ?tier WHERE {
+  ?statement pq:{{P:pinakes-id}} "{{V:pinakesId}}" ;
+             wikibase:rank ?rank ;
+             prov:wasDerivedFrom ?reference .
+  ?source ?relation ?statement .
+  ?statement ?valueSlot ?target .
+  ?source wdt:{{P:csid}} ?sourceCsid ;
+          wdt:{{P:instance-of}} ?sourceClass .
+  ?target wdt:{{P:csid}} ?targetCsid ;
+          wdt:{{P:instance-of}} ?targetClass .
+  ?reference pr:{{P:licence-tier}} ?tier .
+  OPTIONAL { ?statement pq:{{P:start-time}} ?start }
+  OPTIONAL { ?statement pq:{{P:end-time}} ?end }
+  FILTER(?sourceClass != ?targetClass)
+}

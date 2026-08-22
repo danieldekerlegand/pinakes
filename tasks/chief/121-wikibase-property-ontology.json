@@ -27,8 +27,8 @@
         "The provenance quartet (`source`, `source_url`, `retrieved_at`, `confidence`) is modelled as a statement REFERENCE, with a stated home for the @contracts/confidence-rubric priors, and the design says what happens to a statement that has no reference (it is not silently promoted to unsourced-but-equal).",
         "Competing claims are modelled with RANKS (preferred / normal / deprecated), with the rule for how a rank is assigned from the existing trust tier (contracts/trust-tier.ts: curated / auto-admitted / quarantine / inferred) written down and pinned by a test."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "`.chief/verify.sh` PASS. contracts/wikibase-mapping.json places all 28 node columns, 13 edge columns, 2 learned-inference columns, 21 node types and 21 edge types (49 properties, 3 item-class groups); assertValidWikibaseMapping is the drift gate and its negative tests show a removed column/node type/edge type throws. Suites: bun run test 2680 passed / 8 skipped (137 files), of which contracts/wikibase-mapping.test.ts 27 passed; bun run check and check:scripts 0 errors; bun run check:contracts in sync; pytest 2117 passed; ruff All checks passed; mypy Success, no issues in 252 source files. AC-2 temporal+geographic qualifiers demonstrated on the live languages.tsv 'hit' row (Hittite, -1650..-1100, 40N/35E) with the cells asserted against the TSV; AC-4 rank rule pinned by wikibaseRankFor + the four real urheimat-hypotheses rows reproducing 1 preferred / 1 normal / 2 deprecated."
     },
     {
       "id": "US-2",
@@ -39,8 +39,8 @@
         "The 117 licence tier is a first-class, SPARQL-queryable attribute of each statement (property or reference qualifier, whichever the design justifies), such that a single query can return exactly the permissive-core statements and exactly the share-alike/non-commercial ones \u2014 demonstrated with the two queries committed as fixtures.",
         "The design states explicitly what a downstream consumer (lugh's corpus export, the insimul pack, the KGP grounding packs) must change and what it must NOT \u2014 in particular that the `cs:` id-space is shared data whose change is a corpus migration, not a refactor."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "`.chief/verify.sh` PASS. AC-1: scripts/wikibase-roundtrip.ts + its test run csid -> entity -> csid over the WHOLE node corpus \u2014 18928 rows / 18928 entities, 18928 round-tripped, 0 failures; 2042 QID-anchored (all 2042 reach the same entity by either key) and 16886 QID-free alias-minted (all resolve by csid alone, and carry no QID statement). Stability proven twice: a re-import against the recorded entity-map mints 0, and a map shifted by +5000 still round-trips 0 failures. Measured finding: 14 QIDs anchor entities of two node types, so a bare-QID lookup is ambiguous \u2014 the resolver returns every candidate; recorded as a known limitation. AC-2: licenceModel makes the 117 tier a reference snak with a per-statement least-restrictive rule; partitions permissive-core/restricted/withheld are disjoint and total over the 6 stored tiers (validator fails otherwise); two committed fixtures contracts/wikibase-queries/{permissive-core,restricted}-statements.rq, their VALUES/FILTER NOT EXISTS tiers asserted against the contract; live corpus partitions 10400 permissive-core / 0 restricted / 5086 withheld / 0 unreferenced. AC-3: downstreamContract names lugh, insimul pack, KGP packs and the atlas client with mustChange + mustNotChange, each artifact path asserted to exist. Suites: bun run test 2709 passed / 8 skipped (138 files), of which the new scripts/wikibase-roundtrip.test.ts 18 passed and contracts/wikibase-mapping.test.ts 38 passed; bun run check and check:scripts 0 errors; check:contracts in sync; pytest 2117 passed; ruff All checks passed; mypy Success, no issues in 252 source files; check-doc-links 18 dead refs (unchanged baseline, none new)."
     },
     {
       "id": "US-3",
@@ -51,8 +51,8 @@
         "The properties and item classes the mapping needs are created reproducibly (a scripted bootstrap, not hand-clicks in the UI), so a fresh deployment reaches the same property ids \u2014 a second bootstrap onto an empty instance produces an equivalent ontology, asserted by a test.",
         "Anything the model cannot express is recorded as a known limitation with its workaround, rather than left for 122 to discover; `.chief/verify.sh` passes and `bun run check:contracts` is green."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "`.chief/verify.sh` PASS. AC-1: all four hard cases instantiated on the live chief/120 stack (`./infra/measure-wikibase-us3.sh`, clean end-to-end run) \u2014 6 entities / 24 statements, projected to SPARQL in 2.02 s, 4/4 cases and 8/8 committed queries green. Competing classifications: 3 rows / 2 statements / 2 ranks (japonic__japanesic normal vs altaic deprecated), truthy projection returns 1. Temporal+geographic: Hittite start -1650-01-01T00:00:00Z, end -1100-01-01T00:00:00Z, POINT(35.000000 40.000000); `fact-true-at-time.rq` at -1400 returns Hittite alone. Cross-domain lineage cl-072: 1 row, archaeological-culture -> culture, window -3500..-2000, tier unknown. Share-alike: restricted 3 rows / 2 entities, permissive-core 17 rows including the claim rescued by its CC0 second reference. AC-2: scripted bootstrap creates 50 properties + 38 class items from the contract; two FRESH live instances both reached fingerprint 52075cf4cf2d94615a9cf25308ecc6d71ea3dbd941f8fac4fe57e6b61c60bf0c with identical ids and matchesContract true, warm re-run created {properties: 0, items: 0}; the offline `--self-test` (3 in-memory instances) reaches the SAME fingerprint and is pinned by scripts/wikibase-bootstrap.test.ts. AC-3: four new known limitations recorded with workarounds (qualifier-coordinate-has-no-value-node, wkt-literal-is-normalised-on-read, supersession-has-no-stored-column, no-corpus-claim-reaches-preferred). Suites: bun run test 2726 passed / 8 skipped (139 files), of which wikibase-mapping.test.ts 46 and the new wikibase-bootstrap.test.ts 9; bun run check and check:scripts 0 errors; check:contracts in sync; engine pytest 2399 passed / 41 skipped; service pytest 2117 passed; ruff All checks passed; mypy Success, no issues in 252 source files; check-doc-links ratchet 14 dead vs 14 on main."
     }
   ]
 }

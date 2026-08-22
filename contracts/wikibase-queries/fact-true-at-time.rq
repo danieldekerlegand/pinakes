@@ -1,0 +1,26 @@
+# "True at time T": every scoped fact whose qualified time window contains a moment.
+#
+# The point of modelling `time_start`/`time_end` as qualifiers rather than as columns is
+# that the window is part of the CLAIM, so a consumer can ask the temporal question in
+# the store instead of re-implementing it. This query is that question.
+#
+# The literal is written with its full datatype IRI rather than `xsd:` because the
+# fixture prefix block (`sparqlPrefixes` in scripts/wikibase-roundtrip.ts) does not
+# declare `xsd:`, and a query that only works with an extra prefix is a query that
+# breaks on the next caller. Year-precision instants reach the index munged to
+# `-1650-01-01T00:00:00Z` (`knownLimitations.year-precision-dates`); without that munge
+# this FILTER matches nothing, which is why the comparison is written on the projected
+# form rather than on the Wikibase form.
+#
+# Bindings: {{V:moment}} an xsd:dateTime, e.g. `-1400-01-01T00:00:00Z`.
+{{PREFIXES}}
+SELECT ?entity ?csid ?class ?start ?end ?location WHERE {
+  ?entity p:{{P:instance-of}} ?statement ;
+          wdt:{{P:csid}} ?csid .
+  ?statement ps:{{P:instance-of}} ?class ;
+             pq:{{P:start-time}} ?start ;
+             pq:{{P:end-time}} ?end .
+  OPTIONAL { ?statement pq:{{P:coordinate-location}} ?location }
+  FILTER(?start <= "{{V:moment}}"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+         && ?end >= "{{V:moment}}"^^<http://www.w3.org/2001/XMLSchema#dateTime>)
+}

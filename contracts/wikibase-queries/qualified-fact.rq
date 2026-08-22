@@ -1,0 +1,27 @@
+# One fact, scoped in time AND in place: the anchor statement with its qualifiers.
+#
+# A node row has no single fact for its dimension columns to qualify, so the mapping
+# designates one — `instance of <class item>` (`anchorStatement`) — and hangs the row's
+# temporal and geographic columns on it as QUALIFIERS. "This entity was a language,
+# between these years, around this point" is then one statement a reader can take whole,
+# rather than four columns each consumer re-assembles by its own convention.
+#
+# The coordinate comes back as a `geo:wktLiteral` (`Point(lon lat)`). A qualifier
+# coordinate has no numeric value node — `infra/wikibase_rdf.py` emits `psv:` /
+# `wikibase:geoLatitude` for MAINSNAKS only — so a bounding-box FILTER cannot run over
+# the geographic scope of a statement
+# (`knownLimitations.qualifier-coordinate-has-no-value-node`).
+#
+# Bindings: {{V:csid}} the subject's csid.
+{{PREFIXES}}
+SELECT ?statement ?class ?start ?end ?location ?statedIn ?tier WHERE {
+  ?entity wdt:{{P:csid}} "{{V:csid}}" ;
+          p:{{P:instance-of}} ?statement .
+  ?statement ps:{{P:instance-of}} ?class ;
+             pq:{{P:start-time}} ?start ;
+             pq:{{P:end-time}} ?end ;
+             pq:{{P:coordinate-location}} ?location ;
+             prov:wasDerivedFrom ?reference .
+  ?reference pr:{{P:stated-in}} ?statedIn ;
+             pr:{{P:licence-tier}} ?tier .
+}
