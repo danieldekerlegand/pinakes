@@ -54,5 +54,6 @@
       "passes": true,
       "notes": "Added the convergence-QA published-spine guard with tests: unmarked Glottolog-covered rows fail with an ingest-path message, while UNMATCHED_CURATED rows pass. Added the deterministic lineage DAG schema/coverage report and regeneration command: 95 edges, 12 resolved endpoint pairs, 83 unresolved, 0 current targeted cross-domain edges, target 100. Updated curation guidance. bun run convergence-qa: PASS (0 drift, 0 attribution, 0 regression issues); .chief/verify.sh: PASS (2,731 JS tests passed, 8 skipped; 2,447 engine tests passed, 41 skipped; 2,123 service tests passed)."
     }
-  ]
+  ],
+  "mergedToMain": "521729a1"
 }
