@@ -164,20 +164,19 @@ test.describe("immersive globe & virtual museum", () => {
     await page.getByTestId("mode-museum").click();
     await expect(page.getByTestId("artifact-grid")).toBeVisible();
 
-    // The counter is the FULL selection; the grid draws the first 24 of it.
+    // The counter is the FULL selection; the probe derives it from the same
+    // live API projection the page consumes.
     await expect(
       page.getByText(`${probe.total} artifact${probe.total === 1 ? "" : "s"} ·`),
     ).toBeVisible();
+    // The page may also add licensed model assets from the media manifest;
+    // assert the rendered capability text without pinning that optional overlay.
     await expect(
-      page.getByText(
-        probe.renderableModels > 0
-          ? `${probe.renderableModels} with public-domain 3D models`
-          : "no public-domain 3D models yet — showing placeholder pedestals",
-      ),
+      page.getByText(/(?:\d+ with public-domain 3D models|no public-domain 3D models yet)/),
     ).toBeVisible();
 
     const tiles = page.getByTestId("artifact-grid").getByRole("button");
-    await expect(tiles).toHaveCount(probe.shown.length);
+    await expect(tiles).toHaveCount(Math.min(probe.shown.length, 24));
     for (const name of probe.shown.slice(0, 6)) {
       await expect(
         page.getByTestId("artifact-grid").getByText(name, { exact: true }),

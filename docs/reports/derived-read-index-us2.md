@@ -66,3 +66,9 @@ bun run test:e2e:graph
 and fails if a reachable graph is empty or returns incorrect data. `test:e2e:graph`
 loads the rebuilt/populated graph and runs the graph-aware Playwright branch; the
 ordinary `bun run test:e2e` covers the graph-down degradation branch.
+
+The browser smoke run against the service-backed rebuilt read path recorded **37
+passed, 4 skipped**. The four skips are the populated-graph-only cases because
+Docker/Neo4j is unavailable in this environment; the complementary graph-down and
+mocked graph-up branches passed. The e2e probes use live API names/counts and account
+for optional media-manifest artifacts rather than pinning corpus display labels.

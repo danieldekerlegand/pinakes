@@ -218,7 +218,7 @@ test.describe("graph UI degrades gracefully when the shared graph is down", () =
     await page.goto(`/?langDetail=${LANGUAGE_ID}`);
     // The language detail panel opened straight from the URL state.
     await expect(
-      page.getByTestId("text-detail-title-mandarin"),
+      page.locator('[data-testid^="text-detail-title-"]').filter({ hasText: /Mandarin/ }),
     ).toBeVisible();
 
     // The "Show in graph" trigger is wrapped in GraphFeatureGate(neo4j); with
@@ -287,7 +287,7 @@ test.describe("graph UI renders against a (mocked) live shared graph", () => {
   }) => {
     await page.goto(`/?langDetail=${LANGUAGE_ID}`);
     await expect(
-      page.getByTestId("text-detail-title-mandarin"),
+      page.locator('[data-testid^="text-detail-title-"]').filter({ hasText: /Mandarin/ }),
     ).toBeVisible();
 
     // With Neo4j "up" the gate passes the child through — the button is live.
