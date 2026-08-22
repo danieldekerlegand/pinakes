@@ -26,8 +26,8 @@
         "The rebuild is reproducible: two rebuilds from the same store state produce indexes that agree on node/edge counts and on the `nodes_by_label`/`edges_by_type` fingerprint (the determinism boundary engine/src/pinakes_engine/schema/CLAUDE.md already defines), asserted by a test \u2014 with any deliberately non-deterministic field (e.g. an ingestion wall-clock) named and excluded.",
         "Statement-level structure survives the projection: qualifiers and ranks are represented in the index in a form the existing queries can use (a deprecated-rank statement is not silently projected as an equal edge), with the projection rule documented and pinned by a test."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "engine suite: 2456 passed, 41 skipped; scoped rebuild-indexes tests: 6 passed; ruff and mypy clean. Rebuild report records wall_seconds and byte sizes; deterministic fingerprint and deprecated-rank exclusion are covered by tests."
     },
     {
       "id": "US-2",
