@@ -7,7 +7,7 @@
  * an imposed one, so the csid cannot BE the entity id; it is a statement, and resolution
  * is a query (`contracts/wikibase-mapping.json` → `identity`). That design is only worth
  * anything if `csid -> entity -> csid` is provably the identity function over the real
- * corpus, including the 4680 alias-minted rows a QID-keyed migration would silently lose.
+ * corpus, including the 16886 alias-minted rows a QID-keyed migration would silently lose.
  *
  * This module is pure — no Wikibase, no network. It models exactly the two things the
  * store does that can break identity:

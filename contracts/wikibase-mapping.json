@@ -27,7 +27,7 @@
     "invariant": "The `cs:` id-space is SHARED DATA (with lugh and the client) and is not renamed, re-minted or re-scoped by this migration. Changing it is a corpus migration, not a refactor (CLAUDE.md). US-2 proves `csid -> entity -> csid` is the identity function over a real corpus slice, including for QID-free alias-minted csids.",
     "resolution": {
       "query": "contracts/wikibase-queries/entity-by-identity.rq",
-      "byCsid": "`?entity wdt:<csid> \"cs:<type>:<local>\"`. The csid statement is unique corpus-wide, so the lookup is total and single-valued: every admitted entity carries exactly one, and no two entities carry the same one (measured: 6722 node rows in data/source/lexicons mint 6722 distinct csids, no collisions and no blank local parts).",
+      "byCsid": "`?entity wdt:<csid> \"cs:<type>:<local>\"`. The csid statement is unique corpus-wide, so the lookup is total and single-valued: every admitted entity carries exactly one, and no two entities carry the same one (measured: 18928 node rows in data/source/lexicons mint 18928 distinct csids, no collisions and no blank local parts).",
       "byQid": "`?entity wdt:<wikidata-qid> \"Q<n>\"`, constrained by the entity's anchor class. For a QID-anchored csid the two keys are the same fact stated twice — `cs:language:Q35668` and `Q35668` — and both MUST reach the one entity; the round-trip harness asserts it.",
       "referenceRule": "An identity statement (`csid`, `pinakes-id`, `wikidata-qid`, and the declared identity anchors) carries the SAME reference block as its row's anchor statement: it came off the same row, so it has the same warrant. This is not decoration. `provenance.unreferencedStatementPolicy` admits no statement without a reference block, and a csid statement that fell outside the permissive-core partition would leave a redistributable export unresolvable by its own primary key — the export would carry facts nobody could address.",
       "qidScope": {
@@ -54,7 +54,7 @@
           "path": "alias-anchored",
           "localPart": "the source's own stable row id (`pinakes_id`)",
           "example": "cs:language:hit",
-          "nodeRows": 4680,
+          "nodeRows": 16886,
           "rule": "No QID, so the entity has no `wikidata-qid` statement and resolves by csid alone. These are the rows a QID-keyed migration would silently lose, so the round-trip proof covers them explicitly."
         },
         {
@@ -69,7 +69,7 @@
         "module": "scripts/wikibase-roundtrip.ts",
         "test": "scripts/wikibase-roundtrip.test.ts",
         "claim": "`csid -> entity -> csid` is the identity function over the corpus, and a QID-anchored csid reaches the same entity by either key.",
-        "coverage": "Every node row of every node lexicon — 6722 rows across 24 files, 2042 of them QID-anchored and 4680 alias-minted — not a hand-picked slice."
+        "coverage": "Every node row of every node lexicon — 18928 rows across 24 files, 2042 of them QID-anchored and 16886 alias-minted — not a hand-picked slice."
       }
     }
   },
@@ -1658,8 +1658,8 @@
         "name": "Hittite",
         "time_origin": "-1650",
         "time_end": "-1100",
-        "latitude": "40",
-        "longitude": "35",
+        "latitude": "40.0",
+        "longitude": "35.0",
         "wikidata_qid": "Q35668",
         "confidence": "0.9",
         "license": "CC0-1.0",

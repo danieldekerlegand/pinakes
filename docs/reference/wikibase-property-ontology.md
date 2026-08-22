@@ -154,14 +154,14 @@ cannot be the entity id**. It is carried as a statement, and resolution is a que
 
 | Key | Lookup | Single-valued? |
 |---|---|---|
-| csid | `?e wdt:<csid> "cs:<type>:<local>"` | **Yes**, corpus-wide. 6722 node rows mint 6722 distinct csids — no collisions, no blanks. |
+| csid | `?e wdt:<csid> "cs:<type>:<local>"` | **Yes**, corpus-wide. 18928 node rows mint 18928 distinct csids — no collisions, no blanks. |
 | Wikidata QID | `?e wdt:<Wikidata QID> "Q<n>"` **plus the anchor class** | Yes *per node type*. Not globally — see below. |
 
 `csid → entity → csid` is the identity function over the whole node corpus, not a sampled
 slice: [`scripts/wikibase-roundtrip.ts`](../../scripts/wikibase-roundtrip.ts) mints with the
 same `mintCsid` the canonical export uses and
-[its test](../../scripts/wikibase-roundtrip.test.ts) runs all 6722 rows through it —
-**2042 QID-anchored** (both keys must reach the one entity) and **4680 alias-minted**
+[its test](../../scripts/wikibase-roundtrip.test.ts) runs all 18928 rows through it —
+**2042 QID-anchored** (both keys must reach the one entity) and **16886 alias-minted**
 (no QID at all, which is precisely the population a QID-keyed migration would silently
 lose). The committed [`entity-by-identity.rq`](../../contracts/wikibase-queries/entity-by-identity.rq)
 is the same resolution as SPARQL, for `chief/121` US-3 to run against the live stack.
@@ -217,7 +217,7 @@ disjointness structural: without it, a statement rescued by a freer second sourc
 withheld on the strength of a reference it does not need.
 
 **The corpus has no share-alike or non-commercial row yet** (stored values are `CC0-1.0`,
-`CC-BY-4.0`, and the literal `unknown` placeholder on 2543 of 6722 node rows). The
+`CC-BY-4.0`, and the literal `unknown` placeholder on 2543 of 18928 node rows). The
 restricted query is therefore demonstrated on the `licence-tier-selectability` worked
 example rather than on corpus data. It has to exist and be right *before* the first CC-BY-SA
 source lands, because the alternative is discovering at ingest that the corpus cannot say

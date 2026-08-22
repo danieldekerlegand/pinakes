@@ -855,8 +855,8 @@ no network; run it with `npx tsx scripts/wikibase-roundtrip.ts` for a one-line s
 - **It mints csids with the export's own `mintCsid`**, imported from `export-for-engine.ts`.
   Re-implementing it would prove the round trip of a second id-space rather than of the
   corpus's, which is the one thing the proof must not do.
-- **Coverage is the whole node corpus** (6722 rows across 24 lexicons), not a slice —
-  2042 QID-anchored and 4680 alias-minted. The alias-minted majority is the population a
+- **Coverage is the whole node corpus** (18928 rows across 24 lexicons), not a slice —
+  2042 QID-anchored and 16886 alias-minted. The alias-minted majority is the population a
   QID-keyed migration would silently lose, so it is asserted explicitly.
 - **`entityForQid` can be AMBIGUOUS and says so.** A QID anchors one entity *per node type*
   (`cs:<type>:<QID>`), and 14 corpus QIDs are carried by two types. It returns every
