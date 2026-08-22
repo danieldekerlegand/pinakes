@@ -50,8 +50,8 @@
         "A rebuild runbook in docs/ covers scheduled and on-demand rebuilds, how to detect a stale index (including when the Wikibase updater is lagging), and the recovery procedure for a corrupted index (drop and rebuild, never repair).",
         "docs/explanation/engine-integration.md and the relevant CLAUDE.md layout/authority tables state that Neo4j and DuckDB are derived read-indexes; `.chief/verify.sh` passes."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Docs/runbook now state Wikibase → snapshot → rebuild → derived read-index authority, with scheduled/on-demand, updater-lag staleness, and drop-and-rebuild recovery procedures. API write-path guard returned no index writes; engine rebuild test 3 passed; .chief/verify.sh PASS (TypeScript 2804 passed, engine 2456 passed/41 skipped, Ruff and mypy clean)."
     }
   ]
 }

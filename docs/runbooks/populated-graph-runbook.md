@@ -34,7 +34,7 @@ parts, not four:
 | Part | What runs it | Notes |
 |---|---|---|
 | The pinakes service + the built client | `npm start` → `python -m pinakes` | ONE process. It serves all of `/api` **and** `dist/public`. |
-| Neo4j | `docker compose -f infra/docker-compose.yml up -d neo4j` | The shared correlation store; holds the loaded export. |
+| Neo4j | `docker compose -f infra/docker-compose.yml up -d neo4j` | Disposable derived read-index; populated only by the rebuild/import pipeline. |
 
 There is **no sidecar container**. The engine is imported in-process
 (`services/api/src/pinakes/engine/`), so the `sidecar: true` field in
@@ -46,8 +46,11 @@ is up". The `pinakes_engine` compose service is unused by this bring-up and does
 
 ## The three steps `npm run graph:up` performs
 
-`scripts/graph-up.sh` is the graph half on its own (detached, idempotent, re-runnable).
-`dev:full` calls it and then builds + starts the app.
+`scripts/graph-up.sh` is the graph half on its own (detached, idempotent, re-runnable) for
+local compatibility smoke tests. It is not the production authority or a curation path:
+production and scheduled operations use [`derived-read-index-rebuild.md`](../explanation/derived-read-index-rebuild.md)
+to rebuild disposable indexes from a Wikibase snapshot. `dev:full` calls it and then builds +
+starts the app.
 
 ### 1. Start Neo4j and wait for `healthy`
 

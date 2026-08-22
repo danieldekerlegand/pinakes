@@ -44,3 +44,14 @@ and smoke:graph recorded 3 passed / 7 skipped.
 Learnings for future iterations: browser probes must derive assertions from the live
 API projection and distinguish optional media overlays from the TSV-backed base corpus;
 otherwise a legitimate read-path result can be reported as a UI failure.
+
+## US-3 — Indexes are disposable, and everything says so (completed)
+
+Documented the authority order and operational lifecycle in `docs/explanation/derived-read-index-rebuild.md`,
+including scheduled/on-demand rebuilds, updater-lag stale detection, and drop-and-rebuild recovery.
+Updated engine integration, root/engine/Neo4j guidance, and the populated-graph runbook to identify
+Neo4j and DuckDB as derived read-indexes. The documented API write-path guard returned no index writes.
+
+Learnings for future iterations: keep local graph bring-up explicitly framed as compatibility smoke
+infrastructure; production freshness and recovery are governed by the Wikibase snapshot checkpoint,
+not by index timestamps or incremental repairs.

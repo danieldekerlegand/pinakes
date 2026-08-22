@@ -37,3 +37,50 @@ can select active or all statement-level data explicitly.
 
 A rebuild replaces the output index artifacts. Recovery from corruption is therefore
 drop-and-rebuild from the updater's snapshot; do not repair an index in place.
+
+## Authority and operations
+
+The Wikibase store (and its updater checkpoint) is authoritative. Neo4j and DuckDB are
+**derived read-indexes**: they are disposable caches of the store, not write targets or
+sources for curation. The only operational writer is `rebuild-indexes`; the legacy
+TSV-to-Neo4j and vector-index helpers are library components of the rebuild/import toolchain,
+not application write paths. API routes and the browser have read-only access to these
+projections. The write-path guard is deliberately simple and reviewable:
+
+```bash
+git grep -n -E 'duckdb\.connect|session\.run\([^)]*(CREATE|MERGE|INSERT|DELETE)' -- services/api \
+  | grep -v 'duckdb\.connect(":memory:")'
+```
+
+It must return no matches (the in-memory analytics reader is intentionally exempt). Any new index mutation belongs in `derived_indexes.py` and must
+be covered by the rebuild tests below; a curation or API mutation must go through Wikibase.
+
+### Scheduled and on-demand rebuilds
+
+The scheduled job should first drain the Wikibase updater, record the resulting checkpoint,
+and export a snapshot at that checkpoint. It then runs the rebuild into a new disposable
+location and publishes the resulting `rebuild-report.json` only after the count and
+fingerprint checks pass:
+
+```bash
+uv run --all-packages pinakes_engine rebuild-indexes \
+  build/wikibase/snapshot.json --out build/read-indexes.next
+```
+
+For an on-demand rebuild, use the same command with a fresh snapshot. Compare the report's
+`entities`, `statements`, `node_count`, `edge_count`, byte sizes, and fingerprint with the
+previous report before switching readers to the new directory. Do not point the rebuild at
+`data/source/lexicons/`; TSV remains the pre-cutover source for the canonical export, not
+the post-import read-index input.
+
+A stale-index check compares the index report's snapshot checkpoint (stored by the job
+alongside the snapshot) with the Wikibase updater's newest applied change. A non-zero
+checkpoint gap means the index is stale; if the updater is lagging, report both facts
+separately rather than rebuilding from an older snapshot and calling the index current.
+Wait for the updater to catch up, or explicitly label the rebuild as bounded to the recorded
+checkpoint. Never infer freshness from Neo4j/DuckDB timestamps alone.
+
+If either projection is corrupt or its fingerprint/counts do not match the snapshot report,
+stop serving that projection, discard the entire disposable output directory, and rebuild
+from the last known-good store snapshot. Do not repair rows, run incremental writes, or
+export the damaged index back into Wikibase. A rebuild is the recovery procedure.
