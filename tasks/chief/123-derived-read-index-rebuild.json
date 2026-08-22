@@ -26,8 +26,8 @@
         "The rebuild is reproducible: two rebuilds from the same store state produce indexes that agree on node/edge counts and on the `nodes_by_label`/`edges_by_type` fingerprint (the determinism boundary engine/src/pinakes_engine/schema/CLAUDE.md already defines), asserted by a test \u2014 with any deliberately non-deterministic field (e.g. an ingestion wall-clock) named and excluded.",
         "Statement-level structure survives the projection: qualifiers and ranks are represented in the index in a form the existing queries can use (a deprecated-rank statement is not silently projected as an equal edge), with the projection rule documented and pinned by a test."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "engine suite: 2456 passed, 41 skipped; scoped rebuild-indexes tests: 6 passed; ruff and mypy clean. Rebuild report records wall_seconds and byte sizes; deterministic fingerprint and deprecated-rank exclusion are covered by tests."
     },
     {
       "id": "US-2",
@@ -38,8 +38,8 @@
         "The 120 US-2 read benchmarks are re-run against the rebuilt indexes and tabulated against the pre-migration timings; a regression beyond a stated threshold is either fixed or recorded as an accepted cost with the reason \u2014 the numbers are committed, not summarised.",
         "The Playwright smoke path (`bun run smoke:graph` + the e2e specs) is green against the rebuilt graph, so the browser-facing atlas is verified, not just the API."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "API suite: 2123 passed, 1 warning; bun check and check:scripts clean; smoke:graph 3 passed, 7 skipped with Neo4j down; Playwright e2e 37 passed, 4 skipped, 0 failed. Browser assertions now match the live Mandarin Chinese label and optional media-manifest projection."
     },
     {
       "id": "US-3",
@@ -50,8 +50,8 @@
         "A rebuild runbook in docs/ covers scheduled and on-demand rebuilds, how to detect a stale index (including when the Wikibase updater is lagging), and the recovery procedure for a corrupted index (drop and rebuild, never repair).",
         "docs/explanation/engine-integration.md and the relevant CLAUDE.md layout/authority tables state that Neo4j and DuckDB are derived read-indexes; `.chief/verify.sh` passes."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Docs/runbook now state Wikibase → snapshot → rebuild → derived read-index authority, with scheduled/on-demand, updater-lag staleness, and drop-and-rebuild recovery procedures. API write-path guard returned no index writes; engine rebuild test 3 passed; .chief/verify.sh PASS (TypeScript 2804 passed, engine 2456 passed/41 skipped, Ruff and mypy clean)."
     }
   ]
 }

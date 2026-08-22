@@ -1,6 +1,12 @@
 # neo4j/ — canonical TSV ⇄ Neo4j converter
 
-The **only** part of pinakes-engine that talks to a graph DB. The `neo4j` driver is
+The **only** part of pinakes-engine that talks to a graph DB. Neo4j is a disposable
+derived read-index, not a store: production rebuilds start from a Wikibase snapshot via
+`pinakes_engine rebuild-indexes`, and application/corpus write paths must not target it.
+The helpers below remain for generating and validating rebuild/import artifacts and for
+offline compatibility tests; they are not an alternate authority.
+
+The `neo4j` driver is
 an optional extra, imported lazily in `__init__.connect`; nothing here needs a live
 server to *generate* scripts. The converter is **dataset-agnostic** — it operates on
 canonical `nodes/*.tsv` + `edges/*.tsv` (headers per `docs/data-model.md`), so a

@@ -51,7 +51,7 @@ bun run test:e2e               # Playwright browser smoke — NOT in verify.sh; 
 | Path | What it is | Authority |
 |---|---|---|
 | `services/api/` | The `pinakes` FastAPI service — serves all of `/api` + the built client | [`services/api/CLAUDE.md`](services/api/CLAUDE.md) |
-| `engine/` | `pinakes_engine` — graph/correlation engine (Neo4j, Datalog, acquire) | [`engine/CLAUDE.md`](engine/CLAUDE.md) (+ per-package files under `src/`) |
+| `engine/` | `pinakes_engine` — store projection/rebuild and graph/correlation engine (Neo4j, DuckDB, Datalog, acquire) | [`engine/CLAUDE.md`](engine/CLAUDE.md) (+ per-package files under `src/`) |
 | `web/` | React/Vite client; owns the TS project config (`web/tsconfig.json`, vitest/playwright configs) | — |
 | `contracts/` | Language-neutral `*.json` sources + generated TS/Python bindings; koine mirrors; parity baseline | [`contracts/CLAUDE.md`](contracts/CLAUDE.md) |
 | `scripts/` | Repo tooling: export/write-back/acquire/QA, codegen, registry re-vendor | [`scripts/CLAUDE.md`](scripts/CLAUDE.md) |

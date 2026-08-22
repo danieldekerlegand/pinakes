@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import hashlib
 import json
 from collections.abc import Iterable, Mapping
@@ -18,11 +19,12 @@ class ImportStatement:
     value: str
     references: tuple[tuple[str, str], ...] = ()
     rank: str = "normal"
+    qualifiers: tuple[tuple[str, str], ...] = ()
 
-    @property
+    @builtins.property
     def key(self) -> str:
         return json.dumps(
-            [self.property, self.value, self.references],
+            [self.property, self.value, self.references, self.qualifiers, self.rank],
             separators=(",", ":"),
             ensure_ascii=False,
         )
@@ -54,9 +56,14 @@ class ImportPlan:
 
 def _canonical_entity(
     entity: ImportEntity,
-) -> tuple[tuple[str, str, tuple[tuple[str, str], ...], str], ...]:
+) -> tuple[
+    tuple[str, str, tuple[tuple[str, str], ...], str, tuple[tuple[str, str], ...]], ...
+]:
     return tuple(
-        sorted((s.property, s.value, s.references, s.rank) for s in entity.statements)
+        sorted(
+            (s.property, s.value, s.references, s.rank, s.qualifiers)
+            for s in entity.statements
+        )
     )
 
 
@@ -85,7 +92,9 @@ def plan_import(
         deprecated = ImportEntity(
             csid,
             tuple(
-                ImportStatement(s.property, s.value, s.references, "deprecated")
+                ImportStatement(
+                    s.property, s.value, s.references, "deprecated", s.qualifiers
+                )
                 for s in previous.statements
                 if s.rank != "deprecated"
             ),
@@ -107,6 +116,7 @@ def state_digest(entities: Mapping[str, ImportEntity]) -> str:
                     "value": s.value,
                     "references": list(s.references),
                     "rank": s.rank,
+                    "qualifiers": list(s.qualifiers),
                 }
                 for s in sorted(entities[csid].statements, key=lambda item: item.key)
             ],

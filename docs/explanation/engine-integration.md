@@ -4,8 +4,13 @@
 
 **Status:** Data-layer convergence **implemented** (US-001…US-008) · app-side graph
 integration **implemented** (`graph-app-integration` US-001…US-011) · **Last updated:** 2026-07-03
-**Decision:** Align the two data layers on a shared canonical schema with Neo4j/Datalog as
-the correlation system-of-record. **Do not** rewrite the pinakes backend to Python.
+**Decision:** Align the two data layers on a shared canonical schema with Wikibase as the
+store authority and Neo4j/DuckDB as disposable derived read-indexes. **Do not** rewrite the
+pinakes backend to Python.
+
+**Authority order:** Wikibase store → snapshot/checkpoint → reproducible index rebuild →
+Neo4j/DuckDB read-indexes → FastAPI and browser read paths. No API or curation path writes
+an index directly; corruption is recovered by dropping and rebuilding from the store.
 
 This doc is the *architecture / rationale* view. The concrete, machine-readable contract —
 node/edge types, exact column headers, the per-lexicon mapping, export/reconcile/write-back/QA
@@ -52,7 +57,7 @@ data-layer-convergence work (US-001…US-008) closed each gap; the code lives un
 | **Entity schema** | `nodes/<type>.tsv`, typed Neo4j headers (`csid:ID`, `:LABEL`) | 57 domain TSVs (`languages.tsv`, `archaeological-cultures.tsv`, …) | **DONE** — every one of the 57 `data/source/lexicons/*.tsv` mapped to a canonical node/edge type (or `attribute`/`excluded`) in `contracts/lexicon-mapping.json` (US-002); export writes `nodes/<node-type>.tsv` (US-004). |
 | **Edges** | `edges/<type>.tsv` (`:START_ID`,`:END_ID`,`:TYPE`,`time_start:int`,`confidence:float`) | `cultural-lineages.tsv` = `source_id,target_id,relationship_type,time_start,time_end,confidence,evidence_types,sources`; archaeological cultures carry `predecessor/successor_culture_ids`; families carry `parent_id`; languages carry `family_id`/`parent_language_id` | **DONE** — `server/services/canonical-edges.ts` extracts edges from the whole-file edge tables **and** embedded FK columns; export writes `edges/<edge-type>.tsv` (US-003/US-004). |
 | **Provenance** | every row: `source,source_url,source_query,retrieved_at,confidence` | `confidence` + `sources` on lineages/cultures only | **DONE** — all four provenance columns stamped on **every** node and edge; `source="pinakes"`; citations preserved in `source_query`; URLs never fabricated; per-type coverage in the export manifest (US-006). |
-| **Store / correlation** | Neo4j (graph) + Datalog (`.pl`/`.dl` inference rules) | in-memory TS (`cross-domain-correlation.ts`, `genetic-linguistic-correlation.ts`, relationship scoring) | **Data ready** — export is `neo4j-admin import`-clean; loading into Neo4j + migrating correlation to Cypher/Datalog is the Python side (`engine/`) + `graph-app-integration`. CPU-domain compute stays TS. |
+| **Store / correlation** | Wikibase is authoritative; Neo4j (graph) and DuckDB (analytics) are disposable derived read-indexes; Datalog (`.pl`/`.dl`) is inference | in-memory TS (`cross-domain-correlation.ts`, `genetic-linguistic-correlation.ts`, relationship scoring) | **Rebuild path** — `rebuild-indexes` projects a Wikibase snapshot; API reads indexes and never writes them. CPU-domain compute stays TS. |
 | **Ontology / dimensions** | temporal / geographic / linguistic / genetic | explorer dims: temporal/spatial/relational/hierarchical/categorical | **Contract ratified** — canonical dimension columns (`time_start`/`time_end`/`period`, `lat`/`lon`/`*_id`, `language_code`/`script`) defined in the schema; explorer-adapter mapping is downstream UI work. |
 
 **Key insight:** `cultural-lineages.tsv` is already a hand-built edge table. pinakes-engine
@@ -66,7 +71,7 @@ across pinakes's embedded FK columns too.
  │  YAML categories/blueprints → acquire (Wikidata dump/SPARQL, Getty, Pleiades,        │
  │                                + NEW: pinakes lexicons via the tabular adapter) │
  │      → normalize → reconcile (csid / wikidata_qid) → ontology link → QA gates         │
- │      → canonical nodes/edges TSV → Neo4j (graph) → Datalog (.pl/.dl inference)        │
+ │      → Wikibase snapshot → reproducible Neo4j/DuckDB read-index rebuild → Datalog       │
  └───────────────────────────────────────────────────────────────────────────────────────┘
         ▲ TSV = portable source of truth (both projects agree)   │ Cypher · Datalog · REST
   human-curated edits (write-back) ──────────────────────────────▼

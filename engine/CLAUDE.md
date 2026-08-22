@@ -7,6 +7,11 @@ package to **`pinakes_engine`** (the target layout of
 `import pinakes_engine.…`, the console script is `pinakes_engine`, and the dist is
 `pinakes-engine`.
 
+**Derived-index authority:** Wikibase snapshots are the input boundary. `rebuild-indexes`
+is the operational writer for Neo4j and DuckDB projection artifacts; those indexes are
+disposable read indexes and must be dropped and rebuilt rather than repaired. API and
+curation code must not write them directly.
+
 **Shared contract values are imported, not transcribed** (pinakes:40 US-1). This
 package depends on `pinakes-contracts` — the generated Python bindings for
 `contracts/*.json`, a workspace member at `contracts/python/`. `schema/headers.py`

@@ -81,6 +81,7 @@ from pinakes_engine.datalog.souffle_materialize import (
     SouffleMaterializationError,
     materialize_souffle,
 )
+from pinakes_engine.derived_indexes import load_snapshot, rebuild_indexes
 from pinakes_engine.neo4j import Neo4jConfigError, Neo4jDriverNotInstalled
 from pinakes_engine.neo4j.admin_import import (
     AdminImportError,
@@ -358,6 +359,18 @@ def _build_parser() -> argparse.ArgumentParser:
         "load (default: apply the global + per-label constraints first)",
     )
     to_neo4j.set_defaults(handler=_cmd_to_neo4j)
+
+    rebuild = subparsers.add_parser(
+        "rebuild-indexes",
+        help="rebuild Neo4j and DuckDB read-indexes from a Wikibase snapshot",
+    )
+    rebuild.add_argument(
+        "snapshot", type=Path, help="JSON snapshot of Wikibase entities and statements"
+    )
+    rebuild.add_argument(
+        "--out", required=True, type=Path, help="empty or disposable output directory"
+    )
+    rebuild.set_defaults(handler=_cmd_rebuild_indexes)
 
     neo4j_counts = subparsers.add_parser(
         "neo4j-counts",
@@ -1316,6 +1329,20 @@ def _cmd_enrich(args: argparse.Namespace) -> int:
         f"on {', '.join(link.dimensions)}; metrics at {metrics_path}"
     )
     print(render_summary(metrics))
+    return 0
+
+
+def _cmd_rebuild_indexes(args: argparse.Namespace) -> int:
+    try:
+        report = rebuild_indexes(load_snapshot(args.snapshot), args.out)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return _fail(str(exc))
+    print(
+        f"rebuilt Neo4j ({report.node_count} nodes, {report.edge_count} edges, "
+        f"{report.neo4j_bytes} bytes) and DuckDB ({report.duckdb_bytes} bytes) "
+        f"in {report.wall_seconds:.3f}s"
+    )
+    print(f"fingerprint: {report.fingerprint.digest}")
     return 0
 
 
