@@ -32,7 +32,17 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # macOS/arm64, NOT ubuntu — deliberate. `pinakes-engine` declares
+    # `translation-py` as a hard runtime dependency resolved from a
+    # macOS/arm64-only wheel under `engine/vendor/`, so `uv run` cannot build a
+    # venv on a linux runner at all. Demoting it to an extra is explicitly the
+    # WRONG fix — it guts the no-silent-fallback policy, and
+    # `engine/tests/test_engine_packaging.py` fails anyone who tries. The
+    # packaging blocker is documented and accepted (that module's docstring);
+    # this workflow works around it at the edge instead of eroding it. The day
+    # agora:60 ships a portable artifact, `test_vendored_engine_wheel_is_still_
+    # platform_locked` fails and this can go back to ubuntu-latest.
+    runs-on: macos-14
     env:
       # Where `scripts/export-for-engine.ts` writes and `publish-corpus` reads — the
       # same repo-root `build/corpus` both resolve by default (105 US-1). Stated
@@ -79,7 +89,9 @@ jobs:
       - name: Verify the sidecar exactly as a consumer will
         # The same one-liner lugh runs after downloading. If it cannot pass here, on
         # the bytes we just wrote, it will not pass there.
-        run: cd dist && sha256sum -c ./*.tar.gz.sha256
+        # `shasum -a 256 -c`, not `sha256sum` — the macOS runner has no coreutils.
+        # Same sidecar format (`<hash>  <file>`), same verification a consumer runs.
+        run: cd dist && shasum -a 256 -c ./*.tar.gz.sha256
       - name: Upload as a private release asset
         if: ${{ !inputs.dry_run }}
         env:
