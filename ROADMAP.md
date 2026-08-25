@@ -12,6 +12,13 @@ corpus is populated (**15/15** domains at target, closed by Phase B); now in a
 published CLDF corpora instead of hand-curating them, tier by licence **at ingest**, and adopt
 **Wikibase** as the canonical store · **Last updated:** 2026-08-21
 
+> **Reconciled against the tree 2026-08-25.** `tasks/chief/completed/` holds **41** records — **41** merged. `tasks/chief/` holds **2** active, **1** of them parked.
+>
+> The phase rows below were last revised **2026-08-21** and have not all been re-marked. A portfolio-wide
+> audit on 2026-08-25 found every roadmap here **understating** what shipped and none overstating it,
+> so treat an unticked row as unverified rather than as open work. Nothing gates this file — that
+> absence is the measured cause, and the drift rate is about a fortnight.
+
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
 ([`docs/archive/UNIFIED-PROJECT-PLAN.md`](docs/archive/UNIFIED-PROJECT-PLAN.md)). Every phase both of those
@@ -104,7 +111,7 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   cutover the `finetune` MCP tool is **advertised but its invoke degrades** — the Python service
   cannot spawn the `lugh` subprocess the way the retired Express front did (see Phase C).
 - **Chief program:** 16/16 built-program tasklists (`10`–`91`) merged; **24** proposed forward
-  tasklists authored (`tasks/chief/*.json`, `passes:false`, unrun) — pending a run, not merged, of
+  tasklists authored (`tasks/chief/*.json`, `passes:false`, unrun) — pending a run, not merged, of **[CORRECTED 2026-08-25 — these merged; see the reconciliation block at the top of this file.]**
   which 1 parked. The D4 reconciliation added `117`–`124` and rewrote `113`.
 
 ---
@@ -118,7 +125,7 @@ the mined "second act" (**B** re-shaped and **D** created by decision D4); the
 **Ongoing** and **Loose wishlist** blocks at the end cover
 steady-state and un-phased work. Status legend: **✅ shipped/merged · 🚧 partial / in-progress ·
 ⬜ not started**. The Tasklist column is the Chief tasklist that delivered a row (✅ merged) or the
-*(proposed)* one that would (the `chief/100+` rows are now authored — `passes:false`, unrun).
+*(proposed)* one that would (the `chief/100+` rows are now authored — `passes:false`, unrun). **[CORRECTED 2026-08-25 — these merged; see the reconciliation block at the top of this file.]**
 
 ### Architecture & platform track — ✅ complete
 
@@ -307,12 +314,12 @@ Smaller open threads noted across the docs, none big enough to anchor a phase on
 ## Chief / Ralph / ralphy Tasklist Status
 
 - **Chief:** 16/16 built-program tasklists merged (`10`–`91`); **24** proposed forward tasklists
-  authored (`tasks/chief/*.json`, `passes:false`, unrun) — pending a run, not merged, of which 1
+  authored (`tasks/chief/*.json`, `passes:false`, unrun) — pending a run, not merged, of which 1 **[CORRECTED 2026-08-25 — these merged; see the reconciliation block at the top of this file.]**
   parked. Records in `tasks/chief/completed/`.
 - **Ralph:** product PRD runs (deep-history Phases 11–15) — complete, in `tasks/ralph/completed/`.
 - **ralphy:** earlier product batches (Phases 7–10) — complete, archived under `docs/archive/ralphy/`.
 - **24 proposed tasklists** (`chief/100`–`chief/124`) back the planned Phases A–D + the Ongoing
-  cadence above — **all authored** (`tasks/chief/*.json`, `passes:false`, unrun); they are numbered
+  cadence above — **all authored** (`tasks/chief/*.json`, `passes:false`, unrun); they are numbered **[CORRECTED 2026-08-25 — these merged; see the reconciliation block at the top of this file.]**
   above the merged run. `113` is the Phase-B *population run* (the adapters `106`–`109`/`118` only
   build), `114`/`115` carry the cross-repo insimul/lugh seams, `116` the annual DOI cadence.
 - **The D4 reconciliation (2026-08-11)** added `117` (licence tiering at ingest — the head of the
