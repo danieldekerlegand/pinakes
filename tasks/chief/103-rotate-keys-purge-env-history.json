@@ -15,28 +15,32 @@
   "userStories": [
     {
       "id": "US-1",
-      "title": "Rotate the exposed credentials (human-only)",
+      "title": "Confirm the third-party key is revoked, and stop shipping keys to the browser",
       "description": "Rotate the exposed Gemini/Google-Translate API keys out of band and confirm the old keys are revoked.",
       "acceptanceCriteria": [
-        "The exposed Gemini and Google-Translate keys are rotated in the provider console and the old keys are confirmed revoked (verified out-of-band, recorded in the security note).",
-        "The new keys are supplied only via environment/secret store — never committed — and the app reads them from the environment as before.",
-        "A short SECURITY/rotation note records that rotation happened, when, and by whom (no secret values in the note)."
+        "Confirm out-of-band that the exposed `GEMINI_API_KEY` has been disabled or deleted by the team that owns it. This repo cannot revoke it and must not assume it was — record who confirmed and when.",
+        "`VITE_GEMINI_API_KEY` is REMOVED, not re-pointed. Vite inlines any `VITE_`-prefixed variable into the client bundle at build time, so that key was reachable from the browser as well as from git history. Re-issuing a key under that prefix republishes it on the next build.",
+        "The Gemini call is made server-side only. `generate.py` already calls the API from the engine; the browser must not hold a key at all.",
+        "Any replacement key is issued on an account this project owns, supplied via environment or secret store, and never committed. `.env.example` keeps empty placeholders.",
+        "Decide and record whether the localhost Neo4j/Postgres passwords are reused anywhere else. If they are unique to a local dev stack, say so and close it — do not rotate reflexively."
       ],
       "passes": false,
       "notes": "Human-only: credential rotation is out-of-band. Parked so chief never runs it autonomously."
     },
     {
       "id": "US-2",
-      "title": "Purge .env from git history + harden ignores (human-only)",
+      "title": "Purge .env from history — a third party's credential must not stay published here",
       "description": "Rewrite git history to remove the committed `.env`, force-push, and harden the repo so a secret file cannot be re-committed.",
       "acceptanceCriteria": [
-        "`.env` is removed from the entire git history (git-filter-repo/BFG) and the rewritten history is force-pushed after coordinating with collaborators.",
-        "`.gitignore` covers `.env`/secret files and a committed-secret guard (pre-commit or CI scan) is in place so it cannot recur.",
-        "`git log --all -- .env` returns nothing after the rewrite."
+        "`.env` is removed from all four commits with `git filter-repo` (or BFG) and the rewritten history is force-pushed, AFTER coordinating with anyone holding a clone.",
+        "Scope is exactly `.env`. The working tree was verified clean on 2026-08-25 — no key, no service account, no OAuth client id, no project id — so nothing else needs scrubbing and a broader rewrite would only add risk.",
+        "Refs are backed up before the rewrite so it is reversible until the force-push is confirmed good.",
+        "Record honestly what the purge does NOT achieve: clones and forks retain the blob, and GitHub may serve unreferenced objects by SHA for a period. This cleans the repo's record; the revocation in US-1 is what ends the exposure.",
+        "`.gitignore` coverage and `.github/workflows/secret-scan.yml` are confirmed still in place — both were verified working on 2026-08-25 (the scanner fired on a commit that day)."
       ],
       "passes": false,
       "notes": "Human-only: history rewrite + force-push require operator judgement and coordination."
     }
   ],
-  "parkedReason": "human-only, DECIDED 2026-08-25 — sequence matters. Both stories are human-only by construction: no agent should hold production credentials or rewrite published history. VERIFIED 2026-08-25: this repo is PUBLIC and all four `.env`-bearing commits (b5ea7fd3, c456b78a, f9209f9d, a58d599a) are ON ORIGIN, so the keys have been publicly reachable and GitHub is crawled continuously by credential scanners. Assume they are known.\n\nOPERATOR DECISION 2026-08-25: rotate, THEN purge history. Do them in that order and do not collapse them — rotation alone ends the exposure, and a purge without rotation ends nothing, because forks, clones and GitHub's own unreferenced-object retention can still surface the blob.\n\nUS-1 first, alone: rotate and revoke in the provider console, confirm the old keys are dead out-of-band, supply the new ones only via environment/secret store. Nothing else is urgent once this is done — the remaining work becomes hygiene rather than exposure.\n\nUS-2 after, with eyes open on what a rewrite does and does not achieve: `git filter-repo` + force-push removes the blobs from reachable history, but anyone holding a clone keeps them, forks keep them, and GitHub may serve unreferenced objects by SHA for a period. Coordinate before force-pushing. The point of US-2 is a clean record, NOT the security fix — US-1 is the security fix.\n\nAlready in place and working: `.gitignore` covers `.env`, and `.github/workflows/secret-scan.yml` fires on commit (observed 2026-08-25). Those prevent recurrence and do nothing about history."
+  "parkedReason": "human-only, SCOPE CORRECTED 2026-08-25. This repo is PUBLIC and all four `.env`-bearing commits (a58d599a, f9209f9d, c456b78a, b5ea7fd3) are ON ORIGIN, exposed continuously since 2026-02-06.\n\nWHAT WAS ACTUALLY EXPOSED — the original description was wrong in both directions:\n  * ONE real credential: `GEMINI_API_KEY`, 39 chars, `AIza` prefix — a genuine Google API key, the same value in `VITE_GEMINI_API_KEY`, unchanged across all four commits.\n  * `GOOGLE_TRANSLATE_API_KEY` and `MERRIAM_WEBSTER_API_KEY` were literally `none` — NEVER SET. Rotating them is wasted effort; the original description named Translate as exposed and it was not.\n  * `DATABASE_URL` (postgresql, localhost:5432) and `NEO4J_PASSWORD`/`NEO4J_AUTH` (bolt://localhost:7687) were exposed. Both point at localhost so the services are unreachable from outside, but the password strings are public — rotate ONLY if either is reused elsewhere.\n\nWHY THE PURGE IS NOW AN OBLIGATION, NOT TIDINESS: the operator established 2026-08-25 that the Gemini key belonged to a COMMERCIAL PROJECT THEY ARE NO LONGER ASSOCIATED WITH. It is a third party's credential published in this repo's public history. Revocation is being handled by that team; removing it from this history is this repo's own responsibility and is not optional.\n\nSCOPE IS SMALL AND BOUNDED: the working tree is CLEAN — no `AIza` key, no service-account email, no OAuth client id anywhere in current code, and `.env.example` carries empty placeholders. No project id was ever committed; the key string is the only identifier. So the purge is `.env` alone, in four commits.\n\nSTILL HUMAN-ONLY: no agent should rewrite published history or force-push. Coordinate first — clones and forks keep the blob, and GitHub may serve unreferenced objects by SHA for a period, so the purge cleans this repo's record rather than un-publishing the value.\n\nNOT IN SCOPE: removing the Gemini integration. `engine/src/pinakes_engine/acquire/generate.py` is live (three non-test importers) and stays. Any future pinakes key is a NEW key on an account this project owns."
 }
