@@ -31,7 +31,9 @@ Translation is proxied server-side. The client calls **`POST /api/translate`** w
 
 **Config:** `.env.example` declares `GOOGLE_TRANSLATE_API_KEY` (server) and the old `VITE_GOOGLE_TRANSLATE_API_KEY` was **removed**. Never reintroduce a `VITE_`-prefixed translate var.
 
-**Regression guard:** `server/security/translate-proxy.test.ts` asserts (1) `.env.example` has no `VITE_GOOGLE_TRANSLATE*`, and (2) no `web/` source references a translate key or the raw `translation.googleapis.com` endpoint.
+**Regression guard:** `scripts/no-client-side-keys.test.ts` asserts (1) `.env.example` declares no `VITE_`-prefixed provider key, (2) no `web/` source references one, and (3) no `web/` source calls a provider endpoint directly. It covers **Gemini, Translate and Merriam-Webster**, not translate alone.
+
+> **Corrected 2026-08-25.** This section previously cited `server/security/translate-proxy.test.ts`. That file did not exist — there is no `server/security/` directory in this repository, and no test anywhere asserted on `VITE_` prefixes. The posture it described was real and had been applied; nothing enforced it. A documented guard that is absent is worse than an undocumented gap, because a reader stops looking. The guard now exists, runs under `npm test`, and has been shown to fail: planting `import.meta.env.VITE_GEMINI_API_KEY` under `web/src/` turns it red and names the file.
 
 ## Secret scanning (US-003)
 
