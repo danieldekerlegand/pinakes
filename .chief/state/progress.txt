@@ -137,3 +137,62 @@ for. Resolving them needs a per-row content-provenance judgement against the com
 - **US-3's guard has real material to bite on**: 578 rows that carry an anchor and are NOT
   CC0-1.0, and 1,965 that are CC0-1.0 and carry none. A planted violation can be made by
   flipping either.
+
+---
+
+## US-3 — Record original work as its own category, and gate the rule so it cannot widen (done)
+
+Added `scripts/original-work-guard.ts` (pure `findLicenseViolations(lexiconsDir)` +
+`justifyDedication` + CLI that exits non-zero naming every offender) and
+`scripts/original-work-guard.test.ts` (26 tests). Extracted `resolveRowLicense` +
+`fileLicenseFor` out of `backfill-lexicon-licenses.ts`'s `backfillFile` loop **unchanged**
+(the `license` param went away — it was `LICENSE_BY_FILE[file] ?? UNKNOWN_LICENSE` at both
+call sites). Wrote the ATTRIBUTION.md section and a `scripts/CLAUDE.md` section.
+
+**AC1 — the category.** `docs/explanation/ATTRIBUTION.md` §"Original work (no upstream) —
+dedicated `CC0-1.0` (tasklist 140, 2026-08-27)", placed after the licence-admission section
+and before the per-domain third-party tables, deliberately apart from them. States the
+3-clause rule, the date, 1,965 dedicated / 578 still fail-closed, the 14,470 + 4,007 + 578
+arithmetic, why a citation is not an upstream, and links the derivation + audit. **No ids.**
+
+**AC2 — the guard.** The invariant is *"no row may carry `CC0-1.0` without a justification"*,
+with exactly three: the original-work rule, a **public-domain upstream** (Wikidata QID *and*
+`wikidata.org/entity/` `source_url` — the same pair the backfill demands), or a documented CC0
+`LICENSE_BY_FILE` entry (none today, asserted rather than assumed). Live corpus: 18,928 rows /
+24 lexicons, 4,007 CC0-1.0 = **1,965 original-work + 2,042 public-domain-upstream, 0
+unjustified**, and the original-work count is asserted equal to the committed report's
+derived-set size. Planted violations: a conformant fixture passes, then the same corpus fails
+on (a) a planted `glottocode`, (b) a planted `source: glottolog`, (c) a dedication inside
+`religions.tsv`; plus a plant in a **copy of the real `civilizations.tsv`** (89 original-work
++ 81 Wikidata → exactly 1 violation, 88/81 after).
+
+**AC3 — fail-closed untouched.** `resolveRowLicense` now proves the stance instead of a
+comment: undocumented file + blank ⇒ `unknown`; bare QID with no entity URL ⇒ `unknown`; a
+stored value is never overwritten. `LICENSE_BY_FILE` asserted to be exactly the 8 documented
+files *and disjoint from every file the dedication touched*. The engine's all-rights-reserved
+treatment is untouched (`engine/tests/test_license_gate.py` + `test_license_class.py`, 21
+passed).
+
+Gate: `CHIEF_BASE_BRANCH=main .chief/verify.sh` **PASS** — check + check:scripts clean, vitest
+**2880 passed / 8 skipped (152 files)**, doc-links 14 dead vs 14 on main.
+
+### Learnings for future iterations
+
+- **A licence guard must admit the upstream that is already permissive.** The tempting
+  invariant "a CC0 row carries no anchor" is false here: 2,042 Wikidata rows are CC0
+  *because* they are anchored. Asking "what justifies this claim?" instead of "does this look
+  hand-authored?" is what makes the check both sound and non-vacuous.
+- **Guard the claim, never the abstention.** Failing an *undedicated* originally-authored row
+  would have made the `unknown` sentinel unusable for the next unverified upstream — the two
+  ACs would have contradicted each other. That direction belongs to
+  `dedicate-original-work.ts --check` (a to-do list), not to the guard (a breach detector).
+- **Plant the violation in real bytes.** A checker only ever run against a conformant corpus
+  is indistinguishable from `return []`. Each test here builds the conformant case, asserts
+  0, mutates one cell, asserts the same call fails *and names that row*.
+- **Extract, don't re-describe.** AC3's "keeps its documented stance" could have been a grep
+  for a comment; pulling `resolveRowLicense` out of the loop verbatim turned it into three
+  behavioural assertions for ~15 lines of churn and no behaviour change.
+- The 578 glottocode-anchored sentinel rows survive the whole tasklist by design. Resolving
+  them needs a per-row content-provenance judgement against `scripts/data/glottolog-*.tsv`
+  (Glottolog's content ⇒ CC-BY-4.0 with attribution, vs a cross-reference on a hand-curated
+  row ⇒ CC0) — a separate tasklist, and the guard already tolerates either outcome.
