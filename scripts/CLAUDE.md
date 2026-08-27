@@ -875,6 +875,33 @@ rows are unanchored is wrong — see the US-1 section above).
   belongs in the store. The manifest is absent today, so the TSVs are the authority and
   `export-for-engine.ts`'s own `assertStoreExportUnchanged` stays inert.
 
+## Original-work guard — `original-work-guard.ts` (140 US-3)
+
+The check that keeps the dedication above from widening. **No row may carry `CC0-1.0`
+without a justification**, and exactly three do: the original-work rule (`isOriginalWork`), a
+public-domain upstream (a `wikidata_qid` **with** a `wikidata.org/entity/` `source_url` — the
+same pair `backfill-lexicon-licenses.ts` requires before it stamps CC0), or a documented CC0
+`LICENSE_BY_FILE` entry (none today). Run `npx tsx scripts/original-work-guard.ts`; it exits
+non-zero and names every offending row. `scripts/original-work-guard.test.ts` runs it over the
+live corpus (0 violations, 1965 original-work + 2042 public-domain-upstream) and over planted
+breaches, including one made in a copy of the real `civilizations.tsv`.
+
+- **A licence guard has to admit the upstream that is already CC0.** "A CC0 row carries no
+  anchor" is the tempting invariant and it is wrong here: 2,042 Wikidata-acquired rows are
+  legitimately CC0 *because* they are anchored. The check is therefore "what justifies this
+  claim?", not "does this row look hand-authored?".
+- **Guard the claim, never the abstention.** The guard ignores `unknown` rows entirely. Failing
+  an undedicated originally-authored row would make the fail-closed sentinel unusable for the
+  next unverified upstream — that direction is `dedicate-original-work.ts --check`, a to-do
+  list rather than a breach.
+- **Plant the violation in real bytes.** A checker that only ever sees a conformant corpus is
+  indistinguishable from `return []`. Each guard test builds the conformant case, asserts it
+  passes, then mutates one cell and asserts the same call fails and names that row.
+- **`resolveRowLicense` (in `backfill-lexicon-licenses.ts`) is the fail-closed default made
+  testable.** It was extracted from `backfillFile`'s loop unchanged, so the stance a new row
+  meets — undocumented file + no Wikidata entity URL ⇒ `unknown` — is asserted rather than
+  read out of a comment.
+
 ## Curated-spine delta report — `curated-spine-delta-report.ts` (119 US-1)
 
 The audit D4(a)'s retirement decision is made ON: every row of `languages.tsv` and
