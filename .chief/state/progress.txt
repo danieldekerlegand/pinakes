@@ -1,116 +1,67 @@
-# Chief Progress — 123-derived-read-index-rebuild
-Started: Fri Aug 21 22:24:43 CDT 2026
+# Chief Progress — 140-original-work-license-resolution
+Started: Thu Aug 27 00:50:57 CDT 2026
 ---
 
-## US-1 — Rebuild Neo4j and DuckDB from the Wikibase store, reproducibly
+## Codebase Patterns
 
-Implemented `pinakes_engine rebuild-indexes`, which consumes a JSON Wikibase statement
-snapshot and writes deterministic Neo4j TSV and DuckDB projections plus a measured
-`rebuild-report.json`. Added statement qualifiers to the import model and retained rank,
-qualifiers, and references in both projections; DuckDB exposes `active_statements` with
-deprecated ranks excluded. Added deterministic count/fingerprint tests and the rebuild
-runbook at `docs/explanation/derived-read-index-rebuild.md`.
+- **Report scripts are a house pattern**: pure builder over a lexicons dir + thin
+  `writeReport`, two committed artifacts (`docs/reference/<name>.json` +
+  `docs/explanation/<name>.md`), and a test that asserts both equal a fresh build against
+  the live corpus. See `corpus-tier-report.ts`, `curated-spine-delta-report.ts`, and now
+  `original-work-report.ts`. Any data change must regenerate every one of them.
+- **`.wikibase-export.json` is ABSENT from `data/source/lexicons/`** (checked this run), so
+  `assertStoreExportUnchanged` is inert and the TSVs are the authoritative write path.
+  Re-check at the top of US-2 rather than trusting this note.
+- **`_license_partition` (engine `orchestrate/package.py`) counts `nodes/*.tsv` ONLY.** The
+  4,842 `unknown` edge rows never reach `records_by_license`, so US-2's AC3 is a
+  nodes-only claim.
+- Run the gate as `CHIEF_BASE_BRANCH=main .chief/verify.sh` **after committing** — it
+  diffs `main...HEAD`, so on an uncommitted tree it reports "no diff vs main" and exits 0.
 
-Learnings for future iterations: the Wikibase snapshot is the store boundary; index
-artifacts must be rebuilt from that boundary rather than TSV. Keep wall-clock measurement
-out of content fingerprints, and preserve deprecated statements in the audit table while
-filtering them only in the explicit active view.
+---
 
-## US-2 — The atlas read path is unchanged and no slower
+## US-1 — Derive the originally-authored set mechanically, and audit it (done)
 
-Added `docs/reports/derived-read-index-us2.md` with the parity protocol, the committed
-five-query benchmark table, the 2× regression threshold, and the explicitly enumerated
-149-vs-150 Neo4j relationship-collapse divergence. The full API suite passed (2,123
-passed); TypeScript checks, service Ruff/mypy, and `smoke:graph` (graceful stack-down
-skip) were clean. Generating the ignored canonical export did not make the browser run
-fully green: Playwright observed 34 passed / 4 skipped / 3 failed because the expected
-Mandarin detail and 45-artifact probes are absent from this checkout, and Docker is not
-available for the populated rebuilt-graph run. US-2 remains intentionally unmarked.
+Added `scripts/original-work-report.ts` (pure `buildOriginalWorkReport(lexiconsDir)` +
+`renderMarkdown` + `writeReport`), `scripts/original-work-report.test.ts` (23 tests), the two
+committed artifacts, and a `scripts/CLAUDE.md` section.
 
-Learnings for future iterations: `build/corpus` is generated and ignored, but e2e content
-probes depend on the generated corpus matching the checked-in fixture assumptions;
-rebuild it before diagnosing browser failures. A populated-graph verification still
-requires Docker/Neo4j, not merely the API server.
+**The rule** (`isOriginalWork(row, file)`): the file has no documented single upstream
+(`LICENSE_BY_FILE`), `source == "pinakes"` (`rowSourceId` falls back to `EXPORT_SOURCE` for a
+lexicon row, which has no `source` column), and no external provenance anchor
+(`PROVENANCE_ANCHORS` = wikidata_qid / getty_id / tgn_id / pleiades_id / glottocode /
+source_url / retrieved_at).
 
-## US-2 — The atlas read path is unchanged and no slower (completed)
+**Measured, and where the tasklist description is WRONG.** The description asserts all 2,543
+sentinel rows are unanchored ("0 carrying any of ..."). They are not:
 
-Made the graph UI browser probes accept the API's canonical “Mandarin Chinese” label
-while retaining the real-language detail assertion, and made the museum capability
-assertion account for optional media-manifest models. Updated the committed report with
-the passing browser result: 37 passed and 4 skipped; the skips are the populated-graph
-branch because Docker/Neo4j is unavailable. API verification remained 2,123 passed,
-and smoke:graph recorded 3 passed / 7 skipped.
+- in scope: **2,543** rows / 21 lexicon files / 16 canonical node types — reproduces the
+  published `corpus-42989db982ad` figure exactly, and 2,543 of 2,543 are `source: pinakes`;
+- **1,965** satisfy the rule (the derived set), **578 do not** and keep the sentinel;
+- all 578 carry a `glottocode`; 24 of those also carry a Glottolog `source_url` +
+  `retrieved_at`. They are `INGESTED_OVERLAY` rows in `families.tsv` (206) and
+  `languages.tsv` (372) — Glottolog is `CC-BY-4.0` and owed attribution, so dedicating them
+  CC0 would drop a duty the licence imposes. Fail-closed is correct here;
+- citations: **480** in scope carry a `sources` cell, of which **456** are in the derived set
+  (the other 24 are the Glottolog-anchored language rows) — so the description's 480 is right
+  about the population and wrong about the derived set.
 
-Learnings for future iterations: browser probes must derive assertions from the live
-API projection and distinguish optional media overlays from the TSV-backed base corpus;
-otherwise a legitimate read-path result can be reported as a UI failure.
-
-## US-3 — Indexes are disposable, and everything says so (completed)
-
-Documented the authority order and operational lifecycle in `docs/explanation/derived-read-index-rebuild.md`,
-including scheduled/on-demand rebuilds, updater-lag stale detection, and drop-and-rebuild recovery.
-Updated engine integration, root/engine/Neo4j guidance, and the populated-graph runbook to identify
-Neo4j and DuckDB as derived read-indexes. The documented API write-path guard returned no index writes.
-
-Learnings for future iterations: keep local graph bring-up explicitly framed as compatibility smoke
-infrastructure; production freshness and recovery are governed by the Wikibase snapshot checkpoint,
-not by index timestamps or incremental repairs.
-
-## US-1 — Prove the rollback before flipping the authority
-
-Implemented `scripts/wikibase-rollback.ts` and its two-test rehearsal. The fixture store
-projects deterministically to TSV, the legacy `buildExport` path runs against that TSV,
-and TSV -> store preserves both QID-anchored and alias-minted csids, provenance, and
-licence. The report explicitly names statement references, qualifiers, and ranks as the
-fields the TSV format cannot carry. Added the documented `bun run wikibase:rollback`
-command, rollback runbook instructions, and the decision record's point-of-no-return and
-90-day support boundary. Updated the agent invariant to describe the rollback-safe
-migration authority.
-
-Verification observed: `bun run test scripts/wikibase-rollback.test.ts` — 2 passed;
-`bun run check:scripts` — green; `uv run --all-packages pytest -q
-engine/tests/test_wikibase_import.py` — 3 passed; `git diff --check` — clean.
+**Consequence for US-2/US-3**: US-2's AC3 arithmetic cannot hold as written. Dedicating the
+derived set gives 14,470 CC-BY-4.0 + (2,042 + 1,965 = ) 4,007 CC0-1.0 + **578 unknown** =
+19,055, and `records_by_class` will still show `unknown`. Resolving the 578 is a *separate*
+judgement (they look like CC-BY-4.0 Glottolog, not CC0) and is not what US-2 authorises.
+Report the honest figures; do not widen the rule to reach a round number.
 
 ### Learnings for future iterations
 
-The legacy exporter accepts an isolated lexicon directory, so rollback rehearsal can run
-without Docker or a live Wikibase. Keep store-only statement metadata explicit in the
-projection report rather than silently flattening it into TSV.
-
-## US-2 — Writes go to the store; TSV becomes import/export only
-
-Added `scripts/wikibase-store.ts` and the `wikibase:export` command as the explicit
-store-to-TSV projection. It emits deterministic lexicon files and a `.wikibase-export.json`
-SHA-256 manifest. `export-for-engine` validates that manifest whenever it consumes a store
-projection, so a hand edit or missing generated file fails closed instead of being absorbed.
-Added hermetic tests for deterministic output and edit detection, and documented the cutover
-projection command in the Wikibase import runbook.
-
-Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; `bun run check:scripts`
-— green; full TS suite — 2,808 passed / 8 skipped; `git diff --check` — clean.
-
-### Learnings for future iterations
-
-Keep integrity checking in a dependency-free helper to avoid the existing rollback/export
-module cycle. Generated projection directories are detected by their manifest, preserving
-pure fixture-directory behavior while protecting release and engine consumers.
-
-## US-3 — Every document that states the authority now states the new one
-
-Replaced the TSV-first guidance with Wikibase-canonical guidance across `CLAUDE.md`,
-`ROADMAP.md`, `docs/reference/canonical-schema.md`, `docs/explanation/ATTRIBUTION.md`,
-`docs/explanation/engine-integration.md`, and related engine/agent documentation. The
-canonical schema now describes store admission and deterministic TSV projection; the
-roadmap and decision record mark Phase D shipped. The decision records the 2026-08-21
-cutover on Wikibase Suite 7.1.0/QLever v0.5.48 at 19,055 nodes and 17,532 edges.
-
-Verification observed: `CHIEF_BASE_BRANCH=main .chief/verify.sh` — PASS; full TS suite —
-2,808 passed / 8 skipped; `git diff --check` — clean; repo-wide authority search found no
-stale TSV corpus source-of-truth assertion.
-
-### Learnings for future iterations
-
-Authority documentation must distinguish the canonical Wikibase store from the deterministic
-TSV projection and from disposable Neo4j/DuckDB read-indexes. Historical task descriptions may
-retain migration wording, but active agent guidance and architecture/runbook docs must describe
-the post-cutover direction.
+- **Key a relicensing rule on provenance, never on the licence it is about to rewrite.** The
+  first draft scoped the derivation to "rows at the sentinel"; that set empties itself the
+  moment US-2 runs, taking the report and US-3's guard with it. The rule now ignores
+  `license` entirely and prints a `byLicense` breakdown beside the set, so the same
+  derivation reads correctly before and after the dedication.
+- **`glottocode` is a real upstream anchor, not a cross-reference.** It is what excludes 554
+  rows that carry nothing else. Verify a claim like "0 rows carry an anchor" against the
+  data before building on it — at the *exported corpus* level only 24 rows fail (the export
+  header has no `glottocode` column at all), which is probably how the description's figure
+  was arrived at.
+- **`bun run test` is 8s for the whole 2,839-test suite** — no reason to scope it.

@@ -814,6 +814,35 @@ The JSON is asserted against the live corpus by `scripts/lib/data-quality-scorer
 `@contracts/trust-tier` (`classifyTrustTier`, the TS mirror of pinakes-engine's `orchestrate/tiers.py`);
 the report tracks **auto-admission readiness** (the whole curated corpus is `graphTier: curated`).
 
+## Original-work derivation (140 US-1)
+
+`original-work-report.ts` establishes which node rows are **original work** — authored here,
+not taken from a provider — so the fail-closed `unknown` sentinel can be resolved row-level
+rather than file-level. Emits `docs/reference/original-work-report.json` +
+`docs/explanation/original-work-report.md`, both pinned against the live corpus by
+`scripts/original-work-report.test.ts`. **Re-run `npx tsx scripts/original-work-report.ts`
+after any node-lexicon change that moves a `license` cell or a provenance anchor**, or that
+test fails.
+
+Two rules here generalise to any "which rows may we relicense?" curation:
+
+- **Key the rule on provenance, never on the licence it is about to change.** The obvious
+  formulation — "rows at the sentinel with no anchor" — answers *nothing* the moment the
+  dedication rewrites those cells, so the report goes vacuous and the guard has nothing left
+  to check. `isOriginalWork(row, file)` reads `source`, the anchor columns and
+  `LICENSE_BY_FILE` only; the stored licence appears as a `byLicense` breakdown beside the
+  set, which is the part that legitimately moves.
+- **`LICENSE_BY_FILE` membership is itself an anchor.** A file with one documented upstream
+  is established provenance for every row in it, anchor columns or not, so clause 1 scopes
+  those files out whole. Conversely a file-level assignment is the wrong instrument for the
+  remainder: 13 of the 16 affected node types are mixed.
+
+`PROVENANCE_ANCHORS` spans the union of both row forms on purpose — `glottocode` exists only
+in the lexicon TSVs and `getty_id`/`tgn_id`/`pleiades_id` only in the canonical export header —
+so the same predicate reads a `data/source/lexicons/*.tsv` row and a `build/corpus/nodes/*.tsv`
+row identically. Likewise `rowSourceId` falls back to `EXPORT_SOURCE` for a lexicon row (which
+has no `source` column, because the curated corpus *is* that source).
+
 ## Curated-spine delta report — `curated-spine-delta-report.ts` (119 US-1)
 
 The audit D4(a)'s retirement decision is made ON: every row of `languages.tsv` and
