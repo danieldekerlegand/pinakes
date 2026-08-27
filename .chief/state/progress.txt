@@ -65,3 +65,75 @@ Report the honest figures; do not widen the rule to reach a round number.
   header has no `glottocode` column at all), which is probably how the description's figure
   was arrived at.
 - **`bun run test` is 8s for the whole 2,839-test suite** — no reason to scope it.
+
+---
+
+## US-2 — Dedicate the set CC0-1.0 through the authoritative write path (done)
+
+Added `scripts/dedicate-original-work.ts` (pure `planDedication(lexiconsDir)` +
+`applyDedication` + `--check` gate mode) and `scripts/dedicate-original-work.test.ts`
+(15 tests). Applied it: **1,965 licence cells across 21 lexicons, `unknown` → `CC0-1.0`**.
+Regenerated `original-work-report.{json,md}` and `corpus-tier-report.{json,md}`; updated the
+two live-corpus assertions in `original-work-report.test.ts` that the dedication legitimately
+moves; documented the script in `scripts/CLAUDE.md`.
+
+**Byte proof for AC1.** `git diff --numstat` = 21 files, 1965 added / 1965 deleted; `git diff
+-U0` piped through a cell-comparer gives 1,965 changed line pairs, **each differing in exactly
+one cell**, and the set of value transitions is the single pair `('unknown','CC0-1.0')`. Zero
+lines moved outside the derived set, so the 16,365 upstream-licensed rows sitting in the 13
+mixed canonical node types are untouched (the description's 16,492 is 16,365 measured; 14
+mixed *lexicon files* holding 14,248 licensed rows, which is the same fact counted the other
+way).
+
+**AC2.** `.wikibase-export.json` still absent → TSVs are the authority. `bun run
+scripts/export-for-engine.ts` completed (19,055 nodes + 17,532 edges) and
+`assertStoreExportUnchanged` did not fire. The new script has its own
+`assertWritableLexicons`, which refuses a store-generated lexicons dir *before writing
+anything* — the other branch of AC2, covered by a test rather than by a promise.
+
+**AC3 is arithmetically impossible as written, and is reported honestly.** Regenerated corpus:
+
+| | before | after |
+|---|---:|---:|
+| `CC-BY-4.0` | 14,470 | 14,470 |
+| `CC0-1.0` | 2,042 | **4,007** |
+| `unknown` | 2,543 | **578** |
+
+`records_by_class`: attribution 14,470, public-domain 4,007, unknown 578. The AC's "0 unknown /
+4,585 CC0" assumed all 2,543 sentinel rows are original work; US-1 measured 1,965. **The
+corpus went from 13.3% unresolved to 3.0%.**
+
+**Why the 578 were NOT also resolved, having looked at it properly.** They are worth 0 unknown
+if resolved CC-BY-4.0, which is what AC3's "only attribution and public-domain" would allow.
+I checked the evidence and stopped: `docs/explanation/ATTRIBUTION.md` (§"Committed Glottolog
+extracts", 119 US-1) says a `languages.tsv` row is field-mixed — "coordinates come from
+Glottolog and carry its CC-BY-4.0 citation; endonyms, speaker [counts] ... are curated by
+pinakes and carry their own". So a glottocode on one of these rows may be an *enrichment
+cross-reference* attached to a hand-curated row, not evidence Glottolog authored its content.
+CC0 would drop an attribution duty if the content is Glottolog's; CC-BY-4.0 would credit
+Glottolog for rows this project wrote. Neither is established, which is what fail-closed is
+for. Resolving them needs a per-row content-provenance judgement against the committed
+`scripts/data/glottolog-*.tsv` extracts — a separate story, not a line in this one.
+
+### Learnings for future iterations
+
+- **A row-level relicensing writes LINES, not rows.** `applyDedication` puts every unnamed line
+  back as the *original string* and rebuilds only the named line's one cell. A
+  parse→object→serialise round trip is where a TSV silently loses a trailing empty cell or
+  flips a `\r`, and "rows outside the set moved" is precisely the failure mode the story
+  exists to prevent. Writing it as a line rewriter made the byte proof a formality instead of
+  a hope.
+- **US-1's licence-blind rule paid off exactly as predicted.** After the dedication the
+  derivation still returns the same 1,965 / 578 / 456; the *only* thing that moved in the
+  committed report was one `byLicense` cell. A sentinel-keyed rule would have gone vacuous here
+  and taken US-3's guard with it.
+- **`scripts/export-for-engine.ts` is not greppable with plain `grep`** — the file contains a
+  byte sequence that makes `file(1)` call it `data`, so `grep` silently reports no match and
+  exits 1. Use `grep -a`. Cost me two confused round trips.
+- **`_license_partition` is importable for a one-line check**: `uv run --all-packages python -c
+  "from pinakes_engine.orchestrate.package import _license_partition; ..."` over
+  `Path('build/corpus')` reproduces the published manifest's licence block without packaging
+  anything.
+- **US-3's guard has real material to bite on**: 578 rows that carry an anchor and are NOT
+  CC0-1.0, and 1,965 that are CC0-1.0 and carry none. A planted violation can be made by
+  flipping either.
