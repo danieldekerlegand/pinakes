@@ -70,7 +70,66 @@ function isWikidataRow(headers: readonly string[], cells: readonly string[]): bo
   );
 }
 
-function backfillFile(file: string, license: string): number {
+/**
+ * The licence a file's rows inherit when nothing row-level overrides it: the
+ * documented single upstream, else the fail-closed sentinel.
+ *
+ * The `??` is the whole fail-closed stance in one operator — a file nobody has
+ * documented gets `unknown`, never the curated corpus default. 140's original-work
+ * curation resolves rows *out* of that sentinel by provenance
+ * (`original-work-report.ts`), and deliberately did not widen this map: 13 of the
+ * 16 affected node types are mixed, so a file-level entry would relicense
+ * thousands of upstream-sourced rows.
+ */
+export function fileLicenseFor(file: string): string {
+  return LICENSE_BY_FILE[file] ?? UNKNOWN_LICENSE;
+}
+
+/**
+ * Pure: the `license` cell one row should end up with, given the file's licence
+ * and the row's own provenance. Returns `existing` unchanged when no rule applies
+ * — an already-stamped cell is never overwritten.
+ *
+ * The order is the policy:
+ *
+ *   1. a media asset keeps its per-asset terms, SPDX-normalised;
+ *   2. a row in an undocumented file that is Wikidata-anchored (QID **and**
+ *      entity URL) is CC0 — Wikidata is public domain;
+ *   3. an unstamped row inherits the file licence, which for an undocumented file
+ *      is the fail-closed sentinel;
+ *   4. otherwise the stored value stands.
+ *
+ * Rule 3 is what "a new row with no established licence still gets `unknown`"
+ * means mechanically, and `scripts/original-work-guard.test.ts` drives it.
+ */
+export function resolveRowLicense(args: {
+  readonly file: string;
+  readonly headers: readonly string[];
+  readonly cells: readonly string[];
+  readonly existing: string;
+  readonly rowIndex: number;
+}): string {
+  const { file, headers, cells, existing, rowIndex } = args;
+  const license = fileLicenseFor(file);
+  if (file === "media-assets.tsv" && existing !== "") {
+    return (
+      MEDIA_LICENSE_NORMALIZATION[existing] ??
+      MEDIA_LICENSES_BY_ROW[rowIndex] ??
+      (existing.startsWith("CC-") ? existing : UNKNOWN_LICENSE)
+    );
+  }
+  if (
+    license === UNKNOWN_LICENSE &&
+    (existing === "" || existing === UNKNOWN_LICENSE) &&
+    isWikidataRow(headers, cells)
+  ) {
+    return "CC0-1.0";
+  }
+  if (existing === "") return license;
+  return existing;
+}
+
+function backfillFile(file: string): number {
   const filePath = path.join(LEXICONS_DIR, file);
   const text = fs.readFileSync(filePath, "utf8");
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
@@ -87,20 +146,7 @@ function backfillFile(file: string, license: string): number {
     const cells = line.split("\t");
     while (cells.length <= licenseIndex) cells.push("");
     const existing = cells[licenseIndex]?.trim() ?? "";
-    if (file === "media-assets.tsv" && existing !== "") {
-      cells[licenseIndex] =
-        MEDIA_LICENSE_NORMALIZATION[existing] ??
-        MEDIA_LICENSES_BY_ROW[rowIndex] ??
-        (existing.startsWith("CC-") ? existing : UNKNOWN_LICENSE);
-    } else if (
-      license === UNKNOWN_LICENSE &&
-      (existing === "" || existing === UNKNOWN_LICENSE) &&
-      isWikidataRow(headers, cells)
-    ) {
-      cells[licenseIndex] = "CC0-1.0";
-    } else if (existing === "") {
-      cells[licenseIndex] = license;
-    }
+    cells[licenseIndex] = resolveRowLicense({ file, headers, cells, existing, rowIndex });
     return cells;
   });
 
@@ -191,7 +237,7 @@ export function runBackfill(): { files: number; rows: number; unknownRows: numbe
   const files = fs.readdirSync(LEXICONS_DIR).filter((file) => file.endsWith(".tsv")).sort();
   let rows = 0;
   for (const file of files) {
-    rows += backfillFile(file, LICENSE_BY_FILE[file] ?? UNKNOWN_LICENSE);
+    rows += backfillFile(file);
   }
   updateMapping();
   return { files: files.length, rows, unknownRows: countLicenseValue(files, UNKNOWN_LICENSE) };

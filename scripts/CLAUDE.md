@@ -814,6 +814,94 @@ The JSON is asserted against the live corpus by `scripts/lib/data-quality-scorer
 `@contracts/trust-tier` (`classifyTrustTier`, the TS mirror of pinakes-engine's `orchestrate/tiers.py`);
 the report tracks **auto-admission readiness** (the whole curated corpus is `graphTier: curated`).
 
+## Original-work derivation (140 US-1)
+
+`original-work-report.ts` establishes which node rows are **original work** — authored here,
+not taken from a provider — so the fail-closed `unknown` sentinel can be resolved row-level
+rather than file-level. Emits `docs/reference/original-work-report.json` +
+`docs/explanation/original-work-report.md`, both pinned against the live corpus by
+`scripts/original-work-report.test.ts`. **Re-run `npx tsx scripts/original-work-report.ts`
+after any node-lexicon change that moves a `license` cell or a provenance anchor**, or that
+test fails.
+
+Two rules here generalise to any "which rows may we relicense?" curation:
+
+- **Key the rule on provenance, never on the licence it is about to change.** The obvious
+  formulation — "rows at the sentinel with no anchor" — answers *nothing* the moment the
+  dedication rewrites those cells, so the report goes vacuous and the guard has nothing left
+  to check. `isOriginalWork(row, file)` reads `source`, the anchor columns and
+  `LICENSE_BY_FILE` only; the stored licence appears as a `byLicense` breakdown beside the
+  set, which is the part that legitimately moves.
+- **`LICENSE_BY_FILE` membership is itself an anchor.** A file with one documented upstream
+  is established provenance for every row in it, anchor columns or not, so clause 1 scopes
+  those files out whole. Conversely a file-level assignment is the wrong instrument for the
+  remainder: 13 of the 16 affected node types are mixed.
+
+`PROVENANCE_ANCHORS` spans the union of both row forms on purpose — `glottocode` exists only
+in the lexicon TSVs and `getty_id`/`tgn_id`/`pleiades_id` only in the canonical export header —
+so the same predicate reads a `data/source/lexicons/*.tsv` row and a `build/corpus/nodes/*.tsv`
+row identically. Likewise `rowSourceId` falls back to `EXPORT_SOURCE` for a lexicon row (which
+has no `source` column, because the curated corpus *is* that source).
+
+## Original-work dedication — `dedicate-original-work.ts` (140 US-2)
+
+The write half of the curation above: it stamps `CC0-1.0` into the `license` cell of exactly
+the rows `isOriginalWork` claims, replacing the fail-closed `unknown` sentinel. Run it with
+`npx tsx scripts/dedicate-original-work.ts`; `--check` exits non-zero when any claimed row is
+not dedicated, which is the gate form. It applied 1965 rows across 21 lexicons; the 578 the
+rule rejects keep the sentinel, so the corpus reads 14470 `CC-BY-4.0` + 4007 `CC0-1.0` + 578
+`unknown`, not the 0-unknown the 140 description predicted (its premise that all 2543 sentinel
+rows are unanchored is wrong — see the US-1 section above).
+
+- **A row-level relicensing writes LINES, not rows.** `applyDedication` puts every line the
+  plan does not name back **verbatim** — the original string, never a re-serialisation of a
+  parse — and rebuilds only the named line's one cell. A split/join round trip is where a TSV
+  quietly loses a trailing empty cell or flips a `\r`, and "rows outside the set moved" is
+  exactly the failure this kind of change must not have. The proof is mechanical: after the run
+  `git diff -U0` showed 1965 changed line pairs, each differing in one cell, all
+  `unknown` → `CC0-1.0`.
+- **`LICENSE_BY_FILE` is the wrong instrument for a mixed file.** 13 of the 16 affected
+  canonical node types carry licensed rows beside the sentinel ones (`place` 737 beside 476,
+  `language` 547 beside 8151); a file-level entry would have relicensed the 16365 upstream
+  rows sitting in them. If a curation's discriminator varies within a file, it has to be a
+  predicate over rows — and the derivation is the only thing that knows it.
+- **Re-derive, never store the set.** `planDedication` calls `isOriginalWork` on every run, so
+  the dedication and the audit cannot disagree and a row added later is covered without editing
+  a list. It plans only rows not already dedicated, which makes the script idempotent and
+  `--check` meaningful.
+- **The write path is chosen at run time.** `assertWritableLexicons` refuses to touch
+  `data/source/lexicons/` when `.wikibase-export.json` is present — that means the TSVs are a
+  generated store projection and Wikibase is the write authority (chief/124), so the licence
+  belongs in the store. The manifest is absent today, so the TSVs are the authority and
+  `export-for-engine.ts`'s own `assertStoreExportUnchanged` stays inert.
+
+## Original-work guard — `original-work-guard.ts` (140 US-3)
+
+The check that keeps the dedication above from widening. **No row may carry `CC0-1.0`
+without a justification**, and exactly three do: the original-work rule (`isOriginalWork`), a
+public-domain upstream (a `wikidata_qid` **with** a `wikidata.org/entity/` `source_url` — the
+same pair `backfill-lexicon-licenses.ts` requires before it stamps CC0), or a documented CC0
+`LICENSE_BY_FILE` entry (none today). Run `npx tsx scripts/original-work-guard.ts`; it exits
+non-zero and names every offending row. `scripts/original-work-guard.test.ts` runs it over the
+live corpus (0 violations, 1965 original-work + 2042 public-domain-upstream) and over planted
+breaches, including one made in a copy of the real `civilizations.tsv`.
+
+- **A licence guard has to admit the upstream that is already CC0.** "A CC0 row carries no
+  anchor" is the tempting invariant and it is wrong here: 2,042 Wikidata-acquired rows are
+  legitimately CC0 *because* they are anchored. The check is therefore "what justifies this
+  claim?", not "does this row look hand-authored?".
+- **Guard the claim, never the abstention.** The guard ignores `unknown` rows entirely. Failing
+  an undedicated originally-authored row would make the fail-closed sentinel unusable for the
+  next unverified upstream — that direction is `dedicate-original-work.ts --check`, a to-do
+  list rather than a breach.
+- **Plant the violation in real bytes.** A checker that only ever sees a conformant corpus is
+  indistinguishable from `return []`. Each guard test builds the conformant case, asserts it
+  passes, then mutates one cell and asserts the same call fails and names that row.
+- **`resolveRowLicense` (in `backfill-lexicon-licenses.ts`) is the fail-closed default made
+  testable.** It was extracted from `backfillFile`'s loop unchanged, so the stance a new row
+  meets — undocumented file + no Wikidata entity URL ⇒ `unknown` — is asserted rather than
+  read out of a comment.
+
 ## Curated-spine delta report — `curated-spine-delta-report.ts` (119 US-1)
 
 The audit D4(a)'s retirement decision is made ON: every row of `languages.tsv` and

@@ -1,6 +1,6 @@
 # Data Attribution & Licensing
 
-> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-08-27 · **Owner:** pinakes
 
 This document tracks data sources, licenses, and attribution requirements for all datasets used in pinakes.
 
@@ -203,6 +203,57 @@ The existing Wikimedia Commons media rows retain their per-asset terms after SPD
 normalisation (`CC-BY-*` / `CC-BY-SA-*`). A future mixed-source admission must resolve the
 licence before write-back; it must not use `unknown` as a way to bypass the gate.
 
+## Original work (no upstream) — dedicated `CC0-1.0` (tasklist 140, 2026-08-27)
+
+Every source above is a **third party**: someone else's dataset, carrying someone else's
+terms, recorded here so the obligation travels with the rows. This section is the opposite
+category and is deliberately kept apart from those tables — **rows with no upstream at all**.
+They were authored in this repository (hand-curated entries in `settlements.tsv`,
+`civilizations.tsv`, `culture-profiles.tsv`, `battles.tsv` and thirteen more), so their
+copyright is **this project's own**, and on **2026-08-27** it was dedicated `CC0-1.0`: the
+most permissive id available, already in use for the Wikidata-acquired rows, and classified
+`public-domain` by koine's policy and lugh's `LICENSE_CLASSES`.
+
+**The rule, not a list.** A node row is original work when **all three** hold:
+
+1. its lexicon file has no documented single upstream (`LICENSE_BY_FILE` above) — a
+   file-level licence is established provenance for everything inside it;
+2. its acquisition `source` is `pinakes`; and
+3. it carries **no external provenance anchor** — `wikidata_qid`, `getty_id`, `tgn_id`,
+   `pleiades_id`, `glottocode`, `source_url` and `retrieved_at` are all empty.
+
+The set is **derived on every run and never stored**: a hand-maintained list of ids is wrong
+the first time a row is added, and a rule can be re-checked while a list can only be trusted.
+`scripts/original-work-report.ts` is the derivation and
+[`original-work-report.md`](original-work-report.md) /
+[`original-work-report.json`](../reference/original-work-report.json) the committed audit;
+`scripts/dedicate-original-work.ts` writes the licence into exactly that set (row-level — a
+`LICENSE_BY_FILE` entry would have relicensed the upstream-sourced rows sitting beside them in
+13 of the 16 affected node types).
+
+**A bibliographic citation is not an upstream.** 456 rows in the set carry a `sources` cell,
+and they are academic citations ("White 2008; Higham 2002"), not dataset handles: they support
+a hand-authored claim rather than tracing bytes taken from a licensed corpus, and the facts
+they vouch for are not copyrightable. That is the one judgement inside the rule; every cited
+row is listed with its value in the audit so it can be checked rather than trusted.
+
+**What did not move.** 1,965 rows were dedicated; **578 in-scope rows keep the fail-closed
+`unknown` sentinel** because they carry a `glottocode` (24 also a Glottolog `source_url`).
+Whether their content is Glottolog's or merely cross-referenced to it is unresolved — see
+*Committed Glottolog extracts* above for why a `languages.tsv` row is field-mixed — and
+dedicating them CC0 would drop an attribution duty if it is. Fail-closed is exactly for that
+state. The curated corpus therefore reads 14,470 `CC-BY-4.0` + 4,007 `CC0-1.0` + 578 `unknown`
+= 19,055 node records: 13.3% unresolved before, 3.0% after.
+
+**The dedication is gated, so the rule cannot widen.** `scripts/original-work-guard.ts`
+(driven by `scripts/original-work-guard.test.ts`) fails any row carrying `CC0-1.0` that
+nothing justifies — the only justifications are the rule above, a public-domain upstream
+(a Wikidata QID **with** its entity URL), and a documented CC0 file-level upstream. Stamping
+`source: pinakes` on acquired content, or stripping a row's anchor, is a red test rather than
+a silent relicensing. The guard is one-directional by design: it constrains what may *claim*
+the dedication and never penalises a row for declining it, so the fail-closed default is
+untouched for everything else.
+
 ## Core Language Data
 
 | Dataset | Source | License | Notes |
@@ -344,7 +395,10 @@ When adding a new dataset:
 
 ---
 
-*Last updated: 2026-08-19 — Glottography `asher2007world` speaker areas verified `CC-BY-4.0` and
+*Last updated: 2026-08-27 — Original work recorded as its own category and dedicated
+`CC0-1.0` (1,965 rows, row-level, derived by rule); the 578 glottocode-anchored rows keep the
+fail-closed sentinel (tasklist 140).
+2026-08-19 — Glottography `asher2007world` speaker areas verified `CC-BY-4.0` and
 ingested as the `language-range-polygons` source (135 → 3,880 rows), and DBpedia's
 `dbo:influencedBy` pull executed at full scale into the share-alike overlay (0 pairs reconciled
 onto curated rows — the graphs do not intersect; see
