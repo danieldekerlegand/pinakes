@@ -205,7 +205,7 @@
     "byTier": [
       {
         "tier": "core",
-        "rows": 21539
+        "rows": 23504
       },
       {
         "tier": "share-alike",
@@ -221,13 +221,13 @@
       },
       {
         "tier": "unknown",
-        "rows": 133426
+        "rows": 131461
       }
     ],
     "unregistered": [
       {
         "license": "unknown",
-        "rows": 133358
+        "rows": 131393
       },
       {
         "license": "[\"cmn\"]",

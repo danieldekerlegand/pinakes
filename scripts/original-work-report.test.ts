@@ -146,7 +146,9 @@ describe("the derivation against the live corpus", () => {
   const report = buildOriginalWorkReport(LEXICONS_DIR);
 
   it("reproduces the published corpus's unresolved population", () => {
-    // corpus-42989db982ad: 19,055 nodes = 14,470 CC-BY-4.0 + 2,042 CC0-1.0 + 2,543 unknown.
+    // corpus-42989db982ad, as published: 19,055 nodes = 14,470 CC-BY-4.0 + 2,042
+    // CC0-1.0 + 2,543 unknown. Scope is licence-blind, so it is still 2,543 after
+    // 140 US-2 dedicated 1,965 of them (the corpus now reads 14,470 + 4,007 + 578).
     expect(report.scope.rows).toBe(2543);
     expect(report.scope.lexiconFiles).toBe(21);
     expect(report.scope.nodeTypes).toBe(16);
@@ -159,9 +161,12 @@ describe("the derivation against the live corpus", () => {
     expect(report.sourceCheck.rows).toBe(2543);
   });
 
-  it("derives 1,965 originally-authored rows, all still at the sentinel", () => {
+  it("derives 1,965 originally-authored rows, every one dedicated CC0-1.0", () => {
+    // The licence is the ONLY thing 140 US-2's dedication moved here: the rule is
+    // blind to it, so the set, the 578 exclusions and the 456 citations all read
+    // exactly as they did at the sentinel. That invariance is the design working.
     expect(report.originalWork.rows).toBe(1965);
-    expect(report.originalWork.byLicense).toEqual({ unknown: 1965 });
+    expect(report.originalWork.byLicense).toEqual({ [ORIGINAL_WORK_LICENSE]: 1965 });
   });
 
   it("lists the 578 rows that fail the rule instead of assuming there are none", () => {

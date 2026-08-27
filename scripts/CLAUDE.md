@@ -843,6 +843,38 @@ so the same predicate reads a `data/source/lexicons/*.tsv` row and a `build/corp
 row identically. Likewise `rowSourceId` falls back to `EXPORT_SOURCE` for a lexicon row (which
 has no `source` column, because the curated corpus *is* that source).
 
+## Original-work dedication — `dedicate-original-work.ts` (140 US-2)
+
+The write half of the curation above: it stamps `CC0-1.0` into the `license` cell of exactly
+the rows `isOriginalWork` claims, replacing the fail-closed `unknown` sentinel. Run it with
+`npx tsx scripts/dedicate-original-work.ts`; `--check` exits non-zero when any claimed row is
+not dedicated, which is the gate form. It applied 1965 rows across 21 lexicons; the 578 the
+rule rejects keep the sentinel, so the corpus reads 14470 `CC-BY-4.0` + 4007 `CC0-1.0` + 578
+`unknown`, not the 0-unknown the 140 description predicted (its premise that all 2543 sentinel
+rows are unanchored is wrong — see the US-1 section above).
+
+- **A row-level relicensing writes LINES, not rows.** `applyDedication` puts every line the
+  plan does not name back **verbatim** — the original string, never a re-serialisation of a
+  parse — and rebuilds only the named line's one cell. A split/join round trip is where a TSV
+  quietly loses a trailing empty cell or flips a `\r`, and "rows outside the set moved" is
+  exactly the failure this kind of change must not have. The proof is mechanical: after the run
+  `git diff -U0` showed 1965 changed line pairs, each differing in one cell, all
+  `unknown` → `CC0-1.0`.
+- **`LICENSE_BY_FILE` is the wrong instrument for a mixed file.** 13 of the 16 affected
+  canonical node types carry licensed rows beside the sentinel ones (`place` 737 beside 476,
+  `language` 547 beside 8151); a file-level entry would have relicensed the 16365 upstream
+  rows sitting in them. If a curation's discriminator varies within a file, it has to be a
+  predicate over rows — and the derivation is the only thing that knows it.
+- **Re-derive, never store the set.** `planDedication` calls `isOriginalWork` on every run, so
+  the dedication and the audit cannot disagree and a row added later is covered without editing
+  a list. It plans only rows not already dedicated, which makes the script idempotent and
+  `--check` meaningful.
+- **The write path is chosen at run time.** `assertWritableLexicons` refuses to touch
+  `data/source/lexicons/` when `.wikibase-export.json` is present — that means the TSVs are a
+  generated store projection and Wikibase is the write authority (chief/124), so the licence
+  belongs in the store. The manifest is absent today, so the TSVs are the authority and
+  `export-for-engine.ts`'s own `assertStoreExportUnchanged` stays inert.
+
 ## Curated-spine delta report — `curated-spine-delta-report.ts` (119 US-1)
 
 The audit D4(a)'s retirement decision is made ON: every row of `languages.tsv` and

@@ -52,7 +52,7 @@ The rule is blind to the `license` column, so this is the one place the report s
 
 | Stored `license` | Original-work rows |
 |---|---:|
-| `unknown` | 1965 |
+| `CC0-1.0` | 1965 |
 
 ## Per lexicon file
 
