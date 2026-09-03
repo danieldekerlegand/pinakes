@@ -149,7 +149,7 @@ job now, not pinakes's. Work still splits by *language/runtime*:
 | Write-back export, QA gate, codegen | **TypeScript** | `scripts/` |
 
 *(The PRD column is dropped: every `tasks/ralph/*.json` it named was retired with the Ralph
-library — see [`docs/guides/ralph-workflow.md`](../guides/ralph-workflow.md).)*
+library — see [`docs/archive/ralph-workflow.md`](../archive/ralph-workflow.md).)*
 
 → The Python-side ingestion/reconciliation/Datalog work is an in-repo concern under
 `engine/`, driven by its own Ralph PRD. Everything references this doc as the
@@ -616,7 +616,7 @@ it happened the way it did.*
 
 ## 12. Ralph PRDs
 
-*Historical.* The work was driven by [Ralph](../guides/ralph-workflow.md) PRDs under
+*Historical.* The work was driven by [Ralph](../archive/ralph-workflow.md) PRDs under
 `tasks/ralph/`, a directory that no longer exists — this repo drives on Chief (`.chief/`,
 `tasks/chief/`) now. Convergence-related PRDs, in dependency order: `data-layer-convergence`
 (**implemented**, §7) → `pinakes-convergence-python` (Python side, **implemented**) →

@@ -99,7 +99,7 @@ serve <corpus> --port 8800`. Nothing in this repo dials that port.
 - **Autonomous iteration** — this repo drives on **Chief**: `.chief/config`,
   `.chief/verify.sh` (the merge gate), `.chief/agent-context.md`, and tasklists under
   `tasks/chief/` (finished ones in `tasks/chief/completed/`). Its predecessor, the Ralph loop,
-  is recorded in [`docs/guides/ralph-workflow.md`](./docs/guides/ralph-workflow.md) —
+  is recorded in [`docs/archive/ralph-workflow.md`](./docs/archive/ralph-workflow.md) —
   **superseded**: its PRD library `tasks/ralph/` no longer exists, though `scripts/ralph/` does.
 - **Self-describing koine participant** —
   [`docs/reference/self-describing-participant.md`](./docs/reference/self-describing-participant.md): the four facets

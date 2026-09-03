@@ -1,9 +1,15 @@
 # Implementation Summary: Phonetic Feature-Based Weighting
 
-> **Status:** Superseded by [`PHONETIC_WEIGHTING_ENHANCEMENT.md`](PHONETIC_WEIGHTING_ENHANCEMENT.md) · **Updated:** 2026-09-03 · **Owner:** pinakes
+> **Status:** Archived · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Archived 2026-09-03. Replaced by [`docs/explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md`](../explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md).**
+> Reduced to a pointer earlier the same day (below) and moved here from
+> `docs/explanation/` once it had nothing left to say that its replacement does not say
+> better. It is kept, not deleted, because a reader who followed an old link to *this*
+> filename deserves to be told where the content went and why — a 404 answers neither.
 
 > **Reduced to a pointer on 2026-09-03.** This file was a second copy of
-> [Phonetic Feature-Based Distance Weighting (IPA+)](PHONETIC_WEIGHTING_ENHANCEMENT.md): the
+> [Phonetic Feature-Based Distance Weighting (IPA+)](../explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md): the
 > same feature, the same four accuracy tables (Swedish↔Danish 13.6%, Spanish↔Portuguese
 > 21.1%, Russian↔Ukrainian 10.0%, Dutch↔German 13.8%), the same cognate counts, the same
 > substitution-cost examples and the same usage snippets. It even named the other document as
@@ -13,7 +19,7 @@
 >
 > **Nothing was lost.** Its one unique section — the remaining items from the original ten
 > recommendations, of which IPA+ was #1 — was moved into
-> [`PHONETIC_WEIGHTING_ENHANCEMENT.md`](PHONETIC_WEIGHTING_ENHANCEMENT.md) under *Future
+> [`PHONETIC_WEIGHTING_ENHANCEMENT.md`](../explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md) under *Future
 > enhancements*, marked as the list as it stood rather than a current plan.
 >
 > **What it said that had stopped being true**, and would have kept misleading a reader:
@@ -26,7 +32,7 @@
 The live implementation is `services/api/src/pinakes/distance/phonetic.py`, reached through
 `distance/calculator.py` and `routers/linguistic_distance.py`, and graded by
 `services/api/tests/test_linguistic_distance.py`. The feature is described in full in
-[`PHONETIC_WEIGHTING_ENHANCEMENT.md`](PHONETIC_WEIGHTING_ENHANCEMENT.md); the wider LDND
-feature it belongs to is [`LINGUISTIC_DISTANCE_FEATURE.md`](LINGUISTIC_DISTANCE_FEATURE.md).
+[`PHONETIC_WEIGHTING_ENHANCEMENT.md`](../explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md); the wider LDND
+feature it belongs to is [`LINGUISTIC_DISTANCE_FEATURE.md`](../explanation/LINGUISTIC_DISTANCE_FEATURE.md).
 
 *Original implementation date: 2025-12-24.*

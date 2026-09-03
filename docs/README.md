@@ -12,7 +12,11 @@ The map. Structured per the ecosystem
 
 *task-oriented — how to do one thing*
 
-- [Ralph Workflow](guides/ralph-workflow.md)
+**None.** `docs/guides/` held one file, [Ralph Workflow](archive/ralph-workflow.md), and it was
+archived on 2026-09-03 when the loop it describes stopped being runnable here. pinakes currently
+has no task-oriented guide — an accurate empty section beats a heading a reader mistakes for an
+oversight. The nearest live equivalents are the two [runbooks](#runbooks) and the operational
+sections of [`CLAUDE.md`](../CLAUDE.md).
 
 ## Reference
 
@@ -33,10 +37,8 @@ The map. Structured per the ecosystem
 *understanding-oriented — why it is this way*
 
 - [Data Attribution & Licensing](explanation/ATTRIBUTION.md)
-- [Implementation Summary: Phonetic Feature-Based Weighting](explanation/IMPLEMENTATION_SUMMARY.md)
 - [Linguistic Distance Analysis Feature](explanation/LINGUISTIC_DISTANCE_FEATURE.md)
 - [Extracting `ml/` → `lugh` — the fine-tuning platform](explanation/LUGH-EXTRACTION-PLAN.md)
-- [Lexicon Data Migration Summary](explanation/MIGRATION_SUMMARY.md)
 - [Phonetic Feature-Based Distance Weighting (IPA+)](explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md)
 - [Security & Hardening](explanation/SECURITY.md)
 - [Language Family Tree Multi-View Visualization - Implementation Summary](explanation/VISUALIZATION_REFACTOR_SUMMARY.md)
@@ -71,6 +73,7 @@ listed above never left it. Two homes for one genre is the same defect as two co
 - [Dead-code inventory — 900-dead-code-paydown US-1](explanation/dead-code-inventory-us1.md)
 - [Dead-code removal — 900-dead-code-paydown US-2](explanation/dead-code-removal-us2.md)
 - [What the sweep could not decide — 900-dead-code-paydown US-3](explanation/dead-code-undecidable-us3.md)
+- [What the docs sweep archived, left alone, and could not verify — 901 US-3](explanation/docs-truth-sweep-us3.md)
 - [Derived read-index verification — US-2](explanation/derived-read-index-us2.md)
 - [Wikibase assessment — US-1](explanation/wikibase-assessment-us1.md)
 - [Wikibase assessment — US-2](explanation/wikibase-assessment-us2.md)
@@ -97,6 +100,8 @@ listed above never left it. Two homes for one genre is the same defect as two co
 ***not current** — kept for the reasoning*
 
 - [Data inventory & reorganization plan](archive/DATA-INVENTORY.md)
+- [Implementation Summary: Phonetic Feature-Based Weighting](archive/IMPLEMENTATION_SUMMARY.md)
+- [Lexicon Data Migration Summary](archive/MIGRATION_SUMMARY.md)
 - [Should `ml/` become its own repo? — extract-vs-keep analysis](archive/ML-EXTRACTION-ANALYSIS.md)
 - [Removed / Disabled Features](archive/REMOVED_FEATURES.md)
 - [Unified project plan — one Python service, one clean repo](archive/UNIFIED-PROJECT-PLAN.md)
@@ -105,6 +110,7 @@ listed above never left it. Two homes for one genre is the same defect as two co
 - [Per-domain data-population runbook](archive/data-population-runbook.md)
 - [pinakes-engine fork policy — one source of truth](archive/engine-fork-policy.md)
 - [QLoRA fine-tuning pipeline + rented-GPU runbook](archive/finetune-runbook.md)
+- [Ralph Workflow](archive/ralph-workflow.md)
 - [GraphRAG runbook — node embeddings, vector index & hybrid retrieval (Phase 5.1)](archive/graphrag-runbook.md)
 - [Insimul SLM datasets — rule-SFT + lore-consistency QA](archive/insimul-datasets.md)
 - [Multi-hop KG-grounded QA dataset (KGQA)](archive/kgqa-dataset.md)

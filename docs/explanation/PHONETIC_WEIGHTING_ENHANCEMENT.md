@@ -2,10 +2,11 @@
 
 > **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
 
-> **This is the one home for IPA+.** `docs/explanation/IMPLEMENTATION_SUMMARY.md` used to
+> **This is the one home for IPA+.** `docs/archive/IMPLEMENTATION_SUMMARY.md` used to
 > restate the same feature, the same four accuracy tables and the same cognate counts; it was
-> reduced to a pointer on 2026-09-03, and its one unique section (the remaining items from the
-> original ten recommendations) was moved here under *Future enhancements*. Two copies of one
+> reduced to a pointer and then archived on 2026-09-03, and its one unique section (the
+> remaining items from the original ten recommendations) was moved here under *Future
+> enhancements*. Two copies of one
 > fact is the same defect as two implementations of one behaviour.
 
 > **Corrected 2026-09-03.** Every module path below named the Express implementation, which
@@ -229,7 +230,7 @@ print(result["lexical"]["sharedCognates"])
 - Extend to suprasegmental features (tone, stress, length)
 
 From the original ten recommendations, IPA+ was #1; these remain open (moved here from
-`IMPLEMENTATION_SUMMARY.md` on 2026-09-03, and **not** re-assessed — this is the list as it
+`IMPLEMENTATION_SUMMARY.md`, now `docs/archive/`, on 2026-09-03, and **not** re-assessed — this is the list as it
 stood, not a current plan):
 
 - \#2 Borrowing filter using the etymologies table

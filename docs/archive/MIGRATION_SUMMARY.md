@@ -1,6 +1,17 @@
 # Lexicon Data Migration Summary
 
-> **Status:** Historical record — accurate as of 2024-12-23, superseded since · **Updated:** 2026-09-03 · **Owner:** pinakes
+> **Status:** Archived · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Archived 2026-09-03. Nothing replaces it — it is a record, not a description.**
+> Moved here from `docs/explanation/` because `archive/` is where this repo keeps documents
+> that are true *about a past state* and false about the present, and the banner is the only
+> place a reader learns which they are holding. The migration it records (2024-12-23) is the
+> origin of the merged `languages.tsv` / `families.tsv` shape; the live description of that
+> shape is [`docs/reference/canonical-schema.md`](../reference/canonical-schema.md), and the
+> live counts are [`docs/reference/coverage-report.json`](../reference/coverage-report.json).
+> `tasks/chief/completed/20-repo-restructure.json` names this file as one it deliberately did
+> not sweep, on the grounds that a blanket path-rewrite would turn a record into a lie. That
+> reasoning still holds and the narrative below is still unedited.
 
 > **Corrected 2026-09-03.** This is the record of one migration on **2024-12-23**, and it was
 > marked `Status: Current`, which is how a two-year-old snapshot gets read as instructions.

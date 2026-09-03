@@ -1,6 +1,15 @@
 # Ralph Workflow
 
-> **Status:** Superseded by Chief (`.chief/`, `tasks/chief/`) · **Updated:** 2026-09-03 · **Owner:** pinakes
+> **Status:** Archived · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Archived 2026-09-03. Replaced by Chief** — `.chief/config`, `.chief/verify.sh`,
+> `.chief/agent-context.md`, tasklists under `tasks/chief/` (finished ones in
+> `tasks/chief/completed/`), runtime state in the gitignored `.chief/state/`. Moved here from
+> `docs/guides/`, which held nothing else: a guide is a document you can follow, and this one
+> cannot be followed in this repo any more (see the correction below). `scripts/ralph/` is
+> still committed, so this stays as the record of how that loop worked rather than being
+> deleted — the archive of the `ralphy` tooling Ralph itself replaced is one directory across,
+> at [`docs/archive/ralphy/`](./ralphy).
 
 > **Corrected 2026-09-03 — this describes a loop that can no longer be run here.** Ralph's PRD
 > library, `tasks/ralph/`, does not exist in this repo; `run-all.sh` reads `$REPO/tasks/ralph`
@@ -10,8 +19,11 @@
 > `tasks/chief/` (finished ones in `tasks/chief/completed/`). The scripts under
 > `scripts/ralph/` are still committed and still work mechanically, so this is kept as the
 > record of how the loop operated rather than deleted — but it is **not** instructions.
-> `docs/archive/ralphy/`, cited below as the archive of the tooling Ralph replaced, does not
-> exist either.
+> *(An earlier draft of this correction, written the same day, also claimed
+> `docs/archive/ralphy/` did not exist. **That was wrong** — it is committed and holds
+> `run-ralphy.sh`, `ralphy-progress.txt`, `ralph-progress.txt` and `completed/`. Corrected
+> 2026-09-03 before this file left `docs/guides/`. A correction of record that is itself
+> wrong is the worst kind, because it is written in the voice that asks to be believed.)*
 
 pinakes used the **Ralph** long-running-agent loop to work through PRDs autonomously.
 It replaced the earlier `ralphy` JSON-tasklist tooling.

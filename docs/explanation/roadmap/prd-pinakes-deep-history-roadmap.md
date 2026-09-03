@@ -416,7 +416,7 @@ All eight roadmap phases are implemented and merged to `main`.
 | *Convergence:* app graph integration | Ralph `graph-app-integration` (12) | @dbed995 |
 
 The Ralph PRD templates were retired to `tasks/ralph/completed/`; the workflow is documented in
-`docs/guides/ralph-workflow.md`.
+`docs/archive/ralph-workflow.md`.
 
 ---
 
