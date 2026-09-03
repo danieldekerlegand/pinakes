@@ -121,23 +121,48 @@ forever, so news of a revocation would be good news, not a prerequisite.
 | 2026-08-25 | Exposure identified — `GEMINI_API_KEY` committed in four `.env` commits *and* inlined into the client bundle through a `VITE_` prefix. | Scope established: `.env` only; the rest of the tree verified clean. |
 | 2026-08-25 | Every in-repo dependence removed — `VITE_` prefix deleted, Gemini calls made server-side only, `.env` purged from all 1107 commits with `git filter-repo` and force-pushed. | All remote and local refs report 0 `.env`-bearing commits. |
 | 2026-09-03 | Key placed on the register above; the guard landed (`scripts/compromised-credentials.test.ts`). | Rule enforced under `npm test`, so `.chief/verify.sh` selects it. |
-| *(none)* | **Out-of-band notice to the team that owns the key — NO ATTEMPT IS RECORDED.** | **No confirmation received as of 2026-09-03.** |
+| 2026-09-03 | **Public notice published** — [`.github/SECURITY.md`](../../.github/SECURITY.md) states the exposure, names the register id `gemini-api-key-2026-08`, asks whoever owns the issuing account to revoke, and opens a private reply channel (GitHub Security Advisories). No key value appears in it. | Published in the tree, so the attempt is evidenced by the file and its commit rather than asserted. **Broadcast, not a direct notice; no reply received.** |
+| *(not sent)* | **Direct out-of-band notice to the owning account — NOT SENT.** No contact address for that account is recorded anywhere in this repository, and the purge means the key itself can no longer be read from here to identify the project it belongs to. | **No confirmation received as of 2026-09-03.** Template below; an operator with an address sends it and appends a row. |
 
-**That last row is empty on purpose, and says so.** No contact with the owning
-team is evidenced anywhere in this repository, and recording one that cannot be
-evidenced would be worse than recording nothing — it is the same failure this
-document names twice above: *a documented guard that is absent is worse than an
-undocumented gap, because a reader stops looking.* An outreach nobody can show
-happened reads as coverage and is not.
+**The published notice is a real attempt; the last row is still empty, and says
+so.** Publication is the one outreach channel this project controls, and its
+result is checkable: the file exists, the commit dates it, and a guard fails if it
+is ever cited from here without existing. What it is *not* is a direct notice — it
+reaches the owning account only if someone there reads this repository. Recording
+a direct attempt that cannot be evidenced would be worse than recording nothing;
+it is the same failure this document names twice above — *a documented guard that
+is absent is worse than an undocumented gap, because a reader stops looking* — and
+an outreach nobody can show happened reads as coverage and is not.
 
-**To fill that row in**, an operator who makes the attempt (or has already made
-one) appends a line: the date, the channel, what was sent, and that no reply has
-been received. Never include the key value — cite the register id
-`gemini-api-key-2026-08` instead. If a confirmation later arrives, append a
-further line recording who confirmed and when, and leave the earlier rows
+**To fill the last row in**, an operator who has an address for the owning account
+sends the notice below and appends a row: the date, the channel, what was sent,
+and that no reply has been received. Never include the key value — cite the
+register id `gemini-api-key-2026-08` instead. If a confirmation later arrives,
+append a further line recording who confirmed and when, and leave the earlier rows
 standing. The register entry itself does **not** change: a credential does not
 leave the register because someone reports it was revoked, and this project could
 not verify such a report anyway.
+
+#### Ready-to-send notice
+
+Copy verbatim; it carries no secret, so it is safe to send over any channel.
+
+> **Subject:** Leaked Google API key found in a public repository — please revoke
+>
+> A Google API key issued on your account was committed to the public repository
+> `pinakes` (in a `.env` file, and separately inlined into a browser bundle). We
+> do not own the key and cannot revoke it, so we are notifying you.
+>
+> We have removed every dependence on it, purged the `.env` commits from our git
+> history (`git filter-repo`, 2026-08-25), and placed the key on a permanently-
+> compromised register enforced by a build guard, so it can never reappear in our
+> tree. Please treat the key as leaked and revoke or delete it: clones and forks
+> taken before the purge still contain it, and unreferenced objects may remain
+> retrievable by SHA for a period.
+>
+> We are deliberately not including the key value in this message. It is tracked
+> as `gemini-api-key-2026-08`; reply through the private advisory form on the
+> repository if you need to correlate it.
 
 This is why [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json)
 no longer requires that confirmation to close. Its obligation is the part this
@@ -152,6 +177,40 @@ serve unreferenced objects by SHA for a period. This section closes *this
 project's* obligation — to depend on the key nowhere, to guard its return, and to
 say plainly what remains outside its reach — which is a different and smaller
 thing than the exposure being over.
+
+## Local development credentials — decided, not rotated
+
+The open key-custody item asked whether the localhost database passwords are
+reused anywhere else, and the answer is recorded here rather than left in a
+tasklist note. **Reviewed 2026-08-25 and closed by the operator: they are not
+reused anywhere else — no rotation is owed.**
+
+What exists, and where:
+
+| Value | Where | What it authenticates |
+| --- | --- | --- |
+| `NEO4J_PASSWORD` / `NEO4J_AUTH` = `neo4j/pinakes` | `.env.example`, [`infra/docker-compose.yml`](../../infra/docker-compose.yml) | The Neo4j container on `bolt://localhost:7687`, started from this repo's own compose file. |
+| `MARIADB_PASSWORD` / `MARIADB_ROOT_PASSWORD` | [`infra/wikibase-compose.yml`](../../infra/wikibase-compose.yml) | The MariaDB behind the **local** Wikibase stack, same compose-file-and-localhost story. |
+| Postgres | — | **Does not exist here.** There is no SQL application database in this repository (see [`CLAUDE.md`](../../CLAUDE.md): Wikibase is canonical; Neo4j and DuckDB are derived read-indexes). Nothing to rotate. |
+
+Why these are not rotated, deliberately:
+
+- they authenticate only against containers a developer runs on `localhost`;
+- the values are published placeholders in template and compose files, so they are
+  not secrets that leaked — they are defaults that were never secret;
+- no shared, staging, or production system accepts them, so rotating would change
+  nothing an attacker could reach.
+
+Rotating reflexively would be worse than leaving them: it would put a second,
+real-looking secret into a template file and teach the next reader that the value
+matters. What *does* matter is the deployment rule — a non-local Neo4j or MariaDB
+is given a real password through the environment or a secret store, never through
+a committed file, and the same [secret scanning](#secret-scanning-us-003) that
+blocks a committed `.env` blocks it landing in the tree.
+
+This is a decision record, not an exemption: if either value is ever pointed at a
+host that is not `localhost`, it becomes a real credential and is rotated and
+moved out of the template.
 
 ## Secret scanning (US-003)
 
