@@ -23,6 +23,37 @@ that disagrees with the API about the same corpus.
 Do not add a third module here just because it is TypeScript and reads a TSV. `lib/` is
 what a *surviving script* needs, and the bar for a new entry is that a script imports it.
 
+## The hand-run `.mjs` gates (documented 2026-09-03, per 900 US-2's S6)
+
+Four Node scripts here have a `Usage:` line, no importer, and no npm script — the same
+shape as the `acquire-*` / `curate-*` / `dedupe-identity` entry points below.
+900-dead-code-paydown US-2 recorded two of them as *"not yet documented here, which is the
+only difference"* and left the choice — document or retire — to the docs sweep. All four are
+kept, because each is the search behind a committed report or a merge gate:
+
+| Script | What it answers | Feeds |
+|---|---|---|
+| `check-doc-links.mjs` | does every local doc reference resolve? | the **merge gate** — `.chief/verify.sh` runs it as a *ratchet* against the base branch (`--ratchet --base <ref>`), so it fails only on a regression |
+| `check-tasklist-categories.mjs` | does every active tasklist declare a `category`, and do the categories run in order (`fix` → `unblock` → `replace` → `feature`)? | the tasklist program's execution-order rule |
+| `dead-code-scan.mjs` | which TS/JS modules does nothing reach? | [`docs/explanation/dead-code-inventory-us1.md`](../docs/explanation/dead-code-inventory-us1.md) |
+| `undecidable-scan.mjs` | the four questions a module graph cannot settle — uncalled routes, test-only modules, unreferenced exports, unreached Python defs | [`docs/explanation/dead-code-undecidable-us3.md`](../docs/explanation/dead-code-undecidable-us3.md) |
+
+```sh
+node scripts/check-doc-links.mjs                    # or --ratchet --base main
+node scripts/check-tasklist-categories.mjs
+node scripts/dead-code-scan.mjs
+node scripts/undecidable-scan.mjs [routes|tests|exports|python] [--list]
+```
+
+**Documenting them here is not just courtesy — it is load-bearing.** `dead-code-scan.mjs`
+counts *"every repo path matched inside a `.sh`/`.yml`/`.md`/`.py` file"* as a root, so a
+hand-run script named in a `CLAUDE.md` is reached. Undocumented, these four scan as dead;
+named here, they are entry points. Retiring one means deleting its row too.
+
+The shell entry points are documented in their own sections below
+(`graph-env.sh` / `graph-up.sh` / `dev-full.sh`), except `e2e-graph.sh`, which is the
+`npm run test:e2e:graph` target and documented in [`e2e/CLAUDE.md`](../e2e/CLAUDE.md).
+
 ## Type-checking
 
 - **`scripts/` is excluded from the project `web/tsconfig.json` `include`, so `npm run check`

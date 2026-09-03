@@ -1,7 +1,7 @@
 # `services/api/` — the unified Python backend (FastAPI)
 
 The **`pinakes`** package: routing, auth, request/response shaping, and serving
-the built React client. The rewrite target for today's `server/` (TS/Express)
+the built React client. It replaced `server/` (TS/Express), which no longer exists
 ([`docs/archive/UNIFIED-PROJECT-PLAN.md` §4/§5](../../docs/archive/UNIFIED-PROJECT-PLAN.md)).
 Distinct from `pinakes_engine` in [`engine/`](../../engine/) and from the ML/training
 workspace, which now lives in the private `lugh` repo (see
@@ -9,8 +9,8 @@ workspace, which now lives in the private `lugh` repo (see
 
 **Status: the cutover is done — 306/306 baseline routes are served here** and
 the 501 catalog is empty (pinakes:80 US-1). This process serves the built React
-client at `/` and the whole `/api` surface, with no Node and no sidecar. Deleting
-`server/` is US-2.
+client at `/` and the whole `/api` surface, with no Node and no sidecar. `server/` was
+deleted by pinakes:80 US-2; nothing here is transitional any more.
 
 ```
 services/api/
@@ -34,8 +34,8 @@ npx vite build --config web/vite.config.ts    # the client, into dist/public
 uv run --all-packages python -m pinakes       # http://localhost:3050
 ```
 
-`$PORT` (default 3050) matches `server/index.ts`, so the client's same-origin
-`/api/...` fetches work unchanged. `PINAKES_RELOAD=1` turns on auto-reload.
+`$PORT` (default 3050) — the port `server/index.ts` used, so the client's same-origin
+`/api/...` fetches carried over unchanged. `PINAKES_RELOAD=1` turns on auto-reload.
 Without a client build the API still serves; `/` explains what to run.
 
 ## Testing it
@@ -99,8 +99,11 @@ alongside `engine/`: one root `uv.lock`, one root `.venv`. It depends on
 makes "the engine is imported in-process" a resolution fact rather than an
 intention.
 
-## Moves in later
+## What moved in, and what did not
 
-| Current | Note |
+*Corrected 2026-09-03: this section was headed "Moves in later" and described work that has
+since happened.*
+
+| Was | Outcome |
 |---|---|
-| `server/` (TS) | rewritten in Python; the `server/services/` legacy TS scraper stack is culled, not ported |
+| `server/` (TS) | **Done.** Rewritten in Python and deleted (pinakes:80 US-1/US-2). The `server/services/` legacy TS scraper stack was culled, not ported. |

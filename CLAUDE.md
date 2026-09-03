@@ -18,16 +18,19 @@ private **lugh** repo, `docs/explanation/LUGH-EXTRACTION-PLAN.md` — pinakes ad
 ## Quality gates — `.chief/verify.sh` is the merge gate
 
 `.chief/verify.sh` is the single source of truth: path-scoped (runs only what a diff
-needs), ≈20s warm. `CHIEF_VERIFY_DRY_RUN=1 .chief/verify.sh` prints the plan without
-running it. The checks it composes (all currently green; bun preferred, npm fallback):
+needs) — a docs-only diff is seconds, a full run is a couple of minutes.
+`CHIEF_VERIFY_DRY_RUN=1 .chief/verify.sh` prints the plan without
+running it. The checks it composes (all green as measured 2026-09-03; bun preferred, npm
+fallback — the counts and times below are that measurement, not an estimate):
 
 ```bash
 bun run check          # tsc -p web/tsconfig.json — web/ + contracts/; HARD gate, 0 errors
 bun run check:scripts  # tsc -p scripts/tsconfig.json — scripts/ has its OWN project
-bun run test           # full vitest suite (~3s; scope with: npx vitest run <path>)
+bun run test           # full vitest suite (2908 passed / 8 skipped, 153 files, ~12s;
+                       #   scope with: bun run test <path>)
 
-uv run --all-packages pytest -q engine/tests        # engine suite (~2200 tests, ~8s)
-uv run --all-packages pytest -q services/api/tests  # service suite (~2050 tests, ~50s)
+uv run --all-packages pytest -q engine/tests        # engine suite (2456 passed, 41 skipped, ~18s)
+uv run --all-packages pytest -q services/api/tests  # service suite (2123 passed, ~90s)
 uv run --all-packages ruff check services/api       # lint (service half)
 uv run --directory services/api --all-packages mypy # NOTE --directory, not --project
 
@@ -60,8 +63,12 @@ bun run test:e2e               # Playwright browser smoke — NOT in verify.sh; 
 | `docs/` | Canonical schema, engine integration/runbook, capability bus, grounding packs, committed report snapshots | — |
 | `tasks/chief/` | Chief tasklists (`NN-slug.json`; finished → `completed/`) | `~/Development/CLAUDE.md` conventions |
 
-`server/` and `test/` are residue of the deleted TS/Express backend era; the live backend
-is Python. `build/` is generated output (e.g. `build/corpus/` — the canonical export).
+`server/` is **gone** — deleted by 80-cutover US-2 along with the TS/Express backend era; the
+live backend is Python. `test/` is what survived it: a handful of cross-tree vitest specs plus
+four uncollected `test-*.ts` scripts kept deliberately (see
+[`docs/explanation/dead-code-removal-us2.md`](docs/explanation/dead-code-removal-us2.md) S1).
+`build/` is generated output (e.g. `build/corpus/` — the canonical export; absent until a
+build runs).
 
 ## Invariants an agent must not violate
 
