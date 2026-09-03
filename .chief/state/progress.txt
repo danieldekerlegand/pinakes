@@ -1,3 +1,96 @@
 # Chief Progress — 901-docs-tell-the-truth
 Started: Thu Sep  3 06:57:46 CDT 2026
 ---
+
+## Codebase Patterns
+
+- **`scripts/check-doc-links.mjs` checks each markdown link TWICE.** Once relative to the
+  citing file (`MD_LINK`), and once as a repo-root path (`BARE_DOC`, any unbackticked
+  `docs/...md`). A link target written `docs/x.md` inside `engine/README.md` therefore passes
+  the first and fails the second. Write `](./docs/x.md)` — the leading `./` satisfies the
+  relative resolution and the `(?<![\w/.\-`])` lookbehind drops it from the bare-path pass.
+- **Three `docs/explanation/*.md` files are GENERATED and byte-pinned by a test.**
+  `corpus-tier-report.md`, `curated-spine-delta-report.md`, `original-work-report.md` each
+  have a `scripts/<same-name>.test.ts` asserting "the committed markdown matches a fresh
+  render". Never hand-edit them — edit `renderMarkdown()` in `scripts/<same-name>.ts` and
+  re-run `npx tsx scripts/<same-name>.ts`. Each now carries `DOC_UPDATED`/`DOC_BANNER`
+  constants; bump `DOC_UPDATED` when the rendered content changes.
+- **`scripts/curated-spine-delta-report.ts` reads as binary to grep** (it holds a byte that
+  trips `grep`'s text heuristic). Use `grep -a` on it or you get silent empty results.
+- **`docs/.linkignore` is the declared-exception file** for citers the gate must not check
+  (prefix match on the citing path). `docs/.structure-exceptions` is read by the same script
+  for excepted `docs/` subdirectories; it does not exist in this repo and, after US-1, nothing
+  needs it.
+- **A fresh chief worktree has no `node_modules`.** `bun run check` fails with exit 127
+  (`tsc: command not found`) until `bun install` is run — that is the environment, not the diff.
+
+---
+
+## US-1 — Every document is reachable, banner-stamped, and in the right place (2026-09-03)
+
+Commits `32104e00` (the sweep) and `b06aa737` (the generator fix).
+
+**Dead links: 20 references / 15 distinct targets → 0.** The PRD said 18; the real count at
+branch point was 20, because 900-dead-code-paydown landed two more report docs after the PRD
+was measured. Breakdown:
+- `engine/README.md` (13, the bulk of it): every `docs/*.md` link was written `](engine/docs/X.md)`,
+  a leftover from the `packages/culture-scrape/` → `core/` → `engine/` moves. The README moved
+  too, so the prefix double-counts and the target resolves to `engine/engine/docs/X.md`. The
+  files all exist. Repointed at `./docs/X.md` (see Codebase Patterns for why the `./` matters).
+- `docs/explanation/SECURITY.md` (2): tasklist 103 has been in `tasks/chief/completed/` for a while.
+- `scripts/dedupe-identity.ts` (1): cited `docs/reconciliation-report.md`, which appears never to
+  have existed under that name; the artifact is `docs/reference/reconciliation-report.json`.
+- `engine/ralph/09-wikidata-integration/tasks.json` (1): NOT repaired, deliberately. It is a
+  frozen record of the ralphy run that built the engine, and the dead path is one of two options
+  its acceptance criterion offered — the other option is the one that was built
+  (`engine/docs/wikidata-dump-runbook.md`). Repointing it would rewrite what was specified.
+  `engine/ralph/` is now declared in `docs/.linkignore` with that reasoning written out, on the
+  same grounds the checker already skips `docs/archive/` and `tasks/chief/completed/` as citers.
+
+**Banners: 16 of 68 files had none (PRD said 14 — same drift), all 68 do now.** Each is dated to
+that file's own last commit (`git log -1 --format=%ad --date=short`), not to today; a banner
+claiming a file was updated on a day nothing happened to it is the same lie in a new field.
+All are `Status: Current` — nothing in the set was found superseded, which is US-3's question.
+
+**docs/README.md: 14 files were unreachable.** All linked now; the Explanation list was
+re-sorted so the additions did not just pile up at the bottom.
+
+**docs/reports/ is gone as a directory.** It was the only one outside the standard's closed set.
+Rather than declare an exception I moved its 8 files into `docs/explanation/`, because that
+directory was ALREADY the home of this genre (`corpus-tier-report.md`, `coverage-report.md`,
+`data-population-pilot-report.md`, `curated-spine-delta-report.md`, `original-work-report.md`) —
+so `reports/` was a second home for one genre, which is the duplication defect US-2 targets.
+Nine live citers repointed: `ROADMAP.md` (link path only — the PRD fences off re-marking
+roadmaps, and no roadmap claim was touched), `infra/README.md`, `infra/measure-wikibase-us{2,3}.sh`,
+`scripts/dead-code-scan.mjs`, `scripts/undecidable-scan.mjs`,
+`docs/reference/wikibase-property-ontology.md`, and both ADRs under `docs/decisions/` (a path
+repoint after a move is not an edit to what was decided). `tasks/chief/completed/900-dead-code-paydown.json`
+still cites the old paths and was left alone: it is history, and the gate already skips it.
+
+**Files changed:** `docs/README.md`, `docs/.linkignore`, 16 docs given banners, 8 docs moved
+`docs/reports/` → `docs/explanation/`, `docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`,
+`docs/decisions/DECISION-D4B-STORE-OUTCOME.md`, `docs/explanation/SECURITY.md`,
+`docs/reference/wikibase-property-ontology.md`, `engine/README.md`, `infra/README.md`,
+`infra/measure-wikibase-us{2,3}.sh`, `ROADMAP.md`, `scripts/dead-code-scan.mjs`,
+`scripts/undecidable-scan.mjs`, `scripts/dedupe-identity.ts`, and
+`scripts/{corpus-tier,curated-spine-delta,original-work}-report.ts`.
+
+**Verification:** `CHIEF_BASE_BRANCH=main .chief/verify.sh` → `verify: PASS`.
+`doc-links: 0 dead vs 15 on main — retired 15`. vitest 2908 passed / 8 skipped / 0 failed
+(153 files); engine pytest 2456 passed, 41 skipped; service pytest, ruff, mypy, `bun run check`
+and `bun run check:scripts` all clean.
+
+### Learnings for future iterations
+
+- The PRD's measured numbers were taken BEFORE 900-dead-code-paydown merged. Re-measure before
+  trusting them: dead links 18 → 20, banner-less docs 14 → 16. The direction of the discrepancy
+  was "more work", not less.
+- Hand-editing a doc under `docs/explanation/` can go red on a *scripts* test. Three of them are
+  render-pinned (above). The failure message is "the committed markdown matches a fresh render" —
+  if you see it, you edited a generated file.
+- The link gate is a **ratchet against `main`**, so it reports `N dead vs M on main`. A move that
+  orphans references shows up as a regression immediately; repoint in the same commit as the move.
+- Nothing has been *archived* yet — every doc still reads `Status: Current`. US-3 owns the
+  supersession question, and US-2's content read is what will actually surface candidates.
+- What US-1 did NOT establish: that any of these documents is TRUE. It established that they are
+  reachable, stamped and in a legal directory. Structure only.
