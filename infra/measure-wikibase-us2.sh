@@ -7,7 +7,7 @@
 # slice, and measures import throughput, updater projection lag, read latency against
 # QLever / Neo4j / DuckDB, and the statement/qualifier/reference/rank model on a case
 # the TSV schema handles badly. Everything lands in build/wikibase-us2/*.json, which
-# is what docs/reports/wikibase-assessment-us2.md reports.
+# is what docs/explanation/wikibase-assessment-us2.md reports.
 #
 # Reads are benchmarked TWICE — once against the index the updater built incrementally
 # and once after rebuilding it from a bulk RDF export — because the two differ by

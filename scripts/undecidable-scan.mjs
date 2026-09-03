@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * undecidable-scan — the four measurements behind `docs/reports/dead-code-undecidable-us3.md`.
+ * undecidable-scan — the four measurements behind `docs/explanation/dead-code-undecidable-us3.md`.
  *
  * `scripts/dead-code-scan.mjs` answers "which MODULES does nothing reach?". This answers the
  * four questions that survive it, each of which a module graph cannot settle on its own:

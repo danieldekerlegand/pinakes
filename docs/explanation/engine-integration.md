@@ -1,12 +1,32 @@
 # pinakes-engine ↔ pinakes: Data-Layer Convergence Plan
 
-> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Corrected 2026-09-03 — the decision this plan recorded was later reversed, and the plan
+> outlived it.** The header said in bold: *"**Do not** rewrite the pinakes backend to Python."*
+> The backend **was** rewritten to Python. `tasks/chief/completed/80-cutover.json` ported all 306 Express
+> routes into `services/api/` and deleted `server/`; §11's non-goals *"Rewriting pinakes's
+> backend or frontend language"* and *"Moving CPU-domain compute out of TS"* were both
+> overturned by that work, and are marked as overturned below rather than quietly dropped —
+> a plan that no longer describes the repo is still the record of what was decided and when.
+> The data-layer half of the decision (canonical schema, Wikibase as store authority,
+> Neo4j/DuckDB as disposable derived read-indexes) **stands unchanged**; it is the *runtime*
+> clause that fell.
+>
+> Three other classes of drift are corrected in place: every `server/**` module path is
+> repointed at its Python successor or marked deleted; the **sidecar is no longer a separate
+> process** (`pinakes_engine` is imported in-process, so there is no HTTP hop and no
+> `pinakes_engine serve` to deploy); and §10c's environment table listed **seven variables no
+> code reads** — 900-dead-code-paydown US-2 removed them from `.env.example` and they are
+> removed here. Verified against the tree on 2026-09-03.
 
 **Status:** Data-layer convergence **implemented** (US-001…US-008) · app-side graph
-integration **implemented** (`graph-app-integration` US-001…US-011) · **Last updated:** 2026-07-03
-**Decision:** Align the two data layers on a shared canonical schema with Wikibase as the
-store authority and Neo4j/DuckDB as disposable derived read-indexes. **Do not** rewrite the
-pinakes backend to Python.
+integration **implemented** (`graph-app-integration` US-001…US-011) · backend rewritten to
+Python and `server/` deleted (`80-cutover`, superseding this plan's runtime clause).
+**Decision (data layer, still current):** Align the two data layers on a shared canonical
+schema with Wikibase as the store authority and Neo4j/DuckDB as disposable derived
+read-indexes. ~~**Do not** rewrite the pinakes backend to Python.~~ **Overturned by
+`80-cutover` — see the correction above.**
 
 **Authority order:** Wikibase store → snapshot/checkpoint → reproducible index rebuild →
 Neo4j/DuckDB read-indexes → FastAPI and browser read paths. No API or curation path writes
@@ -49,13 +69,13 @@ store), which a TS service speaks as well as a Python one (Neo4j ships a first-c
 
 Full alignment requires six layers to match. The **Status** column records how the
 data-layer-convergence work (US-001…US-008) closed each gap; the code lives under `scripts/`,
-`contracts/`, and `server/services/`, specified in `docs/reference/canonical-schema.md`.
+`contracts/`, and `scripts/`, specified in `docs/reference/canonical-schema.md`.
 
 | Layer | pinakes-engine | pinakes today | Status |
 |---|---|---|---|
 | **Identity** | `csid` derived from Wikidata QID + reconciliation cascade (`wikidata_qid → getty_id → language code → normalized(name,type,region) → fuzzy`) | `id`, `iso639_1`, `iso639_2` on languages; opaque ids elsewhere; **no QIDs** | **DONE** — csid QID-anchored `cs:<node-type>:<QID>` when a row carries a `wikidata_qid`, else `cs:<node-type>:<pinakes-id>` (US-005); `pinakes_id` kept as round-trip alias; reconciliation keys (ISO codes; normalized name/type/region) emitted by `scripts/reconciliation-report.ts`. |
 | **Entity schema** | `nodes/<type>.tsv`, typed Neo4j headers (`csid:ID`, `:LABEL`) | 57 domain TSVs (`languages.tsv`, `archaeological-cultures.tsv`, …) | **DONE** — every one of the 57 `data/source/lexicons/*.tsv` mapped to a canonical node/edge type (or `attribute`/`excluded`) in `contracts/lexicon-mapping.json` (US-002); export writes `nodes/<node-type>.tsv` (US-004). |
-| **Edges** | `edges/<type>.tsv` (`:START_ID`,`:END_ID`,`:TYPE`,`time_start:int`,`confidence:float`) | `cultural-lineages.tsv` = `source_id,target_id,relationship_type,time_start,time_end,confidence,evidence_types,sources`; archaeological cultures carry `predecessor/successor_culture_ids`; families carry `parent_id`; languages carry `family_id`/`parent_language_id` | **DONE** — `server/services/canonical-edges.ts` extracts edges from the whole-file edge tables **and** embedded FK columns; export writes `edges/<edge-type>.tsv` (US-003/US-004). |
+| **Edges** | `edges/<type>.tsv` (`:START_ID`,`:END_ID`,`:TYPE`,`time_start:int`,`confidence:float`) | `cultural-lineages.tsv` = `source_id,target_id,relationship_type,time_start,time_end,confidence,evidence_types,sources`; archaeological cultures carry `predecessor/successor_culture_ids`; families carry `parent_id`; languages carry `family_id`/`parent_language_id` | **DONE** — `scripts/lib/canonical-edges.ts` extracts edges from the whole-file edge tables **and** embedded FK columns; export writes `edges/<edge-type>.tsv` (US-003/US-004). |
 | **Provenance** | every row: `source,source_url,source_query,retrieved_at,confidence` | `confidence` + `sources` on lineages/cultures only | **DONE** — all four provenance columns stamped on **every** node and edge; `source="pinakes"`; citations preserved in `source_query`; URLs never fabricated; per-type coverage in the export manifest (US-006). |
 | **Store / correlation** | Wikibase is authoritative; Neo4j (graph) and DuckDB (analytics) are disposable derived read-indexes; Datalog (`.pl`/`.dl`) is inference | in-memory TS (`cross-domain-correlation.ts`, `genetic-linguistic-correlation.ts`, relationship scoring) | **Rebuild path** — `rebuild-indexes` projects a Wikibase snapshot; API reads indexes and never writes them. CPU-domain compute stays TS. |
 | **Ontology / dimensions** | temporal / geographic / linguistic / genetic | explorer dims: temporal/spatial/relational/hierarchical/categorical | **Contract ratified** — canonical dimension columns (`time_start`/`time_end`/`period`, `lat`/`lon`/`*_id`, `language_code`/`script`) defined in the schema; explorer-adapter mapping is downstream UI work. |
@@ -122,9 +142,14 @@ job now, not pinakes's. Work still splits by *language/runtime*:
 
 | Work | Runtime | Location |
 |---|---|---|
-| Canonical schema contract doc + machine-readable schema | shared | `docs/`, `contracts/`, PRD `tasks/ralph/data-layer-convergence.json` |
-| Lexicons ingestion adapter/job; edge extraction; Datalog rules; Neo4j load; reconciliation tuning | **Python** | `engine/`, PRD `tasks/ralph/pinakes-convergence-python.json` |
-| Neo4j TS driver, proxy routes, explorer adapter, graph views, provenance UI, write-back export | **TypeScript** | `server/`, `web/`, PRDs `tasks/ralph/{data-layer-convergence,graph-app-integration}.json` |
+| Canonical schema contract doc + machine-readable schema | shared | `docs/`, `contracts/` |
+| Lexicons ingestion adapter/job; edge extraction; Datalog rules; Neo4j load; reconciliation tuning | **Python** | `engine/` |
+| Neo4j driver, graph routes, resolver, global search | **Python** (was TypeScript) | `services/api/` — moved by `80-cutover` |
+| Explorer adapter, graph views, provenance UI | **TypeScript** | `web/` |
+| Write-back export, QA gate, codegen | **TypeScript** | `scripts/` |
+
+*(The PRD column is dropped: every `tasks/ralph/*.json` it named was retired with the Ralph
+library — see [`docs/archive/ralph-workflow.md`](../archive/ralph-workflow.md).)*
 
 → The Python-side ingestion/reconciliation/Datalog work is an in-repo concern under
 `engine/`, driven by its own Ralph PRD. Everything references this doc as the
@@ -141,7 +166,7 @@ The data-layer-convergence PRD delivered these artifacts. Each is specified in a
 |---|---|---|---|
 | US-001 | Canonical node/edge schema (17 node types, 14 edge types), identity + provenance columns | `contracts/canonical-schema.json` (+ `.ts` types/validators) | §1–§5 |
 | US-002 | Mapping of all 57 `data/source/lexicons/*.tsv` → canonical node/edge type, per-column disposition | `contracts/lexicon-mapping.json` (+ `.ts`) | §6 |
-| US-003 | Edge extraction from whole-file edge tables + embedded FK columns | `server/services/canonical-edges.ts` | §6.4 |
+| US-003 | Edge extraction from whole-file edge tables + embedded FK columns | `scripts/lib/canonical-edges.ts` | §6.4 |
 | US-004 | Export lexicons to canonical `nodes/*.tsv` + `edges/*.tsv` (idempotent, import-clean) | `scripts/export-for-engine.ts` | §7 |
 | US-005 | Reconciliation keys + dry-run bucket report (matched / ambiguous / likely-new) | `scripts/reconciliation-report.ts` | §8 |
 | US-006 | Provenance on 100% of exported rows + per-type coverage metric | `scripts/export-for-engine.ts` (`provenance` block) | §4.3, §7 |
@@ -216,7 +241,7 @@ To bring a new (or newly-relevant) `data/source/lexicons/<file>.tsv` into the sh
    `sources → source`, `latitude/longitude → lat/lon`, …). A `drop` needs a documented `reason`.
 3. **Embedded relationships** (FK columns like `parent_id`, `*_culture_ids`): give them the
    `edge` disposition and, if the target `:TYPE` value vocabulary is free-text, add it to the
-   `EDGE_TYPE_VALUE_MAPS` in `server/services/canonical-edges.ts` (US-003).
+   `EDGE_TYPE_VALUE_MAPS` in `scripts/lib/canonical-edges.ts` (US-003).
 4. **Run the mapping validator:** `npx vitest run contracts/lexicon-mapping.test.ts` — it asserts
    totality (all `data/source/lexicons/*.tsv` accounted for) and that every referenced column is real.
 5. **Regenerate the export & snapshots:**
@@ -240,9 +265,10 @@ load Neo4j → materialize Datalog → smoke-test from the app), follow the oper
 | Step | Owner (runtime / location) | Reference |
 |---|---|---|
 | Canonical schema + lexicon mapping (contract) | **shared** — `contracts/`, `docs/` | `canonical-schema.md` §1–§6 |
-| Export / reconcile dry-run / write-back / QA gate | **pinakes (TS)** — `scripts/`, `server/services/` | `canonical-schema.md` §7–§10 |
+| Export / reconcile dry-run / write-back / QA gate | **pinakes (TS)** — `scripts/` | `canonical-schema.md` §7–§10 |
 | Tabular ingestion, reconcile/merge, ontology linking, Neo4j load, Datalog rules | **pinakes-engine (Python)** — `engine/` | see below |
-| Neo4j TS driver, FastAPI proxy, explorer adapters, graph/provenance UI | **pinakes (TS)** — `server/`, `web/` | `graph-app-integration` PRD |
+| Neo4j driver, `/api/graph/*` routes, resolver, federated search | **pinakes (Python)** — `services/api/` | §10b |
+| Explorer adapters, graph/provenance UI | **pinakes (TS)** — `web/` | §10b |
 
 Python-side cross-links (same repo, `engine/`):
 
@@ -255,25 +281,26 @@ Python-side cross-links (same repo, `engine/`):
 - **Neo4j / Datalog:** [`docs/neo4j.md`](../../engine/docs/neo4j.md),
   [`docs/datalog.md`](../../engine/docs/datalog.md),
   [`docs/ontology.md`](../../engine/docs/ontology.md).
-- **Python-side Ralph PRDs:** `engine/ralph/` (acquisition, schema/entity-resolution,
-  ontology-linking, neo4j-converter, datalog-exporter, …).
+- **Python-side Ralph tasklists:** `engine/ralph/` (acquisition, schema/entity-resolution,
+  ontology-linking, neo4j-converter, datalog-exporter, …) — a **frozen record** of the run that
+  built the engine, not a live workflow.
 
 ## 10b. App-side graph API routes (`/api/graph/*`)
 
-The browser talks only to the pinakes origin. `server/routes/graph.ts`
-(`registerGraphRoutes`, wired in `server/routes.ts`) exposes a first-party proxy over
-the shared graph.
+The browser talks only to the pinakes origin. `services/api/src/pinakes/routers/graph.py`
+exposes a first-party surface over the shared graph.
 
-> **Ported (pinakes:50 US-2, pinakes:65 US-1).** Nine of these routes now live in the Python service
-> (`services/api/src/pinakes/routers/graph.py`), served **in-process** over
-> `pinakes_engine`: no HTTP hop to the sidecar and no second, TypeScript Neo4j driver.
-> Their Express handlers are retired and answer **501** naming the replacement; the
+> **Ported (pinakes:50 US-2, pinakes:65 US-1), and Express is gone (80-cutover).** These routes
+> live in the Python service (`services/api/src/pinakes/routers/graph.py`), served
+> **in-process** over `pinakes_engine`: no HTTP hop to a sidecar and no second, TypeScript Neo4j
+> driver. The paragraph below described the cutover window in which Express still answered
+> **501** naming the replacement; there is no Express handler left to answer anything. The
 > paths stay registered because `contracts/parity/openapi.json` is harvested from the
 > registration set (and so is the guard below). The **Backend** column names the owner.
 > The success/degradation columns describe what the Python service answers — it
-> reproduces those shapes, which is what `services/api/tests/` grades it on. One row is
-> still served by Express: `/status`, still replayed against this app by the recorded
-> parity fixture, though the Python service serves its own. `/resolve` is the row that
+> reproduces those shapes, which is what `services/api/tests/` grades it on. (The old text
+> noted `/status` as "still served by Express" during the cutover window — every row is Python
+> now; the recorded parity fixture is replayed against the Python service.) `/resolve` is the row that
 > moved last (pinakes:65 US-1) — it is lexicon-backed rather than engine-backed, and
 > waited for `pinakes.search.graph_resolver` to be able to read the same alias table.
 
@@ -288,11 +315,12 @@ the shared graph.
 | `POST /api/graph/datalog` | **ported** → `pinakes.engine.datalog.run` | `{ ran, rows[][], problems[], error, reason }` | research console (US-011); body `{ goal }` (ad-hoc `main/0`) or `{ example }` (shipped slug); neither → **400**; sidecar lint `error`/`reason` passed through, not swallowed |
 | `POST /api/graph/cypher` | **ported** → `pinakes.engine.graph.cypher` | `{ columns[], rows[][] }` | research console (US-011); body `{ query }`; **read-only** — empty query or a write clause (CREATE/MERGE/DELETE/SET/REMOVE/DROP/FOREACH/LOAD CSV) → **400** before the sidecar is called; a sidecar syntax error surfaces as **502** |
 | `GET /api/graph/resolve?type=&id=&name=&region=` | **ported** → `pinakes.search.graph_resolver` (lexicons) | `{ resolved: { csid, confidence, method } \| null }` | resolves a pinakes entity ref → csid (US-006); lexicon-backed so it works even when Neo4j is offline; `null` covers no-match **and** ambiguous; missing `type` → **400** |
-| `GET /api/graph/status` | both (Express `graph-health`; Python `graph.available` + `corpus.available`) | `{ available, neo4j, sidecar, checkedAt }` | always **200**; `available = neo4j \|\| sidecar`; served from the short-cached graph-health service |
+| `GET /api/graph/status` | **ported** → `pinakes.engine.graph.available` + `pinakes.engine.corpus.available` | `{ available, neo4j, sidecar, checkedAt }` | always **200**; `available = neo4j \|\| sidecar`; **not cached** — the Express version's `GRAPH_HEALTH_TTL_MS` cache was not ported |
 
-**Sidecar JSON contract (US-003).** The FastAPI explorer's `/search`, `/metrics`, and
-`/completeness` views content-negotiate on `Accept`: a browser gets the HTML explorer, and
-the TS client's `Accept: application/json` (same URLs) gets JSON with the shapes
+**Engine JSON contract (US-003).** *Historical shape, still the contract.* The engine's
+explorer views `/search`, `/metrics` and `/completeness` content-negotiate on `Accept`: a
+browser gets the HTML explorer, and `Accept: application/json` (same URLs) gets JSON with the
+shapes
 `engine-client.ts` models — `/search` → `{ query, results[] }` (`SearchHit` rows),
 `/metrics` → `pinakes_engine.ontology.metrics.to_json` (a corpus with no readable metrics
 answers a zeroed document), `/completeness` → `{ qa, rows[] }`. The two representations are
@@ -305,10 +333,13 @@ built from the same corpus data (parity); the negotiation lives in
 upstream response (`EngineError`) maps to **502**. `/api/graph/status` is itself a
 health probe and always returns 200 so the client can gate graph-dependent UI (US-005).
 
-**Health & graceful degradation (US-005).** `/api/graph/status` delegates to
-`server/services/graph-health.ts` (`getGraphHealth()`), which aggregates both backends'
-`isAvailable()` into one verdict, pull-through cached for `GRAPH_HEALTH_TTL_MS` (default 5s)
-so a burst of probes issues at most one round of checks. On the client, the
+**Health & graceful degradation (US-005).** `/api/graph/status`
+(`services/api/src/pinakes/routers/graph.py`) probes both halves of the engine and answers
+`{ available, neo4j, sidecar, checkedAt }`, always 200. **`sidecar` keeps its recorded name**
+— the parity fixture and `web/src/lib/graph/availability.ts` both parse it — but it no longer
+means a second process: it reports the corpus half that the separate process used to serve.
+The `GRAPH_HEALTH_TTL_MS` cache the Express version kept was **not ported and the variable was
+removed**; each probe is a fresh, non-raising check. On the client, the
 `useGraphAvailability()` hook (`web/src/hooks/use-graph-availability.tsx`) polls that
 route (30s interval, `retry:false`, fails closed) and exposes `{ available, neo4j, sidecar,
 isEnabled(backend), unavailableReason(backend) }`. Graph-dependent UI wraps its
@@ -320,8 +351,8 @@ feature when its backend is offline. Pure decision logic lives in
 Integration tests: `services/api/tests/test_graph_routes.py` drives the ported routes
 against a fake Neo4j driver and a temp-dir corpus, including every degraded path, and
 `services/api/tests/test_parity_replay.py` replays the recorded fixtures at them.
-`server/routes/graph.test.ts` covers what Express still serves plus the 501 hand-off —
-including that a retired handler reaches no backend.
+(`server/routes/graph.test.ts` covered the Express side and the 501 hand-off; it was deleted
+with `server/`.)
 
 **Neighborhood visualization (US-007).** Entity detail panels (language, culture profile)
 carry a `<ShowInGraphButton entity={{ type, id, name, region }}>`
@@ -337,7 +368,8 @@ handled. The heavy d3 renderer is code-split into its own chunk so it only loads
 
 **Shared-graph explorer dataset (US-008).** The shared graph is exposed through the existing
 adapter-driven UnifiedExplorer as the **"Shared Culture Graph"** dataset
-(`web/src/lib/visualization/adapters/culturescrape.adapter.ts`, registered in
+(`web/src/lib/visualization/adapters/shared-graph.adapter.ts` — renamed from
+`culturescrape.adapter.ts`; registered in
 `registry.ts`). Its `endpoint` is `GET /api/graph/overview`; `unwrap` pairs each node with
 its incident edges, and `project` maps the `{ nodes, edges }` payload into **all five**
 explorer dimensions — relational (nodes coloured by `:LABEL`, links by `:TYPE`), hierarchical
@@ -347,20 +379,20 @@ every dimension it renders through every Generic\* visualization (Tree, Timeline
 Network, Lineage, Table). `filterableFacets` expose entity type (`:LABEL`), time period (500-year
 bands) and region; `detail` builds a `DetailDescriptor` including provenance (source, source_url,
 retrieved_at, confidence) so graph facts stay attributable. Pure transforms are unit-tested in
-`culturescrape.adapter.test.ts`.
+`shared-graph.adapter.test.ts`.
 
 **Federated global search (US-009).** The unified search box (`GET /api/search`,
-`server/services/global-search.ts`, dialog `web/src/components/global-search-dialog.tsx`)
-merges local-corpus hits with shared-graph hits from the sidecar `/search`. `federatedSearch`
-runs the existing `globalSearch` (local) and the pinakes-engine client `search` in sequence;
-`mergeGraphResults` combines them:
+`services/api/src/pinakes/search/global_search.py`, dialog
+`web/src/components/global-search-dialog.tsx`) merges local-corpus hits with shared-graph hits
+from the engine's corpus search. `federated_search` runs the local `global_search` and the
+engine search in sequence; `merge_graph_results` combines them:
 
 - **Ranking.** Local hits keep their fuzzy token score (`[0, 1]`). A graph hit that matched an
   authoritative field (`csid` / `wikidata_qid`) ranks `1.0`; a name-only match ranks by the same
   fuzzy scorer against the query (floored at `0.4` so a real hit is never dropped). Both sets are
   merged and sorted by relevance descending, capped at 50.
 - **Dedup by csid alias.** Each local result is resolved to its csid via the US-006 resolver
-  (`getGraphResolver`); any graph hit sharing that csid is dropped — the **local result wins**
+  (`pinakes.search.graph_resolver`); any graph hit sharing that csid is dropped — the **local result wins**
   because it carries an in-app navigable link. Duplicate csids inside the sidecar payload are
   also collapsed.
 - **Graceful degradation.** If the sidecar is unavailable, disabled, or returns a malformed
@@ -369,7 +401,7 @@ runs the existing `globalSearch` (local) and the pinakes-engine client `search` 
 - Each result carries a `source: "local" | "graph"` badge; graph results additionally carry
   `csid`, `confidence`, and a `provenance` object (`source`, `qid`, `matchField`, `graphLink`)
   rendered in the dialog. Merge/dedup/ranking + the local-only fallback are unit-tested in
-  `server/services/global-search.test.ts` (no storage / network / Neo4j).
+  `services/api/tests/test_global_search.py` (no storage / network / Neo4j).
 
 **Provenance & confidence surfacing (US-010).** Graph facts carry the pinakes-engine
 provenance columns as node/edge properties (`source`, `source_url`, `retrieved_at`,
@@ -406,8 +438,8 @@ before the sidecar is called. Sidecar errors are surfaced, not swallowed — a D
 `error`/`reason` (e.g. when `swipl` is absent) renders in the panel, and a Cypher syntax error comes
 back as 502 with its detail. The whole tool is wrapped in `<GraphFeatureGate backend="sidecar">` so
 its Run buttons disable with an explanatory tooltip when the sidecar is offline (US-005). Route
-degradation (success + unavailable) is covered by `server/routes/graph.test.ts`; the pure preset /
-result-normalisation logic by `web/src/lib/graph/research-console.test.ts`.
+degradation (success + unavailable) is covered by `services/api/tests/test_graph_routes.py`; the
+pure preset / result-normalisation logic by `web/src/lib/graph/research-console.test.ts`.
 
 ## 10c. App-side runbook (run · deploy · extend)
 
@@ -417,112 +449,124 @@ it locally, deploy it, and extend it. It is accurate against the code as of US-0
 
 ### Environment variables
 
-All graph config lives in `.env` (copy from [`.env.example`](../../.env.example)). The server reads
+All graph config lives in `.env` (copy from [`.env.example`](../../.env.example)). The service reads
 these; the app **degrades gracefully** and runs local-only when they are absent or the services are
 down (see the degradation contract in §10b).
 
 | Var | Read by | Default | Purpose |
 | --- | --- | --- | --- |
-| `PINAKES_ENGINE_API_URL` | `server/services/engine-client.ts` | `http://localhost:8800` | Base URL of the FastAPI sidecar (search / metrics / datalog / cypher). |
-| `PINAKES_ENGINE_ENABLED` | `engine-client.ts` | `true` | Falsey ⇒ `isAvailable()` returns false, sidecar-backed features disable without errors. |
-| `PINAKES_ENGINE_TIMEOUT_MS` | `engine-client.ts` | `10000` | Per-request timeout for the sidecar HTTP client. |
-| `PINAKES_ENGINE_CORPUS` | docker-compose (`pinakes_engine` service) | `tests/fixtures/explorer-corpus` | Corpus the sidecar serves; point at a mounted built corpus for real data. |
-| `NEO4J_URI` | `server/services/graph-store.ts` | `bolt://localhost:7687` | Bolt endpoint of the shared graph store. |
-| `NEO4J_USER` / `NEO4J_PASSWORD` | `graph-store.ts` | `neo4j` / *(empty)* | Neo4j credentials. |
+| `PINAKES_ENGINE_CORPUS` | `services/api/src/pinakes/engine/corpus.py` (and `scripts/graph-env.sh`) | `build/corpus` | The built corpus this service reads **in-process**. Same name and meaning as the sidecar's, so an existing deployment's value carries over. |
+| `NEO4J_URI` | `engine/src/pinakes_engine/neo4j/__init__.py` | `bolt://localhost:7687` | Bolt endpoint of the shared graph store. |
+| `NEO4J_USER` / `NEO4J_PASSWORD` | same | `neo4j` / *(empty)* | Neo4j credentials. |
 | `NEO4J_AUTH` | docker-compose (`neo4j` service) | `neo4j/pinakes` | `user/password` for the container; **must equal** `NEO4J_USER`/`NEO4J_PASSWORD`. |
-| `NEO4J_DATABASE` | `graph-store.ts` | `neo4j` | Target database name. |
-| `NEO4J_QUERY_TIMEOUT_MS` / `NEO4J_CONNECTION_TIMEOUT_MS` | `graph-store.ts` | `10000` / `5000` | Driver query + connection-acquisition timeouts. |
-| `NEO4J_MAX_POOL_SIZE` | `graph-store.ts` | `50` | Connection-pool ceiling. |
-| `GRAPH_HEALTH_TTL_MS` | `server/services/graph-health.ts` | `5000` | TTL of the cached `/api/graph/status` verdict. |
-| `CORRELATION_GRAPH_ENABLED` | `server/services/cross-domain-correlation-graph.ts` | *(off)* | Truthy ⇒ `POST /api/cross-domain/correlate` serves graph-eligible domains from Neo4j (US-007, §10d), falling back to the in-memory path when the graph is down. |
+| `NEO4J_DATABASE` | `services/api/src/pinakes/engine/graph.py` | `neo4j` | Target database name. |
+| `CORRELATION_GRAPH_ENABLED` | `services/api/src/pinakes/analytics/correlation.py` | *(off)* | Truthy ⇒ `POST /api/cross-domain/correlate` serves graph-eligible domains from Neo4j (US-007, §10d), falling back to the in-memory path when the graph is down. |
+
+> **Corrected 2026-09-03 — seven rows removed, because nothing read them.** This table
+> documented `PINAKES_ENGINE_API_URL`, `PINAKES_ENGINE_ENABLED`, `PINAKES_ENGINE_TIMEOUT_MS`,
+> `NEO4J_QUERY_TIMEOUT_MS`, `NEO4J_CONNECTION_TIMEOUT_MS`, `NEO4J_MAX_POOL_SIZE` and
+> `GRAPH_HEALTH_TTL_MS` as live knobs with defaults. They were read by TypeScript modules the
+> 80-cutover deleted, no Python successor reads them, and 900-dead-code-paydown US-2 removed
+> them from `.env.example` for exactly that reason. A documented setting that does nothing is
+> worse than an undocumented one, because an operator will set it and believe it took.
 
 ### Local development
+
+> **Corrected 2026-09-03.** This section described `dev:full` as starting a `pinakes_engine`
+> **container** and waiting on its health endpoint. It does not, and has not since the engine
+> became an in-process import: `scripts/dev-full.sh` brings up **Neo4j alone** (via
+> `scripts/graph-up.sh`), builds the client and runs `npm start`. Nothing in this repo dials
+> port 8800.
 
 - **App only (no graph)** — `npm run dev`. Graph-dependent UI (the "Show in graph" button, the
   Shared Culture Graph explorer dataset, the `/advanced-tools` console, graph search hits) is
   disabled with an explanatory tooltip; everything else works. Nothing needs Docker.
-- **App + sidecar + Neo4j** — `npm run dev:full` (`scripts/dev-full.sh`). Starts the
-  `pinakes_engine` and `neo4j` docker-compose services detached, waits for the sidecar health
-  endpoint, then runs `npm run dev` in the foreground and stops the services on exit. Requires
-  Docker; if the sidecar/graph never come up the app still starts and degrades.
-- **Just the services** — `npm run sidecar:up` (build + start `pinakes_engine` + `neo4j`) and
-  `npm run sidecar:down`. Useful when running the app from an IDE.
+- **App + Neo4j** — `npm run dev:full` (`scripts/dev-full.sh`): brings up Neo4j and loads the
+  canonical export into it (`graph-up.sh`), builds the client, then runs `npm start` in the
+  foreground. `PINAKES_SKIP_GRAPH=1` skips the graph leg and lets the UI degrade. Requires
+  Docker for the graph half only.
+- **Just the graph** — `npm run graph:up`. Full procedure:
+  [`docs/runbooks/populated-graph-runbook.md`](../runbooks/populated-graph-runbook.md).
 
 `infra/docker-compose.yml` defines two services: `pinakes_engine` (built from `engine/`,
-port **8800**) and `neo4j` (`neo4j:5`, HTTP **7474** / Bolt **7687**). Neo4j sits behind the
-`graph` compose profile (it is heavy) so a bare `docker compose -f infra/docker-compose.yml up` starts only the sidecar; the
-scripts above name both services explicitly, or use `docker compose -f infra/docker-compose.yml --profile graph up`. Verify
-reachability: `curl -sf http://localhost:8800/` (sidecar) and open `http://localhost:7474`
-(Neo4j browser).
+port **8800**) and `neo4j` (`neo4j:5`, HTTP **7474** / Bolt **7687**). **The `pinakes_engine`
+service is not on the live path** — the engine is imported in-process, so no code in this repo
+reaches it — and it sits there as a standalone explorer. Neo4j sits behind the `graph` compose
+profile (it is heavy): `docker compose -f infra/docker-compose.yml --profile graph up -d`, or
+`up -d neo4j`. Verify with the Neo4j browser at `http://localhost:7474`.
 
-> ⚠️ **The `pinakes_engine` image currently does not build** — the embedded agora translation
+> ⚠️ **The `pinakes_engine` image does not build** — the embedded agora translation
 > engine is vendored as a macOS/arm64-only wheel that `pip` cannot install into a linux image.
 > The full reasoning is at the top of [`infra/engine.Dockerfile`](../../infra/engine.Dockerfile); unblocking it
-> needs a portable artifact from `agora:60`. Until then, `npm run dev:full` / `sidecar:up`
-> bring up **Neo4j only** and the sidecar-backed routes degrade per §10b. To run the sidecar
-> locally without Docker: `cd engine && uv sync --all-extras && uv run pinakes_engine serve
-> <corpus> --port 8800`.
+> needs a portable artifact from `agora:60`. Nothing on the app path depends on it. `npm run
+> sidecar:up` (still in `package.json`) tries to build it and therefore fails; use
+> `graph:up` / `dev:full`, which do not.
 
 ### Production deployment
 
-The app is deployed as today (`npm run build` → `npm start`, a single Express+static bundle). The
-graph integration adds **two out-of-process dependencies** that the server reaches over the network:
+`npm run build` builds the **client only**; `npm start` is the Python service
+(`uv run --all-packages python -m pinakes`), which serves `/api` and the built client from one
+process. The graph integration adds **one** out-of-process dependency:
 
 1. **Neo4j** — a managed instance (Aura or self-hosted). Set `NEO4J_URI` (use `neo4j+s://` for
-   TLS in prod), `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`. The driver is lazily created,
-   pooled, and torn down on `SIGTERM`/`SIGINT` (`closeGraphStore()` in `server/index.ts`).
-2. **pinakes-engine FastAPI sidecar** — run `pinakes_engine serve` from a `uv sync`'d `engine/`
-   checkout as a sibling service pointed at a built corpus (`PINAKES_ENGINE_CORPUS`); set
-   `PINAKES_ENGINE_API_URL` to its internal URL. Keep it on the private network — the browser never
-   talks to it directly (all access is proxied through `/api/graph/*`).
+   TLS in prod), `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`. The driver is created lazily
+   and pooled.
 
-Both are **optional at runtime**: if either is unset or unreachable the server logs it, answers the
+> **Corrected 2026-09-03.** This section described the deployment as *"a single Express+static
+> bundle"* with **two** network dependencies, the second being a `pinakes_engine serve` FastAPI
+> sidecar reached over `PINAKES_ENGINE_API_URL`. Both halves are wrong now. The Express bundle
+> was deleted by the 80-cutover, and the engine is **imported in-process** — there is no
+> sidecar to deploy on the live path and no `PINAKES_ENGINE_API_URL` for anything to read. The
+> `docker-compose` `pinakes_engine` service still exists for local graph bring-up (`npm run
+> graph:up` / `dev:full`), which is a development convenience, not the production topology.
+> The `closeGraphStore()`-on-`SIGTERM` teardown named here lived in `server/index.ts` and has
+> no Python successor.
+
+Neo4j is **optional at runtime**: if it is unset or unreachable the service logs it, answers the
 affected routes with 503 `{ available:false }`, and the client hides/disables graph UI (§10b). So a
 deploy without the graph stack is a valid, degraded-but-working configuration. Health for
-monitoring: `GET /api/graph/status` (always 200; `{ available, neo4j, sidecar, checkedAt }`).
+monitoring: `GET /api/graph/status` (always 200; `{ available, neo4j, sidecar, checkedAt }` —
+`sidecar` is a retained field name, not a second process).
 
 ### Add a new proxied / graph endpoint
 
 To surface a new shared-graph capability at the app origin:
 
 1. **Pick the backend.** Relational/graph traversal → add a typed method to
-   `server/services/graph-store.ts` (parameterized Cypher, coerce Neo4j `Integer`s at the boundary,
-   throw `GraphUnavailableError` when the driver is down). A sidecar-served capability (search,
-   metrics, datalog, cypher, completeness) → add a **zod-validated** wrapper to
-   `server/services/engine-client.ts` (throw `EngineUnavailableError` for
-   transport/timeout/5xx/disabled, `EngineError` for 4xx/malformed).
-2. **Add the route** in `server/routes/graph.ts` under `registerGraphRoutes`. Reuse the shared
-   `handleError()` so `GraphUnavailableError`/`EngineUnavailableError` → **503**
-   `{ available:false, error, detail }` and `EngineError` → **502**. For a body-consuming
-   `POST`, attach the route-scoped `jsonBody` middleware (see the datalog/cypher routes). Never let
-   an unreachable backend crash the process.
-3. **Test it** in `server/routes/graph.test.ts`: add the new service fn to both the
-   `vi.hoisted(mocks)` object and the matching `vi.mock(…, importOriginal)` return (so the real
-   error classes survive for `instanceof`), then exercise success **and** the unavailable path over
-   real HTTP.
+   `services/api/src/pinakes/engine/graph.py` (parameterized Cypher, coerce Neo4j integers at the
+   boundary, raise `GraphUnavailableError` when the driver is down). A corpus-served capability
+   (search, metrics, datalog, cypher, completeness) → add a wrapper under
+   `services/api/src/pinakes/engine/` (raise `EngineUnavailableError` for an absent backend,
+   `EngineError` for a malformed one).
+2. **Add the route** in `services/api/src/pinakes/routers/graph.py`. Reuse the shared failure
+   mapping so `GraphUnavailableError`/`EngineUnavailableError` → **503**
+   `{ available:false, error, detail }` and `EngineError` → **502**. Never let an unreachable
+   backend crash the process.
+3. **Test it** in `services/api/tests/test_graph_routes.py`, against the fake Neo4j driver and a
+   temp-dir corpus, exercising success **and** the unavailable path.
 4. **Gate the UI** on the right backend with `<GraphFeatureGate backend="neo4j"|"sidecar"|"any">`
    (`web/src/components/graph/GraphFeatureGate.tsx`) so the feature disables with a tooltip when
    its backend is offline.
 5. **Document the row** in the §10b route catalog (method, backend, success shape, degradation).
 
 To add a whole new **dataset** to the shared graph instead, see §9 (map the lexicon file, regenerate
-the export). To add it to the explorer, follow the `culturescrape.adapter.ts` pattern (§10b, US-008).
+the export). To add it to the explorer, follow the `shared-graph.adapter.ts` pattern (§10b, US-008).
 
 ### Cross-links
 
 - **Convergence (data-layer) work — pinakes-side tasklist 15:** the export / reconcile /
-  write-back / QA toolchain (§7) is driven by
-  `tasks/ralph/completed/data-layer-convergence.json`,
+  write-back / QA toolchain (§7),
   specified in [`docs/reference/canonical-schema.md`](../reference/canonical-schema.md). It produces the canonical
   `nodes/`/`edges/` TSVs this integration consumes once loaded into Neo4j.
 - **Python-side convergence — tasklist 16:**
-  `tasks/ralph/completed/pinakes-convergence-python.json`
-  and the vendored engine under [`engine/`](../../engine) —
+  the first-party engine under [`engine/`](../../engine) —
   ingestion ([`docs/reconcile-pinakes.md`](../../engine/docs/reconcile-pinakes.md)),
   Neo4j load ([`docs/neo4j.md`](../../engine/docs/neo4j.md)) and Datalog
   ([`docs/datalog.md`](../../engine/docs/datalog.md)). Use its own toolchain
   (`mypy` / `pytest` / `ruff`), not the app's.
-- **This app-side PRD:** `tasks/ralph/graph-app-integration.json` (US-001…US-012).
+- **This app-side PRD:** `graph-app-integration` (US-001…US-012). *(All three Ralph PRD files
+  named in this list were retired with `tasks/ralph/`; the work they drove is described in
+  §7/§10b/§10c above, which is now the only record in this tree.)*
 
 ## 10d. Migrating a correlation from in-memory TS to the graph (US-007)
 
@@ -555,16 +599,27 @@ the template for retiring the remaining hand-rolled joins (`cross-domain-correla
 
 ## 11. Non-goals
 
-- Rewriting pinakes's backend or frontend language.
+- ~~Rewriting pinakes's backend or frontend language.~~ **OVERTURNED by `80-cutover`
+  (2026-08).** The backend was rewritten to Python: all 306 Express routes were ported into
+  `services/api/` and `server/` was deleted. The *frontend* half of this non-goal stands —
+  `web/` is still React/TypeScript.
 - Abandoning TSV as a format — it remains the portable, reviewable import/export projection.
-- Moving CPU-domain compute (linguistic distance, etymology) out of TS.
+  **Stands.**
+- ~~Moving CPU-domain compute (linguistic distance, etymology) out of TS.~~ **OVERTURNED by the
+  same cutover.** Linguistic distance is `services/api/src/pinakes/distance/`; etymology is
+  `pinakes.lexicons.etymology`. The *intent* behind the non-goal survived — the compute stayed
+  **in the serving process** rather than moving to a sidecar — but the language changed.
+
+*These are marked rather than deleted deliberately. A non-goal that was later overturned is a
+decision record, and knowing the project once ruled a rewrite out is part of understanding why
+it happened the way it did.*
 
 ## 12. Ralph PRDs
 
-The work is driven by [Ralph](../guides/ralph-workflow.md) PRDs under `tasks/ralph/` (run via
-`scripts/ralph/run-all.sh`). Convergence-related PRDs, in dependency order:
-`data-layer-convergence` (**implemented**, §7) → `pinakes-convergence-python` (Python side,
-**implemented**) → `graph-app-integration` (app-side graph integration, **implemented**, §10b/§10c).
-The first two now live in `tasks/ralph/completed/`; the app-side runbook is §10c.
-The remaining roadmap PRDs (`data-acquisition`, `narrative-education`, `platform-infra`,
-`speculative`) build on them.
+*Historical.* The work was driven by [Ralph](../archive/ralph-workflow.md) PRDs under
+`tasks/ralph/`, a directory that no longer exists — this repo drives on Chief (`.chief/`,
+`tasks/chief/`) now. Convergence-related PRDs, in dependency order: `data-layer-convergence`
+(**implemented**, §7) → `pinakes-convergence-python` (Python side, **implemented**) →
+`graph-app-integration` (app-side graph integration, **implemented**, §10b/§10c). The remaining
+roadmap PRDs (`data-acquisition`, `narrative-education`, `platform-infra`, `speculative`) built
+on them; all were completed and their records retired.

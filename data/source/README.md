@@ -15,7 +15,7 @@ is lost, no pipeline can reproduce it.
 
 | Path | Note |
 |---|---|
-| `lexicons/` | the 57 canonical lexicon TSVs — moved here from the repo top level by pinakes:20 US-3, with every reader's path literal rewritten (~60 in `server/tsv-storage.ts` alone; that file is not rewritten in Python until a later tasklist) |
+| `lexicons/` | the 57 canonical lexicon TSVs — moved here from the repo top level by pinakes:20 US-3, with every reader's path literal rewritten (~60 in `server/tsv-storage.ts` alone; that file was rewritten in Python by the 80-cutover as `services/api/src/pinakes/lexicons/storage.py`, and `server/` was deleted with it) |
 | `haplogroups.txt`, `top_100_foods_by_cuisine.csv` | the raw inputs `lexicons/haplogroups.tsv` and `lexicons/cuisines.tsv` were converted from |
 
 Siblings: `../archive/` (parked data from the data-reorg) and `../runtime/`

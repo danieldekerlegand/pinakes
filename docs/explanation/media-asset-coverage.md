@@ -1,5 +1,7 @@
 # Real Media Asset Coverage
 
+> **Status:** Current · **Updated:** 2026-08-17 · **Owner:** pinakes
+
 The client reads the versioned manifest at `/api/media-manifest`. The API returns
 both the validated asset rows and role/entity-type counts in the same report-shaped
 response used by `/api/data-quality`; a missing entity remains a deliberate

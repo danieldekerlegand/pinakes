@@ -1,5 +1,7 @@
 # Dead-code inventory — 900-dead-code-paydown US-1
 
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
 **Status: a candidate list awaiting human approval. Nothing here has been removed.**
 US-2 does the removing, in reviewable steps; US-3 reports what this method could not decide.
 

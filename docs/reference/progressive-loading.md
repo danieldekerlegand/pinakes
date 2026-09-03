@@ -1,6 +1,14 @@
 # Progressive summary/detail loading (US-004)
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Corrected 2026-09-03.** This document cited the Express implementation
+> (`server/services/entity-summary.ts`, `server/routes/summaries.ts`), which the
+> 80-cutover deleted. The live code is `services/api/src/pinakes/lexicons/summary.py`
+> and `services/api/src/pinakes/routers/summaries.py`. **One instruction was wrong even
+> after repointing:** the port collapsed the two registries into one, so adding a domain
+> is a *single* edit, not two — the old `DOMAIN_FETCHERS` map does not exist and
+> `SummaryContract` carries its own `load` callable. Verified by inspection on 2026-09-03.
 
 pinakes's legacy entity list endpoints return **fully hydrated** records —
 every field of every row. A client that only needs a name plus a couple of badge
@@ -25,9 +33,9 @@ load is lossless: no summary field is missing from the detail shape.
 | `GET /api/summaries/:domain/:id` | The **full** record for one entity, in the uniform summaries namespace. Unknown domain/id → 404. Equivalent to the domain's canonical `detailEndpoint`. |
 
 The projection + pagination is pure and unit-tested in
-`server/services/entity-summary.ts` (`summarizeEntity`, `paginate`,
-`summarizeList`); the route (`server/routes/summaries.ts`) only maps a domain to
-its storage fetcher and parses query params. Wikibase remains the source of truth; TSV is the deterministic projection —
+`pinakes.lexicons.summary` (`summarize_entity`, `paginate`,
+`summarize_list`); the route (`pinakes.routers.summaries`) only maps a domain to
+its storage loader and parses query params. Wikibase remains the source of truth; TSV is the deterministic projection —
 this is a read-light view over the same records the legacy list endpoints return.
 
 ## Summary contract per domain
@@ -46,9 +54,11 @@ the domain's `detailEndpoint`.
 | `trade-goods` | `/api/trade-goods/:id` | `id, name, category, originRegion, timePeriod` |
 | `innovations` | `/api/innovations/:id` | `id, name, category, yearInvented, regionOfOrigin` |
 
-The contract is defined once in `SUMMARY_CONTRACTS` (`server/services/entity-summary.ts`);
-add a domain by declaring its `fields`/`detailEndpoint` there and its storage
-fetcher in `DOMAIN_FETCHERS` (`server/routes/summaries.ts`).
+The contract is defined once in `SUMMARY_CONTRACTS` (`pinakes.lexicons.summary`), and
+that is now the **only** place: a `SummaryContract` carries `detail_endpoint`, `fields`
+and the `load` callable together, so adding a domain is one entry in one table. (The
+Express version split the loader out into a separate `DOMAIN_FETCHERS` map in the route
+file; the port does not.)
 
 > Note: `civilizations` is intentionally excluded — it is served as GeoJSON and
 > already loads progressively via the map viewport/bbox API (US-003), not as

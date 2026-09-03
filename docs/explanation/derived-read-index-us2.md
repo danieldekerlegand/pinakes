@@ -1,5 +1,7 @@
 # Derived read-index verification — US-2
 
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+
 This report records the read-path verification for the indexes produced by
 `rebuild-indexes`. The public API remains the compatibility boundary: the API route
 catalog and response shapes are graded by the recorded parity fixtures, while the

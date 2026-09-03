@@ -9,7 +9,7 @@
  * except three byte-identical duplicate rows) and re-pointing the affected FK / edge
  * columns so referential integrity holds.
  *
- * Design rules (see docs/reconciliation-report.md + scripts/CLAUDE.md):
+ * Design rules (see docs/reference/reconciliation-report.json + scripts/CLAUDE.md):
  *  - For an id shared by ≥2 rows of the SAME type (duplicate csid) we keep the primary
  *    row's id and rename the others (`-classical` historical variants, `-manding`/
  *    `-western`/… family-split near-duplicates, or a name-slug for a distinct language

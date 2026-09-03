@@ -273,7 +273,7 @@ never goes on the atlas read path** (QLever loses 3 of 4 read benchmarks — Duc
 question, Neo4j wins two of three — which makes `123` load-bearing rather than optional), and the
 **MariaDB backup obligation starts at `124`**, because until the authority flips the whole store is
 reconstructible by re-running `122`. Evidence:
-[US-1](docs/reports/wikibase-assessment-us1.md) · [US-2](docs/reports/wikibase-assessment-us2.md).
+[US-1](docs/explanation/wikibase-assessment-us1.md) · [US-2](docs/explanation/wikibase-assessment-us2.md).
 
 | Status | Milestone | Tasklist |
 |---|---|---|

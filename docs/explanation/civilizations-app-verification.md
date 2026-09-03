@@ -1,6 +1,14 @@
 # Civilizations — in-app verification (data-population pilot US-005)
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Corrected 2026-09-03.** One path repoint: the loader was `loadCivilizations()` in
+> `server/tsv-storage.ts`, deleted by the 80-cutover; it is now
+> `load_civilizations()` in `services/api/src/pinakes/lexicons/storage.py`. The
+> **verification run below is left as recorded** — it happened against the sidecar
+> topology of the day, and re-dating a run that was not re-run would be the lie this
+> sweep exists to remove. The engine is imported in-process now, so the `docker compose`
+> shape described under "How it was verified" is history, not instructions.
 
 Proof that the expanded civilizations corpus (89 → **170**, incl. the 81
 Wikidata-acquired write-back rows from US-003) is actually **usable in the running
@@ -13,11 +21,12 @@ The premise — "verify it renders" — did not hold as-is: civilizations reache
 UI only as a map layer, with **no explorer adapter** and **no provenance surfaced**.
 So US-005 added the minimal wiring, then browser-verified it.
 
-1. **Server** — `loadCivilizations()` (`server/tsv-storage.ts`) now emits the
+1. **Server** — `loadCivilizations()` (`server/tsv-storage.ts`, today
+   `load_civilizations()` in `pinakes.lexicons.storage`) now emits the
    provenance columns (`description`, `wikidata_qid`, `source_url`, `retrieved_at`,
    `confidence`) into the `/api/map/civilizations` GeoJSON `properties`. The
    `CivilizationProperties` type (`web/src/lib/visualization/geospatial-types.ts`,
-   shared with the server) gained those as optional fields. Live response: **170
+   no longer shared with a TypeScript server) gained those as optional fields. Live response: **170
    features, 81 carrying `wikidataQid` + `sourceUrl` + `confidence=1.0`.**
 2. **Explorer adapter** — new `civilizations.adapter.ts` (registered in
    `registry.ts`) projects the corpus into temporal/spatial/categorical and returns

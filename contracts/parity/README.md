@@ -2,9 +2,9 @@
 
 The contract the Python service (`services/api`) was ported against, and still
 serves under (docs/archive/UNIFIED-PROJECT-PLAN.md §5/§7; tasklist
-`tasks/chief/30-api-shell-parity.json` US-1).
+`tasks/chief/completed/30-api-shell-parity.json` US-1).
 
-**This baseline is frozen.** `tasks/chief/80-cutover.json` US-1 ported the last of
+**This baseline is frozen.** `tasks/chief/completed/80-cutover.json` US-1 ported the last of
 the 306 routes and US-2 deleted `server/`, so there is no Express app left to
 harvest a spec from or record a fixture against — and no way for these files to
 drift from one, either. What was generated is now history: a recorded statement of

@@ -1,5 +1,7 @@
 # Full-corpus Wikibase import
 
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+
 The corpus import is a two-pass operation: create/reconcile items by `csid`, then
 reconcile statements once all item references exist. `Q<n>` is a deployment-local handle;
 it is never used as a join key. The import plan is computed by

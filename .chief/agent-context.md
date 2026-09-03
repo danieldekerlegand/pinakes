@@ -8,18 +8,23 @@ iteration. Put your project's specifics here.
 Run the subset your story touched. The merge gate `.chief/verify.sh` runs exactly these,
 selected by the branch's diff — so if your story passes the gate, it passes review.
 
-| Half | Command | Warm |
-|---|---|---|
-| TypeScript typecheck (web/ + contracts/) | `bun run check` | ~2s |
-| TypeScript typecheck (scripts/ — its OWN tsconfig, *not* in `check`) | `bun run check:scripts` | ~2s |
-| JS/TS tests | `bun run test` (= `vitest run --config web/vitest.config.ts`) | ~11s |
-| ...scoped | `bun run test <path>` | ~2s |
-| Python engine | `uv run --all-packages pytest -q engine/tests` | ~5s |
-| Python service | `uv run --all-packages pytest -q services/api/tests` | ~1s |
-| Python lint | `uv run --all-packages ruff check services/api` | <1s |
-| Python types (strict) | `uv run --directory services/api --all-packages mypy` | <1s |
+Times and counts below were **measured on 2026-09-03**, warm, on an M-series laptop. They
+replace estimates that were wrong by up to two orders of magnitude (the service suite was
+listed at "~1s"); treat them as an order-of-magnitude guide, not a budget.
 
-The whole gate is ~20s warm. There is no excuse for guessing:
+| Half | Command | Warm | Size |
+|---|---|---|---|
+| TypeScript typecheck (web/ + contracts/) | `bun run check` | ~5s | — |
+| TypeScript typecheck (scripts/ — its OWN tsconfig, *not* in `check`) | `bun run check:scripts` | ~4s | — |
+| JS/TS tests | `bun run test` (= `vitest run --config web/vitest.config.ts`) | ~12s | 2908 passed, 8 skipped, 153 files |
+| ...scoped | `bun run test <path>` | ~2s | — |
+| Python engine | `uv run --all-packages pytest -q engine/tests` | ~18s | 2456 passed, 41 skipped |
+| Python service | `uv run --all-packages pytest -q services/api/tests` | ~90s | 2123 passed |
+| Python lint | `uv run --all-packages ruff check services/api` | <1s | — |
+| Python types (strict) | `uv run --directory services/api --all-packages mypy` | <1s | — |
+
+A **full** gate run is therefore a couple of minutes, not ~20s; a docs-only diff is seconds,
+because the gate is path-scoped. There is no excuse for guessing:
 
 ```sh
 CHIEF_BASE_BRANCH=main .chief/verify.sh                      # the real gate

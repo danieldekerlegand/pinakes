@@ -76,10 +76,11 @@ A TypeScript/React/Vite client backed by the FastAPI service with **Wikibase-can
 
 ### Quality-check commands by area
 
-- **Web app** (`web/`, `server/`, `contracts/` — React 18 + Vite + Express + vitest)
-  - Typecheck: `npm run check` (runs `tsc`) — must be clean for the files you touched.
-  - Tests (scope to the area you changed, e.g. a file or dir): `npx vitest run <path-you-touched>`
-  - Run the app: `npm run dev`; with the graph sidecar + Neo4j: `npm run dev:full` (see infra/docker-compose.yml, .env.example).
+- **Web app** (`web/`, `contracts/`, `scripts/` — React 18 + Vite + vitest; the Express half
+  named here was deleted by 80-cutover and the backend is Python at `services/api/`)
+  - Typecheck: `npm run check` (`tsc -p web/tsconfig.json`) + `npm run check:scripts` — must be clean for the files you touched.
+  - Tests (scope to the area you changed, e.g. a file or dir): `npm test <path-you-touched>`
+  - Run the app: `npm run dev`; with Neo4j: `npm run dev:full` (see infra/docker-compose.yml, .env.example).
 - **pinakes-engine sidecar** (`engine/`, Python ≥3.11) — run from that directory:
   - Types: `python -m mypy src` · Tests: `python -m pytest` · Lint: `python -m ruff check .`
   - Network is mocked against fixtures in tests — no live network / no live Neo4j.

@@ -6,7 +6,7 @@ archaeology, genetics — is scattered, siloed by domain, and rarely temporally 
 geographically situated in one correlatable model. pinakes builds the open reference
 where it is: a **Wikidata-anchored canonical graph** in which every entity is situated in
 time and space and "Yamnaya → Persians" is a traversable path — explored through an
-interactive atlas of 1,100+ languages and 15+ cultural domains (cuisine, music, religion,
+interactive atlas of 8,600+ languages and 15+ cultural domains (cuisine, music, religion,
 writing systems, deities, myth, trade, genetics, …), each cross-linked through etymology
 chains, the cultural-lineage DAG, and cross-domain correlation.
 
@@ -24,7 +24,7 @@ culture, and deep history through interactive visualizations. Storage is **TSV-f
 `pinakes.lexicons.storage`); there is no Postgres/Drizzle in the live path.
 
 The TypeScript/Express backend this replaced was deleted in the final cutover
-(`tasks/chief/80-cutover.json`; docs/archive/UNIFIED-PROJECT-PLAN.md §7 Phase 4) after all 306
+(`tasks/chief/completed/80-cutover.json`; docs/archive/UNIFIED-PROJECT-PLAN.md §7 Phase 4) after all 306
 of its routes were ported — `contracts/parity/` is the frozen baseline the service is
 still graded against. The TypeScript that remains is the client, the cross-cutting
 contracts ([`contracts/`](./contracts/)) and the repo tooling ([`scripts/`](./scripts/)).
@@ -51,9 +51,9 @@ npm run build && npm start    # build the client, then serve everything from one
                               # process (`python -m pinakes`, $PORT default 3050)
 npm run dev                   # client-only Vite dev server with HMR; proxies /api to
                               # a service started separately with `npm start`
-npm run dev:full              # the above + pinakes-engine sidecar + Neo4j (needs Docker;
-                              # today this brings up Neo4j only — see the sidecar
-                              # status note below)
+npm run dev:full              # bring up Neo4j + load the canonical export into it,
+                              # build the client, then `npm start` (needs Docker for
+                              # the graph half; PINAKES_SKIP_GRAPH=1 skips it)
 
 npm run check                 # typecheck the client + contracts (tsc -p web/tsconfig.json)
 npm run check:scripts         # typecheck scripts/ (its own tsconfig)
@@ -70,15 +70,20 @@ uv run --all-packages pytest services/api/tests  # the service suite
 The app runs fully **without** the graph stack — graph-dependent UI simply disables with a
 tooltip. See the runbook below to enable it.
 
-**Sidecar status.** The pinakes-engine sidecar — the FastAPI JSON API behind the
-`/api/graph/*` search / metrics / datalog / cypher routes — is **delivered** and runs
-fine outside Docker (`cd engine && uv sync --all-extras && uv run pinakes_engine serve
-<corpus> --port 8800`). What does not build is its **Docker image**: the embedded agora
-translation engine is vendored as a macOS/arm64-only wheel, so the linux image is blocked
-until `agora:60` ships a portable artifact (full reasoning at the top of
-[`infra/engine.Dockerfile`](./infra/engine.Dockerfile)). Until then `npm run dev:full` /
-`sidecar:up` bring up **Neo4j only** and the sidecar-backed routes degrade gracefully per
-the runbook's §10b degradation contract.
+**Engine-container status.** *(Corrected 2026-09-03 — this section used to describe the
+`/api/graph/*` routes as sidecar-backed and therefore degraded. They are not: the engine is
+imported **in-process**, so search / metrics / datalog / cypher answer from this process with
+no second service running. The only thing the container's failure to build actually blocks is
+running the engine's own standalone explorer under Docker.)*
+
+The `pinakes_engine` **Docker image** does not build: the embedded agora translation engine is
+vendored as a macOS/arm64-only wheel, so the linux image is blocked until `agora:60` ships a
+portable artifact (full reasoning at the top of
+[`infra/engine.Dockerfile`](./infra/engine.Dockerfile)). Nothing on the app path depends on it —
+`npm run graph:up` / `dev:full` bring up **Neo4j only**, which is the whole graph dependency.
+`npm run sidecar:up` still tries to build the image and therefore fails. The engine's standalone
+explorer runs fine outside Docker: `cd engine && uv sync --all-extras && uv run pinakes_engine
+serve <corpus> --port 8800`. Nothing in this repo dials that port.
 
 ## Documentation
 
@@ -91,8 +96,11 @@ the runbook's §10b degradation contract.
   production notes (§10c).
 - **Canonical data contract** — [`docs/reference/canonical-schema.md`](./docs/reference/canonical-schema.md):
   node/edge schema, per-lexicon mapping, export/reconcile/write-back/QA tooling.
-- **Ralph workflow** — [`docs/guides/ralph-workflow.md`](./docs/guides/ralph-workflow.md): the autonomous
-  PRD-driven iteration loop under `tasks/ralph/` and `scripts/ralph/`.
+- **Autonomous iteration** — this repo drives on **Chief**: `.chief/config`,
+  `.chief/verify.sh` (the merge gate), `.chief/agent-context.md`, and tasklists under
+  `tasks/chief/` (finished ones in `tasks/chief/completed/`). Its predecessor, the Ralph loop,
+  is recorded in [`docs/archive/ralph-workflow.md`](./docs/archive/ralph-workflow.md) —
+  **superseded**: its PRD library `tasks/ralph/` no longer exists, though `scripts/ralph/` does.
 - **Self-describing koine participant** —
   [`docs/reference/self-describing-participant.md`](./docs/reference/self-describing-participant.md): the four facets
   Pinakes owns in-repo — its namespace and minting authority, its capability manifest, its

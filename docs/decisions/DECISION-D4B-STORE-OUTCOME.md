@@ -28,8 +28,8 @@ schema change follow from this file.
 
 Measured by [`infra/measure-wikibase.sh`](../../infra/measure-wikibase.sh) and
 [`infra/measure-wikibase-us2.sh`](../../infra/measure-wikibase-us2.sh); reported in full
-in the [US-1](../reports/wikibase-assessment-us1.md) and
-[US-2](../reports/wikibase-assessment-us2.md) reports.
+in the [US-1](../explanation/wikibase-assessment-us1.md) and
+[US-2](../explanation/wikibase-assessment-us2.md) reports.
 
 | Question the gate asked | Measured | Reading |
 |---|---|---|
@@ -245,9 +245,9 @@ store and no backup obligation, and native arm64.
 
 ## 8. Related
 
-- [US-1 report](../reports/wikibase-assessment-us1.md) — the stack, its pinned versions, the
+- [US-1 report](../explanation/wikibase-assessment-us1.md) — the stack, its pinned versions, the
   query-service choice and its evidence links.
-- [US-2 report](../reports/wikibase-assessment-us2.md) — the corpus slice, import throughput,
+- [US-2 report](../explanation/wikibase-assessment-us2.md) — the corpus slice, import throughput,
   the read benchmarks, and the statement-model case.
 - [Decision D4](DECISION-D4-CLDF-AND-WIKIBASE.md) §5 — the decision this closes.
 - [Decision — CIDOC-CRM DECLINED](DECISION-ONTOLOGY-CIDOC-CRM.md) — the separate ontology call.

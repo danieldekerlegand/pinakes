@@ -136,7 +136,7 @@ depend on it.
 > of 4 read benchmarks, which makes `123`'s derived read-indexes load-bearing rather than
 > optional); and the **backup obligation starts at `124`**, not before — until the authority
 > flips, the whole store is reconstructible from TSV by re-running `122`. Evidence:
-> [US-1](../reports/wikibase-assessment-us1.md) · [US-2](../reports/wikibase-assessment-us2.md).
+> [US-1](../explanation/wikibase-assessment-us1.md) · [US-2](../explanation/wikibase-assessment-us2.md).
 
 **Why.** Wikibase natively models **statements + qualifiers + references + ranks**, so
 *"true at time T, place P, per source S"* is a **primitive** rather than a TSV convention

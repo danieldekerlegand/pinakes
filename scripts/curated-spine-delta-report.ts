@@ -529,10 +529,22 @@ const AUTHORITY_LABEL: Record<FieldAuthority, string> = {
   structural: "structural",
 };
 
+/**
+ * The `Status · Updated · Owner` banner the documentation standard requires of every file
+ * under `docs/`. It is EMITTED, not hand-added: this document is generated, so a banner
+ * edited into the committed markdown would be erased by the next regeneration — and the
+ * "committed markdown matches a fresh render" test would go red first. Bump `UPDATED` when
+ * the rendered content changes.
+ */
+const DOC_UPDATED = "2026-08-21";
+const DOC_BANNER = `> **Status:** Current \u00b7 **Updated:** ${DOC_UPDATED} \u00b7 **Owner:** pinakes`;
+
 /** Pure: renders the delta report as a Markdown document (deterministic). */
 export function renderMarkdown(report: SpineDeltaReport): string {
   const lines: string[] = [];
   lines.push("# Curated-spine delta report");
+  lines.push("");
+  lines.push(DOC_BANNER);
   lines.push("");
   lines.push(
     "What the hand-curated language and family spine still holds that the Glottolog " +

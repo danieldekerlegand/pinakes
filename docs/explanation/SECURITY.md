@@ -10,12 +10,14 @@ Tracks the `ralph/security-hardening` work (US-001…US-008), cross-linked from 
 
 ### Gemini (US-001)
 
-All Gemini / `@google/generative-ai` usage lives under `server/services/*` and reads the server-side **`GEMINI_API_KEY`** (model id from `GEMINI_MODEL`). The client triggers model work exclusively through Express routes; the key stays on the server.
+All Gemini usage lives under `services/api/src/pinakes/` — `ingest/{text_extractor,generation,mythology_scraper,family_scraper}.py`, `narrative/llm.py`, `media/{images,map_image}.py` and `routers/media.py` — and reads the server-side **`GEMINI_API_KEY`** (model id from `GEMINI_MODEL`). The client triggers model work exclusively through service routes; the key stays on the server.
+
+> **Corrected 2026-09-03.** This paragraph said Gemini usage lives under `server/services/*` and is reached through *Express* routes. The 80-cutover deleted `server/`; every call is now a Python REST call from the paths above, and the `@google/generative-ai` SDK is **no longer a dependency of this repo at all** (900-dead-code-paydown US-2 removed it). One consequence for the guard below: the "an import of the `@google/generative-ai` SDK from `web/` is not detected" caveat recorded on 2026-08-25 is now moot — there is no such package installed to import. The `VITE_`-prefix and direct-endpoint halves of the guard are unaffected and still run.
 
 Representative client-facing proxy endpoints (the client posts content, the server calls Gemini):
 
 - `POST /api/extract/text` — paste-a-paragraph → structured entity drafts (Gemini). **Served by the Python service** (`services/api/src/pinakes/routers/extract.py` over `pinakes.ingest.text_extractor`; the Express handler answers 501). The model is called over REST with the key in an `x-goog-api-key` **header** — never a query parameter, which every hop in between would log. The boundary is injectable (`TextExtractorDeps`) so it is tested against recorded fixtures with **no live model call and no key** — see `services/api/tests/test_text_extractor.py`.
-- `POST /api/scraping/*` and the enrichment routes — the client sends `dataSources: ["gemini"]`; the server-side scrapers (`server/services/*-scraper.ts`, `*-enrichment.ts`, `map-image-analyzer.ts`) each build their own Gemini client from `GEMINI_API_KEY`.
+- `POST /api/scraping/*` and the enrichment routes — the client sends `dataSources: ["gemini"]`; the server-side scrapers (`pinakes.ingest.{mythology_scraper,family_scraper,generation}`, `pinakes.media.map_image`) each build their own Gemini call from `GEMINI_API_KEY`.
 
 **Config:** `.env.example` declares `GEMINI_API_KEY` (server) and deliberately **does not** declare `VITE_GEMINI_API_KEY`. Never reintroduce a `VITE_`-prefixed Gemini var. The value that was exposed is on the permanently-compromised register (`gemini-api-key-2026-08`) and is never reused or re-pointed — see [Permanently compromised credentials](#permanently-compromised-credentials).
 
@@ -25,7 +27,7 @@ Representative client-facing proxy endpoints (the client posts content, the serv
 
 ### Google Translate (US-002)
 
-Translation is proxied server-side. The client calls **`POST /api/translate`** with `{ text, to, from? }`; the server (`services/api/src/pinakes/routers/translate.py` over `pinakes.ingest.translate` since pinakes:64 US-1 — `server/services/translate.ts` remains its graded spec) makes the upstream Google Translation v2 call using the server-side **`GOOGLE_TRANSLATE_API_KEY`**. The key never reaches the browser.
+Translation is proxied server-side. The client calls **`POST /api/translate`** with `{ text, to, from? }`; the server (`services/api/src/pinakes/routers/translate.py` over `pinakes.ingest.translate` since pinakes:64 US-1; the graded spec it was ported from, `server/services/translate.ts`, was deleted with the rest of `server/` in the 80-cutover) makes the upstream Google Translation v2 call using the server-side **`GOOGLE_TRANSLATE_API_KEY`**. The key never reaches the browser.
 
 - **Client:** `web/src/lib/scraping.ts`'s `GoogleTranslateAPI` posts to `/api/translate` and no longer reads any `process.env` / `VITE_` key. A `503` (no key configured) or `502` (upstream failure) degrades gracefully to the next translation source.
 - **Server contract:** `200 { translation, source, from, to }`; `400` invalid body (missing `text`/`to`); `502` upstream failure; `503` when no server-side key is configured (translation is optional — the app runs without it, mirroring `GEONAMES_USERNAME`).
@@ -62,7 +64,7 @@ something it can verify.
 client bundle through `VITE_`-prefixed use (Vite inlines any `import.meta.env.VITE_*`
 value at build time, so that key shipped to every browser that loaded the app).
 The prefix was removed and the four commits purged with `git filter-repo` on
-2026-08-25 — see [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json).
+2026-08-25 — see [`tasks/chief/completed/103-rotate-keys-purge-env-history.json`](../../tasks/chief/completed/103-rotate-keys-purge-env-history.json).
 
 ### The guard
 
@@ -164,7 +166,7 @@ Copy verbatim; it carries no secret, so it is safe to send over any channel.
 > as `gemini-api-key-2026-08`; reply through the private advisory form on the
 > repository if you need to correlate it.
 
-This is why [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json)
+This is why [`tasks/chief/completed/103-rotate-keys-purge-env-history.json`](../../tasks/chief/completed/103-rotate-keys-purge-env-history.json)
 no longer requires that confirmation to close. Its obligation is the part this
 project controls — depend on the key nowhere, guard its return, record the
 attempt — and each of those three is checkable here.
@@ -440,10 +442,10 @@ Result: **11/11 passing** (7 graph-ui + 4 smoke), screenshots under
 
 - **`/api/graph/overview` slow-fail (~15s):** graph reads waited out the Neo4j
   driver's retry window when the graph was down, so the explorer adapter hung past
-  the test timeout. Fixed by fast-failing in
-  `server/services/graph-store.ts` `runRead`
-  via the cached `isAvailable()` probe (now <1ms). Any graph-backed UI now
-  degrades promptly.
+  the test timeout. Fixed by fast-failing in the graph read path via a cached
+  `isAvailable()` probe (now <1ms). Any graph-backed UI now degrades promptly. The fix
+  landed in `server/services/graph-store.ts` `runRead`; that file was deleted in the
+  80-cutover and the behaviour lives on in `services/api/src/pinakes/engine/graph.py`.
 - **Invisible explorer error on cold deep-link:** on a `?panel=explore&ds=…` mount
   the flex content pane resolved to 0 height, hiding the loading/error states.
   Fixed with a `min-h` floor in
@@ -465,9 +467,11 @@ pre-existing). Treat it as **strict** going forward — a new type error is a
 regression to fix, not a baseline to grow. The `verify` gate can rely on it
 literally.
 
-> **Branch note:** these fixes live on `ralph/security-hardening`. On `main` the
-> ~145 errors still exist until this branch merges; run `npm run check` on the
-> feature branch to see the green state.
+> **Corrected 2026-09-03.** A branch note here said these fixes lived on
+> `ralph/security-hardening` and that `main` still carried ~145 errors "until this branch
+> merges". That branch merged (`2821ffb8`) and the note outlived it, so it read as a live
+> warning about `main` long after `main` was green. `bun run check` reports 0 errors on
+> `main` today, and `.chief/verify.sh` runs it as a hard gate.
 
 ## Story → posture map
 

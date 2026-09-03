@@ -7,7 +7,7 @@
 # FRESH instance, proves the bootstrap is reproducible and idempotent, instantiates the
 # deliberately hard slice, and queries every case back through the committed `.rq`
 # fixtures. Results land in the gitignored build/wikibase-us3/*.json, which
-# docs/reports/wikibase-property-ontology-us3.md reports.
+# docs/explanation/wikibase-property-ontology-us3.md reports.
 #
 # The reproducibility claim is checked twice, deliberately. `--self-test` proves it
 # offline against three independent in-memory instances (and is what the merge gate runs,

@@ -4,7 +4,7 @@ Canned HTTP payloads the ingest tests replay instead of reaching the network:
 Open Context / tDAR searches, a Wikipedia/Wikidata page, a Wikipedia extract.
 
 They were recorded by the TypeScript suite and lived at
-`server/services/fixtures/` until the cutover (`tasks/chief/80-cutover.json`
+`server/services/fixtures/` until the cutover (`tasks/chief/completed/80-cutover.json`
 US-2) deleted `server/`. The Python tests had been reading them across that
 boundary; they moved here rather than being re-recorded, so what the two
 implementations were graded against stays the same bytes.

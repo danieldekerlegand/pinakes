@@ -39,9 +39,10 @@ its config:
 
 Three consequences worth knowing before editing a config here:
 
-- **`vitest.config.ts` sets `root` to the repo root.** The suite still spans
-  `web/`, `server/`, `scripts/`, `contracts/` and `test/`, so a `web/`-scoped root
-  would silently drop ~60% of it. A bare `vitest` (no `--config`) finds no config
+- **`vitest.config.ts` sets `root` to the repo root.** The suite spans
+  `web/`, `scripts/`, `contracts/` and `test/`, so a `web/`-scoped root
+  would silently drop most of it. (It also spanned `server/` until the 80-cutover
+  deleted that tree.) A bare `vitest` (no `--config`) finds no config
   at the root and runs with defaults — no `@`/`@contracts` aliases — so always go
   through `npm test`.
 - **`postcss.config.js` names the tailwind config path explicitly.** Tailwind's
@@ -55,4 +56,9 @@ There is also a **one-line `tsconfig.json` shim at the repo root**. It is not a
 second project config: `tsx` resolves path aliases from the nearest `tsconfig.json`
 at or above its cwd, so without it `npm run dev` and every `tsx scripts/*.ts`
 fail to resolve `@contracts/*` at runtime. Keep its `paths` in sync with
-`web/tsconfig.json`'s. It disappears when `server/` is ported to Python.
+`web/tsconfig.json`'s.
+
+> **Corrected 2026-09-03.** This last paragraph used to end *"It disappears when `server/` is
+> ported to Python."* `server/` was ported and deleted (80-cutover), and the shim is **still
+> here** — because what needs it is not the server but `tsx scripts/*.ts`, which the repo
+> tooling still runs. The condition it named was never the real reason it exists.

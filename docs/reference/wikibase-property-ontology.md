@@ -284,7 +284,7 @@ is invented**: every statement is a `build/corpus` row unless the contract marks
 synthetic material never reaches `data/source/lexicons`.
 
 Run it: `./infra/measure-wikibase-us3.sh`. Report:
-[`docs/reports/wikibase-property-ontology-us3.md`](../reports/wikibase-property-ontology-us3.md).
+[`docs/explanation/wikibase-property-ontology-us3.md`](../explanation/wikibase-property-ontology-us3.md).
 
 ## 10. Related
 
@@ -295,4 +295,4 @@ Run it: `./infra/measure-wikibase-us3.sh`. Report:
 - [`contracts/wikibase-queries/`](../../contracts/wikibase-queries/) — the committed SPARQL fixtures §5 and §6 point at.
 - [`scripts/wikibase-roundtrip.ts`](../../scripts/wikibase-roundtrip.ts) — the round-trip and licence-partition harness.
 - [`infra/README.md`](../../infra/README.md) — the `chief/120` stack the model is instantiated on.
-- [`docs/reports/wikibase-property-ontology-us3.md`](../reports/wikibase-property-ontology-us3.md) — the measured instantiation of §9.
+- [`docs/explanation/wikibase-property-ontology-us3.md`](../explanation/wikibase-property-ontology-us3.md) — the measured instantiation of §9.
