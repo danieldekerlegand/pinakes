@@ -90,7 +90,13 @@ statements, a few seconds warm.
 
 Skip it with `PINAKES_SKIP_LOAD=1` when the graph is already loaded.
 
-Loaded shape, by label (`pinakes_engine neo4j-counts`):
+Loaded shape, by label (`pinakes_engine neo4j-counts`) — **as recorded on the run that wrote
+this runbook, not a bar to hit today.** The corpus has grown since: `languages.tsv` alone went
+from 1,099 rows to 8,698 when tasklist 113 ingested Glottolog, so a fresh load will report
+much larger `Language` / `LanguageFamily` counts. Read the block below for *shape* — which
+labels and edge types appear, and their rough proportions — and take the live number from
+`pinakes_engine neo4j-counts` itself. (Noted 2026-09-03; the counts were not re-taken, which
+would need a Docker Neo4j and a full load.)
 
 ```
 node counts by label (total 6849):

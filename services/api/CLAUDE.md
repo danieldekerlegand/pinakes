@@ -1,8 +1,19 @@
 # services/api/ — the `pinakes` FastAPI service
 
-The Python replacement for `server/` (TS/Express). Read
+The Python replacement for `server/` (TS/Express), which the 80-cutover deleted. Read
 [`README.md`](README.md) for the layout and the commands; this file is the
 non-obvious parts.
+
+> **Corrected 2026-09-03 — `server/CLAUDE.md` is cited throughout this repo and does not
+> exist.** It was the Express backend's own conventions file and went with `server/` in
+> 80-cutover US-2. A dozen citations survive it here and in `services/api/src/**.py` /
+> `services/api/tests/**.py`, each invoking a *lesson* it recorded (assert on counts not on a
+> 200; a missing directory is how the lexicon move was caught; the three spellings of a
+> malformed query bound). **The lessons are real and were re-verified against this code on
+> 2026-09-03; the document is not.** Read `(server/CLAUDE.md)` in this tree as "the rule the
+> deleted backend's conventions file recorded", not as a pointer you can follow. The two
+> citations in *this* file are rewritten below; the ones in Python source and tests are code
+> comments and were left for a code sweep — they are listed in the 901 progress log.
 
 ## Porting a route group
 
@@ -105,8 +116,8 @@ arguments in, JSON-ready dicts out, no FastAPI import.
   are two processes. It is also the test seam: `conftest.py`'s autouse
   `isolated_data_trees` redirects the queue, changelog **and lexicons** to
   `tmp_path`. Keep that autouse. A test that promoted into the live
-  `data/source/lexicons/` would break an unrelated suite one run in six
-  (`server/CLAUDE.md`).
+  `data/source/lexicons/` would break an unrelated suite one run in six — the rule the
+  Express backend's (now deleted) conventions file recorded.
 - **`ContributionStore.list` shadows the builtin** for every annotation after it
   in the class body, which is why `get_by_entity` is declared above it. mypy says
   `Function ... is not valid as a type` if you move it back.
@@ -145,9 +156,10 @@ Express, and adding it here would be new policy rather than a port.
 - **A NamedTuple field cannot be called `count`** — it shadows `tuple.count` and
   strict mypy rejects the class outright (`_Bucket.hits`). Same family of trap as
   `ContributionStore.list`.
-- `server/services/api-auth.ts` is retired but kept: it is the spec, and its unit
-  tests are the statement that the two agree. `tests/test_contribution_auth.py`
-  is that file's suite, case for case.
+- `server/services/api-auth.ts` was the graded spec this module was ported from. It was
+  **deleted with `server/`** in 80-cutover US-2 — "retired but kept" described the cutover
+  window, not today. `tests/test_contribution_auth.py` is that file's suite, case for case,
+  and is now the only statement of the contract.
 
 ## The collaborative stores — `collab/` + `routers/{collections,annotations}.py` (pinakes:61 US-1)
 
@@ -201,8 +213,9 @@ here are worth knowing before touching them.
   sorting, pagination and the aggregate to the *same module* rather than
   splitting along the route boundary — the record shape and the id format are
   what the two servers agree on, and a second module restating them is the drift
-  worth not having. `server/services/changelog.ts` is therefore **not retired**:
-  its write side is still live over there (field updates, release semver).
+  worth not having. This said `server/services/changelog.ts` is **not retired** because its
+  write side was "still live over there" — there is no over there any more; the cutover
+  deleted it, and the whole store, both halves, is `contributions/changelog.py`.
 - **The two failure modes are deliberately opposite, and both are ports.** A
   malformed changelog file **raises** (→ 500): an entry silently dropped from an
   *audit log* is worse than a log that admits it is broken. A malformed
@@ -314,8 +327,8 @@ building toward; four notes are worth keeping.
 - **A missing corpus is a 500 here, uniquely.** Every other reader in this
   service degrades an absent file to an empty domain; `readdirSync` threw, and a
   quality report that graded a corpus that is not there would answer with a clean
-  bill of health for nothing at all (`server/CLAUDE.md` — a missing directory is
-  how the lexicon move was caught in the first place). Its 500 body is
+  bill of health for nothing at all — a missing directory is
+  how the lexicon move was caught in the first place. Its 500 body is
   `{message}` alone, the inline-`routes.ts` spelling.
 
 ## The general corpus reader — `lexicons/` + `routers/{entity_resolver,summaries}.py` (pinakes:63 US-1)
@@ -457,8 +470,9 @@ test with no HTTP anywhere.
 - **The corpus is `$PINAKES_ENGINE_CORPUS`, else `build/corpus`.** Same variable
   the sidecar's docker service read, same artifact. `load_corpus` is `lru_cache`d
   on the resolved path in the engine, so nothing caches it here.
-- **`test_no_sidecar_or_subprocess_seam` is an absence guard**, in the shape of
-  `server/security/*-proxy.test.ts`: it greps `src/pinakes/**.py` for a sidecar
+- **`test_no_sidecar_or_subprocess_seam`
+  (`services/api/tests/test_engine_inprocess.py`) is an absence guard**: it greps
+  `src/pinakes/**.py` for a sidecar
   URL, the port number, or a child-process spawn. Its literals match *code*
   (`import subprocess`, not the bare word) so prose can still explain what was
   removed — except the port number, which has no code-only form, so do not write

@@ -6,7 +6,7 @@ archaeology, genetics — is scattered, siloed by domain, and rarely temporally 
 geographically situated in one correlatable model. pinakes builds the open reference
 where it is: a **Wikidata-anchored canonical graph** in which every entity is situated in
 time and space and "Yamnaya → Persians" is a traversable path — explored through an
-interactive atlas of 1,100+ languages and 15+ cultural domains (cuisine, music, religion,
+interactive atlas of 8,600+ languages and 15+ cultural domains (cuisine, music, religion,
 writing systems, deities, myth, trade, genetics, …), each cross-linked through etymology
 chains, the cultural-lineage DAG, and cross-domain correlation.
 

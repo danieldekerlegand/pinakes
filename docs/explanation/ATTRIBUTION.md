@@ -258,8 +258,8 @@ untouched for everything else.
 
 | Dataset | Source | License | Notes |
 | --- | --- | --- | --- |
-| `data/source/lexicons/families.tsv` | Glottolog, Ethnologue structure, manual curation | CC-BY / Mixed | 543 language families and subfamilies |
-| `data/source/lexicons/languages.tsv` | Glottolog, Ethnologue, Wikipedia; UNESCO endangerment status via Wikidata (P1999) | CC-BY / CC0 / Mixed | 1,099 languages; UNESCO vitality enrichment on 549 rows (US-006) |
+| `data/source/lexicons/families.tsv` | Glottolog (CLDF, ingested), Ethnologue structure, manual curation | CC-BY / Mixed | **5,150** rows as of 2026-09-03 — 4,607 ingested from Glottolog by tasklist 113, 543 hand-curated before it ([`curated-spine-delta-report.md`](curated-spine-delta-report.md)) |
+| `data/source/lexicons/languages.tsv` | Glottolog (CLDF, ingested), Ethnologue, Wikipedia; UNESCO endangerment status via Wikidata (P1999) | CC-BY / CC0 / Mixed | **8,698** rows as of 2026-09-03 — 7,599 ingested from Glottolog by tasklist 113, 1,099 hand-curated before it ([`curated-spine-delta-report.md`](curated-spine-delta-report.md)); UNESCO vitality enrichment on 549 rows (US-006) |
 | `data/source/lexicons/words-base.tsv` | CLDF Concepticon, Swadesh lists | CC-BY | 1,016 base word concepts for comparison; each row's `concepticon`/`concepticon_id` cells were transcribed by hand, and the release itself is now ingested and reconciled against them (**never** written back) — see [`docs/concepticon-reconciliation.md`](../../engine/docs/concepticon-reconciliation.md) |
 | `data/source/lexicons/words.tsv` | Wiktionary, CLDF, manual scraping | CC-BY-SA / Mixed | Word forms and IPA transcriptions |
 
