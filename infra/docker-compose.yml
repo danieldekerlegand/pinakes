@@ -31,8 +31,10 @@
 # `docker compose -f infra/docker-compose.yml up` starts only the sidecar; the scripts
 # above start both.
 #
-# The pinakes server reads PINAKES_ENGINE_API_URL / NEO4J_* from .env
-# (see .env.example) and degrades gracefully when these services are down.
+# The pinakes server reads NEO4J_* from .env (see .env.example) and degrades
+# gracefully when these services are down. It reads no sidecar URL: pinakes:900
+# US-2 removed PINAKES_ENGINE_API_URL, which nothing had read since the engine
+# moved in-process.
 
 # Pinned so the project name (and therefore container + volume names such as
 # `neo4j-data`) does not follow the compose file's directory. Without it the move to
