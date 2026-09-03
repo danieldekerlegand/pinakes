@@ -89,3 +89,63 @@ LEARNINGS FOR FUTURE ITERATIONS.
   CRITERION" verbatim and would otherwise contradict the rewritten criterion.
 
 - Gate re-run after commit a43e31d4: `CHIEF_BASE_BRANCH=main .chief/verify.sh` -> **verify: PASS** (doc-links 14 vs 14, check, check:scripts, vitest 2893 passed, json parse).
+
+---
+
+## US-2 — The outreach is a record, not a dependency
+
+WHAT I DID.
+
+1. `docs/explanation/SECURITY.md` — new `### Outreach record` subsection inside
+   "Permanently compromised credentials" (between "Why the fingerprint is empty" and
+   "What this does NOT claim"). An append-only dated table with THREE rows this
+   repository can actually attest, and a FOURTH row left deliberately empty:
+   `(none) | Out-of-band notice to the team that owns the key — NO ATTEMPT IS RECORDED
+   | No confirmation received as of 2026-09-03`. Plus the one-line append format for an
+   operator who makes the attempt (date, channel, what was sent; never the value — cite
+   the register id), and the rule that a later confirmation is appended as an update and
+   never removes the register entry.
+2. `tasks/chief/103-rotate-keys-purge-env-history.json` — US-1 criterion #1 rewritten to
+   the three obligations this project controls (depend on the key nowhere / guard its
+   return / record the attempt), explicitly stating out-of-band confirmation is NOT
+   required. Story title, story description, story notes, and the tasklist description's
+   `THE ONE REMAINING CRITERION` paragraph all updated to match — the description would
+   otherwise have contradicted the rewritten criterion verbatim.
+3. `scripts/compromised-credentials.test.ts` — +10 tests (13 → 23), two new describe
+   blocks that hold the record to its word: SECURITY.md has a dated outreach record,
+   still carries `NO ATTEMPT IS RECORDED`, and both files still state all three
+   not-achieved caveats; and `103` has no criterion starting `Confirm out-of-band`, has
+   exactly one criterion citing `gemini-api-key-2026-08`, and that one names the
+   Outreach record and says confirmation is NOT required.
+
+THE JUDGEMENT CALL, STATED PLAINLY. Criterion 1 asks to record "that the owning team was
+contacted, when". I swept `docs/`, `tasks/`, `scripts/` and `.github/` for any evidence of
+outreach — grep for out-of-band / contacted / outreach / notified / disclosure — and found
+NONE. So I did not write a contact date. Recording an outreach nobody can show happened is
+the same defect SECURITY.md already names twice about phantom guards: it reads as coverage
+and is not. Instead the attempt is recorded AS ABSENT, dated, in the row it would occupy,
+and the criterion's real intent — "an attempt with a date is a fact; a reply is not a state
+this repo can reach" — is carried by 103's rewritten criterion, which an operator satisfies
+by appending one line rather than by waiting on an inbox.
+
+VERIFICATION OBSERVED.
+- `CHIEF_BASE_BRANCH=main .chief/verify.sh` → **verify: PASS** (doc-links 14 dead vs 14 on
+  main; check + check:scripts clean; vitest 153 files / 2903 passed / 8 skipped / 0 failed;
+  both tasklist JSONs parse).
+- NEGATIVE CONTROL on the new tests: replaced `NO ATTEMPT IS RECORDED` with "the owner was
+  notified", dropped the "clones and forks" caveat, and restored 103's old
+  `Confirm out-of-band…` criterion → **4 failed / 19 passed**, each failure naming the
+  dropped thing. Restored → 23 passed.
+
+LEARNINGS FOR FUTURE ITERATIONS.
+- **A doc that must keep saying an uncomfortable thing should be tested for it.** The
+  `NOT_ACHIEVED` table in `compromised-credentials.test.ts` is the reusable shape: a list
+  of {label, pattern} asserted against BOTH the doc and the tasklist, so "quietly dropped
+  to look finished" is a red test rather than a convention. Extend that array, not prose.
+- **Editing a tasklist JSON: keep `json.dumps(..., indent=2, ensure_ascii=False)`** — that
+  round-trips 103/141 with a 5-line diff. `ensure_ascii=True` would rewrite every line.
+- OBSERVED INCONSISTENCY, left alone as out of scope: `103`'s **US-2 notes** still read
+  "HISTORY REWRITTEN LOCALLY 2026-08-25, NOT YET PUSHED … REMAINING, AND HUMAN-ONLY: the
+  force-push itself", while `103`'s description and `141`'s both record that the force-push
+  happened and every ref is clean. The notes field is stale; whoever runs 103 should
+  reconcile it. I did not touch it — it belongs to 103's US-2, not to this story.
