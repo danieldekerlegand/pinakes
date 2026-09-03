@@ -40,5 +40,39 @@
         "GATES: `.chief/verify.sh` green."
       ]
     }
-  ]
+  ],
+  "mergedToMain": "12b76528",
+  "gates": {
+    "local": {
+      "state": "passed",
+      "detail": "the project verify hook (verify.sh) ran and exited 0"
+    },
+    "ci": [
+      {
+        "workflow": "annual-doi-release",
+        "state": "dead",
+        "detail": "trigger mismatch: it waits for a cron clock rather than your change, someone clicking Run workflow by hand (on: schedule, workflow_dispatch). chief merges the finished branch into main locally and pushes main — a push to main is the ONLY event it produces, and this workflow does not listen for one, so nothing chief does can start it"
+      },
+      {
+        "workflow": "convergence-qa",
+        "state": "unknown",
+        "detail": "a push of main can start it; whether it RAN for 12b76528 is not recorded here — chief makes no network call on the merge path. `chief cigate` is what asks GitHub."
+      },
+      {
+        "workflow": "e2e",
+        "state": "unknown",
+        "detail": "a push of main can start it; whether it RAN for 12b76528 is not recorded here — chief makes no network call on the merge path. `chief cigate` is what asks GitHub."
+      },
+      {
+        "workflow": "publish-corpus",
+        "state": "dead",
+        "detail": "trigger mismatch: it waits for someone clicking Run workflow by hand (on: workflow_dispatch). chief merges the finished branch into main locally and pushes main — a push to main is the ONLY event it produces, and this workflow does not listen for one, so nothing chief does can start it"
+      },
+      {
+        "workflow": "secret-scan",
+        "state": "unknown",
+        "detail": "a push of main can start it; whether it RAN for 12b76528 is not recorded here — chief makes no network call on the merge path. `chief cigate` is what asks GitHub."
+      }
+    ]
+  }
 }
