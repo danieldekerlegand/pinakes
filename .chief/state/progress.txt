@@ -94,3 +94,125 @@ and `bun run check:scripts` all clean.
   supersession question, and US-2's content read is what will actually surface candidates.
 - What US-1 did NOT establish: that any of these documents is TRUE. It established that they are
   reachable, stamped and in a legal directory. Structure only.
+
+---
+
+## US-2 — Content that describes a tree that moved (2026-09-03)
+
+Commits `c85b4002` (the Express→Python repoint + the IPA+ dedup), `3b847096` (the rest).
+22 files changed. Every correction is a dated blockquote in the **`> **Corrected YYYY-MM-DD.**`**
+house style `docs/explanation/SECURITY.md` established on 2026-08-25 — what the doc said, why
+it was wrong, and what is true instead.
+
+### The claims that were WRONG, not merely mis-pathed
+
+These are the ones a link checker cannot see, and they are the reason the story exists.
+
+1. **`docs/explanation/engine-integration.md` said, in bold, "**Do not** rewrite the pinakes
+   backend to Python."** The backend was rewritten to Python. §11 listed *"Rewriting pinakes's
+   backend or frontend language"* and *"Moving CPU-domain compute out of TS"* as non-goals; the
+   80-cutover overturned both. Marked `~~struck~~ **OVERTURNED**` with what did it, **not
+   deleted** — a non-goal that was later reversed is a decision record.
+2. **Four documented guards do not exist.** Each is now stated as a gap:
+   - `server/routes/participation-self-sufficiency.test.ts` — cited by
+     `docs/reference/self-describing-participant.md` as *the executable form* of that document's
+     central claim, and by `docs/reference/capability-bus.md`. Deleted with `server/`, **not
+     ported**. The claim was re-checked by hand and holds (3 files read a sibling koine checkout;
+     none on the participation path) — a hand-check is weaker than a test in the way that matters.
+   - The **FT-K preference/ranking** half of `server/services/finetune-routing.ts`. Only the
+     *admissibility* half came across (`_job_envelope` in `kcb/mcp.py`).
+   - `GRAPH_HEALTH_TTL_MS` caching on `/api/graph/status` — not ported, variable removed.
+   - The analytical index's **startup warm-up** and **`SIGTERM` shutdown wiring** — neither
+     exists in Python; `close_analytical_index()` is called only by tests.
+3. **`docs/explanation/analytical-index.md` named the wrong consumer.** It said faceted global
+   search is "the primary consumer" routing through `AnalyticalIndex.facetCounts` / `query`.
+   `query` has no Python equivalent at all, and `global_search` computes facets in pure Python
+   over its own result set. The index's only callers are the two `/api/analytics/*` routes.
+4. **`docs/reference/progressive-loading.md` gave a wrong instruction.** "Add a domain by
+   declaring it in `SUMMARY_CONTRACTS` *and* its fetcher in `DOMAIN_FETCHERS`" — the port
+   collapsed the two registries into one; `DOMAIN_FETCHERS` does not exist.
+5. **Seven env vars nothing reads** were documented with defaults in engine-integration §10c
+   (`PINAKES_ENGINE_{API_URL,ENABLED,TIMEOUT_MS}`, `NEO4J_{QUERY_TIMEOUT_MS,CONNECTION_TIMEOUT_MS,MAX_POOL_SIZE}`,
+   `GRAPH_HEALTH_TTL_MS`). `.env.example` had already been corrected by 900 US-2; the doc had not.
+6. **The sidecar is not a sidecar.** README, engine-integration §10c and `dev:full`'s description
+   all said `/api/graph/*` is sidecar-backed and degrades when the container fails to build.
+   Nothing in this repo dials port 8800 — the engine is imported in-process. `scripts/dev-full.sh`
+   and `infra/docker-compose.yml` already say so in their own headers; the docs did not.
+7. **`docs/reference/DATA_SCHEMA.md` carried a hand-copied row-count table that had drifted on
+   4 of 18 rows** — `languages` 1,099 vs **8,698** measured, `families` 543 vs **5,150**,
+   `language-range-polygons` 135 vs **3,880**, `cuisine-items` 2,099 vs 2,097 — in a document
+   that *itself* named `coverage-report.json` as the machine-readable version. Twelve rows were
+   still right, which is the worst outcome: a mostly-correct table is one a reader trusts.
+8. **`docs/guides/ralph-workflow.md` documents a loop that cannot be run.** `tasks/ralph/` does
+   not exist; `run-all.sh` reads `$REPO/tasks/ralph` and finds nothing. Marked
+   `Status: Superseded by Chief`. `scripts/ralph/` is still committed, so it is kept as the record.
+9. **Test counts and times.** `CLAUDE.md` said engine ~2200 tests/~8s and service ~2050/~50s;
+   `.chief/agent-context.md` said engine **~5s** and service **~1s**. Measured warm on
+   2026-09-03: vitest **2908 passed / 8 skipped, 153 files, ~12s**; engine **2456 passed,
+   41 skipped, ~18s**; service **2123 passed, ~90s**; `bun run check` ~5s, `check:scripts` ~4s,
+   ruff/mypy <1s. A full gate run is **~180s**, not "~20s warm" — the gate is path-scoped, so a
+   docs-only diff is still seconds, and both files now say that instead.
+10. **`server/CLAUDE.md` is cited 14 times and does not exist.** Two citations were in
+    `services/api/CLAUDE.md` and are rewritten. **12 are code comments** in
+    `services/api/src/**.py` and `services/api/tests/**.py` — left for a code sweep and flagged
+    at the top of `services/api/CLAUDE.md`, because the *lessons* they invoke are real and were
+    re-verified; only the pointer is dead.
+
+### Duplication reduced (twice, both in the IPA+ cluster)
+
+- `docs/explanation/IMPLEMENTATION_SUMMARY.md` → **pointer stub**, `Status: Superseded by
+  PHONETIC_WEIGHTING_ENHANCEMENT.md`. It restated the same four accuracy tables, the same cognate
+  counts and the same substitution costs, and named the other document as *"detailed
+  documentation"* in its own file list. Its one unique section (the remaining 9 of the original
+  10 recommendations) was **moved across first** — nothing lost. US-3 owns the archive move.
+- `docs/explanation/LINGUISTIC_DISTANCE_FEATURE.md`'s IPA+ subsection restated the weight table
+  and all four measured pairs → reduced to a paragraph + link.
+
+### What was corrected but NOT re-measured, and said so in the doc
+
+The IPA+ accuracy numbers (10–21%, the cognate counts) date from **2025-12-24 against the
+TypeScript implementation**. The port transcribes the tables/weights/divisors rather than
+rederiving them and `test_linguistic_distance.py` (40 tests) grades it — but "the port agrees
+with its spec" is weaker than "the numbers were re-taken", and only the first claim is made.
+Same treatment for `civilizations-app-verification.md`'s browser run and
+`populated-graph-runbook.md`'s per-label load counts (which predate the 113 Glottolog ingestion
+and will now read ~8x low for `Language`).
+
+### Handoff closed
+
+900-dead-code-paydown US-2's **S6** left `check-tasklist-categories.mjs` and `dead-code-scan.mjs`
+undocumented and asked the docs sweep to document or retire them. All four `.mjs` gates
+(+ `check-doc-links.mjs`, `undecidable-scan.mjs`) are now a table in `scripts/CLAUDE.md`. This is
+load-bearing, not courtesy: `dead-code-scan.mjs` counts a repo path named in a `.md` as a **root**,
+so an undocumented hand-run script scans as dead and a documented one is an entry point.
+
+### Learnings for future iterations
+
+- **The code documents its own provenance, and that is the fastest map.** Nearly every Python
+  module in `services/api/src/` opens with *"Ported off `server/services/X.ts`"*. `grep -rn
+  "server/services/<name>" services/api/src --include='*.py'` resolves a dead TS path to its live
+  Python successor in one call. Use it before reading anything.
+- **`.env.example`, `infra/docker-compose.yml` and `scripts/dev-full.sh` were already corrected
+  by 900 US-2 and are more trustworthy than the prose docs.** Where a doc and one of those three
+  disagree, the file is right. Several corrections here were just transcribing what they said.
+- **A doc that is mostly right is more dangerous than one that is obviously stale.** The two
+  worst finds (DATA_SCHEMA's count table, the env-var table) both looked authoritative and were
+  wrong in a minority of rows. Check *every* row against the tree or replace the table with a
+  pointer at the generated artifact — the second is better, because it cannot drift again.
+- **Don't repoint a claim of enforcement.** When a doc cites a test as proof and the test is
+  gone, the honest edit is to say the claim is now unenforced — not to find the nearest
+  surviving test and point at that. SECURITY.md's 2026-08-25 correction is the precedent and the
+  reason: *a documented guard that is absent is worse than an undocumented gap, because a reader
+  stops looking.*
+- **US-3's queue, from this pass.** Explicit archive candidates found while reading:
+  `docs/explanation/IMPLEMENTATION_SUMMARY.md` (already `Status: Superseded`, stubbed),
+  `docs/guides/ralph-workflow.md` (already `Status: Superseded by Chief`),
+  `docs/explanation/MIGRATION_SUMMARY.md` (now `Status: Historical record`). Left alone
+  deliberately as history-not-staleness: everything under `docs/decisions/`,
+  `docs/explanation/{dead-code-*,wikibase-*,derived-read-index-us2,browser-verification-coverage,
+  civilizations-app-verification}.md` (dated run records), `engine/ralph/` and
+  `tasks/chief/completed/`.
+- **Still unverified after this pass**, and US-3 owes the honest statement: every UI/browser
+  claim (nothing was opened in a browser), every measured number not re-taken (listed above),
+  and everything under `docs/archive/` and `docs/decisions/`, which were read but deliberately
+  not corrected.
