@@ -6,8 +6,9 @@ a geometry TSV, which is why a 201 here changes nothing a map renders yet.
 
 Neither route carries a recorded fixture, so both are retired to 501 on Express.
 The 400 body is still hand-built rather than declared — a FastAPI model would
-answer 422, and this group's client (`BoundaryDrawingPanel`) renders the
-`errors` array.
+answer 422, and whatever client draws on the map is expected to render the
+`errors` array. The group has no client in this repo today: `BoundaryDrawingPanel`
+was never mounted and pinakes:900 US-2 removed it.
 """
 
 from __future__ import annotations

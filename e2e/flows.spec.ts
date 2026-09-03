@@ -11,14 +11,13 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
  *
  * ## Deliberately NOT covered here, with reasons
  *
- * - **`SankeyDiagramVisualization` / `ChordDiagramVisualization`** are not
- *   mounted anywhere in the running app. Their only importers —
- *   `CulturalInfluencePanel.tsx`, `CuisineComparisonView.tsx` — are themselves
- *   unreferenced (nothing imports them, no route renders them), so there is no
- *   URL that puts either on screen. They stay unit-covered
- *   (`SankeyFlow.test.ts`, `shared/chord-diagram-utils.test.ts`); an e2e spec
- *   would have to mount the component itself, which is a unit test wearing a
- *   browser. Wiring them into a surface is a feature change, not verification.
+ * - **`SankeyDiagramVisualization` / `ChordDiagramVisualization`** no longer
+ *   exist. They were never mounted — their only importers,
+ *   `CulturalInfluencePanel.tsx` and `CuisineComparisonView.tsx`, were
+ *   themselves unreferenced, so no URL put either on screen — and pinakes:900
+ *   US-2 removed the whole orphan cluster. The pure logic they drew survives and
+ *   stays unit-covered (`SankeyFlow.test.ts`,
+ *   `shared/chord-diagram-utils.test.ts`).
  * - **A treemap** does not exist in this client. `VisualizationType` in
  *   `web/src/lib/data-explorer-registry.ts` has no `treemap` member and no
  *   component draws one, so there is nothing to browser-verify.
