@@ -1,0 +1,40 @@
+{
+  "project": "pinakes",
+  "category": "fix",
+  "branchName": "chief/141-close-what-we-control",
+  "dependsOn": [],
+  "touches": ["docs", "scripts", "tasks/chief"],
+  "iters": 4,
+  "warmup": [
+    "python3 -c \"import json;print(json.load(open('tasks/chief/103-rotate-keys-purge-env-history.json'))['parkedReason'])\"",
+    "sed -n '1,30p' scripts/no-client-side-keys.test.ts",
+    "grep -n -i 'secret\\|rotation\\|compromis' docs/explanation/SECURITY.md | head -10"
+  ],
+  "description": "Close `103` on the side this project controls, and stop a criterion depending on a third party answering.\n\nWHERE `103` STANDS. US-2 is complete on every criterion — `git filter-repo --path .env --invert-paths` ran clean with all 1107 commits preserved, a verified bundle was taken first, the rewrite was force-pushed, the last orphaned ref was re-pointed, and every remote and local ref reports 0 `.env`-bearing commits. US-1 is 4 of 5: `VITE_GEMINI_API_KEY` is REMOVED rather than re-pointed, Gemini is server-side only, `.env.example` keeps empty placeholders, the localhost Neo4j/Postgres question is closed by operator decision, and `scripts/no-client-side-keys.test.ts` enforces the posture across three providers with 8 tests proven able to fail on a planted `import.meta.env.VITE_GEMINI_API_KEY`.\n\nTHE ONE REMAINING CRITERION IS NOT OURS TO SATISFY. It asks to 'confirm OUT-OF-BAND that the exposed `GEMINI_API_KEY` has been disabled or deleted by the team that owns it'. This repository cannot revoke a third party's key, cannot compel an answer, and — correctly — must not assume revocation. So the tasklist cannot close, and the exposure record stays open indefinitely on someone else's inbox.\n\nTHE REFRAME. Treat the key as PERMANENTLY COMPROMISED and make that a policy rather than a pending question. A key we assume live forever needs no confirmation to be handled safely; what it needs is a rule that it is never reused, a guard that enforces the rule, and a record of the outreach. All three are ours.\n\nWHAT THIS DOES NOT CLAIM. It does not close the exposure — the key may still be live on an account we do not control, and the record must keep saying so. It closes OUR obligation, which is a different and honestly smaller thing.",
+  "userStories": [
+    {
+      "id": "US-1",
+      "title": "The key is treated as permanently compromised, by policy and by guard",
+      "passes": false,
+      "notes": null,
+      "acceptanceCriteria": [
+        "`docs/explanation/SECURITY.md` records the exposed key as PERMANENTLY COMPROMISED: never reused, never re-pointed, and any replacement issued on an account this project owns. State it as a standing rule rather than a status awaiting news.",
+        "The rule is enforced rather than written. Extend `scripts/no-client-side-keys.test.ts` — or add beside it — a check that the specific compromised value can never reappear in the tree, assembled from fragments at runtime so this file never becomes the thing it guards, exactly as that suite and `secret-scan.ts` already do.",
+        "A negative control proves it bites: plant the value, watch it fail naming the file, remove it.",
+        "GATES: `.chief/verify.sh` green."
+      ]
+    },
+    {
+      "id": "US-2",
+      "title": "The outreach is a record, not a dependency",
+      "passes": false,
+      "notes": null,
+      "acceptanceCriteria": [
+        "Record what was done: that the owning team was contacted, when, and that no confirmation has been received. An attempt with a date is a fact; a criterion waiting on a reply is not a state this repository can ever reach on its own.",
+        "`103`'s remaining criterion is rewritten so it can be satisfied by this project: our obligation is to have removed every dependence on the key, guarded its return and made the attempt. Confirmation, if it ever arrives, is recorded as an update — not as the thing standing between the tasklist and done.",
+        "Keep saying what is NOT achieved. The key may still be live; clones and forks retain the purged blob; GitHub may serve unreferenced objects by SHA for a period. `103` already records all three and this must not quietly drop them to look finished.",
+        "GATES: `.chief/verify.sh` green."
+      ]
+    }
+  ]
+}
