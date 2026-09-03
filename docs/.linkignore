@@ -13,3 +13,16 @@ engine/src/pinakes_engine/datalog/prolog.py
 engine/src/pinakes_engine/datalog/problog.py
 engine/src/pinakes_engine/datalog/souffle.py
 engine/tests/fixtures/parity/golden/
+
+# Files that are a FROZEN RECORD of a past run, not a live citation.
+#
+# `engine/ralph/` holds the ralphy tasklists that BUILT pinakes-engine. They are kept for
+# reference (`engine/ralph/README.md`) and no longer executed; `docs/guides/ralph-workflow.md`
+# is the live process that replaced them. Their acceptance criteria name paths that were
+# PROPOSALS at authoring time — `09-wikidata-integration/tasks.json` offers a docs page at
+# the never-created `docs/sources-wikidata.md` *or* an extension of
+# `engine/docs/acquisition.md`, and the second option is the one that was taken
+# (`engine/docs/wikidata-dump-runbook.md`). Repointing that at what was built would rewrite
+# what was specified. Same reason the checker already skips `docs/archive/` and
+# `tasks/chief/completed/` as citers: a record of a past state is not rot.
+engine/ralph/

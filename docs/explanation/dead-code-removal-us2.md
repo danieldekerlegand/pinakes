@@ -1,5 +1,7 @@
 # Dead-code removal — 900-dead-code-paydown US-2
 
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
 The companion to [`dead-code-inventory-us1.md`](dead-code-inventory-us1.md), which is the
 candidate list. This file records what was **removed**, and — the part worth more later —
 what **looked dead and survived**, with the reason. That record is what stops the next

@@ -1,5 +1,7 @@
 # Derived read-index rebuild
 
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+
 Neo4j and DuckDB are disposable projections of the Wikibase store. The rebuild input is
 an updater snapshot, not `data/source/lexicons/` or any other TSV. A snapshot is JSON
 with an `entities` array; each entity has `csid` and `statements`, and each statement

@@ -77,7 +77,7 @@ files, so an updater restart replays the RecentChanges backlog from its checkpoi
 QLever index rebuild remains the recovery path when the index and MariaDB diverge.
 
 The legacy Blazegraph WDQS endpoint was sunset after December 2025. The recorded evidence
-and upgrade path are in `docs/reports/wikibase-assessment-us1.md`: QLever's update protocol
+and upgrade path are in `docs/explanation/wikibase-assessment-us1.md`: QLever's update protocol
 and Wikimedia's QLever migration infrastructure are the normative references. Upgrading
 this stack means updating the QLever commit digest and rerunning `measure-wikibase.sh`
 before changing the pinned deployment.
@@ -92,7 +92,7 @@ One command, from a cold checkout: fresh volumes, load a representative corpus s
 measure import throughput and updater lag, benchmark the atlas's read patterns against
 QLever / Neo4j / DuckDB, exercise the statement model, and rebuild the index from a
 bulk RDF export. Results land in the gitignored `build/wikibase-us2/*.json`; the
-report is [`docs/reports/wikibase-assessment-us2.md`](../docs/reports/wikibase-assessment-us2.md).
+report is [`docs/explanation/wikibase-assessment-us2.md`](../docs/explanation/wikibase-assessment-us2.md).
 
 | File | Role |
 |---|---|
@@ -130,7 +130,7 @@ instances and compare them, prove a warm re-run is idempotent, instantiate the h
 `contracts/wikibase-mapping.json` → `hardSlice` declares, and read every case back through
 the committed fixtures in `contracts/wikibase-queries/`. Results land in the gitignored
 `build/wikibase-us3/*.json`; the report is
-[`docs/reports/wikibase-property-ontology-us3.md`](../docs/reports/wikibase-property-ontology-us3.md).
+[`docs/explanation/wikibase-property-ontology-us3.md`](../docs/explanation/wikibase-property-ontology-us3.md).
 
 | File | Role |
 |---|---|

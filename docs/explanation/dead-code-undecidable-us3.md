@@ -1,5 +1,7 @@
 # What the sweep could not decide — 900-dead-code-paydown US-3
 
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
 The third of three. [`dead-code-inventory-us1.md`](dead-code-inventory-us1.md) is the candidate
 list, [`dead-code-removal-us2.md`](dead-code-removal-us2.md) is what was removed and what
 survived, and this file is the residue: **the candidates a static search over this tree cannot
@@ -270,7 +272,7 @@ this story added, and four of them were learned the hard way rather than reasone
 9. **A test double looks exactly like a caller.** `e2e/graph-ui.spec.ts`'s `'/api/graph/*'` route
    mock is why U1's 98 is a lower bound rather than a count.
 10. **A report is a root.** US-2 found that citing a path in a committed `.md` makes the scanner
-    treat it as reached — including this file. Move `docs/reports/dead-code-*.md` aside before
+    treat it as reached — including this file. Move `docs/explanation/dead-code-*.md` aside before
     re-scanning, or the sweep's own paperwork will keep its subjects alive.
 11. **A "computed import" may be a string in generated output.** The scanner reports
     `scripts/gen-contract-bindings.ts -> ./${module}`; that line (`:648`) emits

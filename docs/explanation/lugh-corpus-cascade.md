@@ -1,5 +1,7 @@
 # The cross-repo lugh cascade — 113 US-3 run record
 
+> **Status:** Current · **Updated:** 2026-08-19 · **Owner:** pinakes
+
 pinakes produces the corpus; the private **lugh** repo
 (`docs/explanation/LUGH-EXTRACTION-PLAN.md`) trains on it. Six committed manifests
 over there are built from the live corpus and asserted against a fresh build by

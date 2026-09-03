@@ -1,5 +1,7 @@
 # Wikibase assessment — US-1
 
+> **Status:** Current · **Updated:** 2026-08-17 · **Owner:** pinakes
+
 > **Run date:** 2026-08-17 · **Command:** `./infra/measure-wikibase.sh`
 > **Scope:** cold local Docker deployment, one write/read smoke path, and updater backlog.
 

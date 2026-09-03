@@ -4,7 +4,7 @@
  *
  * Builds the module graph over every git-tracked .ts/.tsx/.js/.jsx/.mjs file and walks it
  * from the real entry points, then prints what it never reached. This is the SEARCH behind
- * `docs/reports/dead-code-inventory-us1.md`: run it to re-derive that list, or to re-check a
+ * `docs/explanation/dead-code-inventory-us1.md`: run it to re-derive that list, or to re-check a
  * candidate before deleting it.
  *
  *   node scripts/dead-code-scan.mjs
@@ -20,7 +20,7 @@
  * Edge specifiers it follows: static import/export-from, dynamic import(), bare side-effect
  * import, require(), vi.mock(), and `new Worker(new URL('...', import.meta.url))`.
  *
- * KNOWN LIMITS (see docs/reports/dead-code-inventory-us1.md "Limits of the method"):
+ * KNOWN LIMITS (see docs/explanation/dead-code-inventory-us1.md "Limits of the method"):
  * it is regex-based, not a type-aware graph, so it resolves modules but NOT symbols — a file
  * counts as reached when anything imports it, even if every export it holds is unused. It
  * cannot see consumers outside this repo, nor a path assembled at runtime.

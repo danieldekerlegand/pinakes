@@ -1,5 +1,7 @@
 # Wikibase assessment — US-2
 
+> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
+
 > **Run date:** 2026-08-18 · **Command:** `./infra/measure-wikibase-us2.sh`
 > **Scope:** a representative corpus slice loaded into the US-1 stack, import and read
 > throughput measured against the current Neo4j/DuckDB stack, and the

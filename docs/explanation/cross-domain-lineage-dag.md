@@ -1,5 +1,7 @@
 # Cross-domain lineage DAG
 
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+
 `data/source/lexicons/cultural-lineages.tsv` is the curated cross-domain lineage
 artifact. It is an edge-first DAG: each row has the shape
 

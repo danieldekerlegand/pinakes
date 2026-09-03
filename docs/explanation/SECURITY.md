@@ -62,7 +62,7 @@ something it can verify.
 client bundle through `VITE_`-prefixed use (Vite inlines any `import.meta.env.VITE_*`
 value at build time, so that key shipped to every browser that loaded the app).
 The prefix was removed and the four commits purged with `git filter-repo` on
-2026-08-25 — see [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json).
+2026-08-25 — see [`tasks/chief/completed/103-rotate-keys-purge-env-history.json`](../../tasks/chief/completed/103-rotate-keys-purge-env-history.json).
 
 ### The guard
 
@@ -164,7 +164,7 @@ Copy verbatim; it carries no secret, so it is safe to send over any channel.
 > as `gemini-api-key-2026-08`; reply through the private advisory form on the
 > repository if you need to correlate it.
 
-This is why [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json)
+This is why [`tasks/chief/completed/103-rotate-keys-purge-env-history.json`](../../tasks/chief/completed/103-rotate-keys-purge-env-history.json)
 no longer requires that confirmation to close. Its obligation is the part this
 project controls — depend on the key nowhere, guard its return, record the
 attempt — and each of those three is checkable here.

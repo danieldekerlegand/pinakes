@@ -1,6 +1,6 @@
 # pinakes documentation
 
-> **Status:** Current · **Updated:** 2026-08-18 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
 
 **pinakes** is the knowledge and data hub — scraping, data correspondences, and visualization over a Wikidata-anchored canonical graph. Its ML half was split out to **lugh**; generic format translation is moving to **agora**. It is bound for open-source release, so nothing commercial belongs here.
 
@@ -26,6 +26,7 @@ The map. Structured per the ecosystem
 - [PWA & Offline Support (US-011)](reference/pwa-offline.md)
 - [Pinakes as a self-describing koine participant](reference/self-describing-participant.md)
 - [SLM pilot — the prompt-template contract](reference/slm-prompt-contract.md)
+- [Wikibase property ontology — the canonical schema as statements](reference/wikibase-property-ontology.md)
 
 ## Explanation
 
@@ -45,14 +46,36 @@ The map. Structured per the ecosystem
 - [Civilizations — in-app verification (data-population pilot US-005)](explanation/civilizations-app-verification.md)
 - [Corpus Trust-Tier Report](explanation/corpus-tier-report.md)
 - [Data Coverage Report](explanation/coverage-report.md)
+- [Cross-domain lineage DAG](explanation/cross-domain-lineage-dag.md)
+- [Curated-spine delta report](explanation/curated-spine-delta-report.md)
 - [Data-population pilot report — civilizations](explanation/data-population-pilot-report.md)
+- [Derived read-index rebuild](explanation/derived-read-index-rebuild.md)
 - [pinakes-engine ↔ pinakes: Data-Layer Convergence Plan](explanation/engine-integration.md)
 - [Pinakes on the KGP knowledge plane (grounding packs)](explanation/grounding-pack.md)
 - [Internationalization (i18n, RTL, calendars, native scripts) — US-012](explanation/i18n.md)
+- [The cross-repo lugh cascade — 113 US-3 run record](explanation/lugh-corpus-cascade.md)
+- [Real media asset coverage](explanation/media-asset-coverage.md)
 - [ML link-prediction baselines (Phase 2, US-003)](explanation/ml-baselines.md)
+- [Original-work derivation](explanation/original-work-report.md)
 - [pinakes Roadmap](explanation/roadmap/prd-pinakes-deep-history-roadmap.md)
 - [PRD: pinakes Long-Term Roadmap](explanation/roadmap/prd-pinakes-roadmap.md)
 - [Rule-adherence eval tier (tier 4) — the VESPACE port](explanation/rule-adherence-tier.md)
+
+### Dated measurement reports
+
+*what was observed, on a dated run.* Moved out of a `docs/reports/` directory on
+2026-09-03: the standard's set of `docs/` subdirectories is closed, and this genre was
+already living in `explanation/` anyway — the corpus-tier, coverage and pilot reports
+listed above never left it. Two homes for one genre is the same defect as two copies of one fact.
+
+- [Dead-code inventory — 900-dead-code-paydown US-1](explanation/dead-code-inventory-us1.md)
+- [Dead-code removal — 900-dead-code-paydown US-2](explanation/dead-code-removal-us2.md)
+- [What the sweep could not decide — 900-dead-code-paydown US-3](explanation/dead-code-undecidable-us3.md)
+- [Derived read-index verification — US-2](explanation/derived-read-index-us2.md)
+- [Wikibase assessment — US-1](explanation/wikibase-assessment-us1.md)
+- [Wikibase assessment — US-2](explanation/wikibase-assessment-us2.md)
+- [Full-corpus Wikibase import — US-3](explanation/wikibase-full-corpus-us3.md)
+- [Wikibase property ontology — proved on the hard slice (chief/121 US-3)](explanation/wikibase-property-ontology-us3.md)
 
 ## Decisions
 
@@ -62,17 +85,11 @@ The map. Structured per the ecosystem
 - [Decision — CIDOC-CRM is DECLINED as pinakes's canonical model (crosswalk retained)](decisions/DECISION-ONTOLOGY-CIDOC-CRM.md)
 - [Decision D4(b) outcome — Wikibase confirmed canonical; the Oxigraph fallback retained, not taken](decisions/DECISION-D4B-STORE-OUTCOME.md)
 
-## Reports
-
-*measurement-oriented — what was observed, on a dated run*
-
-- [Wikibase assessment — US-1](reports/wikibase-assessment-us1.md)
-- [Wikibase assessment — US-2](reports/wikibase-assessment-us2.md)
-
 ## Runbooks
 
 *operational procedure*
 
+- [Full-corpus Wikibase import](runbooks/wikibase-corpus-import.md)
 - [Populated-graph bring-up runbook](runbooks/populated-graph-runbook.md)
 
 ## Archive

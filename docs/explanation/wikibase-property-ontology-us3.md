@@ -1,5 +1,7 @@
 # Wikibase property ontology — proved on the hard slice (chief/121 US-3)
 
+> **Status:** Current · **Updated:** 2026-08-19 · **Owner:** pinakes
+
 > **Run date:** 2026-08-19 · **Command:** `./infra/measure-wikibase-us3.sh`
 > **Scope:** the ontology `contracts/wikibase-mapping.json` declares, bootstrapped onto
 > fresh instances of the chief/120 stack and instantiated on a deliberately hard corpus
@@ -99,6 +101,6 @@ carries no information the corpus did not already have.
 
 - [`docs/reference/wikibase-property-ontology.md`](../reference/wikibase-property-ontology.md) §9 — the design this run proves.
 - [`contracts/wikibase-mapping.json`](../../contracts/wikibase-mapping.json) — `bootstrap` and `hardSlice` are the machine-readable form of §1–§2.
-- [`docs/reports/wikibase-assessment-us2.md`](wikibase-assessment-us2.md) — the throughput and read benchmarks this builds on.
+- [`docs/explanation/wikibase-assessment-us2.md`](wikibase-assessment-us2.md) — the throughput and read benchmarks this builds on.
 - [`docs/decisions/DECISION-D4B-STORE-OUTCOME.md`](../decisions/DECISION-D4B-STORE-OUTCOME.md) — the measured GO for the store.
 - [`infra/README.md`](../../infra/README.md) — how to run it.

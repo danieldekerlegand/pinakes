@@ -1,5 +1,7 @@
 # Full-corpus Wikibase import — US-3
 
+> **Status:** Current · **Updated:** 2026-08-21 · **Owner:** pinakes
+
 > **Run command:** `./infra/measure-wikibase-full.sh`
 > **Canonical input:** `build/corpus`, generated from `data/source/lexicons/`
 > **Stack:** Wikibase Suite 7.1.0 / MariaDB 11.4.8 / QLever commit-347cd13
