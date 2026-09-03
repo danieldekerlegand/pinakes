@@ -365,6 +365,17 @@ function readRepoFile(rel: string): string {
   return readFileSync(path.join(REPO_ROOT, rel), "utf8");
 }
 
+/** The public notice the outreach record cites — it must exist to be cited. */
+const PUBLISHED_NOTICE = ".github/SECURITY.md";
+
+/**
+ * The published notice is a BROADCAST. The record must keep saying so, or the
+ * dated row quietly reads as "we told them" — which nobody could show happened.
+ */
+function recordsBroadcastNotDirect(doc: string): boolean {
+  return /Broadcast, not a direct notice/i.test(doc);
+}
+
 describe("the outreach is a record, not a dependency", () => {
   const doc = readRepoFile("docs/explanation/SECURITY.md");
 
@@ -374,9 +385,34 @@ describe("the outreach is a record, not a dependency", () => {
     expect(doc).toMatch(/No confirmation received as of \d{4}-\d{2}-\d{2}/);
   });
 
-  it("records the un-made attempt as an empty row rather than dropping it", () => {
-    // An outreach nobody can evidence must not be written as though it happened.
-    expect(doc).toContain("NO ATTEMPT IS RECORDED");
+  it("records a DATED attempt this project actually made", () => {
+    // Publication is the one outreach channel this project controls, so it is
+    // the one attempt it can date and evidence. The row must carry a real date,
+    // not a placeholder.
+    const rows = doc
+      .split("\n")
+      .filter((l) => /^\| \d{4}-\d{2}-\d{2} \|/.test(l) && /notice/i.test(l));
+    expect(rows.length).toBeGreaterThan(0);
+  });
+
+  it("cites a published notice that EXISTS — the failure this doc names twice", () => {
+    // "A documented guard that is absent is worse than an undocumented gap,
+    // because a reader stops looking." The same applies to a cited notice: an
+    // outreach nobody can open reads as coverage and is not.
+    expect(doc).toContain(PUBLISHED_NOTICE);
+    const notice = readRepoFile(PUBLISHED_NOTICE);
+    for (const credential of COMPROMISED_CREDENTIALS) {
+      expect(notice).toContain(credential.id);
+    }
+    // It is a notice, not a claim of revocation.
+    expect(notice).toMatch(/does not claim the key was revoked/i);
+  });
+
+  it("keeps the un-made DIRECT attempt as an empty row rather than dropping it", () => {
+    // An outreach nobody can evidence must not be written as though it happened:
+    // publishing a broadcast is not the same as notifying the owning account.
+    expect(doc).toMatch(/Direct out-of-band notice to the owning account — NOT SENT/);
+    expect(recordsBroadcastNotDirect(doc)).toBe(true);
   });
 
   for (const { label, pattern } of NOT_ACHIEVED) {

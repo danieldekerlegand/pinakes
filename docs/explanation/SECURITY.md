@@ -121,23 +121,48 @@ forever, so news of a revocation would be good news, not a prerequisite.
 | 2026-08-25 | Exposure identified — `GEMINI_API_KEY` committed in four `.env` commits *and* inlined into the client bundle through a `VITE_` prefix. | Scope established: `.env` only; the rest of the tree verified clean. |
 | 2026-08-25 | Every in-repo dependence removed — `VITE_` prefix deleted, Gemini calls made server-side only, `.env` purged from all 1107 commits with `git filter-repo` and force-pushed. | All remote and local refs report 0 `.env`-bearing commits. |
 | 2026-09-03 | Key placed on the register above; the guard landed (`scripts/compromised-credentials.test.ts`). | Rule enforced under `npm test`, so `.chief/verify.sh` selects it. |
-| *(none)* | **Out-of-band notice to the team that owns the key — NO ATTEMPT IS RECORDED.** | **No confirmation received as of 2026-09-03.** |
+| 2026-09-03 | **Public notice published** — [`.github/SECURITY.md`](../../.github/SECURITY.md) states the exposure, names the register id `gemini-api-key-2026-08`, asks whoever owns the issuing account to revoke, and opens a private reply channel (GitHub Security Advisories). No key value appears in it. | Published in the tree, so the attempt is evidenced by the file and its commit rather than asserted. **Broadcast, not a direct notice; no reply received.** |
+| *(not sent)* | **Direct out-of-band notice to the owning account — NOT SENT.** No contact address for that account is recorded anywhere in this repository, and the purge means the key itself can no longer be read from here to identify the project it belongs to. | **No confirmation received as of 2026-09-03.** Template below; an operator with an address sends it and appends a row. |
 
-**That last row is empty on purpose, and says so.** No contact with the owning
-team is evidenced anywhere in this repository, and recording one that cannot be
-evidenced would be worse than recording nothing — it is the same failure this
-document names twice above: *a documented guard that is absent is worse than an
-undocumented gap, because a reader stops looking.* An outreach nobody can show
-happened reads as coverage and is not.
+**The published notice is a real attempt; the last row is still empty, and says
+so.** Publication is the one outreach channel this project controls, and its
+result is checkable: the file exists, the commit dates it, and a guard fails if it
+is ever cited from here without existing. What it is *not* is a direct notice — it
+reaches the owning account only if someone there reads this repository. Recording
+a direct attempt that cannot be evidenced would be worse than recording nothing;
+it is the same failure this document names twice above — *a documented guard that
+is absent is worse than an undocumented gap, because a reader stops looking* — and
+an outreach nobody can show happened reads as coverage and is not.
 
-**To fill that row in**, an operator who makes the attempt (or has already made
-one) appends a line: the date, the channel, what was sent, and that no reply has
-been received. Never include the key value — cite the register id
-`gemini-api-key-2026-08` instead. If a confirmation later arrives, append a
-further line recording who confirmed and when, and leave the earlier rows
+**To fill the last row in**, an operator who has an address for the owning account
+sends the notice below and appends a row: the date, the channel, what was sent,
+and that no reply has been received. Never include the key value — cite the
+register id `gemini-api-key-2026-08` instead. If a confirmation later arrives,
+append a further line recording who confirmed and when, and leave the earlier rows
 standing. The register entry itself does **not** change: a credential does not
 leave the register because someone reports it was revoked, and this project could
 not verify such a report anyway.
+
+#### Ready-to-send notice
+
+Copy verbatim; it carries no secret, so it is safe to send over any channel.
+
+> **Subject:** Leaked Google API key found in a public repository — please revoke
+>
+> A Google API key issued on your account was committed to the public repository
+> `pinakes` (in a `.env` file, and separately inlined into a browser bundle). We
+> do not own the key and cannot revoke it, so we are notifying you.
+>
+> We have removed every dependence on it, purged the `.env` commits from our git
+> history (`git filter-repo`, 2026-08-25), and placed the key on a permanently-
+> compromised register enforced by a build guard, so it can never reappear in our
+> tree. Please treat the key as leaked and revoke or delete it: clones and forks
+> taken before the purge still contain it, and unreferenced objects may remain
+> retrievable by SHA for a period.
+>
+> We are deliberately not including the key value in this message. It is tracked
+> as `gemini-api-key-2026-08`; reply through the private advisory form on the
+> repository if you need to correlate it.
 
 This is why [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json)
 no longer requires that confirmation to close. Its obligation is the part this
@@ -152,6 +177,124 @@ serve unreferenced objects by SHA for a period. This section closes *this
 project's* obligation — to depend on the key nowhere, to guard its return, and to
 say plainly what remains outside its reach — which is a different and smaller
 thing than the exposure being over.
+
+## Git history rewrite — the `.env` purge
+
+A third party's credential must not stay published here. The four commits that
+carried `.env` were removed from history on **2026-08-25** with `git filter-repo`
+and the rewrite was force-pushed. This section is the record: what ran, what was
+verified afterwards, and — the part that matters most — what a purge does **not**
+achieve. The register and [outreach record](#outreach-record) above are the other
+half; neither one ends the exposure.
+
+### What ran, and the scope
+
+```sh
+git filter-repo --path .env --invert-paths --force
+```
+
+**Scope is exactly `.env` — nothing else.** The working tree was swept on
+2026-08-25 for a second exposure (key, service account, OAuth client id, project
+id) and came back clean, so a broader rewrite would have re-written every sha for
+no gain. A rewrite is not free: it invalidates every clone, breaks every commit
+link anyone has recorded, and each additional path widens the blast radius
+without narrowing the leak. The narrow rewrite was the right instrument, and the
+sweep is what licensed it.
+
+`.env.example` was untouched and remains the template, with empty placeholders
+for both provider keys.
+
+**Reversibility.** A full bundle of all refs was taken and verified *before* the
+rewrite, so the operation was reversible right up to the force-push. It is held
+out-of-band, deliberately not in this repository: it is the one artefact that
+still contains the key, and committing it here would undo the purge in the same
+breath. Now that the force-push is confirmed good, that bundle is the last
+in-house copy of the exposed value rather than a rollback path anyone expects to
+use — see [why the fingerprint is empty](#why-the-fingerprint-is-empty).
+
+### What was verified afterwards
+
+Re-verified on **2026-09-03**, against the state as it stands rather than against
+the numbers recorded on the day:
+
+| Check | Observed |
+| --- | --- |
+| Commits touching `.env`, all refs (`git log --all -- .env`) | **0** |
+| Commits touching `.env` on the pushed `main` | **0** |
+| Refs the remote serves | **2** — `refs/heads/main`, `refs/tags/corpus-42989db982ad` |
+| History preserved | 1131 commits across all local refs; 1112 reachable from `main` (1107 at rewrite time, plus the work done since) |
+| `.env` in the working tree | absent; `.env.example` intact with empty key placeholders |
+| Tokens of a registered credential's shape, whole tracked tree | **0** ([the guard](#the-guard)) |
+| `.gitignore` | ignores `.env`, `.env.local`, `.env.*.local` |
+| [`.github/workflows/secret-scan.yml`](../../.github/workflows/secret-scan.yml) | present; runs `npm run secret-scan` on every push and PR |
+
+**One tag needed re-pointing, and it is the reason a purge is checked ref by ref
+rather than branch by branch.** `refs/tags/corpus-42989db982ad` pointed into
+orphaned pre-rewrite history: `filter-repo` rewrote those commits, but nothing
+force-pushed the tag, so it went on serving the old objects — and a tag is a ref,
+so the key stayed reachable from a fully "clean" `main`. It was re-pointed to
+`f462f6cb`, its identical-tree twin in the rewritten history. A purge verified
+only against branches would have reported success with the key still served.
+
+### What the purge does NOT achieve
+
+Four things, all of them still true:
+
+- **Clones and forks retain the blob.** Anyone who cloned before 2026-08-25 has
+  the key on disk, and a fork is a clone GitHub keeps for them. Nothing this
+  repository does reaches those copies.
+- **Unreferenced objects survive by SHA.** GitHub may serve unreferenced objects
+  by SHA for a period after a rewrite; GitHub Support can be asked to purge them.
+  This is not only a GitHub property — **it is true of this checkout too.** The
+  four pre-rewrite commits are unreachable from every ref here, yet the objects
+  remain in the local object database until it is garbage-collected, and
+  `git cat-file` still resolves them by SHA. "Unreachable" is not "gone", and the
+  distinction is what makes revocation the thing that ends this, not the rewrite.
+- **The key may still be live.** It was issued on an account this project does not
+  control. The purge removed our *publication* of it; only its owner can revoke
+  it, and no confirmation has been received — see the [outreach
+  record](#outreach-record).
+- **It does not stop the next one.** What does that is the `.gitignore` coverage,
+  the [secret scan](#secret-scanning-us-003), and the register guard above, all of
+  which run on every push. The rewrite is a one-time cleanup of the record.
+
+So: this closes the repository's *record*. The exposure ends when the owning
+account revokes the key, which is exactly why the credential sits on a
+permanently-compromised register and is treated as live forever in the meantime.
+
+## Local development credentials — decided, not rotated
+
+The open key-custody item asked whether the localhost database passwords are
+reused anywhere else, and the answer is recorded here rather than left in a
+tasklist note. **Reviewed 2026-08-25 and closed by the operator: they are not
+reused anywhere else — no rotation is owed.**
+
+What exists, and where:
+
+| Value | Where | What it authenticates |
+| --- | --- | --- |
+| `NEO4J_PASSWORD` / `NEO4J_AUTH` = `neo4j/pinakes` | `.env.example`, [`infra/docker-compose.yml`](../../infra/docker-compose.yml) | The Neo4j container on `bolt://localhost:7687`, started from this repo's own compose file. |
+| `MARIADB_PASSWORD` / `MARIADB_ROOT_PASSWORD` | [`infra/wikibase-compose.yml`](../../infra/wikibase-compose.yml) | The MariaDB behind the **local** Wikibase stack, same compose-file-and-localhost story. |
+| Postgres | — | **Does not exist here.** There is no SQL application database in this repository (see [`CLAUDE.md`](../../CLAUDE.md): Wikibase is canonical; Neo4j and DuckDB are derived read-indexes). Nothing to rotate. |
+
+Why these are not rotated, deliberately:
+
+- they authenticate only against containers a developer runs on `localhost`;
+- the values are published placeholders in template and compose files, so they are
+  not secrets that leaked — they are defaults that were never secret;
+- no shared, staging, or production system accepts them, so rotating would change
+  nothing an attacker could reach.
+
+Rotating reflexively would be worse than leaving them: it would put a second,
+real-looking secret into a template file and teach the next reader that the value
+matters. What *does* matter is the deployment rule — a non-local Neo4j or MariaDB
+is given a real password through the environment or a secret store, never through
+a committed file, and the same [secret scanning](#secret-scanning-us-003) that
+blocks a committed `.env` blocks it landing in the tree.
+
+This is a decision record, not an exemption: if either value is ever pointed at a
+host that is not `localhost`, it becomes a real credential and is rotated and
+moved out of the template.
 
 ## Secret scanning (US-003)
 
