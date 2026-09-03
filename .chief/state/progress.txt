@@ -125,3 +125,55 @@ scanner unreached 105 -> 43 (26 of those are the shadcn kit, deliberately untouc
 - **`package-lock.json` was stale** — it still called the project `rest-express` under an MIT
   licence and pinned Express-era packages. `npm install --package-lock-only` resynced it (large
   diff, deliberate). `bun.lock` is refreshed with `bun install`.
+
+---
+
+## US-3 — What the sweep could not decide  (commit 63c0611c)
+
+**Did:** produced the undecidable list and the statement of method limits. **Nothing removed.**
+
+**Files added:**
+- `docs/reports/dead-code-undecidable-us3.md` — U1–U8, the 12 numbered limits, and a
+  "what would actually decide these" table so the next sweep does not re-run these searches.
+- `scripts/undecidable-scan.mjs` — the instrument, committed like US-1's. Four sections
+  (`routes` / `tests` / `exports` / `python`), ~5s, `--list` prints members.
+
+**Measured (all from `node scripts/undecidable-scan.mjs`):**
+- **98 of 262 API routes** have no caller in this repo. 123 have no *literal* occurrence; the
+  react-query `queryKey` join in `web/src/lib/queryClient.ts` explains 25 of those.
+- **37 modules are imported only by tests** (17 under `web/`). Same analysis over `main`: 23 and 3.
+- **507 of 2,173 exported TS symbols** are named by no other file (374 type-level).
+- **413 of 1,961 public Python defs** are unnamed elsewhere; only **115** are the real residue.
+
+**Learnings for future iterations:**
+
+- **US-2 left 14 web library modules test-only, and that is now on the record.** `parallel-coordinates`,
+  `deity-network-transformer`, `temporal-boundary-morphing`, `extrusion-utils`, `migration-flow-data`,
+  `culture-relationship-web`, `trade-network-transforms`, and 7 `*-utils`/`shared/` siblings each had a
+  non-test importer on `main` that US-2 deleted. They are tested, correct, and shipped to nobody.
+  **A removal sweep should measure the test-only set before AND after** — the delta is its true cost,
+  and it is invisible if you only count deleted lines.
+- **This client does not write its URLs down.** `queryKey: ['/api/languages', id, 'word-list']` becomes
+  `GET /api/languages/<id>/word-list` via the default query fn. Any analysis of "who calls this route"
+  that greps for the literal path is wrong here by ~25 routes. Model the join, or do not make the claim.
+- **A Playwright route mock reads exactly like a caller.** `e2e/graph-ui.spec.ts`'s `'/api/graph/*'`
+  matched `/api/graph/retrieve`, which has zero real in-repo callers and a live consumer in *lugh*.
+  Test doubles inflate caller counts; exclude `*.spec.ts` route globs when the question is "who calls this".
+- **Sibling checkouts make the cross-repo limit checkable, not just quotable.** koine, agora, lugh,
+  insimul, argos and cuneiform are all at `~/Development/`. Read-only greps found lugh calling
+  `/api/graph/retrieve` and insimul conforming against `contracts/predicate-mapping.json`. **Do this
+  before touching anything under `contracts/`** — and remember agora and insimul consume by *copy*, so
+  a deletion here fails later, in their repo, at re-vendor time.
+- **Reflective dispatch is usually decidable — read the table.** `mcp.py`'s `_DISPATCH` is 7 entries
+  against 7 `ToolHandlers` methods (1:1, nothing orphaned); `_COMPARATORS` targets only stdlib builtins;
+  all six self-registering ontology linkers are imported by `ontology/__init__.py`. "It uses getattr"
+  is not the end of the analysis.
+- **Substring matching bit again, in a new disguise.** `grep -l heatmap-utils` matches
+  `density-heatmap-utils` — a *different, live* module. Same class as US-2's `deck.gl` / `@deck.gl/core`.
+  Anchor the match on the import specifier, not the name.
+- **Symbol-level "unused export" is mostly a type-level illusion.** 374 of the 507 are `type`/`interface`
+  declarations, and a type is used structurally: all 27 unnamed exports of `contracts/wikibase-mapping.ts`
+  are types that a consumer relies on without ever spelling. Never treat an unused type export as dead.
+- **The Python symbol-level gap US-1 deferred is now sized: 115.** The other 298 decompose into
+  174 framework-invoked route handlers, 67 decorated, 57 `__all__`. A tool that ranks by caller count
+  would propose deleting the API surface. `vulture` is still not in the workspace, so the 115 stay open.
