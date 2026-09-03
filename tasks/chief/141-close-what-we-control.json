@@ -3,7 +3,11 @@
   "category": "fix",
   "branchName": "chief/141-close-what-we-control",
   "dependsOn": [],
-  "touches": ["docs", "scripts", "tasks/chief"],
+  "touches": [
+    "docs",
+    "scripts",
+    "tasks/chief"
+  ],
   "iters": 4,
   "warmup": [
     "python3 -c \"import json;print(json.load(open('tasks/chief/103-rotate-keys-purge-env-history.json'))['parkedReason'])\"",
@@ -15,8 +19,8 @@
     {
       "id": "US-1",
       "title": "The key is treated as permanently compromised, by policy and by guard",
-      "passes": false,
-      "notes": null,
+      "passes": true,
+      "notes": "GREEN — `CHIEF_BASE_BRANCH=main .chief/verify.sh` printed `verify: PASS`. bun run check + check:scripts: clean (0 errors). Full vitest: 153 files, 2893 passed / 8 skipped / 0 failed. New scripts/compromised-credentials.test.ts: 13 passed. NEGATIVE CONTROL: planted an AIza-shaped token at web/src/lib/__negative_control__.ts (git add -f, since the sweep reads `git ls-files`) -> guard went red naming `web/src/lib/__negative_control__.ts:1 [gemini-api-key-2026-08] same-shape match=AIza…dm`; removed it, back to 13 passed. secret-scan clean (2041 tracked files). doc-links: 14 dead vs 14 on main (no regression). SECURITY.md now carries a `Permanently compromised credentials` section stating the standing rule + what it does NOT claim. HONEST GAP, recorded rather than papered over: the register's sha256 fingerprint for `gemini-api-key-2026-08` is null. The criterion assumed we hold the specific value; we do not, and that is the 2026-08-25 filter-repo purge working — `git log --all -S` finds it in 0 commits, there is no .env in the tree or the environment, and the pre-rewrite bundle is out-of-band. So the guard enforces by SHAPE (no AIza+35 token anywhere in the tracked tree, no allowlist, no inline escape hatch — deliberately stronger than secret-scan.ts, and broader than the register so a REPLACEMENT key is caught too), and reserves an identity-by-digest slot proven end-to-end on a synthetic entry. A test asserts shape coverage holds for the real null-fingerprint entry, so the null is not a hole. SECURITY.md documents the one-line `shasum -a 256` command for an operator who holds the value.",
       "acceptanceCriteria": [
         "`docs/explanation/SECURITY.md` records the exposed key as PERMANENTLY COMPROMISED: never reused, never re-pointed, and any replacement issued on an account this project owns. State it as a standing rule rather than a status awaiting news.",
         "The rule is enforced rather than written. Extend `scripts/no-client-side-keys.test.ts` — or add beside it — a check that the specific compromised value can never reappear in the tree, assembled from fragments at runtime so this file never becomes the thing it guards, exactly as that suite and `secret-scan.ts` already do.",

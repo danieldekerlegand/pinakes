@@ -1,198 +1,91 @@
-# Chief Progress — 140-original-work-license-resolution
-Started: Thu Aug 27 00:50:57 CDT 2026
+# Chief Progress — 141-close-what-we-control
+Started: Thu Sep  3 05:26:18 CDT 2026
 ---
 
 ## Codebase Patterns
 
-- **Report scripts are a house pattern**: pure builder over a lexicons dir + thin
-  `writeReport`, two committed artifacts (`docs/reference/<name>.json` +
-  `docs/explanation/<name>.md`), and a test that asserts both equal a fresh build against
-  the live corpus. See `corpus-tier-report.ts`, `curated-spine-delta-report.ts`, and now
-  `original-work-report.ts`. Any data change must regenerate every one of them.
-- **`.wikibase-export.json` is ABSENT from `data/source/lexicons/`** (checked this run), so
-  `assertStoreExportUnchanged` is inert and the TSVs are the authoritative write path.
-  Re-check at the top of US-2 rather than trusting this note.
-- **`_license_partition` (engine `orchestrate/package.py`) counts `nodes/*.tsv` ONLY.** The
-  4,842 `unknown` edge rows never reach `records_by_license`, so US-2's AC3 is a
-  nodes-only claim.
-- Run the gate as `CHIEF_BASE_BRANCH=main .chief/verify.sh` **after committing** — it
-  diffs `main...HEAD`, so on an uncommitted tree it reports "no diff vs main" and exits 0.
+- **A fresh chief worktree has no `node_modules`.** `npx vitest` fails with
+  "Cannot find package 'vitest'" before it even loads the config. Run `bun install`
+  (~5s, 892 packages) once at the top of the iteration if any TS check is needed.
+- **`.chief/verify.sh` diffs `main...HEAD`, so it says "no diff vs main" on
+  UNCOMMITTED work.** Run the individual checks first, commit, then run the gate.
+- **A tree-sweeping test that reads `git ls-files` only sees TRACKED files.** Both
+  the guard file itself and any planted negative-control fixture must be `git add`ed
+  (`-f` for the fixture) before the sweep can see them.
 
 ---
 
-## US-1 — Derive the originally-authored set mechanically, and audit it (done)
+## US-1 — The key is treated as permanently compromised, by policy and by guard
 
-Added `scripts/original-work-report.ts` (pure `buildOriginalWorkReport(lexiconsDir)` +
-`renderMarkdown` + `writeReport`), `scripts/original-work-report.test.ts` (23 tests), the two
-committed artifacts, and a `scripts/CLAUDE.md` section.
+WHAT I DID.
 
-**The rule** (`isOriginalWork(row, file)`): the file has no documented single upstream
-(`LICENSE_BY_FILE`), `source == "pinakes"` (`rowSourceId` falls back to `EXPORT_SOURCE` for a
-lexicon row, which has no `source` column), and no external provenance anchor
-(`PROVENANCE_ANCHORS` = wikidata_qid / getty_id / tgn_id / pleiades_id / glottocode /
-source_url / retrieved_at).
+1. `docs/explanation/SECURITY.md` — new top-level section **"Permanently compromised
+   credentials"** (before "Secret scanning (US-003)"), plus two cross-references
+   (the Gemini §Config line, and the stale "Out of scope / human-only" paragraph at
+   the foot which still read as though the purge were pending). Bumped `Updated:` to
+   2026-09-03. The section states the standing rule, the register table, the guard's
+   two rules, why the fingerprint is empty, and an explicit "What this does NOT claim".
+2. `scripts/compromised-credentials.test.ts` — NEW, beside `no-client-side-keys.test.ts`
+   (the criterion allowed either). Holds the register, the pure core
+   `findCompromisedCredentials(file, register)`, and the tracked-tree sweep. 13 tests.
 
-**Measured, and where the tasklist description is WRONG.** The description asserts all 2,543
-sentinel rows are unanchored ("0 carrying any of ..."). They are not:
+DESIGN, AND WHY IT IS NOT WHAT THE CRITERION LITERALLY ASKED FOR.
 
-- in scope: **2,543** rows / 21 lexicon files / 16 canonical node types — reproduces the
-  published `corpus-42989db982ad` figure exactly, and 2,543 of 2,543 are `source: pinakes`;
-- **1,965** satisfy the rule (the derived set), **578 do not** and keep the sentinel;
-- all 578 carry a `glottocode`; 24 of those also carry a Glottolog `source_url` +
-  `retrieved_at`. They are `INGESTED_OVERLAY` rows in `families.tsv` (206) and
-  `languages.tsv` (372) — Glottolog is `CC-BY-4.0` and owed attribution, so dedicating them
-  CC0 would drop a duty the licence imposes. Fail-closed is correct here;
-- citations: **480** in scope carry a `sources` cell, of which **456** are in the derived set
-  (the other 24 are the Glottolog-anchored language rows) — so the description's 480 is right
-  about the population and wrong about the derived set.
+The criterion says "a check that the specific compromised value can never reappear …
+assembled from fragments at runtime". **We do not hold the value, and cannot.** Verified
+inside this worktree: `git log --all -S'AIza'` hits only 4 commits, all of them the
+`103` tasklist JSON and `secret-scan.ts`'s own rule pattern — never the key; there is no
+`.env` in the tree; `$GEMINI_API_KEY` is unset. That is the 2026-08-25 `filter-repo`
+purge *working*. The pre-rewrite bundle is out-of-band and outside the worktree.
 
-**Consequence for US-2/US-3**: US-2's AC3 arithmetic cannot hold as written. Dedicating the
-derived set gives 14,470 CC-BY-4.0 + (2,042 + 1,965 = ) 4,007 CC0-1.0 + **578 unknown** =
-19,055, and `records_by_class` will still show `unknown`. Resolving the 578 is a *separate*
-judgement (they look like CC-BY-4.0 Glottolog, not CC0) and is not what US-2 authorises.
-Report the honest figures; do not widen the rule to reach a round number.
+So the guard is built in two layers of deliberately different strength:
 
-### Learnings for future iterations
+- **SHAPE (the rule that bites)** — no `AIza`+35 token anywhere in the tracked tree.
+  Deliberately BROADER than the register: it also catches a *replacement* key committed
+  in the burned one's place, which is the realistic way this posture decays. It has **no
+  path allowlist and no inline `secret-scan:allow` escape hatch**, which is the
+  considered difference from `scripts/secret-scan.ts` (that scanner has both by design —
+  one nobody can silence is one everyone bypasses with `--no-verify`; that trade is right
+  for a generic scanner and wrong for a credential already known burned).
+- **IDENTITY (specificity)** — a `sha256` slot per register entry. A SHA-256 of a
+  ~208-bit key is not reversible, so a fingerprint is safe to commit. `gemini-api-key-2026-08`
+  carries `sha256: null`; a test proves shape coverage still holds for a null-fingerprint
+  entry, so the null is not a hole, and the whole identity mechanism is proven end-to-end
+  on a synthetic entry with a real computed digest. SECURITY.md gives the operator the
+  one-liner (`printf '%s' "$KEY" | shasum -a 256`) to fill it in without ever pasting the
+  value into a file.
 
-- **Key a relicensing rule on provenance, never on the licence it is about to rewrite.** The
-  first draft scoped the derivation to "rows at the sentinel"; that set empties itself the
-  moment US-2 runs, taking the report and US-3's guard with it. The rule now ignores
-  `license` entirely and prints a `byLicense` breakdown beside the set, so the same
-  derivation reads correctly before and after the dedication.
-- **`glottocode` is a real upstream anchor, not a cross-reference.** It is what excludes 554
-  rows that carry nothing else. Verify a claim like "0 rows carry an anchor" against the
-  data before building on it — at the *exported corpus* level only 24 rows fail (the export
-  header has no `glottocode` column at all), which is probably how the description's figure
-  was arrived at.
-- **`bun run test` is 8s for the whole 2,839-test suite** — no reason to scope it.
+The sweep includes the guard file itself, so its "no literal keys here" claim (fragments
+assembled at runtime) is enforced rather than asserted; and it fails if the sweep finds
+no files, so an empty pass cannot read as a clean one — same shape as
+`no-client-side-keys.test.ts`.
 
----
+VERIFICATION OBSERVED.
 
-## US-2 — Dedicate the set CC0-1.0 through the authoritative write path (done)
+- `bun run check` + `bun run check:scripts`: clean, 0 errors.
+- `bun run test`: 153 files, **2893 passed / 8 skipped / 0 failed** (7.3s).
+- New file alone: **13 passed** (~270ms — the 53 MB tracked-tree sweep is cheap because
+  of a literal `content.includes("AIza")` pre-filter before any regex).
+- `bun run secret-scan`: clean, 2041 tracked files.
+- doc-links ratchet: **14 dead vs 14 on main** — no regression.
+- NEGATIVE CONTROL: planted an `AIza`-shaped token at `web/src/lib/__negative_control__.ts`,
+  `git add -f`, re-ran → RED, naming the file:
+  `web/src/lib/__negative_control__.ts:1 [gemini-api-key-2026-08] same-shape match=AIza…dm`
+  (note the mask — a finding never re-leaks the token). Removed it; back to 13 passed.
 
-Added `scripts/dedicate-original-work.ts` (pure `planDedication(lexiconsDir)` +
-`applyDedication` + `--check` gate mode) and `scripts/dedicate-original-work.test.ts`
-(15 tests). Applied it: **1,965 licence cells across 21 lexicons, `unknown` → `CC0-1.0`**.
-Regenerated `original-work-report.{json,md}` and `corpus-tier-report.{json,md}`; updated the
-two live-corpus assertions in `original-work-report.test.ts` that the dedication legitimately
-moves; documented the script in `scripts/CLAUDE.md`.
+LEARNINGS FOR FUTURE ITERATIONS.
 
-**Byte proof for AC1.** `git diff --numstat` = 21 files, 1965 added / 1965 deleted; `git diff
--U0` piped through a cell-comparer gives 1,965 changed line pairs, **each differing in exactly
-one cell**, and the set of value transitions is the single pair `('unknown','CC0-1.0')`. Zero
-lines moved outside the derived set, so the 16,365 upstream-licensed rows sitting in the 13
-mixed canonical node types are untouched (the description's 16,492 is 16,365 measured; 14
-mixed *lexicon files* holding 14,248 licensed rows, which is the same fact counted the other
-way).
+- The `103` tasklist's `parkedReason` key **does not exist** — the PRD's first warmup
+  command (`json.load(...)['parkedReason']`) raises `KeyError`. `103` was converted from
+  parked to `dependsOn: ["141-close-what-we-control"]`; the prior park text survives
+  verbatim inside `description`. Read `description`, not `parkedReason`.
+- `secret-scan.ts` exports a reusable `isScannablePath` / `collectTrackedFiles`. I did
+  NOT reuse them here on purpose: `isScannablePath` allowlists `secret-scan.ts` +
+  `secret-scan.test.ts`, and `collectTrackedFiles` slurps all 53 MB into memory at once.
+  A burned-credential guard must have no allowlist, and streaming file-by-file is cheaper.
+- For US-2: the outreach record belongs in the new SECURITY.md section (it already has a
+  "What this does NOT claim" paragraph to extend), and `103`'s US-1 criterion #1 plus its
+  `description` both need rewriting — the description repeats "THE ONE REMAINING
+  CRITERION" verbatim and would otherwise contradict the rewritten criterion.
 
-**AC2.** `.wikibase-export.json` still absent → TSVs are the authority. `bun run
-scripts/export-for-engine.ts` completed (19,055 nodes + 17,532 edges) and
-`assertStoreExportUnchanged` did not fire. The new script has its own
-`assertWritableLexicons`, which refuses a store-generated lexicons dir *before writing
-anything* — the other branch of AC2, covered by a test rather than by a promise.
-
-**AC3 is arithmetically impossible as written, and is reported honestly.** Regenerated corpus:
-
-| | before | after |
-|---|---:|---:|
-| `CC-BY-4.0` | 14,470 | 14,470 |
-| `CC0-1.0` | 2,042 | **4,007** |
-| `unknown` | 2,543 | **578** |
-
-`records_by_class`: attribution 14,470, public-domain 4,007, unknown 578. The AC's "0 unknown /
-4,585 CC0" assumed all 2,543 sentinel rows are original work; US-1 measured 1,965. **The
-corpus went from 13.3% unresolved to 3.0%.**
-
-**Why the 578 were NOT also resolved, having looked at it properly.** They are worth 0 unknown
-if resolved CC-BY-4.0, which is what AC3's "only attribution and public-domain" would allow.
-I checked the evidence and stopped: `docs/explanation/ATTRIBUTION.md` (§"Committed Glottolog
-extracts", 119 US-1) says a `languages.tsv` row is field-mixed — "coordinates come from
-Glottolog and carry its CC-BY-4.0 citation; endonyms, speaker [counts] ... are curated by
-pinakes and carry their own". So a glottocode on one of these rows may be an *enrichment
-cross-reference* attached to a hand-curated row, not evidence Glottolog authored its content.
-CC0 would drop an attribution duty if the content is Glottolog's; CC-BY-4.0 would credit
-Glottolog for rows this project wrote. Neither is established, which is what fail-closed is
-for. Resolving them needs a per-row content-provenance judgement against the committed
-`scripts/data/glottolog-*.tsv` extracts — a separate story, not a line in this one.
-
-### Learnings for future iterations
-
-- **A row-level relicensing writes LINES, not rows.** `applyDedication` puts every unnamed line
-  back as the *original string* and rebuilds only the named line's one cell. A
-  parse→object→serialise round trip is where a TSV silently loses a trailing empty cell or
-  flips a `\r`, and "rows outside the set moved" is precisely the failure mode the story
-  exists to prevent. Writing it as a line rewriter made the byte proof a formality instead of
-  a hope.
-- **US-1's licence-blind rule paid off exactly as predicted.** After the dedication the
-  derivation still returns the same 1,965 / 578 / 456; the *only* thing that moved in the
-  committed report was one `byLicense` cell. A sentinel-keyed rule would have gone vacuous here
-  and taken US-3's guard with it.
-- **`scripts/export-for-engine.ts` is not greppable with plain `grep`** — the file contains a
-  byte sequence that makes `file(1)` call it `data`, so `grep` silently reports no match and
-  exits 1. Use `grep -a`. Cost me two confused round trips.
-- **`_license_partition` is importable for a one-line check**: `uv run --all-packages python -c
-  "from pinakes_engine.orchestrate.package import _license_partition; ..."` over
-  `Path('build/corpus')` reproduces the published manifest's licence block without packaging
-  anything.
-- **US-3's guard has real material to bite on**: 578 rows that carry an anchor and are NOT
-  CC0-1.0, and 1,965 that are CC0-1.0 and carry none. A planted violation can be made by
-  flipping either.
-
----
-
-## US-3 — Record original work as its own category, and gate the rule so it cannot widen (done)
-
-Added `scripts/original-work-guard.ts` (pure `findLicenseViolations(lexiconsDir)` +
-`justifyDedication` + CLI that exits non-zero naming every offender) and
-`scripts/original-work-guard.test.ts` (26 tests). Extracted `resolveRowLicense` +
-`fileLicenseFor` out of `backfill-lexicon-licenses.ts`'s `backfillFile` loop **unchanged**
-(the `license` param went away — it was `LICENSE_BY_FILE[file] ?? UNKNOWN_LICENSE` at both
-call sites). Wrote the ATTRIBUTION.md section and a `scripts/CLAUDE.md` section.
-
-**AC1 — the category.** `docs/explanation/ATTRIBUTION.md` §"Original work (no upstream) —
-dedicated `CC0-1.0` (tasklist 140, 2026-08-27)", placed after the licence-admission section
-and before the per-domain third-party tables, deliberately apart from them. States the
-3-clause rule, the date, 1,965 dedicated / 578 still fail-closed, the 14,470 + 4,007 + 578
-arithmetic, why a citation is not an upstream, and links the derivation + audit. **No ids.**
-
-**AC2 — the guard.** The invariant is *"no row may carry `CC0-1.0` without a justification"*,
-with exactly three: the original-work rule, a **public-domain upstream** (Wikidata QID *and*
-`wikidata.org/entity/` `source_url` — the same pair the backfill demands), or a documented CC0
-`LICENSE_BY_FILE` entry (none today, asserted rather than assumed). Live corpus: 18,928 rows /
-24 lexicons, 4,007 CC0-1.0 = **1,965 original-work + 2,042 public-domain-upstream, 0
-unjustified**, and the original-work count is asserted equal to the committed report's
-derived-set size. Planted violations: a conformant fixture passes, then the same corpus fails
-on (a) a planted `glottocode`, (b) a planted `source: glottolog`, (c) a dedication inside
-`religions.tsv`; plus a plant in a **copy of the real `civilizations.tsv`** (89 original-work
-+ 81 Wikidata → exactly 1 violation, 88/81 after).
-
-**AC3 — fail-closed untouched.** `resolveRowLicense` now proves the stance instead of a
-comment: undocumented file + blank ⇒ `unknown`; bare QID with no entity URL ⇒ `unknown`; a
-stored value is never overwritten. `LICENSE_BY_FILE` asserted to be exactly the 8 documented
-files *and disjoint from every file the dedication touched*. The engine's all-rights-reserved
-treatment is untouched (`engine/tests/test_license_gate.py` + `test_license_class.py`, 21
-passed).
-
-Gate: `CHIEF_BASE_BRANCH=main .chief/verify.sh` **PASS** — check + check:scripts clean, vitest
-**2880 passed / 8 skipped (152 files)**, doc-links 14 dead vs 14 on main.
-
-### Learnings for future iterations
-
-- **A licence guard must admit the upstream that is already permissive.** The tempting
-  invariant "a CC0 row carries no anchor" is false here: 2,042 Wikidata rows are CC0
-  *because* they are anchored. Asking "what justifies this claim?" instead of "does this look
-  hand-authored?" is what makes the check both sound and non-vacuous.
-- **Guard the claim, never the abstention.** Failing an *undedicated* originally-authored row
-  would have made the `unknown` sentinel unusable for the next unverified upstream — the two
-  ACs would have contradicted each other. That direction belongs to
-  `dedicate-original-work.ts --check` (a to-do list), not to the guard (a breach detector).
-- **Plant the violation in real bytes.** A checker only ever run against a conformant corpus
-  is indistinguishable from `return []`. Each test here builds the conformant case, asserts
-  0, mutates one cell, asserts the same call fails *and names that row*.
-- **Extract, don't re-describe.** AC3's "keeps its documented stance" could have been a grep
-  for a comment; pulling `resolveRowLicense` out of the loop verbatim turned it into three
-  behavioural assertions for ~15 lines of churn and no behaviour change.
-- The 578 glottocode-anchored sentinel rows survive the whole tasklist by design. Resolving
-  them needs a per-row content-provenance judgement against `scripts/data/glottolog-*.tsv`
-  (Glottolog's content ⇒ CC-BY-4.0 with attribution, vs a cross-reference on a hand-curated
-  row ⇒ CC0) — a separate tasklist, and the guard already tolerates either outcome.
+- Gate re-run after commit a43e31d4: `CHIEF_BASE_BRANCH=main .chief/verify.sh` -> **verify: PASS** (doc-links 14 vs 14, check, check:scripts, vitest 2893 passed, json parse).
