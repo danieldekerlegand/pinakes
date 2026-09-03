@@ -1,151 +1,56 @@
-# Chief Progress — 141-close-what-we-control
-Started: Thu Sep  3 05:26:18 CDT 2026
+# Chief Progress — 103-rotate-keys-purge-env-history
+Started: Thu Sep  3 05:38:54 CDT 2026
 ---
 
-## Codebase Patterns
+## US-1 — Treat the exposed key as permanently compromised (2026-09-03)
 
-- **A fresh chief worktree has no `node_modules`.** `npx vitest` fails with
-  "Cannot find package 'vitest'" before it even loads the config. Run `bun install`
-  (~5s, 892 packages) once at the top of the iteration if any TS check is needed.
-- **`.chief/verify.sh` diffs `main...HEAD`, so it says "no diff vs main" on
-  UNCOMMITTED work.** Run the individual checks first, commit, then run the gate.
-- **A tree-sweeping test that reads `git ls-files` only sees TRACKED files.** Both
-  the guard file itself and any planted negative-control fixture must be `git add`ed
-  (`-f` for the fixture) before the sweep can see them.
+Commit `42bfe800`. Gate: `CHIEF_BASE_BRANCH=main .chief/verify.sh` → **PASS**
+(tsc web+contracts 0 errors, tsc scripts 0 errors, vitest **2905 passed / 8
+skipped across 153 files**, secret scan clean, doc-links 14 dead vs 14 on main).
 
----
+Files changed:
+- `.github/SECURITY.md` (NEW) — published disclosure notice + private reporting
+  channel (GitHub Security Advisories). Names the exposure and register id
+  `gemini-api-key-2026-08`, asks the owning account to revoke, carries NO key
+  value, and explicitly disclaims that the key was revoked.
+- `docs/explanation/SECURITY.md` — Outreach record gains a dated 2026-09-03 row
+  for the published notice; the direct out-of-band row stays empty and now says
+  WHY (no contact address recorded anywhere here; the purge means the key can no
+  longer be read from the tree to identify its owner). Added a ready-to-send
+  notice template. New § "Local development credentials — decided, not rotated".
+- `scripts/compromised-credentials.test.ts` — 3 new tests guarding the record.
 
-## US-1 — The key is treated as permanently compromised, by policy and by guard
+What was actually open, and what closed it. US-1 was 4-of-5 with the remaining
+gap being criterion 1(c) "the outreach attempt is recorded with a date".
+`141` had honestly left that row empty. An agent cannot send out-of-band mail, so
+the deliverable is the one outreach channel this project DOES control:
+publication. That attempt is datable and evidenced (the file + its commit), which
+is exactly the bar the doc sets. The direct notice remains un-sent and is recorded
+as un-sent — a broadcast is not a notification, and writing it as one would be the
+"coverage that isn't" failure this document names three times.
 
-WHAT I DID.
+Correction to a criterion's premise, worth carrying forward: criterion 5 says
+"localhost Neo4j/Postgres passwords". **There is no Postgres in this repository**
+— no SQL application database exists here (CLAUDE.md: Wikibase canonical, Neo4j +
+DuckDB derived). The value that criterion was reaching for is the MariaDB behind
+`infra/wikibase-compose.yml`. Recorded accurately rather than answered as asked.
 
-1. `docs/explanation/SECURITY.md` — new top-level section **"Permanently compromised
-   credentials"** (before "Secret scanning (US-003)"), plus two cross-references
-   (the Gemini §Config line, and the stale "Out of scope / human-only" paragraph at
-   the foot which still read as though the purge were pending). Bumped `Updated:` to
-   2026-09-03. The section states the standing rule, the register table, the guard's
-   two rules, why the fingerprint is empty, and an explicit "What this does NOT claim".
-2. `scripts/compromised-credentials.test.ts` — NEW, beside `no-client-side-keys.test.ts`
-   (the criterion allowed either). Holds the register, the pure core
-   `findCompromisedCredentials(file, register)`, and the tracked-tree sweep. 13 tests.
+### Learnings for future iterations
 
-DESIGN, AND WHY IT IS NOT WHAT THE CRITERION LITERALLY ASKED FOR.
-
-The criterion says "a check that the specific compromised value can never reappear …
-assembled from fragments at runtime". **We do not hold the value, and cannot.** Verified
-inside this worktree: `git log --all -S'AIza'` hits only 4 commits, all of them the
-`103` tasklist JSON and `secret-scan.ts`'s own rule pattern — never the key; there is no
-`.env` in the tree; `$GEMINI_API_KEY` is unset. That is the 2026-08-25 `filter-repo`
-purge *working*. The pre-rewrite bundle is out-of-band and outside the worktree.
-
-So the guard is built in two layers of deliberately different strength:
-
-- **SHAPE (the rule that bites)** — no `AIza`+35 token anywhere in the tracked tree.
-  Deliberately BROADER than the register: it also catches a *replacement* key committed
-  in the burned one's place, which is the realistic way this posture decays. It has **no
-  path allowlist and no inline `secret-scan:allow` escape hatch**, which is the
-  considered difference from `scripts/secret-scan.ts` (that scanner has both by design —
-  one nobody can silence is one everyone bypasses with `--no-verify`; that trade is right
-  for a generic scanner and wrong for a credential already known burned).
-- **IDENTITY (specificity)** — a `sha256` slot per register entry. A SHA-256 of a
-  ~208-bit key is not reversible, so a fingerprint is safe to commit. `gemini-api-key-2026-08`
-  carries `sha256: null`; a test proves shape coverage still holds for a null-fingerprint
-  entry, so the null is not a hole, and the whole identity mechanism is proven end-to-end
-  on a synthetic entry with a real computed digest. SECURITY.md gives the operator the
-  one-liner (`printf '%s' "$KEY" | shasum -a 256`) to fill it in without ever pasting the
-  value into a file.
-
-The sweep includes the guard file itself, so its "no literal keys here" claim (fragments
-assembled at runtime) is enforced rather than asserted; and it fails if the sweep finds
-no files, so an empty pass cannot read as a clean one — same shape as
-`no-client-side-keys.test.ts`.
-
-VERIFICATION OBSERVED.
-
-- `bun run check` + `bun run check:scripts`: clean, 0 errors.
-- `bun run test`: 153 files, **2893 passed / 8 skipped / 0 failed** (7.3s).
-- New file alone: **13 passed** (~270ms — the 53 MB tracked-tree sweep is cheap because
-  of a literal `content.includes("AIza")` pre-filter before any regex).
-- `bun run secret-scan`: clean, 2041 tracked files.
-- doc-links ratchet: **14 dead vs 14 on main** — no regression.
-- NEGATIVE CONTROL: planted an `AIza`-shaped token at `web/src/lib/__negative_control__.ts`,
-  `git add -f`, re-ran → RED, naming the file:
-  `web/src/lib/__negative_control__.ts:1 [gemini-api-key-2026-08] same-shape match=AIza…dm`
-  (note the mask — a finding never re-leaks the token). Removed it; back to 13 passed.
-
-LEARNINGS FOR FUTURE ITERATIONS.
-
-- The `103` tasklist's `parkedReason` key **does not exist** — the PRD's first warmup
-  command (`json.load(...)['parkedReason']`) raises `KeyError`. `103` was converted from
-  parked to `dependsOn: ["141-close-what-we-control"]`; the prior park text survives
-  verbatim inside `description`. Read `description`, not `parkedReason`.
-- `secret-scan.ts` exports a reusable `isScannablePath` / `collectTrackedFiles`. I did
-  NOT reuse them here on purpose: `isScannablePath` allowlists `secret-scan.ts` +
-  `secret-scan.test.ts`, and `collectTrackedFiles` slurps all 53 MB into memory at once.
-  A burned-credential guard must have no allowlist, and streaming file-by-file is cheaper.
-- For US-2: the outreach record belongs in the new SECURITY.md section (it already has a
-  "What this does NOT claim" paragraph to extend), and `103`'s US-1 criterion #1 plus its
-  `description` both need rewriting — the description repeats "THE ONE REMAINING
-  CRITERION" verbatim and would otherwise contradict the rewritten criterion.
-
-- Gate re-run after commit a43e31d4: `CHIEF_BASE_BRANCH=main .chief/verify.sh` -> **verify: PASS** (doc-links 14 vs 14, check, check:scripts, vitest 2893 passed, json parse).
-
----
-
-## US-2 — The outreach is a record, not a dependency
-
-WHAT I DID.
-
-1. `docs/explanation/SECURITY.md` — new `### Outreach record` subsection inside
-   "Permanently compromised credentials" (between "Why the fingerprint is empty" and
-   "What this does NOT claim"). An append-only dated table with THREE rows this
-   repository can actually attest, and a FOURTH row left deliberately empty:
-   `(none) | Out-of-band notice to the team that owns the key — NO ATTEMPT IS RECORDED
-   | No confirmation received as of 2026-09-03`. Plus the one-line append format for an
-   operator who makes the attempt (date, channel, what was sent; never the value — cite
-   the register id), and the rule that a later confirmation is appended as an update and
-   never removes the register entry.
-2. `tasks/chief/103-rotate-keys-purge-env-history.json` — US-1 criterion #1 rewritten to
-   the three obligations this project controls (depend on the key nowhere / guard its
-   return / record the attempt), explicitly stating out-of-band confirmation is NOT
-   required. Story title, story description, story notes, and the tasklist description's
-   `THE ONE REMAINING CRITERION` paragraph all updated to match — the description would
-   otherwise have contradicted the rewritten criterion verbatim.
-3. `scripts/compromised-credentials.test.ts` — +10 tests (13 → 23), two new describe
-   blocks that hold the record to its word: SECURITY.md has a dated outreach record,
-   still carries `NO ATTEMPT IS RECORDED`, and both files still state all three
-   not-achieved caveats; and `103` has no criterion starting `Confirm out-of-band`, has
-   exactly one criterion citing `gemini-api-key-2026-08`, and that one names the
-   Outreach record and says confirmation is NOT required.
-
-THE JUDGEMENT CALL, STATED PLAINLY. Criterion 1 asks to record "that the owning team was
-contacted, when". I swept `docs/`, `tasks/`, `scripts/` and `.github/` for any evidence of
-outreach — grep for out-of-band / contacted / outreach / notified / disclosure — and found
-NONE. So I did not write a contact date. Recording an outreach nobody can show happened is
-the same defect SECURITY.md already names twice about phantom guards: it reads as coverage
-and is not. Instead the attempt is recorded AS ABSENT, dated, in the row it would occupy,
-and the criterion's real intent — "an attempt with a date is a fact; a reply is not a state
-this repo can reach" — is carried by 103's rewritten criterion, which an operator satisfies
-by appending one line rather than by waiting on an inbox.
-
-VERIFICATION OBSERVED.
-- `CHIEF_BASE_BRANCH=main .chief/verify.sh` → **verify: PASS** (doc-links 14 dead vs 14 on
-  main; check + check:scripts clean; vitest 153 files / 2903 passed / 8 skipped / 0 failed;
-  both tasklist JSONs parse).
-- NEGATIVE CONTROL on the new tests: replaced `NO ATTEMPT IS RECORDED` with "the owner was
-  notified", dropped the "clones and forks" caveat, and restored 103's old
-  `Confirm out-of-band…` criterion → **4 failed / 19 passed**, each failure naming the
-  dropped thing. Restored → 23 passed.
-
-LEARNINGS FOR FUTURE ITERATIONS.
-- **A doc that must keep saying an uncomfortable thing should be tested for it.** The
-  `NOT_ACHIEVED` table in `compromised-credentials.test.ts` is the reusable shape: a list
-  of {label, pattern} asserted against BOTH the doc and the tasklist, so "quietly dropped
-  to look finished" is a red test rather than a convention. Extend that array, not prose.
-- **Editing a tasklist JSON: keep `json.dumps(..., indent=2, ensure_ascii=False)`** — that
-  round-trips 103/141 with a 5-line diff. `ensure_ascii=True` would rewrite every line.
-- OBSERVED INCONSISTENCY, left alone as out of scope: `103`'s **US-2 notes** still read
-  "HISTORY REWRITTEN LOCALLY 2026-08-25, NOT YET PUSHED … REMAINING, AND HUMAN-ONLY: the
-  force-push itself", while `103`'s description and `141`'s both record that the force-push
-  happened and every ref is clean. The notes field is stale; whoever runs 103 should
-  reconcile it. I did not touch it — it belongs to 103's US-2, not to this story.
+- **`node_modules` is absent in a fresh worktree.** `bun run test` dies with
+  `vitest: command not found` until you run `bun install` (~5s, 892 packages).
+  Do it first; it is not a broken gate.
+- **`.chief/state/` is gitignored but `progress.txt` is TRACKED** — `git add -A`
+  stages it. Unstage it before the `feat:` commit if you want the story commit
+  clean, then commit it with the tasklist flip.
+- **`.chief/verify.sh` diffs COMMITTED state vs main**, not the index. Staged-only
+  changes print `verify: no diff vs main` and run nothing. Commit, then verify.
+- **This repo's security docs demand negative controls, and the guards enforce
+  each other.** `scripts/compromised-credentials.test.ts` asserts on the literal
+  text of `docs/explanation/SECURITY.md` (e.g. it asserted `"NO ATTEMPT IS
+  RECORDED"`), so editing that doc can turn a test red in a file you did not
+  open. Grep the guards for a phrase before rewording it. When adding a guard,
+  prove it fails: move the cited file aside, confirm red, restore, confirm green.
+- **Never write an `AIza`+35-char literal anywhere in the tracked tree** — the
+  register's shape rule has no allowlist and no inline escape hatch, and it sweeps
+  its own file. Assemble shapes from fragments, as that file does.
