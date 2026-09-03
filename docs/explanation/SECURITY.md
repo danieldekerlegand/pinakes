@@ -178,6 +178,90 @@ project's* obligation — to depend on the key nowhere, to guard its return, and
 say plainly what remains outside its reach — which is a different and smaller
 thing than the exposure being over.
 
+## Git history rewrite — the `.env` purge
+
+A third party's credential must not stay published here. The four commits that
+carried `.env` were removed from history on **2026-08-25** with `git filter-repo`
+and the rewrite was force-pushed. This section is the record: what ran, what was
+verified afterwards, and — the part that matters most — what a purge does **not**
+achieve. The register and [outreach record](#outreach-record) above are the other
+half; neither one ends the exposure.
+
+### What ran, and the scope
+
+```sh
+git filter-repo --path .env --invert-paths --force
+```
+
+**Scope is exactly `.env` — nothing else.** The working tree was swept on
+2026-08-25 for a second exposure (key, service account, OAuth client id, project
+id) and came back clean, so a broader rewrite would have re-written every sha for
+no gain. A rewrite is not free: it invalidates every clone, breaks every commit
+link anyone has recorded, and each additional path widens the blast radius
+without narrowing the leak. The narrow rewrite was the right instrument, and the
+sweep is what licensed it.
+
+`.env.example` was untouched and remains the template, with empty placeholders
+for both provider keys.
+
+**Reversibility.** A full bundle of all refs was taken and verified *before* the
+rewrite, so the operation was reversible right up to the force-push. It is held
+out-of-band, deliberately not in this repository: it is the one artefact that
+still contains the key, and committing it here would undo the purge in the same
+breath. Now that the force-push is confirmed good, that bundle is the last
+in-house copy of the exposed value rather than a rollback path anyone expects to
+use — see [why the fingerprint is empty](#why-the-fingerprint-is-empty).
+
+### What was verified afterwards
+
+Re-verified on **2026-09-03**, against the state as it stands rather than against
+the numbers recorded on the day:
+
+| Check | Observed |
+| --- | --- |
+| Commits touching `.env`, all refs (`git log --all -- .env`) | **0** |
+| Commits touching `.env` on the pushed `main` | **0** |
+| Refs the remote serves | **2** — `refs/heads/main`, `refs/tags/corpus-42989db982ad` |
+| History preserved | 1131 commits across all local refs; 1112 reachable from `main` (1107 at rewrite time, plus the work done since) |
+| `.env` in the working tree | absent; `.env.example` intact with empty key placeholders |
+| Tokens of a registered credential's shape, whole tracked tree | **0** ([the guard](#the-guard)) |
+| `.gitignore` | ignores `.env`, `.env.local`, `.env.*.local` |
+| [`.github/workflows/secret-scan.yml`](../../.github/workflows/secret-scan.yml) | present; runs `npm run secret-scan` on every push and PR |
+
+**One tag needed re-pointing, and it is the reason a purge is checked ref by ref
+rather than branch by branch.** `refs/tags/corpus-42989db982ad` pointed into
+orphaned pre-rewrite history: `filter-repo` rewrote those commits, but nothing
+force-pushed the tag, so it went on serving the old objects — and a tag is a ref,
+so the key stayed reachable from a fully "clean" `main`. It was re-pointed to
+`f462f6cb`, its identical-tree twin in the rewritten history. A purge verified
+only against branches would have reported success with the key still served.
+
+### What the purge does NOT achieve
+
+Four things, all of them still true:
+
+- **Clones and forks retain the blob.** Anyone who cloned before 2026-08-25 has
+  the key on disk, and a fork is a clone GitHub keeps for them. Nothing this
+  repository does reaches those copies.
+- **Unreferenced objects survive by SHA.** GitHub may serve unreferenced objects
+  by SHA for a period after a rewrite; GitHub Support can be asked to purge them.
+  This is not only a GitHub property — **it is true of this checkout too.** The
+  four pre-rewrite commits are unreachable from every ref here, yet the objects
+  remain in the local object database until it is garbage-collected, and
+  `git cat-file` still resolves them by SHA. "Unreachable" is not "gone", and the
+  distinction is what makes revocation the thing that ends this, not the rewrite.
+- **The key may still be live.** It was issued on an account this project does not
+  control. The purge removed our *publication* of it; only its owner can revoke
+  it, and no confirmation has been received — see the [outreach
+  record](#outreach-record).
+- **It does not stop the next one.** What does that is the `.gitignore` coverage,
+  the [secret scan](#secret-scanning-us-003), and the register guard above, all of
+  which run on every push. The rewrite is a one-time cleanup of the record.
+
+So: this closes the repository's *record*. The exposure ends when the owning
+account revokes the key, which is exactly why the credential sits on a
+permanently-compromised register and is treated as live forever in the meantime.
+
 ## Local development credentials — decided, not rotated
 
 The open key-custody item asked whether the localhost database passwords are
