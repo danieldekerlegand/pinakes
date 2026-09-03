@@ -11,7 +11,7 @@
     "CLAUDE.md"
   ],
   "iters": 8,
-  "description": "Make the docs describe the repo as it IS. Stale, dead and duplicated documentation is archived or corrected \u2014 never silently deleted.\n\nMEASURED IN THIS REPO ON 2026-09-03: **18 dead internal `.md` link(s)** measured on 2026-09-03; **14 of 68 docs carry no `Status \u00b7 Updated \u00b7 Owner` banner**; **`docs/` holds directory outside the standard's closed set of seven: `reports`**.\n\nDEPENDS ON THE CODE SWEEP, DELIBERATELY. Removing dead code changes what the docs should say, so documenting first means documenting twice.\n\nTHE STANDARD IS ALREADY WRITTEN AND IS NOT THIS TASKLIST'S TO INVENT: five root files, seven directories under `docs/` (`tutorials` `guides` `reference` `explanation` `decisions` `runbooks` `archive`), `docs/README.md` links every document, every file opens with a `Status \u00b7 Updated \u00b7 Owner` banner, and **nothing is deleted \u2014 it is archived** with a note saying what replaced it. Spec: `rosetta/docs/reference/documentation-standard.md`.\n\nROADMAPS ARE OUT OF SCOPE. `ROADMAP.md` and the roadmap plans under `docs/*/roadmap/` were reconciled portfolio-wide on 2026-09-02/03 and state their own evidence standard. Do not re-mark them here.\n\nARCHIVE, DO NOT DELETE. The standard says so and this portfolio has paid for the alternative: five consolidated strategy documents were unrecoverable except through one paragraph of prose. An archived doc with a note saying what replaced it costs nothing and answers the question a reader will actually have.",
+  "description": "Make the docs describe the repo as it IS. Stale, dead and duplicated documentation is archived or corrected — never silently deleted.\n\nMEASURED IN THIS REPO ON 2026-09-03: **18 dead internal `.md` link(s)** measured on 2026-09-03; **14 of 68 docs carry no `Status · Updated · Owner` banner**; **`docs/` holds directory outside the standard's closed set of seven: `reports`**.\n\nDEPENDS ON THE CODE SWEEP, DELIBERATELY. Removing dead code changes what the docs should say, so documenting first means documenting twice.\n\nTHE STANDARD IS ALREADY WRITTEN AND IS NOT THIS TASKLIST'S TO INVENT: five root files, seven directories under `docs/` (`tutorials` `guides` `reference` `explanation` `decisions` `runbooks` `archive`), `docs/README.md` links every document, every file opens with a `Status · Updated · Owner` banner, and **nothing is deleted — it is archived** with a note saying what replaced it. Spec: `rosetta/docs/reference/documentation-standard.md`.\n\nROADMAPS ARE OUT OF SCOPE. `ROADMAP.md` and the roadmap plans under `docs/*/roadmap/` were reconciled portfolio-wide on 2026-09-02/03 and state their own evidence standard. Do not re-mark them here.\n\nARCHIVE, DO NOT DELETE. The standard says so and this portfolio has paid for the alternative: five consolidated strategy documents were unrecoverable except through one paragraph of prose. An archived doc with a note saying what replaced it costs nothing and answers the question a reader will actually have.",
   "userStories": [
     {
       "id": "US-1",
@@ -20,8 +20,8 @@
       "notes": "verify: PASS (CHIEF_BASE_BRANCH=main .chief/verify.sh). doc-links: 0 dead vs 15 on main, retired 15 (20 dead references collapsed to 0). Banners: 16 of 68 docs/ files had none, now 68 of 68. docs/README.md: 14 files were unlinked, now 0. docs/reports/ (the one directory outside the standard's seven) removed - its 8 files moved into docs/explanation/ and all 9 live citers repointed. bun run check + check:scripts clean; vitest 2908 passed / 8 skipped / 0 failed; engine pytest 2456 passed, 41 skipped; service pytest, ruff and mypy green.",
       "acceptanceCriteria": [
         "Dead internal links are repaired or the target is archived with a pointer. A link to a document that no longer exists is worse than no link: it asserts the document is current.",
-        "Every `docs/` file carries a `Status \u00b7 Updated \u00b7 Owner` banner. Where a doc is stale rather than current, the banner is where that gets SAID \u2014 `Status: Superseded` with what replaced it beats a silent edit.",
-        "`docs/README.md` links every document. Unlinked is unreachable, and unreachable documentation still greps as current \u2014 which is how a reader finds it and believes it.",
+        "Every `docs/` file carries a `Status · Updated · Owner` banner. Where a doc is stale rather than current, the banner is where that gets SAID — `Status: Superseded` with what replaced it beats a silent edit.",
+        "`docs/README.md` links every document. Unlinked is unreachable, and unreachable documentation still greps as current — which is how a reader finds it and believes it.",
         "Directories outside the standard's seven are either justified in writing as declared exceptions or their contents are moved. Do not move a directory other files cite without repointing them.",
         "GATES: the repo's own verify green."
       ]
@@ -32,24 +32,58 @@
       "passes": true,
       "notes": "verify: PASS (CHIEF_BASE_BRANCH=main .chief/verify.sh), full run ~180s. doc-links: 0 dead vs 15 on main. bun run check + check:scripts clean; vitest 2908 passed / 8 skipped / 0 failed (153 files); engine pytest 2456 passed, 41 skipped; service pytest 2123 passed; ruff and mypy (252 files) green. Content drift corrected in 22 files. Biggest finds, each verified against the tree on 2026-09-03: engine-integration.md's header said in bold 'Do NOT rewrite the pinakes backend to Python' and listed that rewrite as a non-goal - the 80-cutover did exactly that, so both are now marked OVERTURNED rather than dropped. Four claims of enforcement named tests that do not exist (participation-self-sufficiency, the FT-K preference ranking, GRAPH_HEALTH_TTL_MS caching, the analytical index's startup warm-up + shutdown wiring) - restated as gaps, not repointed. engine-integration.md's env table documented 7 variables no code reads (.env.example had already been corrected by 900 US-2). DATA_SCHEMA.md's hand-copied row-count table had drifted on 4 of 18 rows (languages 1,099 vs 8,698 measured) while the same doc named coverage-report.json as the machine-readable version - table replaced by the pointer. Duplication reduced twice: IMPLEMENTATION_SUMMARY.md collapsed to a pointer at PHONETIC_WEIGHTING_ENHANCEMENT.md (its unique 'remaining 10 recommendations' list moved across, nothing lost), and LINGUISTIC_DISTANCE_FEATURE.md's restated IPA+ weights/numbers reduced to a summary + link. Test counts in CLAUDE.md and .chief/agent-context.md re-measured (the service suite was documented at '~1s' against 90s). scripts/CLAUDE.md now documents the four hand-run .mjs gates, closing 900 US-2's S6 handoff - which also makes them reachable by dead-code-scan.mjs. Every correction is a dated blockquote in the 'Corrected YYYY-MM-DD' house style SECURITY.md established on 2026-08-25.",
       "acceptanceCriteria": [
-        "Read the docs against the tree and correct what has drifted \u2014 paths, commands, module names, counts, and any claim the code no longer supports. This is the half a link-checker cannot do and the half that actually misleads.",
+        "Read the docs against the tree and correct what has drifted — paths, commands, module names, counts, and any claim the code no longer supports. This is the half a link-checker cannot do and the half that actually misleads.",
         "Anything the code sweep removed is reflected here. A doc describing deleted code is the most confidently wrong kind.",
-        "Duplicated documentation \u2014 the same fact stated in two places that can disagree \u2014 is reduced to one home with the other pointing at it. Two copies of one fact is the same defect as two implementations of one behaviour.",
+        "Duplicated documentation — the same fact stated in two places that can disagree — is reduced to one home with the other pointing at it. Two copies of one fact is the same defect as two implementations of one behaviour.",
         "Corrections are DATED and say what was wrong, in the house style used by this portfolio's corrections of record. A silently fixed doc teaches nobody why it drifted.",
         "GATES: the repo's own verify green."
       ]
     },
     {
       "id": "US-3",
-      "title": "Archived, not deleted \u2014 and the record says why",
+      "title": "Archived, not deleted — and the record says why",
       "passes": true,
       "notes": "verify: PASS (CHIEF_BASE_BRANCH=main .chief/verify.sh), full run ~225s. doc-links: 0 dead vs 15 on main. bun run check + check:scripts clean; vitest 2908 passed / 8 skipped / 0 failed (153 files); engine pytest 2456 passed, 41 skipped; service pytest 2123 passed; ruff 'All checks passed'; mypy 'no issues found in 252 source files'. ARCHIVED 3, DELETED 0 - each moved with a dated note naming its replacement and its Status banner flipped to Archived: explanation/IMPLEMENTATION_SUMMARY.md -> archive/ (replaced by PHONETIC_WEIGHTING_ENHANCEMENT.md), explanation/MIGRATION_SUMMARY.md -> archive/ (a record of the 2024-12-23 migration; nothing replaces it), guides/ralph-workflow.md -> archive/ (replaced by Chief). The bar is the one the Diataxis restructure set in a43d7e1f - 'files land in archive/ only when they already say they are superseded' - and all three said so in banners US-2 wrote. LEFT ALONE, with the reasoning written down: docs/decisions/ (3 ADRs, immutable by construction), the ~10 dated run records under explanation/, docs/archive/ and tasks/chief/completed/ as citers (the link checker skips both and says why in its own source), engine/ralph/, the 4 generated/byte-pinned reports, ROADMAP.md + docs/*/roadmap/ (PRD-fenced, path repoints only), VISUALIZATION_REFACTOR_SUMMARY.md (checked - the web/src files it links exist), and the closest call: ml-baselines.md / rule-adherence-tier.md / reference/slm-prompt-contract.md, whose subject moved to lugh but which say Status: Current - a relocated subject is not a superseded document, and slm-prompt-contract is a live interface another repo codes against. docs/guides/ is now empty and gone; docs/README.md states pinakes has no task-oriented guide rather than leaving a bare heading. Also fixed a US-2 correction that was itself WRONG: its blockquote said docs/archive/ralphy/ does not exist - it does, since a2ce13ad - struck and named as wrong in the file. NOT VERIFIED, stated in docs/explanation/docs-truth-sweep-us3.md S3: no browser was opened (every UI claim), no runbook command was executed, carried-forward measurements were not re-taken (IPA+ accuracy from 2025-12-24 against deleted TS code; populated-graph-runbook per-label counts ~8x low; every ml-baselines metric/hash, unrunnable from this checkout), archive/ and decisions/ read but deliberately not corrected, cross-repo claims unchecked, banner Updated: dates are commit dates not review dates, 12 dead server/CLAUDE.md pointers remain in Python comments, and a resolving link is not a correct one. The claim 'the docs are now true' is stronger than the method supports and is explicitly not made. One PRD/US-1 number did not reproduce and is reported as such: git ls-files counts 71 .md under docs/ (on this branch and on main), all 71 banner-stamped; US-1 reported 68 of 68.",
       "acceptanceCriteria": [
         "Superseded documents move to `docs/archive/` with a note naming what replaced them and when. Nothing is deleted outright.",
-        "Report what was left alone and why \u2014 a doc that looks stale but is the record of a decision is not stale, it is history, and this portfolio keeps those deliberately.",
+        "Report what was left alone and why — a doc that looks stale but is the record of a decision is not stale, it is history, and this portfolio keeps those deliberately.",
         "State honestly what this sweep did NOT verify. Documentation correctness is not machine-checkable in general, and a claim that the docs are now true is stronger than the method supports.",
         "GATES: the repo's own verify green."
       ]
     }
-  ]
+  ],
+  "mergedToMain": "aef34104",
+  "gates": {
+    "local": {
+      "state": "passed",
+      "detail": "the project verify hook (verify.sh) ran and exited 0"
+    },
+    "ci": [
+      {
+        "workflow": "annual-doi-release",
+        "state": "dead",
+        "detail": "trigger mismatch: it waits for a cron clock rather than your change, someone clicking Run workflow by hand (on: schedule, workflow_dispatch). chief merges the finished branch into main locally and pushes main — a push to main is the ONLY event it produces, and this workflow does not listen for one, so nothing chief does can start it"
+      },
+      {
+        "workflow": "convergence-qa",
+        "state": "unknown",
+        "detail": "a push of main can start it; whether it RAN for aef34104 is not recorded here — chief makes no network call on the merge path. `chief cigate` is what asks GitHub."
+      },
+      {
+        "workflow": "e2e",
+        "state": "unknown",
+        "detail": "a push of main can start it; whether it RAN for aef34104 is not recorded here — chief makes no network call on the merge path. `chief cigate` is what asks GitHub."
+      },
+      {
+        "workflow": "publish-corpus",
+        "state": "dead",
+        "detail": "trigger mismatch: it waits for someone clicking Run workflow by hand (on: workflow_dispatch). chief merges the finished branch into main locally and pushes main — a push to main is the ONLY event it produces, and this workflow does not listen for one, so nothing chief does can start it"
+      },
+      {
+        "workflow": "secret-scan",
+        "state": "unknown",
+        "detail": "a push of main can start it; whether it RAN for aef34104 is not recorded here — chief makes no network call on the merge path. `chief cigate` is what asks GitHub."
+      }
+    ]
+  }
 }
