@@ -402,11 +402,23 @@ function countTable(counts: Readonly<Record<string, number>>): string[] {
   return Object.entries(counts).map(([key, rows]) => `| \`${key}\` | ${rows} |`);
 }
 
+/**
+ * The `Status · Updated · Owner` banner the documentation standard requires of every file
+ * under `docs/`. It is EMITTED, not hand-added: this document is generated, so a banner
+ * edited into the committed markdown would be erased by the next regeneration — and the
+ * "committed markdown matches a fresh render" test would go red first. Bump `UPDATED` when
+ * the rendered content changes.
+ */
+const DOC_UPDATED = "2026-08-27";
+const DOC_BANNER = `> **Status:** Current \u00b7 **Updated:** ${DOC_UPDATED} \u00b7 **Owner:** pinakes`;
+
 /** Pure: the human-readable audit (deterministic). */
 export function renderMarkdown(report: OriginalWorkReport): string {
   const { rule, scope, sourceCheck, originalWork, excluded, citations } = report;
   const lines: string[] = [];
   lines.push("# Original-work derivation");
+  lines.push("");
+  lines.push(DOC_BANNER);
   lines.push("");
   lines.push(
     "The node rows that are **original work** — authored in this repository rather than " +
