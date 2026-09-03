@@ -3,7 +3,11 @@
   "category": "fix",
   "branchName": "chief/141-close-what-we-control",
   "dependsOn": [],
-  "touches": ["docs", "scripts", "tasks/chief"],
+  "touches": [
+    "docs",
+    "scripts",
+    "tasks/chief"
+  ],
   "iters": 4,
   "warmup": [
     "python3 -c \"import json;print(json.load(open('tasks/chief/103-rotate-keys-purge-env-history.json'))['parkedReason'])\"",
@@ -15,8 +19,8 @@
     {
       "id": "US-1",
       "title": "The key is treated as permanently compromised, by policy and by guard",
-      "passes": false,
-      "notes": null,
+      "passes": true,
+      "notes": "GREEN — `CHIEF_BASE_BRANCH=main .chief/verify.sh` printed `verify: PASS`. bun run check + check:scripts: clean (0 errors). Full vitest: 153 files, 2893 passed / 8 skipped / 0 failed. New scripts/compromised-credentials.test.ts: 13 passed. NEGATIVE CONTROL: planted an AIza-shaped token at web/src/lib/__negative_control__.ts (git add -f, since the sweep reads `git ls-files`) -> guard went red naming `web/src/lib/__negative_control__.ts:1 [gemini-api-key-2026-08] same-shape match=AIza…dm`; removed it, back to 13 passed. secret-scan clean (2041 tracked files). doc-links: 14 dead vs 14 on main (no regression). SECURITY.md now carries a `Permanently compromised credentials` section stating the standing rule + what it does NOT claim. HONEST GAP, recorded rather than papered over: the register's sha256 fingerprint for `gemini-api-key-2026-08` is null. The criterion assumed we hold the specific value; we do not, and that is the 2026-08-25 filter-repo purge working — `git log --all -S` finds it in 0 commits, there is no .env in the tree or the environment, and the pre-rewrite bundle is out-of-band. So the guard enforces by SHAPE (no AIza+35 token anywhere in the tracked tree, no allowlist, no inline escape hatch — deliberately stronger than secret-scan.ts, and broader than the register so a REPLACEMENT key is caught too), and reserves an identity-by-digest slot proven end-to-end on a synthetic entry. A test asserts shape coverage holds for the real null-fingerprint entry, so the null is not a hole. SECURITY.md documents the one-line `shasum -a 256` command for an operator who holds the value.",
       "acceptanceCriteria": [
         "`docs/explanation/SECURITY.md` records the exposed key as PERMANENTLY COMPROMISED: never reused, never re-pointed, and any replacement issued on an account this project owns. State it as a standing rule rather than a status awaiting news.",
         "The rule is enforced rather than written. Extend `scripts/no-client-side-keys.test.ts` — or add beside it — a check that the specific compromised value can never reappear in the tree, assembled from fragments at runtime so this file never becomes the thing it guards, exactly as that suite and `secret-scan.ts` already do.",
@@ -27,8 +31,8 @@
     {
       "id": "US-2",
       "title": "The outreach is a record, not a dependency",
-      "passes": false,
-      "notes": null,
+      "passes": true,
+      "notes": "GREEN — `CHIEF_BASE_BRANCH=main .chief/verify.sh` printed `verify: PASS` (doc-links 14 dead vs 14 on main, no regression; check + check:scripts clean, 0 errors; full vitest 153 files, 2903 passed / 8 skipped / 0 failed; both tasklist JSONs parse). scripts/compromised-credentials.test.ts grew 13 -> 23 tests. NEGATIVE CONTROL on the new record tests: rewrote SECURITY.md's `NO ATTEMPT IS RECORDED` to 'the owner was notified', dropped the 'clones and forks' caveat, and restored 103's old `Confirm out-of-band...` criterion -> 4 failed / 19 passed, each naming the dropped thing; restored -> 23 passed. WHAT WAS RECORDED, AND THE ONE HONEST GAP: SECURITY.md now carries an append-only `### Outreach record` table with three dated rows this repository can attest (2026-08-25 exposure identified; 2026-08-25 every in-repo dependence removed + filter-repo purge force-pushed; 2026-09-03 register + guard landed) and a fourth row deliberately left EMPTY: `(none) | Out-of-band notice to the team that owns the key - NO ATTEMPT IS RECORDED | No confirmation received as of 2026-09-03`. I searched docs/, tasks/, scripts/ and .github/ for any evidence of outreach and found none, so I did not write a contact date I cannot show happened — the criterion asks to record that the team WAS contacted, and inventing that would be the exact failure SECURITY.md already names twice ('a documented guard that is absent is worse than an undocumented gap'). The row is recorded as absent, with the one-line append format for an operator who makes the attempt. 103's US-1 criterion #1 is rewritten to the three obligations this project controls (depend on it nowhere / guard its return / record the attempt), states out-of-band confirmation is NOT required, and routes any future confirmation to the record as an update; its title, story description, notes and the tasklist description's `THE ONE REMAINING CRITERION` paragraph were updated to match. All three not-achieved caveats (key may still be live, clones and forks retain the blob, GitHub may serve unreferenced objects by SHA) survive in BOTH files and are now held there by tests.",
       "acceptanceCriteria": [
         "Record what was done: that the owning team was contacted, when, and that no confirmation has been received. An attempt with a date is a fact; a criterion waiting on a reply is not a state this repository can ever reach on its own.",
         "`103`'s remaining criterion is rewritten so it can be satisfied by this project: our obligation is to have removed every dependence on the key, guarded its return and made the attempt. Confirmation, if it ever arrives, is recorded as an update — not as the thing standing between the tasklist and done.",

@@ -1,6 +1,6 @@
 # Security & Hardening
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
 
 Tracks the `ralph/security-hardening` work (US-001…US-008), cross-linked from the roadmap's [Phase-15 status → Hardening](./roadmap/prd-pinakes-deep-history-roadmap.md#phase-15-status-so-far) bullet.
 
@@ -17,7 +17,7 @@ Representative client-facing proxy endpoints (the client posts content, the serv
 - `POST /api/extract/text` — paste-a-paragraph → structured entity drafts (Gemini). **Served by the Python service** (`services/api/src/pinakes/routers/extract.py` over `pinakes.ingest.text_extractor`; the Express handler answers 501). The model is called over REST with the key in an `x-goog-api-key` **header** — never a query parameter, which every hop in between would log. The boundary is injectable (`TextExtractorDeps`) so it is tested against recorded fixtures with **no live model call and no key** — see `services/api/tests/test_text_extractor.py`.
 - `POST /api/scraping/*` and the enrichment routes — the client sends `dataSources: ["gemini"]`; the server-side scrapers (`server/services/*-scraper.ts`, `*-enrichment.ts`, `map-image-analyzer.ts`) each build their own Gemini client from `GEMINI_API_KEY`.
 
-**Config:** `.env.example` declares `GEMINI_API_KEY` (server) and deliberately **does not** declare `VITE_GEMINI_API_KEY`. Never reintroduce a `VITE_`-prefixed Gemini var.
+**Config:** `.env.example` declares `GEMINI_API_KEY` (server) and deliberately **does not** declare `VITE_GEMINI_API_KEY`. Never reintroduce a `VITE_`-prefixed Gemini var. The value that was exposed is on the permanently-compromised register (`gemini-api-key-2026-08`) and is never reused or re-pointed — see [Permanently compromised credentials](#permanently-compromised-credentials).
 
 **Regression guard:** `scripts/no-client-side-keys.test.ts` asserts (1) `.env.example` declares no `VITE_`-prefixed provider key — and still declares the server-side `GEMINI_API_KEY`, so the guard cannot be satisfied by deleting the feature — (2) no `web/` source references a `VITE_`-prefixed provider key, and (3) no `web/` source calls a provider endpoint directly (`generativelanguage.googleapis.com` among them). It sweeps Gemini, Translate and Merriam-Webster together, and fails if the sweep finds no files to check, so an empty pass cannot read as a clean one. That the *Python* proxy serves a keyless client request and returns no key is `services/api/tests/test_ingest_routes.py`.
 
@@ -36,6 +36,122 @@ Translation is proxied server-side. The client calls **`POST /api/translate`** w
 **Regression guard:** `scripts/no-client-side-keys.test.ts` asserts (1) `.env.example` declares no `VITE_`-prefixed provider key, (2) no `web/` source references one, and (3) no `web/` source calls a provider endpoint directly. It covers **Gemini, Translate and Merriam-Webster**, not translate alone.
 
 > **Corrected 2026-08-25.** This section previously cited `server/security/translate-proxy.test.ts`. That file did not exist — there is no `server/security/` directory in this repository, and no test anywhere asserted on `VITE_` prefixes. The posture it described was real and had been applied; nothing enforced it. A documented guard that is absent is worse than an undocumented gap, because a reader stops looking. The guard now exists, runs under `npm test`, and has been shown to fail: planting `import.meta.env.VITE_GEMINI_API_KEY` under `web/src/` turns it red and names the file.
+
+## Permanently compromised credentials
+
+**Standing rule, not a pending question.** The `GEMINI_API_KEY` exposed by this
+repository is **PERMANENTLY COMPROMISED**. It is never reused, never re-pointed,
+and any replacement is issued on an account this project owns. This is a policy,
+not a status line waiting on news: the key belongs to a third party, so this
+repository cannot revoke it, cannot compel an answer about whether anyone else
+did, and must not assume it was revoked. A credential handled as live forever
+needs no confirmation from anyone to be handled safely.
+
+### The register
+
+| id | Variable | Provider | Status | Fingerprint |
+| --- | --- | --- | --- | --- |
+| `gemini-api-key-2026-08` | `GEMINI_API_KEY` | Google Gemini | PERMANENTLY COMPROMISED | *(none recorded — see below)* |
+
+The register lives in [`scripts/compromised-credentials.test.ts`](../../scripts/compromised-credentials.test.ts).
+Entries are **added, never removed** — a credential does not stop being burned
+because time passed, and a revocation this project does not control is not
+something it can verify.
+
+**How it was exposed:** committed in four `.env` commits, *and* inlined into the
+client bundle through `VITE_`-prefixed use (Vite inlines any `import.meta.env.VITE_*`
+value at build time, so that key shipped to every browser that loaded the app).
+The prefix was removed and the four commits purged with `git filter-repo` on
+2026-08-25 — see [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json).
+
+### The guard
+
+[`scripts/compromised-credentials.test.ts`](../../scripts/compromised-credentials.test.ts)
+enforces the rule under `npm test`, which `.chief/verify.sh` selects on any
+TypeScript change — so it is a merge gate, not only a CI/pre-commit one. Two
+rules of deliberately different strength:
+
+1. **Shape** — no token of a registered credential's issued shape (`AIza…` + 35
+   characters, for Google) may appear anywhere in the **tracked tree**. This is
+   the rule that bites, and it is broader than the register on purpose: it also
+   catches a *replacement* key committed in the burned one's place, which is the
+   realistic way this posture decays.
+2. **Identity** — when the register carries a SHA-256 fingerprint, a shape hit
+   whose digest matches is named as that specific credential.
+
+Unlike [`scripts/secret-scan.ts`](../../scripts/secret-scan.ts), this guard has
+**no path allowlist and no inline `secret-scan:allow` escape hatch**. That
+trade-off is right for a generic scanner — one nobody can silence is one everyone
+bypasses with `--no-verify` — and wrong for a credential already known to be
+burned. The sweep includes the guard file itself, so its own "no literal keys
+here" claim (shapes and fixtures are assembled from fragments at runtime) is
+enforced rather than asserted, and it fails if the sweep finds no files, so an
+empty pass cannot read as a clean one.
+
+### Why the fingerprint is empty
+
+The raw value is **not recoverable from this repository**, which is the purge
+working rather than a gap: the four `.env`-bearing commits no longer exist,
+`git log --all -S` finds the value in zero commits, and no `.env` is present in
+the tree. Rule 1 covers the credential regardless — a register entry with a null
+fingerprint is still swept by shape, and the guard proves that on the real entry
+rather than only on a synthetic one.
+
+A SHA-256 of a ~208-bit key is not reversible, so a fingerprint is **not itself a
+secret** and is safe to commit. An operator holding the value can record one
+without ever pasting it into a file:
+
+```sh
+printf '%s' "$THE_COMPROMISED_KEY" | shasum -a 256   # paste only the digest
+```
+
+…then set `sha256` on the register entry. Findings are masked (`AIza…7x`), so a
+report is safe to paste into a ticket.
+
+### Outreach record
+
+The attempt is ours; the reply is not. This log records what this project **did**,
+with dates. It is append-only, and a confirmation — if one ever arrives — is
+appended as an update rather than being the thing everything waits for. Nothing
+here gates anything: the standing rule above already assumes the key is live
+forever, so news of a revocation would be good news, not a prerequisite.
+
+| Date | Action | Outcome |
+| --- | --- | --- |
+| 2026-08-25 | Exposure identified — `GEMINI_API_KEY` committed in four `.env` commits *and* inlined into the client bundle through a `VITE_` prefix. | Scope established: `.env` only; the rest of the tree verified clean. |
+| 2026-08-25 | Every in-repo dependence removed — `VITE_` prefix deleted, Gemini calls made server-side only, `.env` purged from all 1107 commits with `git filter-repo` and force-pushed. | All remote and local refs report 0 `.env`-bearing commits. |
+| 2026-09-03 | Key placed on the register above; the guard landed (`scripts/compromised-credentials.test.ts`). | Rule enforced under `npm test`, so `.chief/verify.sh` selects it. |
+| *(none)* | **Out-of-band notice to the team that owns the key — NO ATTEMPT IS RECORDED.** | **No confirmation received as of 2026-09-03.** |
+
+**That last row is empty on purpose, and says so.** No contact with the owning
+team is evidenced anywhere in this repository, and recording one that cannot be
+evidenced would be worse than recording nothing — it is the same failure this
+document names twice above: *a documented guard that is absent is worse than an
+undocumented gap, because a reader stops looking.* An outreach nobody can show
+happened reads as coverage and is not.
+
+**To fill that row in**, an operator who makes the attempt (or has already made
+one) appends a line: the date, the channel, what was sent, and that no reply has
+been received. Never include the key value — cite the register id
+`gemini-api-key-2026-08` instead. If a confirmation later arrives, append a
+further line recording who confirmed and when, and leave the earlier rows
+standing. The register entry itself does **not** change: a credential does not
+leave the register because someone reports it was revoked, and this project could
+not verify such a report anyway.
+
+This is why [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json)
+no longer requires that confirmation to close. Its obligation is the part this
+project controls — depend on the key nowhere, guard its return, record the
+attempt — and each of those three is checkable here.
+
+### What this does NOT claim
+
+It does not close the exposure. The key may still be live on an account this
+project does not control; clones and forks retain the purged blob; and GitHub may
+serve unreferenced objects by SHA for a period. This section closes *this
+project's* obligation — to depend on the key nowhere, to guard its return, and to
+say plainly what remains outside its reach — which is a different and smaller
+thing than the exposure being over.
 
 ## Secret scanning (US-003)
 
@@ -227,6 +343,8 @@ Where each hardening story lands against the roadmap's
 
 **Out of scope / human-only:** rotating the previously-exposed `.env` secrets and
 purging the file from git history are manual operations (the untrack + `.gitignore`
-are already done). Sourcing real fallback assets (audio clips, glTF models) and
+are already done). The purge ran on 2026-08-25; the key itself is a third party's
+and is now handled by policy rather than by waiting — see
+[Permanently compromised credentials](#permanently-compromised-credentials). Sourcing real fallback assets (audio clips, glTF models) and
 building/loading the full pinakes-engine corpus are roadmap §15 (data population)
 and §16 (production-verification) work, not security hardening.
