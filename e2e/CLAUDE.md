@@ -160,12 +160,12 @@ silently reads as covered.
   unit-covered against an injected environment (`detectImmersiveSupport`), which
   is the right level. `immersive.spec.ts` verifies BOTH other branches instead,
   by reading the capability badge and branching on it.
-- **`SankeyDiagramVisualization` / `ChordDiagramVisualization`.** Neither is
-  mounted anywhere: their only importers (`CulturalInfluencePanel.tsx`,
-  `CuisineComparisonView.tsx`) are themselves unreferenced, so no URL puts either
-  on screen. `flows.spec.ts` covers the Sankey a user CAN reach — the correlation
-  explorer's. Wiring the orphans into a surface is a feature change, not
-  verification.
+- **`SankeyDiagramVisualization` / `ChordDiagramVisualization`.** Both are gone —
+  neither was ever mounted (their only importers, `CulturalInfluencePanel.tsx`
+  and `CuisineComparisonView.tsx`, were themselves unreferenced, so no URL put
+  either on screen), and pinakes:900 US-2 removed the orphan cluster.
+  `flows.spec.ts` covers the Sankey a user CAN reach — the correlation
+  explorer's — and the drawing logic stays unit-covered.
 - **A treemap.** There isn't one. `VisualizationType` in
   `web/src/lib/data-explorer-registry.ts` has no `treemap` member and no
   component draws one.

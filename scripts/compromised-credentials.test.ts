@@ -48,7 +48,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -359,7 +359,15 @@ const NOT_ACHIEVED: readonly { label: string; pattern: RegExp }[] = [
   },
 ];
 
-const TASKLIST_103 = "tasks/chief/103-rotate-keys-purge-env-history.json";
+/**
+ * Chief moves a tasklist into `completed/` when it retires it, so pinning either
+ * location alone makes this test go red on a bookkeeping move rather than on a
+ * change to the tasklist. Resolve both, and fail loudly if it is gone entirely.
+ */
+const TASKLIST_103 = [
+  "tasks/chief/completed/103-rotate-keys-purge-env-history.json",
+  "tasks/chief/103-rotate-keys-purge-env-history.json",
+].find((rel) => existsSync(path.join(REPO_ROOT, rel)))!;
 
 function readRepoFile(rel: string): string {
   return readFileSync(path.join(REPO_ROOT, rel), "utf8");

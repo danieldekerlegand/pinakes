@@ -4,13 +4,7 @@
     "../node_modules",
     "../build",
     "../dist",
-    "../**/*.test.ts",
-    "src/components/advanced-search-filters.tsx",
-    "src/components/ai-translation-context.tsx",
-    "src/components/database-normalizer.tsx",
-    "src/components/language-evolution-timeline.tsx",
-    "src/components/language-map.tsx",
-    "src/components/user-contribution-panel.tsx"
+    "../**/*.test.ts"
   ],
   "compilerOptions": {
     "incremental": true,
