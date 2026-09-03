@@ -1,6 +1,16 @@
 # Pinakes on the Koine capability bus (KCB)
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Corrected 2026-09-03.** This document still described the pinakes:65 cutover window, in
+> which the bus was served by *both* Express and the Python service. `server/` is gone, so
+> every "both implementations" claim, every `server/services/*.ts` pointer and the
+> `@modelcontextprotocol/sdk` / `@a2a-js/sdk` attributions have been corrected to the code
+> that runs. **Three claims were not merely mis-pathed but are no longer true anywhere in this
+> repo**, and are now stated as gaps rather than repointed: the FT-K *preference* ranking
+> (`finetune-routing.ts`) was not ported, its fixture-manifest stub for agora's trainer went
+> with it, and the registry publish moved from process startup to the first `/api/kcb`
+> request. Verified by inspection on 2026-09-03.
 
 `koine/specs/capability-bus.md` §6 names Pinakes **"the authority provider"** on the Koine
 control plane: *"Expose `resolve`/`reconcile`/`query` and KGP snapshot/delta as capabilities."*
@@ -12,20 +22,18 @@ graph query routes, the canonical-TSV and entity-grounding exporters. Nothing in
 capability-bus surface resolves, reconciles, or queries anything itself; it exists so a peer
 project can *discover* those surfaces in KCB terms and dial them directly.
 
-> **Which process serves this (pinakes:65 US-1).** The bus is ported to the Python service
-> (`services/api/src/pinakes/kcb/`, routed by `routers/{capability_bus,a2a,mcp}.py`).
-> `/api/kcb/capabilities` and `/api/kcb/status` are retired on Express to 501. Three
-> surfaces are served by **both** backends during the cutover, each for a stated reason:
-> `/api/kcb/manifest` (its recorded parity fixture is replayed against Express),
-> `/.well-known/{kcb-manifest.json,agent-card.json}` (the self-sufficiency guard in
-> `server/routes/participation-self-sufficiency.test.ts` drives them), and `/mcp`.
+> **Which process serves this (pinakes:65 US-1).** The bus is served by the Python service
+> (`services/api/src/pinakes/kcb/`, routed by `routers/{capability_bus,a2a,mcp}.py`) —
+> **only** by it. This paragraph used to describe a dual-serving cutover window in which
+> three surfaces answered from both backends; the 80-cutover deleted `server/`, so there is
+> no second implementation to agree with and no Express 501 to retire to.
 > Pinakes's KFT pair now resolves `lugh:agent:finetune` through the KCB registry and
 > peer-dials lugh's published MCP endpoint; the registry is discovery-only and no local
-> subprocess is spawned. Both implementations serve byte-identical documents (asserted
-> with and without a configured origin), and an Ed25519 signature minted by either
-> verifies against the other. The MCP `resolve`/`reconcile`/`query` tools now reach the
-> engine **in process**: no sidecar hop for the Datalog console, no `pinakes_engine.cli`
-> child process for the acquisition.
+> subprocess is spawned. The served document is byte-identical to
+> `contracts/capability-manifest.json` with no configured origin and no signing key, which is
+> what keeps the self-description honest (`services/api/tests/test_capability_bus.py`). The
+> MCP `resolve`/`reconcile`/`query` tools reach the engine **in process**: no sidecar hop for
+> the Datalog console, no `pinakes_engine.cli` child process for the acquisition.
 
 ## The manifest
 
@@ -67,9 +75,9 @@ in the contribution review queue, never as a live write — the KCB §5 merge-re
 
 | Capability | Grant | Primary surface | Implemented by (already merged) |
 |---|---|---|---|
-| `resolve` | `invoke:resolve` | `GET /api/graph/resolve` | `server/services/graph-resolver.ts` |
+| `resolve` | `invoke:resolve` | `GET /api/graph/resolve` | `services/api/src/pinakes/search/graph_resolver.py` |
 | `reconcile` | `invoke:reconcile` | `POST /api/scraping/engine` | `engine/src/pinakes_engine/schema/reconcile.py` |
-| `query` | `invoke:query` | `POST /api/graph/datalog` | `server/routes/graph.ts`, `server/services/graph-store.ts` |
+| `query` | `invoke:query` | `POST /api/graph/datalog` | `services/api/src/pinakes/routers/graph.py`, `services/api/src/pinakes/engine/graph.py` |
 | `fetch` | `invoke:fetch` | `GET /api/kcb/fetch` | `services/api/src/pinakes/kcb/fetch.py` — bounded pages over the published KGP snapshot |
 | `subscribe` | `invoke:subscribe` | `GET /api/kcb/subscribe` or MCP `subscribe` (`POST /mcp`) | `services/api/src/pinakes/kcb/fetch.py` — bounded KGP §6 deltas keyed by basis pack id |
 | `finetune` | `invoke:finetune` | MCP tools `finetune` / `finetune_subscribe` (`POST /mcp`) | `lugh:agent:finetune` — resolved through the KCB registry and peer-dialed from `services/api/src/pinakes/kcb/mcp.py` |
@@ -137,26 +145,30 @@ registry applies when more than one provider matches a job: prefer the more **sp
 matching provider, then lower `cost` (KCB §3); a job MAY name a target provider explicitly;
 an unbroken tie is **surfaced to the caller**, not resolved silently.
 
-That registry is agora's, not ours. `server/services/finetune-routing.ts` is the **provider
-side** of the contract — a pure, executable reading of the rule that proves Pinakes's
-advertisement carries enough signal to be routed to correctly, and goes red if the manifest
-ever widens past what lugh's admission gate admits. It keeps two things apart that are
-easy to conflate:
+That registry is agora's, not ours. The **provider side** of the contract was
+`server/services/finetune-routing.ts`, which kept two things apart that are easy to conflate.
+The cutover carried **one of the two** across:
 
-- **Admissibility** — would this provider refuse the job at the door? The rejection codes are
-  `kft.py`'s own (`unsupported-modality` / `unsupported-method` / `unsupported-dataset-plane`),
-  so a refusal at routing reads the same as a refusal at admission.
-- **Preference** — of the providers that *would* accept, which should the registry pick? A
-  narrow provider with no matching signal ranks `fallback`: it would run the job, but the
-  general trainer should get it. That is how a generic `text-generation` job is left to agora
-  without ever claiming Pinakes would have refused it — and why an explicit target of Pinakes
-  is still honoured for such a job.
+- **Admissibility — ported.** Would this provider refuse the job at the door?
+  `_job_envelope` in `services/api/src/pinakes/kcb/mcp.py` rejects only explicit values
+  outside lugh's published specialization, with codes `unsupported-modality`,
+  `unsupported-method`, `unsupported-dataset-kind` and `cross-boundary-compute`, so a refusal
+  at routing reads the same as a refusal at admission. Graded in
+  `services/api/tests/test_mcp.py`.
+- **Preference — NOT ported, and not enforced anywhere today.** Of the providers that *would*
+  accept, which should the registry pick? A narrow provider with no matching signal should
+  rank `fallback`: it would run the job, but the general trainer should get it. That ranking
+  had a pure, executable reading on the Express side and has none here — the manifest still
+  carries `x_specialization.general_provider`, and a refusal still names
+  `agora:agent:trainer`, but nothing in this repo proves the advertisement carries enough
+  signal to be routed to correctly, nor goes red if the manifest widens past lugh's gate.
 
 **Where the signal comes from.** `finetune-job.schema.json` (KFT 0.3.0) is
 `additionalProperties: false` and has no `domain` or `provider` field, so a job states its
 specialization through its *data*: the dataset's `header.datasetKind` (koine's
 `dataset-jsonl-header` — `rule-sft`, `lore-qa`, …), which `DATASET_KIND_DOMAINS` maps onto the
-`x_specialization.domains` vocabulary. FT-K's explicit target likewise has no home in the
+`x_specialization.domains` vocabulary (`FINETUNE_DATASET_DOMAINS` in `kcb/mcp.py`; the
+Express name was `DATASET_KIND_DOMAINS`). FT-K's explicit target likewise has no home in the
 schema, so it rides **out of band** on the invoke envelope rather than being smuggled in as an
 unknown key (which admission would reject). Both are worth proposing upstream as KFT §3
 additions.
@@ -169,7 +181,7 @@ are named so a reader of this document knows what is deliberately missing rather
 
 | Tasklist | Repo | Role | Status here |
 |---|---|---|---|
-| `90-finetune-trainer` | **agora** | The **general** `finetune` provider — engine ladder LLaMA-Factory / Unsloth / Axolotl / diffusers, SkyPilot placement under the §4.2 egress gate, **cloud-capable**. | Not built here. Stubbed as a fixture manifest in `server/services/finetune-routing.test.ts`; named on our manifest as `x_specialization.general_provider`. |
+| `90-finetune-trainer` | **agora** | The **general** `finetune` provider — engine ladder LLaMA-Factory / Unsloth / Axolotl / diffusers, SkyPilot placement under the §4.2 egress gate, **cloud-capable**. | Not built here. Named on our manifest as `x_specialization.general_provider` and in every refusal report. (The Express fixture manifest that stood in for it, `server/services/finetune-routing.test.ts`, went with the cutover and was not ported.) |
 | `90-finetune-provider` | **pinakes** | This provider — the TRL+PEFT SLM path, **local-only** by data tier. | Fronted by this repo; the trainer itself lives in **lugh** (private) and is destined to become `lugh:agent:finetune`. |
 | `90-finetune-client` | **orchestrator** | The KCB **client** that replaces `Runner::Stub` — discover → invoke → **subscribe** to the real §6 telemetry (deleting its fabricated loss curve), un-404 export (§5.3) and the registry (§8), and issue `invoke:finetune` grants (§7). | Not built here. It is the caller of the surface described above; Pinakes serves it, does not implement it. |
 
@@ -184,8 +196,8 @@ as thin wrappers over the same `x_surfaces`:
 
 | Front | Endpoint | Built by | What it exposes |
 |---|---|---|---|
-| **MCP** | `endpoints.mcp` = `/mcp` | `server/routes/mcp.ts` (`@modelcontextprotocol/sdk`) | Every capability as an MCP tool (`resolve`/`reconcile`/`query`, plus `finetune`/`finetune_subscribe`); `list_tools` = KCB describe, `CallTool` forwards to the built surface, a down backend degrades to an MCP tool error. |
-| **A2A** | `endpoints.a2a` = `/.well-known/agent-card.json` | `server/routes/a2a.ts` (`@a2a-js/sdk`) | An A2A AgentCard advertising every capability as a skill (tags carry the `x_specialization` signal, so an FT-K tiebreak is readable from the card alone); the whole KCB §2 manifest rides as a `https://w3id.org/koine/kcb/manifest/0.3` AgentCard extension, so a crawler pulling only the card recovers the manifest and the MCP tools url. |
+| **MCP** | `endpoints.mcp` = `/mcp` | `services/api/src/pinakes/routers/mcp.py` over `pinakes/kcb/mcp.py` — hand-rolled JSON-RPC, **no MCP SDK**: the transport is stateless streamable HTTP with JSON responses, which is a small enough surface that a dependency bought nothing | Every capability as an MCP tool (`resolve`/`reconcile`/`query`, plus `finetune`/`finetune_subscribe`); `list_tools` = KCB describe, `CallTool` forwards to the built surface, a down backend degrades to an MCP tool error. |
+| **A2A** | `endpoints.a2a` = `/.well-known/agent-card.json` | `services/api/src/pinakes/routers/a2a.py` over `pinakes/kcb/agent_card.py` — likewise no SDK; the card is a built dict | An A2A AgentCard advertising every capability as a skill (tags carry the `x_specialization` signal, so an FT-K tiebreak is readable from the card alone); the whole KCB §2 manifest rides as a `https://w3id.org/koine/kcb/manifest/0.3` AgentCard extension, so a crawler pulling only the card recovers the manifest and the MCP tools url. |
 
 Both are authored as **server-relative paths** (validated: a non-null `endpoints.mcp`/`.a2a`
 must lead with `/`) and are absolutized against the serving/publishing origin exactly like
@@ -195,9 +207,11 @@ must lead with `/`) and are absolutized against the serving/publishing origin ex
 ## Signing (KCB §5)
 
 The served and published manifest is **signed** so a consumer can attribute its provenance
-(KCB §5 / KINP §7 `prov.agent`). Ed25519 lives in `server/services/manifest-signing.ts` (it
-needs `node:crypto`, so it stays in `server/`, not client-safe `contracts/`; the `signature` field
-slot + the canonical serializer stay in `contracts/`, mirroring `contracts/kgp.ts`'s hasher injection).
+(KCB §5 / KINP §7 `prov.agent`). Ed25519 lives in `services/api/src/pinakes/kcb/signing.py`;
+the `signature` field slot + the canonical serializer stay in `contracts/`, mirroring
+`contracts/kgp.ts`'s hasher injection. (The Express home was `server/services/manifest-signing.ts`,
+kept out of client-safe `contracts/` because it needed `node:crypto` — the same separation now
+falls out of the service being Python at all.)
 
 - The signature is Ed25519 over the canonical serialization of the manifest **with the
   `signature` field excluded** (`{key_id, alg}` only), so the signed bytes bind the key id and
@@ -297,9 +311,12 @@ KCB §3 makes the discovery registry an index over the providers' own surfaces
 ADR-0001 makes it route-by-lookup rather than proxy — peers connect **directly** to Pinakes
 once they hold its address. Pinakes implements that literally:
 
-- `server/services/capability-registry.ts` pushes the manifest to `KCB_REGISTRY_URL` once at
-  startup, **best-effort**. It never throws; an absent, unreachable, or rejecting registry
-  resolves to `registered: false` with the reason.
+- `services/api/src/pinakes/kcb/registry.py` pushes the manifest to `KCB_REGISTRY_URL` once,
+  **best-effort**. It never throws; an absent, unreachable, or rejecting registry resolves to
+  `registered: false` with the reason. **The *when* changed in the port and the old text was
+  wrong about it**: Express fired the publish at route-registration time, but an `APIRouter`
+  has no startup hook, so `ensure_published()` fires it on the **first `/api/kcb` request**
+  instead. A process that is never asked for its capabilities never announces them.
 - Registration never gates serving. The manifest and the capability directory answer whether
   or not the push succeeded, and the capabilities are invoked at their own endpoints either
   way. `GET /api/kcb/status` reports the registration outcome alongside

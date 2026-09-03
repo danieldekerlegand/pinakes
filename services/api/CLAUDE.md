@@ -220,7 +220,7 @@ here are worth knowing before touching them.
   are load-bearing for the range filter.
 - **`collab/citable.py` is not the corpus storage layer** and must not grow into
   one — it reads five fields out of four TSVs, and the general reader is
-  `tasks/chief/63-port-entity-search.json`'s job. Two shapes in it are
+  `tasks/chief/completed/63-port-entity-search.json`'s job. Two shapes in it are
   contract, not accident: an undated civilization cites **year 0** (falling back
   to its boundary row first), and a site with no parseable `coordinates` has no
   citation at all.

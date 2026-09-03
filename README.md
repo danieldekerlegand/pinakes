@@ -24,7 +24,7 @@ culture, and deep history through interactive visualizations. Storage is **TSV-f
 `pinakes.lexicons.storage`); there is no Postgres/Drizzle in the live path.
 
 The TypeScript/Express backend this replaced was deleted in the final cutover
-(`tasks/chief/80-cutover.json`; docs/archive/UNIFIED-PROJECT-PLAN.md §7 Phase 4) after all 306
+(`tasks/chief/completed/80-cutover.json`; docs/archive/UNIFIED-PROJECT-PLAN.md §7 Phase 4) after all 306
 of its routes were ported — `contracts/parity/` is the frozen baseline the service is
 still graded against. The TypeScript that remains is the client, the cross-cutting
 contracts ([`contracts/`](./contracts/)) and the repo tooling ([`scripts/`](./scripts/)).

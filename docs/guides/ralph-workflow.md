@@ -1,9 +1,20 @@
 # Ralph Workflow
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Superseded by Chief (`.chief/`, `tasks/chief/`) · **Updated:** 2026-09-03 · **Owner:** pinakes
 
-pinakes uses the **Ralph** long-running-agent loop to work through PRDs autonomously.
-It replaces the earlier `ralphy` JSON-tasklist tooling (archived under `docs/archive/ralphy/`).
+> **Corrected 2026-09-03 — this describes a loop that can no longer be run here.** Ralph's PRD
+> library, `tasks/ralph/`, does not exist in this repo; `run-all.sh` reads `$REPO/tasks/ralph`
+> and would find nothing. All seven PRDs named under *Dependency order* below were completed
+> and their records retired. The autonomous loop this repo actually runs is **Chief**:
+> `.chief/config`, `.chief/verify.sh`, `.chief/agent-context.md` and tasklists under
+> `tasks/chief/` (finished ones in `tasks/chief/completed/`). The scripts under
+> `scripts/ralph/` are still committed and still work mechanically, so this is kept as the
+> record of how the loop operated rather than deleted — but it is **not** instructions.
+> `docs/archive/ralphy/`, cited below as the archive of the tooling Ralph replaced, does not
+> exist either.
+
+pinakes used the **Ralph** long-running-agent loop to work through PRDs autonomously.
+It replaced the earlier `ralphy` JSON-tasklist tooling.
 
 > ⚠️ **One git driver at a time.** Never run `run-all.sh` while another driver is mutating the
 > same repo — a second `run-all`, **or an interactive Claude/agent session doing checkouts or
@@ -16,16 +27,19 @@ It replaces the earlier `ralphy` JSON-tasklist tooling (archived under `docs/arc
 ## Layout
 
 ```
-scripts/ralph/
+scripts/ralph/          # still present
   ralph.sh        # the loop: repeatedly feeds an agent prompt until a PRD's stories all pass
   prompt.md       # agent instructions (amp variant)
   CLAUDE.md       # agent instructions (claude variant) + pinakes commands/conventions
   run-all.sh      # multi-PRD orchestrator: seed → loop → verify → merge → retire
   .gitignore      # ignores runtime state: prd.json, progress.txt, .last-branch, archive/, snapshots/
-tasks/ralph/
+tasks/ralph/            # GONE — the PRD library was retired with the last Ralph run
   <name>.json     # PRD library — one file per feature (the templates)
   completed/      # merged PRD records (stamped with mergedToMain), git-tracked
 ```
+
+The equivalent under Chief is `tasks/chief/NN-slug.json` + `tasks/chief/completed/`, with
+runtime state in the gitignored `.chief/state/`.
 
 A **PRD** is a JSON file: `{ project, branchName, description, userStories: [ { id, title,
 description, acceptanceCriteria, passes, notes } ] }`. Stories are listed in priority order; the
@@ -60,9 +74,9 @@ AUTO_MERGE_MAIN=0 ./scripts/ralph/run-all.sh ...     # complete but don't merge
 RESUME=1          ./scripts/ralph/run-all.sh <name>  # resume a partial run
 ```
 
-**Dependency order:** `data-layer-convergence` → `pinakes-convergence-python` →
-`graph-app-integration` → `platform-infra` → `data-acquisition` → `narrative-education` →
-`speculative`.
+**Dependency order (all seven completed and retired; none of these files is in the tree):**
+`data-layer-convergence` → `pinakes-convergence-python` → `graph-app-integration` →
+`platform-infra` → `data-acquisition` → `narrative-education` → `speculative`.
 
 ### Verification gate
 
@@ -70,13 +84,20 @@ Before merging, `run-all.sh` runs only the checks for the areas the branch chang
 against `main`** — a check fails only on failures the branch *introduces* (pre-existing breakage on
 `main` never blocks a finished branch). Set `STRICT_VERIFY=1` to fail on any failure.
 
-- Web app (`web/`, `server/`, `contracts/`): `npx tsc --noEmit` + `vitest run <changed specs>`
-- pinakes-engine sidecar (`engine/`): `mypy src` + `pytest` + `ruff check .`
+- Web app (`web/`, `contracts/`): `npx tsc --noEmit` + `vitest run <changed specs>`
+- pinakes-engine (`engine/`): `mypy src` + `pytest` + `ruff check .`
+
+Chief's equivalent is `.chief/verify.sh`, which is path-scoped the same way and is documented
+in the root [`CLAUDE.md`](../../CLAUDE.md). The `server/` leg listed here went with the
+80-cutover, and the TypeScript check is now `bun run check` (`tsc -p web/tsconfig.json`) plus
+`bun run check:scripts` — a bare `npx tsc --noEmit` finds no project.
 
 ## Notes
 
-- `main` stays clean; every PRD runs on its `ralph/<feature>` branch.
-- pinakes-engine is vendored at `engine/`; the same Ralph run commits to both the
-  TS app and the Python sidecar. Its **own** upstream `ralph/` (numbered `ralphy` tasklists) is kept
-  as vendored reference and is not used by this workflow.
+- `main` stays clean; every PRD ran on its `ralph/<feature>` branch. (Chief uses
+  `chief/<NN-slug>`.)
+- pinakes-engine is first-party at `engine/`; the same Ralph run committed to both the
+  TS app and the Python half. Its **own** `engine/ralph/` (numbered `ralphy` tasklists) is kept
+  as a frozen record of the run that built the engine and is not used by any workflow — it is
+  declared in `docs/.linkignore` for that reason.
 - Requires `jq`, and `ralphy` is **not** needed. Uses `claude` (default) or `amp`.

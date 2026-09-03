@@ -5,7 +5,7 @@
 How to stand the whole stack up **against real corpus data** — the pinakes service, the
 built client, and a Neo4j holding the canonical export — and prove it is populated rather
 than merely reachable. This is the reproducible bring-up the browser-verification work
-(`tasks/chief/100-browser-verify-populated-graph.json`) runs against, and the one to use
+(`tasks/chief/completed/100-browser-verify-populated-graph.json`) runs against, and the one to use
 whenever a change needs checking against the live graph instead of fixtures.
 
 **Everything degrades gracefully without it.** `npm run build && npm start` serves the whole

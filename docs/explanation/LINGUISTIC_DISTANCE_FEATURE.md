@@ -1,6 +1,17 @@
 # Linguistic Distance Analysis Feature
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **Corrected 2026-09-03.** Every implementation path here named the Express tree the
+> 80-cutover deleted; they are repointed at `services/api/src/pinakes/distance/` and
+> `routers/linguistic_distance.py`. Three claims were wrong beyond the path: the route
+> catalog listed **three** endpoints where the service serves **six**; the "Running Tests"
+> command invoked `test-distance-calculation.ts`, a file that no longer exists (the
+> uncollected `test-*.ts` scripts went in 900-dead-code-paydown US-2); and the UI section
+> described dashboard wiring that has not been re-verified since the client was reorganised
+> — see the note there. The **IPA+ subsection was reduced to a summary and a pointer**: it
+> restated [`PHONETIC_WEIGHTING_ENHANCEMENT.md`](PHONETIC_WEIGHTING_ENHANCEMENT.md) weight
+> for weight and number for number, and that document is the one home for it.
 
 ## Overview
 
@@ -8,7 +19,7 @@ A new feature has been added to pinakes that enables computational analysis of l
 
 ## What Was Implemented
 
-### 1. Backend Service (`server/services/linguistic-distance-calculator.ts`)
+### 1. Backend Service (`services/api/src/pinakes/distance/calculator.py`)
 
 **Core Algorithms:**
 
@@ -18,20 +29,24 @@ A new feature has been added to pinakes that enables computational analysis of l
 - **Phonetic Feature-Based Weighting** - Advanced distance calculation using articulatory phonetics to weight substitutions by phonetic similarity (e.g., p→b costs 0.2 vs p→s costs 0.8)
 
 **Key Functions:**
-- `calculatePairwiseDistance()` - Computes distance between two languages
-- `calculateDistanceMatrix()` - Generates a symmetric distance matrix for multiple languages
-- `findNearestLanguages()` - Finds k most similar languages to a target
-- `calculateGeographicDistance()` - Haversine formula for geographic distance
-- `calculateGenealogyDistance()` - Tree distance through family hierarchy
+- `calculate_pairwise_distance()` - Computes distance between two languages
+- `calculate_distance_matrix()` - Generates a symmetric distance matrix for multiple languages
+- `find_nearest_languages()` - Finds k most similar languages to a target
+- `calculate_geographic_distance()` - Haversine formula for geographic distance
+- `calculate_genealogy_distance()` - Tree distance through family hierarchy
+
+The "enhanced" pairwise/nearest variants live beside it in
+`services/api/src/pinakes/distance/enhanced.py`.
 
 **Data Sources:**
 - Uses ASJP phonetic encodings from your existing TSV lexicon data
 - Falls back to raw word forms when ASJP not available
 - Processes individual language files or main words.tsv
 
-### 2. API Routes (`server/routes.ts`)
+### 2. API Routes (`services/api/src/pinakes/routers/linguistic_distance.py`)
 
-**New Endpoints:**
+**Six endpoints** (the original three, plus `available-languages` and the two `enhanced`
+variants):
 
 ```
 POST /api/linguistic-distance/pairwise
@@ -40,13 +55,25 @@ Returns: Detailed distance metrics including lexical, genealogical, and geograph
 
 POST /api/linguistic-distance/matrix
 Body: { languageIds: string[], metric: 'ldnd' | 'levenshtein', phoneticMode: 'asjp' | 'ipa' | 'ipa-weighted' | 'wordform' }
-Returns: Symmetric distance matrix for visualization
+Returns: Symmetric distance matrix for visualization. 2–50 languages
+         (MAX_MATRIX_LANGUAGES); more is a 400.
 
-GET /api/linguistic-distance/nearest/:languageId?k=10
+GET  /api/linguistic-distance/nearest/{languageId}?k=10
 Returns: Top k most similar languages to target
+
+GET  /api/linguistic-distance/available-languages
+Returns: The languages with enough lexicon coverage to be compared
+
+POST /api/linguistic-distance/enhanced/pairwise
+GET  /api/linguistic-distance/enhanced/nearest/{languageId}
+Returns: The same shapes over `pinakes.distance.enhanced`
 ```
 
 ### 3. UI Component (`web/src/components/linguistic-distance-analyzer.tsx`)
+
+*The component is present and the four encoding modes below are the ones the API accepts.
+The dashboard wiring described in §4 was **not** re-verified in the 2026-09-03 sweep — a
+UI claim is a browser claim, and nothing here was opened in a browser.*
 
 **Features:**
 
@@ -118,8 +145,11 @@ curl http://localhost:5000/api/linguistic-distance/nearest/eng?k=10
 ### Running Tests:
 
 ```bash
-npx tsx test-distance-calculation.ts
+uv run --all-packages pytest -q services/api/tests/test_linguistic_distance.py
 ```
+
+*(The original `npx tsx test-distance-calculation.ts` named an uncollected script that
+900-dead-code-paydown US-2 removed.)*
 
 ## Interpreting LDND Scores
 
@@ -149,42 +179,22 @@ This normalization is crucial because some languages might appear similar by cha
 
 ### Phonetic Feature-Based Weighting (IPA+)
 
-A major enhancement to the basic LDND algorithm is the phonetic feature-based distance weighting system (`server/services/phonetic-features.ts`). This improvement addresses a key limitation of standard Levenshtein distance: all phoneme substitutions are treated equally.
+The `ipa-weighted` mode replaces Levenshtein's flat substitution cost with an articulatory
+one: consonants are described by manner, place and voicing, vowels by height, backness and
+roundness, and a substitution costs how far apart the two descriptions are — so p→b (voicing
+only) is cheap and p→s (manner *and* place) is not. It lives in
+`services/api/src/pinakes/distance/phonetic.py`.
 
-**The Problem:**
-
-Standard Levenshtein treats p→b (voicing change only) the same as p→s (complete manner and place change), both costing 1.0. This fails to capture that related languages often show systematic sound correspondences where phonetically similar sounds substitute for each other.
-
-**The Solution:**
-
-The IPA+ mode uses articulatory phonetic features to calculate weighted substitution costs:
-
-- **Consonants** are described by: manner (plosive/fricative/etc), place (bilabial/alveolar/etc), voicing
-- **Vowels** are described by: height (close/mid/open), backness (front/central/back), roundness
-
-**Example Weights:**
-
-- p→b (voicing only): 0.2
-- p→f (voicing + manner): 0.6
-- p→t (place change): 0.3-0.5
-- p→s (manner + place): 0.8
-- p→a (consonant→vowel): 1.0
-
-**Impact on Results:**
-
-Testing shows IPA+ provides 10-21% improvement in accuracy for closely related languages:
-
-- Swedish ↔ Danish: 13.6% closer (0.740 → 0.639), detecting 444 additional cognates
-- Spanish ↔ Portuguese: 21.1% closer (0.712 → 0.561), detecting 477 additional cognates
-- Russian ↔ Ukrainian: 10.0% closer (0.707 → 0.636), detecting 377 additional cognates
-- Dutch ↔ German: 13.8% closer (0.748 → 0.645), detecting 420 additional cognates
-
-This improvement is particularly valuable for historical linguistics and language classification where recognizing systematic sound changes is critical.
+**The weight table, the four measured language pairs and the 10–21% accuracy claim are
+documented once, in [`PHONETIC_WEIGHTING_ENHANCEMENT.md`](PHONETIC_WEIGHTING_ENHANCEMENT.md)**
+— including when those numbers were taken and what they were taken against. This section used
+to restate them, which is how two copies of one number drift apart.
 
 ### Performance Considerations
 
 - **Pairwise calculations**: ~50-200ms per pair (depends on vocabulary size)
 - **Matrix calculations**: O(n²) complexity, limited to 50 languages max
+  (`MAX_MATRIX_LANGUAGES`; over the bound is a 400, not a truncation)
 - **Caching**: Not yet implemented, but recommended for frequently-compared pairs
 - **Parallel processing**: Not yet implemented, but would improve matrix calculation
 
@@ -205,7 +215,7 @@ This improvement is particularly valuable for historical linguistics and languag
    - Implement LexStat algorithm for sound correspondence patterns
    - Use permutation tests to verify statistical significance
 
-2. **~~Phonetic Distance~~** ✓ **IMPLEMENTED**
+2. **~~Phonetic Distance~~** ✓ **IMPLEMENTED** (2025-12-24)
    - ✓ Weight edit operations by phonetic similarity
    - ✓ Use IPA transcriptions with phonetic features
    - Implemented as IPA+ mode with articulatory feature-based weighting
@@ -231,19 +241,21 @@ This improvement is particularly valuable for historical linguistics and languag
 
 ## Files Modified/Created
 
-### New Files:
+### Where it lives today:
 
-- `server/services/linguistic-distance-calculator.ts` - Core algorithm implementation
-- `server/services/phonetic-features.ts` - Phonetic feature database and weighted distance calculation
+- `services/api/src/pinakes/distance/calculator.py` - Core algorithm implementation
+- `services/api/src/pinakes/distance/phonetic.py` - Phonetic feature database and weighted distance calculation
+- `services/api/src/pinakes/distance/enhanced.py` - The `enhanced/*` variants
+- `services/api/src/pinakes/routers/linguistic_distance.py` - the six endpoints
+- `services/api/tests/test_linguistic_distance.py` - 40 tests, the live grading
 - `web/src/components/linguistic-distance-analyzer.tsx` - UI component
-- `test-distance-calculation.ts` - Validation tests
-- `test-phonetic-weighting.ts` - IPA+ weighted mode tests
-- `test-all-phonetic-modes.ts` - Comprehensive comparison of all modes
-- `LINGUISTIC_DISTANCE_FEATURE.md` - This documentation
-
-### Modified Files:
-- `server/routes.ts` - Added 3 new API endpoints
 - `web/src/pages/dashboard.tsx` - Integrated analyzer into UI
+
+### As shipped, all since deleted:
+
+`server/services/linguistic-distance-calculator.ts`, `server/services/phonetic-features.ts`,
+`server/routes.ts`, and the uncollected scripts `test-distance-calculation.ts`,
+`test-phonetic-weighting.ts`, `test-all-phonetic-modes.ts`.
 
 ### No Database Changes Required:
 The feature uses existing TSV lexicon data with no schema modifications needed.

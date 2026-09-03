@@ -1,6 +1,22 @@
 # Phonetic Feature-Based Distance Weighting (IPA+)
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-09-03 · **Owner:** pinakes
+
+> **This is the one home for IPA+.** `docs/explanation/IMPLEMENTATION_SUMMARY.md` used to
+> restate the same feature, the same four accuracy tables and the same cognate counts; it was
+> reduced to a pointer on 2026-09-03, and its one unique section (the remaining items from the
+> original ten recommendations) was moved here under *Future enhancements*. Two copies of one
+> fact is the same defect as two implementations of one behaviour.
+
+> **Corrected 2026-09-03.** Every module path below named the Express implementation, which
+> the 80-cutover deleted. The live code is `services/api/src/pinakes/distance/phonetic.py`
+> (352 lines, 83 IPA symbols), reached through `distance/calculator.py` and
+> `routers/linguistic_distance.py`. **The two `test-*.ts` scripts this document listed as its
+> validation no longer exist** — they were never collected by any runner and went in
+> 900-dead-code-paydown US-2; the live grading is `services/api/tests/test_linguistic_distance.py`
+> (40 tests). The measured numbers below are **left exactly as recorded** on the 2025-12-24
+> run: they were not re-measured against the port, and re-dating a number nobody re-took is
+> the failure mode this sweep exists to remove.
 
 ## Summary
 
@@ -8,7 +24,9 @@ Enhanced the linguistic distance calculator with phonetic feature-based weightin
 
 ## Implementation
 
-### Core Module: `server/services/phonetic-features.ts`
+### Core module: `services/api/src/pinakes/distance/phonetic.py`
+
+*(Was `server/services/phonetic-features.ts`. The port transcribes the tables and weights rather than rederiving them, so the costs below are unchanged.)*
 
 **Phonetic Feature Database:**
 
@@ -18,8 +36,8 @@ Enhanced the linguistic distance calculator with phonetic feature-based weightin
 
 **Weighted Distance Calculation:**
 
-```typescript
-calculatePhoneticDistance(phoneme1, phoneme2): number
+```python
+phonetic_distance(phoneme1, phoneme2) -> float
   - Voicing difference: 0.2
   - Place of articulation: 0.3-0.7 (based on distance)
   - Manner of articulation: 0.4-1.0
@@ -27,10 +45,10 @@ calculatePhoneticDistance(phoneme1, phoneme2): number
   - Vowel backness: 0.3
   - Vowel roundness: 0.2
 
-phoneticLevenshteinDistance(str1, str2): number
+phonetic_levenshtein(text1, text2) -> float
   - Modified Levenshtein using weighted substitution costs
 
-normalizedPhoneticLevenshtein(str1, str2): number
+normalized_phonetic_levenshtein(text1, text2) -> float
   - Normalized by maximum string length
 ```
 
@@ -47,41 +65,31 @@ normalizedPhoneticLevenshtein(str1, str2): number
 | i → e | height (close→close-mid) | 0.2 |
 | i → a | height (3 steps) + backness | 0.8 |
 
-### Integration: `server/services/linguistic-distance-calculator.ts`
+### Integration: `services/api/src/pinakes/distance/calculator.py`
 
 **New Phonetic Mode:**
 
 - Added `'ipa-weighted'` as 4th phonetic encoding option
-- Uses `normalizedPhoneticLevenshtein()` instead of standard `normalizedLevenshtein()`
+- Uses `normalized_phonetic_levenshtein()` instead of standard `normalized_levenshtein()`
 - Applied to both same-meaning and different-meaning distance calculations for consistency
 
 **Updated Function Signatures:**
 
-```typescript
-calculateLDND(
-  lang1Forms: Map<string, WordFormData>,
-  lang2Forms: Map<string, WordFormData>,
-  phoneticMode: 'asjp' | 'ipa' | 'ipa-weighted' | 'wordform' = 'asjp'
-): DistanceMetrics
-
-calculatePairwiseDistance(
-  lang1: Language,
-  lang2: Language,
-  phoneticMode: 'asjp' | 'ipa' | 'ipa-weighted' | 'wordform' = 'ipa'
-): Promise<PairwiseDistanceResult>
-
-calculateDistanceMatrix(
-  languages: Language[],
-  metric: 'ldnd' | 'levenshtein' = 'ldnd',
-  phoneticMode: 'asjp' | 'ipa' | 'ipa-weighted' | 'wordform' = 'ipa'
-): Promise<DistanceMatrixResult>
+```python
+calculate_ldnd(lang1_forms, lang2_forms, phonetic_mode="asjp") -> Record
+calculate_pairwise_distance(lexicon, lang1, lang2, phonetic_mode="ipa") -> Record
+calculate_distance_matrix(lexicon, languages, metric="ldnd", phonetic_mode="ipa") -> Record
 ```
 
-### API Updates: `server/routes.ts`
+`PHONETIC_MODES = ("asjp", "ipa", "ipa-weighted", "wordform")` is the single valid-mode
+tuple; the port threads an explicit `lexicon` where the TypeScript closed over a module-level
+loader, which is the only signature change.
+
+### API: `services/api/src/pinakes/routers/linguistic_distance.py`
 
 **Updated Matrix Endpoint:**
 
-```typescript
+```
 POST /api/linguistic-distance/matrix
 Body: {
   languageIds: string[],
@@ -190,17 +198,13 @@ curl -X POST http://localhost:5000/api/linguistic-distance/matrix \
 
 ### Programmatically
 
-```typescript
-import { calculatePairwiseDistance } from './server/services/linguistic-distance-calculator';
+```python
+from pinakes.distance.calculator import calculate_pairwise_distance
 
-const result = await calculatePairwiseDistance(
-  swedish,
-  danish,
-  'ipa-weighted'
-);
+result = calculate_pairwise_distance(lexicon, swedish, danish, phonetic_mode="ipa-weighted")
 
-console.log(`Distance: ${result.lexical.ldnd}`);
-console.log(`Cognates: ${result.lexical.sharedCognates}`);
+print(result["lexical"]["ldnd"])
+print(result["lexical"]["sharedCognates"])
 ```
 
 ## Technical Notes
@@ -217,12 +221,26 @@ console.log(`Cognates: ${result.lexical.sharedCognates}`);
 - Unknown phonemes fall back to distance 1.0
 - Could be extended to full IPA chart (~160 phonemes)
 
-**Future Enhancements:**
+**Future enhancements:**
 
 - Add language-specific phoneme inventories
 - Implement context-sensitive weighting (e.g., word-initial vs word-final)
 - Use machine learning to learn optimal weights from known language families
 - Extend to suprasegmental features (tone, stress, length)
+
+From the original ten recommendations, IPA+ was #1; these remain open (moved here from
+`IMPLEMENTATION_SUMMARY.md` on 2026-09-03, and **not** re-assessed — this is the list as it
+stood, not a current plan):
+
+- \#2 Borrowing filter using the etymologies table
+- \#3 Word-stability weighting (Swadesh list)
+- \#4 Sound-correspondence detection (LexStat)
+- \#5 Cognate-set integration
+- \#6 Sequence alignment (Needleman–Wunsch)
+- \#7 Genealogical bootstrapping
+- \#8 Temporal-depth estimation
+- \#9 Phonological-complexity normalization
+- \#10 Semantic-shift detection
 
 ## References
 
@@ -247,22 +265,23 @@ console.log(`Cognates: ${result.lexical.sharedCognates}`);
 
 ## Files
 
-**New:**
+**Today:**
 
-- `server/services/phonetic-features.ts` (350 lines)
-- `test-phonetic-weighting.ts` (test suite)
-- `test-all-phonetic-modes.ts` (comparison test)
+- `services/api/src/pinakes/distance/phonetic.py` (352 lines, 83 IPA symbols)
+- `services/api/src/pinakes/distance/calculator.py` — the `ipa-weighted` branch
+- `services/api/src/pinakes/routers/linguistic_distance.py` — `phoneticMode` validation
+- `web/src/components/linguistic-distance-analyzer.tsx` — the 4-button layout
+- `services/api/tests/test_linguistic_distance.py` — 40 tests, the live grading
 
-**Modified:**
+**As shipped in 2025-12-24 (all deleted since):** `server/services/phonetic-features.ts`
+(350 lines), `server/services/linguistic-distance-calculator.ts`, `server/routes.ts`, and the
+uncollected scripts `test-phonetic-weighting.ts` / `test-all-phonetic-modes.ts`.
 
-- `server/services/linguistic-distance-calculator.ts` (+4 imports, type updates)
-- `server/routes.ts` (validation array updated)
-- `web/src/components/linguistic-distance-analyzer.tsx` (4-button layout)
-- `LINGUISTIC_DISTANCE_FEATURE.md` (documentation)
+## What was verified, and when
 
-## Build Status
-
-✅ Build successful
-✅ All tests passing
-✅ 10-21% improvement validated on 4 language pairs
-✅ UI integrated and functional
+The 10–21% improvement and the cognate counts were validated on four language pairs **on
+2025-12-24, against the TypeScript implementation**. They have not been re-measured against
+the Python port. The port transcribes the feature tables, the weights and both normalising
+divisors rather than rederiving them, and `services/api/tests/test_linguistic_distance.py`
+grades the behaviour — but "the port agrees with its spec" is a weaker claim than "the numbers
+were re-taken", and only the first one has been made.
