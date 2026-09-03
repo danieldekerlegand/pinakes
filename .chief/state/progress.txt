@@ -216,3 +216,109 @@ so an undocumented hand-run script scans as dead and a documented one is an entr
   claim (nothing was opened in a browser), every measured number not re-taken (listed above),
   and everything under `docs/archive/` and `docs/decisions/`, which were read but deliberately
   not corrected.
+
+---
+
+## US-3 — Archived, not deleted — and the record says why (2026-09-03)
+
+Commit `99ab5f53`. 9 files touched (3 renames). The closing record is
+`docs/explanation/docs-truth-sweep-us3.md`.
+
+### Archived: 3. Deleted: 0.
+
+Each moved with a dated note at the top naming its replacement, and its banner flipped to
+`Status: Archived`:
+
+| Was | Now | Replaced by |
+|---|---|---|
+| `docs/explanation/IMPLEMENTATION_SUMMARY.md` | `docs/archive/` | `PHONETIC_WEIGHTING_ENHANCEMENT.md` |
+| `docs/explanation/MIGRATION_SUMMARY.md` | `docs/archive/` | nothing — it is a record of the 2024-12-23 migration |
+| `docs/guides/ralph-workflow.md` | `docs/archive/` | Chief (`.chief/`, `tasks/chief/`) |
+
+**The bar, and why the list stops at three.** The Diataxis restructure that built this tree
+(`a43d7e1f`, 2026-08-14) wrote its own rule into the commit message: *"Nothing was newly
+archived on a guess. Files land in `archive/` only when they already say they are superseded."*
+All three of these already said so — in banners **US-2 wrote after reading them against the
+tree** — so the move is the consequence of a judgement already made and recorded, not a fresh
+one. That is the whole selection criterion; it is reproducible and it is in the git history.
+
+**`docs/guides/` is now empty and therefore gone** (git cannot track an empty directory).
+`docs/README.md`'s Guides section now *says* pinakes has no task-oriented guide and points at
+the two runbooks, rather than leaving a heading a reader takes for an oversight. The standard's
+seven directories are the permitted set, not a required one.
+
+### The closest call, declined: the three lugh documents
+
+`explanation/ml-baselines.md`, `explanation/rule-adherence-tier.md` and
+`reference/slm-prompt-contract.md` all describe code and manifests under `ml/`, which is **not
+in this repo** (extracted to lugh). Seven documents of that exact genre are already in
+`docs/archive/`. Consistency argues these three belong there; the argument was taken seriously
+and declined, for two reasons written into §2.3 of the report:
+
+1. They say `Status: Current` + a "the paths below are relative to a lugh checkout" banner.
+   That is a **relocated subject, not a superseded document**, and the restructure's rule is
+   explicitly a rule *against* archiving on a guess.
+2. `slm-prompt-contract.md` is a live interface another codebase codes against. Archiving the
+   only description of a live contract because its implementation moved would mislabel it.
+
+Recorded so it is not re-derived: if lugh republishes these under its own `docs/`, they become
+genuine duplicates and the answer flips.
+
+### A US-2 correction that was itself wrong
+
+`ralph-workflow.md`'s correction blockquote asserted that `docs/archive/ralphy/` "does not
+exist either". **It does** — committed since `a2ce13ad`, holding `run-ralphy.sh`,
+`ralphy-progress.txt`, `ralph-progress.txt` and `completed/`. Struck and named as wrong inside
+the file rather than quietly deleted. A correction of record that is wrong is worse than the
+drift it replaced, because it is written in the voice that asks to be believed.
+
+### What this sweep did NOT verify (report §3, and the honest headline)
+
+**The tasklist cannot claim the docs are now true, and does not.** It can claim links resolve,
+files are stamped and indexed, and the specific claims US-2 read were corrected. Open:
+no browser was opened (every UI/screenshot claim); no runbook command was executed; carried-
+forward measurements were not re-taken (IPA+ accuracy from 2025-12-24 against deleted TS code;
+`populated-graph-runbook.md`'s per-label counts ~8× low post-Glottolog; every `ml-baselines.md`
+metric and hash, unrunnable from this checkout); `docs/archive/` and `docs/decisions/` were read
+but deliberately not corrected; cross-repo claims (koine/agora/rosetta/insimul) unchecked;
+banner `Updated:` dates are *commit* dates, not review dates; 12 dead `server/CLAUDE.md`
+pointers remain in Python comments awaiting a code sweep.
+
+**One earlier number did not reproduce and is reported as such.** US-1's notes say "68 of 68"
+files banner-stamped. `git ls-files` counts **71** `.md` under `docs/` — the same 71 on `main`,
+so it is not a delta this branch introduced — and all 71 carry a banner (re-checked with a
+`head -5` grep over every tracked file). The 68 could not be reproduced.
+
+**Files changed:** `docs/README.md`, `README.md`, `docs/explanation/docs-truth-sweep-us3.md`
+(new), `docs/explanation/PHONETIC_WEIGHTING_ENHANCEMENT.md`,
+`docs/explanation/engine-integration.md`,
+`docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.md` (path repoint only — the PRD
+fences off re-marking roadmap claims), plus the 3 renames into `docs/archive/`.
+
+**Verification:** `CHIEF_BASE_BRANCH=main .chief/verify.sh` → `verify: PASS` (~225s full run).
+`doc-links: 0 dead vs 15 on main — retired 15`. vitest 2908 passed / 8 skipped / 0 failed
+(153 files); engine pytest 2456 passed, 41 skipped; service pytest 2123 passed; ruff
+"All checks passed"; mypy "no issues found in 252 source files"; `bun run check` and
+`check:scripts` clean.
+
+### Learnings for future iterations
+
+- **A move breaks the moved file's own relative links, and `docs/archive/` hides it.** The link
+  checker skips archived files *as citers*, so `git mv X docs/archive/` silently leaves every
+  `](sibling.md)` inside X pointing at nothing and the gate stays green. Repoint them by hand
+  in the same commit. This is not "editing a frozen record": the target is the same document
+  it always named, and leaving it dangling is the actual falsification.
+- **Look for the rule the repo already wrote before inventing a bar.** The whole archive
+  selection here came out of one sentence in a commit message from 2026-08-14. `git log
+  --diff-filter=R --name-status -- docs/archive/` finds the commit that last made this kind of
+  decision, and its message usually says why.
+- **Check a predecessor's corrections, not just the docs they corrected.** US-2's pass was
+  strong and one of its blockquotes was still false. Corrections carry more authority than the
+  prose they replace, so an error in one costs more — spot-check the factual claims in any
+  `> **Corrected …**` block you inherit, especially "X does not exist" claims, which are one
+  `ls` away from being settled.
+- **`docs/guides/` is gone; do not recreate it just to satisfy the seven-directory shape.**
+  If a task-oriented guide gets written, the directory comes back with it.
+- **US-3-shaped stories want a document, not just a commit message.** The genre already exists
+  here (`dead-code-undecidable-us3.md` and now `docs-truth-sweep-us3.md`) and the criteria ask
+  for what was *left alone* and what is *unverified* — neither of which survives in a diff.
