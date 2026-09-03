@@ -1,107 +1,66 @@
-# Chief Progress — 103-rotate-keys-purge-env-history
-Started: Thu Sep  3 05:38:54 CDT 2026
+# Chief Progress — 900-dead-code-paydown
+Started: Thu Sep  3 05:52:13 CDT 2026
 ---
 
-## US-1 — Treat the exposed key as permanently compromised (2026-09-03)
+## Codebase Patterns
 
-Commit `42bfe800`. Gate: `CHIEF_BASE_BRANCH=main .chief/verify.sh` → **PASS**
-(tsc web+contracts 0 errors, tsc scripts 0 errors, vitest **2905 passed / 8
-skipped across 153 files**, secret scan clean, doc-links 14 dead vs 14 on main).
+- **`node scripts/dead-code-scan.mjs`** is now the instrument for this tasklist. It walks the
+  TS/JS module graph from the real entry points and prints what it never reached. Re-run it to
+  re-check a candidate; do NOT re-derive reachability by hand.
+- **Roots that matter**: `*.test.ts` counts as a root (code a test exercises is not dead), and so
+  does any repo path mentioned in a `.sh`/`.yml`/`.md`/`.py` file — that is what keeps hand-run
+  scripts documented in `scripts/CLAUDE.md` from reading as dead.
+- **Python has no module-level dead code.** An AST import scan over all 310 `*/src/**.py` modules
+  comes back empty once `pinakes/routers/*` (auto-discovered via `discover_routers()` in
+  `services/api/src/pinakes/app.py`) and `__main__.py` are excluded. Do not re-run this.
+- **`.mjs` files are outside both tsconfigs**, so a scanner/tool written as `.mjs` (like
+  `check-doc-links.mjs`) does not need to satisfy `bun run check:scripts`.
+- **The gate scopes on `\.tsx?$`** — a `.md` + `.mjs` diff selects only the doc-link ratchet.
+  Run `bun run check` by hand when you touch tsconfig or anything tsc-visible.
 
-Files changed:
-- `.github/SECURITY.md` (NEW) — published disclosure notice + private reporting
-  channel (GitHub Security Advisories). Names the exposure and register id
-  `gemini-api-key-2026-08`, asks the owning account to revoke, carries NO key
-  value, and explicitly disclaims that the key was revoked.
-- `docs/explanation/SECURITY.md` — Outreach record gains a dated 2026-09-03 row
-  for the published notice; the direct out-of-band row stays empty and now says
-  WHY (no contact address recorded anywhere here; the purge means the key can no
-  longer be read from the tree to identify its owner). Added a ready-to-send
-  notice template. New § "Local development credentials — decided, not rotated".
-- `scripts/compromised-credentials.test.ts` — 3 new tests guarding the record.
+---
 
-What was actually open, and what closed it. US-1 was 4-of-5 with the remaining
-gap being criterion 1(c) "the outreach attempt is recorded with a date".
-`141` had honestly left that row empty. An agent cannot send out-of-band mail, so
-the deliverable is the one outreach channel this project DOES control:
-publication. That attempt is datable and evidenced (the file + its commit), which
-is exactly the bar the doc sets. The direct notice remains un-sent and is recorded
-as un-sent — a broadcast is not a notification, and writing it as one would be the
-"coverage that isn't" failure this document names three times.
+## US-1 — An inventory, measured before anything is removed  (commit 034557f5)
 
-Correction to a criterion's premise, worth carrying forward: criterion 5 says
-"localhost Neo4j/Postgres passwords". **There is no Postgres in this repository**
-— no SQL application database exists here (CLAUDE.md: Wikibase canonical, Neo4j +
-DuckDB derived). The value that criterion was reaching for is the MariaDB behind
-`infra/wikibase-compose.yml`. Recorded accurately rather than answered as asked.
+**Did:** produced the checked-in candidate inventory the tasklist's standard of proof demands.
+Nothing was removed.
 
-### Learnings for future iterations
+**Files added:**
+- `docs/reports/dead-code-inventory-us1.md` — the artifact. Class A genuinely-dead (8 groups),
+  Class B duplicated implementations (5 pairs), Class C looks-dead-but-is-NOT (9 entries),
+  a "Limits of the method" section, and a suggested removal order for US-2.
+- `scripts/dead-code-scan.mjs` — the reachability scanner, committed so every claim is re-runnable.
 
-- **`node_modules` is absent in a fresh worktree.** `bun run test` dies with
-  `vitest: command not found` until you run `bun install` (~5s, 892 packages).
-  Do it first; it is not a broken gate.
-- **`.chief/state/` is gitignored but `progress.txt` is TRACKED** — `git add -A`
-  stages it. Unstage it before the `feat:` commit if you want the story commit
-  clean, then commit it with the tasklist flip.
-- **`.chief/verify.sh` diffs COMMITTED state vs main**, not the index. Staged-only
-  changes print `verify: no diff vs main` and run nothing. Commit, then verify.
-- **This repo's security docs demand negative controls, and the guards enforce
-  each other.** `scripts/compromised-credentials.test.ts` asserts on the literal
-  text of `docs/explanation/SECURITY.md` (e.g. it asserted `"NO ATTEMPT IS
-  RECORDED"`), so editing that doc can turn a test red in a file you did not
-  open. Grep the guards for a phrase before rewording it. When adding a guard,
-  prove it fails: move the cited file aside, confirm red, restore, confirm green.
-- **Never write an `AIza`+35-char literal anywhere in the tracked tree** — the
-  register's shape rule has no allowlist and no inline escape hatch, and it sweeps
-  its own file. Assemble shapes from fragments, as that file does.
+**Measured:** 554 of 659 TS/JS files reachable, 105 unreached (21,981 lines). Python: zero.
 
-## US-2 — Purge .env from history (2026-09-03)
+**Headline findings for US-2:**
+- The `visualizations/` -> `visualizations/shared/` unification (ralphy phase10) never finished.
+  Five components exist in both places and have DRIFTED (old `HeatmapGrid` is 435 L vs 135 L).
+  `GeoDistributionMap` + `SankeyFlow` old copies have no consumers at all — free removals.
+  `HeatmapGrid`/`NetworkGraph`/`TreeVisualization` still have live consumers; repointing them is
+  a behaviour-affecting edit and must be its own step, or be left and recorded.
+- `web/tsconfig.json`'s `exclude` list is dead config: 5 of its 6 entries name files that
+  compile CLEAN (verified by lifting them and running `bun run check` — 0 errors), and the 6th,
+  `database-normalizer.tsx`, names a file that no longer exists.
+- 16 `test/test-*.ts` files are NOT collected by vitest (`include: ["**/*.test.ts"]` needs the
+  `.test.` segment). They are hand-run scripts with their own pass counters.
+- 6 env vars in `.env.example` (`PINAKES_ENGINE_ENABLED` et al) are read by no code.
 
-Commit `649bd359`. Gate: `CHIEF_BASE_BRANCH=main .chief/verify.sh` → **PASS**
-(tsc web+contracts 0 errors, tsc scripts 0 errors, vitest **2923 passed / 8
-skipped across 154 files**, secret scan clean, doc-links 14 dead vs 14 on main).
-
-The rewrite and force-push were already done on 2026-08-25. What was open was the
-RECORD of them, and anything holding that record honest.
-
-Files changed:
-- `docs/explanation/SECURITY.md` — NEW § "Git history rewrite — the `.env` purge":
-  the command and its scope (exactly `.env`, and why widening it would have been
-  worse), the pre-rewrite bundle held out-of-band, a ref-by-ref verification table
-  re-derived today, the `corpus-42989db982ad` tag re-pointed to f462f6cb, and four
-  things the purge does NOT achieve.
-- `scripts/env-purge.test.ts` (NEW, 18 tests) — the guard.
-
-Re-verified rather than repeated: 0 commits touching `.env` across every ref, 0 on
-the pushed `main`, no tracked `.env`, `.env.example` intact with empty key
-placeholders. 1131 commits across all local refs, 1112 reachable from `main`
-(1107 at rewrite time plus work since — the stale number was not copied forward).
-The remote serves exactly 2 refs.
-
-### Learnings for future iterations
-
-- **"Unreferenced objects survive by SHA" is true of THIS checkout, not just
-  GitHub.** The four pre-rewrite commits are unreachable from every ref, yet
-  `git ls-tree a58d599a -- .env` still resolves the blob — the objects live in the
-  local object database until gc. Unreachable ≠ gone. A purge is a cleanup of the
-  record; revocation is what ends an exposure.
-- **Verify a purge REF BY REF, never branch by branch.** A tag
-  (`refs/tags/corpus-42989db982ad`) pointed into orphaned pre-rewrite history that
-  filter-repo had rewritten but nobody force-pushed, so the key stayed reachable
-  from a spotless `main`. `git log --all` covers tags and remote-tracking refs;
-  `git log main` would have reported success with the key still served.
-- **Scope a doc-guard to its SECTION, not the whole file — and run the control to
-  find out.** The first draft asserted `/clones and forks/i` against all of
-  SECURITY.md; deleting that clause from the new section stayed GREEN because the
-  phrase also lives in "### What this does NOT claim". That is this repo's named
-  "coverage that isn't" failure, caught only by actually running the negative
-  control. Fixed by slicing between `## ` headings, plus a test that the slice is
-  non-empty. Controls after the fix: strip the clause → 1 failed/17; delete the
-  section → 9 failed/9; wrong tag sha → 1 failed/17; un-ignore `.env` → 1
-  failed/17. Restored → 18 passed each time.
-- **Assert a `.gitignore` rule with `git check-ignore -v --no-index <path>`, not by
-  grepping for the line.** It proves the rule actually matches the path, and it
-  survives reformatting of the ignore file.
-- **Edit the tasklist JSON with `ensure_ascii=False`.** These files store literal
-  UTF-8 (`—`, `§`); Python's default `json.dumps` escapes them to `\uXXXX` and
-  turns a 2-line diff into a whole-file rewrite. Check `git diff --stat` after.
+**Learnings for future iterations:**
+- **I generated two false positives and caught both only by reading the misses by hand.**
+  (1) `web/src/workers/computation.worker.ts` is reached via
+  `new Worker(new URL('...', import.meta.url))`, which the first regex missed — the committed
+  scanner now follows that form. (2) I initially wrote that the tsconfig-excluded components were
+  ~200-line files excluded because they don't compile; they are ~20-line `ComingSoon` stubs that
+  compile fine. **Verify every line count and every "why" against the actual file before writing
+  it down.** The count from a scanner is a starting point, not a finding.
+- **The trap for US-2**: 10 unreached visualization components have a same-named `*.test.ts`
+  sibling that does NOT import them (the tests cover the sibling `*-utils` module or just types).
+  So "it has a test" does not mean "it is alive" here — but the same shape also hides genuinely
+  live components. Check per-file, never per-pattern.
+- `contracts/generated/*.ts` is unreached AND must stay: `bun run check:contracts` treats a
+  deletion as drift and blocks the merge.
+- The shadcn UI kit (26 unreached files under `web/src/components/ui/`) is flagged AMBER, not
+  green — it is a vendored kit where "import what you need" is the intended usage, and removing it
+  cascades into 5 more deps. US-2 should treat it as a human decision and record the outcome.
+- `bun install` is needed in a fresh worktree (no `node_modules`); ~5s.
