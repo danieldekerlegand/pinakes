@@ -64,3 +64,64 @@ Nothing was removed.
   green — it is a vendored kit where "import what you need" is the intended usage, and removing it
   cascades into 5 more deps. US-2 should treat it as a human decision and record the outcome.
 - `bun install` is needed in a fresh worktree (no `node_modules`); ~5s.
+
+---
+
+## US-2 — Removal, with the tree still green and the reason recorded  (commits 991f83e7..HEAD)
+
+**Did:** executed US-1's approved list in **nine reviewable commits**, one subsystem each,
+running the full gate after every one. Net **80 files changed, ~29,700 lines deleted**;
+scanner unreached 105 -> 43 (26 of those are the shadcn kit, deliberately untouched).
+
+**Order (each its own commit, each gate-green):**
+1. `991f83e7` A1 — 5 ComingSoon stubs + the whole `web/tsconfig.json` exclude carve-out.
+2. `d2a90a79` **a FIX, not a removal** — `scripts/compromised-credentials.test.ts` was pinned at
+   `tasks/chief/103-*.json`, which chief's own retire commit moved into `completed/`. The suite
+   was ALREADY RED ON MAIN. Repaired to resolve either location.
+3. `40f854e5` A3+A8 — `reset-language-families.js`, orphaned `audit-report.json`,
+   tracked-inside-gitignored `playwright-report/index.html`.
+4. `7338a08e` A2+B2 — 12 uncollected `test/test-*.ts` + the cross-tree duplicate test.
+5. `3d306b03` B1 — the two consumerless pre-unification copies.
+6. `c3c90ce8` A4/A5 — the temporal-morphing cluster (3 layers, 2 hooks, 1 utils).
+7. `4f66cfe9` A4 — 25 orphan visualization components (~7,900 L).
+8. `a7c38d1a` A5 — 8 top-level components, 3 hooks, `ui/coming-soon.tsx`.
+9. `d48dbfdf` A6+A7 — 9 dependencies, 7 env flags.
+10. the record — `docs/reports/dead-code-removal-us2.md`.
+
+**Files added:** `docs/reports/dead-code-removal-us2.md` (removal log + the full survivors record).
+
+**Learnings for future iterations:**
+
+- **The US-1 inventory document became a ROOT and masked a cascade.** `dead-code-scan.mjs` treats
+  any repo path named in a `.md` as reached — so `docs/reports/dead-code-inventory-us1.md`
+  citing `visualizations/HeatmapGrid.tsx` kept that file "reachable" after its last importer was
+  deleted. **Move the report aside before every re-scan:**
+  `mv docs/reports/dead-code-inventory-us1.md /tmp/ && node scripts/dead-code-scan.mjs; mv back`.
+  This costs one cascade per run if you forget.
+- **An import graph cannot see a peer dependency.** `maplibre-gl` and `date-fns` have zero direct
+  imports and are both load-bearing (peers of `react-map-gl` and `react-day-picker`, which live
+  code imports). I removed them, the client build still passed, and only a 1 MB `maplibre-gl`
+  chunk in the build output gave it away. **Before dropping any dependency, scan every
+  `node_modules/*/package.json` for `peerDependencies` naming it.**
+- **Substring matching lies about scoped packages.** `git grep -F deck.gl` matches
+  `@deck.gl/core`, so the umbrella package reads as used. Resolve import specifiers to package
+  names instead.
+- **Run an uncollected test script before calling it dead.** Of the 16, 8 were RED (drifted
+  against a TSV schema and a repo layout that moved), 4 duplicated a collected suite, and 4 pass
+  and cover something nothing else does. That split is only visible by running them, and it is
+  the difference between a defensible deletion and a coverage loss.
+- **Check the exported SYMBOL, not just the filename.** `use-reduced-motion.tsx` looked like the
+  app's reduced-motion hook; the live `useReducedMotion` is a *different implementation* in
+  `lib/audio/use-speech-controller.ts`. Two implementations, one exported name, different files —
+  invisible to a filename-based duplicate scan (`basename | uniq -d`).
+- **The repo sometimes already knows.** `e2e/CLAUDE.md` had recorded SankeyDiagramVisualization /
+  ChordDiagramVisualization as unmountable orphans, and
+  `test_no_sidecar_or_subprocess_seam` actively FORBIDS `PINAKES_ENGINE_API_URL`. Grep the
+  CLAUDE.mds and the invariant-guard tests for a candidate before reasoning from scratch — they
+  are corroboration written before the sweep, which is worth more than the sweep's own evidence.
+- **`.chief/verify.sh` scopes on `git diff main...HEAD`, i.e. COMMITTED work.** An uncommitted
+  working tree makes the gate report on the previous commit's diff and look misleadingly narrow.
+  Commit, then verify.
+- **`package-lock.json` was stale** — it still called the project `rest-express` under an MIT
+  licence and pinned Express-era packages. `npm install --package-lock-only` resynced it (large
+  diff, deliberate). `bun.lock` is refreshed with `bun install`.
