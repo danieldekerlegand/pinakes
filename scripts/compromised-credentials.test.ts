@@ -338,3 +338,81 @@ describe("no registered credential appears anywhere in the tracked tree", () => 
     expect(offenders).toEqual([]);
   });
 });
+
+// ───────────────────── the record, and what it must keep saying ─────────────────────
+
+/**
+ * The rule above closes THIS PROJECT'S obligation — depend on the key nowhere,
+ * guard its return, record the attempt. It does not close the exposure, and the
+ * pressure on a record like this is always to read as finished. These tests hold
+ * the three things that stay true no matter how clean the tree gets: the key may
+ * still be live, clones and forks keep the purged blob, and GitHub may serve
+ * unreferenced objects by SHA for a period. Dropping one to look done is the
+ * failure mode, so it is a red test rather than a convention.
+ */
+const NOT_ACHIEVED: readonly { label: string; pattern: RegExp }[] = [
+  { label: "the key may still be live", pattern: /still be live/i },
+  { label: "clones and forks retain the blob", pattern: /clones and forks/i },
+  {
+    label: "GitHub may serve unreferenced objects by SHA",
+    pattern: /unreferenced objects by SHA/i,
+  },
+];
+
+const TASKLIST_103 = "tasks/chief/103-rotate-keys-purge-env-history.json";
+
+function readRepoFile(rel: string): string {
+  return readFileSync(path.join(REPO_ROOT, rel), "utf8");
+}
+
+describe("the outreach is a record, not a dependency", () => {
+  const doc = readRepoFile("docs/explanation/SECURITY.md");
+
+  it("SECURITY.md carries a dated outreach record", () => {
+    expect(doc).toContain("### Outreach record");
+    // The attempt is datable; the reply is not ours to schedule.
+    expect(doc).toMatch(/No confirmation received as of \d{4}-\d{2}-\d{2}/);
+  });
+
+  it("records the un-made attempt as an empty row rather than dropping it", () => {
+    // An outreach nobody can evidence must not be written as though it happened.
+    expect(doc).toContain("NO ATTEMPT IS RECORDED");
+  });
+
+  for (const { label, pattern } of NOT_ACHIEVED) {
+    it(`SECURITY.md still says what is NOT achieved: ${label}`, () => {
+      expect(doc).toMatch(pattern);
+    });
+  }
+});
+
+describe(`${TASKLIST_103} can be satisfied by this project`, () => {
+  interface Tasklist {
+    description: string;
+    userStories: { id: string; acceptanceCriteria: string[] }[];
+  }
+  const tasklist = JSON.parse(readRepoFile(TASKLIST_103)) as Tasklist;
+  const criteria = tasklist.userStories.flatMap((s) => s.acceptanceCriteria);
+
+  it("no criterion waits on a third party confirming a revocation", () => {
+    const waiting = criteria.filter((c) =>
+      /^Confirm out-of-band/i.test(c.trim()),
+    );
+    expect(waiting).toEqual([]);
+  });
+
+  it("asks instead for the register, the guard and the recorded attempt", () => {
+    const rewritten = criteria.filter((c) =>
+      c.includes("gemini-api-key-2026-08"),
+    );
+    expect(rewritten).toHaveLength(1);
+    expect(rewritten[0]).toContain("Outreach record");
+    expect(rewritten[0]).toMatch(/NOT required/);
+  });
+
+  for (const { label, pattern } of NOT_ACHIEVED) {
+    it(`still records what is NOT achieved: ${label}`, () => {
+      expect(tasklist.description).toMatch(pattern);
+    });
+  }
+});

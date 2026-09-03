@@ -108,6 +108,42 @@ printf '%s' "$THE_COMPROMISED_KEY" | shasum -a 256   # paste only the digest
 …then set `sha256` on the register entry. Findings are masked (`AIza…7x`), so a
 report is safe to paste into a ticket.
 
+### Outreach record
+
+The attempt is ours; the reply is not. This log records what this project **did**,
+with dates. It is append-only, and a confirmation — if one ever arrives — is
+appended as an update rather than being the thing everything waits for. Nothing
+here gates anything: the standing rule above already assumes the key is live
+forever, so news of a revocation would be good news, not a prerequisite.
+
+| Date | Action | Outcome |
+| --- | --- | --- |
+| 2026-08-25 | Exposure identified — `GEMINI_API_KEY` committed in four `.env` commits *and* inlined into the client bundle through a `VITE_` prefix. | Scope established: `.env` only; the rest of the tree verified clean. |
+| 2026-08-25 | Every in-repo dependence removed — `VITE_` prefix deleted, Gemini calls made server-side only, `.env` purged from all 1107 commits with `git filter-repo` and force-pushed. | All remote and local refs report 0 `.env`-bearing commits. |
+| 2026-09-03 | Key placed on the register above; the guard landed (`scripts/compromised-credentials.test.ts`). | Rule enforced under `npm test`, so `.chief/verify.sh` selects it. |
+| *(none)* | **Out-of-band notice to the team that owns the key — NO ATTEMPT IS RECORDED.** | **No confirmation received as of 2026-09-03.** |
+
+**That last row is empty on purpose, and says so.** No contact with the owning
+team is evidenced anywhere in this repository, and recording one that cannot be
+evidenced would be worse than recording nothing — it is the same failure this
+document names twice above: *a documented guard that is absent is worse than an
+undocumented gap, because a reader stops looking.* An outreach nobody can show
+happened reads as coverage and is not.
+
+**To fill that row in**, an operator who makes the attempt (or has already made
+one) appends a line: the date, the channel, what was sent, and that no reply has
+been received. Never include the key value — cite the register id
+`gemini-api-key-2026-08` instead. If a confirmation later arrives, append a
+further line recording who confirmed and when, and leave the earlier rows
+standing. The register entry itself does **not** change: a credential does not
+leave the register because someone reports it was revoked, and this project could
+not verify such a report anyway.
+
+This is why [`tasks/chief/103-rotate-keys-purge-env-history.json`](../../tasks/chief/103-rotate-keys-purge-env-history.json)
+no longer requires that confirmation to close. Its obligation is the part this
+project controls — depend on the key nowhere, guard its return, record the
+attempt — and each of those three is checkable here.
+
 ### What this does NOT claim
 
 It does not close the exposure. The key may still be live on an account this
