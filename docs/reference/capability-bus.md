@@ -356,6 +356,13 @@ dialect must agree with the manifest and the policy, or the suite goes red.
 
 ## Not yet built
 
-- **KGP `subscribe` verb.** Knowledge ports expose `subscribe` alongside `fetch`; the
-  grounding-pack subscriber reads the published KGP §6 delta artifact and validates its basis
-  pack id. This is distinct from `finetune_subscribe`, which streams KFT §6 telemetry.
+Nothing on this surface is outstanding as of 2026-09-11.
+
+> **Corrected 2026-09-11.** This section listed the **KGP `subscribe` verb** as unbuilt —
+> "knowledge ports expose `subscribe` alongside `fetch`; the grounding-pack subscriber reads the
+> published KGP §6 delta artifact and validates its basis pack id". It shipped in
+> `110-kgp-subscribe-fetch-verbs` (merged `1a354ebd`; US-1 `fetch`, US-2 `subscribe`) and is served
+> today at `GET /api/kcb/subscribe` and as the MCP `subscribe` tool, over `subscribe_delta` in
+> `services/api/src/pinakes/kcb/fetch.py`. The capability table above has recorded exactly that
+> since the same tasklist landed, so this document asserted both things at once; the table was
+> right. `subscribe` remains distinct from `finetune_subscribe`, which streams KFT §6 telemetry.
