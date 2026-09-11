@@ -30,6 +30,7 @@ sections of [`CLAUDE.md`](../CLAUDE.md).
 - [PWA & Offline Support (US-011)](reference/pwa-offline.md)
 - [Pinakes as a self-describing koine participant](reference/self-describing-participant.md)
 - [SLM pilot — the prompt-template contract](reference/slm-prompt-contract.md)
+- [Tasklist ledger — every completed tasklist and the commit it merged as](reference/tasklist-ledger.md)
 - [Wikibase property ontology — the canonical schema as statements](reference/wikibase-property-ontology.md)
 
 ## Explanation

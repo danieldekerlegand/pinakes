@@ -1,0 +1,28 @@
+# roadmap-truth-allow.txt — rows that legitimately stay OPEN while naming a MERGED tasklist.
+#
+# Read by scripts/check-roadmap-truth.sh (STALE leg). One stem per line. A stem
+# belongs here ONLY when the roadmap row is deliberately BROADER than the tasklist
+# that merged under it — the code landed, and the row tracks something the code
+# alone cannot close. Every entry states what remains, so the exemption can be
+# retired when it does.
+#
+# This is not a place to silence drift. A row that is simply out of date gets
+# fixed, not exempted.
+#
+# Recorded 2026-09-11, each verified by reading the row it exempts.
+
+# Security tail (human-only). Both tasklists merged and the side this project
+# controls is closed: `.env` was purged from every ref and force-pushed, the
+# browser-shipped key is gone from the client build, the credential sits on a
+# permanently-compromised register that a test enforces, and a public notice is
+# filed. What REMAINS is not code — the key belongs to an account this project
+# does not own, so revoking it is that owner's act, and no contact address is
+# recorded to notify them at.
+103-rotate-keys-purge-env-history
+141-close-what-we-control
+
+# Living dataset. The scheduled annual DOI release is wired onto the shipped
+# snapshot machinery and the workflow file is committed. The row stays open
+# because a CADENCE is continuous — it is satisfied by releases happening year
+# after year, which no merge can assert on the day it lands.
+116-doi-release-cadence
