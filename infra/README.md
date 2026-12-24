@@ -15,7 +15,7 @@ else structural.
 | File | Note |
 |---|---|
 | `docker-compose.yml` | the `pinakes_engine` sidecar + a `graph`-profiled Neo4j; service renamed `culturescrape` → `pinakes_engine` with the engine (US-1) |
-| `engine.Dockerfile` | the sidecar image — **known broken**, see the ⚠️ note at the top of the file |
+| `engine.Dockerfile` | the sidecar image: the engine's standalone explorer, built and health-checked by the `engine-image` workflow |
 
 ## Two things that bite after the move
 

@@ -98,15 +98,20 @@ pinakes_engine = ["py.typed"]
 "pinakes_engine.datalog" = ["taxonomy/*.tsv", "constraints/*.tsv", "schema/*.tsv", "rules_registry.tsv"]
 "pinakes_engine.experimental" = ["yago_sample/*.nt", "yago_sample/*.ttl", "yago_sample/*.md"]
 
-# The embedded agora translation engine is vendored as a prebuilt abi3 wheel
-# (Python ≥ 3.9, so it is CPython-version-agnostic) under ``vendor/``, built from
-# ``agora:60``'s ``translation/crates/py`` PyO3 crate. Wiring it as a uv source
-# keeps ``uv sync --frozen`` self-contained (no network, no Rust toolchain needed
-# to install). NOTE: the wheel is platform-specific; cross-platform / CI packaging
-# of the engine is handled when the sidecar is retired (pinakes:50 US-6).
+# The embedded agora translation engine is vendored as prebuilt abi3 wheels
+# (Python >= 3.9, so CPython-version-agnostic) under ``vendor/``, one per platform,
+# all built from the same commit of ``agora:60``'s ``translation/crates/py`` PyO3
+# crate. Wiring them as uv sources keeps ``uv sync --frozen`` self-contained (no
+# network, no Rust toolchain needed to install). Rebuild every wheel together; see
+# ``vendor/README.md``. The markers must stay disjoint and cover every platform:
+# an uncovered one would send uv to PyPI, where the package does not exist.
 [tool.uv.sources]
 pinakes-contracts = { workspace = true }
-translation-py = { path = "vendor/translation_py-0.1.0-cp39-abi3-macosx_11_0_arm64.whl" }
+translation-py = [
+    { path = "vendor/translation_py-0.1.0-cp39-abi3-macosx_11_0_arm64.whl", marker = "sys_platform != 'linux'" },
+    { path = "vendor/translation_py-0.1.0-cp39-abi3-manylinux_2_28_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
+    { path = "vendor/translation_py-0.1.0-cp39-abi3-manylinux_2_28_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine != 'x86_64'" },
+]
 
 [tool.mypy]
 python_version = "3.11"

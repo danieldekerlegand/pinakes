@@ -19,10 +19,10 @@ jobs:
   convergence-qa:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
       - name: Install dependencies
         run: npm ci
@@ -31,7 +31,9 @@ jobs:
       - name: Typecheck (scripts)
         run: npx tsc -p scripts/tsconfig.json
       - name: Convergence-QA unit tests
-        run: npx vitest run scripts/convergence-qa.test.ts
+        # Through the npm script: it passes web/vitest.config.ts, which carries the
+        # `@contracts` alias. A bare `npx vitest` finds no config and cannot resolve it.
+        run: npm test -- scripts/convergence-qa.test.ts
       - name: Attribution / dedup / drift gate
         run: npm run convergence-qa
 
@@ -45,7 +47,7 @@ jobs:
       run:
         working-directory: engine
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install logic engines (swi-prolog + souffle)
         # swi-prolog is in the Ubuntu archive; souffle is not, so add the
         # official souffle-lang apt repo. With both present the previously
@@ -62,7 +64,7 @@ jobs:
           swipl --version
           souffle --version
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
       - name: Sync Python deps
         # The dev toolchain (ruff/mypy/pytest) is the `dev` dependency GROUP, which
         # uv installs by default — including the gui (fastapi/uvicorn) and neo4j

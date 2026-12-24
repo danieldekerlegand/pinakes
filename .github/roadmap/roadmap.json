@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-23T23:30:00-06:00",
+  "updated": "2026-12-24T09:21:15+00:00",
   "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
   "waves": [
     {
@@ -138,33 +138,37 @@
       "wave": 2,
       "id": "fix-ci-convergence-qa",
       "title": "convergence-qa: run vitest with the web config so aliases resolve",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "CI run 34664323780"
+      "source": "CI run 34664323780",
+      "note": "Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts."
     },
     {
       "wave": 2,
       "id": "fix-ci-engine-job",
       "title": "Fix the failing pinakes-engine CI job (exit 2)",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "CI"
+      "source": "CI",
+      "note": "Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked."
     },
     {
       "wave": 2,
       "id": "fix-ci-e2e",
       "title": "e2e workflow installs uv/Python so the server boots",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": ".github/workflows/e2e.yml"
+      "source": ".github/workflows/e2e.yml",
+      "note": "Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green."
     },
     {
       "wave": 2,
       "id": "fix-ci-node24",
       "title": "Move Actions off deprecated Node 20",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "CI annotations"
+      "source": "CI annotations",
+      "note": "Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation."
     },
     {
       "wave": 2,
@@ -417,5 +421,16 @@
       "source": "rosetta COMPETITORS"
     }
   ],
-  "loops": []
+  "loops": [
+    {
+      "id": "pinakes-main",
+      "status": "active",
+      "item": "fix-ci-engine-job",
+      "harness": "claude-code",
+      "machine": "cloud session",
+      "title": "pinakes backlog and UI gauntlet",
+      "round": 1,
+      "updatedAt": "2026-12-24T09:21:15+00:00"
+    }
+  ]
 }

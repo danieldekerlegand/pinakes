@@ -17,8 +17,7 @@
 # can be pointed at the same populated graph; stop it with `npm run sidecar:down`.
 #
 # There is no sidecar container leg any more — the engine is imported in-process
-# (services/api/src/pinakes/engine/), and the `pinakes_engine` compose image does
-# not build (infra/engine.Dockerfile). `/api/graph/status`'s `sidecar` field is
+# (services/api/src/pinakes/engine/). `/api/graph/status`'s `sidecar` field is
 # the in-process corpus reader, and it is green as long as PINAKES_ENGINE_CORPUS
 # points at the same export Neo4j was loaded from — which is what graph-env.sh
 # guarantees.

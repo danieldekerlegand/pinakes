@@ -39,8 +39,8 @@ parts, not four:
 There is **no sidecar container**. The engine is imported in-process
 (`services/api/src/pinakes/engine/`), so the `sidecar: true` field in
 `/api/graph/status` means "the in-process corpus reader found a corpus", not "a container
-is up". The `pinakes_engine` compose service is unused by this bring-up and does not build
-(see the note atop `infra/engine.Dockerfile`) — do not add it back to the path.
+is up". The `pinakes_engine` compose service is unused by this bring-up —
+do not add it back to the path.
 
 ---
 

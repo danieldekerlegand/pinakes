@@ -69,8 +69,8 @@ Closing these needs upstream work in agora, not in pinakes: a TSV→graph **pars
 agora:60 is complete and retired, so that is a *new* agora story rather than a pending
 decision — do not re-derive it by hand. `engine/tests/test_engine_surface.py` pins the eight
 renderers and one row per missing capability; it fails the day any of them lands and names
-what became completable. `engine/tests/test_engine_packaging.py` does the same for the
-macOS-only wheel that blocks the sidecar image.
+what became completable. *(The macOS-only wheel that used to block the sidecar image is
+resolved: Linux wheels are vendored since 2026-12-24.)*
 
 ## TSV read-only mode
 

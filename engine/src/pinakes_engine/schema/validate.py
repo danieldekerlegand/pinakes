@@ -1,7 +1,7 @@
 """Validate node/edge TSV files before they are imported or exported.
 
-TSV is the portable store projection (``docs/data-model.md``), so a malformed file must be
-caught *here* rather than corrupting a Neo4j import or a Datalog projection
+TSV is the portable store projection (``docs/data-model.md``), so a malformed file must
+be caught *here* rather than corrupting a Neo4j import or a Datalog projection
 downstream. This module reads every ``*.tsv`` file in a directory and checks the
 invariants the data model guarantees:
 

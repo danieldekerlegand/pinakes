@@ -16,8 +16,7 @@
 # There is no sidecar leg: since the cutover the engine is imported IN-PROCESS by
 # the service (services/api/src/pinakes/engine/), so `/api/graph/status`'s
 # `sidecar: true` means "the in-process corpus is readable", not "a container is
-# up". The `pinakes_engine` compose service is not needed (and does not build —
-# see infra/engine.Dockerfile).
+# up". The `pinakes_engine` compose service is not needed.
 #
 # Env: PINAKES_ENGINE_CORPUS, NEO4J_* (see scripts/graph-env.sh),
 #      PINAKES_FORCE_EXPORT=1 to rebuild the export even when it exists,

@@ -495,12 +495,10 @@ reaches it — and it sits there as a standalone explorer. Neo4j sits behind the
 profile (it is heavy): `docker compose -f infra/docker-compose.yml --profile graph up -d`, or
 `up -d neo4j`. Verify with the Neo4j browser at `http://localhost:7474`.
 
-> ⚠️ **The `pinakes_engine` image does not build** — the embedded agora translation
-> engine is vendored as a macOS/arm64-only wheel that `pip` cannot install into a linux image.
-> The full reasoning is at the top of [`infra/engine.Dockerfile`](../../infra/engine.Dockerfile); unblocking it
-> needs a portable artifact from `agora:60`. Nothing on the app path depends on it. `npm run
-> sidecar:up` (still in `package.json`) tries to build it and therefore fails; use
-> `graph:up` / `dev:full`, which do not.
+> **The `pinakes_engine` image builds again (2026-12-24).** It was blocked while the embedded
+> agora translation engine was vendored only as a macOS/arm64 wheel; `engine/vendor/` now
+> carries Linux wheels too. Nothing on the app path depends on the image: use `graph:up` /
+> `dev:full` for the app, and `npm run sidecar:up` for the standalone explorer.
 
 ### Production deployment
 

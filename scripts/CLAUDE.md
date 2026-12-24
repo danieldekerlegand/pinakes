@@ -163,8 +163,7 @@ corpus data. Full runbook: [`docs/runbooks/populated-graph-runbook.md`](../docs/
   then `npm run build && npm start`.
 - **There is NO sidecar container leg.** The engine is imported in-process, so
   `/api/graph/status`'s `sidecar` field means "the in-process corpus reader found a corpus".
-  The `pinakes_engine` compose service is unused here and does not build. The old
-  `dev-full.sh` started it with `--build` and therefore could not complete.
+  The `pinakes_engine` compose service (the standalone explorer) is unused here.
 - **GOTCHA — `neo4j/pinakes` is 7 characters and neo4j:5 requires 8.** The container exits
   **70** on a fresh volume ("A password must be at least 8 characters"), so
   `infra/docker-compose.yml` sets `NEO4J_dbms_security_auth__minimum__password__length: "4"`

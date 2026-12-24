@@ -11,10 +11,6 @@
 # already (`npm run sidecar:up`, `scripts/dev-full.sh`); a `cd infra && docker compose
 # up` would mount the wrong tree.
 #
-# ⚠️ The `pinakes_engine` image does NOT build today — see the packaging note at the
-# top of infra/engine.Dockerfile. Everything the app does degrades gracefully without it
-# (docs/explanation/engine-integration.md §10b), so `npm start` is unaffected.
-#
 #   docker compose -f infra/docker-compose.yml up -d neo4j
 #                                                       # the graph only
 #   docker compose -f infra/docker-compose.yml --profile graph up -d
@@ -51,6 +47,10 @@ services:
       # build context, so pointing outside `context` is fine.
       context: ../engine
       dockerfile: ../infra/engine.Dockerfile
+      # The generated contract bindings live outside `context`; the Dockerfile copies
+      # them from this named context.
+      additional_contexts:
+        contracts: ../contracts/python
     ports:
       - "8800:8800"
     environment:

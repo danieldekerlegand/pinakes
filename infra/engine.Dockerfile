@@ -3,30 +3,15 @@
 # Its build CONTEXT is `../engine`, not this directory — every COPY below is relative
 # to the engine package root.
 #
-# ---------------------------------------------------------------------------
-# ⚠️ KNOWN BROKEN — this image does not build. Blocked upstream on agora:60.
-# ---------------------------------------------------------------------------
-# `pyproject.toml` declares `translation-py` (the embedded agora translation engine)
-# as a real runtime dependency, resolved for local dev from a prebuilt wheel under
-# `vendor/` via `[tool.uv.sources]`. Neither half of that survives into this image:
-#
-#   1. `[tool.uv.sources]` is a **uv-only** mechanism. The `pip install` below does
-#      not read it, so pip resolves `translation-py` against PyPI, where it does not
-#      exist. Copying `vendor/` and adding `--find-links vendor` fixes only this half.
-#   2. The vendored wheel is `translation_py-0.1.0-cp39-abi3-macosx_11_0_arm64.whl` —
-#      **macOS/arm64 only**. This image is `linux`, so no tag matches it regardless of
-#      how pip is pointed at the file. agora:60 ships no linux wheel and no sdist, and
-#      the crate source is not vendored here, so the wheel cannot be rebuilt in-image.
-#
-# Unblocking needs a portable artifact from agora (manylinux wheels, or an sdist plus
-# a Rust build stage). Do NOT "fix" this by demoting `translation-py` to an optional
-# extra: the guarded-import policy in `pinakes_engine.translation` deliberately has no
-# silent fallback, and the dependency being real is what makes that guard meaningful.
-#
-# Impact is contained: the sidecar is optional at runtime. Every `/api/graph/*` route
-# answers 503 `{ available:false }` and the graph UI disables with a tooltip when it is
-# absent (docs/explanation/engine-integration.md §10b), and `pinakes_engine serve` still runs
-# fine outside Docker from a `uv sync`'d checkout.
+# Two of the package's dependencies are not on PyPI, and `pip` does not read the
+# uv-only `[tool.uv.sources]` table that resolves them in a checkout, so the
+# install below is handed both explicitly:
+#   - `translation-py` (the embedded agora translation engine): prebuilt wheels in
+#     `vendor/`; pip picks the one matching the image's platform.
+#   - `pinakes-contracts` (the generated contract bindings): the `contracts` named
+#     build context, `contracts/python` in this repo.
+# Do NOT demote `translation-py` to an optional extra to simplify this: the
+# guarded import in `pinakes_engine.translation` deliberately has no fallback.
 
 # ---------------------------------------------------------------------------
 # Stage 1 — build Soufflé from source. Debian (this image's base) has no
@@ -65,9 +50,12 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 COPY --from=souffle-build /usr/local/bin/souffle /usr/local/bin/souffle
 
 # Install the package with the GUI (FastAPI/uvicorn) and Neo4j extras.
-COPY pyproject.toml README.md ./
+# PLAN.md is the package's declared `readme`, so the build backend requires it.
+COPY pyproject.toml PLAN.md ./
 COPY src ./src
-RUN pip install --no-cache-dir ".[gui,neo4j]"
+COPY vendor ./vendor
+COPY --from=contracts . /contracts
+RUN pip install --no-cache-dir --find-links vendor /contracts ".[gui,neo4j]"
 
 # Bundle the fixture corpus so `serve` works out of the box with no network fetch.
 # Override CORPUS (and mount a real corpus) to serve a built dataset instead.

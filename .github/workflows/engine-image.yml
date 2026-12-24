@@ -1,0 +1,31 @@
+name: engine-image
+
+# Builds the standalone explorer image (infra/engine.Dockerfile) and checks that it
+# serves. Compiling Soufflé takes minutes, so this runs only when an input to the
+# image changes.
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - infra/engine.Dockerfile
+      - infra/docker-compose.yml
+      - engine/pyproject.toml
+      - engine/vendor/**
+      - contracts/python/pyproject.toml
+      - .github/workflows/engine-image.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the image
+        run: docker compose -f infra/docker-compose.yml build pinakes_engine
+      - name: Start it and wait for its healthcheck
+        run: docker compose -f infra/docker-compose.yml up -d --wait pinakes_engine
+      - name: Both logic engines run inside it
+        run: docker compose -f infra/docker-compose.yml exec -T pinakes_engine sh -c "swipl --version && souffle --version"
+      - name: Container logs on failure
+        if: ${{ failure() }}
+        run: docker compose -f infra/docker-compose.yml logs

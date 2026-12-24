@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**5 of 45 items done** — 31 todo · 1 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-23 23:30.*
+**5 of 45 items done** — 27 todo · 5 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-24 09:21.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="5 of 45 items done">
 
@@ -24,7 +24,9 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 ### Where things stand
 
-*No loop is running on this repo.* Next up: fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.
+| Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
+|---|---|---|---|---|---|---|
+| pinakes backlog and UI gauntlet | ▶ active | `fix-ci-engine-job` | 1 | claude-code · cloud session | 2026-12-24 09:21 |  |
 
 **Waiting on the operator:** `op-gemini-generators` Delete or fence the Gemini generators that overwrite the corpus · `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
 
@@ -55,10 +57,10 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 1 | `op-wikibase-ops` | Where Wikibase runs and the MariaDB backup schedule | decision | unblock | D4B §6 |
 | 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora | decision | replace | routers/translate.py |
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
-| 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve | todo | fix | CI run 34664323780 |
-| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2) | todo | fix | CI |
-| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots | todo | fix | .github/workflows/e2e.yml |
-| 2 | `fix-ci-node24` | Move Actions off deprecated Node 20 | todo | fix | CI annotations |
+| 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* | in-progress | fix | CI run 34664323780 |
+| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* | in-progress | fix | CI |
+| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* | in-progress | fix | .github/workflows/e2e.yml |
+| 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* | in-progress | fix | CI annotations |
 | 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Waits on op-gemini-generators for delete vs fence* | todo | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
@@ -159,16 +161,12 @@ tooltip. See the runbook below to enable it.
 **Engine-container status.** *(Corrected 2026-09-03 — this section used to describe the
 `/api/graph/*` routes as sidecar-backed and therefore degraded. They are not: the engine is
 imported **in-process**, so search / metrics / datalog / cypher answer from this process with
-no second service running. The only thing the container's failure to build actually blocks is
-running the engine's own standalone explorer under Docker.)*
+no second service running.)*
 
-The `pinakes_engine` **Docker image** does not build: the embedded agora translation engine is
-vendored as a macOS/arm64-only wheel, so the linux image is blocked until `agora:60` ships a
-portable artifact (full reasoning at the top of
-[`infra/engine.Dockerfile`](./infra/engine.Dockerfile)). Nothing on the app path depends on it —
-`npm run graph:up` / `dev:full` bring up **Neo4j only**, which is the whole graph dependency.
-`npm run sidecar:up` still tries to build the image and therefore fails. The engine's standalone
-explorer runs fine outside Docker: `cd engine && uv sync --all-extras && uv run pinakes_engine
+The `pinakes_engine` **Docker image** ([`infra/engine.Dockerfile`](./infra/engine.Dockerfile),
+`npm run sidecar:up`) is the engine's standalone explorer. Nothing on the app path depends on
+it — `npm run graph:up` / `dev:full` bring up **Neo4j only**, which is the whole graph
+dependency. The explorer also runs outside Docker: `cd engine && uv sync --all-extras && uv run pinakes_engine
 serve <corpus> --port 8800`. Nothing in this repo dials that port.
 
 ## Documentation
