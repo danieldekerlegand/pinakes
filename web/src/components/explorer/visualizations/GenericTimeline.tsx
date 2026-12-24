@@ -1,41 +1,26 @@
 import { useMemo, useState } from "react";
-import type { VisualizationProps } from "@/lib/visualization/adapters/types";
+import { NO_GROUP, type VisualizationProps } from "@/lib/visualization/adapters/types";
 
 const MARGIN = { top: 24, right: 24, bottom: 32, left: 140 };
 const ROW_HEIGHT = 18;
 const MIN_BAR_WIDTH = 4;
-const GROUP_COLORS = [
-  "#2563eb",
-  "#dc2626",
-  "#16a34a",
-  "#ca8a04",
-  "#7c3aed",
-  "#db2777",
-  "#0891b2",
-  "#ea580c",
-  "#65a30d",
-  "#4f46e5",
-  "#c026d3",
-  "#0d9488",
-];
 
 function formatYear(year: number): string {
   if (year < 0) return `${Math.abs(year)} BCE`;
   return `${year} CE`;
 }
 
-export default function GenericTimeline({ projections, onSelect }: VisualizationProps) {
+export default function GenericTimeline({ projections, colorOf, onSelect }: VisualizationProps) {
   const items = projections.temporal ?? [];
   const [hoverId, setHoverId] = useState<string | null>(null);
 
-  const { rows, minYear, maxYear, groupOrder, colorForGroup } = useMemo(() => {
+  const { rows, minYear, maxYear, groupOrder } = useMemo(() => {
     if (items.length === 0) {
       return {
         rows: [],
         minYear: 0,
         maxYear: 0,
         groupOrder: [] as string[],
-        colorForGroup: (_: string) => GROUP_COLORS[0],
       };
     }
     const ys = items.flatMap((i) => [i.startYear, i.endYear ?? i.startYear]);
@@ -43,14 +28,12 @@ export default function GenericTimeline({ projections, onSelect }: Visualization
     const max = Math.max(...ys);
     const groups = new Map<string, typeof items>();
     for (const item of items) {
-      const key = item.group ?? "Other";
+      const key = item.group ?? NO_GROUP;
       const list = groups.get(key);
       if (list) list.push(item);
       else groups.set(key, [item]);
     }
     const order = Array.from(groups.keys()).sort();
-    const colorByGroup = new Map<string, string>();
-    order.forEach((g, i) => colorByGroup.set(g, GROUP_COLORS[i % GROUP_COLORS.length]));
     const rowList: Array<{ group: string; rowIndex: number; item: (typeof items)[number] }> = [];
     let rowIndex = 0;
     for (const group of order) {
@@ -64,7 +47,6 @@ export default function GenericTimeline({ projections, onSelect }: Visualization
       minYear: min,
       maxYear: max,
       groupOrder: order,
-      colorForGroup: (g: string) => colorByGroup.get(g) ?? GROUP_COLORS[0],
     };
   }, [items]);
 
@@ -95,7 +77,7 @@ export default function GenericTimeline({ projections, onSelect }: Visualization
             <span key={g} className="inline-flex items-center gap-1 text-gray-700">
               <span
                 className="inline-block w-2.5 h-2.5 rounded-sm"
-                style={{ backgroundColor: colorForGroup(g) }}
+                style={{ backgroundColor: colorOf(g) }}
                 aria-hidden="true"
               />
               {g}
@@ -131,7 +113,7 @@ export default function GenericTimeline({ projections, onSelect }: Visualization
           const x2 = Math.max(x1 + MIN_BAR_WIDTH, yearToX(end));
           const y = MARGIN.top + rowIndex * ROW_HEIGHT;
           const active = hoverId === item.id;
-          const fill = colorForGroup(group);
+          const fill = colorOf(group);
           return (
             <g
               key={item.id}

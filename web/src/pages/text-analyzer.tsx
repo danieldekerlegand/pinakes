@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { paletteColor } from "@/lib/visualization/color-theme";
 import type { Language } from "@contracts/types";
 
 const ORIGIN_COLORS = [
@@ -75,36 +76,9 @@ interface CompareResult {
   };
 }
 
-/**
- * Build a synchronized color map for comparison mode.
- * Both analyses use the same color for the same origin language.
- */
-function buildSyncedColorMap(originsA: OriginEntry[], originsB: OriginEntry[]): Record<string, string> {
-  const map: Record<string, string> = {};
-  let colorIdx = 0;
-  const allLanguages: string[] = [];
-  originsA.forEach((o) => {
-    if (!allLanguages.includes(o.language)) allLanguages.push(o.language);
-  });
-  originsB.forEach((o) => {
-    if (!allLanguages.includes(o.language)) allLanguages.push(o.language);
-  });
-  allLanguages.forEach((lang) => {
-    map[lang] = ORIGIN_COLORS[colorIdx % ORIGIN_COLORS.length];
-    colorIdx++;
-  });
-  return map;
-}
-
-/**
- * Build a map from origin language code to its color from the chart.
- */
+/** A language keeps its colour whatever its share, so two texts can be compared. */
 function buildOriginColorMap(origins: OriginEntry[]): Record<string, string> {
-  const map: Record<string, string> = {};
-  origins.forEach((origin, index) => {
-    map[origin.language] = ORIGIN_COLORS[index % ORIGIN_COLORS.length];
-  });
-  return map;
+  return Object.fromEntries(origins.map(({ language }) => [language, paletteColor(language, ORIGIN_COLORS)]));
 }
 
 /**
@@ -508,10 +482,10 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
                           }}
                           style={{ cursor: "pointer" }}
                         >
-                          {analysisMutation.data.origins.map((_, index) => (
+                          {analysisMutation.data.origins.map(({ language }) => (
                             <Cell
-                              key={index}
-                              fill={ORIGIN_COLORS[index % ORIGIN_COLORS.length]}
+                              key={language}
+                              fill={paletteColor(language, ORIGIN_COLORS)}
                             />
                           ))}
                         </Pie>
@@ -548,7 +522,7 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
                           <div className="flex items-center gap-2">
                             <div
                               className="w-3 h-3 rounded-sm shrink-0"
-                              style={{ backgroundColor: ORIGIN_COLORS[index % ORIGIN_COLORS.length] }}
+                              style={{ backgroundColor: paletteColor(origin.language, ORIGIN_COLORS) }}
                             />
                             <span className="font-medium">{origin.languageName}</span>
                             <span className="text-sm text-muted-foreground">
@@ -665,7 +639,7 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
 
               {compareMutation.data && (() => {
                 const { analysisA: resA, analysisB: resB, comparison } = compareMutation.data;
-                const syncedColors = buildSyncedColorMap(resA.origins, resB.origins);
+                const syncedColors = buildOriginColorMap([...resA.origins, ...resB.origins]);
 
                 return (
                   <div className="space-y-6 pt-4 border-t">

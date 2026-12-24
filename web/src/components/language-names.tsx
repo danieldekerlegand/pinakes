@@ -11,8 +11,12 @@ const SOURCES = {
   family: '/api/language-families/tree',
 } as const;
 
+/** The standard name of an ISO 639 code: `ja` reads "Japanese". */
+const codeNames = new Intl.DisplayNames('en', { type: 'language' });
+
 /** What a record calls a language the corpus has no row for: `ancient-greek` reads "Ancient Greek". */
 export function unmatchedName(ref: string): string {
+  if (/^[a-z]{2,3}$/.test(ref)) return codeNames.of(ref) ?? ref;
   if (ref.length <= 3 || /\s/.test(ref)) return ref;
   return ref.replace(/[-_]+/g, ' ').replace(/(^|\s)\p{Ll}/gu, (letter) => letter.toUpperCase());
 }

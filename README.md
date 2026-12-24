@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**25 of 83 items done** — 17 todo · 19 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 25 done. *Updated 2026-12-24 22:48.*
+**25 of 83 items done** — 17 todo · 19 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 25 done. *Updated 2026-12-24 23:10.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="25 of 83 items done">
 
@@ -116,7 +116,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-responsive-a11y` | Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle) | todo | feature | rosetta gauntlet-loops/pinakes.md |
 | 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging | todo | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
-| 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs code from another site, and a browser test holds it. The script from replit.com and 25 unused web fonts are gone; the 3D map's terrain worker is served by the app.* | in-progress | fix | found by pinakes-main |
+| 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs a script or fetches a font from another site, held by a browser test. Built: the terrain worker ships with the app.* | in-progress | fix | found by pinakes-main |
 | 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide | todo | fix | found by pinakes-main |
 | 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup | todo | fix | found by pinakes-main |
 | 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family | todo | feature | found by pinakes-main |

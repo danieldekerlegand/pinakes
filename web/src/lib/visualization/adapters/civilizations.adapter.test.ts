@@ -79,9 +79,9 @@ describe("civilizationsAdapter", () => {
     // Only the boundary-bearing Minoan civ has a real centroid.
     expect(p.spatial).toHaveLength(1);
     expect(p.spatial?.[0].id).toBe("minoan");
-    // Mean of the 5 ring vertices (incl. the duplicated closing point).
-    expect(p.spatial?.[0].lat).toBeCloseTo(35.4, 1);
-    expect(p.spatial?.[0].lng).toBeCloseTo(24.8, 1);
+    // The middle of the box: the closing point is not counted twice.
+    expect(p.spatial?.[0].lat).toBeCloseTo(35.5, 1);
+    expect(p.spatial?.[0].lng).toBeCloseTo(25, 1);
   });
 
   it("filters by search query and political-structure facet", () => {

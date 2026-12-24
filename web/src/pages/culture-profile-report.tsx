@@ -7,6 +7,7 @@ import {
   REPORT_CSS,
   type ReportSocioCulturalSummary,
 } from "@/lib/culture-profile-report";
+import { unmatchedName } from "@/components/language-names";
 
 interface EntityMedia {
   assets?: Array<{
@@ -24,7 +25,8 @@ type Named = { id: string; name?: string };
 /** The records a profile names by id alone, from the list each is served in. */
 async function namedRecords(path: string, key: string): Promise<Map<string, string>> {
   const res = await fetch(`/api/${path}`);
-  const rows: Named[] = res.ok ? (await res.json())[key] ?? [] : [];
+  if (!res.ok) throw new Error(`Could not load ${path}`);
+  const rows: Named[] = (await res.json())[key] ?? [];
   return new Map(rows.map((row) => [row.id, row.name ?? row.id]));
 }
 
@@ -54,7 +56,7 @@ export default function CultureProfileReportPage() {
     },
   });
 
-  const { data: names, isLoading: namesLoading } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[] }>({
+  const { data: names, isLoading: namesLoading, isError: namesFailed } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[] }>({
     queryKey: ["/api/culture-profiles", cultureId, "socio-cultural"],
     enabled: !!profile,
     queryFn: async () => {
@@ -67,15 +69,19 @@ export default function CultureProfileReportPage() {
         namedRecords("cuisines", "cuisines"),
         namedRecords("settlements", "settlements"),
       ]);
-      const served: ReportSocioCulturalSummary = res.ok ? await res.json() : {};
+      if (!res.ok) throw new Error("Could not load what the profile lists");
+      const served: ReportSocioCulturalSummary = await res.json();
+      // What the service has no record of is still part of the profile.
+      const listed = (rows: Named[] | undefined, ids: string[] | undefined, spell?: (id: string) => string) =>
+        (ids ?? []).map((id) => ({ id, name: rows?.find((row) => row.id === id)?.name ?? spell?.(id) }));
       const named = (names: Map<string, string>, ids?: string[]) =>
         (ids ?? []).map((id) => ({ id, name: names.get(id) }));
       const cuisine = profile!.associatedCuisineId;
       return {
         summary: {
-          languages: served.languages,
-          religions: served.religions,
-          writingSystems: served.writingSystems,
+          languages: listed(served.languages, profile!.associatedLanguageIds, unmatchedName),
+          religions: listed(served.religions, profile!.associatedReligionIds),
+          writingSystems: listed(served.writingSystems, profile!.associatedWritingSystemIds),
           artTraditions: named(art, profile!.associatedArtTraditionIds),
           musicTraditions: named(music, profile!.associatedMusicTraditionIds),
           architecturalStyles: named(architecture, profile!.associatedArchitecturalStyleIds),
@@ -132,6 +138,11 @@ export default function CultureProfileReportPage() {
   return (
     <>
       <style>{REPORT_CSS}</style>
+      {namesFailed && (
+        <p role="alert" className="p-4 text-center text-red-600">
+          Some of what this culture lists could not be loaded. Reload the page to see every name.
+        </p>
+      )}
       <div
         data-testid="culture-profile-report"
         dangerouslySetInnerHTML={{

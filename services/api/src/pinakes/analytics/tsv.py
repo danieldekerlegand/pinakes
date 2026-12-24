@@ -154,6 +154,9 @@ GROUP_CODES = {
     **dict.fromkeys(("ara", "ar"), "arabic"),
     "ber": "berber",
     "cel": "celtic",
+    "map": "austronesian",
+    "nub": "nubian",
+    "aus": "aboriginal-australian",
 }
 
 #: Codes of one language whose record is filed under another.

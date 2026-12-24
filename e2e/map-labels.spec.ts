@@ -5,8 +5,9 @@ const clipped = (page: Page) =>
   page.locator(".map-labels-svg textPath").evaluateAll((paths) =>
     (paths as SVGTextPathElement[])
       .filter((p) => {
-        const along = document.querySelector<SVGPathElement>(p.getAttribute("href")!.replace(/^#(.*)$/, (_, id) => `#${CSS.escape(id)}`))!;
-        return p.getComputedTextLength() > along.getTotalLength();
+        // A name may be redrawn between the two reads.
+        const along = document.querySelector<SVGPathElement>(p.getAttribute("href")!.replace(/^#(.*)$/, (_, id) => `#${CSS.escape(id)}`));
+        return along && p.getComputedTextLength() > along.getTotalLength();
       })
       .map((p) => p.textContent),
   );
@@ -56,3 +57,30 @@ for (const year of [100, 1500, 1900]) {
     expect(seen).toBeGreaterThan(5);
   });
 }
+
+test("a name stays on its region when the map is dragged", async ({ page }) => {
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await expect(page.locator(".leaflet-overlay-pane path.leaflet-interactive").first()).toBeAttached({ timeout: 30_000 });
+  for (let zoom = 0; zoom < 2; zoom++) {
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.waitForTimeout(700);
+  }
+  const name = page.locator(".map-labels-svg text:not([fill=none])").first();
+  const region = page.locator(".leaflet-overlay-pane path.leaflet-interactive").first();
+  await expect(name).toBeAttached({ timeout: 30_000 });
+  await page.waitForTimeout(700);
+  const apart = async () => {
+    const [a, b] = [(await name.boundingBox())!, (await region.boundingBox())!];
+    return { x: a.x - b.x, y: a.y - b.y, at: b.x };
+  };
+  const before = await apart();
+  const box = (await page.locator(".leaflet-container").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2 + 20, { steps: 6 });
+  const during = await apart();
+  await page.mouse.up();
+  expect(Math.abs(during.at - before.at)).toBeGreaterThan(30);
+  expect(Math.abs(during.x - before.x)).toBeLessThan(2);
+  expect(Math.abs(during.y - before.y)).toBeLessThan(2);
+});

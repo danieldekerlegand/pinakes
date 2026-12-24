@@ -110,10 +110,15 @@ export interface DatasetAdapter<TRaw = unknown> {
   filterableFacets?: ReadonlyArray<FilterableFacet>;
 }
 
+/** The group of a record that names none. */
+export const NO_GROUP = "Other";
+
 export interface VisualizationProps {
   projections: DimensionProjections;
   state: VisualizationState;
   searchQuery?: string;
+  /** A group's colour, the same whatever is filtered out. */
+  colorOf: (group?: string) => string;
   onSelect?: (id: string, payload: unknown) => void;
 }
 

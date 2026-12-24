@@ -8,7 +8,8 @@ import {
   getVisualization,
 } from "@/lib/visualization/adapters/registry";
 import { compatibleVisualizations } from "@/lib/visualization/adapters/compatibility";
-import type { DetailDescriptor } from "@/lib/visualization/adapters/types";
+import { NO_GROUP, type DetailDescriptor } from "@/lib/visualization/adapters/types";
+import { groupColors } from "@/lib/visualization/color-theme";
 import { ProvenanceList } from "@/components/graph/Provenance";
 import { DatasetVisualizationPicker } from "./DatasetVisualizationPicker";
 
@@ -223,6 +224,16 @@ export default function UnifiedExplorer({
   };
 
   const Component = viz?.Component;
+  const dimension = viz?.required[0];
+  const colorOf = useMemo(() => {
+    const all = rawData ? adapter.project(adapter.unwrap(rawData), {}) : {};
+    const groups =
+      dimension === "temporal" ? all.temporal?.map((item) => item.group)
+      : dimension === "spatial" ? all.spatial?.map((item) => item.region)
+      : all.relational?.nodes.map((node) => node.group);
+    const color = groupColors((groups ?? []).map((group) => group ?? NO_GROUP));
+    return (group = NO_GROUP) => color(group);
+  }, [rawData, adapter, dimension]);
 
   return (
     <div className="h-full flex flex-col bg-gray-50">
@@ -303,6 +314,7 @@ export default function UnifiedExplorer({
                 projections={projections}
                 state={state}
                 searchQuery={searchQuery}
+                colorOf={colorOf}
                 onSelect={handleSelect}
               />
             </Suspense>

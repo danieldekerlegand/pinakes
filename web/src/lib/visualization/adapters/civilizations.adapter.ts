@@ -1,4 +1,5 @@
 import type { Provenance } from "@/lib/graph/provenance";
+import { centroidFromGeometry } from "@/lib/visualization/density-heatmap-utils";
 import { formatTimePeriod } from "@/lib/visualization/geospatial-transformers";
 import type {
   DatasetAdapter,
@@ -55,40 +56,6 @@ interface CivilizationFeatureRaw {
     coordinates: Ring[] | Ring[][];
   } | null;
   properties: CivilizationProps;
-}
-
-/** Exterior rings of a Polygon/MultiPolygon geometry, flattened to one list. */
-function exteriorRings(geometry: CivilizationFeatureRaw["geometry"]): Ring[] {
-  if (!geometry) return [];
-  if (geometry.type === "Polygon") {
-    const ring = (geometry.coordinates as Ring[])[0];
-    return ring ? [ring] : [];
-  }
-  // MultiPolygon: first ring of each polygon.
-  return (geometry.coordinates as Ring[][])
-    .map((poly) => poly[0])
-    .filter((r): r is Ring => Array.isArray(r) && r.length > 0);
-}
-
-/** Centroid (mean vertex) of a geometry's exterior rings, or null when empty. */
-function centroid(
-  geometry: CivilizationFeatureRaw["geometry"],
-): { lat: number; lng: number } | null {
-  const rings = exteriorRings(geometry);
-  let sumLat = 0;
-  let sumLng = 0;
-  let n = 0;
-  for (const ring of rings) {
-    for (const [lng, lat] of ring) {
-      if (Number.isFinite(lng) && Number.isFinite(lat)) {
-        sumLng += lng;
-        sumLat += lat;
-        n += 1;
-      }
-    }
-  }
-  if (n === 0) return null;
-  return { lat: sumLat / n, lng: sumLng / n };
 }
 
 function matchesQuery(c: CivilizationProps, q: string): boolean {
@@ -154,7 +121,7 @@ function project(
     }));
 
   const spatial: SpatialItem[] = filtered.flatMap((f) => {
-    const c = centroid(f.geometry);
+    const c = f.geometry && centroidFromGeometry(f.geometry);
     if (!c) return [];
     return [
       {

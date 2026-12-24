@@ -99,15 +99,19 @@ Full text in [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md) → *"What is deliberately N
 
 ### The surfaces that were unit-tested only
 
-Until 2026-12-24 twenty-one surfaces had no browser test. `e2e/surfaces.spec.ts` covers
-nineteen of them, `map-data-notice.spec.ts` the 3D map and `ai-review.spec.ts` AI review.
-Each test compares the page with what the service returned, apart from these:
+Until 2026-12-24 the surfaces that only unit tests reached had no browser test.
+`e2e/surfaces.spec.ts` covers them, with `map-data-notice.spec.ts` for the 3D map and
+`ai-review.spec.ts` for AI review. Each test compares the page with what the service
+returned, apart from these:
 
 | Surface | What its test leaves out |
 |---|---|
 | Timeline, network | which marks are drawn beyond the ones it names; their labels print over each other (`ui-timeline-labels`) |
 | Contribute, advanced tools | that the form opens; nothing is submitted, and a query needs the graph |
 | Scraper | counts only; no job is started |
+| AI review | the draft is made up by the test, because the queue is normally empty |
+| Culture reports | named examples and the absence of ids; not every name against its record |
+| A language's own address | one language, by fixed text |
 
 ## What the browser run actually caught
 

@@ -3,7 +3,7 @@ import { DeckGL } from "@deck.gl/react";
 import { ColumnLayer } from "@deck.gl/layers";
 import { TileLayer } from "@deck.gl/geo-layers";
 import { BitmapLayer } from "@deck.gl/layers";
-import type { VisualizationProps } from "@/lib/visualization/adapters/types";
+import { NO_GROUP, type VisualizationProps } from "@/lib/visualization/adapters/types";
 
 interface ColumnDatum {
   id: string;
@@ -15,20 +15,8 @@ interface ColumnDatum {
   payload: unknown;
 }
 
-const PALETTE: Array<[number, number, number]> = [
-  [37, 99, 235],
-  [220, 38, 38],
-  [22, 163, 74],
-  [202, 138, 4],
-  [124, 58, 237],
-  [219, 39, 119],
-  [8, 145, 178],
-  [234, 88, 12],
-  [101, 163, 13],
-  [79, 70, 229],
-  [192, 38, 211],
-  [13, 148, 136],
-];
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 
 const INITIAL_VIEW = {
   longitude: 0,
@@ -40,7 +28,7 @@ const INITIAL_VIEW = {
 
 const HEIGHT_METERS = 800_000; // tallest column when normalized magnitude = 1
 
-export default function GenericMap3D({ projections, onSelect }: VisualizationProps) {
+export default function GenericMap3D({ projections, colorOf, onSelect }: VisualizationProps) {
   const items = projections.spatial ?? [];
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewState, setViewState] = useState(INITIAL_VIEW);
@@ -48,26 +36,16 @@ export default function GenericMap3D({ projections, onSelect }: VisualizationPro
   const data: ColumnDatum[] = useMemo(() => {
     if (items.length === 0) return [];
     const maxMag = items.reduce((m, i) => Math.max(m, i.magnitude ?? 1), 1);
-    const groupColor = new Map<string, [number, number, number]>();
-    let i = 0;
-    const colorFor = (group: string) => {
-      const cached = groupColor.get(group);
-      if (cached) return cached;
-      const color = PALETTE[i % PALETTE.length];
-      i += 1;
-      groupColor.set(group, color);
-      return color;
-    };
     return items.map((item) => ({
       id: item.id,
       label: item.label,
       position: [item.lng, item.lat] as [number, number],
       height: ((item.magnitude ?? 1) / maxMag) * HEIGHT_METERS,
-      color: colorFor(item.region ?? "Other"),
-      group: item.region ?? "Other",
+      color: rgb(colorOf(item.region ?? NO_GROUP)),
+      group: item.region ?? NO_GROUP,
       payload: item.payload,
     }));
-  }, [items]);
+  }, [items, colorOf]);
 
   // Frame the data on first load
   useEffect(() => {

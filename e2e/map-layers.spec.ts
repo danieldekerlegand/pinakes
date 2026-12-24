@@ -41,7 +41,7 @@ const PANELS: [type: string, layer: string, endpoint: string][] = [
 
 for (const [type, layer, endpoint] of PANELS) {
   test(`the ${type} panel on ${layer} describes a real record`, async ({ page, request }) => {
-    const body = await (await request.get(endpoint)).json();
+    const body = await (await request.get(endpoint, { maxRetries: 2 })).json();
     const records = Object.values(body).find(Array.isArray) as any[];
     // Kinship systems take their place from their languages.
     const placed = records.filter((r) => r.geometry ?? r.coordinates ?? r.originCoordinates ?? r.proposedCoordinates);

@@ -402,6 +402,19 @@ export function paletteColor(key: string, palette: readonly string[]): string {
   return palette[hashIndex(key, palette.length)];
 }
 
+/**
+ * Colours for the groups of a whole dataset, given one name per record. The largest groups
+ * get a colour each and the rest share a grey, so no two that differ look the same.
+ * Pass every record, not the ones on screen, or a filter would change the colours.
+ */
+export function groupColors(groups: string[]): (group: string) => string {
+  const sizes = new Map<string, number>();
+  for (const group of groups) sizes.set(group, (sizes.get(group) ?? 0) + 1);
+  const largest = [...sizes.keys()].sort((a, b) => sizes.get(b)! - sizes.get(a)! || a.localeCompare(b));
+  const colors = new Map(largest.slice(0, CORE_PALETTE.length).map((group, i) => [group, CORE_PALETTE[i]]));
+  return (group) => colors.get(group) ?? INTERACTION_COLORS.defaultFallback;
+}
+
 /** Look up a domain color with a fallback */
 export function domainColor(
   map: Record<string, string>,

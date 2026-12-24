@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
-import type { VisualizationProps } from "@/lib/visualization/adapters/types";
+import { NO_GROUP, type VisualizationProps } from "@/lib/visualization/adapters/types";
 import type {
   RelationalLink,
   RelationalNode,
@@ -20,9 +20,8 @@ interface SimLink extends Omit<RelationalLink, "source" | "target"> {
   target: SimNode | string;
 }
 
-const COLORS = ["#2563eb", "#dc2626", "#16a34a", "#ca8a04", "#7c3aed", "#db2777", "#0891b2", "#ea580c"];
 
-export default function GenericNetwork({ projections, onSelect }: VisualizationProps) {
+export default function GenericNetwork({ projections, colorOf, onSelect }: VisualizationProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
@@ -37,21 +36,10 @@ export default function GenericNetwork({ projections, onSelect }: VisualizationP
     return () => ro.disconnect();
   }, []);
 
-  const { groupColor, legendGroups } = useMemo(() => {
-    const map = new Map<string, string>();
-    const order: string[] = [];
-    for (const node of projections.relational?.nodes ?? []) {
-      const key = node.group ?? "_default";
-      if (!map.has(key)) {
-        map.set(key, COLORS[order.length % COLORS.length]);
-        order.push(key);
-      }
-    }
-    return {
-      groupColor: (group: string | undefined) => map.get(group ?? "_default") ?? COLORS[0],
-      legendGroups: order,
-    };
-  }, [projections.relational]);
+  const legendGroups = useMemo(
+    () => Array.from(new Set((projections.relational?.nodes ?? []).map((node) => node.group ?? NO_GROUP))),
+    [projections.relational],
+  );
 
   useEffect(() => {
     const graph = projections.relational;
@@ -93,7 +81,7 @@ export default function GenericNetwork({ projections, onSelect }: VisualizationP
       .enter()
       .append("circle")
       .attr("r", (d) => 4 + ((d.magnitude ?? 1) / maxMag) * 8)
-      .attr("fill", (d) => groupColor(d.group))
+      .attr("fill", (d) => colorOf(d.group))
       .attr("stroke", "#fff")
       .attr("stroke-width", 1.5)
       .attr("cursor", "pointer")
@@ -131,7 +119,7 @@ export default function GenericNetwork({ projections, onSelect }: VisualizationP
     return () => {
       sim.stop();
     };
-  }, [projections.relational, size, groupColor, onSelect]);
+  }, [projections.relational, size, colorOf, onSelect]);
 
   if (!projections.relational || projections.relational.nodes.length === 0) {
     return (
@@ -150,7 +138,7 @@ export default function GenericNetwork({ projections, onSelect }: VisualizationP
             <div key={g} className="flex items-center gap-1.5 text-gray-700">
               <span
                 className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ backgroundColor: groupColor(g) }}
+                style={{ backgroundColor: colorOf(g) }}
                 aria-hidden="true"
               />
               <span className="truncate">{g === "_default" ? "Other" : g}</span>

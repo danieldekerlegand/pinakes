@@ -50,9 +50,11 @@ test("each side of a swipe shows its own year", async ({ page }) => {
   await page.getByLabel("Divider position").fill("30");
   await near(width * 0.3);
 
+  // The map draws only what is in view, which the drag has changed.
+  const inView = await shapes(page, "comparison").count();
   await page.getByRole("button", { name: "Close comparison" }).click();
   await expect(right).toHaveCount(0);
-  await expect(shapes(page, "overlay")).toHaveCount(drawn[1000]);
+  await expect(shapes(page, "overlay")).toHaveCount(inView);
   expect(await left.evaluate((el) => el.style.clipPath)).toBe("");
 });
 
@@ -118,4 +120,18 @@ test("the right side names its regions too", async ({ page }) => {
     await page.waitForTimeout(600);
   }
   expect(await named.count()).toBeGreaterThan(0);
+});
+
+test("the cut stays under the divider when the sidebar closes", async ({ page }) => {
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
+  const right = page.locator(".leaflet-comparison-pane");
+  const before = (await cut(right)).width;
+  await page.getByRole("button", { name: "Hide sidebar" }).click();
+  await expect.poll(async () => (await cut(right)).width).toBeGreaterThan(before);
+  await expect.poll(async () => {
+    const { from, to, width } = await cut(right);
+    return Math.max(Math.abs(from - width / 2), Math.abs(to - width));
+  }).toBeLessThan(3);
 });

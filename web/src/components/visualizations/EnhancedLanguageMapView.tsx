@@ -172,6 +172,17 @@ function MapFlyTo({ target }: { target: { center: [number, number]; zoom: number
   return null;
 }
 
+/** Leaflet only notices a window that changes size, not a sidebar that closes. */
+function MapSizeTracker() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Inner component that provides map view access via useMap()
 // ---------------------------------------------------------------------------
@@ -1306,6 +1317,7 @@ export function EnhancedLanguageMapView({
         keyboard={true}
       >
         <DrawnCount onChange={setDrawnCount} />
+        <MapSizeTracker />
 
         {/* Performance: track viewport bounds and zoom for culling/LOD */}
         <MapPerformanceTracker

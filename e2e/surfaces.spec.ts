@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /** Pages that had only unit tests: each must show what the service serves. */
-const json = async (request: any, path: string) => (await request.get(path)).json();
+const json = async (request: any, path: string) => (await request.get(path, { maxRetries: 2 })).json();
 
 test.beforeEach(({ page }) => {
   // The basemap and terrain hosts can be unreachable; nothing of ours may throw.
@@ -104,7 +104,7 @@ test("distance gives the figure served", async ({ page, request }) => {
   const asked = page.waitForRequest(/\/api\/linguistic-distance\/matrix/);
   await page.getByRole("button", { name: "Analyze Distances" }).click();
   const data = (await asked).postDataJSON();
-  const { matrix } = await (await request.post("/api/linguistic-distance/matrix", { data })).json();
+  const { matrix } = await (await request.post("/api/linguistic-distance/matrix", { data, maxRetries: 2 })).json();
   const [first, second] = data.languageIds;
   const distance = Array.isArray(matrix) ? matrix[0][1] : matrix[first][second];
   expect(distance).toBeGreaterThan(0);
@@ -156,27 +156,43 @@ test("verb paradigms give the forms served", async ({ page, request }) => {
   }
 });
 
-test("Mesopotamia puts older cities further left", async ({ page }) => {
+test("Mesopotamia places every city by its founding", async ({ page, request }) => {
+  const { settlements } = await json(request, "/api/settlements?region=Mesopotamia");
+  const founded = new Map<string, number>(settlements.map((s: any) => [s.name, s.foundedYear]));
   await page.goto("/mesopotamia");
-  const left = async (city: string) => (await page.getByTitle(new RegExp(`^${city} — founded`)).boundingBox())!.x;
-  await expect(page.getByTitle(/^Nineveh — founded/)).toBeVisible({ timeout: 20_000 });
-  expect(await left("Nineveh")).toBeLessThan(await left("Eridu"));
-  expect(await left("Eridu")).toBeLessThan(await left("Uruk"));
+  const bars = page.getByTitle(/ — founded/);
+  await expect(bars.first()).toBeVisible({ timeout: 20_000 });
+  const drawn = await bars.evaluateAll((els) =>
+    els.map((el) => ({ city: el.getAttribute("title")!.split(" — ")[0], x: el.getBoundingClientRect().x })));
+  expect(drawn.length).toBeGreaterThan(20);
+  const years = drawn.sort((a, b) => a.x - b.x).map(({ city }) => founded.get(city)!);
+  expect(years).toEqual([...years].sort((a, b) => a - b));
 });
 
-test("a civilization's tooltip keeps its region and its government apart", async ({ page }) => {
+test("a civilization's tooltip gives the record served", async ({ page, request }) => {
+  const { features } = await json(request, "/api/map/civilizations");
   await page.goto("/civilization-timeline");
   await expect(page.locator("svg rect").nth(3)).toBeAttached({ timeout: 20_000 });
   await page.locator("svg rect").nth(3).hover({ force: true });
   const tooltip = page.getByRole("tooltip");
-  await expect(tooltip).toContainText("Political structure:");
-  await expect(tooltip).toContainText("End:");
-  await expect(tooltip).not.toContainText(/Region:\s*(Empire|Kingdom|City-states|Federation)/);
+  const name = await tooltip.getByRole("heading").textContent();
+  const { properties: record } = features.find((f: any) => f.properties.name === name);
+  await expect(tooltip).toContainText("Type:Civilization", { ignoreCase: true });
+  await expect(tooltip).toContainText(`Political structure:${record.politicalStructure}`);
+  await expect(tooltip).toContainText(`Capital:${record.capital}`);
+  const shown = await tooltip.getByText("Population:").locator("+ span").textContent();
+  const units: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9 };
+  const people = parseFloat(shown!) * (units[shown!.slice(-1)] ?? 1);
+  expect(Math.abs(people - record.population) / record.population).toBeLessThan(0.05);
 });
 
-test("endangered dashboard says what its share leaves out", async ({ page }) => {
+test("endangered dashboard gives the share served and what it leaves out", async ({ page, request }) => {
+  const { byCategory: n, endangermentRate } = await json(request, "/api/languages/preservation");
+  const spoken = (n.living + n.endangered).toLocaleString("en-US");
   await page.goto("/endangered-languages");
-  await expect(page.getByText(/^of the \d+ spoken languages with a recorded status are endangered\. [\d,]+ have none recorded\.$/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`of the ${spoken} spoken languages with a recorded status are endangered. ${n.unknown.toLocaleString("en-US")} have none recorded.`)).toBeVisible({ timeout: 20_000 });
+  expect(endangermentRate).toBeCloseTo(n.endangered / (n.living + n.endangered), 6);
+  await expect(page.getByText(new RegExp(`^${Math.round(endangermentRate * 100)}(\\.\\d+)?%$`)).first()).toBeVisible();
 });
 
 test("a collection can be made, shared and opened by its link", async ({ page, context }) => {
@@ -211,13 +227,16 @@ test("a culture report prints names, not ids", async ({ page }) => {
 
 test("no culture report prints an id", async ({ page }) => {
   test.slow();
-  const profiles = ["ancient-egypt", "ancient-greek", "sumerian", "indus-valley", "byzantine", "tiwanaku", "persian-achaemenid"];
+  const profiles = ["ancient-egypt", "ancient-greek", "sumerian", "indus-valley", "byzantine", "tiwanaku", "edo-japan", "gaul", "lapita", "nubian"];
   for (const id of profiles) {
     await page.goto(`/culture-profile/cp-${id}/report`);
     const pills = page.getByTestId("culture-profile-report").locator(".pill-list li");
     await expect(pills.first()).toBeVisible();
     const names = await pills.allTextContents();
     expect(names.filter((name) => /^[a-z0-9]+([-_][a-z0-9]+)*$/.test(name)), id).toEqual([]);
+    // Nor a language code with its first letter raised. (Ur is a city.)
+    const languages = await page.locator("h3:text-is('Languages') + .pill-list li").allTextContents();
+    expect(languages.filter((name) => /^[A-Z][a-z]{1,2}$/.test(name)), id).toEqual([]);
   }
 });
 
@@ -291,7 +310,7 @@ test("the nearest languages are at the distance the pair view gives", async ({ p
   const { targetLanguage, nearestLanguages } = await (await answered).json();
   const { language, distance } = nearestLanguages[0];
   const data = { language1Id: targetLanguage.id, language2Id: language.id, mode: "combined" };
-  const pair = await (await request.post("/api/linguistic-distance/enhanced/pairwise", { data })).json();
+  const pair = await (await request.post("/api/linguistic-distance/enhanced/pairwise", { data, maxRetries: 2 })).json();
   expect(distance).toBeCloseTo(pair.distances.combined, 9);
   await expect(page.getByText(distance.toFixed(3)).first()).toBeVisible();
   await expect(page.getByText("Insufficient Data")).toHaveCount(0);
@@ -314,3 +333,25 @@ test("no page runs code from another site", async ({ page, baseURL }) => {
   }
   expect(foreign).toEqual([]);
 });
+
+test("a group keeps its colour in the Explorer when others are filtered out", async ({ page }) => {
+  const colour = async (query: string) => {
+    await page.goto(`/?panel=explore&ds=civilizations&viz=timeline${query}`);
+    const swatch = page.locator("span:text-is('Kingdom')").first().locator("span");
+    await expect(swatch).toBeVisible({ timeout: 20_000 });
+    return swatch.evaluate((el) => getComputedStyle(el).backgroundColor);
+  };
+  expect(await colour("&dsq=kingdom")).toBe(await colour(""));
+});
+
+for (const [name, path, api] of [
+  ["AI review", "/ai-review", "**/api/ai-review*"],
+  ["Mesopotamia", "/mesopotamia", "**/api/settlements*"],
+  ["a culture report", "/culture-profile/cp-roman/report", "**/api/music-traditions*"],
+]) {
+  test(`${name} says when its records do not load`, async ({ page }) => {
+    await page.route(api, (route) => route.fulfill({ status: 500, body: "{}" }));
+    await page.goto(path);
+    await expect(page.getByText(/could not|couldn't|failed|unable/i).first()).toBeVisible({ timeout: 30_000 });
+  });
+}
