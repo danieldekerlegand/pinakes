@@ -65,7 +65,7 @@ export function parseShareableState(): ShareableViewState {
   if (region) state.filterRegion = region;
 
   const year = params.get(PARAM_KEYS.year);
-  if (year) state.year = parseInt(year, 10);
+  if (year && Number.isFinite(parseInt(year, 10))) state.year = parseInt(year, 10);
 
   const lat = params.get(PARAM_KEYS.lat);
   if (lat) state.lat = parseFloat(lat);

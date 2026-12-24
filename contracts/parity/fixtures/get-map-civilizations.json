@@ -70,7 +70,15 @@
                     "kind": "object",
                     "properties": {
                       "start": {
-                        "kind": "number"
+                        "kind": "union",
+                        "of": [
+                          {
+                            "kind": "number"
+                          },
+                          {
+                            "kind": "null"
+                          }
+                        ]
                       },
                       "end": {
                         "kind": "union",

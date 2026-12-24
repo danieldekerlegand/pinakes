@@ -123,7 +123,8 @@ def build_language_sankey(
         {
             "id": identifier,
             "name": (by_id.get(identifier) or {}).get("name") or identifier,
-            "group": (by_id.get(identifier) or {}).get("familyId") or "unknown",
+            # A language with no recorded family is a group of its own.
+            "group": (by_id.get(identifier) or {}).get("familyId") or identifier,
         }
         for identifier in node_ids
     ]

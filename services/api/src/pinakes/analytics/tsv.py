@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -110,6 +111,64 @@ def json_array(row: list[str], index: int) -> list[str]:
     except ValueError:
         return []
     return [str(item) for item in parsed] if isinstance(parsed, list) else []
+
+
+def language_ref(lexicons: Path, raw: str) -> str:
+    """The id of the language *raw* names, or *raw* itself when that is not certain.
+
+    Other tables name a language by id, by ISO code or by its English name. A value of
+    up to three letters is only ever read as a code: `mon` is Mongolian there, and also
+    the name of an unrelated language.
+    """
+    path = Path(lexicons) / "languages.tsv"
+    if not raw or not path.is_file():
+        return raw
+    stat = path.stat()
+    ids, codes, names = _language_index(path, stat.st_mtime_ns, stat.st_size)
+    if raw in ids:
+        return raw
+    key = raw.lower()
+    if len(key) <= 3:
+        return codes.get(key, raw)
+    return names.get(key) or names.get(re.sub(r"[-_]", " ", key), raw)
+
+
+def language_array(lexicons: Path, row: list[str], index: int) -> list[str]:
+    """A JSON-array cell of languages, each as :func:`language_ref` resolves it."""
+    refs = (language_ref(lexicons, raw) for raw in json_array(row, index))
+    return list(dict.fromkeys(refs))
+
+
+@lru_cache(maxsize=4)
+def _language_index(
+    path: Path, _mtime_ns: int, _size: int
+) -> tuple[frozenset[str], dict[str, str], dict[str, str]]:
+    """Every language id, then the codes and the names that mean one language."""
+    header, rows = parse_tsv(path.read_text(encoding="utf-8"))
+    name_index = index_of(header, "name")
+    code_indexes = [index_of(header, name) for name in ("iso639_1", "iso639_2")]
+    codes: dict[str, set[str]] = {}
+    names: dict[str, set[str]] = {}
+    code_ids: set[str] = set()
+    for row in rows:
+        names.setdefault(cell(row, name_index).lower(), set()).add(row[0])
+        for index in code_indexes:
+            if code := cell(row, index).lower():
+                codes.setdefault(code, set()).add(row[0])
+                if code == row[0].lower():
+                    code_ids.add(row[0])
+
+    def certain(found: dict[str, set[str]]) -> dict[str, str]:
+        # Two rows can stand for one language, as `lat` and `lat-classical` both
+        # stand for Latin. The one whose id is the ISO code is the language itself.
+        settled = {}
+        for key, candidates in found.items():
+            chosen = candidates if len(candidates) == 1 else candidates & code_ids
+            if len(chosen) == 1:
+                (settled[key],) = chosen
+        return settled
+
+    return frozenset(row[0] for row in rows), certain(codes), certain(names)
 
 
 def json_cell(row: list[str], index: int, fallback: Any) -> Any:

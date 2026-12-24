@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, Suspense, lazy } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button } from './ui/button';
 import { Loader2 } from 'lucide-react';
 import { useVisualization } from '../contexts/VisualizationContext';
 import { ExportMenu } from './visualizations/shared/ExportMenu';
@@ -76,7 +77,7 @@ function LanguageFamilyVisualizationContent({
   const timelineViewSvgRef = useRef<SVGSVGElement>(null);
 
   // Fetch language families data
-  const { data: familyTree, isLoading, error } = useQuery<LanguageFamilyWithChildren[]>({
+  const { data: familyTree, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
   });
 
@@ -142,8 +143,8 @@ function LanguageFamilyVisualizationContent({
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-center p-8">
-          <p className="text-red-600 mb-2">Error loading language families</p>
-          <p className="text-sm text-gray-600">{(error as Error).message}</p>
+          <p role="alert" className="mb-3 text-red-600">Could not load the language families.</p>
+          <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
         </div>
       </div>
     );

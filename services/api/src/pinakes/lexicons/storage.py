@@ -320,7 +320,7 @@ def load_civilizations(lexicons: Path) -> list[Feature]:
                 continue
             shapes[tsv.cell(row, civ_index)] = {
                 "geometry": geometry,
-                "start": _int_or(row, start_index, 0),
+                "start": _int(row, start_index),
                 "end": _int(row, end_index),
                 "label": tsv.text_cell(row, label_index),
             }
@@ -369,14 +369,14 @@ def load_civilizations(lexicons: Path) -> list[Feature]:
                     "name": tsv.cell(row, name_index),
                     "timePeriod": _time_period(
                         _int_or(
-                            row,
-                            start_index,
-                            int(boundary["start"] or 0) if boundary else 0,
+                            row, start_index, boundary["start"] if boundary else None
                         ),
                         _int_or(row, end_index, boundary["end"] if boundary else None),
                         label,
                     ),
-                    "associatedLanguageIds": tsv.json_array(row, language_index),
+                    "associatedLanguageIds": tsv.language_array(
+                        lexicons, row, language_index
+                    ),
                     "writingSystems": tsv.json_array(row, writing_index),
                     "sources": tsv.json_array(row, sources_index),
                     **_defined(
@@ -448,7 +448,9 @@ def load_archaeological_sites(lexicons: Path) -> list[Feature]:
                         _int(row, end_index),
                         tsv.text_cell(row, label_index),
                     ),
-                    "associatedLanguageIds": tsv.json_array(row, language_index),
+                    "associatedLanguageIds": tsv.language_array(
+                        lexicons, row, language_index
+                    ),
                     "associatedCultureIds": tsv.json_array(row, culture_index),
                     "excavationStatus": tsv.text_cell(row, excavation_index, "unknown"),
                     "findings": tsv.json_array(row, findings_index),
@@ -505,7 +507,7 @@ def load_deities(lexicons: Path) -> list[Record]:
             "coordinates": _coordinates(row, coordinates_index),
             "timeOrigin": _int(row, origin_index),
             "timeEnd": _int(row, end_index),
-            "associatedLanguageIds": tsv.json_array(row, language_index),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "equivalentDeityIds": tsv.json_array(row, equivalent_index),
             "attributes": tsv.json_array(row, attributes_index),
             "symbols": tsv.json_array(row, symbols_index),
@@ -591,7 +593,7 @@ def load_religions(lexicons: Path) -> list[Record]:
             "timeOrigin": _int(row, origin_index),
             "timeEnd": _int(row, end_index),
             "sacredTexts": tsv.json_array(row, texts_index),
-            "associatedLanguageIds": tsv.json_array(row, language_index),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "deityPantheon": tsv.json_array(row, pantheon_index),
             "ritualPractices": tsv.json_array(row, ritual_index),
             "description": tsv.text_cell(row, description_index),
@@ -624,7 +626,7 @@ def load_cuisines(lexicons: Path) -> list[Record]:
             "nativeName": tsv.text_cell(row, native_index),
             "region": tsv.text_cell(row, region_index),
             "coordinates": _coordinates(row, coordinates_index),
-            "associatedLanguageIds": tsv.json_array(row, language_index),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "timeOrigin": _int(row, origin_index),
             "timeEnd": _int(row, end_index),
             "description": tsv.text_cell(row, description_index),
@@ -711,7 +713,7 @@ def load_trade_goods(lexicons: Path) -> list[Record]:
             "tradeRoutes": tsv.json_array(row, routes_index),
             "timePeriod": tsv.cell(row, period_index),
             "economicSignificance": tsv.cell(row, significance_index),
-            "associatedLanguages": tsv.json_array(row, language_index),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
         }
         for row in rows
     ]
@@ -743,7 +745,7 @@ def load_writing_systems(lexicons: Path) -> list[Record]:
             "type": tsv.text_cell(row, type_index),
             "direction": tsv.text_cell(row, direction_index),
             "parentSystemId": tsv.text_cell(row, parent_index),
-            "languageIds": tsv.json_array(row, language_index),
+            "languageIds": tsv.language_array(lexicons, row, language_index),
             "originDate": tsv.text_cell(row, origin_date_index),
             "originRegion": tsv.text_cell(row, origin_region_index),
             "characterCount": tsv.int_or_zero(row, characters_index),
@@ -803,7 +805,7 @@ def load_culture_profiles(lexicons: Path) -> list[Record]:
             "urbanismLevel": tsv.text_cell(row, urbanism_index),
             "populationEstimate": _int(row, population_index) or None,
             "technologyLevel": tsv.text_cell(row, technology_index),
-            "associatedLanguageIds": tsv.json_array(row, language_index),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "associatedReligionIds": tsv.json_array(row, religion_index),
             "associatedWritingSystemIds": tsv.json_array(row, writing_index),
             "associatedArtTraditionIds": tsv.json_array(row, art_index),
@@ -848,7 +850,7 @@ def load_innovations(lexicons: Path) -> list[Record]:
             "description": tsv.cell(row, description_index),
             "diffusionPath": tsv.json_array(row, diffusion_index),
             "relatedInnovations": tsv.json_array(row, related_index),
-            "associatedLanguages": tsv.json_array(row, language_index),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
             "sources": tsv.json_array(row, sources_index),
         }
         for row in rows
@@ -987,7 +989,7 @@ def load_music_traditions(lexicons: Path) -> list[Record]:
             "coordinates": _coordinates(row, coordinates_index),
             "timeOrigin": _int(row, origin_index),
             "timeEnd": _int(row, end_index),
-            "associatedLanguageIds": tsv.json_array(row, language_index),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "instruments": tsv.json_array(row, instruments_index),
             "scales": tsv.json_array(row, scales_index),
             "rhythmicPatterns": tsv.json_array(row, rhythm_index),
@@ -1034,7 +1036,7 @@ def load_musical_instruments(lexicons: Path) -> list[Record]:
             "constructionMaterials": tsv.json_array(row, materials_index),
             "playingTechnique": tsv.text_cell(row, technique_index),
             "associatedTraditionIds": tsv.json_array(row, tradition_index),
-            "associatedLanguageIds": tsv.json_array(row, language_index),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "description": tsv.text_cell(row, description_index),
             "sources": tsv.json_array(row, sources_index),
         }
@@ -1098,7 +1100,7 @@ def load_migration_routes(lexicons: Path) -> list[Record]:
             "startDate": tsv.text_cell(row, start_index),
             "endDate": tsv.text_cell(row, end_index),
             "peoples": tsv.json_array(row, peoples_index),
-            "associatedLanguages": tsv.json_array(row, language_index),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
             "description": tsv.text_cell(row, description_index),
             "consequences": tsv.text_cell(row, consequences_index),
         }
@@ -1140,7 +1142,7 @@ def load_art_traditions(lexicons: Path) -> list[Record]:
             "originCoordinates": _coordinates(row, coordinates_index),
             "description": tsv.cell(row, description_index),
             "associatedCivilizations": tsv.text_cell(row, civilization_index),
-            "associatedLanguages": tsv.json_array(row, language_index),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
             "keyFeatures": tsv.json_array(row, features_index),
             "notableExamples": tsv.json_array(row, examples_index),
         }
@@ -1179,7 +1181,7 @@ def load_architectural_styles(lexicons: Path) -> list[Record]:
             "region": tsv.text_cell(row, region_index),
             "description": tsv.cell(row, description_index),
             "associatedCivilizations": tsv.text_cell(row, civilization_index),
-            "associatedLanguages": tsv.json_array(row, language_index),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
             "keyFeatures": tsv.json_array(row, features_index),
             "notableExamples": tsv.json_array(row, examples_index),
             "buildingTypes": tsv.json_array(row, building_index),
@@ -1211,7 +1213,7 @@ def load_kinship_systems(lexicons: Path) -> list[Record]:
         {
             "id": tsv.cell(row, id_index),
             "systemType": tsv.cell(row, type_index),
-            "languageIds": tsv.json_array(row, language_index),
+            "languageIds": tsv.language_array(lexicons, row, language_index),
             "terminology": tsv.json_cell(row, terminology_index, {}),
             "descentRule": tsv.cell(row, descent_index),
             "residenceRule": tsv.text_cell(row, residence_index),
@@ -1311,7 +1313,7 @@ def load_settlements(lexicons: Path) -> list[Record]:
             "abandonedYear": _int(row, abandoned_index),
             "peakPopulation": _population(row, population_index),
             "notableFeatures": tsv.json_array(row, features_index),
-            "associatedLanguages": tsv.json_array(row, language_index),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
             "modernName": tsv.text_cell(row, modern_index),
             "region": tsv.text_cell(row, region_index),
         }
@@ -1419,7 +1421,7 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
         geometry = tsv.json_cell(row, geometry_index, None)
         if geometry is None:
             continue
-        language_id = tsv.cell(row, language_index)
+        language_id = tsv.language_ref(lexicons, tsv.cell(row, language_index))
         family_id = tsv.cell(row, family_index)
         features.append(
             {
@@ -1524,7 +1526,9 @@ def load_empires_timeline(lexicons: Path) -> list[Feature]:
                     keyEvent=tsv.text_cell(row, event_index),
                     successorId=tsv.optional_text(row, successor_index),
                     predecessorId=tsv.optional_text(row, predecessor_index),
-                    associatedLanguageIds=tsv.json_cell(row, language_index, []),
+                    associatedLanguageIds=tsv.language_array(
+                        lexicons, row, language_index
+                    ),
                     sources=tsv.json_cell(row, sources_index, []),
                     notes=tsv.optional_text(row, notes_index),
                     license=tsv.optional_text(row, license_index),
@@ -1638,7 +1642,8 @@ def load_material_cultures(lexicons: Path) -> list[Record]:
 
     def _languages(row: list[str]) -> list[str]:
         raw = tsv.text_cell(row, language_index)
-        return [part.strip() for part in raw.split(",")] if raw else []
+        parts = raw.split(",") if raw else []
+        return [tsv.language_ref(lexicons, part.strip()) for part in parts]
 
     return [
         {
@@ -1698,7 +1703,7 @@ def load_archaeological_cultures(lexicons: Path) -> list[Record]:
             "timePeriodStart": _int(row, start_index),
             "timePeriodEnd": _int(row, end_index),
             "timePeriodLabel": tsv.text_cell(row, label_index),
-            "associatedLanguageIds": tsv.json_cell(row, language_index, []),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "associatedCivilizationIds": tsv.json_cell(row, civilization_index, []),
             "predecessorCultureIds": tsv.json_cell(row, predecessor_index, []),
             "successorCultureIds": tsv.json_cell(row, successor_index, []),
@@ -1747,7 +1752,7 @@ def load_trade_routes(lexicons: Path) -> list[Record]:
             "tradedGoods": tsv.json_cell(row, goods_index, []),
             "keyCities": tsv.json_cell(row, cities_index, []),
             "controllingPowers": tsv.json_cell(row, powers_index, []),
-            "associatedLanguages": tsv.json_cell(row, language_index, []),
+            "associatedLanguages": tsv.language_array(lexicons, row, language_index),
             "description": tsv.text_cell(row, description_index),
             "economicImpact": tsv.text_cell(row, impact_index),
         }
@@ -1801,7 +1806,7 @@ def load_empire_timeline(lexicons: Path) -> list[Record]:
             "governmentType": tsv.text_cell(row, government_index),
             "vassalStates": tsv.json_cell(row, vassal_index, []),
             "rivalEmpires": tsv.json_cell(row, rival_index, []),
-            "associatedLanguageIds": tsv.json_cell(row, language_index, []),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "description": tsv.text_cell(row, description_index),
         }
         for row in rows
@@ -1928,7 +1933,7 @@ def load_dance_traditions(lexicons: Path) -> list[Record]:
             "coordinates": _coordinates(row, coordinates_index),
             "timeOrigin": _int(row, start_index),
             "timeEnd": _int(row, end_index),
-            "associatedLanguageIds": tsv.json_cell(row, language_index, []),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "danceType": tsv.text_cell(row, type_index),
             "associatedMusicTraditionIds": tsv.json_cell(row, music_index, []),
             "costumes": tsv.json_cell(row, costume_index, []),
@@ -2527,7 +2532,7 @@ def load_narratives(lexicons: Path) -> list[Record]:
             steps.append(
                 {
                     "text": entry.get("text") or "",
-                    "mapCenter": entry.get("map_center") or [0, 0],
+                    "mapCenter": entry.get("map_center") or None,
                     "mapZoom": entry.get("map_zoom") or 3,
                     "timePoint": entry.get("time_point") or 0,
                     "highlightedEntities": entry.get("highlighted_entities") or [],
@@ -2622,7 +2627,7 @@ def load_literary_traditions(lexicons: Path) -> list[Record]:
             "originDate": tsv.int_or_zero(row, origin_index),
             "endDate": _int(row, end_index),
             "originCoordinates": _coordinates(row, coordinates_index),
-            "associatedLanguageIds": tsv.json_cell(row, language_index, []),
+            "associatedLanguageIds": tsv.language_array(lexicons, row, language_index),
             "genreFocus": tsv.json_cell(row, genre_index, []),
             "keyThemes": tsv.json_cell(row, themes_index, []),
             "description": tsv.cell(row, description_index),
@@ -2660,7 +2665,9 @@ def load_literary_works(lexicons: Path) -> list[Record]:
             "title": tsv.cell(row, title_index),
             "author": tsv.cell(row, author_index),
             "traditionId": tsv.cell(row, tradition_index),
-            "languageId": tsv.cell(row, language_index),
+            "languageId": tsv.language_ref(
+                lexicons, tsv.cell(row, language_index)
+            ),
             "dateComposed": tsv.int_or_zero(row, composed_index),
             "datePublished": _int(row, published_index),
             "genre": tsv.cell(row, genre_index),
@@ -2716,7 +2723,10 @@ def load_rivers_and_waters(lexicons: Path) -> list[Record]:
             "timeEnd": _int(row, end_index),
             "historicalImportance": tsv.text_cell(row, importance_index),
             "associatedCivilizations": _loose_list(row, civilizations_index),
-            "associatedLanguages": _loose_list(row, languages_index),
+            "associatedLanguages": [
+                tsv.language_ref(lexicons, str(raw))
+                for raw in _loose_list(row, languages_index)
+            ],
             "modernName": tsv.text_cell(row, modern_index),
             "description": tsv.text_cell(row, description_index),
         }
@@ -2906,8 +2916,8 @@ def load_wikimedia_commons_images(lexicons: Path) -> list[Record]:
         record["coordinates"] = tsv.json_cell(row, _index("coordinates"), None)
         record["dateCreated"] = tsv.text_cell(row, _index("date_created"))
         record["associatedCulture"] = tsv.text_cell(row, _index("associated_culture"))
-        record["associatedLanguageIds"] = tsv.json_cell(
-            row, _index("associated_language_ids"), []
+        record["associatedLanguageIds"] = tsv.language_array(
+            lexicons, row, _index("associated_language_ids")
         )
         record["artifactType"] = tsv.text_cell(row, _index("artifact_type"))
         record["region"] = tsv.text_cell(row, _index("region"))

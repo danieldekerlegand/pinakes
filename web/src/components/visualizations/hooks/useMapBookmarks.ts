@@ -86,7 +86,7 @@ export function decodeBookmarkFromURL(search: string): Partial<MapBookmark> | nu
   }
 
   const year = params.get('year');
-  if (year) {
+  if (year && Number.isFinite(parseInt(year, 10))) {
     result.year = parseInt(year, 10);
   }
 

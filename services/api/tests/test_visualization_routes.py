@@ -114,7 +114,7 @@ def test_nodes_are_minted_in_first_seen_order_and_carry_their_family(
     }
 
 
-def test_an_unknown_language_keeps_its_id_and_lands_in_the_unknown_group(
+def test_an_unknown_language_keeps_its_id_and_is_a_group_of_its_own(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:
     write(
@@ -124,7 +124,7 @@ def test_an_unknown_language_keeps_its_id_and_lands_in_the_unknown_group(
         contact("lc-1", "xxx", "eng", "1200", "casual"),
     )
     nodes = unbuilt_client.get("/api/visualizations/sankey").json()["nodes"]
-    assert nodes[0] == {"id": "xxx", "name": "xxx", "group": "unknown"}
+    assert nodes[0] == {"id": "xxx", "name": "xxx", "group": "xxx"}
 
 
 def test_an_undated_contact_survives_the_year_filter(

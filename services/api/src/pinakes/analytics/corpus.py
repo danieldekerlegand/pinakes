@@ -90,7 +90,7 @@ class Civilization:
     id: str
     name: str
     associated_language_ids: list[str]
-    time_start: int
+    time_start: int | None
     time_end: int | None
 
 
@@ -204,7 +204,7 @@ def load_cuisines(lexicons: Path) -> list[Cuisine]:
             name=tsv.cell(row, name_index),
             region=tsv.text_cell(row, region_index),
             coordinates=_coordinates(row, coordinates_index),
-            associated_language_ids=tsv.json_array(row, languages_index),
+            associated_language_ids=tsv.language_array(lexicons, row, languages_index),
             time_origin=tsv.nullable_int(row, origin_index),
             time_end=tsv.nullable_int(row, end_index),
         )
@@ -236,7 +236,7 @@ def load_music_traditions(lexicons: Path) -> list[MusicTradition]:
             name=tsv.cell(row, name_index),
             region=tsv.text_cell(row, region_index),
             coordinates=_coordinates(row, coordinates_index),
-            associated_language_ids=tsv.json_array(row, languages_index),
+            associated_language_ids=tsv.language_array(lexicons, row, languages_index),
             time_origin=tsv.nullable_int(row, origin_index),
             time_end=tsv.nullable_int(row, end_index),
             instruments=tsv.json_array(row, instruments_index),
@@ -268,7 +268,7 @@ def load_religions(lexicons: Path) -> list[Religion]:
             name=tsv.cell(row, name_index),
             origin_region=tsv.text_cell(row, region_index),
             coordinates=_coordinates(row, coordinates_index),
-            associated_language_ids=tsv.json_array(row, languages_index),
+            associated_language_ids=tsv.language_array(lexicons, row, languages_index),
             time_origin=tsv.nullable_int(row, origin_index),
             time_end=tsv.nullable_int(row, end_index),
         )
@@ -318,7 +318,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
     if parsed is None:
         return []
 
-    starts: dict[str, int] = {}
+    starts: dict[str, int | None] = {}
     ends: dict[str, int | None] = {}
     if boundaries_parsed is not None:
         header, rows = boundaries_parsed
@@ -332,8 +332,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
             if tsv.json_cell(row, geometry_index, None) is None:
                 continue
             civilization_id = tsv.cell(row, civ_index)
-            start = tsv.nullable_int(row, start_index)
-            starts[civilization_id] = start if start is not None else 0
+            starts[civilization_id] = tsv.nullable_int(row, start_index)
             ends[civilization_id] = tsv.nullable_int(row, end_index)
 
     header, rows = parsed
@@ -352,9 +351,11 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
             Civilization(
                 id=civilization_id,
                 name=tsv.cell(row, name_index),
-                associated_language_ids=tsv.json_array(row, languages_index),
+                associated_language_ids=tsv.language_array(
+                    lexicons, row, languages_index
+                ),
                 time_start=(
-                    start if start is not None else starts.get(civilization_id, 0)
+                    start if start is not None else starts.get(civilization_id)
                 ),
                 time_end=end if end is not None else ends.get(civilization_id),
             )
@@ -384,7 +385,7 @@ def load_art_traditions(lexicons: Path) -> list[ArtTradition]:
             category=tsv.cell(row, category_index),
             origin_coordinates=_coordinates(row, coordinates_index),
             associated_civilizations=tsv.text_cell(row, civilizations_index),
-            associated_languages=tsv.json_array(row, languages_index),
+            associated_languages=tsv.language_array(lexicons, row, languages_index),
             key_features=tsv.json_array(row, features_index),
             notable_examples=tsv.json_array(row, examples_index),
         )
@@ -427,7 +428,10 @@ def load_material_cultures(lexicons: Path) -> list[MaterialCulture]:
                 category=tsv.text_cell(row, category_index, "unknown"),
                 origin_coordinates=coordinates,
                 associated_languages=(
-                    [part.strip() for part in raw_languages.split(",")]
+                    [
+                        tsv.language_ref(lexicons, part.strip())
+                        for part in raw_languages.split(",")
+                    ]
                     if raw_languages
                     else []
                 ),

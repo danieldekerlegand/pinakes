@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T20:15:38+00:00",
+  "updated": "2026-12-24T20:23:31+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -675,6 +675,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Layers filtered by year can be empty without saying so; contacts and kinship hide a failed languages request."
+        },
+        {
+          "at": "2026-12-24T20:23:30+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The 3D map called layers it had drawn empty; fixed since, with off-screen marks and a retry for the tree."
         }
       ]
     },
@@ -767,6 +774,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The panel of an undated culture prints 'null CE'."
+        },
+        {
+          "at": "2026-12-24T20:23:30+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 111 origins and 92 techniques served; unplaced ones stay unplaced."
         }
       ]
     },
@@ -785,6 +799,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "491 languages still at 0,0; the genetic layer invents places; two settlement readers default to 0."
+        },
+        {
+          "at": "2026-12-24T20:23:30+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "One loader could still write 0,0 for a tour step; fixed since."
         }
       ]
     },
@@ -812,6 +833,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Charts merge languages with no family into one 'unknown' family."
+        },
+        {
+          "at": "2026-12-24T20:23:31+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "The contact Sankey still grouped them as unknown; fixed since."
         }
       ]
     },
@@ -854,9 +882,10 @@
       "wave": 2,
       "id": "fix-language-refs",
       "title": "About 850 language references in 20 files match no language, because they are names or macrolanguage codes; exact name and ISO matches would settle 386",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. Macrolanguage codes stay as written."
     },
     {
       "wave": 2,
@@ -865,7 +894,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic of 1fac901a",
-      "note": "Done when: any pair of domains the page offers answers without memory growing with the number of pairs, a test bounds how much is read, and rankings are unchanged."
+      "note": "Done when: any pair of domains the page offers answers without memory growing with the number of pairs, a test bounds how much is read, and rankings are unchanged.",
+      "rounds": [
+        {
+          "at": "2026-12-24T20:23:31+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "108 combinations answered at 930 MB; rankings byte-identical."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -874,6 +912,48 @@
       "status": "todo",
       "category": "fix",
       "source": "critic round 2026-12-24"
+    },
+    {
+      "wave": 2,
+      "id": "fix-civilization-dates",
+      "title": "81 civilizations with no recorded start are dated to 0 CE and drawn as bars to today",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "critic round 2026-12-24",
+      "note": "Done when: an undated civilization is served and drawn as undated on the map, the timeline and in correlations, and a browser test holds the timeline."
+    },
+    {
+      "wave": 2,
+      "id": "fix-enhanced-distance",
+      "title": "Comparing some language pairs (eus with sux, swa with jav) answers 500 because their tense-aspect-mood cells are not lists",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic round 2026-12-24"
+    },
+    {
+      "wave": 2,
+      "id": "fix-family-refs",
+      "title": "Haplogroups name 154 language families, and only 27 by an id that exists; exact names would settle 42 more",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic round 2026-12-24"
+    },
+    {
+      "wave": 2,
+      "id": "fix-ingredient-provenance",
+      "title": "Ingredient origins and cooking techniques leave out the source, confidence and licence their rows carry",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic round 2026-12-24"
+    },
+    {
+      "wave": 2,
+      "id": "fix-duplicate-languages",
+      "title": "Latin, Akkadian, Aramaic, Coptic and Bambara are each in languages.tsv twice under two ids",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic round 2026-12-24",
+      "note": "A corpus correction, so it must be a Wikibase edit: waits on op-wikibase-ops (where it runs)."
     }
   ],
   "loops": [

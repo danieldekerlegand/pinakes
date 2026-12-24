@@ -68,7 +68,7 @@ export default function CivilizationTimeline() {
   const timelineItems: TimelineItem[] = useMemo(() => {
     if (!data?.features) return [];
 
-    return data.features.map((feature) => {
+    return data.features.filter((feature) => feature.properties.timePeriod.start !== null).map((feature) => {
       const props = feature.properties;
       let group: string;
 
@@ -166,6 +166,8 @@ export default function CivilizationTimeline() {
           <h1 className="text-lg font-semibold">Civilization Timeline</h1>
           <span className="text-sm text-gray-500">
             {timelineItems.length} civilizations
+            {data && data.features.length > timelineItems.length &&
+              `, ${data.features.length - timelineItems.length} more have no recorded date`}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -188,7 +190,7 @@ export default function CivilizationTimeline() {
           buildTooltip={buildTooltip}
           onItemClick={handleItemClick}
           isSelected={(item) => item.id === selectedId}
-          helpText="Click bars to select \u2022 Hover for details \u2022 Group by political structure, region, or writing system"
+          helpText="Click bars to select • Hover for details • Group by political structure, region, or writing system"
         />
       </main>
     </div>

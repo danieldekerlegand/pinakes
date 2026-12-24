@@ -271,7 +271,11 @@ def test_a_civilization_without_a_boundary_has_no_geometry(tmp_path: Path) -> No
     write(tmp_path, "civilizations.tsv", "id\tname", "nowhere\tNowhere")
     feature = storage.load_civilizations(tmp_path)[0]
     assert feature["geometry"] is None
-    assert feature["properties"]["timePeriod"] == {"start": 0, "end": None, "label": ""}
+    assert feature["properties"]["timePeriod"] == {
+        "start": None,
+        "end": None,
+        "label": "",
+    }
 
 
 def test_a_civilization_inherits_its_boundary_time_period(tmp_path: Path) -> None:

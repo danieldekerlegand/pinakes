@@ -99,3 +99,9 @@ That hid 213 languages, Basque and Sumerian among them. They are served with
 Express read a blank cell as zero, so every language with no recorded place was served at
 0,0, in the Gulf of Guinea. 491 are: 312 blank and 179 written as `0`, `0`. They are served
 with `coordinates: null`, which `Language` in `contracts/types.ts` always allowed.
+
+#### `get-map-civilizations`: `timePeriod.start`
+
+Express dated a civilization with no recorded start to year 0. 81 of them have none, and the
+timeline drew each as a bar from 0 CE to today. They are served with `start: null`. The
+timeline leaves them out and says how many.

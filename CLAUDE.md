@@ -31,7 +31,7 @@ bun run test           # full vitest suite (2897 passed / 10 skipped, 155 files,
 
 uv run --all-packages pytest -q engine/tests        # engine suite (2471 passed, 25 skipped, ~35s;
                        #   4 fewer skip where swi-prolog and souffle are installed)
-uv run --all-packages pytest -q services/api/tests  # service suite (2085 passed, ~150s)
+uv run --all-packages pytest -q services/api/tests  # service suite (2099 passed, ~150s)
 uv run --all-packages ruff check services/api       # lint (service half)
 uv run --directory services/api --all-packages mypy # NOTE --directory, not --project
 

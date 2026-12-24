@@ -140,6 +140,12 @@ function getExtrusionValue(
 // Component
 // ============================================================================
 
+/** How many records a deck.gl layer holds, as a list or as GeoJSON. */
+function countOf(data: unknown): number {
+  const records = (data as { features?: unknown } | null)?.features ?? data;
+  return Array.isArray(records) ? records.length : 0;
+}
+
 export function TopographicMapView({
   onFeatureSelect,
   selectedFeatureId,
@@ -702,7 +708,7 @@ export function TopographicMapView({
 
       <MapDataNotice
         layers={layerQueries}
-        drawn={deckLayers.reduce((sum, layer) => sum + (Array.isArray(layer?.props.data) ? layer.props.data.length : 0), 0)}
+        drawn={deckLayers.reduce((sum, layer) => sum + countOf(layer?.props.data), 0)}
         undrawable={[...layerState.activeLayers].filter((id) => !layerQueries.some(([drawable]) => drawable === id))}
         year={currentYear}
       />
