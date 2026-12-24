@@ -61,7 +61,7 @@ describe('splitRouteByTerrain', () => {
     const segments = splitRouteByTerrain([[-10, 0], [10, 0]], westIsLand);
     expect(segments.map((s) => s.terrainType)).toEqual(['land', 'maritime']);
     const [lng] = segments[1].coordinates[0];
-    expect(Math.abs(lng)).toBeLessThan(0.5);
+    expect(Math.abs(lng)).toBeLessThan(0.01);
     expect(segments[0].coordinates.at(-1)).toEqual(segments[1].coordinates[0]);
     expect(waterShare(segments)).toBeCloseTo(0.5, 1);
   });
@@ -75,6 +75,12 @@ describe('splitRouteByTerrain', () => {
   it('sees the Red Sea crossing that sits between two land waypoints', async () => {
     const segments = splitRouteByTerrain([[36, -2], [42, 12], [45, 15]], await loadLandMask());
     expect(segments.map((s) => s.terrainType)).toEqual(['land', 'maritime', 'land']);
+  });
+
+  it('reports water honestly on a short route', () => {
+    // 444 km, a quarter of it on land.
+    const segments = splitRouteByTerrain([[-1, 0], [3, 0]], westIsLand);
+    expect(waterShare(segments)).toBeCloseTo(0.75, 2);
   });
 });
 
@@ -102,6 +108,18 @@ describe('buildElevationProfile', () => {
     expect(profile!.maxElevation).toBeLessThan(1000);
     expect(profile!.points.at(-1)).toMatchObject({ overWater: true, elevation: 0 });
     expect(profile!.totalDistance).toBeCloseTo(2224, -1);
+  });
+
+  it('does not take the sea floor beside a rough coastline for land', async () => {
+    const trench = async (points: [number, number][]) => points.map(([lng]) => (lng > -0.1 ? -600 : 50));
+    const profile = await buildElevationProfile([[-3, 0], [3, 0]], westIsLand, trench);
+    expect(profile!.minElevation).toBe(50);
+  });
+
+  it('keeps a real depression away from the sea', async () => {
+    const deadSea = async (points: [number, number][]) => points.map(() => -400);
+    const profile = await buildElevationProfile([[-9, 0], [-5, 0]], westIsLand, deadSea);
+    expect(profile!.minElevation).toBe(-400);
   });
 
   it('has nothing to say about a line that never touches land', async () => {

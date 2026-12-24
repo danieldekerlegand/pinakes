@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T09:43:24+00:00",
+  "updated": "2026-12-24T09:48:37+00:00",
   "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
   "waves": [
     {
@@ -138,7 +138,7 @@
       "wave": 2,
       "id": "fix-ci-convergence-qa",
       "title": "convergence-qa: run vitest with the web config so aliases resolve",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "CI run 34664323780",
       "note": "Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.",
@@ -149,8 +149,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Job green on both commits"
+        },
+        {
+          "at": "2026-12-24T09:48:37+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Two passes; job green on four commits"
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T09:48:37+00:00"
     },
     {
       "wave": 2,
@@ -167,6 +175,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Installs now; exposed a real Souffle typing bug and stale docs"
+        },
+        {
+          "at": "2026-12-24T09:48:37+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Green; a comment claimed all wheels share a commit"
         }
       ]
     },
@@ -185,6 +200,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "Boots now; the gallery spec ignored the media manifest"
+        },
+        {
+          "at": "2026-12-24T09:48:37+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Green; needs one more pass"
         }
       ]
     },
@@ -192,7 +214,7 @@
       "wave": 2,
       "id": "fix-ci-node24",
       "title": "Move Actions off deprecated Node 20",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "CI annotations",
       "note": "Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.",
@@ -203,8 +225,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "No Node 20 pin left; no deprecation annotation"
+        },
+        {
+          "at": "2026-12-24T09:48:37+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Two passes"
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T09:48:37+00:00"
     },
     {
       "wave": 2,
@@ -246,6 +276,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Pacific routes went the long way round; coastline failure was silent; legend was wrong"
+        },
+        {
+          "at": "2026-12-24T09:48:37+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Rings crossing 180 degrees smeared land round the globe; coarse sampling; sea floor read as land"
         }
       ]
     },

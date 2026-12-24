@@ -100,8 +100,8 @@ pinakes_engine = ["py.typed"]
 
 # The embedded agora translation engine is vendored as prebuilt abi3 wheels
 # (Python >= 3.9, so CPython-version-agnostic) under ``vendor/``, one per platform,
-# all built from the same commit of ``agora:60``'s ``translation/crates/py`` PyO3
-# crate. Wiring them as uv sources keeps ``uv sync --frozen`` self-contained (no
+# from ``agora:60``'s ``translation/crates/py`` PyO3 crate. The two Linux wheels come
+# from one known commit; the macOS one is older and from an unrecorded commit. Wiring them as uv sources keeps ``uv sync --frozen`` self-contained (no
 # network, no Rust toolchain needed to install). Rebuild every wheel together; see
 # ``vendor/README.md``. The markers must stay disjoint and exhaustive, or uv
 # looks for the package on PyPI, where it does not exist. A platform without a wheel

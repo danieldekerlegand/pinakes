@@ -16,6 +16,8 @@ export interface RouteSegment {
   coordinates: LngLat[];
   terrainType: 'land' | 'maritime';
   lengthKm: number;
+  /** Halfway along the run. */
+  midpoint: LngLat;
 }
 
 export interface PathPoint {
@@ -28,6 +30,7 @@ export interface PathPoint {
 export interface ElevationPoint extends PathPoint {
   /** metres above sea level; 0 where the line crosses water */
   elevation: number;
+  /** Over water, or so close to it that the terrain model read the sea floor. */
   overWater: boolean;
 }
 
@@ -97,36 +100,60 @@ export function densifyRoute(coordinates: Position[], spacingKm: number): PathPo
   return path;
 }
 
-/** Cut a route into runs of land and water, sharing an end point so no gap is drawn. */
+/** The point a share `t` of the way between two others, on the line the map draws. */
+function between(a: PathPoint, b: PathPoint, t: number): PathPoint {
+  const lat = inverseMercatorY(mercatorY(a.lat) + (mercatorY(b.lat) - mercatorY(a.lat)) * t);
+  const lng = a.lng + (b.lng - a.lng) * t;
+  return { lng, lat, distance: a.distance + haversineDistance(a.lat, a.lng, lat, lng) };
+}
+
+/**
+ * Cut a route into runs of land and water, sharing an end point so no gap is drawn.
+ * The line is tested every `spacingKm`, then each change is narrowed down to the coast.
+ */
 export function splitRouteByTerrain(
   coordinates: Position[],
   isLand: IsLand,
-  spacingKm = 50,
+  spacingKm = 10,
 ): RouteSegment[] {
   const path = densifyRoute(coordinates, spacingKm);
-  if (path.length === 0) return [];
+  if (path.length < 2) return [];
   const segments: RouteSegment[] = [];
-  let start = 0;
+  let run = [path[0]];
   let current = isLand(path[0].lng, path[0].lat);
 
-  const close = (end: number) => {
-    if (end === start) return;
+  const close = () => {
+    const start = run[0].distance;
+    const lengthKm = run[run.length - 1].distance - start;
+    if (lengthKm === 0) return;
+    const middle = run.find((p) => p.distance - start >= lengthKm / 2)!;
     segments.push({
-      coordinates: path.slice(start, end + 1).map((p): LngLat => [p.lng, p.lat]),
+      coordinates: run.map((p): LngLat => [p.lng, p.lat]),
       terrainType: current ? 'land' : 'maritime',
-      lengthKm: path[end].distance - path[start].distance,
+      lengthKm,
+      midpoint: [middle.lng, middle.lat],
     });
-    start = end;
   };
 
   for (let i = 1; i < path.length; i++) {
     const land = isLand(path[i].lng, path[i].lat);
     if (land !== current) {
-      close(i);
+      let [before, after] = [0, 1];
+      for (let step = 0; step < 6; step++) {
+        const t = (before + after) / 2;
+        const p = between(path[i - 1], path[i], t);
+        if (isLand(p.lng, p.lat) === current) before = t;
+        else after = t;
+      }
+      const coast = between(path[i - 1], path[i], after);
+      run.push(coast);
+      close();
+      run = [coast];
       current = land;
     }
+    run.push(path[i]);
   }
-  close(path.length - 1);
+  close();
   return segments;
 }
 
@@ -155,6 +182,24 @@ export function describeTerrain(segments: RouteSegment[]): string {
   }
 }
 
+/** How far the drawn coastline and the terrain model may disagree about the shore. */
+const COAST_MARGIN_KM = 25;
+
+/**
+ * Whether a reading below sea level is the sea floor, not a real depression. On land by
+ * the coastline but with water close by, it is; the Dead Sea shore is 75 km inland.
+ */
+function isSeaFloor(point: PathPoint, elevation: number, isLand: IsLand): boolean {
+  if (elevation >= 0) return false;
+  for (const km of [COAST_MARGIN_KM / 4, COAST_MARGIN_KM / 2, COAST_MARGIN_KM]) {
+    for (let bearing = 0; bearing < 360; bearing += 45) {
+      const [lng, lat] = turf.destination([point.lng, point.lat], km, bearing).geometry.coordinates;
+      if (!isLand(lng, lat)) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Elevation along a route, sampled at about `samples` evenly spaced points. Resolves to
  * null when the line touches no land; rejects when the elevation data cannot be read.
@@ -172,7 +217,7 @@ export async function buildElevationProfile(
   const path = densifyRoute(coordinates, totalDistance / samples);
   const elevations = await sampleElevations(path.map((p): LngLat => [p.lng, p.lat]));
   const points = path.map((p, i): ElevationPoint => {
-    const overWater = !isLand(p.lng, p.lat);
+    const overWater = !isLand(p.lng, p.lat) || isSeaFloor(p, elevations[i], isLand);
     // The model holds sea-floor depth under water; the traveller was on the surface.
     return { ...p, overWater, elevation: overWater ? 0 : elevations[i] };
   });

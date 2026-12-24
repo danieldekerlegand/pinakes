@@ -10,8 +10,9 @@ on:
       - infra/engine.Dockerfile
       - infra/docker-compose.yml
       - engine/pyproject.toml
+      - engine/PLAN.md
       - engine/vendor/**
-      - contracts/python/pyproject.toml
+      - contracts/python/**
       - .github/workflows/engine-image.yml
   workflow_dispatch:
 

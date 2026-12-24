@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { unwrapRoute } from '../../lib/visualization/terrain-route-utils';
 import { DeckGL } from '@deck.gl/react';
 import { Map as MapLibreMap } from 'react-map-gl/maplibre';
 import { GeoJsonLayer, ScatterplotLayer, PathLayer } from '@deck.gl/layers';
@@ -607,7 +608,7 @@ export function TopographicMapView({
           id: 'routes-3d',
           data: filteredRoutes,
           pickable: true,
-          getPath: (d: any) => d.geometry.coordinates,
+          getPath: (d: any) => unwrapRoute(d.geometry.coordinates),
           getColor: (d: any) => {
             const color = getRouteColor(d.properties.routeType);
             return [...color.slice(0, 3), Math.round(color[3] * opacity)] as [number, number, number, number];

@@ -40,6 +40,9 @@ const HIGHLIGHT_WEIGHT_BONUS = 2;
 // Water crossings shorter than this get no marker of their own.
 const MIN_MARKED_CROSSING_KM = 250;
 
+// A route drawn before, or without, the coastline.
+const UNMEASURED = { terrainType: 'land', lengthKm: 0, midpoint: [0, 0] } as const;
+
 // Playing the timeline re-filters the features every frame but hands back the same
 // objects, so each route is only measured against the coastline once.
 const segmentCache = new WeakMap<HistoricalRouteFeature, RouteSegment[]>();
@@ -102,6 +105,7 @@ export function RoutesLayer({
     queryKey: ['land-mask'],
     queryFn: async () => ({ test: await loadLandMask() }),
     staleTime: Infinity,
+    retry: 1,
     // Offline, fail and say so instead of waiting for a connection.
     networkMode: 'always',
     select: (mask) => mask.test,
@@ -134,7 +138,7 @@ export function RoutesLayer({
         const dimFactor = emphasis === 'dim' && !isSelected ? DIMMED_OPACITY_FACTOR : 1;
         const weightBonus = emphasis === 'highlight' && !isSelected ? HIGHLIGHT_WEIGHT_BONUS : 0;
         const pieces = segments ?? [
-          { coordinates: unwrapRoute(feature.geometry.coordinates), terrainType: 'land' as const, lengthKm: 0 },
+          { ...UNMEASURED, coordinates: unwrapRoute(feature.geometry.coordinates) },
         ];
 
         return (
@@ -185,7 +189,7 @@ export function RoutesLayer({
 
                   {piece.terrainType === 'maritime' && piece.lengthKm >= MIN_MARKED_CROSSING_KM && (
                     <CircleMarker
-                      center={positions[Math.floor(positions.length / 2)]}
+                      center={[piece.midpoint[1], piece.midpoint[0]]}
                       radius={4}
                       pathOptions={{
                         color: baseColor,
@@ -243,16 +247,14 @@ function RoutePopupContent({
         {segments ? (
           <div className="flex justify-between">
             <span className="text-gray-600">Drawn line crosses:</span>
-            <span className="font-medium" title={`Coastline: ${LAND_MASK_SOURCE}`}>
-              {describeTerrain(segments)}
-            </span>
+            <span className="font-medium">{describeTerrain(segments)}</span>
           </div>
         ) : (
-          coastlineFailed && (
-            <p className="!my-0 text-xs text-gray-500">
-              The coastline could not be loaded, so land, water and elevation are not shown.
-            </p>
-          )
+          <p className="!my-0 text-xs text-gray-500">
+            {coastlineFailed
+              ? 'The coastline could not be loaded, so land, water and elevation are not shown.'
+              : 'Loading the coastline…'}
+          </p>
         )}
 
         <div className="flex justify-between">
@@ -276,6 +278,10 @@ function RoutePopupContent({
               color={baseColor}
             />
           </div>
+        )}
+
+        {segments && (
+          <p className="!my-0 text-[10px] text-gray-500">Coastline: {LAND_MASK_SOURCE}.</p>
         )}
 
         {props.linguisticImpact && (

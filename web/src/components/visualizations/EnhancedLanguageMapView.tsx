@@ -697,8 +697,8 @@ export function EnhancedLanguageMapView({
   });
 
   // Fetch ingredient origins data
-  const { data: ingredientOriginsData, isLoading: loadingIngredientOrigins } = useQuery<{ ingredients: IngredientOriginFeature[]; count: number }>({
-    queryKey: ['/api/ingredient-origins', { year: currentYear }],
+  const { data: ingredientOriginsData, isLoading: loadingIngredientOrigins } = useQuery<{ ingredientOrigins: IngredientOriginFeature[]; count: number }>({
+    queryKey: ['/api/ingredient-origins'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('ingredient-origins'),
   });
@@ -862,10 +862,12 @@ export function EnhancedLanguageMapView({
     return architecturalStylesData?.styles ?? [];
   }, [architecturalStylesData]);
 
-  // Ingredient origins data (already filtered by year on server)
+  // Ingredients with a known origin that had been domesticated by the current year
   const allIngredientOrigins = useMemo(() => {
-    return ingredientOriginsData?.ingredients ?? [];
-  }, [ingredientOriginsData]);
+    return (ingredientOriginsData?.ingredientOrigins ?? []).filter(
+      (i) => i.coordinates && (i.timeOrigin === null || i.timeOrigin <= currentYear),
+    );
+  }, [ingredientOriginsData, currentYear]);
 
   // Cooking techniques data (already filtered by year on server)
   const allCookingTechniques = useMemo(() => {

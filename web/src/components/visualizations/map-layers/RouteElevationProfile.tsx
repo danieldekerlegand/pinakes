@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Position } from 'geojson';
 import { ELEVATION_SOURCE, sampleElevations } from '../../../lib/geo/elevation-tiles';
-import { LAND_MASK_SOURCE, type IsLand } from '../../../lib/geo/land-mask';
+import type { IsLand } from '../../../lib/geo/land-mask';
 import {
   buildElevationProfile,
   type ElevationProfile,
@@ -41,17 +41,18 @@ export function RouteElevationProfile({
       ) : isError ? (
         <p className="!my-1 text-xs text-gray-500">Elevation data could not be loaded.</p>
       ) : (
-        profile && <ProfileChart profile={profile} color={color} />
-      )}
-      <p className="!my-1 text-[10px] leading-snug text-gray-500">
-        {profile && (
+        profile ? (
           <>
-            Sampled every {Math.max(1, Math.round(profile.sampleSpacing))} km over{' '}
-            {Math.round(profile.totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}.{' '}
+            <ProfileChart profile={profile} color={color} />
+            <p className="!my-1 text-[10px] leading-snug text-gray-500">
+              Sampled every {Math.max(1, Math.round(profile.sampleSpacing))} km over{' '}
+              {Math.round(profile.totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}.
+            </p>
           </>
-        )}
-        Coastline: {LAND_MASK_SOURCE}.
-      </p>
+        ) : (
+          <p className="!my-1 text-xs text-gray-500">The line touches too little land to sample.</p>
+        )
+      )}
     </figure>
   );
 }

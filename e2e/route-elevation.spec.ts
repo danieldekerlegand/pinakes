@@ -78,7 +78,7 @@ test.describe("route popup", () => {
   });
 
   test("says so when the coastline cannot be read", async ({ page }) => {
-    await page.route("**/land-110m*", (route) => route.abort());
+    await page.route("**/land-50m*", (route) => route.abort());
     const popup = await openSilkRoad(page);
     await expect(popup.getByText(/The coastline could not be loaded/)).toBeVisible();
     await expect(popup.getByText("Drawn line crosses:")).toHaveCount(0);
