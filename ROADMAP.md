@@ -22,8 +22,9 @@ published CLDF corpora instead of hand-curating them, tier by licence **at inges
 > ~~The phase rows below were last revised **2026-08-21** and have not all been re-marked.~~ **Every row
 > below was re-marked on 2026-09-11** against those records and the tree. A portfolio-wide audit on
 > 2026-08-25 found every roadmap here **understating** what shipped and none overstating it.
-> ~~So treat an unticked row as unverified rather than as open work.~~ Nothing gates this file — that
-> absence is the measured cause, and the drift rate is about a fortnight.
+> ~~So treat an unticked row as unverified rather than as open work.~~ `scripts/check-roadmap-truth.sh` now
+> gates the tasklists named here, in `.chief/verify.sh` and in CI. Nothing checks the prose or the counts
+> around them, so treat an undated figure as a claim.
 
 This is the single canonical roadmap. It consolidates three superseded product-roadmap
 documents (now under [`docs/archive/roadmap/`](docs/archive/roadmap/)) and the architecture-rewrite plan
@@ -106,7 +107,7 @@ downstream filter. See [`docs/decisions/DECISION-D4-CLDF-AND-WIKIBASE.md`](docs/
   entering permissive-core downstream exports. `117` is the head of the D4 chain.
   **Phase B's composition, measured after the run** (113 US-3,
   [`docs/explanation/corpus-tier-report.md`](docs/explanation/corpus-tier-report.md)): of 154,972 corpus
-  rows, **21,539 permissive core / 7 share-alike overlay / 0 non-commercial / 133,426 unknown** —
+  rows at the time, **21,539 permissive core / 7 share-alike overlay / 0 non-commercial / 133,426 unknown** —
   all 15,951 rows the CLDF substrates landed went to the core (Glottolog, Grambank, Concepticon and
   the Glottography ranges are every one CC-BY-4.0), so `unknown` did not move and is now
   **ratcheted**: a growth in it fails the build rather than reading as a note. `unknown` is the

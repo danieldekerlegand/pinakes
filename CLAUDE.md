@@ -20,17 +20,17 @@ private **lugh** repo, `docs/explanation/LUGH-EXTRACTION-PLAN.md` — pinakes ad
 `.chief/verify.sh` is the single source of truth: path-scoped (runs only what a diff
 needs) — a docs-only diff is seconds, a full run is a couple of minutes.
 `CHIEF_VERIFY_DRY_RUN=1 .chief/verify.sh` prints the plan without
-running it. The checks it composes (all green as measured 2026-09-03; bun preferred, npm
+running it. The checks it composes (all green as measured 2026-12-24; bun preferred, npm
 fallback — the counts and times below are that measurement, not an estimate):
 
 ```bash
 bun run check          # tsc -p web/tsconfig.json — web/ + contracts/; HARD gate, 0 errors
 bun run check:scripts  # tsc -p scripts/tsconfig.json — scripts/ has its OWN project
-bun run test           # full vitest suite (2908 passed / 8 skipped, 153 files, ~12s;
+bun run test           # full vitest suite (2896 passed / 10 skipped, 154 files, ~15s;
                        #   scope with: bun run test <path>)
 
-uv run --all-packages pytest -q engine/tests        # engine suite (2456 passed, 41 skipped, ~18s)
-uv run --all-packages pytest -q services/api/tests  # service suite (2123 passed, ~90s)
+uv run --all-packages pytest -q engine/tests        # engine suite (2471 passed, 25 skipped, ~35s)
+uv run --all-packages pytest -q services/api/tests  # service suite (2082 passed, ~150s)
 uv run --all-packages ruff check services/api       # lint (service half)
 uv run --directory services/api --all-packages mypy # NOTE --directory, not --project
 

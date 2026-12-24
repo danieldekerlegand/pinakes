@@ -7,7 +7,7 @@ simplified on the way out.
 
 **On this checkout the index is empty and every route answers as if the corpus
 had no boundaries at all.** Neither source directory exists — `data/boundaries/`
-is unpopulated and `sources/glottolog/` is an unchecked-out submodule — so
+is unpopulated and `sources/glottolog/` is for a Glottolog clone — so
 `resolve` is always a 404 and `search` always answers `{boundaries: [], total: 0}`.
 That is the *Express* answer too; the port is written out in full because the
 directories are configuration, not code.

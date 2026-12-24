@@ -8,7 +8,8 @@ name: convergence-qa
 #   2. Regression ratchet — dedup / reconciliation metrics may not climb above the
 #      committed ceilings in docs/reference/convergence-qa-baseline.json.
 # Plus the existing schema-drift check. Both projects' toolchains run here so a data
-# change lands green only when TS + Python checks pass. Runbook:
+# change lands green only when TS + Python checks pass. The three jobs together run
+# everything .chief/verify.sh does, apart from the check that needs a koine checkout. Runbook:
 # docs/archive/data-population-runbook.md. Gate internals: docs/reference/canonical-schema.md §10.
 on:
   push:
@@ -30,12 +31,34 @@ jobs:
         run: npm run check
       - name: Typecheck (scripts)
         run: npx tsc -p scripts/tsconfig.json
-      - name: Convergence-QA unit tests
+      - name: Tests (vitest)
         # Through the npm script: it passes web/vitest.config.ts, which carries the
         # `@contracts` alias. A bare `npx vitest` finds no config and cannot resolve it.
-        run: npm test -- scripts/convergence-qa.test.ts
+        run: npm test
+      - name: Generated contract bindings are current
+        run: npm run check:contracts
+      - name: Roadmap, tracker and doc links are true
+        run: |
+          bash scripts/check-roadmap-truth.sh
+          node scripts/roadmap-tracker.mjs --check
+          node scripts/check-doc-links.mjs
       - name: Attribution / dedup / drift gate
         run: npm run convergence-qa
+
+  pinakes-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+      - name: Sync Python deps
+        run: uv sync --frozen --all-packages
+      - name: Lint (ruff)
+        run: uv run --all-packages ruff check services/api
+      - name: Typecheck (mypy)
+        run: uv run --directory services/api --all-packages mypy
+      - name: Tests (pytest)
+        run: uv run --all-packages pytest -q services/api/tests
 
   pinakes-engine:
     # Pinned to 22.04 (jammy): the official souffle-lang apt repo ships a .deb

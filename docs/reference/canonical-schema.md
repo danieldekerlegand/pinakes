@@ -810,11 +810,12 @@ mapped file being absent is **not** drift.
 ### 10.3 Running it in CI
 
 The gate ships as [`.github/workflows/convergence-qa.yml`](../../.github/workflows/convergence-qa.yml),
-which runs on every push / PR. Two jobs:
+which runs on every push / PR. Three jobs:
 
-- **`convergence-qa`** (TS) — `npm run check`, `npx tsc -p scripts/tsconfig.json`, the
-  convergence-qa unit tests, then `npm run convergence-qa` (the gate; exits `1` on any of the three
-  failures above).
+- **`convergence-qa`** (TS) — `npm run check`, `npx tsc -p scripts/tsconfig.json`, the whole
+  vitest suite, `npm run check:contracts`, the roadmap and doc-link checks, then
+  `npm run convergence-qa` (the gate; exits `1` on any of the three failures above).
+- **`pinakes-service`** (Python) — ruff, mypy and pytest for `services/api`.
 - **`pinakes-engine`** (Python) — `uv run ruff check .`, `uv run mypy src`, `uv run pytest` in
   `engine/`.
 

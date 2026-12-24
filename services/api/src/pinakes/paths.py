@@ -73,7 +73,7 @@ LEXICONS_RELPATH = Path("data") / "source" / "lexicons"
 #: The two directories `getDefaultBoundaryResolver` loads, both resolved against
 #: `process.cwd()` over there — which is the repo root, because the server has to
 #: be started from it. **Neither exists in a plain checkout**: `data/boundaries/`
-#: is unpopulated and `sources/glottolog/` is an unchecked-out submodule, so the
+#: is unpopulated and `sources/glottolog/` is for a Glottolog clone, so the
 #: resolver is legitimately empty (`geo/boundaries.py` says what that means).
 BOUNDARIES_RELPATH = Path("data") / "boundaries"
 GLOTTOLOG_VORONOI_RELPATH = (

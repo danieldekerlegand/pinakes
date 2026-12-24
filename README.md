@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**9 of 59 items done** — 33 todo · 10 in-progress · 4 decision owed · 1 blocked · 2 parked · 9 done. *Updated 2026-12-24 18:16.*
+**9 of 59 items done** — 30 todo · 13 in-progress · 4 decision owed · 1 blocked · 2 parked · 9 done. *Updated 2026-12-24 18:19.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="9 of 59 items done">
 
@@ -66,10 +66,10 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
 | 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 → 9 → 8 | in-progress | fix | terrain-route-utils.ts |
 | 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore<br>*Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.* · rounds 6 | in-progress | fix | data-explorer.tsx |
-| 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red | todo | fix | ROADMAP.md |
+| 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red<br>*Done when: ROADMAP says what gates it, and the counts in CLAUDE.md, ROADMAP and the engine docs match the tree* | in-progress | fix | ROADMAP.md |
 | 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing<br>*Done when: no invented record is left in the client; a layer that fails names itself and offers a retry; an empty view says so; a browser test covers both* | in-progress | fix | found by pinakes-main |
-| 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns | todo | fix | found by pinakes-main |
-| 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate | todo | fix | found by pinakes-main |
+| 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns<br>*Done when: the repo tracks no gitlink without a .gitmodules entry, nothing reads the two paths as submodules, and CI runs without the warning* | in-progress | fix | found by pinakes-main |
+| 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate<br>*Done when: CI runs every check in .chief/verify.sh except the one that needs a koine checkout, on every push, and is green* | in-progress | fix | found by pinakes-main |
 | 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Done when: /api/ingredient-origins and /api/cooking-techniques serve every row from the columns the files have, missing places stay null, and every map panel reads only fields its record has.* · rounds 7 → 5 | in-progress | fix | found by pinakes-main |
 | 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic<br>*Done when: no loader writes 0,0 or a stand-in polygon for a missing place; unplaced records stay in lists and off maps and out of distance scores; every map layer and every feature panel opens on real data in a browser test* | in-progress | fix | found by pinakes-main |
 | 2 | `fix-tsv-direct-writes` | Send accepted AI drafts and bulk imports through Wikibase, not straight into the TSVs | todo | fix | contributions/ai_review.py, dataset/bulk_import.py |
