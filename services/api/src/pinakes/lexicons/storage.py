@@ -1993,35 +1993,36 @@ def load_dance_traditions(lexicons: Path) -> list[Record]:
 
 
 def load_ingredient_origins(lexicons: Path) -> list[Record]:
-    """`ingredient-origins.tsv` → the ingredient records (``loadIngredientOrigins``)."""
+    """`ingredient-origins.tsv` → the ingredient records.
+
+    A row is one ingredient in one cuisine, or an acquired ingredient with no
+    cuisine and usually no origin. A missing origin stays ``null``: the shared
+    0,0 default would put it in the Atlantic.
+    """
     parsed = tsv.read_tsv(lexicons, "ingredient-origins.tsv")
     if parsed is None:
         return []
     header, rows = parsed
     id_index = tsv.required_index(header, "id")
     name_index = tsv.required_index(header, "name")
-    category_index = tsv.required_index(header, "category")
+    cuisine_index = tsv.index_of(header, "cuisine_id")
     region_index = tsv.index_of(header, "origin_region")
-    coordinates_index = tsv.index_of(header, "origin_coordinates")
-    domestication_index = tsv.index_of(header, "domestication_date")
-    spread_index = tsv.index_of(header, "spread_routes")
-    cuisines_index = tsv.index_of(header, "cuisines_adopted")
-    language_index = tsv.index_of(header, "associated_languages")
-    distribution_index = tsv.index_of(header, "modern_distribution")
+    coordinates_index = tsv.index_of(header, "coordinates")
+    start_index = tsv.index_of(header, "time_origin")
+    end_index = tsv.index_of(header, "time_end")
+    native_index = tsv.index_of(header, "native_name")
     description_index = tsv.index_of(header, "description")
 
     return [
         {
             "id": tsv.cell(row, id_index),
             "name": tsv.cell(row, name_index),
-            "category": tsv.text_cell(row, category_index),
+            "cuisineId": tsv.text_cell(row, cuisine_index),
             "originRegion": tsv.text_cell(row, region_index),
-            "originCoordinates": _coordinates(row, coordinates_index),
-            "domesticationDate": _int(row, domestication_index),
-            "spreadRoutes": tsv.json_cell(row, spread_index, []),
-            "cuisinesAdopted": tsv.json_cell(row, cuisines_index, []),
-            "associatedLanguages": tsv.json_cell(row, language_index, []),
-            "modernDistribution": tsv.text_cell(row, distribution_index),
+            "coordinates": tsv.json_cell(row, coordinates_index, None),
+            "timeOrigin": _int(row, start_index),
+            "timeEnd": _int(row, end_index),
+            "nativeName": tsv.text_cell(row, native_index),
             "description": tsv.text_cell(row, description_index),
         }
         for row in rows

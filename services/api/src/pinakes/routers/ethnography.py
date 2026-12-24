@@ -172,12 +172,10 @@ def dance_tradition(id: str) -> Any:
 
 @router.get("/api/ingredient-origins")
 def ingredient_origins(request: Request) -> Any:
-    category = _reads.text(request, "category")
     cuisine_id = _reads.text(request, "cuisineId")
     try:
         found = ethnography.filter_ingredient_origins(
             storage.load_ingredient_origins(lexicons_dir()),
-            category=category,
             cuisine_id=cuisine_id,
         )
     except Exception as error:  # noqa: BLE001 - reported as the Express 500
@@ -187,7 +185,7 @@ def ingredient_origins(request: Request) -> Any:
     return {
         "ingredientOrigins": found,
         "count": len(found),
-        "filters": _reads.echo(category=category, cuisineId=cuisine_id),
+        "filters": _reads.echo(cuisineId=cuisine_id),
     }
 
 

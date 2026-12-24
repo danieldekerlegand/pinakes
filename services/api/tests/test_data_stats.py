@@ -53,9 +53,8 @@ def test_a_header_only_file_and_an_absent_file_both_count_zero(
 def test_the_inventory_never_parses_and_so_survives_a_broken_file(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:
-    """`ingredient-origins.tsv` is missing the `category` column its loader
-    requires, so `/api/ingredient-origins` is a 500 on both backends. The
-    inventory still counts its rows — it reads lines, not columns."""
+    """This `ingredient-origins.tsv` lacks the `name` column its loader requires.
+    The inventory still counts its rows — it reads lines, not columns."""
     (corpus / "ingredient-origins.tsv").write_text(
         "id\tcuisine_id\nio1\tlevantine\nio2\tnordic\n", encoding="utf-8"
     )

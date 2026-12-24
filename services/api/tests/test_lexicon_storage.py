@@ -470,13 +470,12 @@ def test_find_by_id_returns_the_first_match() -> None:
         (storage.load_empire_timeline, 115),
         # The twenty-three pinakes:80 US-1 slice-four loaders, each proved
         # byte-identical to the live Express app over 341 requests before being
-        # pinned here. `load_ingredient_origins` has no entry because it
-        # *raises* on this corpus — see
-        # `test_the_ingredient_origin_loader_raises_on_the_live_corpus`, and
+        # pinned here, except the ingredient loader, which raised there.
         # `wikimedia-commons-images.tsv` does not exist at all, which is the
         # empty payload both backends answer with.
         (storage.load_haplogroups, 62),
         (storage.load_dance_traditions, 92),
+        (storage.load_ingredient_origins, 111),
         (storage.load_cooking_techniques, 92),
         (storage.load_sample_texts, 150),
         (storage.load_phonological_inventories, 1077),
@@ -743,18 +742,20 @@ def test_a_myth_motif_reads_every_optional_column_through_index_of(
 # ── The pinakes:80 US-1 slice-four loaders' own dialect decisions ────────────
 
 
-def test_the_ingredient_origin_loader_raises_on_the_live_corpus() -> None:
-    """`ingredient-origins.tsv` has no `category` column, and never had one.
-
-    `loadIngredientOrigins` asks for it with ``getIdx``, so both
-    `/api/ingredient-origins` and its `{id}` sibling are a **500** on both
-    backends against the committed corpus — the same shape as
-    `test_the_empires_timeline_feature_loader_raises_on_the_live_corpus`, and
-    kept for the same reason. The file carries `cuisine_id`; whichever way that
-    is reconciled, this test is what will say the domain came alive.
-    """
-    with pytest.raises(tsv.MissingColumnError):
-        storage.load_ingredient_origins(LIVE_LEXICONS)
+def test_an_ingredient_without_an_origin_is_not_placed_at_zero_zero() -> None:
+    by_id = {row["id"]: row for row in storage.load_ingredient_origins(LIVE_LEXICONS)}
+    assert by_id["rice-chinese"] == {
+        "id": "rice-chinese",
+        "name": "Rice",
+        "cuisineId": "chinese",
+        "originRegion": "East Asia",
+        "coordinates": {"lat": 30.0, "lng": 115.0},
+        "timeOrigin": -7000,
+        "timeEnd": None,
+        "nativeName": "稻",
+        "description": "Staple grain domesticated in the Yangtze River valley",
+    }
+    assert by_id["yeast"]["coordinates"] is None
 
 
 def test_a_haplogroup_parent_of_the_string_null_is_a_root(tmp_path: Path) -> None:
