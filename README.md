@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**8 of 53 items done** — 31 todo · 7 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 09:57.*
+**8 of 54 items done** — 32 todo · 7 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 10:01.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="8 of 53 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="8 of 54 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -36,7 +36,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 6"> 1 / 6 |
-| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="2 of 15"> 2 / 15 |
+| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="2 of 16"> 2 / 16 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 4"> 0 / 4 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
 | 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 10"> 0 / 10 |
@@ -61,7 +61,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 | in-progress | fix | CI |
 | 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 → 9 | in-progress | fix | .github/workflows/e2e.yml |
 | 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* · rounds 9 → 9 | done | fix | CI annotations |
-| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button can write model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* | in-progress | fix | routers/scraping.py |
+| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* | in-progress | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
 | 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 | in-progress | fix | terrain-route-utils.ts |
@@ -72,6 +72,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate | todo | fix | found by pinakes-main |
 | 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Built in 86f6d2cd; needs critic rounds.* | in-progress | fix | found by pinakes-main |
 | 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic | todo | fix | found by pinakes-main |
+| 2 | `fix-tsv-direct-writes` | Send accepted AI drafts and bulk imports through Wikibase, not straight into the TSVs | todo | fix | contributions/ai_review.py, dataset/bulk_import.py |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |
 | 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints | todo | unblock | cross-domain-lineage-coverage.json |

@@ -16,8 +16,8 @@ grew a second copy of anything — `POST /api/scraping/engine` is an adapter ove
 
 `POST /api/scraping/{families,mythology}` used to be here too: two Gemini
 generators that replaced the corpus tables with a model's answer. They were
-deleted, and :mod:`pinakes.routers.retired` answers for both paths. Nothing in
-this service may write `data/source/lexicons/*.tsv` from a model.
+deleted, and :mod:`pinakes.routers.retired` answers for both paths. A model's
+answer may reach the corpus only as a draft a person has reviewed.
 
 * **The 500 spellings are `{message}` alone**, everywhere in this file: every one
   of these handlers stayed inline in `routes.ts`. `/api/scraping/engine*` is the

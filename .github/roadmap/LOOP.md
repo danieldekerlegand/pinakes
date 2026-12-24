@@ -92,6 +92,6 @@ directly. The renderer's original lives in `chief/scripts/roadmap-tracker.mjs`; 
 - **Gate:** `.chief/verify.sh` (roadmap truth, doc links, then tsc, vitest, engine and service pytest, ruff, mypy, contracts drift by path).
 - **UI:** `cd web && bun run dev` (Vite) against the API; `npm run dev:full` brings up Neo4j for a populated graph. Production-like: `npm run build && npm start`. Judge every route and dashboard view at 1440×900, 1100×720 and 390×844, light and dark, with real data, never an empty graph.
 - Wikibase is canonical; Neo4j and DuckDB are derived. Never hand-curate published data.
-- The Gemini corpus generators are deleted (`op-gemini-generators`). Never add a route that writes model output into the corpus.
+- The Gemini corpus generators are deleted (`op-gemini-generators`). Model output may reach the corpus only as a draft a person has reviewed.
 - Licence tiers are enforced at ingest; a UI that shows a claim shows its licence tier.
 

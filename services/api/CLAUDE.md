@@ -1487,7 +1487,8 @@ The cutover's twelfth slice ported two Gemini generators that replaced
 model's answer. They were deleted, with `ingest/{generation,family_scraper,
 mythology_scraper}.py` and `lexicons/writer.py`, because Wikibase is canonical.
 Both paths stay in the parity baseline and answer 501 `retired` from
-`routers/retired.py`. Do not bring back a route that writes a lexicon table.
+`routers/retired.py`. A model's answer may reach the
+corpus only as a draft a person has reviewed (`contributions/ai_review.py`).
 
 ## The cutover's last slice — `collab/verification.py` + `openapi_spec.py` + `routers/{community_verification,openapi}.py` (pinakes:80 US-1)
 
