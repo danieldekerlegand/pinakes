@@ -1,69 +1,92 @@
-import React, { useMemo } from 'react';
-import type { ElevationProfile } from '../../../lib/visualization/terrain-route-utils';
+import { useId } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { Position } from 'geojson';
+import { ELEVATION_SOURCE, sampleElevations } from '../../../lib/geo/elevation-tiles';
+import { LAND_MASK_SOURCE, type IsLand } from '../../../lib/geo/land-mask';
+import {
+  buildElevationProfile,
+  type ElevationProfile,
+} from '../../../lib/visualization/terrain-route-utils';
 
 interface RouteElevationProfileProps {
-  profile: ElevationProfile;
-  width?: number;
-  height?: number;
-  color?: string;
+  routeId: string;
+  coordinates: Position[];
+  isLand: IsLand;
+  color: string;
 }
 
-/**
- * Inline SVG elevation profile chart shown in route popups.
- * Renders a filled area chart of elevation along a route.
- */
+/** Real elevation under a route's drawn line. Tiles are fetched when it first mounts. */
 export function RouteElevationProfile({
-  profile,
-  width = 200,
-  height = 60,
-  color = '#3b82f6',
+  routeId,
+  coordinates,
+  isLand,
+  color,
 }: RouteElevationProfileProps) {
-  const { pathD, areaD } = useMemo(() => {
-    const { points, minElevation, maxElevation, totalDistance } = profile;
-    if (points.length < 2 || totalDistance === 0) {
-      return { pathD: '', areaD: '' };
-    }
-
-    const padding = 2;
-    const chartW = width - padding * 2;
-    const chartH = height - padding * 2;
-    const elevRange = maxElevation - minElevation || 1;
-
-    const toX = (dist: number) => padding + (dist / totalDistance) * chartW;
-    const toY = (elev: number) => padding + chartH - ((elev - minElevation) / elevRange) * chartH;
-
-    const linePoints = points.map(p => `${toX(p.distance)},${toY(p.elevation)}`);
-    const pathD = `M${linePoints.join(' L')}`;
-    const areaD = `${pathD} L${toX(totalDistance)},${padding + chartH} L${padding},${padding + chartH} Z`;
-
-    return { pathD, areaD };
-  }, [profile, width, height]);
-
-  if (profile.points.length < 2) {
-    return null;
-  }
+  const { data: profile, isPending, isError } = useQuery({
+    queryKey: ['route-elevation', routeId, coordinates],
+    queryFn: () => buildElevationProfile(coordinates, isLand, sampleElevations),
+    staleTime: Infinity,
+    retry: 1,
+  });
 
   return (
-    <div className="elevation-profile">
-      <svg width={width} height={height} className="block">
+    <figure className="m-0">
+      <figcaption className="text-xs font-medium text-gray-600">Elevation along the drawn line</figcaption>
+      {isPending ? (
+        <div className="mt-1 h-[50px] animate-pulse rounded bg-gray-100" role="status">
+          <span className="sr-only">Loading elevation</span>
+        </div>
+      ) : isError ? (
+        <p className="!my-1 text-xs text-gray-500">Elevation data could not be loaded.</p>
+      ) : (
+        profile && <ProfileChart profile={profile} color={color} />
+      )}
+    </figure>
+  );
+}
+
+const WIDTH = 220;
+const HEIGHT = 50;
+
+const metres = (m: number) => `${Math.round(m).toLocaleString('en')} m`;
+
+export function ProfileChart({ profile, color }: { profile: ElevationProfile; color: string }) {
+  const gradientId = useId();
+  const { points, minElevation, maxElevation, totalDistance, sampleSpacing } = profile;
+
+  // Sea level is always in frame, so a plateau reads as high rather than as flat.
+  const floor = Math.min(0, minElevation);
+  const range = Math.max(maxElevation, 0) - floor || 1;
+  const x = (km: number) => (km / totalDistance) * WIDTH;
+  const y = (m: number) => 1 + (1 - (m - floor) / range) * (HEIGHT - 2);
+  const line = points.map((p) => `${x(p.distance).toFixed(1)},${y(p.elevation).toFixed(1)}`).join(' L');
+
+  return (
+    <>
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="mt-1 block w-full"
+        role="img"
+        aria-label={`From ${metres(minElevation)} to ${metres(maxElevation)} over ${Math.round(totalDistance).toLocaleString('en')} km`}
+      >
         <defs>
-          <linearGradient id="elev-gradient" x1="0" x2="0" y1="0" y2="1">
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity={0.4} />
             <stop offset="100%" stopColor={color} stopOpacity={0.05} />
           </linearGradient>
         </defs>
-        {areaD && (
-          <path d={areaD} fill="url(#elev-gradient)" />
-        )}
-        {pathD && (
-          <path d={pathD} fill="none" stroke={color} strokeWidth={1.5} />
-        )}
+        <path d={`M${line} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`} fill={`url(#${gradientId})`} />
+        <path d={`M${line}`} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
       </svg>
-      <div className="flex justify-between text-[10px] text-gray-500 mt-0.5">
-        <span>{Math.round(profile.minElevation)}m</span>
-        <span>{Math.round(profile.totalDistance)} km</span>
-        <span>{Math.round(profile.maxElevation)}m</span>
+      <div className="mt-0.5 flex justify-between text-[11px] text-gray-600">
+        <span>Lowest {metres(minElevation)}</span>
+        <span>Highest {metres(maxElevation)}</span>
       </div>
-    </div>
+      <p className="!my-1 text-[10px] leading-snug text-gray-500">
+        Sampled every {Math.max(1, Math.round(sampleSpacing))} km over{' '}
+        {Math.round(totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}. Coastline:{' '}
+        {LAND_MASK_SOURCE}.
+      </p>
+    </>
   );
 }

@@ -1,19 +1,17 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import { Polyline, Popup, CircleMarker, Tooltip } from 'react-leaflet';
 import type { LatLngExpression, Path } from 'leaflet';
+import { useQuery } from '@tanstack/react-query';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { HistoricalRouteFeature } from '../../../lib/visualization/geospatial-types';
 import { ROUTE_TYPE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { loadLandMask, type IsLand } from '../../../lib/geo/land-mask';
 import {
   splitRouteByTerrain,
-  classifyRouteTerrain,
-  generateElevationProfile,
+  routeTerrain,
+  describeTerrain,
   getTerrainStyle,
-  getTerrainLabel,
-  getTerrainIcon,
-  type TerrainType,
   type RouteSegment,
-  type ElevationProfile as ElevationProfileType,
 } from '../../../lib/visualization/terrain-route-utils';
 import { RouteElevationProfile } from './RouteElevationProfile';
 import { Badge } from '../../ui/badge';
@@ -25,7 +23,6 @@ interface RoutesLayerProps {
   onFeatureClick?: (id: string) => void;
   selectedFeatureId?: string | null;
   isAnimating?: boolean;
-  terrainAware?: boolean;
   /**
    * Route ids to emphasise (US-002 hypothesis-driven selection). When non-empty, these
    * routes are boosted and any route NOT in the set is dimmed. Empty/undefined = no
@@ -39,15 +36,21 @@ const DIMMED_OPACITY_FACTOR = 0.15;
 // Extra stroke weight for routes an active hypothesis highlights.
 const HIGHLIGHT_WEIGHT_BONUS = 2;
 
-interface ProcessedRoute {
-  feature: HistoricalRouteFeature;
-  segments: RouteSegment[];
-  terrainType: TerrainType;
-  elevationProfile: ElevationProfileType;
-}
+// Water crossings shorter than this get no marker of their own.
+const MIN_MARKED_CROSSING_KM = 250;
 
-// Sea segment marker interval (every Nth coordinate gets a ship icon)
-const SEA_MARKER_INTERVAL = 3;
+// Playing the timeline re-filters the features every frame but hands back the same
+// objects, so each route is only measured against the coastline once.
+const segmentCache = new WeakMap<HistoricalRouteFeature, RouteSegment[]>();
+
+function segmentsOf(feature: HistoricalRouteFeature, isLand: IsLand): RouteSegment[] {
+  let segments = segmentCache.get(feature);
+  if (!segments) {
+    segments = splitRouteByTerrain(feature.geometry.coordinates, isLand);
+    segmentCache.set(feature, segments);
+  }
+  return segments;
+}
 
 export function RoutesLayer({
   features,
@@ -55,7 +58,6 @@ export function RoutesLayer({
   onFeatureClick,
   selectedFeatureId,
   isAnimating = false,
-  terrainAware = true,
   highlightedRouteIds,
 }: RoutesLayerProps) {
   const styleRef = useRef<HTMLStyleElement | null>(null);
@@ -81,9 +83,6 @@ export function RoutesLayer({
         .animated-route {
           animation: dash-flow 1s linear infinite;
         }
-        .route-river {
-          filter: drop-shadow(0 0 2px rgba(59, 130, 246, 0.3));
-        }
       `;
       document.head.appendChild(style);
       styleRef.current = style;
@@ -96,42 +95,33 @@ export function RoutesLayer({
     };
   }, []);
 
-  // Pre-process routes with terrain classification and elevation
-  const processedRoutes = useMemo(() => {
-    return features.map((feature): ProcessedRoute => {
-      const coords = feature.geometry.coordinates;
-      const segments = terrainAware ? splitRouteByTerrain(coords) : [{
-        coordinates: coords.map(([lng, lat]) => [lng, lat] as [number, number]),
-        terrainType: 'land' as TerrainType,
-      }];
-      const terrainType = terrainAware ? classifyRouteTerrain(coords) : 'land';
-      const elevationProfile = generateElevationProfile(coords);
-      return { feature, segments, terrainType, elevationProfile };
-    });
-  }, [features, terrainAware]);
+  // Until the coastline has loaded (or if it cannot be), routes are drawn plainly and
+  // nothing is said about what they cross.
+  const { data: isLand } = useQuery({
+    queryKey: ['land-mask'],
+    queryFn: async () => ({ test: await loadLandMask() }),
+    staleTime: Infinity,
+    select: (mask) => mask.test,
+  });
+
+  const routes = useMemo(
+    () =>
+      features.map((feature) => ({
+        feature,
+        segments: isLand ? segmentsOf(feature, isLand) : null,
+      })),
+    [features, isLand],
+  );
 
   const getRouteColor = (routeType: string): string => {
     return ROUTE_TYPE_COLORS[routeType] || ROUTE_TYPE_COLORS.unknown;
-  };
-
-  const getDashPattern = (routeType: string, terrainType: TerrainType): string | undefined => {
-    // Terrain type takes precedence for dash patterns
-    if (terrainAware) {
-      const terrainStyle = getTerrainStyle(terrainType);
-      if (terrainStyle.dashArray) return terrainStyle.dashArray;
-    }
-
-    if (routeType === 'migration') return '10, 5';
-    if (routeType === 'pilgrimage') return '5, 10';
-    if (routeType === 'diaspora') return '15, 5, 5, 5';
-    return undefined;
   };
 
   if (features.length === 0) return null;
 
   return (
     <>
-      {processedRoutes.map(({ feature, segments, terrainType, elevationProfile }) => {
+      {routes.map(({ feature, segments }) => {
         const props = feature.properties;
         const isSelected = selectedFeatureId === feature.id;
         const baseColor = getRouteColor(props.routeType);
@@ -140,151 +130,77 @@ export function RoutesLayer({
         // A directly-selected route always renders at full emphasis.
         const dimFactor = emphasis === 'dim' && !isSelected ? DIMMED_OPACITY_FACTOR : 1;
         const weightBonus = emphasis === 'highlight' && !isSelected ? HIGHLIGHT_WEIGHT_BONUS : 0;
-
-        if (terrainAware && segments.length > 1) {
-          // Render each terrain segment separately with terrain-specific styling
-          return (
-            <React.Fragment key={feature.id}>
-              {segments.map((segment, segIdx) => {
-                const segStyle = getTerrainStyle(segment.terrainType);
-                const positions: LatLngExpression[] = segment.coordinates.map(
-                  ([lng, lat]) => [lat, lng] as LatLngExpression
-                );
-
-                return (
-                  <React.Fragment key={`${feature.id}-seg-${segIdx}`}>
-                    <Polyline
-                      positions={positions}
-                      pathOptions={{
-                        color: isSelected ? INTERACTION_COLORS.selectedBorder : baseColor,
-                        weight: isSelected ? 5 : segStyle.weight + weightBonus,
-                        opacity: isSelected ? 1 : opacity * segStyle.opacity * dimFactor,
-                        dashArray: isAnimating ? '10, 10' : (isSelected ? undefined : segStyle.dashArray),
-                        lineCap: segStyle.lineCap,
-                        className: isAnimating && !isSelected && emphasis !== 'dim'
-                          ? 'animated-route'
-                          : segStyle.className,
-                      }}
-                      eventHandlers={{
-                        click: () => onFeatureClick?.(props.routeId),
-                        mouseover: function (this: Path) {
-                          if (!isSelected) {
-                            this.setStyle({ weight: 5, opacity: opacity * 1.2 });
-                          }
-                        },
-                        mouseout: function (this: Path) {
-                          if (!isSelected) {
-                            this.setStyle({ weight: segStyle.weight + weightBonus, opacity: opacity * segStyle.opacity * dimFactor });
-                          }
-                        },
-                      }}
-                    >
-                      {segIdx === 0 && (
-                        <Popup>
-                          <RoutePopupContent
-                            props={props}
-                            terrainType={terrainType}
-                            elevationProfile={elevationProfile}
-                            baseColor={baseColor}
-                            onFeatureClick={onFeatureClick}
-                          />
-                        </Popup>
-                      )}
-                    </Polyline>
-
-                    {/* Ship/terrain markers on maritime segments */}
-                    {segment.terrainType === 'maritime' && segment.coordinates
-                      .filter((_, i) => i % SEA_MARKER_INTERVAL === 1)
-                      .map((coord, mIdx) => (
-                        <CircleMarker
-                          key={`${feature.id}-ship-${segIdx}-${mIdx}`}
-                          center={[coord[1], coord[0]]}
-                          radius={4}
-                          pathOptions={{
-                            color: baseColor,
-                            fillColor: '#ffffff',
-                            fillOpacity: 0.9,
-                            weight: 1.5,
-                          }}
-                        >
-                          <Tooltip direction="top" offset={[0, -5]} permanent={false}>
-                            <span className="text-xs">{getTerrainIcon('maritime')} Sea passage</span>
-                          </Tooltip>
-                        </CircleMarker>
-                      ))
-                    }
-                  </React.Fragment>
-                );
-              })}
-            </React.Fragment>
-          );
-        }
-
-        // Single-terrain route or non-terrain-aware mode
-        const segStyle = terrainAware ? getTerrainStyle(terrainType) : { weight: 3, opacity: 1, lineCap: 'round' as const };
-        const dashArray = getDashPattern(props.routeType, terrainType);
-        const positions: LatLngExpression[] = feature.geometry.coordinates.map(
-          ([lng, lat]) => [lat, lng] as LatLngExpression
-        );
+        const pieces = segments ?? [
+          { coordinates: feature.geometry.coordinates, terrainType: 'land' as const, lengthKm: 0 },
+        ];
 
         return (
           <React.Fragment key={feature.id}>
-            <Polyline
-              positions={positions}
-              pathOptions={{
-                color: isSelected ? INTERACTION_COLORS.selectedBorder : baseColor,
-                weight: isSelected ? 5 : segStyle.weight + weightBonus,
-                opacity: isSelected ? 1 : opacity * segStyle.opacity * dimFactor,
-                dashArray: isAnimating ? '10, 10' : (isSelected ? undefined : dashArray),
-                lineCap: segStyle.lineCap,
-                className: isAnimating && !isSelected && emphasis !== 'dim' ? 'animated-route' : undefined,
-              }}
-              eventHandlers={{
-                click: () => onFeatureClick?.(props.routeId),
-                mouseover: function (this: Path) {
-                  if (!isSelected) {
-                    this.setStyle({ weight: 5, opacity: opacity * 1.2 });
-                  }
-                },
-                mouseout: function (this: Path) {
-                  if (!isSelected) {
-                    this.setStyle({ weight: segStyle.weight + weightBonus, opacity: opacity * segStyle.opacity * dimFactor });
-                  }
-                },
-              }}
-            >
-              <Popup>
-                <RoutePopupContent
-                  props={props}
-                  terrainType={terrainType}
-                  elevationProfile={elevationProfile}
-                  baseColor={baseColor}
-                  onFeatureClick={onFeatureClick}
-                />
-              </Popup>
-            </Polyline>
+            {pieces.map((piece, index) => {
+              const style = getTerrainStyle(piece.terrainType);
+              const positions = piece.coordinates.map(
+                ([lng, lat]) => [lat, lng] as LatLngExpression,
+              );
+              const weight = isSelected ? 5 : style.weight + weightBonus;
+              const lineOpacity = isSelected ? 1 : opacity * style.opacity * dimFactor;
 
-            {/* Ship markers for maritime routes */}
-            {terrainAware && terrainType === 'maritime' && feature.geometry.coordinates
-              .filter((_, i) => i % SEA_MARKER_INTERVAL === 1)
-              .map((coord, mIdx) => (
-                <CircleMarker
-                  key={`${feature.id}-ship-${mIdx}`}
-                  center={[coord[1], coord[0]]}
-                  radius={4}
-                  pathOptions={{
-                    color: baseColor,
-                    fillColor: '#ffffff',
-                    fillOpacity: 0.9,
-                    weight: 1.5,
-                  }}
-                >
-                  <Tooltip direction="top" offset={[0, -5]} permanent={false}>
-                    <span className="text-xs">{getTerrainIcon('maritime')} Sea passage</span>
-                  </Tooltip>
-                </CircleMarker>
-              ))
-            }
+              return (
+                <React.Fragment key={index}>
+                  <Polyline
+                    positions={positions}
+                    pathOptions={{
+                      color: isSelected ? INTERACTION_COLORS.selectedBorder : baseColor,
+                      weight,
+                      opacity: lineOpacity,
+                      dashArray: isAnimating ? '10, 10' : style.dashArray,
+                      lineCap: style.lineCap,
+                      className: isAnimating && !isSelected && emphasis !== 'dim'
+                        ? 'animated-route'
+                        : undefined,
+                    }}
+                    eventHandlers={{
+                      click: () => onFeatureClick?.(props.routeId),
+                      mouseover: function (this: Path) {
+                        if (!isSelected) this.setStyle({ weight: 5, opacity: opacity * 1.2 });
+                      },
+                      mouseout: function (this: Path) {
+                        if (!isSelected) this.setStyle({ weight, opacity: lineOpacity });
+                      },
+                    }}
+                  >
+                    <Popup>
+                      <RoutePopupContent
+                        feature={feature}
+                        segments={segments}
+                        isLand={isLand}
+                        baseColor={baseColor}
+                        onFeatureClick={onFeatureClick}
+                      />
+                    </Popup>
+                  </Polyline>
+
+                  {piece.terrainType === 'maritime' && piece.lengthKm >= MIN_MARKED_CROSSING_KM && (
+                    <CircleMarker
+                      center={positions[Math.floor(positions.length / 2)]}
+                      radius={4}
+                      pathOptions={{
+                        color: baseColor,
+                        fillColor: '#ffffff',
+                        fillOpacity: 0.9 * dimFactor,
+                        opacity: dimFactor,
+                        weight: 1.5,
+                      }}
+                    >
+                      <Tooltip direction="top" offset={[0, -5]} permanent={false}>
+                        <span className="text-xs">
+                          Crosses about {Math.round(piece.lengthKm / 50) * 50} km of water
+                        </span>
+                      </Tooltip>
+                    </CircleMarker>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </React.Fragment>
         );
       })}
@@ -292,20 +208,20 @@ export function RoutesLayer({
   );
 }
 
-// Extracted popup content to avoid duplication
 function RoutePopupContent({
-  props,
-  terrainType,
-  elevationProfile,
+  feature,
+  segments,
+  isLand,
   baseColor,
   onFeatureClick,
 }: {
-  props: HistoricalRouteFeature['properties'];
-  terrainType: TerrainType;
-  elevationProfile: ElevationProfileType;
+  feature: HistoricalRouteFeature;
+  segments: RouteSegment[] | null;
+  isLand: IsLand | undefined;
   baseColor: string;
   onFeatureClick?: (id: string) => void;
 }) {
+  const props = feature.properties;
   return (
     <div className="p-2 min-w-[220px]">
       <h3 className="font-bold text-base mb-1">{props.name}</h3>
@@ -318,12 +234,12 @@ function RoutePopupContent({
           </Badge>
         </div>
 
-        <div className="flex justify-between">
-          <span className="text-gray-600">Terrain:</span>
-          <span className="font-medium">
-            {getTerrainIcon(terrainType)} {getTerrainLabel(terrainType)}
-          </span>
-        </div>
+        {segments && (
+          <div className="flex justify-between">
+            <span className="text-gray-600">Drawn line crosses:</span>
+            <span className="font-medium">{describeTerrain(segments)}</span>
+          </div>
+        )}
 
         <div className="flex justify-between">
           <span className="text-gray-600">Time Period:</span>
@@ -337,22 +253,14 @@ function RoutePopupContent({
           <span className="font-medium capitalize">{props.direction}</span>
         </div>
 
-        {/* Elevation Profile */}
-        {elevationProfile.points.length >= 2 && terrainType !== 'maritime' && (
+        {segments && isLand && routeTerrain(segments) !== 'maritime' && (
           <div className="pt-2 border-t">
-            <span className="text-gray-600 text-xs font-medium">Elevation Profile:</span>
-            <div className="mt-1">
-              <RouteElevationProfile
-                profile={elevationProfile}
-                color={baseColor}
-                width={200}
-                height={50}
-              />
-              <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
-                <span>Ascent: {Math.round(elevationProfile.totalAscent)}m</span>
-                <span>Descent: {Math.round(elevationProfile.totalDescent)}m</span>
-              </div>
-            </div>
+            <RouteElevationProfile
+              routeId={props.routeId}
+              coordinates={feature.geometry.coordinates}
+              isLand={isLand}
+              color={baseColor}
+            />
           </div>
         )}
 

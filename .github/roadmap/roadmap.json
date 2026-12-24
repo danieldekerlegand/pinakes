@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T09:37:05+00:00",
+  "updated": "2026-12-24T09:39:20+00:00",
   "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
   "waves": [
     {
@@ -235,9 +235,10 @@
       "wave": 2,
       "id": "fix-fabricated-geography",
       "title": "Replace made-up elevation and water checks with real DEM data, or remove them",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "terrain-route-utils.ts"
+      "source": "terrain-route-utils.ts",
+      "note": "Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item."
     },
     {
       "wave": 2,
@@ -495,18 +496,27 @@
       "status": "todo",
       "category": "fix",
       "source": "found by pinakes-main"
+    },
+    {
+      "wave": 5,
+      "id": "fix-route-drawer-over-popup",
+      "title": "Clicking a route opens a drawer on top of its own popup",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
     }
   ],
   "loops": [
     {
       "id": "pinakes-main",
       "status": "active",
-      "item": "fix-ci-engine-job",
+      "item": "fix-fabricated-geography",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-24T09:21:15+00:00"
+      "updatedAt": "2026-12-24T09:39:20+00:00",
+      "summary": "CI: engine, image, Node 24 and convergence-qa fixed; confirming e2e. Geography now real."
     }
   ]
 }

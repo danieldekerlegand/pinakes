@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**5 of 50 items done** — 32 todo · 5 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-24 09:37.*
+**5 of 51 items done** — 32 todo · 6 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-24 09:39.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="5 of 50 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="5 of 51 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -26,7 +26,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ▶ active | `fix-ci-engine-job` | 1 | claude-code · cloud session | 2026-12-24 09:21 |  |
+| pinakes backlog and UI gauntlet | ▶ active | `fix-fabricated-geography` | 1 | claude-code · cloud session | 2026-12-24 09:39 | CI: engine, image, Node 24 and convergence-qa fixed; confirming e2e. Geography now real. |
 
 **Waiting on the operator:** `op-gemini-generators` Delete or fence the Gemini generators that overwrite the corpus · `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
 
@@ -39,7 +39,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 13"> 0 / 13 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 4"> 0 / 4 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 9"> 0 / 9 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 10"> 0 / 10 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="0 of 7"> 0 / 7 |
 
 <details><summary><b>Every item, by wave</b></summary>
@@ -64,7 +64,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Waits on op-gemini-generators for delete vs fence* | todo | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
-| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them | todo | fix | terrain-route-utils.ts |
+| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* | in-progress | fix | terrain-route-utils.ts |
 | 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore | todo | fix | data-explorer.tsx |
 | 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red | todo | fix | ROADMAP.md |
 | 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing | todo | fix | found by pinakes-main |
@@ -89,6 +89,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
 | 5 | `fix-third-party-script` | The client loads a script from replit.com on every page | todo | fix | found by pinakes-main |
 | 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide | todo | fix | found by pinakes-main |
+| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup | todo | fix | found by pinakes-main |
 | 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
 | 6 | `living-dataset` | Scheduled ingestion and the annual DOI release | in-progress | feature | ROADMAP Ongoing |
 | 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |

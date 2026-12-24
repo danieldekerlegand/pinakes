@@ -20,6 +20,7 @@ import { useTimeSlider } from './hooks/useTimeSlider';
 import { DEFAULT_NARRATION_POINTS } from '../../lib/visualization/narration-points';
 import { TimeSlider } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
+import { TERRARIUM_TILE_URL } from '../../lib/geo/elevation-tiles';
 import { filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
 import {
   sampleLanguageRanges,
@@ -76,9 +77,6 @@ const INITIAL_VIEW_STATE: ViewState = {
   pitch: 45,
   bearing: 0,
 };
-
-const TERRAIN_TILE_URL =
-  'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
 const BASEMAP_STYLE =
   'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
@@ -419,7 +417,7 @@ export function TopographicMapView({
             bScaler: 1 / 256,
             offset: -32768,
           },
-          elevationData: TERRAIN_TILE_URL,
+          elevationData: TERRARIUM_TILE_URL,
           texture: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
           meshMaxError: 4.0,
         }),
