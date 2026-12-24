@@ -17,6 +17,7 @@ answering a bare array, and `?freshDays=abc` being no override rather than a
 from __future__ import annotations
 
 import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -737,8 +738,29 @@ def test_data_freshness_names_and_counts_every_tsv(
     assert [entry["recordCount"] for entry in body["datasets"]] == [0, 2]
     assert body["totalDatasets"] == 2
     assert body["totalRecords"] == 2
-    assert body["freshCount"] == 2
+    assert body["undatedCount"] == 2
+    assert body["datasets"][0]["ageDays"] is None
     assert body["generatedAt"].endswith("Z")
+
+
+def test_a_files_age_is_its_newest_source_and_not_its_checkout(
+    unbuilt_client: TestClient, corpus: Path
+) -> None:
+    old = "2020-01-01T00:00:00Z"
+    write(
+        corpus,
+        "deities.tsv",
+        "id\tretrieved_at\tlicense",
+        "d1\t2019-01-01\tCC0-1.0",
+        f"d2\t{old}\t",
+        "d3\t\tunknown",
+    )
+    body = unbuilt_client.get("/api/data-freshness").json()
+    (entry,) = body["datasets"]
+    assert entry["lastModified"] == "2020-01-01T00:00:00.000Z"
+    assert entry["datedRecords"] == 2
+    assert entry["staleness"] == "stale"
+    assert body["licences"] == {"unknown": 2, "CC0-1.0": 1}
 
 
 def test_a_zero_or_unparseable_threshold_is_no_override_at_all(
@@ -747,7 +769,8 @@ def test_a_zero_or_unparseable_threshold_is_no_override_at_all(
     """`freshDays || agingDays` is JavaScript-truthy: `0` is falsy, and so is
     `NaN` — which Python disagrees about, so a junk parameter would otherwise
     make every file `stale`."""
-    write(corpus, "sample-texts.tsv", "id\tlanguage_id", "t1\takk")
+    today = datetime.now(UTC).isoformat()
+    write(corpus, "sample-texts.tsv", "id\tretrieved_at", f"t1\t{today}")
     for query in ("", "?freshDays=0", "?freshDays=abc", "?agingDays=abc"):
         body = unbuilt_client.get(f"/api/data-freshness{query}").json()
         assert body["datasets"][0]["staleness"] == "fresh", query

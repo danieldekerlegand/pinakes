@@ -321,7 +321,11 @@ def compute_enhanced_distance(
 
 
 def find_nearest_by_dimension(
-    profiles: Profiles, target_language_id: str, mode: str, k: int = 10
+    profiles: Profiles,
+    target_language_id: str,
+    mode: str,
+    k: int = 10,
+    vocabulary: dict[str, float] | None = None,
 ) -> list[Record]:
     """``findNearestByDimension`` — the k nearest on one dimension.
 
@@ -345,11 +349,14 @@ def find_nearest_by_dimension(
             if language_id != target_language_id
         ]
     else:
-        merged = dict.fromkeys([*profiles.phonological, *profiles.grammatical])
+        merged = dict.fromkeys(
+            [*profiles.phonological, *profiles.grammatical, *(vocabulary or {})]
+        )
         merged.pop(target_language_id, None)
         candidate_ids = list(merged)
 
     results: list[Record] = []
+    measured: dict[str, int] = {}
     for language_id in candidate_ids:
         distance: float | None = None
         if mode == "phonological":
@@ -364,12 +371,23 @@ def find_nearest_by_dimension(
             distance = None if scored is None else scored["distance"]
         elif mode == "combined":
             enhanced = compute_enhanced_distance(
-                profiles, target_language_id, language_id
+                profiles,
+                target_language_id,
+                language_id,
+                (vocabulary or {}).get(language_id),
             )
             distance = enhanced["distances"]["combined"]
+            measured[language_id] = sum(
+                enhanced["distances"][dimension] is not None
+                for dimension in ("vocabulary", "phonological", "grammatical")
+            )
 
         if distance is not None:
             results.append({"languageId": language_id, "distance": distance})
 
+    # Word lists differ more than grammars do, so a language that has none would look
+    # nearer than one compared in full. Rank only those compared on the most dimensions.
+    most = max(measured.values(), default=0)
+    results = [r for r in results if measured.get(r["languageId"], most) == most]
     results.sort(key=lambda result: result["distance"])
     return results[:k]

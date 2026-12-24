@@ -487,7 +487,7 @@ def test_a_comma_separated_language_column_is_split_and_trimmed(
 ) -> None:
     """The one string-list column in this file — not JSON, unlike its neighbours."""
     item = unbuilt_client.get("/api/material-culture/beaker").json()
-    assert item["associatedLanguages"] == ["ibe", "cel"]
+    assert item["associatedLanguages"] == ["ibe", "celtic"]
     assert (
         unbuilt_client.get("/api/material-culture/wheel").json()["associatedLanguages"]
         == []

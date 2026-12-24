@@ -5,6 +5,7 @@ import { Map as MapLibreMap } from 'react-map-gl/maplibre';
 import { GeoJsonLayer, ScatterplotLayer, PathLayer } from '@deck.gl/layers';
 import { WebMercatorViewport } from '@deck.gl/core';
 import { TerrainLayer } from '@deck.gl/geo-layers';
+import terrainWorkerUrl from '@loaders.gl/terrain/terrain-worker.js?url';
 import { useQuery } from '@tanstack/react-query';
 import {
   Loader2,
@@ -408,6 +409,8 @@ export function TopographicMapView({
           elevationData: TERRARIUM_TILE_URL,
           texture: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
           meshMaxError: 4.0,
+          // Without this, deck.gl loads the worker's code from unpkg.com.
+          loadOptions: { terrain: { workerUrl: terrainWorkerUrl } },
         }),
       );
     }

@@ -424,6 +424,8 @@ def find_nearest_languages(
         for language in all_languages
         if language["id"] != target["id"]
     ]
+    # A language without words has no distance, and must not rank at all.
+    results = [r for r in results if r["lexical"]["comparedWords"]]
     results.sort(key=lambda result: result["lexical"]["ldnd"])
     return results[:k]
 

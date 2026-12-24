@@ -203,10 +203,13 @@ def apply_field_reviews(
             value = decision.get("value")
             if field == "coordinates":
                 value = _coordinates(value)
+            elif isinstance(value, str):
+                value = value.strip()
             accepted[field] = value
             reviews[field] = {"decision": "edit", "value": value}
             continue
-        accepted[field] = entry["value"]
+        value = entry["value"]
+        accepted[field] = _coordinates(value) if field == "coordinates" else value
         reviews[field] = {"decision": "accept"}
 
     return AppliedReview(
@@ -235,6 +238,12 @@ def validate_accepted_draft(
         value = accepted_data.get(field)
         if field not in accepted_data or value is None or value == "":
             errors.append(f"Required field '{field}' was rejected or is empty")
+    if target := PROMOTION_TARGETS.get(entity_type):
+        written = target.cells(accepted_data, None)
+        for field, value in accepted_data.items():
+            rest = {key: v for key, v in accepted_data.items() if key != field}
+            if value not in (None, "") and target.cells(rest, None) == written:
+                errors.append(f"{target.file} cannot hold '{field}'; reject it")
     return errors
 
 
@@ -258,20 +267,26 @@ def _str(value: Any) -> str:
 
 
 def _coordinates(value: Any) -> Any:
-    """Edited coordinates, which a form sends as text: JSON, or "lat, lng"."""
-    if not isinstance(value, str) or not value.strip():
-        return value
-    try:
-        parsed = json.loads(value)
-    except ValueError:
-        parts = value.split(",")
+    """Coordinates, or None. A form sends them as text: JSON, or "lat, lng"."""
+    if isinstance(value, str):
+        value = value.strip()
+    if value is None or value == "":
+        return None
+    parsed = value
+    if isinstance(value, str):
         try:
-            lat, lng = (float(part) for part in parts)
+            parsed = json.loads(value)
         except ValueError:
-            parsed = None
-        else:
-            parsed = {"lat": lat, "lng": lng}
-    if not _coord_cell(parsed) or abs(parsed["lat"]) > 90 or abs(parsed["lng"]) > 180:
+            try:
+                lat, lng = (float(part) for part in value.split(","))
+            except ValueError:
+                parsed = None
+            else:
+                parsed = {"lat": lat, "lng": lng}
+    # Written so that NaN, which compares false with everything, is refused.
+    if not _coord_cell(parsed) or not (
+        -90 <= parsed["lat"] <= 90 and -180 <= parsed["lng"] <= 180
+    ):
         raise AiReviewError("Coordinates must be a latitude and a longitude")
     return parsed
 

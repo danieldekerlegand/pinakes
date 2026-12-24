@@ -19,6 +19,7 @@ against a temporary corpus instead of the live one.
 
 from __future__ import annotations
 
+import threading
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body
@@ -71,6 +72,10 @@ def get_draft(id: str) -> Any:  # noqa: A002 - the baseline path parameter
     return ai_review.project_draft(contribution)
 
 
+#: Held from reading a draft's status to writing it, so a draft is promoted once.
+_reviewing = threading.Lock()
+
+
 @router.patch("/api/ai-review/{id}")
 def review_draft(
     id: str,  # noqa: A002 - the baseline path parameter
@@ -85,10 +90,17 @@ def review_draft(
     if not isinstance(reviewer, str) or not reviewer.strip():
         return _bad_request("reviewer is required")
 
+    with _reviewing:
+        return _review(id, payload, str(decision), reviewer)
+
+
+def _review(
+    draft_id: str, payload: dict[str, Any], decision: str, reviewer: str
+) -> Any:
     contributions = store.queue()
-    contribution = contributions.get(id)
+    contribution = contributions.get(draft_id)
     if contribution is None or not ai_review.is_ai_draft(contribution):
-        return _not_found(id)
+        return _not_found(draft_id)
 
     if contribution.get("status") != "pending":
         return JSONResponse(
@@ -108,7 +120,7 @@ def review_draft(
 
     if decision == "rejected":
         updated = contributions.record_ai_review(
-            id,
+            draft_id,
             status="rejected",
             reviewer=reviewer,
             field_reviews=applied.field_reviews,
@@ -161,7 +173,7 @@ def review_draft(
     )
 
     updated = contributions.record_ai_review(
-        id,
+        draft_id,
         status="approved",
         reviewer=reviewer,
         field_reviews=applied.field_reviews,

@@ -390,12 +390,12 @@ def search_entities(
     return _js_head([entity for _, entity in scored], limit)
 
 
-def find_by_language(entities: list[Record], language_id: str) -> list[Record]:
-    """``findByLanguage`` — every entity naming this language id."""
+def find_by_language(entities: list[Record], language_ids: set[str]) -> list[Record]:
+    """``findByLanguage`` — every entity naming one of these language ids."""
     return [
         entity
         for entity in entities
-        if language_id in (entity.get("associatedLanguageIds") or [])
+        if not language_ids.isdisjoint(entity.get("associatedLanguageIds") or [])
     ]
 
 

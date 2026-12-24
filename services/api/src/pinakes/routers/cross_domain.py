@@ -132,9 +132,12 @@ def connections(type: str, id: str, request: Request) -> Any:
 @router.get("/api/cross-domain/by-language/{languageId}")
 def by_language(languageId: str) -> Any:
     """Every entity naming one language id, across all six domains."""
+    lexicons = lexicons_dir()
     try:
         entities = cross_domain.find_by_language(
-            cross_domain.get_all_entities(lexicons_dir()), languageId
+            cross_domain.get_all_entities(lexicons),
+            # An entity may name the group a code stands for: `ara` is `arabic`.
+            {languageId, tsv.language_ref(lexicons, languageId)},
         )
     except Exception as error:  # noqa: BLE001 - the handler's own try/catch
         return _reads.failed(

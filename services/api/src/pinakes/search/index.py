@@ -96,10 +96,12 @@ class SearchIndex:
             ),
         )
         self._words = [term for (term,) in self._db.execute("SELECT term FROM words")]
+        self._vocabulary = frozenset(self._words)
 
     def search(self, query: str) -> list[tuple[Document, float]]:
         """Every record that matches any word of the query, best first."""
-        tokens = query.split()
+        # SQLite ends a string at NUL.
+        tokens = list(dict.fromkeys(query.replace("\0", " ").split()))
         totals: dict[int, float] = {}
         for token in tokens:
             for row, weight in self._matches(token).items():
@@ -115,7 +117,7 @@ class SearchIndex:
     def _matches(self, token: str) -> dict[int, float]:
         found = self._rows(_starting_with(token))
         folded = fold(token)
-        if found or len(folded) < MIN_MISSPELT_LENGTH:
+        if folded in self._vocabulary or len(folded) < MIN_MISSPELT_LENGTH:
             return found
         for word, similarity, _ in process.extract(
             folded,

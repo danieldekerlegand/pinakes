@@ -10,6 +10,7 @@ resulting failure lands somewhere unrelated (`server/CLAUDE.md`).
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -432,6 +433,71 @@ def test_edited_coordinates_are_kept(
     path = isolated_data_trees["lexicons"] / "archaeological-sites.tsv"
     cells = path.read_text(encoding="utf-8").splitlines()[1].split("\t")
     assert json.loads(cells[2]) == {"lat": 12.5, "lng": 30}
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "nan, 3",
+        "  ",
+        "91, 0",
+        {"lat": 999, "lng": 3},
+        [1, 2],
+        {"lat": "1", "lng": "2"},
+        7,
+    ],
+)
+def test_no_other_coordinates_reach_the_corpus(
+    unbuilt_client: TestClient, isolated_data_trees: dict[str, Path], value: Any
+) -> None:
+    data = {
+        "name": "Dig",
+        "coordinates": {"lat": 1, "lng": 2},
+        "aiGenerated": True,
+        "source": "text-extractor",
+    }
+    draft = queue_draft(
+        unbuilt_client, entityType="archaeological-site", entityData=data
+    )
+    fields = {
+        "name": {"decision": "accept"},
+        "coordinates": {"decision": "edit", "value": value},
+    }
+    assert _review(unbuilt_client, draft["id"], fields).status_code == 400
+    assert not (isolated_data_trees["lexicons"] / "archaeological-sites.tsv").exists()
+
+
+def test_a_field_the_file_cannot_hold_is_not_dropped_in_silence(
+    unbuilt_client: TestClient,
+) -> None:
+    data = {
+        "name": "Kush",
+        "coordinates": {"lat": 18.5, "lng": 31.8},
+        "aiGenerated": True,
+        "source": "text-extractor",
+    }
+    draft = queue_draft(unbuilt_client, entityData=data)
+    accept = {"decision": "accept"}
+    fields = {"name": accept, "coordinates": accept}
+    refused = _review(unbuilt_client, draft["id"], fields)
+    assert refused.status_code == 400
+    assert "cannot hold 'coordinates'" in refused.json()["errors"][0]
+    fields["coordinates"] = {"decision": "reject"}
+    assert _review(unbuilt_client, draft["id"], fields).status_code == 200
+
+
+def test_two_approvals_at_once_write_one_row(
+    unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
+) -> None:
+    draft = queue_draft(unbuilt_client)
+    with ThreadPoolExecutor(4) as pool:
+        answers = pool.map(
+            lambda _: _review(unbuilt_client, draft["id"], ACCEPT_ALL).status_code,
+            range(4),
+        )
+        assert sorted(answers) == [200, 409, 409, 409]
+    path = isolated_data_trees["lexicons"] / "civilizations.tsv"
+    assert len(path.read_text(encoding="utf-8").splitlines()) == 2
 
 
 def _review(

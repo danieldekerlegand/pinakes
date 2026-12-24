@@ -6,7 +6,7 @@ const json = async (request: any, path: string) => (await request.get(path)).jso
 test.beforeEach(({ page }) => {
   // The basemap and terrain hosts can be unreachable; nothing of ours may throw.
   page.on("pageerror", (error) => {
-    if (!/unpkg\.com|WebGL/.test(error.message)) throw error;
+    if (!/WebGL/.test(error.message)) throw error;
   });
 });
 
@@ -60,7 +60,7 @@ test("text analyzer traces a sentence", async ({ page, request }) => {
   await page.goto("/?panel=text-analyzer");
   await page.getByPlaceholder("Paste your text here...").fill(text);
   await page.getByRole("button", { name: "Analyze", exact: true }).last().click();
-  await expect(page.getByText(`${analysis.analyzedWords} of ${analysis.totalWords} words analyzed`)).toBeVisible();
+  await expect(page.getByText(`${analysis.analyzedWords} of ${analysis.totalWords} words analyzed`)).toBeVisible({ timeout: 20_000 });
   for (const { languageName, percentage } of analysis.origins) {
     await expect(page.getByRole("button", { name: new RegExp(`${languageName}.*${percentage}%`) })).toBeVisible();
   }
@@ -268,9 +268,49 @@ test("scraper counts the languages with word lists", async ({ page, request }) =
   await expect(page.getByText(`${filled} / ${lists.length}`, { exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
-test("living dataset lists every file's age", async ({ page, request }) => {
-  const { freshness } = await json(request, "/api/living-dataset/status");
+test("living dataset dates each file by its sources and claims no release", async ({ page, request }) => {
+  const { freshness, currentRelease } = await json(request, "/api/living-dataset/status");
   await page.goto("/living-dataset");
   await expect(page.getByText(new RegExp(`records across ${freshness.datasets.length} files`))).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(freshness.datasets[0].name).first()).toBeVisible();
+  for (const grade of ["fresh", "aging", "stale", "undated"]) {
+    await expect(page.getByText(`${freshness[`${grade}Count`]} ${grade}`, { exact: true })).toBeVisible();
+  }
+  expect(freshness.undatedCount).toBeLessThan(freshness.totalDatasets);
+  const { file, datedRecords } = freshness.datasets.find((d: any) => d.file === "languages.tsv");
+  expect([file, datedRecords > 0]).toEqual(["languages.tsv", true]);
+  await expect(page.getByRole("row", { name: /^Languages / })).toContainText(datedRecords.toLocaleString("en-US"));
+  await expect(page.getByTestId("licences")).toContainText(`unknown ${freshness.licences.unknown.toLocaleString("en-US")}`);
+  await expect(page.getByText("Nothing released yet")).toHaveCount(currentRelease.released ? 0 : 1);
+});
+
+test("the nearest languages are at the distance the pair view gives", async ({ page, request }) => {
+  await pickTwo(page, "distance");
+  await page.getByRole("tab", { name: /Nearest/ }).click();
+  const answered = page.waitForResponse(/enhanced\/nearest/);
+  await page.getByRole("button", { name: "Find Nearest" }).click();
+  const { targetLanguage, nearestLanguages } = await (await answered).json();
+  const { language, distance } = nearestLanguages[0];
+  const data = { language1Id: targetLanguage.id, language2Id: language.id, mode: "combined" };
+  const pair = await (await request.post("/api/linguistic-distance/enhanced/pairwise", { data })).json();
+  expect(distance).toBeCloseTo(pair.distances.combined, 9);
+  await expect(page.getByText(distance.toFixed(3)).first()).toBeVisible();
+  await expect(page.getByText("Insufficient Data")).toHaveCount(0);
+});
+
+test("no page runs code from another site", async ({ page, baseURL }) => {
+  const foreign: string[] = [];
+  page.context().on("request", (request) => {
+    const { origin } = new URL(request.url());
+    if (request.resourceType() === "script" && origin !== baseURL) foreign.push(request.url());
+  });
+  // A worker fetches its code itself, which is not a "script" request.
+  page.on("request", (request) => {
+    if (/unpkg\.com|jsdelivr/.test(request.url())) foreign.push(request.url());
+  });
+  for (const path of ["/", "/?view=map&layers=civilizations", "/?view=map-3d&layers=civilizations", "/explore"]) {
+    await page.goto(path);
+    await expect(page.locator("#root")).not.toBeEmpty();
+    await page.waitForTimeout(2_000);
+  }
+  expect(foreign).toEqual([]);
 });

@@ -266,9 +266,9 @@ export default function LinguisticDistanceAnalyzer({
     if (!enhancedResult) return [];
     const d = enhancedResult.distances;
     return [
-      { dimension: 'Vocabulary', similarity: d.vocabulary !== null && d.vocabulary >= 0 ? Math.round((1 - d.vocabulary) * 100) : 0, hasData: d.vocabulary !== null && d.vocabulary >= 0 },
-      { dimension: 'Phonological', similarity: d.phonological !== null ? Math.round((1 - d.phonological) * 100) : 0, hasData: d.phonological !== null },
-      { dimension: 'Grammatical', similarity: d.grammatical !== null ? Math.round((1 - d.grammatical) * 100) : 0, hasData: d.grammatical !== null },
+      { dimension: 'Vocabulary', similarity: d.vocabulary !== null && d.vocabulary >= 0 ? similarity(d.vocabulary) : 0, hasData: d.vocabulary !== null && d.vocabulary >= 0 },
+      { dimension: 'Phonological', similarity: d.phonological !== null ? similarity(d.phonological) : 0, hasData: d.phonological !== null },
+      { dimension: 'Grammatical', similarity: d.grammatical !== null ? similarity(d.grammatical) : 0, hasData: d.grammatical !== null },
     ];
   }, [enhancedResult]);
 
@@ -772,7 +772,8 @@ export default function LinguisticDistanceAnalyzer({
                     Nearest Languages to {nearestResult.targetLanguage.name}
                   </CardTitle>
                   <CardDescription>
-                    Filtered by {nearestResult.mode} similarity ({nearestResult.count} results)
+                    By {nearestResult.mode} similarity ({nearestResult.count} results)
+                    {nearestResult.mode === 'combined' && ', among the languages compared on the most dimensions'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -798,7 +799,7 @@ export default function LinguisticDistanceAnalyzer({
                                 {item.distance.toFixed(3)}
                               </div>
                               <div className="text-xs text-gray-600 dark:text-gray-400">
-                                {Math.round((1 - item.distance) * 100)}% similar
+                                {similarity(item.distance)}% similar
                               </div>
                             </div>
                           </div>
@@ -855,6 +856,11 @@ export default function LinguisticDistanceAnalyzer({
   );
 }
 
+/** Two word lists can be further apart than chance, which is still 0% alike. */
+function similarity(distance: number): number {
+  return Math.max(0, Math.round((1 - distance) * 100));
+}
+
 function DimensionBar({
   label,
   distance,
@@ -883,18 +889,18 @@ function DimensionBar({
     );
   }
 
-  const similarity = Math.round((1 - distance) * 100);
+  const percent = similarity(distance);
 
   return (
     <div>
       <div className="flex justify-between text-sm mb-1">
         <span className="font-medium">{label}</span>
-        <span className="font-mono">{similarity}% similar (distance: {distance.toFixed(3)})</span>
+        <span className="font-mono">{percent}% similar (distance: {distance.toFixed(3)})</span>
       </div>
       <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
         <div
           className={`h-full ${colorMap[color] || 'bg-blue-500'} rounded-full transition-all`}
-          style={{ width: `${similarity}%` }}
+          style={{ width: `${percent}%` }}
         />
       </div>
     </div>

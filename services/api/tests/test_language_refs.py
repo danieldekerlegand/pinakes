@@ -49,6 +49,11 @@ def lexicons(tmp_path: Path) -> Path:
         # Codes for a group of languages are not its one member with a record.
         ("nah", "nahuatl"),
         ("trk", "turkic-languages"),
+        ("aym", "aymara"),
+        ("cre", "cree"),
+        ("grn", "guarani"),
+        ("per", "persian"),
+        ("fas", "persian"),
         ("", ""),
     ],
 )

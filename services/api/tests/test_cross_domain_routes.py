@@ -330,7 +330,7 @@ def test_the_three_signals_accumulate_into_one_strength(
     # 0.2 (one shared language) + 0.2 (identical region) + a temporal share.
     assert maqam["relationshipType"] == "shared-language"
     assert maqam["sharedAttributes"][:2] == [
-        "shared languages: ara",
+        "shared languages: Arabic",
         "shared region: Levant",
     ]
     assert maqam["sharedAttributes"][2].endswith(" years")

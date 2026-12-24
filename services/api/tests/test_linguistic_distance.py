@@ -541,9 +541,9 @@ def test_a_falsy_k_is_the_default_ten(client: TestClient, query: str) -> None:
     answer = client.get(f"/api/linguistic-distance/nearest/aa{query}")
     assert answer.status_code == 200
     # `parseInt("0.5")` is 0 and `parseInt("-0.5")` is **-0**, both falsy, so
-    # both are the default too. Three other languages in the corpus, so ten is
+    # both are the default too. Two other languages have words, so ten is
     # not a limit here — what is asserted is that no spelling here is a 4xx.
-    assert answer.json()["count"] == 3
+    assert answer.json()["count"] == 2
 
 
 @pytest.mark.parametrize("k", ["-1", "-2.5", "101", "1000"])
@@ -553,17 +553,23 @@ def test_an_out_of_range_k_is_a_400(client: TestClient, k: str) -> None:
     assert answer.json() == {"message": "k must be between 1 and 100"}
 
 
-def test_nearest_ranks_ascending_so_a_language_with_no_data_leads(
-    client: TestClient,
-) -> None:
+def test_a_language_without_words_is_not_ranked(client: TestClient) -> None:
     body = client.get("/api/linguistic-distance/nearest/aa?k=3").json()
     assert body["targetLanguage"]["id"] == "aa"
     ranked = body["nearestLanguages"]
-    assert ranked[0]["language2"]["id"] == "bare"
-    assert ranked[0]["lexical"]["ldnd"] == -1
-    assert [entry["language2"]["id"] for entry in ranked[1:]] == ["ab", "zz"] or [
-        entry["language2"]["id"] for entry in ranked[1:]
-    ] == ["zz", "ab"]
+    assert {entry["language2"]["id"] for entry in ranked} == {"ab", "zz"}
+    distances = [entry["lexical"]["ldnd"] for entry in ranked]
+    assert distances == sorted(distances)
+
+
+def test_two_views_give_one_pair_one_combined_distance(client: TestClient) -> None:
+    ranked = client.get("/api/linguistic-distance/enhanced/nearest/aa").json()
+    for entry in ranked["nearestLanguages"]:
+        pair = client.post(
+            "/api/linguistic-distance/enhanced/pairwise",
+            json={"language1Id": "aa", "language2Id": entry["language"]["id"]},
+        ).json()
+        assert entry["distance"] == pytest.approx(pair["distances"]["combined"])
 
 
 def test_an_unknown_language_is_a_404_on_both_nearest_routes(

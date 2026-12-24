@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import logging
 import math
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Request
@@ -229,11 +230,7 @@ def matrix(body: Annotated[Any, Body()] = None) -> Any:
 def nearest(languageId: str, request: Request) -> Any:  # noqa: N803 - baseline path
     """The k lexically nearest languages.
 
-    Every one of the ~1,100 languages is scored, including the ~990 with no word
-    data at all — and those score `-1`, which sorts **first**. The answer is
-    therefore mostly languages nothing is known about unless the caller reads
-    `comparedWords`. Reproduced; `web/` does not use this route (the enhanced
-    one does).
+    Only languages with a word list are ranked. `web/` uses the enhanced route.
     """
     k = _k(request)
     if k < 1 or k > 100:
@@ -381,6 +378,16 @@ def enhanced_pairwise(body: Annotated[Any, Body()] = None) -> Any:
         )
 
 
+def _vocabulary_distances(
+    lexicons: Path, target: dict[str, Any], languages: list[dict[str, Any]]
+) -> dict[str, float]:
+    """The word distance to each language that has one, as the pairwise route has it."""
+    nearest = calculator.find_nearest_languages(
+        calculator.Lexicon(lexicons), target, languages, len(languages)
+    )
+    return {row["language2"]["id"]: row["lexical"]["ldnd"] for row in nearest}
+
+
 @router.get("/api/linguistic-distance/enhanced/nearest/{languageId}")
 def enhanced_nearest(languageId: str, request: Request) -> Any:  # noqa: N803
     """The k nearest languages on one dimension.
@@ -428,7 +435,13 @@ def enhanced_nearest(languageId: str, request: Request) -> Any:  # noqa: N803
             }
 
         ranked = enhanced.find_nearest_by_dimension(
-            enhanced.load_profiles(lexicons), languageId, mode, int(k)
+            enhanced.load_profiles(lexicons),
+            languageId,
+            mode,
+            int(k),
+            _vocabulary_distances(lexicons, target, languages)
+            if mode == "combined"
+            else None,
         )
         by_id: dict[str, Any] = {}
         for language in languages:

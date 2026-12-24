@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T22:23:47+00:00",
+  "updated": "2026-12-24T22:48:08+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -561,6 +561,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Several tests pass with wrong content on the page."
+        },
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Two tests pass with wrong content, and the coverage page overstates."
         }
       ]
     },
@@ -598,7 +605,16 @@
       "status": "in-progress",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes."
+      "note": "Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The Explorer's civilization centres are still averaged by hand."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -607,7 +623,16 @@
       "status": "in-progress",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms."
+      "note": "Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "NUL gives a 500; a typo that begins another word is not corrected."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -616,7 +641,16 @@
       "status": "in-progress",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org."
+      "note": "Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "A cut-off answer is no longer retried; not tried on live Wikidata."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -625,7 +659,16 @@
       "status": "in-progress",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines."
+      "note": "Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Explorer charts colour by order of appearance."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -634,7 +677,16 @@
       "status": "in-progress",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them."
+      "note": "Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:15+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Clean."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -722,7 +774,17 @@
       "title": "Scheduled ingestion and the annual DOI release",
       "status": "in-progress",
       "category": "feature",
-      "source": "ROADMAP Ongoing"
+      "source": "ROADMAP Ongoing",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:15+00:00",
+          "score": 4,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Ages are checkout times, the licence is wrong, and an unreleased version is called current."
+        }
+      ],
+      "note": "Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released."
     },
     {
       "wave": 6,
@@ -887,9 +949,10 @@
       "wave": 5,
       "id": "fix-third-party-script",
       "title": "The client loads a script from replit.com on every page",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: no page runs code from another site, and a browser test holds it. The script from replit.com and 25 unused web fonts are gone; the 3D map's terrain worker is served by the app."
     },
     {
       "wave": 5,
@@ -1149,6 +1212,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Slow layers never remove either map."
+        },
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Same map elements survive a layer load with requests delayed 1.5 s."
         }
       ]
     },
@@ -1189,6 +1259,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Codes for a group of languages show as one modern language."
+        },
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "aym, cre and grn still show one member of the group; per and que print as codes."
         }
       ]
     },
@@ -1282,7 +1359,7 @@
       "wave": 2,
       "id": "fix-family-refs",
       "title": "Haplogroups name 154 language families, and only 27 by an id that exists; exact names would settle 42 more",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: a haplogroup's language families resolve to a record when one can be meant, and people read names, not ids.",
@@ -1307,14 +1384,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "49 names resolve to the right family."
+        },
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 49 family references that reach a record are right."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T22:48:08+00:00"
     },
     {
       "wave": 2,
       "id": "fix-ingredient-provenance",
       "title": "Ingredient origins and cooking techniques leave out the source, confidence and licence their rows carry",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: both routes serve source, link and licence, and both panels show them, or say the licence is unknown.",
@@ -1339,8 +1424,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Confidence, licence and link match the files."
+        },
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Panel does not say when a source is missing."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T22:48:08+00:00"
     },
     {
       "wave": 2,
@@ -1373,6 +1466,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Right side shows no region names; the panel covers a phone's map."
+        },
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The cut leaves the divider when the sidebar or fullscreen changes the map's size."
         }
       ]
     },
@@ -1407,6 +1507,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Tooltip for the top row runs off the top of the screen."
+        },
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "68 bars hovered at two widths. No test checks the words Civilization or Population."
         }
       ]
     },
@@ -1423,7 +1530,7 @@
       "wave": 2,
       "id": "fix-ai-review-undecided",
       "title": "Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both.",
@@ -1434,8 +1541,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "An edit with no value still counts as a decision in the API."
+        },
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Clean."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T22:48:08+00:00"
     },
     {
       "wave": 2,
@@ -1452,6 +1567,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Two ranges of one language draw both names in one place; region names print over culture names."
+        },
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No overlaps or cut names. No test pans the map."
         }
       ]
     },
@@ -1459,7 +1581,7 @@
       "wave": 3,
       "id": "fix-data-overview-coverage",
       "title": "Data Overview says no language has dates or a script",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "browser survey",
       "note": "Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it.",
@@ -1470,14 +1592,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "Counts match; numbers spill from their cards at 390 px."
+        },
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Clean; the browser test compares with the API and does not pin the numbers."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T22:48:08+00:00"
     },
     {
       "wave": 3,
       "id": "fix-endangered-share",
       "title": "Endangered dashboard: 58% leaves out 7,599 languages of unknown status",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "browser survey",
       "note": "Done when: the share says how many languages it covers and how many have no recorded status.",
@@ -1488,8 +1618,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Wording right; the Unknown bar looks empty."
+        },
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Clean."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T22:48:08+00:00"
     },
     {
       "wave": 3,
@@ -1506,6 +1644,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Seven culture reports still print ids."
+        },
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Culture reports print unresolved codes as names, such as Ja and Hy."
         }
       ]
     },
@@ -1524,7 +1669,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "browser survey",
-      "note": "Done when: no predicted site lies in open sea, judged by a 1-degree land grid made from Natural Earth, and tests hold it."
+      "note": "Done when: no predicted site lies in open sea, judged by a 1-degree land grid made from Natural Earth, and tests hold it.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Lake Superior counts as land."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1533,7 +1687,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round, 24 Dec",
-      "note": "Done when: an approved draft fits the file's own columns, is reviewed once, and keeps edited coordinates or refuses them."
+      "note": "Done when: an approved draft fits the file's own columns, is reviewed once, and keeps edited coordinates or refuses them.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "NaN, blank and non-text coordinates get through; a civilization's coordinates are dropped silently; two approvals at once both write."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1542,7 +1705,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round, 24 Dec",
-      "note": "Done when: AI review, What was here? and Mesopotamia each say that a request failed."
+      "note": "Done when: AI review, What was here? and Mesopotamia each say that a request failed.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every forced failure is reported. No browser test covers the messages."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1560,7 +1732,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found while strengthening e2e, 24 Dec",
-      "note": "Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page."
+      "note": "Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:38:14+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "LDND is stable, but Combined differs between two views, and Nearest ranks languages without words first."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1569,7 +1750,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found while strengthening e2e, 24 Dec",
-      "note": "Done when: Word Comparison offers only languages that have a word list, and a browser test finds words for both it picks."
+      "note": "Done when: Word Comparison offers only languages that have a word list, and a browser test finds words for both it picks.",
+      "rounds": [
+        {
+          "at": "2026-12-24T22:48:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 108 offered languages have words."
+        }
+      ]
     }
   ],
   "loops": [

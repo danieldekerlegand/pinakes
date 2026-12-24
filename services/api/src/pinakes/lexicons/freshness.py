@@ -1,8 +1,9 @@
-"""`server/services/data-freshness.ts`, ported — how old is each lexicon file.
+"""How old each lexicon file's sources are, for the Living Dataset page.
 
-The only reader in this package that grades the corpus by its **mtime** rather
-than by its contents, and the only one whose answer changes when nothing does.
-Three things about it are contract rather than convenience:
+A file's age is that of its newest `retrieved_at`: when a source was last read for it.
+The TypeScript used the file's modification time, which on a server is the time of the
+last deploy, so every file was always "fresh". A file whose rows carry no date is
+``undated``, never fresh.
 
 * **A missing directory is an empty report, not an error.** Unlike
   :mod:`pinakes.analytics.quality` — which 500s on a corpus that is not there,
@@ -18,11 +19,13 @@ Three things about it are contract rather than convenience:
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
 from pinakes.analytics.jsmath import js_number, js_round
+from pinakes.contributions.changelog import date_parse_ms
 
 MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24
 
@@ -47,14 +50,41 @@ def classify_staleness(age_days: float, thresholds: Thresholds) -> str:
     return "stale"
 
 
-def _record_count(path: Path) -> int:
-    """``max(0, nonBlankLines - 1)``; an unreadable file counts **0** rows."""
+class _Contents(NamedTuple):
+    records: int
+    #: Newest `retrieved_at`, in milliseconds, and how many rows carry one.
+    newest_ms: float | None
+    dated: int
+    licences: Counter[str]
+
+
+def _contents(path: Path) -> _Contents:
+    """What a file's own columns say; an unreadable file has **no** rows."""
     try:
         content = path.read_text(encoding="utf-8")
     except OSError:
-        return 0
-    lines = [line for line in content.split("\n") if line.strip()]
-    return max(0, len(lines) - 1)
+        content = ""
+    header, *lines = [line for line in content.split("\n") if line.strip()] or [""]
+    columns = header.rstrip("\r").split("\t")
+
+    def values(name: str) -> list[str]:
+        if name not in columns:
+            return []
+        index = columns.index(name)
+        rows = (line.rstrip("\r").split("\t") for line in lines)
+        return [row[index].strip() if index < len(row) else "" for row in rows]
+
+    dates = Counter(value for value in values("retrieved_at") if value)
+    parsed = {value: date_parse_ms(value) for value in dates}
+    known = {value: ms for value, ms in parsed.items() if ms is not None}
+    licences = Counter(value or "unknown" for value in values("license"))
+    licences["unknown"] += len(lines) - licences.total()
+    return _Contents(
+        records=len(lines),
+        newest_ms=max(known.values(), default=None),
+        dated=sum(dates[value] for value in known),
+        licences=licences,
+    )
 
 
 def human_name(filename: str) -> str:
@@ -76,44 +106,29 @@ def _iso(moment: datetime) -> str:
     )
 
 
-def dataset_freshness(
-    lexicons: Path,
-    now: datetime,
-    thresholds: Thresholds = DEFAULT_THRESHOLDS,
-) -> list[dict[str, Any]]:
-    """One record per `*.tsv` in *lexicons*, sorted by filename."""
-    directory = Path(lexicons)
-    if not directory.is_dir():
-        return []
-
-    records: list[dict[str, Any]] = []
-    for path in sorted(directory.glob("*.tsv"), key=lambda entry: entry.name):
-        stat = path.stat()
-        # `stat.mtimeMs` is fractional (nanoseconds / 1e6) and `ageMs` is
-        # computed from it unrounded — but `stat.mtime`, which is what
-        # `lastModified` prints, is node's `Math.round` of the same number, not
-        # a truncation. Reading `st_mtime_ns` rather than the float `st_mtime`
-        # is what makes that rounding land on the same millisecond Express got.
-        modified_ms = stat.st_mtime_ns / 1e6
-        age_ms = now.timestamp() * 1000 - modified_ms
-        age_days = age_ms / MILLISECONDS_PER_DAY
-        records.append(
-            {
-                "name": human_name(path.name),
-                "file": path.name,
-                "recordCount": _record_count(path),
-                "sizeBytes": stat.st_size,
-                "lastModified": _iso(
-                    datetime.fromtimestamp(js_round(modified_ms) / 1000, tz=UTC)
-                ),
-                "ageMs": js_number(age_ms),
-                # `Math.round(x * 100) / 100`, ties toward +∞ — two decimals of
-                # a duration, which is what the dashboard prints.
-                "ageDays": js_number(js_round(age_days * 100) / 100),
-                "staleness": classify_staleness(age_days, thresholds),
-            }
-        )
-    return records
+def _dataset(
+    path: Path, contents: _Contents, now: datetime, thresholds: Thresholds
+) -> dict[str, Any]:
+    newest = contents.newest_ms
+    age_ms = None if newest is None else now.timestamp() * 1000 - newest
+    age_days = None if age_ms is None else age_ms / MILLISECONDS_PER_DAY
+    return {
+        "name": human_name(path.name),
+        "file": path.name,
+        "recordCount": contents.records,
+        "datedRecords": contents.dated,
+        "sizeBytes": path.stat().st_size,
+        "lastModified": None
+        if newest is None
+        else _iso(datetime.fromtimestamp(newest / 1000, tz=UTC)),
+        "ageMs": None if age_ms is None else js_number(age_ms),
+        "ageDays": None
+        if age_days is None
+        else js_number(js_round(age_days * 100) / 100),
+        "staleness": "undated"
+        if age_days is None
+        else classify_staleness(age_days, thresholds),
+    }
 
 
 def freshness_summary(
@@ -121,29 +136,30 @@ def freshness_summary(
     now: datetime,
     thresholds: Thresholds = DEFAULT_THRESHOLDS,
 ) -> dict[str, Any]:
-    """`GET /api/data-freshness`'s whole body.
-
-    `oldestDataset`/`newestDataset` come off a **stable** sort by `ageMs`, so a
-    tie between two files written in the same millisecond is broken by filename
-    — which is the order :func:`dataset_freshness` already returned them in.
-    """
-    datasets = dataset_freshness(lexicons, now, thresholds)
-    by_age = sorted(datasets, key=lambda entry: float(entry["ageMs"]))
-
-    total_records = 0
-    total_size = 0
-    for entry in datasets:
-        total_records += int(entry["recordCount"])
-        total_size += int(entry["sizeBytes"])
-
+    """`GET /api/data-freshness`'s whole body, its files sorted by name."""
+    directory = Path(lexicons)
+    paths = sorted(directory.glob("*.tsv")) if directory.is_dir() else []
+    contents = [_contents(path) for path in paths]
+    datasets = [
+        _dataset(path, read, now, thresholds)
+        for path, read in zip(paths, contents, strict=True)
+    ]
+    by_age = sorted(
+        (entry for entry in datasets if entry["ageMs"] is not None),
+        key=lambda entry: float(entry["ageMs"]),
+    )
+    grades = Counter(entry["staleness"] for entry in datasets)
+    licences: Counter[str] = sum((read.licences for read in contents), Counter())
     return {
         "datasets": datasets,
         "totalDatasets": len(datasets),
-        "totalRecords": total_records,
-        "totalSizeBytes": total_size,
-        "freshCount": sum(1 for e in datasets if e["staleness"] == "fresh"),
-        "agingCount": sum(1 for e in datasets if e["staleness"] == "aging"),
-        "staleCount": sum(1 for e in datasets if e["staleness"] == "stale"),
+        "totalRecords": sum(read.records for read in contents),
+        "totalSizeBytes": sum(entry["sizeBytes"] for entry in datasets),
+        "freshCount": grades["fresh"],
+        "agingCount": grades["aging"],
+        "staleCount": grades["stale"],
+        "undatedCount": grades["undated"],
+        "licences": dict(licences.most_common()),
         "oldestDataset": by_age[-1]["name"] if by_age else None,
         "newestDataset": by_age[0]["name"] if by_age else None,
         "generatedAt": _iso(now),

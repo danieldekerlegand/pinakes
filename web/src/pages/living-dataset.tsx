@@ -1,15 +1,14 @@
 /**
  * Living-dataset dashboard (US-011 — speculative PRD).
  *
- * Surfaces the corpus's freshness + versioning lifecycle in one place, building on
- * `data-freshness.ts`:
+ * Surfaces the corpus's freshness + versioning lifecycle in one place:
  *   - **Current release**: version, DOI, license, row count, and the annual release
  *     cadence (when the next citable snapshot is due). A "Mint release" button posts
  *     to `POST /api/living-dataset/release`.
  *   - **Discovery ingestion**: which acquisition domains are stale and a "Run
  *     ingestion" button that posts to `POST /api/living-dataset/ingest` (culture-scrape
  *     bulk acquisition → contribution review queue, never a live write).
- *   - **Dataset freshness**: per-file staleness from the freshness summary.
+ *   - **Dataset freshness**: when a source was last read for each file.
  *
  * Data comes from `GET /api/living-dataset/status`.
  */
@@ -23,14 +22,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
-type Staleness = "fresh" | "aging" | "stale";
+type Staleness = "fresh" | "aging" | "stale" | "undated";
 
 interface DatasetFreshness {
   name: string;
   file: string;
   recordCount: number;
-  lastModified: string;
-  ageDays: number;
+  /** Rows that say when their source was read. */
+  datedRecords: number;
+  lastModified: string | null;
   staleness: Staleness;
 }
 interface FreshnessSummary {
@@ -40,6 +40,9 @@ interface FreshnessSummary {
   freshCount: number;
   agingCount: number;
   staleCount: number;
+  undatedCount: number;
+  /** How many rows are under each licence, most first. */
+  licences: Record<string, number>;
 }
 interface CurrentRelease {
   version: string;
@@ -47,7 +50,7 @@ interface CurrentRelease {
   doiUrl: string | null;
   releaseDate: string | null;
   totalRows: number | null;
-  license: string;
+  license: string | null;
   released: boolean;
 }
 interface ReleaseCadence {
@@ -82,6 +85,7 @@ const STALENESS_TONE: Record<Staleness, string> = {
   fresh: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   aging: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   stale: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  undated: "bg-muted text-muted-foreground",
 };
 
 function fmtDate(iso: string | null): string {
@@ -157,9 +161,8 @@ export default function LivingDatasetPage() {
           <Database className="h-6 w-6 text-sky-500" /> Living Dataset
         </h1>
         <p className="text-muted-foreground">
-          Keeps the corpus current and academically citable: scheduled discovery ingestion of
-          newly-published sources (queued for review), an annual versioned-release cadence with
-          DOIs, and per-file freshness.
+          How old each file's sources are, how its rows are licensed, and the latest citable
+          release. New sources are looked up when someone runs an ingestion, and wait for review.
         </p>
       </header>
 
@@ -194,7 +197,10 @@ export default function LivingDatasetPage() {
               </Button>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-              <Field label="Version" value={`v${data.currentRelease.version}`} />
+              <Field
+                label="Version"
+                value={data.currentRelease.released ? `v${data.currentRelease.version}` : "Nothing released yet"}
+              />
               <Field
                 label="DOI"
                 value={
@@ -207,7 +213,7 @@ export default function LivingDatasetPage() {
                   )
                 }
               />
-              <Field label="License" value={data.currentRelease.license} />
+              <Field label="License" value={data.currentRelease.license ?? "—"} />
               <Field
                 label="Rows"
                 value={data.currentRelease.totalRows != null ? data.currentRelease.totalRows.toLocaleString() : "—"}
@@ -297,21 +303,32 @@ export default function LivingDatasetPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="mb-3 flex gap-2 text-xs">
+              <p className="mb-3 text-xs text-muted-foreground">
+                A file is as old as the newest source read for it. Undated files do not record when.
+              </p>
+              <div className="mb-3 flex flex-wrap gap-2 text-xs">
                 <Badge className={STALENESS_TONE.fresh}>{data.freshness.freshCount} fresh</Badge>
                 <Badge className={STALENESS_TONE.aging}>{data.freshness.agingCount} aging</Badge>
                 <Badge className={STALENESS_TONE.stale}>{data.freshness.staleCount} stale</Badge>
+                <Badge className={STALENESS_TONE.undated}>{data.freshness.undatedCount} undated</Badge>
                 <span className="text-muted-foreground">
                   {data.freshness.totalRecords.toLocaleString()} records across {data.freshness.totalDatasets} files
                 </span>
               </div>
+              <p className="mb-3 text-xs text-muted-foreground" data-testid="licences">
+                Licence of each record:{" "}
+                {Object.entries(data.freshness.licences)
+                  .map(([licence, rows]) => `${licence} ${rows.toLocaleString()}`)
+                  .join(" · ")}
+              </p>
               <div className="max-h-80 overflow-y-auto">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-background">
                     <tr className="text-left text-xs uppercase text-muted-foreground">
                       <th className="py-1">Dataset</th>
                       <th className="py-1">Records</th>
-                      <th className="py-1">Age (days)</th>
+                      <th className="py-1">Newest source read</th>
+                      <th className="py-1">Records with a date</th>
                       <th className="py-1">Status</th>
                     </tr>
                   </thead>
@@ -320,7 +337,8 @@ export default function LivingDatasetPage() {
                       <tr key={d.file} className="border-t border-border/50">
                         <td className="py-1.5">{d.name}</td>
                         <td className="py-1.5 text-muted-foreground">{d.recordCount.toLocaleString()}</td>
-                        <td className="py-1.5 text-muted-foreground">{Math.round(d.ageDays)}</td>
+                        <td className="py-1.5 text-muted-foreground">{fmtDate(d.lastModified)}</td>
+                        <td className="py-1.5 text-muted-foreground">{d.datedRecords.toLocaleString()}</td>
                         <td className="py-1.5">
                           <Badge className={STALENESS_TONE[d.staleness]}>{d.staleness}</Badge>
                         </td>

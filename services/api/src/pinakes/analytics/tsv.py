@@ -146,6 +146,14 @@ GROUP_CODES = {
     "nah": "nahuatl",
     "myn": "mayan-languages",
     "trk": "turkic-languages",
+    **dict.fromkeys(("aym", "ay"), "aymara"),
+    **dict.fromkeys(("cre", "cr"), "cree"),
+    **dict.fromkeys(("grn", "gn"), "guarani"),
+    **dict.fromkeys(("que", "qu"), "quechua"),
+    **dict.fromkeys(("per", "fas", "fa"), "persian"),
+    **dict.fromkeys(("ara", "ar"), "arabic"),
+    "ber": "berber",
+    "cel": "celtic",
 }
 
 #: Codes of one language whose record is filed under another.

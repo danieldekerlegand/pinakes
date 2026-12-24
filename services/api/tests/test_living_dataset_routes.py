@@ -157,7 +157,7 @@ def test_the_status_feed_composes_freshness_cadence_and_schedule(
         "doiUrl": None,
         "releaseDate": None,
         "totalRows": None,
-        "license": "CC-BY-4.0",
+        "license": None,
         "released": False,
     }
     assert body["releaseCadence"]["dueNow"] is True

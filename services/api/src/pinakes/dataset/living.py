@@ -29,7 +29,7 @@ from typing import Any, Final
 
 from pinakes.acquire.catalog import ACQUISITION_CATALOG
 from pinakes.contributions.changelog import date_parse_ms
-from pinakes.dataset.export import DATASET_LICENSE, DATASET_RELEASE_VERSION
+from pinakes.dataset.export import DATASET_RELEASE_VERSION
 from pinakes.paths import living_dataset_dir
 
 DAY_MS: Final = 24 * 60 * 60 * 1000
@@ -157,7 +157,7 @@ def current_release_from(releases: list[dict[str, Any]]) -> dict[str, Any]:
             "doiUrl": None,
             "releaseDate": None,
             "totalRows": None,
-            "license": DATASET_LICENSE,
+            "license": None,
             "released": False,
         }
     return {
