@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T09:21:15+00:00",
+  "updated": "2026-12-24T09:37:05+00:00",
   "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
   "waves": [
     {
@@ -141,7 +141,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "CI run 34664323780",
-      "note": "Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts."
+      "note": "Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.",
+      "rounds": [
+        {
+          "at": "2026-12-24T09:37:04+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Job green on both commits"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -150,7 +159,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "CI",
-      "note": "Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked."
+      "note": "Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.",
+      "rounds": [
+        {
+          "at": "2026-12-24T09:37:05+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Installs now; exposed a real Souffle typing bug and stale docs"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -159,7 +177,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": ".github/workflows/e2e.yml",
-      "note": "Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green."
+      "note": "Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.",
+      "rounds": [
+        {
+          "at": "2026-12-24T09:37:05+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "Boots now; the gallery spec ignored the media manifest"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -168,7 +195,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "CI annotations",
-      "note": "Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation."
+      "note": "Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.",
+      "rounds": [
+        {
+          "at": "2026-12-24T09:37:05+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No Node 20 pin left; no deprecation annotation"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -419,6 +455,46 @@
       "status": "todo",
       "category": "fix",
       "source": "rosetta COMPETITORS"
+    },
+    {
+      "wave": 2,
+      "id": "fix-map-sample-fallback",
+      "title": "Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 2,
+      "id": "fix-orphan-gitlinks",
+      "title": "sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 2,
+      "id": "ci-full-gate",
+      "title": "CI runs one vitest file and no service tests; run the whole gate",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 5,
+      "id": "fix-third-party-script",
+      "title": "The client loads a script from replit.com on every page",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 5,
+      "id": "fix-map-overlaps",
+      "title": "Map controls overlap each other at 1440 wide",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
     }
   ],
   "loops": [

@@ -163,7 +163,7 @@ to the ~2,600-test vitest suite, and all are fixed:
 
 Plus the bring-up defects US-1 found: Neo4j never started (the documented 7-character dev
 password is under `neo4j:5`'s 8-character floor), and `dev:full` ran a `pinakes_engine` compose
-service that does not build.
+service that did not build at the time (it does since 2026-12-24).
 
 ## Re-verifying
 

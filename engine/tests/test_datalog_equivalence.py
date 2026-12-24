@@ -52,7 +52,8 @@ from pinakes_engine.datalog.materialize import materialize
 #: ``contemporary``) and that are disjoint (Q42 before Q99 → ``precedes`` /
 #: ``follows``), a mixed influence chain, two entities sharing an enclosing region
 #: (same_region), and a haplogroup/language co-located in one region
-#: (genetic_linguistic_correlation). Every rule head must appear here — a rule with
+#: (genetic_linguistic_correlation), and an entity typed with a subclass
+#: (instance_of climbs subclass_of). Every rule head must appear here — a rule with
 #: no base facts would close to the empty set and trip that assertion. The dated
 #: facts carry numeric values so Soufflé types time_start/time_end as ``number``.
 EQUIV_FACTS = [
@@ -68,6 +69,8 @@ EQUIV_FACTS = [
     Fact("part_of", ("cs:part:Q12", "cs:part:Q13")),
     Fact("originates_from", ("cs:haplogroup:r1b", "cs:place:western-europe")),
     Fact("spoken_in", ("cs:language:proto-celtic", "cs:place:western-europe")),
+    Fact("instance_of", ("cs:dish:Q42", "Dish")),
+    Fact("subclass_of", ("Dish", "Food")),
     Fact("time_start", ("cs:battle:Q47", 100)),
     Fact("time_end", ("cs:battle:Q47", 200)),
     Fact("time_start", ("cs:dish:Q42", 150)),

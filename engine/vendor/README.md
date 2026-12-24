@@ -11,8 +11,7 @@ no package, so the built wheels are committed here and selected per platform by
 | `…-manylinux_2_28_aarch64.whl` | Linux arm64 (glibc 2.28 or newer) |
 
 The Linux pair was built from agora commit `7686820` with its committed `Cargo.lock`. The macOS
-wheel predates this file and records no commit; its SBOM lists the same crate versions. Agora has
-moved on since, so **rebuild every wheel from one commit, together**, and let the byte-parity
+wheel predates this file and records no commit. Agora has moved on since, so **rebuild every wheel from one commit, together**, and let the byte-parity
 suite (`engine/tests/test_translation_parity.py`) judge the result.
 
 To rebuild the Linux wheels, in an agora checkout at that commit:

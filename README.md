@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**5 of 45 items done** — 27 todo · 5 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-24 09:21.*
+**5 of 50 items done** — 32 todo · 5 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-24 09:37.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="5 of 45 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="5 of 50 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -36,10 +36,10 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 6"> 0 / 6 |
-| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 10"> 0 / 10 |
+| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 13"> 0 / 13 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 4"> 0 / 4 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 7"> 0 / 7 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 9"> 0 / 9 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="0 of 7"> 0 / 7 |
 
 <details><summary><b>Every item, by wave</b></summary>
@@ -57,16 +57,19 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 1 | `op-wikibase-ops` | Where Wikibase runs and the MariaDB backup schedule | decision | unblock | D4B §6 |
 | 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora | decision | replace | routers/translate.py |
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
-| 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* | in-progress | fix | CI run 34664323780 |
-| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* | in-progress | fix | CI |
-| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* | in-progress | fix | .github/workflows/e2e.yml |
-| 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* | in-progress | fix | CI annotations |
+| 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* · rounds 9 | in-progress | fix | CI run 34664323780 |
+| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 | in-progress | fix | CI |
+| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 | in-progress | fix | .github/workflows/e2e.yml |
+| 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* · rounds 9 | in-progress | fix | CI annotations |
 | 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Waits on op-gemini-generators for delete vs fence* | todo | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
 | 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them | todo | fix | terrain-route-utils.ts |
 | 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore | todo | fix | data-explorer.tsx |
 | 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red | todo | fix | ROADMAP.md |
+| 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing | todo | fix | found by pinakes-main |
+| 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns | todo | fix | found by pinakes-main |
+| 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate | todo | fix | found by pinakes-main |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |
 | 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints | todo | unblock | cross-domain-lineage-coverage.json |
@@ -84,6 +87,8 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-responsive-a11y` | Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle) | todo | feature | rosetta gauntlet-loops/pinakes.md |
 | 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging | todo | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
+| 5 | `fix-third-party-script` | The client loads a script from replit.com on every page | todo | fix | found by pinakes-main |
+| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide | todo | fix | found by pinakes-main |
 | 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
 | 6 | `living-dataset` | Scheduled ingestion and the annual DOI release | in-progress | feature | ROADMAP Ongoing |
 | 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |

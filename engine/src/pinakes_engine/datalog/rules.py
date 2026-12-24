@@ -68,11 +68,13 @@ and clauses for a chosen :class:`~pinakes_engine.datalog.Dialect`.
 
 Every rule *relation* (head and every base predicate joined on) is **binary** over
 csids, so a single :data:`ARITY` and the Soufflé attribute type ``symbol`` describe
-them all; that assumption lives here (in :data:`ARITY`) rather than being scattered
-through the emitters. Comparison literals (``Ex < Sy``) are the one exception — they
-are *not* predicate goals and carry no relation — so the arity-2/positive-only
-constraint the naive materialiser (``materialize.py``) once assumed is relaxed to
-"every *predicate* literal is binary" (it now also evaluates comparisons).
+them; that assumption lives here (in :data:`ARITY`) rather than being scattered
+through the emitters. The dated dimensions (``time_start``, ``time_end``) pair a csid
+with a number instead, which ``souffle.py`` accounts for. Comparison literals
+(``Ex < Sy``) are the one exception — they are *not* predicate goals and carry no
+relation — so the arity-2/positive-only constraint the naive materialiser
+(``materialize.py``) once assumed is relaxed to "every *predicate* literal is binary"
+(it now also evaluates comparisons).
 """
 
 from __future__ import annotations

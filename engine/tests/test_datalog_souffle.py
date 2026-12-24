@@ -23,6 +23,7 @@ from pinakes_engine.datalog import (
     write_souffle_program,
 )
 from pinakes_engine.datalog.export import Engine, export_dataset
+from pinakes_engine.datalog.rules import RULES
 from pinakes_engine.schema.tsvio import decode_value
 
 NODES = Path(__file__).parent / "fixtures" / "datalog" / "nodes.tsv"
@@ -296,3 +297,13 @@ def test_the_lib_emitted_graph_dl_declares_and_shards_every_relation(
         assert rows, f"{predicate}.facts is empty"
         for row in rows:
             assert len(row.split("\t")) == arities[predicate], row
+
+
+def test_a_dated_relation_with_no_facts_is_still_declared_numeric() -> None:
+    # A graph with start years and no end years: the rules compare the two, and
+    # Soufflé rejects a comparison between a number and a symbol.
+    program = render_souffle_program(
+        [Fact("time_start", ("cs:battle:Q47", 100))], rules=RULES
+    )
+    assert ".decl time_start(x0: symbol, x1: number)" in program
+    assert ".decl time_end(x0: symbol, x1: number)" in program

@@ -158,17 +158,31 @@ def souffle_relations(facts: Iterable[Fact]) -> list[Relation]:
     return [Relation(name, by_name[name]) for name in sorted(by_name)]
 
 
+#: Types of the base relations the rules compare numerically. When a graph carries no
+#: such fact there is nothing to infer the type from, and calling an empty ``time_end``
+#: a symbol makes Soufflé reject every rule that compares it with a numeric
+#: ``time_start``. The rules' other relations are binary over csids.
+_NUMERIC_DIMENSIONS = {
+    "time_start": (_SYMBOL, _NUMBER),
+    "time_end": (_SYMBOL, _NUMBER),
+}
+
+
 def _render_rules(rules: list[Rule], declared: set[str]) -> list[str]:
     """The ``.dl`` lines for *rules*, given the predicates *declared* by facts.
 
-    Every rule relation is binary over csids, so a predicate the fact base did
-    not already declare (a derived head, or a base predicate the current graph
-    has no facts for) is declared here as ``(symbol, symbol)``. Each derived head
+    A predicate the fact base did not already declare (a derived head, or a base
+    predicate the current graph has no facts for) is declared here: ``(symbol,
+    number)`` for a dated dimension, ``(symbol, symbol)`` for the rest, which are
+    binary over csids. Each derived head
     is also marked ``.output`` so running the program materialises it (unless the
     fact base already output it). The clauses follow, rendered for Soufflé.
     """
     extra = sorted({n for rule in rules for n in (rule.name, *rule.depends)} - declared)
-    lines = [Relation(name, ("symbol", "symbol")).declaration() for name in extra]
+    lines = [
+        Relation(name, _NUMERIC_DIMENSIONS.get(name, (_SYMBOL, _SYMBOL))).declaration()
+        for name in extra
+    ]
     outputs = [f".output {rule.name}" for rule in rules if rule.name not in declared]
     if outputs:
         if lines:

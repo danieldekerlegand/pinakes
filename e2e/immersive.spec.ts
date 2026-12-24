@@ -51,6 +51,48 @@ interface MuseumProbe {
   renderableModels: number;
 }
 
+/**
+ * The licensed models the media manifest adds, one per asset whose civilization the
+ * map can place.
+ */
+async function manifestModels(request: APIRequestContext) {
+  const [manifest, civilizations] = await Promise.all(
+    ["/api/media-manifest", "/api/map/civilizations"].map(async (url) => {
+      const res = await request.get(url);
+      expect(res.ok(), `${url} should answer 200`).toBeTruthy();
+      return res.json();
+    }),
+  );
+  const placed = new Set(
+    (
+      civilizations as {
+        features: { id?: string; geometry: unknown; properties?: { civilizationId?: string } }[];
+      }
+    ).features
+      .filter((f) => f.geometry)
+      .map((f) => f.properties?.civilizationId ?? f.id),
+  );
+  return (
+    manifest as {
+      assets: {
+        entityType: string;
+        entityId: string;
+        role: string;
+        title: string;
+        url: string;
+        license: string;
+      }[];
+    }
+  ).assets
+    .filter((a) => a.role === "artifact-model" && placed.has(a.entityId))
+    .map((a) => ({
+      id: `${a.entityType}:${a.entityId}:${a.url}`,
+      name: a.title,
+      hasModel: isPublicDomain(a.license),
+      hasCoordinates: true,
+    }));
+}
+
 /** Mirrors `selectMuseumArtifacts` + the page's coordinate filter and `slice(0, 24)`. */
 async function realMuseum(request: APIRequestContext): Promise<MuseumProbe> {
   const res = await request.get("/api/material-culture");
@@ -72,6 +114,7 @@ async function realMuseum(request: APIRequestContext): Promise<MuseumProbe> {
         typeof it.originCoordinates[0] === "number" &&
         typeof it.originCoordinates[1] === "number",
     }))
+    .concat(await manifestModels(request))
     .sort((a, b) => {
       if (a.hasModel !== b.hasModel) return a.hasModel ? -1 : 1;
       if (a.name !== b.name) return a.name.localeCompare(b.name);
@@ -169,10 +212,12 @@ test.describe("immersive globe & virtual museum", () => {
     await expect(
       page.getByText(`${probe.total} artifact${probe.total === 1 ? "" : "s"} ·`),
     ).toBeVisible();
-    // The page may also add licensed model assets from the media manifest;
-    // assert the rendered capability text without pinning that optional overlay.
     await expect(
-      page.getByText(/(?:\d+ with public-domain 3D models|no public-domain 3D models yet)/),
+      page.getByText(
+        probe.renderableModels > 0
+          ? `${probe.renderableModels} with public-domain 3D models`
+          : /no public-domain 3D models yet/,
+      ),
     ).toBeVisible();
 
     const tiles = page.getByTestId("artifact-grid").getByRole("button");
