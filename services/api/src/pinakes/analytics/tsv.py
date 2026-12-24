@@ -120,6 +120,40 @@ def json_array(row: list[str], index: int) -> list[str]:
 MISUSED_CODES = frozenset({"mro", "xel", "occ", "msc", "miz", "tig"})
 
 
+#: Records that name a language by the code of an unrelated one: `sum` at Uruk is
+#: Sumo-Mayangna in ISO, not Sumerian. Unlike the codes above, these are ids here, so
+#: they would be shown under the wrong name. The reference is left out until the record
+#: is corrected (fix-miscoded-languages on the board).
+MISCODED_RECORDS: dict[str, frozenset[str]] = {
+    "sum": frozenset({"ur-settlement", "uruk-settlement"}),
+    "hur": frozenset({"alalakh"}),
+    "moc": frozenset({"chan-chan", "sipan", "lambayeque", "huaca-del-sol"}),
+    "tao": frozenset({"taos-pueblo"}),
+    "cbc": frozenset({"muisca"}),
+    "mch": frozenset({"mississippi"}),
+    "ine": frozenset({"cp-yamnaya", "cp-bell-beaker", "cp-corded-ware"}),
+    "arr": frozenset({"art-015"}),
+    "sek": frozenset({"kin-021"}),
+    "srb": frozenset({"ws_002", "gram_020"}),
+    "aka": frozenset({"pygmy-polyphony"}),
+}
+
+
+def is_miscoded(row: list[str], raw: str) -> bool:
+    """Whether *row* uses the code *raw* for a language other than its own."""
+    return cell(row, 0) in MISCODED_RECORDS.get(raw.lower(), ())
+
+
+#: Names of families whose record goes by another one.
+FAMILY_ALIASES = {
+    "east-slav": "east1426",
+    "west-slav": "west2792",
+    "south-caucasian": "kartvelian",
+    "northwest-caucasian": "abkhaz_adyge",
+    "northeast-caucasian": "nakh_daghestanian",
+}
+
+
 def language_ref(lexicons: Path, raw: str) -> str:
     """The id of the language *raw* names, or *raw* itself when that is not certain.
 
@@ -134,7 +168,15 @@ def language_ref(lexicons: Path, raw: str) -> str:
 
 def language_names(lexicons: Path) -> dict[str, str]:
     """Each language's name by its id."""
-    path = Path(lexicons) / "languages.tsv"
+    return _names_in(Path(lexicons) / "languages.tsv")
+
+
+def family_names(lexicons: Path) -> dict[str, str]:
+    """Each language family's name by its id."""
+    return _names_in(Path(lexicons) / "families.tsv")
+
+
+def _names_in(path: Path) -> dict[str, str]:
     if not path.is_file():
         return {}
     stat = path.stat()
@@ -155,6 +197,9 @@ def family_ref(lexicons: Path, raw: str) -> str:
     `austro-asiatic` and Austroasiatic.
     """
     path = Path(lexicons) / "families.tsv"
+    alias = FAMILY_ALIASES.get(raw.lower())
+    if alias and alias in family_names(lexicons):
+        return alias
     found = _reference(path, raw)
     if found != raw or not raw or not path.is_file():
         return found
@@ -199,7 +244,24 @@ def _reference(path: Path, raw: str) -> str:
 
 def language_array(lexicons: Path, row: list[str], index: int) -> list[str]:
     """A JSON-array cell of languages, each as :func:`language_ref` resolves it."""
-    refs = (language_ref(lexicons, raw) for raw in json_array(row, index))
+    refs = (
+        language_ref(lexicons, raw)
+        for raw in json_array(row, index)
+        if not is_miscoded(row, raw)
+    )
+    return list(dict.fromkeys(refs))
+
+
+def family_array(lexicons: Path, row: list[str], index: int) -> list[str]:
+    """A JSON-array cell of families, each as :func:`family_ref` resolves it.
+
+    A few cells were split inside a parenthesis, leaving `somali-(dir` and `isaaq)`.
+    """
+    refs = (
+        family_ref(lexicons, raw)
+        for raw in json_array(row, index)
+        if raw.count("(") == raw.count(")")
+    )
     return list(dict.fromkeys(refs))
 
 

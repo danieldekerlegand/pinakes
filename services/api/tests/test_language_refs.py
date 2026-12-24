@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -108,6 +109,45 @@ def test_a_miscoded_language_is_not_given_a_wrong_name() -> None:
     assert meroe == ["mro"]
     for code in sorted(tsv.MISUSED_CODES):
         assert tsv.language_ref(LIVE_LEXICONS, code) == code
+
+
+def test_a_code_of_an_unrelated_language_is_left_out() -> None:
+    """`sum` is Sumo-Mayangna, so Uruk must not be given it; Mocoví keeps `moc`."""
+    settlements = {r["id"]: r for r in storage.load_settlements(LIVE_LEXICONS)}
+    assert settlements["uruk-settlement"]["associatedLanguages"] == []
+    assert settlements["alalakh"]["associatedLanguages"] == ["akk"]
+    grammar = {r["languageId"] for r in storage.load_grammar_features(LIVE_LEXICONS)}
+    assert "srb" not in grammar
+    assert "moc" in grammar
+
+
+def test_every_miscoded_record_is_in_the_corpus_with_its_code() -> None:
+    """A corrected record must come off the list."""
+    rows: dict[str, str] = {}
+    for path in LIVE_LEXICONS.glob("*.tsv"):
+        if path.name in {"words.tsv", "words-base.tsv", "language-range-polygons.tsv"}:
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            rows[line.split("\t", 1)[0]] = line
+    for code, records in tsv.MISCODED_RECORDS.items():
+        for record in records:
+            assert re.search(rf'["\t]{code}["\t]', rows[record]), (code, record)
+
+
+def test_no_faith_is_tied_to_pygmy_music_by_the_akan_code() -> None:
+    music = {m.id: m for m in corpus.load_music_traditions(LIVE_LEXICONS)}
+    assert "aka" not in music["pygmy-polyphony"].associated_language_ids
+
+
+def test_families_under_another_name_and_split_names() -> None:
+    assert tsv.family_ref(LIVE_LEXICONS, "south-caucasian") == "kartvelian"
+    served = {
+        family
+        for row in storage.load_haplogroups(LIVE_LEXICONS)
+        for family in row["associatedLanguageFamilyIds"]
+    }
+    assert {"east1426", "west2792", "abkhaz_adyge", "nakh_daghestanian"} <= served
+    assert not [family for family in served if ("(" in family) != (")" in family)]
 
 
 @pytest.mark.parametrize(

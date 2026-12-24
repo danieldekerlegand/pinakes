@@ -64,7 +64,7 @@ folds onto `DESCENDS_FROM` — the same home pinakes's `evolved-into`/`gave-rise
 lineage edges already use; the direction is taken as-is from the source row
 (`:START_ID`=source_id=ancestor), matching those siblings. The fixture-only
 `test_convergence_build.py` won't catch a missing token if the fixture export lacks
-that edge type — the **full** `jobs/pinakes-full.yml` rebuild is the only thing
+that edge type — the **full** `inputs/jobs/pinakes-full.yml` rebuild is the only thing
 that exercises the live edge vocabulary. `test_pinakes_ontology.py` pins that
 every map value is registered + one fold assertion per token.
 
@@ -211,7 +211,7 @@ class). Driver `scripts/reconcile_typology.py`; committed summary
 
 ## Glottography speaker areas: a range ingest is a *preparation* problem (113 US-2)
 
-`categories/language-range-polygons.yml` reads a GeoJSON FeatureCollection through the
+`inputs/categories/language-range-polygons.yml` reads a GeoJSON FeatureCollection through the
 shared cldf-dump adapter, and 109 wrote it against a hand-made "Glottolog-style" fixture.
 A real [Glottography](https://github.com/Glottography) release
 (`Glottography/asher2007world`: 4,062 contemporary + 4,500 traditional speaker areas,
@@ -248,7 +248,7 @@ the cascade beside it, or a coverage table will eventually disagree with the sum
 filed next to. `scripts/reconcile_grambank.py --coverage-tsv` writes the committed
 `docs/reference/grambank-language-coverage.tsv` this way.
 
-## Grambank: when neither typology lever works (`categories/grambank.yml`, 118 US-2)
+## Grambank: when neither typology lever works (`inputs/categories/grambank.yml`, 118 US-2)
 
 Grambank v1.0 (195 grammatical features x 2,467 languoids, 441,663 datapoints) is the same
 attribute-fact ingest as WALS — one **Typology** node per (language, feature), keyed by
@@ -304,7 +304,7 @@ summary `docs/grambank-reconciliation.md`.
 ## Concepticon: reaching a CLDF release's *parameter* table (`concepticon_reconcile.py`, 118 US-3)
 
 Concepticon v3.4.0 (4,034 comparative concept sets) is the first ingest whose payload is the
-release's **`ParameterTable`** rather than its value or language table — `categories/concepticon.yml`
+release's **`ParameterTable`** rather than its value or language table — `inputs/categories/concepticon.yml`
 on the same `cldf-dump` adapter, still with no adapter code. Three things generalise to any
 CLLD *catalogue* release:
 
@@ -355,7 +355,7 @@ one **Wordform** node per (language, concept) form, keyed by glottocode on
 so the fuzzy merge doesn't collapse different concepts). `lexibank_reconcile.py` **reuses**
 `typology_reconcile.build_coverage` for the per-language glottocode→ISO reconciliation and
 adds a `CognateCoverage` (cognate sets / cognated forms / `COGNATE_WITH` edge count).
-Category `lexibank-abvd.yml` + job `jobs/lexibank.yml`; committed summary
+Category `lexibank-abvd.yml` + job `inputs/jobs/lexibank.yml`; committed summary
 `docs/lexibank-reconciliation.md`; `words.tsv` is untouched (graph-side corpus). Three
 things that bit here:
 

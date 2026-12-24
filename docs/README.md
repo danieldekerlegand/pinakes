@@ -22,7 +22,7 @@ sections of [`CLAUDE.md`](../CLAUDE.md).
 
 *information-oriented — what it is*
 
-- [pinakes Data Schema & Integration Plan](reference/DATA_SCHEMA.md)
+- [pinakes corpus tables](reference/DATA_SCHEMA.md)
 - [Canonical Node/Edge Schema — the shared data contract](reference/canonical-schema.md)
 - [Pinakes on the Koine capability bus (KCB)](reference/capability-bus.md)
 - [Civilizations write-back (US-003)](reference/civilizations-writeback.md)

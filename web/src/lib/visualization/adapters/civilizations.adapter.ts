@@ -1,4 +1,5 @@
 import type { Provenance } from "@/lib/graph/provenance";
+import { formatTimePeriod } from "@/lib/visualization/geospatial-transformers";
 import type {
   DatasetAdapter,
   DimensionProjections,
@@ -197,7 +198,7 @@ function detail(f: CivilizationFeatureRaw) {
     fields: [
       {
         label: "Period",
-        value: `${c.timePeriod.start ?? "?"} – ${c.timePeriod.end ?? "?"}`,
+        value: formatTimePeriod(c.timePeriod.start, c.timePeriod.end),
       },
       { label: "Political structure", value: c.politicalStructure || null },
       { label: "Capital", value: c.capital || null },

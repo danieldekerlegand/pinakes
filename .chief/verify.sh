@@ -9,7 +9,7 @@
 # (`contracts/parity/README.md`), and it IS that service's route catalog — so a change there is a
 # change to the Python half.
 #
-# Everything here is read-only and cheap (whole gate ≈ 20s warm), so the scoping is about signal,
+# Everything here is read-only and cheap (whole gate: a couple of minutes), so the scoping is about signal,
 # not runtime — a failure names the half that broke.
 #
 # Note: the TypeScript check below is a hard gate (fail on any tsc error). The legacy pre-cutover

@@ -474,7 +474,8 @@ def test_find_by_id_returns_the_first_match() -> None:
         (storage.load_sample_texts, 150),
         (storage.load_phonological_inventories, 1077),
         (storage.load_etymology_relations, 5180),
-        (storage.load_grammar_features, 1091),
+        # 1,091 rows; the Serbian one is filed under Sora (`tsv.MISCODED_RECORDS`).
+        (storage.load_grammar_features, 1090),
         (storage.load_verb_paradigms, 94),
         (storage.load_language_contacts, 95),
         (storage.load_sound_changes, 48),

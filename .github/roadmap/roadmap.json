@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T21:17:08+00:00",
+  "updated": "2026-12-24T21:28:27+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -397,6 +397,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The civilizations query draws false pairs from old corpus rows, such as Mongol Empire and Turkish."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "One query links West African religion to Pygmy music, because aka is Akan in ISO and the Aka people in that row."
         }
       ]
     },
@@ -515,6 +522,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The runbook's smoke output and the engine's job paths are out of date."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "DATA_SCHEMA.md describes files and columns that do not exist."
         }
       ]
     },
@@ -522,9 +536,10 @@
       "wave": 3,
       "id": "browser-verify-rest",
       "title": "Browser-verify the 19 surfaces that are only unit-tested",
-      "status": "todo",
+      "status": "in-progress",
       "category": "unblock",
-      "source": "browser-verification-coverage.md"
+      "source": "browser-verification-coverage.md",
+      "note": "Done when: every surface listed as unit-tested only has a browser test that checks content the service served, and the coverage page says so."
     },
     {
       "wave": 3,
@@ -806,6 +821,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "Engine lint failed in CI; the local gate does not run it."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "e2e failed in CI: a test read the map's place before the zoom began."
         }
       ]
     },
@@ -949,6 +971,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 8,698 served; the header still counts tree nodes."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 8,698 served; the header says what it counts."
         }
       ]
     },
@@ -1034,6 +1063,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Eight references resolve to the wrong language; names since restored on screen, but search still matches ids only."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Codes that are another language's id pass through, such as sum at Uruk."
         }
       ]
     },
@@ -1075,7 +1111,7 @@
       "wave": 2,
       "id": "fix-civilization-dates",
       "title": "81 civilizations with no recorded start are dated to 0 CE and drawn as bars to today",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: an undated civilization is served and drawn as undated on the map, the timeline and in correlations, and a browser test holds the timeline.",
@@ -1086,14 +1122,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "81 undated civilizations are absent or said to be undated everywhere."
+        },
+        {
+          "at": "2026-12-24T21:22:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No undated civilization is given a date."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:22:43+00:00"
     },
     {
       "wave": 2,
       "id": "fix-enhanced-distance",
       "title": "Comparing some language pairs (eus with sux, swa with jav) answers 500 because their tense-aspect-mood cells are not lists",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: every pair and every nearest-language query with grammar data answers 200, and a live-corpus test holds it.",
@@ -1104,8 +1148,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "111,405 pairs compared, no failures."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 562,330 pairs with grammar data compute."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:22:43+00:00"
     },
     {
       "wave": 2,
@@ -1122,6 +1174,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Sino-Tibetan, Niger-Congo, Hmong-Mien and Nilo-Saharan stay unresolved."
+        },
+        {
+          "at": "2026-12-24T21:22:42+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every resolved family is right; five have a record under another name."
         }
       ]
     },
@@ -1168,7 +1227,7 @@
       "status": "blocked",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Blocked on op-wikibase-ops: the records must be corrected in Wikibase. Until then the resolver leaves these codes as written, so none points at a wrong language."
+      "note": "Waits on op-wikibase-ops. mro, xel, occ, msc, miz and tig are left as written. Seventeen records use another language's code (tsv.MISCODED_RECORDS); the service leaves those references out until they are corrected."
     },
     {
       "wave": 2,
@@ -1205,6 +1264,38 @@
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it."
+    },
+    {
+      "wave": 3,
+      "id": "fix-data-overview-coverage",
+      "title": "Data Overview says no language has dates or a script",
+      "status": "todo",
+      "category": "fix",
+      "source": "browser survey"
+    },
+    {
+      "wave": 3,
+      "id": "fix-endangered-share",
+      "title": "Endangered dashboard: 58% leaves out 7,599 languages of unknown status",
+      "status": "todo",
+      "category": "fix",
+      "source": "browser survey"
+    },
+    {
+      "wave": 3,
+      "id": "fix-survey-displays",
+      "title": "Mesopotamia founding dates bunch up, hypotheses map opens on empty sea, profile report prints ids",
+      "status": "todo",
+      "category": "fix",
+      "source": "browser survey"
+    },
+    {
+      "wave": 5,
+      "id": "ui-timeline-labels",
+      "title": "Timeline and network: labels print over each other",
+      "status": "todo",
+      "category": "ui",
+      "source": "browser survey"
     }
   ],
   "loops": [

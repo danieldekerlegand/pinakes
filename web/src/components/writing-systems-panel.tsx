@@ -252,7 +252,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
   const getTypeColor = (type: string) => TYPE_COLORS[type] || { bg: "bg-gray-500", text: "text-gray-700", fill: "#6b7280" };
 
   // Get unique types for filter
-  const types = Array.from(new Set(systems.map((s) => s.type))).sort();
+  const types = Array.from(new Set(systems.map((s) => s.type).filter(Boolean))).sort();
 
   const panelContent = (
     <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[1100px] max-w-[95vw] bg-white shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
@@ -379,9 +379,11 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <h4 className="font-medium text-sm truncate">{sys.name}</h4>
-                              <Badge className={`${color.bg} text-white text-[10px] px-1.5 py-0`}>
-                                {sys.type}
-                              </Badge>
+                              {sys.type && (
+                                <Badge className={`${color.bg} text-white text-[10px] px-1.5 py-0`}>
+                                  {sys.type}
+                                </Badge>
+                              )}
                             </div>
                             <p className="text-xs text-gray-500 mt-1">
                               {sys.direction} · {sys.originRegion} · {sys.characterCount} chars
@@ -422,7 +424,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                 {/* Type & Direction badges */}
                 <div className="flex flex-wrap gap-2">
                   <Badge className={`${getTypeColor(selectedSystem.type).bg} text-white`}>
-                    {selectedSystem.type}
+                    {selectedSystem.type || "Type not recorded"}
                   </Badge>
                   <Badge variant="outline">
                     {DIRECTION_LABELS[selectedSystem.direction] || selectedSystem.direction}

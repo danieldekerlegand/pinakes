@@ -400,7 +400,7 @@ share-alike source), `confidence=0.8`.
   language coverage, while the etymon stubs land in `term.tsv` (`source=inferred:linguistic`)
   and don't pollute the count. Edge volume + skipped-token report come from re-parsing the
   source JSONL with `extract_relations` (pure, no corpus build needed). Worked example:
-  `categories/kaikki.yml`, `jobs/kaikki.yml`, `scripts/reconcile_kaikki.py`,
+  `inputs/categories/kaikki.yml`, `inputs/jobs/kaikki.yml`, `scripts/reconcile_kaikki.py`,
   `docs/kaikki-reconciliation.md`.
 
 ## The media asset manifest (`media_manifest.py`, 101-source-real-media-assets US-1)
@@ -456,7 +456,7 @@ sources should map a glottocode to `language_code` and ISO 639-3 to `lang`, so t
 same record can join a language node by either key. The category owns the source and
 SPDX licence; the adapter puts both on every record's `Provenance`. Non-polygon or
 malformed features are skipped and counted, matching the dump readers' bad-record
-policy. See `categories/language-range-polygons.yml` and
+policy. See `inputs/categories/language-range-polygons.yml` and
 `tests/test_language_range_polygons.py`.
 
 ## Test conventions

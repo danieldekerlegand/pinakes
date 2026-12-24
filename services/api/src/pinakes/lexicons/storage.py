@@ -1892,10 +1892,9 @@ def load_haplogroups(lexicons: Path) -> list[Record]:
             "parentId": _text_unless_null(row, parent_index),
             "haplogroupType": tsv.text_cell(row, type_index, "Y-chromosome"),
             "description": tsv.text_cell(row, description_index),
-            "associatedLanguageFamilyIds": [
-                tsv.family_ref(lexicons, raw)
-                for raw in tsv.json_array(row, family_index)
-            ],
+            "associatedLanguageFamilyIds": tsv.family_array(
+                lexicons, row, family_index
+            ),
             "associatedCivilizationIds": tsv.json_cell(row, civilization_index, []),
             "geographicOrigin": tsv.text_cell(row, origin_index),
             "timeOrigin": _int(row, time_index),
@@ -2188,6 +2187,7 @@ def load_grammar_features(lexicons: Path) -> list[Record]:
             "ergativity": tsv.text_cell(row, ergativity_index),
         }
         for row in rows
+        if not tsv.is_miscoded(row, tsv.cell(row, language_index))
     ]
 
 
@@ -2741,6 +2741,7 @@ def load_rivers_and_waters(lexicons: Path) -> list[Record]:
             "associatedLanguages": [
                 tsv.language_ref(lexicons, str(raw))
                 for raw in _loose_list(row, languages_index)
+                if not tsv.is_miscoded(row, str(raw))
             ],
             "modernName": tsv.text_cell(row, modern_index),
             "description": tsv.text_cell(row, description_index),

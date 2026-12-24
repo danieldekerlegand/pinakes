@@ -41,12 +41,21 @@ test("the map keeps its place while a layer loads", async ({ page }) => {
   const map = page.locator(".leaflet-container");
   await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
   await map.focus();
+  const place = () => page.locator(".leaflet-overlay-pane canvas").getAttribute("style");
+  const wide = await place();
   await page.keyboard.press("+");
+  await expect.poll(place).not.toBe(wide);
   await expect(page.locator(".leaflet-zoom-anim")).toHaveCount(0);
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
   await map.evaluate((el) => (el.dataset.kept = "yes"));
-  const place = () => page.locator(".leaflet-overlay-pane canvas").getAttribute("style");
-  const before = await place();
+  let before = await place();
+  await expect
+    .poll(async () => {
+      const last = before;
+      before = await place();
+      return before === last;
+    }, { intervals: [400] })
+    .toBe(true);
 
   const slow = page.waitForResponse("**/api/map/language-ranges*");
   await page.getByRole("button", { name: "Layers" }).click();
