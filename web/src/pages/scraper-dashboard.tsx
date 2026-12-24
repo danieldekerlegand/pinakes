@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { apiRequest, STALE_TIMES } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { ScrapingJob, Language } from "@contracts/types";
+import type { ScrapingJob } from "@contracts/types";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,14 +29,12 @@ import {
 import {
   ArrowLeft,
   Play,
-  Search,
   Loader2,
   CheckCircle,
   AlertCircle,
   Clock,
   Activity,
   Database,
-  Globe,
   BarChart3,
   RefreshCw,
   Boxes,
@@ -109,8 +107,6 @@ export default function ScraperDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [languageSearch, setLanguageSearch] = useState("");
-  const [selectedLanguageId, setSelectedLanguageId] = useState("");
   const [coverageFilter, setCoverageFilter] = useState<"all" | "scraped" | "unscraped">("all");
   const [selectedCsDomain, setSelectedCsDomain] = useState("");
   const [csLimit, setCsLimit] = useState("500");
@@ -140,11 +136,6 @@ export default function ScraperDashboard() {
     staleTime: STALE_TIMES.static,
   });
 
-  const { data: languages = [] } = useQuery<Language[]>({
-    queryKey: ["/api/languages"],
-    staleTime: STALE_TIMES.static,
-  });
-
   const { data: csCategoriesData } = useQuery<{ categories: EngineCategory[] }>({
     queryKey: ["/api/scraping/engine/categories"],
     staleTime: STALE_TIMES.static,
@@ -158,25 +149,6 @@ export default function ScraperDashboard() {
   const archaeologySources = archSourcesData?.sources ?? [];
 
   // Mutations
-  const wordScrapeMutation = useMutation({
-    mutationFn: async ({ languageId, languageName }: { languageId: string; languageName: string }) => {
-      const res = await apiRequest("POST", "/api/scraping/words", {
-        languageId,
-        languageName,
-        dataSources: ["gemini"],
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/scraping-jobs"] });
-      toast({ title: "Scraping Started", description: "Word list scraping has been queued." });
-      setSelectedLanguageId("");
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to start scraping job.", variant: "destructive" });
-    },
-  });
-
   const engineMutation = useMutation({
     mutationFn: async ({ domain, limit }: { domain: string; limit?: number }) => {
       const res = await apiRequest("POST", "/api/scraping/engine", { domain, limit });
@@ -216,19 +188,6 @@ export default function ScraperDashboard() {
   const completedJobs = jobs.filter((j) => j.status === "completed");
   const failedJobs = jobs.filter((j) => j.status === "failed");
 
-  const availableLanguages = languages.filter((l) => !l.isHistoricalVariant && l.status === "living");
-
-  const filteredLanguages = useMemo(() => {
-    if (!languageSearch.trim()) return availableLanguages;
-    const q = languageSearch.toLowerCase();
-    return availableLanguages.filter(
-      (l) =>
-        l.name.toLowerCase().includes(q) ||
-        l.nativeName?.toLowerCase().includes(q) ||
-        l.id.toLowerCase().includes(q)
-    );
-  }, [availableLanguages, languageSearch]);
-
   const filteredCoverage = useMemo(() => {
     let items = coverage;
     if (coverageFilter === "scraped") items = items.filter((c) => c.wordCount > 0);
@@ -241,13 +200,6 @@ export default function ScraperDashboard() {
     const total = coverage.length;
     return { scraped, total, percent: total > 0 ? Math.round((scraped / total) * 100) : 0 };
   }, [coverage]);
-
-  const handleStartWordScraping = () => {
-    if (!selectedLanguageId) return;
-    const lang = availableLanguages.find((l) => l.id === selectedLanguageId);
-    if (!lang) return;
-    wordScrapeMutation.mutate({ languageId: lang.id, languageName: lang.name });
-  };
 
   const handleStartEngineAcquisition = () => {
     if (!selectedCsDomain) return;
@@ -420,67 +372,6 @@ export default function ScraperDashboard() {
           {/* Trigger Tab */}
           <TabsContent value="trigger">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Word Scraping */}
-              <Card data-testid="word-scraping-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Globe className="h-5 w-5" />
-                    Scrape Word Lists
-                  </CardTitle>
-                  <CardDescription>
-                    Scrape translations for base vocabulary words using Gemini AI
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Search Languages</label>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <Input
-                        placeholder="Search by name or code..."
-                        value={languageSearch}
-                        onChange={(e) => setLanguageSearch(e.target.value)}
-                        className="pl-9"
-                        data-testid="language-search"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Select Language</label>
-                    <Select value={selectedLanguageId} onValueChange={setSelectedLanguageId}>
-                      <SelectTrigger data-testid="language-select">
-                        <SelectValue placeholder="Choose a language..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {filteredLanguages.map((lang) => (
-                          <SelectItem key={lang.id} value={lang.id}>
-                            {lang.name} ({lang.id})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button
-                    onClick={handleStartWordScraping}
-                    disabled={!selectedLanguageId || wordScrapeMutation.isPending}
-                    className="w-full"
-                    data-testid="start-word-scraping"
-                  >
-                    {wordScrapeMutation.isPending ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Starting...
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Word Scraping
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
               {/* pinakes-engine Wikidata Acquisition (US-005) */}
               <Card data-testid="engine-card">
                 <CardHeader>

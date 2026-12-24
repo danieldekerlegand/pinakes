@@ -3,9 +3,9 @@ replacement endpoint anywhere (pinakes:80 US-1).
 
 pinakes:70 US-1 deleted the twenty-seven ``server/services/*-scraper.ts`` and
 ``*-enrichment.ts`` modules into :mod:`pinakes_engine.acquire`, and left their
-thirty-one route paths registered on Express answering **501 ``retired``** —
+thirty-one of these paths registered on Express answering **501 ``retired``** —
 ``retiredToEngine`` in ``server/routes.ts``, the sibling of ``portedToPython``.
-This module is the other end of that: the same thirty-one paths, the same body,
+This module is the other end of that: the same paths, the same body,
 served here so the answer survives the deletion of ``server/``.
 
 **This is a port, not a stub, and the distinction is the whole file.** Every
@@ -158,7 +158,7 @@ RETIRED_ROUTES: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         "POST",
         "/api/scraping/families",
         "POST /api/scraping/families",
-        ("glottolog", "language-families"),
+        ("language-families", "glottolog"),
     ),
     (
         "POST",
@@ -247,8 +247,24 @@ RETIRED_ROUTES: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
 )
 
 
+#: The part of the answer a command cannot carry.
+RUN_NOTE = (
+    "Run from the repository root. A spec whose source is under tests/fixtures "
+    "(glottolog, kaikki and the lexibank ones among them) fetches a small sample "
+    "until it is pointed at a downloaded release."
+)
+
+
+def run_command(category: str) -> str:
+    """The command that fetches one category, as it would be typed."""
+    return (
+        "uv run --directory engine pinakes_engine fetch "
+        f"inputs/categories/{category}.yml --out build/{category}"
+    )
+
+
 def retired_body(express_route: str, categories: tuple[str, ...]) -> dict[str, object]:
-    """The 501 payload for one retired route — field for field the TypeScript's.
+    """The 501 payload for one retired route — the TypeScript's, plus how to run it.
 
     ``run`` is the actionable half: the category specs to fetch instead. With no
     categories the route was a generic top-up whose replacement is the generation
@@ -265,10 +281,11 @@ def retired_body(express_route: str, categories: tuple[str, ...]) -> dict[str, o
         "acquiredBy": ACQUISITION_RETIRED_TO,
         "categories": list(categories),
         "run": (
-            [f"pinakes_engine fetch inputs/categories/{id}.yml" for id in categories]
+            [run_command(identifier) for identifier in categories]
             if categories
-            else ["pinakes_engine fetch inputs/categories/<category>.yml"]
+            else [run_command("<category>")]
         ),
+        "note": RUN_NOTE,
         "migrationTable": MIGRATION_TABLE,
     }
 

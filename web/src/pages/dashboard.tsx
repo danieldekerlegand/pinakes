@@ -5,37 +5,22 @@ import { Button } from "@/components/ui/button";
 import {
   Search,
   X,
-  Sparkles,
-  Database,
   Moon,
   Filter,
   ChevronDown,
   PanelLeftClose,
   PanelLeft,
-  MapPin,
-  Music,
-  BookOpen,
-  UtensilsCrossed,
   Landmark,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
-import { parseShareableState, useShareableState, generateShareableURL } from "@/hooks/useShareableState";
-import { copyToClipboard } from "@/lib/visualization/export-utils";
+import { parseShareableState, useShareableState } from "@/hooks/useShareableState";
 import { useVisualization } from "@/contexts/VisualizationContext";
 import { useDarkMode } from "@/hooks/use-dark-mode";
 import { useI18n } from "@/contexts/I18nContext";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Card } from "@/components/ui/card";
 import { LanguageFamilyVisualization } from "@/components/LanguageFamilyVisualization";
 import { AppSidebar } from "@/components/AppSidebar";
 import LanguageDetailPanel from "@/components/language-detail-panel";
@@ -59,7 +44,6 @@ import UnifiedExplorer from "@/components/explorer/UnifiedExplorer";
 import { ADAPTERS, getVisualization } from "@/lib/visualization/adapters/registry";
 import { compatibleAdapters } from "@/lib/visualization/adapters/compatibility";
 import GlobalSearchDialog from "@/components/global-search-dialog";
-import ScrapingTriggerButton from "@/components/scraping-trigger-button";
 import RealTimeProgress from "@/components/real-time-progress";
 import ScrapingStatusBar from "@/components/scraping-status-bar";
 import TextAnalyzer from "@/pages/text-analyzer";
@@ -76,7 +60,6 @@ export default function Dashboard() {
   );
 
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
-  const [scrapingMenuOpen, setScrapingMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(
     initialUrlState.panel ?? null
@@ -210,30 +193,6 @@ export default function Dashboard() {
   });
 
   const activeJobs = scrapingJobs.filter(job => job.status === 'running' || job.status === 'pending');
-
-  const handleEnrichment = async (endpoint: string, label: string) => {
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-
-      if (!response.ok) throw new Error(`Failed to start ${label}`);
-
-      const data = await response.json();
-      toast({
-        title: `${label} Started`,
-        description: `Enrichment job started. ${data.totalLanguages ?? ''} languages queued.`,
-      });
-      setScrapingMenuOpen(false);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: `Failed to start ${label}`,
-        variant: "destructive",
-      });
-    }
-  };
 
   return (
     <div className="h-screen flex flex-col bg-surface overflow-hidden">
@@ -536,127 +495,6 @@ export default function Dashboard() {
         onOpenChange={setGlobalSearchOpen}
         onNavigate={handleSearchNavigate}
       />
-
-      {/* Floating Action Button */}
-      <div className="fixed bottom-6 right-6 z-40">
-        <Button
-          onClick={() => setScrapingMenuOpen(true)}
-          className="bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-full shadow-lg transition-all duration-200 hover:scale-105"
-          data-testid="button-floating-action"
-          title="Scrape New Data"
-          aria-label="Scrape New Data"
-        >
-          <Sparkles className="h-6 w-6" aria-hidden="true" />
-        </Button>
-      </div>
-
-      {/* Scraping Menu Dialog */}
-      <Dialog open={scrapingMenuOpen} onOpenChange={setScrapingMenuOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2">
-              <Sparkles className="h-5 w-5 text-purple-600" />
-              <span>Scrape New Data</span>
-            </DialogTitle>
-            <DialogDescription>
-              Use AI or linguistic databases to expand your language database
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-3 mt-4">
-            <Card
-              className="p-4 cursor-pointer hover:bg-blue-50 border-2 hover:border-blue-300 transition-colors"
-              onClick={() => {
-                setScrapingMenuOpen(false);
-                setTimeout(() => {
-                  const scrapingButton = document.querySelector('[data-testid="button-trigger-scraping"]') as HTMLButtonElement;
-                  scrapingButton?.click();
-                }, 100);
-              }}
-            >
-              <div className="flex items-start space-x-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Database className="h-5 w-5 text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium text-gray-900">Scrape Word Lists</h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Select a language to scrape word translations from linguistic APIs
-                  </p>
-                  <div className="flex items-center space-x-2 mt-2">
-                    <Sparkles className="h-3 w-3 text-blue-600" />
-                    <span className="text-xs text-blue-600 font-medium">Powered by Gemini AI</span>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </div>
-
-          <div className="mt-3 pt-3 border-t">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Enrich Existing Data</p>
-            <div className="space-y-2">
-              <Card
-                className="p-3 cursor-pointer hover:bg-emerald-50 border hover:border-emerald-300 transition-colors"
-                onClick={() => handleEnrichment("/api/enrichment/languages", "Language Coordinates & Dates")}
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="p-1.5 bg-emerald-100 rounded-lg">
-                    <MapPin className="h-4 w-4 text-emerald-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-sm font-medium text-gray-900">Enrich Coordinates & Temporal Data</h3>
-                    <p className="text-xs text-gray-500">Add lat/lng and time origin/end to all languages</p>
-                  </div>
-                </div>
-              </Card>
-
-              <Card
-                className="p-3 cursor-pointer hover:bg-orange-50 border hover:border-orange-300 transition-colors"
-                onClick={() => handleEnrichment("/api/enrichment/phonology", "Phonological Inventories")}
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="p-1.5 bg-orange-100 rounded-lg">
-                    <Music className="h-4 w-4 text-orange-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-sm font-medium text-gray-900">Enrich Phonological Inventories</h3>
-                    <p className="text-xs text-gray-500">Add consonant/vowel inventories, syllable structure</p>
-                  </div>
-                </div>
-              </Card>
-
-              <Card
-                className="p-3 cursor-pointer hover:bg-indigo-50 border hover:border-indigo-300 transition-colors"
-                onClick={() => handleEnrichment("/api/enrichment/grammar", "Grammar Features")}
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="p-1.5 bg-indigo-100 rounded-lg">
-                    <BookOpen className="h-4 w-4 text-indigo-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-sm font-medium text-gray-900">Enrich Grammar Features</h3>
-                    <p className="text-xs text-gray-500">Add word order, morphology, case/gender systems</p>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </div>
-
-          <div className="mt-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              onClick={() => setScrapingMenuOpen(false)}
-              className="w-full"
-            >
-              <X className="h-4 w-4 mr-2" />
-              Cancel
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Word Scraping Dialog */}
-      <ScrapingTriggerButton />
 
       {/* Scraping Status Bar */}
       <ScrapingStatusBar />

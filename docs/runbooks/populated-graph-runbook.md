@@ -179,8 +179,8 @@ The suite is green in **both** graph states, and the specs branch rather than he
 
 | Graph | Result | What ran |
 |---|---|---|
-| down (`npm run test:e2e`) | 37 passed, 4 skipped | the graceful-degradation describe; the populated-graph one skips |
-| up (`npm run test:e2e:graph`) | 37 passed, 4 skipped | the populated-graph describe; the degradation one skips |
+| down (`npm run test:e2e`) | green, 4 skipped | the graceful-degradation describe; the populated-graph one skips |
+| up (`npm run test:e2e:graph`) | green, 4 skipped | the populated-graph describe; the degradation one skips |
 
 The counts moved from 15 to 37 in pinakes:100 US-3, which added six specs for the atlas
 surfaces that had no browser coverage — `immersive`, `lineage` (cultural lineages +

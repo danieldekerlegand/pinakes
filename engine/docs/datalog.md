@@ -75,7 +75,7 @@ The projection above needs no engine, but *running* the generated program — th
 `/datalog` console, the shipped example queries, and the cross-engine
 equivalence harness — needs `swipl` and/or `souffle` on `PATH`. Both are now
 installed in CI (the `pinakes-engine` job in `.github/workflows/convergence-qa.yml`)
-and in the sidecar image (`Dockerfile`), so the previously `skipif`-gated engine
+and in the sidecar image (`infra/engine.Dockerfile`), so the previously `skipif`-gated engine
 tests execute there. To run them locally:
 
 **macOS (Homebrew):**

@@ -364,14 +364,14 @@ that unit tests miss because they never mount the real page). The smoke lives in
 
 ### What it covers
 
-Four core flows in headless Chromium against a real dev build:
+Four core flows in headless Chromium against a real production build:
 
 1. **Dashboard shell** — the app boots and the primary navigation mounts (proves
    the React tree renders without a fatal error).
 2. **Map** — switching to the "Map" view mounts the Leaflet canvas
    (`.leaflet-container`); tiles are not required, so it passes with no network.
 3. **UnifiedExplorer** — the "Explore" section loads a dataset over the real
-   client → Express → TSV path and renders its item count.
+   client → FastAPI → TSV path and renders its item count.
 4. **Graph feature** — `/advanced-tools` (the graph research console) opens, and
    the graph-dependent "Run" trigger is present either live or as the
    `GraphFeatureGate` disabled-with-tooltip affordance. **The shared graph (Neo4j
@@ -380,14 +380,18 @@ Four core flows in headless Chromium against a real dev build:
 
 ### Running it
 
+The service runs under [uv](https://docs.astral.sh/uv/), so install that first.
+
 ```bash
+uv sync --all-packages            # once — installs the Python service
 npm install                       # once — installs @playwright/test
 npx playwright install chromium   # once — downloads the browser
-npm run test:e2e                  # boots `npm run dev` and runs the smoke
+npm run test:e2e                  # builds the client, starts the service, runs the suite
 ```
 
 Add `--headed` or `--ui` to watch it locally. Config is
-[`playwright.config.ts`](../../web/playwright.config.ts): it starts the dev server on
+[`playwright.config.ts`](../../web/playwright.config.ts): it runs
+`npm run build && npm start` (the Python service, serving the built client) on
 `E2E_PORT` (default `3055`, separate from the usual `3050` so it won't collide
 with a running dev server), reuses an already-running server locally, and spins up
 its own in CI.
@@ -395,7 +399,8 @@ its own in CI.
 ### In CI
 
 [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) runs on every push/PR:
-`npm ci` → `npx playwright install --with-deps chromium` → `npm run test:e2e`
+`npm ci` → install uv → `uv sync --frozen --all-packages` →
+`npx playwright install --with-deps chromium` → `npm run test:e2e`
 (headless, with retries; the HTML report is uploaded as an artifact on failure).
 No external services are provisioned — the graph stays down and the smoke asserts
 the degraded affordance.

@@ -8,8 +8,11 @@ discriminator, same actionable command — and that the routes left the
 
 from __future__ import annotations
 
+import shlex
+
 import pytest
 from fastapi.testclient import TestClient
+from pinakes_engine.cli import _build_parser
 
 from conftest import coverage_of
 from pinakes.not_implemented import NOT_IMPLEMENTED_ERROR
@@ -21,6 +24,7 @@ from pinakes.routers.retired import (
     RETIRED_ROUTES,
     RETIRED_STATUS,
     retired_body,
+    run_command,
 )
 
 #: Concrete URLs for the two templated rows, so a request can actually be made.
@@ -76,7 +80,7 @@ def test_the_body_is_retired_not_ported_and_not_not_ported(
     assert "no longer scrapes" in body["message"]
     assert body["acquiredBy"] == ACQUISITION_RETIRED_TO
     assert body["migrationTable"] == MIGRATION_TABLE
-    assert body["run"] == ["pinakes_engine fetch inputs/categories/glottolog.yml"]
+    assert body["run"] == [run_command("glottolog")]
 
 
 def test_a_generic_top_up_route_names_no_category(unbuilt_client: TestClient) -> None:
@@ -85,7 +89,7 @@ def test_a_generic_top_up_route_names_no_category(unbuilt_client: TestClient) ->
     than pretending there is a spec to run."""
     body = unbuilt_client.post("/api/enrichment/batch").json()
     assert body["categories"] == []
-    assert body["run"] == ["pinakes_engine fetch inputs/categories/<category>.yml"]
+    assert body["run"] == [run_command("<category>")]
 
 
 def test_the_route_field_keeps_the_express_spelling(
@@ -117,6 +121,18 @@ def test_every_named_category_spec_exists() -> None:
         }
     )
     assert missing == []
+
+
+def test_every_printed_command_is_one_the_engine_accepts() -> None:
+    """Read back by the engine's own parser, from the directory it names."""
+    for _, _, express_route, categories in RETIRED_ROUTES:
+        if not categories:
+            continue
+        for command in retired_body(express_route, categories)["run"]:  # type: ignore[attr-defined]
+            words = shlex.split(command)
+            assert words[:5] == ["uv", "run", "--directory", "engine", "pinakes_engine"]
+            arguments = _build_parser().parse_args(words[5:])
+            assert (repo_root() / "engine" / arguments.category).is_file()
 
 
 def test_the_retired_routes_are_ported_not_stubbed(unbuilt_client: TestClient) -> None:

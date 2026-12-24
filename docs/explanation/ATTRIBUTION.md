@@ -329,7 +329,7 @@ untouched for everything else.
 | OpenStreetMap | Map tiles | ODbL | Attribution required on map views |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, on AWS Open Data) | Elevation under routes, relief on the topographic map | Per source: SRTM and GMTED2010 (USGS) and ETOPO1 (NOAA) are public domain; others ask for credit | Read at run time, not redistributed. [Required attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [Natural Earth](https://www.naturalearthdata.com/) 1:50m land, via the `world-atlas` package | Which parts of a route cross water | Public domain | Credited in the route popup |
-| Google Generative AI | Data scraping assistance | API Terms | Used for augmenting word list data |
+| Google Generative AI | Text extraction, map-image reading and image generation, on request | API Terms | Some older word lists were filled in with it; nothing writes to the corpus from it now without review |
 | Wikidata (WDQS / dumps) | Data acquisition for scaled domains (§15) | CC0 | Public-domain; every acquired row still records `wikidata_qid` + provenance |
 
 ---

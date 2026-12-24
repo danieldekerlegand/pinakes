@@ -3,7 +3,7 @@
 Headless-Chromium coverage of the core UI flows. Runner is `@playwright/test`
 (separate from vitest): `npm run test:e2e`. Config: `../web/playwright.config.ts`
 (it moved off the root with the other TS build configs — 20-repo-restructure US-2 —
-so `testDir`, the dev server's `cwd` and the artifact dirs there are all `../`-relative).
+so `testDir`, the server's `cwd` and the artifact dirs there are all `../`-relative).
 
 `smoke.spec.ts` = the core-flow smoke (US-006). `graph-ui.spec.ts` = browser
 verification of the four graph-dependent features (US-007): the neighborhood
@@ -27,6 +27,7 @@ real corpus content rather than "the route mounted":
 | `immersive.spec.ts` | `/immersive` — flat-map ⇄ globe ⇄ museum toggle | the gallery's artifact tiles are `/api/material-culture`'s own items in the component's sort order; the fly-through overlay names a real migration route |
 | `lineage.spec.ts` | `CulturalLineageExplorer` (`/?view=lineage`) + `/ancestry` | the drawn `<g>`/`<line>` counts equal the `/api/cultural-lineages` join; a synthesized R1b raw-DNA file infers in-browser and its `/api/ancestry/map` language families render |
 | `flows.spec.ts` | the correlation Sankey (`/?panel=correlation`) | the `<rect>`/`<path>` join re-derived from `/api/cross-domain/correlate`, labelled with the real entity names |
+| `explore.spec.ts` | `/explore` — every dataset in every view it offers | each view draws marks from the live endpoint; the etymology Sankey carries the corpus' own count; the treemap opens and returns |
 | `etymology.spec.ts` | `/word-etymology` + `EtymologyTreeVisualization` | a word the corpus can actually trace, and its real related words drawn as `<text>` |
 | `stories.spec.ts` | `/stories` + `/stories/:id` | every narrative `/api/narratives` serves, its step count, and step 1's verbatim text |
 | `quiz.spec.ts` | `/quiz` + `/shared/quiz/:token` | the asked language and all four options are real corpus names; a played session's score round-trips through the share token |
@@ -59,7 +60,7 @@ All TSV-backed, so it needs no graph.
 - **Not type-checked by `npm run check`.** The project `web/tsconfig.json`
   `include` is only `web/src`/`contracts`/`server`, so `e2e/` is outside it.
   Playwright transpiles specs itself. (Keep them clean anyway.)
-- **The dev server is booted by Playwright** via `webServer` (`npm run build &&
+- **The server is booted by Playwright** via `webServer` (`npm run build &&
   npm start` on `E2E_PORT`, default `3055` — distinct from the usual `3050`).
   Locally it **reuses** an already-running server; in CI (`process.env.CI`) it
   starts its own. No external services required.
@@ -80,8 +81,8 @@ All TSV-backed, so it needs no graph.
   calls `test.skip(...)` in a `beforeEach` for the state it does not apply to.
   Why not `.or()`: "the gate is dimmed" and "the live control rendered real data"
   are mutually exclusive claims about the same DOM, and an `.or()` of them passes
-  whichever one regresses. The suite is green **both** ways — 37 passed / 4
-  skipped with the graph down, and the complementary 37/4 with it up (the two
+  whichever one regresses. The suite must be green **both** ways: four tests
+  skip with the graph down, and four others with it up (the two
   runs skip *different* halves, so the equal totals do not prove the branch
   flipped — read which tests ran).
 - **Run it against real data with `npm run test:e2e:graph`** (`scripts/e2e-graph.sh`):
@@ -160,18 +161,6 @@ silently reads as covered.
   unit-covered against an injected environment (`detectImmersiveSupport`), which
   is the right level. `immersive.spec.ts` verifies BOTH other branches instead,
   by reading the capability badge and branching on it.
-- **`SankeyDiagramVisualization` / `ChordDiagramVisualization`.** Both are gone —
-  neither was ever mounted (their only importers, `CulturalInfluencePanel.tsx`
-  and `CuisineComparisonView.tsx`, were themselves unreferenced, so no URL put
-  either on screen), and pinakes:900 US-2 removed the orphan cluster.
-  `flows.spec.ts` covers the Sankey a user CAN reach — the correlation
-  explorer's — and the drawing logic stays unit-covered.
-- **A treemap.** There isn't one. `VisualizationType` in
-  `web/src/lib/data-explorer-registry.ts` has no `treemap` member and no
-  component draws one.
-- **`/explore`'s Sankey/Chord tiles.** They render `PlaceholderRenderer` — an
-  icon and a caption. Asserting on them would file placeholder text as
-  flow-diagram coverage.
 - **`drag_sort` / `map_click` quiz answering.** `quiz.spec.ts` verifies both
   types RENDER (via a `mixed` draw) but answers only `multiple_choice`: HTML5
   drag-and-drop and a Leaflet coordinate click are interaction-shaped, not

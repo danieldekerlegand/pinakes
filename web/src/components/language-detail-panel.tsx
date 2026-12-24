@@ -1,10 +1,8 @@
-import { useState, useCallback, type CSSProperties, type ReactElement } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, type CSSProperties, type ReactElement } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { List as VirtualList } from "react-window";
-import { X, Eye, Download, ChevronUp, ChevronDown, Sparkles, BookOpen, FlaskConical } from "lucide-react";
+import { X, Eye, Download, ChevronUp, ChevronDown, BookOpen, FlaskConical } from "lucide-react";
 import { useLocation } from "wouter";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -79,8 +77,6 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
   const [showSampleTexts, setShowSampleTexts] = useState(false);
   const [expandedTranslations, setExpandedTranslations] = useState<Set<string>>(new Set());
   const [, navigate] = useLocation();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const { data: language, isLoading } = useQuery<LanguageWithStats>({
     queryKey: ['/api/languages', languageId],
@@ -119,31 +115,6 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
       return next;
     });
   };
-
-  const scrapingMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/scraping/words', {
-        languageId,
-        languageName: language?.name || '',
-        dataSources: ['gemini'],
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/scraping-jobs'] });
-      toast({
-        title: "Scraping Started",
-        description: "Word list scraping has been started. Check the progress panel for updates.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to start scraping job. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
 
   // Check if language has any word translations
   const hasWordList = wordList.some(word => word.translation !== null);
@@ -357,16 +328,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                   {showWordList ? 'Hide Word List' : 'View Word List'}
                 </Button>
               ) : (
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
-                  onClick={() => scrapingMutation.mutate()}
-                  disabled={scrapingMutation.isPending}
-                  data-testid="button-scrape-word-list"
-                >
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  {scrapingMutation.isPending ? 'Starting Scraping...' : 'Scrape Word List'}
-                </Button>
+                <p className="px-4 py-2 text-sm text-muted-foreground">No word list recorded for this language.</p>
               )}
               {hasWordList && (
                 <Button
