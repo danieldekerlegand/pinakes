@@ -170,17 +170,6 @@ silently reads as covered.
   drag-and-drop and a Leaflet coordinate click are interaction-shaped, not
   data-shaped, and the scoring they feed is unit-covered on both sides.
 
-### Known gaps the browser run exposed but did not fix
-
-- **All four "Interesting Queries" in the correlation explorer return zero
-  correlations.** Each curated entry pairs a domain couple with a relationship
-  type the corpus cannot satisfy — `ie-r1b` asks language×haplogroup
-  *co-occurrence* (0 results) where the same pair under *geographic-overlap*
-  yields 50. `PREBUILT_QUERIES` is a frozen parity payload pinned by
-  `services/api/tests/test_correlation.py`, so re-curating it is its own task.
-  `flows.spec.ts` branches: it asserts the diagram when a query correlates and
-  the empty-state notice when it does not, so the spec stays honest either way.
-
 ## More gotchas (pinakes:100 US-3)
 
 - **A `<g>` wrapper has no fill, so `.click()` on a d3 node misses.** The

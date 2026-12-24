@@ -85,18 +85,6 @@ const RELATIONSHIP_TYPES: {
   { value: "geographic-overlap", label: "Geographic Overlap", icon: "🌍" },
 ];
 
-// Scholarly narratives for prebuilt queries
-const NARRATIVES: Record<string, string> = {
-  "ie-r1b":
-    "The correlation between Indo-European languages and the R1b haplogroup has been debated since the first ancient DNA studies. R1b is the most common Y-chromosome haplogroup in Western Europe, reaching frequencies above 80% in Ireland and the Basque Country. While early models linked R1b to Paleolithic Europeans, ancient DNA from the Yamnaya horizon (~3000 BCE) suggests R1b spread with Indo-European steppe migrations. The co-occurrence pattern reveals how genetic and linguistic expansions can travel together while later decoupling — the Basques carry R1b but speak a non-Indo-European isolate, showing that genes and languages follow different inheritance pathways.",
-  "islam-arabic":
-    "The spread of Islam from the 7th century CE carried Arabic not just as a liturgical language but as a vehicle for administration, science, and trade. This temporal correlation shows how religious expansion facilitated linguistic borrowing: Persian absorbed Arabic vocabulary for legal and philosophical concepts, Swahili integrated Arabic maritime and commercial terms, and Malay adopted Arabic words through Indian Ocean trade networks. The pattern demonstrates that contact-induced language change intensifies when religion provides both prestige motivation and institutional infrastructure for sustained bilingualism.",
-  "austronesian-outrigger":
-    "The Austronesian expansion (c. 3000 BCE – 1000 CE) represents the most geographically extensive pre-modern migration. Outrigger canoe technology enabled seafarers from Taiwan to colonize islands across the Pacific and Indian Oceans, reaching as far as Madagascar and Rapa Nui. The geographic overlap between Austronesian-speaking populations and outrigger technology is near-total, making this one of the clearest cases of a co-transmitted cultural package: language, sailing technology, and agricultural practices (taro, breadfruit) moved together as an integrated system.",
-  "roman-roads-romance":
-    "Roman roads did more than move legions — they channeled the Vulgar Latin that would become the Romance languages. The geographic correlation between Roman infrastructure and modern Romance-speaking areas reveals how road networks created corridors of linguistic influence. Areas with denser road connections (Gaul, Iberia, Italy) became fully Romanized, while peripheral regions (Britain, the Danube frontier) experienced thinner Latin penetration and ultimately shifted to other languages. This pattern illustrates how transportation infrastructure shapes the diffusion and survival of languages over millennia.",
-};
-
 function getDomainColor(domain: DomainType): string {
   return DOMAINS.find((d) => d.value === domain)?.color ?? "#6b7280";
 }
@@ -111,7 +99,6 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
   const [viewMode, setViewMode] = useState<"sankey" | "scatter">("sankey");
   const [selectedCorrelation, setSelectedCorrelation] =
     useState<CorrelationEntry | null>(null);
-  const [activeNarrative, setActiveNarrative] = useState<string | null>(null);
 
   const sankeyRef = useRef<SVGSVGElement>(null);
   const scatterRef = useRef<SVGSVGElement>(null);
@@ -150,7 +137,6 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
   );
 
   const handleRunQuery = () => {
-    setActiveNarrative(null);
     runQuery(domainA, domainB, relationshipType);
   };
 
@@ -158,7 +144,6 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
     setDomainA(query.request.domainA);
     setDomainB(query.request.domainB);
     setRelationshipType(query.request.relationshipType);
-    setActiveNarrative(query.id);
     runQuery(
       query.request.domainA,
       query.request.domainB,
@@ -584,7 +569,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                         {q.name}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
-                        {q.description.slice(0, 80)}…
+                        {q.description}
                       </p>
                       <div className="flex gap-1 mt-2">
                         <span
@@ -615,18 +600,6 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
               ))}
             </div>
           </div>
-
-          {/* Narrative */}
-          {activeNarrative && NARRATIVES[activeNarrative] && (
-            <div className="px-6 py-4 border-b bg-amber-50">
-              <h3 className="text-sm font-medium text-amber-800 mb-2">
-                Scholarly Context
-              </h3>
-              <p className="text-sm text-amber-900 leading-relaxed">
-                {NARRATIVES[activeNarrative]}
-              </p>
-            </div>
-          )}
 
           {/* Loading */}
           {loading && (

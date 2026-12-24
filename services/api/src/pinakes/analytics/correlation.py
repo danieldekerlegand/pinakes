@@ -19,9 +19,7 @@ What the port is careful about:
   for why Python's defaults would disagree.
 * **Self-pairs are excluded on (id, domain), not on id.** Correlating a domain
   with itself is legal and drops only the diagonal.
-* **A blank coordinate cell is the origin.** The loaders default `coordinates`
-  to ``{0, 0}`` rather than to nothing (see :mod:`pinakes.analytics.corpus`), so
-  such rows really do score geographic proximity to each other.
+* **A record with no coordinates has none**, so it scores no geographic proximity.
 """
 
 from __future__ import annotations
@@ -77,60 +75,56 @@ class DomainEntity:
     time_end: int | None
 
 
-#: The curated correlation queries `/api/cross-domain/prebuilt-queries` lists.
+#: The queries `/api/cross-domain/prebuilt-queries` suggests. Each says what its scorer
+#: measures, and `test_correlation.py` holds that the live corpus answers every one.
 PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
     {
-        "id": "ie-r1b",
-        "name": "Indo-European languages vs. R1b haplogroup distribution",
+        "id": "faith-and-music",
+        "name": "Faiths and the music that shares their languages",
         "description": (
-            "Explores the co-occurrence of Indo-European language speakers and "
-            "the R1b Y-DNA haplogroup, which is concentrated in Western Europe "
-            "and often linked to the spread of Celtic and Italic branches."
+            "Religions and music traditions, matched by the languages both are "
+            "recorded with."
         ),
         "request": {
-            "domainA": "language",
-            "domainB": "haplogroup",
+            "domainA": "religion",
+            "domainB": "music",
             "relationshipType": "co-occurrence",
         },
     },
     {
-        "id": "islam-arabic",
-        "name": "Spread of Islam vs. Arabic loanwords",
+        "id": "food-and-music",
+        "name": "Cuisines and the music that shares their languages",
         "description": (
-            "Examines the temporal and geographic correlation between the "
-            "expansion of Islam and the adoption of Arabic loanwords across "
-            "contact languages from Swahili to Malay."
+            "Cuisines and music traditions, matched by the languages both are "
+            "recorded with."
         ),
         "request": {
-            "domainA": "religion",
-            "domainB": "language",
-            "relationshipType": "temporal-correlation",
+            "domainA": "cuisine",
+            "domainB": "music",
+            "relationshipType": "co-occurrence",
         },
     },
     {
-        "id": "austronesian-outrigger",
-        "name": "Austronesian expansion vs. outrigger canoe archaeology",
+        "id": "languages-of-civilizations",
+        "name": "Languages of the civilizations",
         "description": (
-            "Traces the geographic overlap between Austronesian-speaking "
-            "populations and archaeological evidence of outrigger canoe "
-            "technology from Taiwan to Madagascar."
-        ),
-        "request": {
-            "domainA": "language",
-            "domainB": "civilization",
-            "relationshipType": "geographic-overlap",
-        },
-    },
-    {
-        "id": "roman-roads-romance",
-        "name": "Roman roads vs. Romance language boundaries",
-        "description": (
-            "Investigates how Roman infrastructure and civilization boundaries "
-            "correlate with the modern distribution of Romance languages "
-            "descended from Latin."
+            "Each civilization and the languages recorded for it."
         ),
         "request": {
             "domainA": "civilization",
+            "domainB": "language",
+            "relationshipType": "co-occurrence",
+        },
+    },
+    {
+        "id": "languages-near-faiths",
+        "name": "Languages spoken near where a faith began",
+        "description": (
+            "Languages within 2,000 km of the place a religion is recorded as "
+            "beginning."
+        ),
+        "request": {
+            "domainA": "religion",
             "domainB": "language",
             "relationshipType": "geographic-overlap",
         },

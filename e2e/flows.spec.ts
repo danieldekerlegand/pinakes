@@ -155,52 +155,18 @@ test.describe("correlation flow diagram", () => {
     await expect(page.getByTestId("correlation-scatter-svg")).toHaveCount(0);
   });
 
-  test("a pre-built query runs its own correlation and narrative", async ({
-    page,
-    request,
-  }) => {
-    const listed = await request.get("/api/cross-domain/prebuilt-queries");
-    expect(listed.ok(), "/api/cross-domain/prebuilt-queries should answer 200").toBeTruthy();
-    const queries = ((await listed.json()) as {
-      queries?: {
-        id: string;
-        name: string;
-        request: { domainA: string; domainB: string; relationshipType: string };
-      }[];
-    }).queries ?? [];
-    expect(queries.length, "the corpus should serve pre-built queries").toBeGreaterThan(0);
-
-    const query = queries[0];
-    const probe = await correlate(
-      request,
-      query.request.domainA,
-      query.request.domainB,
-      query.request.relationshipType,
-    );
-
+  test("every suggested query draws what it finds", async ({ page, request }) => {
+    const { queries } = (await (await request.get("/api/cross-domain/prebuilt-queries")).json()) as {
+      queries: { name: string; request: { domainA: string; domainB: string; relationshipType: string } }[];
+    };
+    expect(queries.length).toBeGreaterThan(0);
     await page.goto("/?panel=correlation");
-    await page.getByText(query.name).click();
-
-    // Its curated scholarly note and the service's own summary always render.
-    await expect(page.getByRole("heading", { name: "Scholarly Context" })).toBeVisible();
-    await expect(page.getByText(probe.summary)).toBeVisible();
-
-    if (probe.correlationCount > 0) {
-      const sankey = page.getByTestId("correlation-sankey-svg");
-      await expect(sankey.locator("rect")).toHaveCount(sankeyJoin(probe).nodeCount);
-    } else {
-      // BRANCH, don't `.or()` — see e2e/CLAUDE.md. Today all four curated queries
-      // pair a domain couple with a relationship type the corpus cannot satisfy
-      // (`ie-r1b` asks language×haplogroup CO-OCCURRENCE, which yields 0, while
-      // the same pair under geographic-overlap yields 50), so every one of them
-      // lands on this empty state. That is a CURATION finding (recorded under
-      // "Known gaps" in e2e/CLAUDE.md), not something a verification spec gets to
-      // fix: the catalog is a frozen parity payload pinned by
-      // services/api/tests/test_correlation.py. When it is re-curated this branch
-      // stops running and the diagram assertion above takes over.
-      await expect(
-        page.getByText("No correlations found for this combination"),
-      ).toBeVisible();
+    for (const { name, request: asked } of queries) {
+      const probe = await correlate(request, asked.domainA, asked.domainB, asked.relationshipType);
+      expect(probe.correlationCount, name).toBeGreaterThan(0);
+      await page.getByText(name, { exact: true }).click();
+      await expect(page.getByText(probe.summary)).toBeVisible();
+      await expect(page.getByTestId("correlation-sankey-svg").locator("rect")).toHaveCount(sankeyJoin(probe).nodeCount);
     }
   });
 });

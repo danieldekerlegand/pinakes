@@ -127,16 +127,6 @@ a browser against real data, which is a different statement.
 | Scraper dashboard · AI review queue | `/scraper`, `/ai-review` | unit-tested only — operator surfaces, and the AI paths need live model credentials |
 | Living dataset / DOI snapshots | `/living-dataset` | unit-tested only; the first real DOI snapshot is Phase A `chief/102` |
 
-### Known gap the browser run exposed but did not fix
-
-**All four "Interesting Queries" in the correlation explorer return zero correlations.** Each
-curated entry pairs a domain couple with a relationship type the corpus cannot satisfy —
-`ie-r1b` asks language×haplogroup *co-occurrence* (0 results) where the same pair under
-*geographic-overlap* yields 50. `PREBUILT_QUERIES` is a frozen parity payload pinned by
-`services/api/tests/test_correlation.py`, so re-curating it is its own task. `flows.spec.ts`
-**branches**: it asserts the diagram when a query correlates and the empty-state notice when it
-does not, so the spec stays honest either way rather than passing vacuously.
-
 ## What the browser run actually caught
 
 Evidence that "unit-tested" and "verified" are different claims. Every defect below was invisible

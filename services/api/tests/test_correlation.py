@@ -14,12 +14,15 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pinakes_contracts import contracts_dir
 
 from conftest import FakeNode, FakeResult
 from pinakes.analytics import correlation
 from pinakes.analytics.correlation import DomainEntity
 from pinakes.engine import graph as engine_graph
 from pinakes.engine.errors import EngineFailure, EngineUnavailable
+
+LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
 
 NOW_YEAR = 2026
 
@@ -528,22 +531,21 @@ def test_a_missing_field_is_a_400_naming_all_three(
     }
 
 
-def test_the_prebuilt_queries_are_the_curated_catalog(
+def test_the_live_corpus_answers_every_prebuilt_query(
     unbuilt_client: TestClient,
 ) -> None:
+    """All four once came back empty."""
     payload = unbuilt_client.get("/api/cross-domain/prebuilt-queries").json()
-    assert payload["count"] == len(correlation.PREBUILT_QUERIES) == 4
-    assert [query["id"] for query in payload["queries"]] == [
-        "ie-r1b",
-        "islam-arabic",
-        "austronesian-outrigger",
-        "roman-roads-romance",
-    ]
-    assert payload["queries"][0]["request"] == {
-        "domainA": "language",
-        "domainB": "haplogroup",
-        "relationshipType": "co-occurrence",
-    }
+    assert payload["count"] == len(payload["queries"]) == 4
+    for query in payload["queries"]:
+        asked = query["request"]
+        answer = correlation.query_correlation(
+            asked["domainA"],
+            asked["domainB"],
+            asked["relationshipType"],
+            LIVE_LEXICONS,
+        )
+        assert len(answer["correlations"]) >= 10, query["id"]
 
 
 # ── The graph read behind it ─────────────────────────────────────────────────
