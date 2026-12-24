@@ -22,11 +22,6 @@ Four things decide the bodies here and none of them is obvious:
 * **`mode` is validated differently in the two enhanced routes.** The POST
   *falls back* to `combined` for an unrecognised mode; the GET **400s**. Same
   vocabulary, opposite postures, both ports.
-
-`GET .../enhanced/nearest/{languageId}?mode=grammatical` (and `combined`) is a
-**500** on the live corpus for any language that has a grammar row at all —
-see :class:`~pinakes.distance.enhanced.NotIterableError` for why, and why it is
-reproduced rather than repaired.
 """
 
 from __future__ import annotations

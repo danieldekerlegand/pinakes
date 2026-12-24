@@ -74,8 +74,7 @@ logs rather than continuing into a load that cannot connect.
 `npx tsx scripts/export-for-engine.ts` — skipped when the export directory already holds a
 `nodes/` tree. Force a rebuild with `PINAKES_FORCE_EXPORT=1`.
 
-Current live shape: **6,849 nodes across 17 types + 5,836 edges across 8 types**
-(`docs/reference/engine-export-manifest.json` is the committed snapshot).
+The current shape is in the committed snapshot, `docs/reference/engine-export-manifest.json`.
 
 > The script writes the gitignored `build/corpus/` — the one export location, and the same
 > default `scripts/graph-env.sh`, the service and `pinakes_engine publish-corpus` resolve.
@@ -85,7 +84,7 @@ Current live shape: **6,849 nodes across 17 types + 5,836 edges across 8 types**
 
 `pinakes_engine to-neo4j "$PINAKES_ENGINE_CORPUS" --mode loadcsv` — `MERGE`-on-`csid`
 behind `IF NOT EXISTS` constraints, so **re-running changes nothing** (verified: node count
-holds at 6,849 across repeated runs). ~37 constraint/index statements + 25 LOAD CSV
+does not move across repeated runs). ~37 constraint/index statements + 25 LOAD CSV
 statements, a few seconds warm.
 
 Skip it with `PINAKES_SKIP_LOAD=1` when the graph is already loaded.
@@ -109,7 +108,7 @@ edge counts by type (total 2267):
   BORROWED_FROM: 50 · SPLIT_FROM: 47 · COGNATE_WITH: 27 · DERIVED_FROM: 13
 ```
 
-> The loaded **edge** total (2,267) is lower than the exported one (5,836): the load
+> The loaded **edge** total (2,267) was lower than the one exported that day (5,836): the load
 > `MERGE`s on the `(start, type, end)` triple, so edges the export emits more than once
 > between the same pair collapse. Node counts are 1:1 with the export.
 

@@ -70,6 +70,16 @@ def test_an_edited_language_table_is_read_again(lexicons: Path) -> None:
     assert tsv.language_ref(lexicons, "hittite") == "hit"
 
 
+def test_a_haplogroup_reaches_the_families_it_names() -> None:
+    known = {row["id"] for row in storage.load_language_families(LIVE_LEXICONS)}
+    named = [
+        family
+        for row in storage.load_haplogroups(LIVE_LEXICONS)
+        for family in row["associatedLanguageFamilyIds"]
+    ]
+    assert sum(family in known for family in named) >= 65
+
+
 def test_the_live_corpus_reaches_languages_it_names() -> None:
     """Deities and cuisines mostly name their languages in English."""
     lexicons = LIVE_LEXICONS

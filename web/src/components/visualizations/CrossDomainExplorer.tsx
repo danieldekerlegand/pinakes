@@ -6,6 +6,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
+import { LanguageName, LanguageNames } from '../language-names';
 
 // Types matching the server's UnifiedEntity and EntityRelationship
 interface UnifiedEntity {
@@ -122,8 +123,7 @@ function EntityCard({
               {entity.associatedLanguageIds.length > 0 && (
                 <span className="flex items-center gap-1">
                   <Languages className="h-3 w-3" />
-                  {entity.associatedLanguageIds.slice(0, 3).join(', ')}
-                  {entity.associatedLanguageIds.length > 3 && ` +${entity.associatedLanguageIds.length - 3}`}
+                  <LanguageNames refs={entity.associatedLanguageIds} />
                 </span>
               )}
             </div>
@@ -356,7 +356,7 @@ export function CrossDomainExplorer() {
                   <div className="flex flex-wrap gap-1 mt-2">
                     {selectedEntity.associatedLanguageIds.map((lang) => (
                       <Badge key={lang} variant="outline" className="text-xs">
-                        {lang}
+                        <LanguageName id={lang} />
                       </Badge>
                     ))}
                   </div>

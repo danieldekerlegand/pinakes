@@ -66,7 +66,7 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                 <div className="text-xs font-medium text-gray-700">{layer.name}</div>
 
                 {/* Language Ranges */}
-                {layer.type === 'language-ranges' && (
+                {(layer.type === 'language-ranges' || layer.type === 'language-range-polygons') && (
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-3 rounded border-2 border-white" style={{ backgroundColor: '#60a5fa', opacity: 0.5 }} />

@@ -15,6 +15,7 @@ import {
 import { Search, X, Type, ChevronRight, Calendar, MapPin, Globe } from "lucide-react";
 import VisualizationRecommendations from "@/components/VisualizationRecommendations";
 import * as d3 from "d3";
+import { LanguageName } from "./language-names";
 
 interface WritingSystem {
   id: string;
@@ -477,7 +478,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                     <div className="flex flex-wrap gap-1">
                       {selectedSystem.languageIds.map((langId) => (
                         <Badge key={langId} variant="outline" className="text-xs">
-                          {langId}
+                          <LanguageName id={langId} />
                         </Badge>
                       ))}
                     </div>

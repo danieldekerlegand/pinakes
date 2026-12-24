@@ -25,7 +25,38 @@ test("clicking a published range opens it", async ({ page }) => {
   // The Sahara, which the atlas covers from the Atlantic to the Nile.
   const box = (await page.locator(".leaflet-container").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height / 2);
-  await expect(page.getByRole("dialog").getByRole("link", { name: "Published data" })).toBeVisible();
+  // The link takes a click, so nothing covers it.
+  const drawer = page.getByRole("dialog");
+  await drawer.getByRole("link", { name: "Published data" }).click({ trial: true });
+  await drawer.getByRole("button", { name: "Open the language record" }).click();
+  await page.getByRole("heading", { name: "Basic Information" }).click({ trial: true });
+});
+
+test("the map keeps its place while a layer loads", async ({ page }) => {
+  await page.route("**/api/map/language-ranges*", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.goto("/?view=map&layers=language-range-polygons&year=2020");
+  const map = page.locator(".leaflet-container");
+  await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
+  await map.focus();
+  await page.keyboard.press("+");
+  await expect(page.locator(".leaflet-zoom-anim")).toHaveCount(0);
+  await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
+  await map.evaluate((el) => (el.dataset.kept = "yes"));
+  const place = () => page.locator(".leaflet-overlay-pane canvas").getAttribute("style");
+  const before = await place();
+
+  const slow = page.waitForResponse("**/api/map/language-ranges*");
+  await page.getByRole("button", { name: "Layers" }).click();
+  await page.getByText("Approximate Language Ranges", { exact: true }).click();
+  await expect(page.getByText("Loading map data...")).toBeVisible();
+  await expect(map).toHaveAttribute("data-kept", "yes");
+  await slow;
+  await expect(page.getByText("Loading map data...")).toHaveCount(0);
+  await expect(map).toHaveAttribute("data-kept", "yes");
+  expect(await place()).toBe(before);
 });
 
 test("a published range names its atlas and licence; a drawn one says it is drawn", async ({ page, request }) => {

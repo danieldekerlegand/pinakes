@@ -431,12 +431,10 @@ def test_a_set_membership_key_keeps_true_and_one_apart() -> None:
     assert enhanced.jaccard_similarity([True], [1]) == 0
 
 
-def test_an_object_valued_cell_raises_the_way_new_set_does() -> None:
-    with pytest.raises(enhanced.NotIterableError) as raised:
-        enhanced.jaccard_similarity({"tenses": ["past"]}, ["past"])
-    assert str(raised.value) == (
-        "object is not iterable (cannot read property Symbol(Symbol.iterator))"
-    )
+def test_a_grouped_cell_is_compared_as_the_features_it_groups() -> None:
+    grouped = {"tenses": ["past"], "aspects": ["perfective"]}
+    assert enhanced.jaccard_similarity(grouped, ["past", "perfective"]) == 1
+    assert enhanced.jaccard_similarity(grouped, ["past"]) == 0.5
 
 
 # --------------------------------------------------------------------------
@@ -758,13 +756,8 @@ def test_an_object_valued_grammar_cell_is_a_500_naming_the_javascript_reason(
         "/api/linguistic-distance/enhanced/pairwise",
         json={"language1Id": "aa", "language2Id": "ab", "mode": "grammatical"},
     )
-    assert answer.status_code == 500
-    assert answer.json() == {
-        "message": "Failed to calculate enhanced distance",
-        "error": (
-            "object is not iterable (cannot read property Symbol(Symbol.iterator))"
-        ),
-    }
+    assert answer.status_code == 200
+    assert answer.json()["breakdown"]["grammatical"]["tamOverlap"] == 0.5
 
 
 # --------------------------------------------------------------------------
@@ -812,16 +805,10 @@ def test_every_live_parent_chain_terminates() -> None:
             current = parent
 
 
-def test_105_live_grammar_rows_hold_an_object_where_an_array_belongs() -> None:
-    """The count behind the enhanced surface's 500s — see `NotIterableError`.
+def test_every_live_language_with_grammar_has_nearest_languages() -> None:
+    """105 rows group their tenses, aspects and moods, and each once broke the walk."""
+    profiles = enhanced.load_profiles(LIVE_LEXICONS)
+    assert len(profiles.grammatical) > 1000
+    for other in profiles.grammatical:
+        assert enhanced.compute_grammatical_distance(profiles, "eng", other) is not None
 
-    When this number reaches zero the corpus has been repaired and
-    `enhanced/nearest?mode=grammatical` starts answering 200 on both backends.
-    Nothing in this service needs changing when it does; the test is the notice.
-    """
-    rows = storage.load_grammar_features(LIVE_LEXICONS)
-    malformed = [row for row in rows if not isinstance(row["tenseAspectMood"], list)]
-    assert len(rows) == 1091
-    assert len(malformed) == 105
-    with pytest.raises(enhanced.NotIterableError):
-        enhanced.jaccard_similarity(malformed[0]["tenseAspectMood"], [])

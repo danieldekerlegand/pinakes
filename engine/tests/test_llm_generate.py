@@ -267,6 +267,12 @@ def test_generated_rows_carry_provenance_at_the_inferred_prior() -> None:
     assert first.provenance.retrieved_at == _FIXED_NOW.isoformat()
 
 
+def test_a_category_cannot_hide_that_a_model_wrote_its_rows() -> None:
+    spec = _spec({"columns": _COLUMNS, "source": "field-notes"})
+    (first, _) = list(_adapter(_RecordedGenerator()).fetch(spec))
+    assert first.provenance.source == "field-notes (llm-generated)"
+
+
 def test_a_pass_names_itself_in_the_source_query() -> None:
     generator = _RecordedGenerator()
     records = list(

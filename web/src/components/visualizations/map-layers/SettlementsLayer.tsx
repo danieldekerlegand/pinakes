@@ -14,6 +14,7 @@ import {
 } from '../../../lib/visualization/settlement-lifecycle';
 import { Badge } from '../../ui/badge';
 import { MarkerClusterGroup } from './MarkerClusterGroup';
+import { LanguageName } from '../../language-names';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -308,7 +309,7 @@ export function SettlementsLayer({
                             key={i}
                             className="inline-block px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded"
                           >
-                            {lang}
+                            <LanguageName id={lang} />
                           </span>
                         ))}
                       </div>

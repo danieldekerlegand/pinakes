@@ -2,6 +2,7 @@ import React from 'react';
 import { CircleMarker, Popup } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { KINSHIP_SYSTEM_COLORS, KINSHIP_TERM_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { LanguageNames } from '../../language-names';
 
 export interface KinshipSystemFeature {
   id: string;
@@ -140,9 +141,7 @@ export function KinshipSystemLayer({
                     <div className="flex justify-between">
                       <span className="text-gray-600">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
-                        {system.languageIds.slice(0, 4).join(', ')}
-                        {system.languageIds.length > 4 &&
-                          ` +${system.languageIds.length - 4}`}
+                        <LanguageNames refs={system.languageIds} limit={4} />
                       </span>
                     </div>
                   )}

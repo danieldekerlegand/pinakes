@@ -27,7 +27,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from pinakes.analytics import jsmath
 from pinakes.distance import utf16
 from pinakes.lexicons import storage
 
@@ -59,38 +58,6 @@ def load_profiles(lexicons: Path) -> Profiles:
     return Profiles(phonological=phonological, grammatical=grammatical)
 
 
-NOT_ITERABLE = " is not iterable (cannot read property Symbol(Symbol.iterator))"
-
-
-class NotIterableError(TypeError):
-    """What `new Set(value)` throws when `value` is not iterable.
-
-    Carried across because it is **reachable on the live corpus**, not as
-    defensiveness: 105 of the 1,091 `grammar-features.tsv` rows hold an
-    *object* in `tense_aspect_mood` (`{"tenses": [...], "aspects": [...]}`)
-    where the other 986 hold an array. `new Set({...})` throws, so
-    :func:`compute_grammatical_distance` fails for any pair touching one of
-    those rows and the route answers a **500** — which means
-    `enhanced/nearest?mode=grammatical` (and `combined`) is a 500 for every
-    target that has a grammar row at all, since the walk reaches one of the 105
-    eventually.
-
-    Reproduced rather than repaired, twice over: repairing it here would make
-    the two backends answer differently about the same pair mid-cutover, and
-    the actual fix is to the corpus — those 105 cells should be arrays.
-    """
-
-
-def _iterable_error(value: Any) -> NotIterableError:
-    if isinstance(value, bool):
-        return NotIterableError(f"boolean {'true' if value else 'false'}{NOT_ITERABLE}")
-    if isinstance(value, (int, float)):
-        return NotIterableError(
-            f"number {jsmath.js_number(float(value))}{NOT_ITERABLE}"
-        )
-    return NotIterableError(f"object{NOT_ITERABLE}")
-
-
 def _member_key(item: Any) -> Any:
     """A `Set` membership key under SameValueZero.
 
@@ -110,14 +77,20 @@ def _member_key(item: Any) -> Any:
 
 
 def _js_set(value: Any) -> set[Any]:
-    """``new Set(value)`` — including what it does with something that is not a list."""
+    """``new Set(value)``, with a grouped cell read as the features it groups.
+
+    105 languages record tense, aspect and mood as ``{"tenses": [...], ...}`` and
+    the others as one list of the same features.
+    """
     if value is None:
         return set()
     if isinstance(value, list):
         return {_member_key(item) for item in value}
     if isinstance(value, str):
         return {_member_key(character) for character in value}
-    raise _iterable_error(value)
+    if isinstance(value, dict):
+        return set().union(*(_js_set(group) for group in value.values()))
+    return {_member_key(value)}
 
 
 def _js_length(value: Any) -> int | None:
@@ -133,9 +106,7 @@ def jaccard_similarity(first: Any, second: Any) -> float:
     """``jaccardSimilarity`` — 0 no overlap, 1 identical sets.
 
     Two empty lists are **identical**, not incomparable: a language with no
-    recorded case system and another with no recorded case system agree. A value
-    that is not a list at all skips that shortcut (``undefined === 0`` is false)
-    and reaches `new Set` — see :class:`NotIterableError`.
+    recorded case system and another with no recorded case system agree.
     """
     if _js_length(first) == 0 and _js_length(second) == 0:
         return 1.0

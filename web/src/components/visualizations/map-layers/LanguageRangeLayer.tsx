@@ -137,7 +137,7 @@ export function LanguageRangeLayer({
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between">
               <span class="text-gray-600">Family:</span>
-              <span class="font-medium">${escapeHtml(props.familyName)}</span>
+              <span class="font-medium">${escapeHtml(props.familyName || 'Not recorded')}</span>
             </div>
 
             <div class="flex justify-between">

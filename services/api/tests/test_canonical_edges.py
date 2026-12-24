@@ -4,7 +4,7 @@
 `scripts/export-for-engine.ts` still reads it to write the canonical
 `build/corpus/` TSVs. This module is the *dedup* reader only, and the two are
 pinned to each other by :func:`test_the_live_corpus_yields_the_recorded_totals`
-— 17,605 edges and 1,531 skips, which is what the TypeScript extracts from the
+— 17,532 edges and 1,531 skips, which is what the TypeScript extracts from the
 same directory. (It was 5,836 edges until the Glottolog 5.3 substrate ingest;
 the 11,769 new ones are the `descended-from` genealogy the 12,206 appended
 language + family rows carry. Skips did not move: every appended foreign key is

@@ -104,8 +104,7 @@ class TrimOfNonStringError(TypeError):
 
     The message is the contract: the two field-update handlers publish
     `error.message` in their 500 body, so it names the *expression* the
-    TypeScript wrote rather than the value that reached it. Same posture as
-    :class:`pinakes.distance.enhanced.NotIterableError`.
+    TypeScript wrote rather than the value that reached it.
     """
 
 

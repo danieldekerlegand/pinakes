@@ -3,6 +3,7 @@ import { CircleMarker, Popup } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { MUSIC_REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { LanguageNames } from '../../language-names';
 
 export interface MusicTraditionFeature {
   id: string;
@@ -134,9 +135,7 @@ export function MusicTraditionLayer({
                     <div className="flex justify-between">
                       <span className="text-gray-600">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
-                        {tradition.associatedLanguageIds.slice(0, 3).join(', ')}
-                        {tradition.associatedLanguageIds.length > 3 &&
-                          ` +${tradition.associatedLanguageIds.length - 3}`}
+                        <LanguageNames refs={tradition.associatedLanguageIds} />
                       </span>
                     </div>
                   )}

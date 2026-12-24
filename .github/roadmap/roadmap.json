@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T20:23:31+00:00",
+  "updated": "2026-12-24T20:45:01+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -310,6 +310,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "The engine write-back would still fill a blank cell from an llm-generated row."
+        },
+        {
+          "at": "2026-12-24T20:34:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No route, script or button writes model output without a review."
         }
       ]
     },
@@ -317,7 +324,7 @@
       "wave": 2,
       "id": "fix-empires-timeline-cols",
       "title": "Repair 67 empires-timeline rows with language arrays in the licence column",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "corpus-tier-report.json",
       "note": "Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.",
@@ -342,8 +349,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "58 lexicons uniform; both routes match their files."
+        },
+        {
+          "at": "2026-12-24T20:34:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "47 and 67 real rows; 58 uniform lexicons."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T20:34:09+00:00"
     },
     {
       "wave": 2,
@@ -360,6 +375,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Results are cut to 50 and drawn to 30 without saying so; one text says 'each civilization'."
+        },
+        {
+          "at": "2026-12-24T20:34:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Totals, cut-offs and percentages are stated and match the code."
         }
       ]
     },
@@ -413,7 +435,7 @@
       "wave": 2,
       "id": "fix-explore-placeholders",
       "title": "Build real Sankey, Chord and treemap views in /explore",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "data-explorer.tsx",
       "note": "Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.",
@@ -438,8 +460,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 39 datasets and every view draw real records; one label clipped, one tree scaled per group without saying so."
+        },
+        {
+          "at": "2026-12-24T20:34:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "17 of 17 browser tests on real records."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T20:34:09+00:00"
     },
     {
       "wave": 2,
@@ -456,6 +486,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "engine-integration.md quotes old node, edge and type counts."
+        },
+        {
+          "at": "2026-12-24T20:34:08+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The populated-graph runbook quotes the old node and edge counts."
         }
       ]
     },
@@ -689,7 +726,7 @@
       "wave": 2,
       "id": "fix-orphan-gitlinks",
       "title": "sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
       "note": "Done when: the repo tracks no gitlink without a .gitmodules entry, nothing reads the two paths as submodules, and CI runs without the warning",
@@ -700,8 +737,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "No gitlink, no warning in three CI jobs."
+        },
+        {
+          "at": "2026-12-24T20:34:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No gitlinks, no warnings in four job logs."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T20:34:09+00:00"
     },
     {
       "wave": 2,
@@ -718,6 +763,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The JSON parse check of verify.sh is not in CI."
+        },
+        {
+          "at": "2026-12-24T20:34:08+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Four workflows green; no check missing but the koine one."
         }
       ]
     },
@@ -850,7 +902,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: the default map opens on the published Glottography ranges with their source and licence, hand-drawn outlines are a separate layer that says they are approximate, and a browser test holds both."
+      "note": "Done when: the default map opens on the published Glottography ranges with their source and licence, hand-drawn outlines are a separate layer that says they are approximate, and a browser test holds both.",
+      "rounds": [
+        {
+          "at": "2026-12-24T20:34:08+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Clicking a range opened the language drawer over the one with its source and licence."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -868,7 +929,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: a layer that loads or refetches never takes the map off the page, the view keeps its place, and a browser test holds it."
+      "note": "Done when: a layer that loads or refetches never takes the map off the page, the view keeps its place, and a browser test holds it.",
+      "rounds": [
+        {
+          "at": "2026-12-24T20:34:08+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The browser test passes even with the unmount restored; it must load a layer slowly."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -926,25 +996,28 @@
       "wave": 2,
       "id": "fix-enhanced-distance",
       "title": "Comparing some language pairs (eus with sux, swa with jav) answers 500 because their tense-aspect-mood cells are not lists",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic round 2026-12-24"
+      "source": "critic round 2026-12-24",
+      "note": "Done when: every pair and every nearest-language query with grammar data answers 200, and a live-corpus test holds it."
     },
     {
       "wave": 2,
       "id": "fix-family-refs",
       "title": "Haplogroups name 154 language families, and only 27 by an id that exists; exact names would settle 42 more",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic round 2026-12-24"
+      "source": "critic round 2026-12-24",
+      "note": "Done when: a haplogroup's language families resolve to a record when one can be meant, and people read names, not ids."
     },
     {
       "wave": 2,
       "id": "fix-ingredient-provenance",
       "title": "Ingredient origins and cooking techniques leave out the source, confidence and licence their rows carry",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic round 2026-12-24"
+      "source": "critic round 2026-12-24",
+      "note": "Done when: both routes serve source, link and licence, and both panels show them, or say the licence is unknown."
     },
     {
       "wave": 2,
@@ -954,6 +1027,14 @@
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "A corpus correction, so it must be a Wikibase edit: waits on op-wikibase-ops (where it runs)."
+    },
+    {
+      "wave": 2,
+      "id": "fix-map-comparison",
+      "title": "The map's year comparison clips panes that have no size and reads layers the default map does not load, so its two sides do not show their own years",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic round 2026-12-24"
     }
   ],
   "loops": [

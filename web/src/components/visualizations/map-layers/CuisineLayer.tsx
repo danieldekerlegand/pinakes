@@ -3,6 +3,7 @@ import { CircleMarker, Popup } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { LanguageNames } from '../../language-names';
 
 export interface CuisineFeature {
   id: string;
@@ -116,9 +117,7 @@ export function CuisineLayer({
                     <div className="flex justify-between">
                       <span className="text-gray-600">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
-                        {cuisine.associatedLanguageIds.slice(0, 3).join(', ')}
-                        {cuisine.associatedLanguageIds.length > 3 && 
-                          ` +${cuisine.associatedLanguageIds.length - 3}`}
+                        <LanguageNames refs={cuisine.associatedLanguageIds} />
                       </span>
                     </div>
                   )}

@@ -9,6 +9,7 @@ import {
   DetailDrawerHeader,
   DetailDrawerContent,
 } from '../../ui/detail-drawer';
+import { Button } from '../../ui/button';
 import { Badge } from '../../ui/badge';
 import { formatYear } from '@/lib/data-explorer/format-year';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
@@ -60,22 +61,24 @@ export type MapFeatureData =
 interface MapFeatureInfoPanelProps {
   data: MapFeatureData | null;
   onClose: () => void;
+  /** Opens the full record of a language whose range is shown. */
+  onOpenLanguage?: (id: string) => void;
 }
 
-export function MapFeatureInfoPanel({ data, onClose }: MapFeatureInfoPanelProps) {
+export function MapFeatureInfoPanel({ data, onClose, onOpenLanguage }: MapFeatureInfoPanelProps) {
   if (!data) return null;
 
   return (
     <DetailDrawer isOpen={!!data} onClose={onClose} width="md">
-      <FeatureContent data={data} onClose={onClose} />
+      <FeatureContent data={data} onClose={onClose} onOpenLanguage={onOpenLanguage} />
     </DetailDrawer>
   );
 }
 
-function FeatureContent({ data, onClose }: { data: MapFeatureData; onClose: () => void }) {
+function FeatureContent({ data, onClose, onOpenLanguage }: MapFeatureInfoPanelProps & { data: MapFeatureData }) {
   switch (data.featureType) {
     case 'language-range':
-      return <LanguageRangeDetail feature={data.feature} onClose={onClose} />;
+      return <LanguageRangeDetail feature={data.feature} onClose={onClose} onOpenLanguage={onOpenLanguage} />;
     case 'archaeological-site':
       return <ArchaeologicalSiteDetail feature={data.feature} onClose={onClose} />;
     case 'archaeological-culture':
@@ -159,12 +162,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function SourcesList({ sources, url, license }: { sources?: string[]; url?: string; license?: string }) {
-  if (!sources || sources.length === 0) return null;
+function SourcesList({ sources, url, license }: { sources?: string[]; url?: string | null; license?: string | null }) {
+  if (!sources?.length && !url && !license) return null;
   return (
     <Section title="Sources">
       <ul className="list-disc list-inside space-y-1">
-        {sources.map((s, i) => (
+        {(sources ?? []).map((s, i) => (
           <li key={i} className="text-xs text-gray-600 dark:text-gray-400">{s}</li>
         ))}
       </ul>
@@ -172,7 +175,7 @@ function SourcesList({ sources, url, license }: { sources?: string[]; url?: stri
         <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
           {url && <a href={url} target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">Published data</a>}
           {url && license && ' · '}
-          {license}
+          {license === 'unknown' ? 'Licence unknown' : license}
         </p>
       )}
     </Section>
@@ -183,7 +186,11 @@ function SourcesList({ sources, url, license }: { sources?: string[]; url?: stri
 // Feature type detail components
 // ---------------------------------------------------------------------------
 
-function LanguageRangeDetail({ feature, onClose }: { feature: LanguageRangeFeature; onClose: () => void }) {
+function LanguageRangeDetail({ feature, onClose, onOpenLanguage }: {
+  feature: LanguageRangeFeature;
+  onClose: () => void;
+  onOpenLanguage?: (id: string) => void;
+}) {
   const p = feature.properties;
   return (
     <>
@@ -195,7 +202,7 @@ function LanguageRangeDetail({ feature, onClose }: { feature: LanguageRangeFeatu
         gradient="from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950"
       />
       <DetailDrawerContent>
-        <InfoRow label="Language Family" value={p.familyName} />
+        <InfoRow label="Language Family" value={p.familyName || 'Not recorded'} />
         <InfoRow label="Range Type" value={<Badge variant="outline" className="capitalize">{p.rangeType}</Badge>} />
         <InfoRow label="Time Period" value={formatTimePeriod(p.timePeriod.start, p.timePeriod.end)} />
         <InfoRow label="Confidence" value={`${p.confidence}%`} />
@@ -207,6 +214,11 @@ function LanguageRangeDetail({ feature, onClose }: { feature: LanguageRangeFeatu
           <p className="text-xs text-gray-600 dark:text-gray-400">Drawn by hand. The outline is approximate and no published map backs it.</p>
         )}
         <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} />
+        {onOpenLanguage && (
+          <Button variant="outline" className="mt-4 w-full" onClick={() => onOpenLanguage(p.languageId)}>
+            Open the language record
+          </Button>
+        )}
       </DetailDrawerContent>
     </>
   );
@@ -577,6 +589,7 @@ function IngredientOriginDetail({ feature, onClose }: { feature: IngredientOrigi
         {p.cuisineId && <InfoRow label="Cuisine" value={<span className="capitalize">{p.cuisineId}</span>} />}
         {p.timeOrigin !== null && <InfoRow label="Domesticated" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
+        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} />
       </DetailDrawerContent>
     </>
   );
@@ -597,6 +610,7 @@ function CookingTechniqueDetail({ feature, onClose }: { feature: CookingTechniqu
         {p.cuisineId && <InfoRow label="Cuisine" value={<span className="capitalize">{p.cuisineId}</span>} />}
         {p.category && <InfoRow label="Category" value={<span className="capitalize">{p.category}</span>} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
+        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} />
       </DetailDrawerContent>
     </>
   );

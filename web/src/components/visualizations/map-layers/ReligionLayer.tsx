@@ -2,6 +2,7 @@ import React from 'react';
 import { CircleMarker, Popup } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { RELIGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { LanguageNames } from '../../language-names';
 
 export interface ReligionFeature {
   id: string;
@@ -137,9 +138,7 @@ export function ReligionLayer({
                     <div className="flex justify-between">
                       <span className="text-gray-600">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
-                        {religion.associatedLanguageIds.slice(0, 3).join(', ')}
-                        {religion.associatedLanguageIds.length > 3 &&
-                          ` +${religion.associatedLanguageIds.length - 3}`}
+                        <LanguageNames refs={religion.associatedLanguageIds} />
                       </span>
                     </div>
                   )}

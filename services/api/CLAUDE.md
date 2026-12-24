@@ -740,7 +740,7 @@ propose the third, DNA→culture ancestry, and `POST /api/graph/explain`. Covera
   the throwaway-script method the US-1 notes describe: both 400 bodies, all three
   contribution mappings, the relationship summary + the 21 canonical type options, the
   path evidence + aggregate confidence + the **full LLM prompt**, the ranked
-  suggestions, the live-corpus ancestry map, and all **5,836 canonical edges / 1,531
+  suggestions, the live-corpus ancestry map, and all **17,532 canonical edges / 1,531
   skips**. Those last two numbers are pinned in `tests/test_canonical_edges.py`.
 - **`lexicons/canonical_edges.py` is the *dedup* reader, and merging it with the
   TypeScript would break the exporter.** `server/services/canonical-edges.ts` is still
@@ -1193,15 +1193,10 @@ corpus alone*.
   every request, and every LDND matched digit for digit. Repairing the sampler
   here would have made the two servers answer differently about the same pair
   mid-cutover; the real fix is to the metric, upstream of both.
-- **Half the enhanced surface is a 500 on the live corpus, and the port keeps
-  it.** 105 of the 1,091 `grammar-features.tsv` rows hold an *object* in
-  `tense_aspect_mood` where the other 986 hold an array, and `new Set({...})`
-  throws — so `enhanced/pairwise?mode=grammatical` 500s for any pair touching
-  one of them, and `enhanced/nearest?mode=grammatical` (or `combined`) 500s for
-  **every** language that has a grammar row at all, because the walk reaches one
-  of the 105 eventually. `enhanced.NotIterableError` carries V8's exact message,
-  because the 500 body publishes it. `test_105_live_grammar_rows_hold_an_object`
-  is the notice for the day the corpus is repaired; nothing here changes then.
+- **A grouped `tense_aspect_mood` cell is compared as one set.** 105 of the 1,091
+  `grammar-features.tsv` rows hold `{"tenses": [...], "aspects": [...]}` where the
+  other 986 hold a list. Express threw on them, so half the enhanced surface was a
+  500; `enhanced._js_set` reads the groups as the features they hold.
 - **The word table is loaded once per request, not once per pair.**
   `parseLanguageWordForms` re-read all 121,633 rows of `words.tsv` for every
   language it was asked about, which is why `GET .../nearest/{id}` takes **173
@@ -1369,7 +1364,7 @@ new modules under them — `analytics/{visualizations,validation}.py`,
   `analyzeTextOrigins` reaches straight for `text.toLowerCase()`, and the 500
   body carries `error.message`, so `routers/text_analysis._text_of` raises
   `text.toLowerCase is not a function` — naming the *parameter*, not the caller's
-  `textA`. Same posture as `distance.enhanced.NotIterableError`.
+  `textA`. 
 - **The whole slice was proved byte-identical to Express over 77 live requests**
   with the throwaway-script method the earlier slices describe: every year-filter
   edge (`0`, blank, `NaN`, negative), all four `?files=` spellings including the

@@ -1892,7 +1892,10 @@ def load_haplogroups(lexicons: Path) -> list[Record]:
             "parentId": _text_unless_null(row, parent_index),
             "haplogroupType": tsv.text_cell(row, type_index, "Y-chromosome"),
             "description": tsv.text_cell(row, description_index),
-            "associatedLanguageFamilyIds": tsv.json_cell(row, family_index, []),
+            "associatedLanguageFamilyIds": [
+                tsv.family_ref(lexicons, raw)
+                for raw in tsv.json_array(row, family_index)
+            ],
             "associatedCivilizationIds": tsv.json_cell(row, civilization_index, []),
             "geographicOrigin": tsv.text_cell(row, origin_index),
             "timeOrigin": _int(row, time_index),
@@ -1965,6 +1968,9 @@ def load_ingredient_origins(lexicons: Path) -> list[Record]:
     end_index = tsv.index_of(header, "time_end")
     native_index = tsv.index_of(header, "native_name")
     description_index = tsv.index_of(header, "description")
+    sources_index = tsv.index_of(header, "sources")
+    url_index = tsv.index_of(header, "source_url")
+    license_index = tsv.index_of(header, "license")
 
     return [
         {
@@ -1977,6 +1983,9 @@ def load_ingredient_origins(lexicons: Path) -> list[Record]:
             "timeEnd": _int(row, end_index),
             "nativeName": tsv.text_cell(row, native_index),
             "description": tsv.text_cell(row, description_index),
+            "sources": tsv.json_array(row, sources_index),
+            "sourceUrl": tsv.text_cell(row, url_index) or None,
+            "license": tsv.text_cell(row, license_index) or None,
         }
         for row in rows
     ]
@@ -2000,6 +2009,9 @@ def load_cooking_techniques(lexicons: Path) -> list[Record]:
     start_index = tsv.index_of(header, "time_origin")
     end_index = tsv.index_of(header, "time_end")
     description_index = tsv.index_of(header, "description")
+    sources_index = tsv.index_of(header, "sources")
+    url_index = tsv.index_of(header, "source_url")
+    license_index = tsv.index_of(header, "license")
 
     return [
         {
@@ -2011,6 +2023,9 @@ def load_cooking_techniques(lexicons: Path) -> list[Record]:
             "timeOrigin": _int(row, start_index),
             "timeEnd": _int(row, end_index),
             "description": tsv.text_cell(row, description_index),
+            "sources": tsv.json_array(row, sources_index),
+            "sourceUrl": tsv.text_cell(row, url_index) or None,
+            "license": tsv.text_cell(row, license_index) or None,
         }
         for row in rows
     ]

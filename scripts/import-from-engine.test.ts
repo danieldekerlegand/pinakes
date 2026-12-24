@@ -162,6 +162,7 @@ describe("import-from-engine / write-back (US-007)", () => {
       editCanonicalCell(canon, "language", "latin", "source", "llm-generated");
       const { report } = buildWriteBack(canon, dir, { overwrite: true });
       expect(report.changes.filter((c) => c.pinakesId === "latin")).toEqual([]);
+      expect(report.totals.skippedModelRows).toBe(1);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

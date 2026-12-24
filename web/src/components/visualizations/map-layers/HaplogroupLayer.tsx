@@ -3,6 +3,7 @@ import { CircleMarker, Popup } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { HAPLOGROUP_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { regionCoords } from './region-coords';
+import { LanguageNames } from '../../language-names';
 
 export interface HaplogroupFeature {
   id: string;
@@ -98,9 +99,7 @@ export function HaplogroupLayer({
                     <div className="flex justify-between">
                       <span className="text-gray-600">Language Families:</span>
                       <span className="font-medium text-right max-w-[120px] truncate">
-                        {haplo.associatedLanguageFamilyIds.slice(0, 3).join(', ')}
-                        {haplo.associatedLanguageFamilyIds.length > 3 &&
-                          ` +${haplo.associatedLanguageFamilyIds.length - 3}`}
+                        <LanguageNames refs={haplo.associatedLanguageFamilyIds} kind="family" />
                       </span>
                     </div>
                   )}

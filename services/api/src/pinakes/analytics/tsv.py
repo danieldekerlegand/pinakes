@@ -120,11 +120,19 @@ def language_ref(lexicons: Path, raw: str) -> str:
     up to three letters is only ever read as a code: `mon` is Mongolian there, and also
     the name of an unrelated language.
     """
-    path = Path(lexicons) / "languages.tsv"
+    return _reference(Path(lexicons) / "languages.tsv", raw)
+
+
+def family_ref(lexicons: Path, raw: str) -> str:
+    """The id of the language family *raw* names, on the same terms."""
+    return _reference(Path(lexicons) / "families.tsv", raw)
+
+
+def _reference(path: Path, raw: str) -> str:
     if not raw or not path.is_file():
         return raw
     stat = path.stat()
-    ids, codes, names = _language_index(path, stat.st_mtime_ns, stat.st_size)
+    ids, codes, names = _reference_index(path, stat.st_mtime_ns, stat.st_size)
     if raw in ids:
         return raw
     key = raw.lower()
@@ -140,10 +148,10 @@ def language_array(lexicons: Path, row: list[str], index: int) -> list[str]:
 
 
 @lru_cache(maxsize=4)
-def _language_index(
+def _reference_index(
     path: Path, _mtime_ns: int, _size: int
 ) -> tuple[frozenset[str], dict[str, str], dict[str, str]]:
-    """Every language id, then the codes and the names that mean one language."""
+    """Every id, then the codes and the names that mean one record."""
     header, rows = parse_tsv(path.read_text(encoding="utf-8"))
     name_index = index_of(header, "name")
     code_indexes = [index_of(header, name) for name in ("iso639_1", "iso639_2")]

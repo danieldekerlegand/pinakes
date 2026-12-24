@@ -35,6 +35,7 @@ import MilitaryWarfareSection from "@/components/culture-profile/military-warfar
 import ExportProfileButton from "@/components/culture-profile/export-profile-button";
 import CiteButton from "@/components/culture-profile/cite-button";
 import { GitCompare } from "lucide-react";
+import { LanguageName } from "./language-names";
 
 interface CultureProfilePanelProps {
   cultureId: string;
@@ -208,7 +209,7 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
           <div className="flex flex-wrap gap-1">
             {profile.associatedLanguageIds.map((id) => (
               <Badge key={id} variant="outline" className="text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-                {id}
+                <LanguageName id={id} />
               </Badge>
             ))}
           </div>

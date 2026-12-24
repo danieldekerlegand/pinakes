@@ -13,6 +13,9 @@ export interface CookingTechniqueFeature {
   timeOrigin: number | null;
   timeEnd: number | null;
   description: string;
+  sources: string[];
+  sourceUrl: string | null;
+  license: string | null;
 }
 
 interface CookingTechniquesLayerProps {

@@ -124,8 +124,8 @@ PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
         "id": "languages-near-faiths",
         "name": "Languages spoken near where a faith began",
         "description": (
-            "The languages recorded nearest to the place where a religion is "
-            "recorded as beginning."
+            "Languages recorded near the place where a religion is recorded as "
+            "beginning."
         ),
         "request": {
             "domainA": "religion",

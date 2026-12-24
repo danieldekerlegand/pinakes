@@ -1,6 +1,6 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useIsFetching, useQuery } from '@tanstack/react-query';
 import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Keyboard, Camera } from 'lucide-react';
 import { Button } from '../ui/button';
 import { exportMapPNG } from '../../lib/visualization/export-utils';
@@ -123,6 +123,7 @@ import type { MapBookmark } from '../../lib/visualization/geospatial-types';
 import { MapComparisonController, MapComparisonOverlays } from './map-layers/MapComparisonController';
 import { DensityHeatmapLayer } from './map-layers/DensityHeatmapLayer';
 import type { DensityDataSources } from './map-layers/DensityHeatmapLayer';
+import { PageLayer } from '../ui/page-layer';
 import { DrawnCount, MapDataNotice, type LayerQuery } from './MapDataNotice';
 import type {
   LanguageRangeFeature,
@@ -1086,11 +1087,8 @@ export function EnhancedLanguageMapView({
       if (cultureId) {
         setSelectedCultureProfileId(cultureId);
       }
-      if (onFeatureSelect) {
-        onFeatureSelect(id);
-      }
     },
-    [onFeatureSelect, selectFeature, cultureProfiles]
+    [selectFeature, cultureProfiles]
   );
 
   // Build the flat list of keyboard-navigable features from the currently
@@ -1119,11 +1117,13 @@ export function EnhancedLanguageMapView({
       }
     };
 
-    if (isLayerVisible('language-ranges')) {
-      pushGeo(filteredLanguageRanges, 'language-range',
-        (f) => f.properties?.languageId || f.id,
-        (f) => f.properties?.languageName || f.properties?.name);
-    }
+    const ranges = [
+      ...(isLayerVisible('language-range-polygons') ? filteredLanguageRangePolygons : []),
+      ...(isLayerVisible('language-ranges') ? filteredLanguageRanges : []),
+    ];
+    pushGeo(ranges, 'language-range',
+      (f) => f.properties?.languageId || f.id,
+      (f) => f.properties?.languageName || f.properties?.name);
     if (isLayerVisible('archaeological-sites')) {
       pushGeo(filteredArchaeologicalSites, 'archaeological-site',
         (f) => f.properties?.siteId || f.id,
@@ -1137,6 +1137,7 @@ export function EnhancedLanguageMapView({
     return out;
   }, [
     isLayerVisible,
+    filteredLanguageRangePolygons,
     filteredLanguageRanges,
     filteredArchaeologicalSites,
     filteredCivilizations,
@@ -1231,7 +1232,10 @@ export function EnhancedLanguageMapView({
     ['urheimat-hypotheses', loadingUrheimat, failedUrheimat, retryUrheimat],
     ['density-heatmap', false, false, () => undefined],
   ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
-  const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
+  // A refetch after a pan or zoom counts too: the new area is blank until it lands.
+  const isLoadingAnyLayer =
+    useIsFetching({ predicate: ({ queryKey }) => String(queryKey[0]).startsWith('/api/map/') }) > 0 ||
+    layerQueries.some(([, loading]) => loading);
 
   // Compute pattern specs for TerritorialShadingProvider
   const territorialPatterns = useMemo(() => {
@@ -1253,7 +1257,7 @@ export function EnhancedLanguageMapView({
   return (
     <div
       ref={mapContainerRef}
-      className={`w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-white' : ''} ${a11y.highContrast ? 'map-high-contrast' : ''}`}
+      className={`isolate w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-white' : ''} ${a11y.highContrast ? 'map-high-contrast' : ''}`}
       role="application"
       aria-label="Interactive historical map"
       aria-roledescription="map"
@@ -1723,7 +1727,7 @@ export function EnhancedLanguageMapView({
       />
 
       {/* Territorial Fill Type Selector */}
-      {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons')) && (
+      {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges')) && (
         <div className="absolute top-4 left-[280px] z-[1000] bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
           <span className="font-medium text-gray-700 mr-1">Fill:</span>
           {(['solid', 'gradient', 'hatched', 'striped'] as const).map((ft) => (
@@ -1980,15 +1984,21 @@ export function EnhancedLanguageMapView({
       <MapFeatureInfoPanel
         data={selectedFeatureData}
         onClose={clearSelection}
+        onOpenLanguage={onFeatureSelect && ((id) => {
+          clearSelection();
+          onFeatureSelect(id);
+        })}
       />
 
       {/* Culture Profile Panel — opened when a clicked feature resolves to a
           known CultureProfile (via civilization/arc-culture cross-reference). */}
       {selectedCultureProfileId && (
-        <CultureProfilePanel
-          cultureId={selectedCultureProfileId}
-          onClose={() => setSelectedCultureProfileId(null)}
-        />
+        <PageLayer>
+          <CultureProfilePanel
+            cultureId={selectedCultureProfileId}
+            onClose={() => setSelectedCultureProfileId(null)}
+          />
+        </PageLayer>
       )}
     </div>
   );

@@ -295,7 +295,10 @@ def load_haplogroups(lexicons: Path) -> list[Haplogroup]:
             id=tsv.cell(row, id_index),
             name=tsv.cell(row, name_index),
             haplogroup_type=tsv.text_cell(row, type_index, "Y-chromosome"),
-            associated_language_family_ids=tsv.json_array(row, families_index),
+            associated_language_family_ids=[
+                tsv.family_ref(lexicons, raw)
+                for raw in tsv.json_array(row, families_index)
+            ],
             associated_civilization_ids=tsv.json_array(row, civilizations_index),
             geographic_origin=tsv.text_cell(row, geography_index),
             time_origin=tsv.nullable_int(row, origin_index),

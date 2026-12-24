@@ -690,7 +690,7 @@ export function TopographicMapView({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-white' : ''}`}
+      className={`isolate w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-white' : ''}`}
     >
       <DeckGL
         viewState={viewState}

@@ -201,7 +201,7 @@ The round trip, with the exact command and artifact at each hop:
       ▼   tabular adapter → normalize → reconcile.py/merge.py → Neo4j load → Datalog
  shared graph  (Neo4j nodes/edges under shared labels + Datalog inference facts)
       │
-      │ 5. CONSUME  (pinakes TS)
+      │ 5. CONSUME  (services/api + web)
       ▼   FastAPI routes over Neo4j/DuckDB derived read-indexes
  pinakes app  (UnifiedExplorer adapters, graph views, provenance UI)
       │
@@ -212,9 +212,9 @@ The round trip, with the exact command and artifact at each hop:
  GATE (any time, CI):  npx tsx scripts/convergence-qa.ts   # validates the TSV projection
 ```
 
-- **Steps 1, 2, 5, GATE are TypeScript in this repo** (`scripts/`). Step 3 is Python under
-  `engine/`; step 4 is the pinakes app + the `graph-app-integration` PRD.
-- **Step 3 is itself a one-command, offline, reproducible recipe:** `pinakes_engine run
+- **Steps 1, 2, 3, 6 and GATE are TypeScript in this repo** (`scripts/`). Step 4 is Python
+  under `engine/`; step 5 is the pinakes app.
+- **Step 4 is itself a one-command, offline, reproducible recipe:** `pinakes_engine run
   jobs/pinakes.yml` (re)builds the pinakes-inclusive corpus — ingest → reconcile →
   link → Datalog/Neo4j — from the committed fixture export, with a committed manifest
   (`engine/docs/convergence-manifest.json`) asserted against a fresh build in

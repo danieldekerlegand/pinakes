@@ -746,8 +746,12 @@ def test_an_ingredient_without_an_origin_is_not_placed_at_zero_zero() -> None:
         "timeEnd": None,
         "nativeName": "稻",
         "description": "Staple grain domesticated in the Yangtze River valley",
+        "sources": [],
+        "sourceUrl": None,
+        "license": "CC0-1.0",
     }
     assert by_id["yeast"]["coordinates"] is None
+    assert by_id["yeast"]["sourceUrl"].startswith("http://www.wikidata.org/")
 
 
 def test_a_haplogroup_parent_of_the_string_null_is_a_root(tmp_path: Path) -> None:

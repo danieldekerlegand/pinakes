@@ -163,7 +163,10 @@ class LlmGenerationAdapter(SourceAdapter):
         passes = _passes(params)
         known = _existing_ids(params.get("existing"), id_column)
 
+        # The write-back refuses a model's rows by this mark, so no category may drop it.
         source_name = params.get("source") or DEFAULT_SOURCE
+        if DEFAULT_SOURCE not in source_name:
+            source_name = f"{source_name} ({DEFAULT_SOURCE})"
         license_ = params.get("license")
         confidence = _confidence(params)
         retrieved_at = self._now().isoformat()

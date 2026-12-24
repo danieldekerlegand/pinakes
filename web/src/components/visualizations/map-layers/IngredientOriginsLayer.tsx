@@ -14,6 +14,9 @@ export interface IngredientOriginFeature {
   timeEnd: number | null;
   nativeName: string;
   description: string;
+  sources: string[];
+  sourceUrl: string | null;
+  license: string | null;
 }
 
 interface IngredientOriginsLayerProps {

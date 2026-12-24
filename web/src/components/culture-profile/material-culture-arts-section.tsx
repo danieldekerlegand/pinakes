@@ -21,6 +21,7 @@ import {
   getUniqueCategories,
   getUniqueFamilies,
 } from "./material-culture-arts-utils";
+import { LanguageName } from "../language-names";
 
 // --- Data interfaces ---
 
@@ -391,7 +392,7 @@ function MaterialCultureList({
                     <div className="flex flex-wrap gap-1">
                       {item.associatedLanguages.map((lang, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs">
-                          {lang}
+                          <LanguageName id={lang} />
                         </Badge>
                       ))}
                     </div>

@@ -132,6 +132,8 @@ export interface WriteBackReport {
     readonly unmatchedCanonicalNodes: number;
     /** Distinct (type,id) keys skipped because the join key was not unique. */
     readonly skippedAmbiguousIds: number;
+    /** Lexicon rows left alone because a model wrote the canonical one. */
+    readonly skippedModelRows: number;
   };
   readonly changes: readonly WriteBackChange[];
   readonly conflicts: readonly WriteBackConflict[];
@@ -296,6 +298,7 @@ export function buildWriteBack(
   let nodesMatched = 0;
   let enrichments = 0;
   let overwriteCount = 0;
+  let skippedModelRows = 0;
 
   // Pass 1 — parse every node file and count each `pinakes_id` across the whole node
   // *type* (not just within one file). The same id can appear in more than one lexicon file
@@ -369,7 +372,10 @@ export function buildWriteBack(
       }
       const incomingSource = cell(canonRow, sourceFieldIdx);
       // Model output enters the corpus only as a draft a person has reviewed.
-      if (incomingSource.includes(MODEL_SOURCE)) continue;
+      if (incomingSource.includes(MODEL_SOURCE)) {
+        skippedModelRows += 1;
+        continue;
+      }
 
       for (const [field, { column, idx: lexIdx }] of reverse) {
         const canonIdx = fieldIdx.get(field) ?? -1;
@@ -440,6 +446,7 @@ export function buildWriteBack(
       conflicts: conflicts.length,
       unmatchedCanonicalNodes,
       skippedAmbiguousIds: ambiguous.length,
+      skippedModelRows,
     },
     changes,
     conflicts,

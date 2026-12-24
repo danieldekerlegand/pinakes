@@ -2,6 +2,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PageLayer } from "./page-layer";
 
 export interface DetailDrawerProps {
   /** Whether the drawer is open */
@@ -42,9 +43,9 @@ export function DetailDrawer({
   if (!isOpen) return null;
 
   return (
-    <>
+    <PageLayer>
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-40"
+        className="fixed inset-0 bg-black bg-opacity-50 z-50"
         onClick={onClose}
         data-testid="detail-drawer-overlay"
       />
@@ -61,7 +62,7 @@ export function DetailDrawer({
       >
         {children}
       </div>
-    </>
+    </PageLayer>
   );
 }
 

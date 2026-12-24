@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { CircleMarker, Popup, Circle, useMap } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { MATERIAL_CULTURE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { LanguageNames } from '../../language-names';
 
 interface SpreadEvent {
   date: number;
@@ -137,7 +138,7 @@ export function MaterialCultureWaveLayer({
                   <p className="text-xs text-gray-600 mb-2">{item.description}</p>
                   {item.associatedLanguages.length > 0 && (
                     <p className="text-xs text-gray-500">
-                      Languages: {item.associatedLanguages.join(', ')}
+                      Languages: <LanguageNames refs={item.associatedLanguages} />
                     </p>
                   )}
                   {item.spreadData.length > 0 && (
