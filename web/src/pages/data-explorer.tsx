@@ -33,7 +33,6 @@ import {
 import type { LucideIcon } from "lucide-react";
 import {
   DATASET_REGISTRY,
-  VISUALIZATION_OPTIONS,
   getDatasetCategories,
   getCompatibleVisualizations,
   getSuggestedVisualization,
@@ -158,6 +157,8 @@ export default function DataExplorer() {
   const handleSelectDataset = useCallback((id: string) => {
     setSelectedDatasetId(id);
     setSelectedViz(null);
+    // On a phone the list covers the page, so it gets out of the way.
+    if (window.innerWidth < 768) setSidebarCollapsed(true);
   }, []);
 
   // Fetch data when a dataset is selected
@@ -213,10 +214,10 @@ export default function DataExplorer() {
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="relative flex flex-1 overflow-hidden">
         {/* Left sidebar — dataset picker */}
         {!sidebarCollapsed && (
-          <aside className="w-64 flex-shrink-0 border-r border-gray-200 bg-white flex flex-col overflow-hidden">
+          <aside className="absolute inset-y-0 left-5 z-40 w-64 shadow-lg md:static md:shadow-none flex-shrink-0 border-r border-gray-200 bg-white flex flex-col overflow-hidden">
             <div className="p-3 border-b border-gray-200 space-y-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
@@ -414,12 +415,12 @@ function DatasetGroup({
 
 function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void }) {
   const suggestions = [
-    { id: "languages", label: "Languages", desc: "1100+ languages with geographic and typological data" },
-    { id: "civilizations", label: "Civilizations", desc: "Historical civilizations with timelines" },
-    { id: "deities", label: "Deities", desc: "Gods and goddesses across cultures" },
-    { id: "trade-routes", label: "Trade Routes", desc: "Historical trade networks" },
-    { id: "language-families", label: "Language Families", desc: "Hierarchical family tree" },
-    { id: "battles", label: "Battles", desc: "Historical battles with locations and dates" },
+    { id: "languages", label: "Languages", desc: "Names, families, codes and locations" },
+    { id: "civilizations", label: "Civilizations", desc: "When they rose and fell, and where" },
+    { id: "deities", label: "Deities", desc: "Which gods of one pantheon match another's" },
+    { id: "trade-routes", label: "Trade Routes", desc: "The paths, and the goods they carried" },
+    { id: "language-families", label: "Language Families", desc: "Every language under its family" },
+    { id: "battles", label: "Battles", desc: "Where and when they were fought" },
   ];
 
   return (
@@ -429,8 +430,7 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
         <div>
           <h2 className="text-xl font-semibold text-gray-700">Select a Dataset</h2>
           <p className="text-sm text-gray-500 mt-1">
-            Choose a dataset from the sidebar to explore. The best visualization will be
-            automatically suggested based on the data type.
+            Pick one below or from the list. Each opens in the view that shows it best.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">

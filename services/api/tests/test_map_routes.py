@@ -174,9 +174,9 @@ def test_range_polygons_add_an_exact_range_type_filter(
 def test_range_polygons_surface_the_source_license(
     unbuilt_client: TestClient, ranges: Path
 ) -> None:
-    feature = unbuilt_client.get("/api/map/language-range-polygons").json()[
-        "features"
-    ][0]
+    feature = unbuilt_client.get("/api/map/language-range-polygons").json()["features"][
+        0
+    ]
     assert feature["properties"]["license"] == "CC-BY-4.0"
 
 
@@ -620,7 +620,7 @@ def test_a_missing_culture_is_the_bare_404(
     assert response.json() == {"message": "Archaeological culture not found"}
 
 
-# ── Empire timeline: two loaders, one file ───────────────────────────────────
+# ── Empire events and empire phases ──────────────────────────────────────────
 
 EMPIRE_HEADER = (
     "id\tempire_id\tempire_name\tyear\tevent_type\tterritory_change\tcapital\t"
@@ -684,22 +684,23 @@ def test_a_missing_empire_event_is_the_bare_404_and_the_plain_500_spelling(
     assert response.json() == {"message": "Empire timeline event not found"}
 
 
-def test_the_map_layer_over_the_same_file_is_a_500(
-    unbuilt_client: TestClient, empires: Path
+def test_the_map_layer_serves_the_phases_file(
+    unbuilt_client: TestClient, corpus: Path
 ) -> None:
-    """`loadEmpiresTimeline` requires a `name` column this file does not have.
-
-    Both backends answer this 500 on the live corpus. It is the one route in
-    this module that is a faithful port of a failure, and it becomes a 200 the
-    day the corpus grows the phase vocabulary — which is why the assertion is on
-    the message rather than on the status alone.
-    """
-    response = unbuilt_client.get("/api/map/empires-timeline")
-    assert response.status_code == 500
-    assert response.json() == {
-        "message": "Failed to fetch empires timeline",
-        "error": "Missing column 'name' in TSV header",
-    }
+    write(
+        corpus,
+        "empire-phases.tsv",
+        "id\tempire_id\tname\tphase\ttime_start\ttime_end\tgeometry\tlicense",
+        "tang-rise\ttang\tTang (Rise)\tfounding\t618\t649\t"
+        '{"type":"Polygon","coordinates":[[[100,25],[120,25],[120,40],[100,25]]]}'
+        "\tunknown",
+        "tang-fall\ttang\tTang (Fall)\tcollapse\t880\t907\t\tunknown",
+    )
+    body = unbuilt_client.get("/api/map/empires-timeline?timeEnd=700").json()
+    [feature] = body["features"]
+    assert feature["geometry"]["type"] == "Polygon"
+    assert feature["properties"]["name"] == "Tang (Rise)"
+    assert feature["properties"]["license"] == "unknown"
 
 
 # ── The bulk layer fetch ─────────────────────────────────────────────────────

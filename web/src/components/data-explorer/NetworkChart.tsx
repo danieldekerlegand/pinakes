@@ -15,18 +15,45 @@ import { Legend, ScrollBox, useTip, useWidth, withUnit } from './chart';
 type Datum = NetworkModel['nodes'][number] & SimulationNodeDatum & { x: number; y: number; r: number; weight: number };
 type LinkDatum = Omit<NetworkModel['links'][number], 'source' | 'target'> & { source: Datum; target: Datum };
 
-/** Places labels greedily, most connected first, and drops any that would overlap. */
-function placeLabels(nodes: Datum[], width: number): Set<string> {
-  const boxes: [number, number, number, number][] = nodes.map((n) => [n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
-  const shown = new Set<string>();
+type Side = 'right' | 'left' | 'below' | 'above';
+
+/** The box a label takes on one side of its dot. */
+function labelBox({ x, y, r, label }: Datum, side: Side): [number, number, number, number] {
+  const w = label.length * 6.2;
+  if (side === 'right') return [x + r + 3, y - 7, x + r + 3 + w, y + 7];
+  if (side === 'left') return [x - r - 3 - w, y - 7, x - r - 3, y + 7];
+  const top = side === 'below' ? y + r + 2 : y - r - 16;
+  return [x - w / 2, top, x + w / 2, top + 14];
+}
+
+/** Where to write a label: anchor, position. */
+function labelAt(node: Datum, side: Side) {
+  const [x0, y0, x1] = labelBox(node, side);
+  const anchor = side === 'right' ? 'start' : side === 'left' ? 'end' : 'middle';
+  return { x: anchor === 'start' ? x0 : anchor === 'end' ? x1 : node.x, y: y0 + 7, textAnchor: anchor } as const;
+}
+
+/**
+ * Places labels greedily, most connected first, on whichever side is free, and drops any
+ * that fit nowhere. A hub's label may cover a small dot, but not another hub.
+ */
+function placeLabels(nodes: Datum[], width: number, height: number): Map<string, Side> {
+  const dots = nodes.map((n) => [n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
+  const taken: number[][] = [];
+  const shown = new Map<string, Side>();
+  const hub = (n: Datum) => n.r > 8;
+  const hubs = dots.filter((_, i) => hub(nodes[i]));
   for (const node of [...nodes].sort((a, b) => b.weight - a.weight)) {
-    const w = node.label.length * 6.2;
-    const x = node.x + node.r + 3;
-    const box: (typeof boxes)[number] = [x, node.y - 7, x + w, node.y + 7];
-    if (box[2] > width) continue;
-    if (boxes.some(([x0, y0, x1, y1]) => box[0] < x1 && box[2] > x0 && box[1] < y1 && box[3] > y0)) continue;
-    boxes.push(box);
-    shown.add(node.id);
+    const free = (side: Side, avoid: number[][]) => {
+      const box = labelBox(node, side);
+      return box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height &&
+        !avoid.some(([x0, y0, x1, y1]) => box[0] < x1 && box[2] > x0 && box[1] < y1 && box[3] > y0);
+    };
+    const sides: Side[] = ['right', 'left', 'below', 'above'];
+    const side = sides.find((s) => free(s, [...taken, ...dots])) ?? (hub(node) ? sides.find((s) => free(s, [...taken, ...hubs])) : undefined);
+    if (!side) continue;
+    taken.push(labelBox(node, side));
+    shown.set(node.id, side);
   }
   return shown;
 }
@@ -68,7 +95,7 @@ export function NetworkChart({ view }: { view: View<NetworkModel> }) {
       node.x = Math.max(node.r + 2, Math.min(width - node.r - 2, node.x));
       node.y = Math.max(node.r + 2, Math.min(height - node.r - 2, node.y));
     }
-    return { nodes, links, labels: placeLabels(nodes, width), neighbours, heaviest };
+    return { nodes, links, labels: placeLabels(nodes, width, height), neighbours, heaviest };
   }, [model, width, height]);
 
   const groups = Array.from(new Set(model.nodes.flatMap((n) => n.group ?? [])));
@@ -124,8 +151,7 @@ export function NetworkChart({ view }: { view: View<NetworkModel> }) {
                     <circle cx={n.x} cy={n.y} r={n.r} fill={color(n.group)} stroke="var(--viz-surface)" strokeWidth={2} />
                     {(labels.has(n.id) || (active !== null && lit(n.id))) && (
                       <text
-                        x={n.x + n.r + 3}
-                        y={n.y}
+                        {...labelAt(n, labels.get(n.id) ?? 'right')}
                         dy="0.35em"
                         className="pointer-events-none fill-[var(--viz-ink)] text-[11px] [paint-order:stroke] [stroke-width:3px] [stroke:var(--viz-surface)]"
                       >

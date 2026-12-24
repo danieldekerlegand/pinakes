@@ -8,22 +8,6 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
  * which draws `/api/cross-domain/correlate` results as a two-column d3 flow. It
  * had no browser coverage; the spec re-derives the exact node/link join the
  * component builds from the real payload and asserts the drawn SVG matches.
- *
- * ## Deliberately NOT covered here, with reasons
- *
- * - **`SankeyDiagramVisualization` / `ChordDiagramVisualization`** no longer
- *   exist. They were never mounted — their only importers,
- *   `CulturalInfluencePanel.tsx` and `CuisineComparisonView.tsx`, were
- *   themselves unreferenced, so no URL put either on screen — and pinakes:900
- *   US-2 removed the whole orphan cluster. The pure logic they drew survives and
- *   stays unit-covered (`SankeyFlow.test.ts`,
- *   `shared/chord-diagram-utils.test.ts`).
- * - **A treemap** does not exist in this client. `VisualizationType` in
- *   `web/src/lib/data-explorer-registry.ts` has no `treemap` member and no
- *   component draws one, so there is nothing to browser-verify.
- * - **`/explore`'s Sankey/Chord tiles** render `PlaceholderRenderer` — an icon
- *   and a caption, not a diagram. Asserting on them would record placeholder
- *   text as flow-diagram coverage.
  */
 
 type DomainType = string;

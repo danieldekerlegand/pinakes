@@ -419,9 +419,7 @@ def load_civilizations(lexicons: Path) -> list[Feature]:
                             start_index,
                             int(boundary["start"] or 0) if boundary else 0,
                         ),
-                        _int_or(
-                            row, end_index, boundary["end"] if boundary else None
-                        ),
+                        _int_or(row, end_index, boundary["end"] if boundary else None),
                         label,
                     ),
                     "associatedLanguageIds": tsv.json_array(row, language_index),
@@ -498,9 +496,7 @@ def load_archaeological_sites(lexicons: Path) -> list[Feature]:
                     ),
                     "associatedLanguageIds": tsv.json_array(row, language_index),
                     "associatedCultureIds": tsv.json_array(row, culture_index),
-                    "excavationStatus": tsv.text_cell(
-                        row, excavation_index, "unknown"
-                    ),
+                    "excavationStatus": tsv.text_cell(row, excavation_index, "unknown"),
                     "findings": tsv.json_array(row, findings_index),
                     "importance": _int_default(row, importance_index, 50),
                     "confidence": _int_default(row, confidence_index, 50),
@@ -1303,9 +1299,7 @@ def load_foodway_events(lexicons: Path) -> list[Record]:
             "name": tsv.cell(row, name_index),
             "foodItem": tsv.cell(row, food_index),
             "originRegion": tsv.cell(row, origin_region_index),
-            "originCoordinates": tsv.json_cell(
-                row, origin_coordinates_index, [0, 0]
-            ),
+            "originCoordinates": tsv.json_cell(row, origin_coordinates_index, [0, 0]),
             "destinationRegion": tsv.cell(row, destination_region_index),
             "destinationCoordinates": tsv.json_cell(
                 row, destination_coordinates_index, [0, 0]
@@ -1509,21 +1503,17 @@ def load_language_range_polygons(lexicons: Path) -> list[Feature]:
 
 
 def load_empires_timeline(lexicons: Path) -> list[Feature]:
-    """`empires-timeline.tsv` → GeoJSON empire-phase features.
+    """`empire-phases.tsv` → GeoJSON empire-phase features (``loadEmpiresTimeline``).
 
-    ``loadEmpiresTimeline`` — and **on the corpus in this repo it raises**, which
-    is the port's job to reproduce rather than paper over. The file's columns are
-    the *event* vocabulary (`year`, `event_type`, `empire_name`); this loader
-    asks for `name` with ``getIdx``, which throws, so `GET /api/map/empires-timeline`
-    is a 500 on both backends. :func:`load_empire_timeline` is the loader that
-    reads the same file successfully, for the flat `/api/empires-timeline` group.
+    The phases once sat below a second header inside `empires-timeline.tsv`, where
+    this loader could not read them and :func:`load_empire_timeline` misread them.
 
     Two shapes are kept as found: a row with no usable geometry gets the
     :data:`PLACEHOLDER_RING` square at the origin so the layer still renders it,
     and `phase` is read *without* a ``|| "peak"`` fallback — a blank cell really
     is a blank phase, and only an absent **column** defaults.
     """
-    parsed = tsv.read_tsv(lexicons, "empires-timeline.tsv")
+    parsed = tsv.read_tsv(lexicons, "empire-phases.tsv")
     if parsed is None:
         return []
     header, rows = parsed
@@ -1544,6 +1534,7 @@ def load_empires_timeline(lexicons: Path) -> list[Feature]:
     language_index = tsv.index_of(header, "associated_language_ids")
     sources_index = tsv.index_of(header, "sources")
     notes_index = tsv.index_of(header, "notes")
+    license_index = tsv.index_of(header, "license")
 
     features: list[Feature] = []
     for row in rows:
@@ -1558,9 +1549,7 @@ def load_empires_timeline(lexicons: Path) -> list[Feature]:
                 "properties": _defined(
                     empireId=tsv.cell(row, empire_index),
                     name=tsv.cell(row, name_index),
-                    phase=(
-                        tsv.cell(row, phase_index) if phase_index >= 0 else "peak"
-                    ),
+                    phase=(tsv.cell(row, phase_index) if phase_index >= 0 else "peak"),
                     timePeriod=_time_period(
                         _int_present_or_zero(row, start_index),
                         _int(row, end_index),
@@ -1575,6 +1564,7 @@ def load_empires_timeline(lexicons: Path) -> list[Feature]:
                     associatedLanguageIds=tsv.json_cell(row, language_index, []),
                     sources=tsv.json_cell(row, sources_index, []),
                     notes=tsv.optional_text(row, notes_index),
+                    license=tsv.optional_text(row, license_index),
                 ),
             }
         )
@@ -1693,9 +1683,7 @@ def load_material_cultures(lexicons: Path) -> list[Record]:
             "name": tsv.cell(row, name_index),
             "category": tsv.text_cell(row, category_index, "unknown"),
             "originDate": tsv.int_or_zero(row, origin_date_index),
-            "originCoordinates": tsv.json_cell(
-                row, origin_coordinates_index, [0, 0]
-            ),
+            "originCoordinates": tsv.json_cell(row, origin_coordinates_index, [0, 0]),
             "spreadData": _spread(row),
             "description": tsv.text_cell(row, description_index),
             "associatedLanguages": _languages(row),
@@ -1807,9 +1795,7 @@ def load_trade_routes(lexicons: Path) -> list[Record]:
 def load_empire_timeline(lexicons: Path) -> list[Record]:
     """`empires-timeline.tsv` → the empire *event* records (``loadEmpireTimeline``).
 
-    The second of two loaders over one file, and the one whose column vocabulary
-    the corpus actually has (:func:`load_empires_timeline` raises on it). `year`
-    is required and unguarded, so a row with an unparseable year carries a
+    `year` is required and unguarded, so a row with an unparseable year carries a
     ``null`` year and drops out of every bounded query — kept, because a year
     this reader cannot read is not a year the filter should guess at.
     """

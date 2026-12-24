@@ -18,7 +18,7 @@ export function TimelineChart({ view }: { view: View<TimelineModel> }) {
   const x = useMemo(() => {
     const first = Math.min(...rows.map((r) => r.start));
     const last = Math.max(...rows.map((r) => r.end ?? NOW));
-    return scaleLinear().domain([first, last]).nice().range([label + 8, Math.max(label + 60, width - 16)]);
+    return scaleLinear().domain([first, last]).range([label + 8, Math.max(label + 60, width - 16)]);
   }, [rows, width, label]);
   const ticks = x.ticks(Math.max(2, Math.floor((width - label) / 110)));
 

@@ -223,9 +223,9 @@ def test_a_blank_types_parameter_is_no_filter_at_all(
         == 0
     )
     assert (
-        unbuilt_client.get(
-            "/api/cross-domain/entities?types=cuisine,religion"
-        ).json()["count"]
+        unbuilt_client.get("/api/cross-domain/entities?types=cuisine,religion").json()[
+            "count"
+        ]
         == 3
     )
 
@@ -282,20 +282,26 @@ def test_a_junk_search_limit_returns_an_empty_page(
     unbuilt_client: TestClient, six_domains: Path
 ) -> None:
     """`slice(0, NaN)` clamps to nothing — not the whole list, and not a 422."""
-    assert unbuilt_client.get("/api/cross-domain/search?q=levant&limit=abc").json()[
-        "count"
-    ] == 0
-    assert unbuilt_client.get("/api/cross-domain/search?q=levant&limit=2").json()[
-        "count"
-    ] == 2
+    assert (
+        unbuilt_client.get("/api/cross-domain/search?q=levant&limit=abc").json()[
+            "count"
+        ]
+        == 0
+    )
+    assert (
+        unbuilt_client.get("/api/cross-domain/search?q=levant&limit=2").json()["count"]
+        == 2
+    )
     # Blank is falsy, so the default of 50 applies.
-    assert unbuilt_client.get("/api/cross-domain/search?q=levant&limit=").json()[
-        "count"
-    ] == 3
+    assert (
+        unbuilt_client.get("/api/cross-domain/search?q=levant&limit=").json()["count"]
+        == 3
+    )
     # A negative limit is `slice(0, -1)`, which drops the last row.
-    assert unbuilt_client.get("/api/cross-domain/search?q=levant&limit=-1").json()[
-        "count"
-    ] == 2
+    assert (
+        unbuilt_client.get("/api/cross-domain/search?q=levant&limit=-1").json()["count"]
+        == 2
+    )
 
 
 # ── Connections ──────────────────────────────────────────────────────────────
@@ -318,12 +324,8 @@ def test_connections_for_an_unknown_entity_is_an_empty_200(
 def test_the_three_signals_accumulate_into_one_strength(
     unbuilt_client: TestClient, six_domains: Path
 ) -> None:
-    body = unbuilt_client.get(
-        "/api/cross-domain/connections/cuisine/levantine"
-    ).json()
-    by_target = {
-        item["target"]["id"]: item for item in body["relationships"]
-    }
+    body = unbuilt_client.get("/api/cross-domain/connections/cuisine/levantine").json()
+    by_target = {item["target"]["id"]: item for item in body["relationships"]}
     maqam = by_target["maqam"]
     # 0.2 (one shared language) + 0.2 (identical region) + a temporal share.
     assert maqam["relationshipType"] == "shared-language"
@@ -540,9 +542,7 @@ def test_an_undated_event_annihilates_the_whole_empire_span(
 ) -> None:
     """`Math.min(x, NaN)` is `NaN`, where Python's `min(x, nan)` is `x`.
 
-    On the live corpus this is not an edge case: `empires-timeline.tsv` holds
-    two concatenated tables and the second one's rows put a phase word where the
-    year belongs, so most empires drop out on both backends.
+    The corpus has no such row now; this pins what one would do.
     """
     body = unbuilt_client.get("/api/cross-domain/timeline?domains=empire").json()
     assert [event["id"] for event in body["events"]] == ["empire-akkad", "empire-solo"]
@@ -551,6 +551,22 @@ def test_an_undated_event_annihilates_the_whole_empire_span(
     assert akkad["endYear"] == -2154
     # A single-event empire has no end year rather than a zero-length span.
     assert body["events"][1]["endYear"] is None
+
+
+def test_an_empire_spans_its_phases_as_well_as_its_events(
+    unbuilt_client: TestClient, timeline_corpus: Path
+) -> None:
+    write(
+        timeline_corpus,
+        "empire-phases.tsv",
+        "id\tempire_id\tname\ttime_start\ttime_end\tkey_event",
+        "s1\tsolo\tSolo (Fall)\t-520\t-450\tEnds",
+        "t1\ttang-dynasty\tTang Dynasty (Rise)\t618\t649\tBegins",
+    )
+    body = unbuilt_client.get("/api/cross-domain/timeline?domains=empire").json()
+    spans = {e["name"]: (e["startYear"], e["endYear"]) for e in body["events"]}
+    assert spans["Solo Empire"] == (-520, -450)
+    assert spans["Tang Dynasty"] == (618, 649)
 
 
 def test_a_battle_with_an_unparseable_date_is_dropped(

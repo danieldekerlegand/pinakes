@@ -201,7 +201,7 @@
     }
   ],
   "licenseComposition": {
-    "totalRows": 154972,
+    "totalRows": 154971,
     "byTier": [
       {
         "tier": "core",
@@ -221,93 +221,13 @@
       },
       {
         "tier": "unknown",
-        "rows": 131461
+        "rows": 131460
       }
     ],
     "unregistered": [
       {
         "license": "unknown",
-        "rows": 131393
-      },
-      {
-        "license": "[\"cmn\"]",
-        "rows": 13
-      },
-      {
-        "license": "[\"arb\"]",
-        "rows": 7
-      },
-      {
-        "license": "[\"hin\"]",
-        "rows": 5
-      },
-      {
-        "license": "[\"eng\"]",
-        "rows": 4
-      },
-      {
-        "license": "[\"que\"]",
-        "rows": 4
-      },
-      {
-        "license": "[\"spa\"]",
-        "rows": 4
-      },
-      {
-        "license": "[\"tur\"]",
-        "rows": 4
-      },
-      {
-        "license": "[\"latin\",\"ancient-greek\"]",
-        "rows": 3
-      },
-      {
-        "license": "[\"latin\"]",
-        "rows": 3
-      },
-      {
-        "license": "[\"nah\"]",
-        "rows": 3
-      },
-      {
-        "license": "[\"tur\",\"arb\"]",
-        "rows": 3
-      },
-      {
-        "license": "[\"yor\"]",
-        "rows": 3
-      },
-      {
-        "license": "[\"grc\",\"latin\"]",
-        "rows": 2
-      },
-      {
-        "license": "[\"grc\"]",
-        "rows": 2
-      },
-      {
-        "license": "[\"peo\"]",
-        "rows": 2
-      },
-      {
-        "license": "[\"tur\",\"cmn\",\"arb\"]",
-        "rows": 2
-      },
-      {
-        "license": "[\"peo\",\"arb\",\"egy\",\"arc\"]",
-        "rows": 1
-      },
-      {
-        "license": "[\"peo\",\"arb\",\"egy\"]",
-        "rows": 1
-      },
-      {
-        "license": "[\"tur\",\"cmn\"]",
-        "rows": 1
-      },
-      {
-        "license": "associated_language_ids",
-        "rows": 1
+        "rows": 131460
       }
     ]
   }

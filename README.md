@@ -14,9 +14,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 <!-- Rendered from .github/roadmap/roadmap.json by scripts/roadmap-tracker.mjs; do not edit by hand. -->
 ## pinakes — roadmap and loop tracker
 
-The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
+The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**8 of 54 items done** — 32 todo · 7 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 10:01.*
+**8 of 54 items done** — 31 todo · 8 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 17:36.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="8 of 54 items done">
 
@@ -26,7 +26,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ⏸ paused | `fix-explore-placeholders` · paused by the operator | 1 | claude-code · cloud session | 2026-12-24 09:54 | Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two.. |
+| pinakes backlog and UI gauntlet | ▶ active | `fix-explore-placeholders` · critics | 1 | claude-code · cloud session | 2026-12-24 17:27 | Resumed. Critic rounds for the built items, while the Explore charts are finished. |
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
 
@@ -58,11 +58,11 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora | decision | replace | routers/translate.py |
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
 | 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* · rounds 9 → 9 | done | fix | CI run 34664323780 |
-| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 | in-progress | fix | CI |
-| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 → 9 | in-progress | fix | .github/workflows/e2e.yml |
+| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 → 9 | in-progress | fix | CI |
+| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 → 9 → 8 | in-progress | fix | .github/workflows/e2e.yml |
 | 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* · rounds 9 → 9 | done | fix | CI annotations |
-| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* | in-progress | fix | routers/scraping.py |
-| 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
+| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* · rounds 6 | in-progress | fix | routers/scraping.py |
+| 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column<br>*Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.* | in-progress | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
 | 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 | in-progress | fix | terrain-route-utils.ts |
 | 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore<br>*Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.* | in-progress | fix | data-explorer.tsx |

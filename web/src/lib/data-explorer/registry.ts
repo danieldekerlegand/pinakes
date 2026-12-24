@@ -74,6 +74,7 @@ export const DATASET_REGISTRY: DatasetDefinition[] = [
   // History
   { id: "civilizations", name: "Civilizations", category: "History", endpoint: "/api/map/civilizations", file: "civilizations.tsv", defaultVisualization: "timeline" },
   { id: "empires-timeline", name: "Empires Timeline", category: "History", endpoint: "/api/empires-timeline", file: "empires-timeline.tsv", defaultVisualization: "timeline" },
+  { id: "empire-phases", name: "Empire Phases", category: "History", endpoint: "/api/map/empires-timeline", file: "empire-phases.tsv", defaultVisualization: "map" },
   { id: "archaeological-cultures", name: "Archaeological Cultures", category: "History", endpoint: "/api/archaeological-cultures", file: "archaeological-cultures.tsv", defaultVisualization: "table" },
   { id: "battles", name: "Battles", category: "History", endpoint: "/api/battles", file: "battles.tsv", defaultVisualization: "map" },
   { id: "migration-routes", name: "Migration Routes", category: "History", endpoint: "/api/migration-routes", file: "migration-routes.tsv", defaultVisualization: "map" },

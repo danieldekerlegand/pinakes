@@ -24,7 +24,7 @@ export function HeatmapChart({ view }: { view: View<HeatmapModel> }) {
             </tr>
             <tr>
               <th scope="col" className="pb-1 pr-2 text-right font-medium text-[var(--viz-ink-2)]">{rowTitle}</th>
-              {columns.map((c) => <th key={c} scope="col" className="px-1 pb-1 text-left font-normal capitalize">{c}</th>)}
+              {columns.map((c) => <th key={c} scope="col" className="px-1 pb-1 text-left font-normal">{c}</th>)}
             </tr>
           </thead>
           <tbody>

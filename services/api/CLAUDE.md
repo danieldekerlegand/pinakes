@@ -889,14 +889,10 @@ groups over the same eight files (`trade-routes`, `material-culture`,
 the slice `geo/bbox.py` had been waiting for since pinakes:63 US-2 — the viewport
 culling is its, and no second one was written.
 
-- **`/api/map/empires-timeline` is a 500, on both backends, and the port keeps it.**
-  `loadEmpiresTimeline` requires a `name` column; `empires-timeline.tsv` carries the
-  *event* vocabulary (`year`, `event_type`, `empire_name`) instead, so `getIdx` throws.
-  Two loaders read that one file and only `load_empire_timeline` (the flat
-  `/api/empires-timeline` group) can. Quietly making the layer answer 200 would be a
-  behaviour change dressed as a fix —
-  `test_the_empires_timeline_feature_loader_raises_on_the_live_corpus` is the guard,
-  and it is also what will say so the day the corpus grows the phase vocabulary.
+- **`/api/map/empires-timeline` and `/api/empires-timeline` read two files**:
+  `empire-phases.tsv` (named phases with borders) and `empires-timeline.tsv` (dated
+  events). They were one file with two headers, which made the map layer a 500 and
+  put a phase word where the event loader expects a year.
 - **`GET /api/trade-routes` is registered twice in `routes.ts` and the first wins.**
   The live one is a GeoJSON view over `migration-routes.tsv` filtered to
   `routeTypes: ["trade"]`; the dead one is a flat list over `trade-routes.tsv`. But
@@ -1073,6 +1069,7 @@ hole two earlier bands documented rather than fixed.
 - **`POST /api/scraping/{families,mythology}` deliberately did not come across**
   and are still 501. They are ~1,000 lines of Gemini prompt/schema plus a direct
   TSV **write** into the live corpus — a port of a generator, not of a route.
+  (Ported later, then deleted; see *No model writes the corpus* below.)
 - **The stand-in chore came due twice, and the second one ended it.**
   `test_not_implemented.SAMPLE_REQUESTS` and `test_router_discovery`'s drop-in
   both named `/api/scraping-jobs`; they name `/api/text-analysis/compare` and
@@ -1113,15 +1110,9 @@ shapes.
   `/api/cross-domain/by-time/soon` a **200 with 782 entities** rather than an
   empty answer — the `NaN` empties the dated domains and the other three are
   untouched.
-- **`Math.min(x, NaN)` is `NaN` and `min(x, nan)` is `x`, and on the live corpus
-  that difference is most of the empires.** `empires-timeline.tsv` holds two
-  concatenated tables: the second one's header row is read as data and every one
-  of its 68 rows puts a *phase* word where the year belongs. `parseInt` yields
-  `NaN`, the span's min/max propagate it, and `Number.isFinite` then drops the
-  empire from the timeline — 9 of them survive. The Python loader spells that
-  `NaN` as `None`, so `cross_domain_timeline._js_min/_js_max` map it back;
-  writing the obvious `min()` would have put empires on the timeline that
-  Express does not show. The fix belongs in the corpus, not here.
+- **`Math.min(x, NaN)` is `NaN` and `min(x, nan)` is `x`**, so one event with an
+  unreadable year drops its whole empire. `cross_domain_timeline._js_min/_js_max`
+  keep that rule; no row in the corpus triggers it.
 - **The timeline's two bounds are asymmetric**: `yearStart` is tested against
   the event's *end* (falling back to its start) and `yearEnd` against its
   *start*, so a window keeps what overlaps it rather than what it contains. And
@@ -1487,8 +1478,9 @@ The cutover's twelfth slice ported two Gemini generators that replaced
 model's answer. They were deleted, with `ingest/{generation,family_scraper,
 mythology_scraper}.py` and `lexicons/writer.py`, because Wikibase is canonical.
 Both paths stay in the parity baseline and answer 501 `retired` from
-`routers/retired.py`. A model's answer may reach the
-corpus only as a draft a person has reviewed (`contributions/ai_review.py`).
+`routers/retired.py`. A model's
+answer may reach the corpus only as a draft a person has reviewed
+(`contributions/ai_review.py`).
 
 ## The cutover's last slice — `collab/verification.py` + `openapi_spec.py` + `routers/{community_verification,openapi}.py` (pinakes:80 US-1)
 

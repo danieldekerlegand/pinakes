@@ -92,24 +92,37 @@ def _js_max(left: float, right: float) -> float:
     return left if left > right else right
 
 
+def _phase_events(lexicons: Path) -> list[Record]:
+    """Each dated empire phase as the two events that bound it."""
+    events: list[Record] = []
+    for feature in storage.load_empires_timeline(lexicons):
+        phase = feature["properties"]
+        period = phase["timePeriod"]
+        for year in (period["start"], period["end"]):
+            if not year:
+                continue
+            events.append(
+                {
+                    "empireId": phase["empireId"],
+                    # A phase is named for itself ("Tang Dynasty (Rise)").
+                    "empireName": phase["empireId"].replace("-", " ").title(),
+                    "year": year,
+                    "associatedLanguageIds": phase["associatedLanguageIds"],
+                    "description": phase["keyEvent"],
+                }
+            )
+    return events
+
+
 def _empire_events(lexicons: Path) -> list[Record]:
-    """One span per empire, min year to max year across its recorded events.
+    """One span per empire, first year to last across its events and its phases.
 
-    **A single undated event annihilates the whole span, and on the live corpus
-    that is most of them.** `empires-timeline.tsv` holds two concatenated
-    tables: the header row of the second one is read as data, and every row of
-    it puts a *phase* word where the reader expects a year. `parseInt` gives
-    `NaN`, `Math.min`/`Math.max` propagate it, and `Number.isFinite` then drops
-    the empire from the timeline entirely. That is what Express answers, so it
-    is what this answers; the fix belongs in the corpus, and the day the file is
-    split these empires appear on both backends at once.
-
-    The Python loader spells that `NaN` as ``None`` (a year it could not read is
-    not a year), so it is mapped back here — ``Math.min(5, NaN)`` is ``NaN``
-    where ``min(5, nan)`` is ``5``, and the difference is a whole empire.
+    An event whose year cannot be read drops its empire: ``Math.min`` with a `NaN`
+    is `NaN`, and `Number.isFinite` then filters the span out. No row in the corpus
+    does this now that the phases have a file of their own.
     """
     spans: dict[str, dict[str, Any]] = {}
-    for event in storage.load_empire_timeline(lexicons):
+    for event in [*storage.load_empire_timeline(lexicons), *_phase_events(lexicons)]:
         empire_id = str(event.get("empireId"))
         raw_year = event.get("year")
         year = math.nan if raw_year is None else float(raw_year)

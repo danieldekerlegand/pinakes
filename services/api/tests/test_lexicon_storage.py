@@ -317,9 +317,10 @@ def test_a_blank_label_column_does_not_fall_through_to_the_boundary(
         "civilization_id\tgeometry\ttime_period_label",
         'rome\t{"type": "Point", "coordinates": [12, 41]}\tRoman',
     )
-    assert storage.load_civilizations(tmp_path)[0]["properties"]["timePeriod"][
-        "label"
-    ] == ""
+    assert (
+        storage.load_civilizations(tmp_path)[0]["properties"]["timePeriod"]["label"]
+        == ""
+    )
 
 
 def test_undefined_civilization_properties_are_omitted_not_nulled(
@@ -457,9 +458,7 @@ def test_find_by_id_returns_the_first_match() -> None:
         (storage.load_foodway_events, 51),
         (storage.load_settlements, 642),
         # The eight pinakes:80 US-1 geospatial loaders, likewise diffed against
-        # the live Express app before being pinned. `load_empires_timeline` has
-        # no entry because it *raises* on this corpus — see
-        # `test_the_empires_timeline_feature_loader_raises_on_the_live_corpus`.
+        # the live Express app before being pinned.
         (storage.load_language_ranges, 8),
         # 135 curated + 3,745 Glottography speaker areas landed by 113 US-2.
         (storage.load_language_range_polygons, 3880),
@@ -467,7 +466,8 @@ def test_find_by_id_returns_the_first_match() -> None:
         (storage.load_material_cultures, 45),
         (storage.load_archaeological_cultures, 277),
         (storage.load_trade_routes, 39),
-        (storage.load_empire_timeline, 115),
+        (storage.load_empire_timeline, 47),
+        (storage.load_empires_timeline, 67),
         # The twenty-three pinakes:80 US-1 slice-four loaders, each proved
         # byte-identical to the live Express app over 341 requests before being
         # pinned here, except the ingredient loader, which raised there.
@@ -571,17 +571,23 @@ def test_every_live_domain_loads_at_least_one_row() -> None:
     assert not empty, f"loaded nothing for {empty}"
 
 
-def test_the_empires_timeline_feature_loader_raises_on_the_live_corpus() -> None:
-    """Two loaders read `empires-timeline.tsv` and only one of them can.
+def test_every_empire_event_and_phase_is_dated_and_placed() -> None:
+    """The two tables once shared a file, so each was read under the other's header."""
+    events = storage.load_empire_timeline(LIVE_LEXICONS)
+    assert all(event["year"] for event in events)
+    assert "name" not in {event["empireName"] for event in events}
+    for feature in storage.load_empires_timeline(LIVE_LEXICONS):
+        period = feature["properties"]["timePeriod"]
+        assert period["start"] and period["end"] >= period["start"], feature["id"]
+        assert feature["geometry"]["coordinates"] != storage.PLACEHOLDER_RING
 
-    `loadEmpiresTimeline` asks for a `name` column with ``getIdx`` and the file
-    carries the *event* vocabulary (`year`, `event_type`, `empire_name`), so
-    `GET /api/map/empires-timeline` is a 500 on both backends. Asserting it here
-    rather than treating it as a bug is deliberate: the day the corpus grows the
-    phase vocabulary this test is the thing that says the layer just came alive.
-    """
-    with pytest.raises(tsv.MissingColumnError):
-        storage.load_empires_timeline(LIVE_LEXICONS)
+
+def test_no_lexicon_holds_a_second_header() -> None:
+    """A table pasted under another is read as rows of the first, columns and all."""
+    for path in sorted(LIVE_LEXICONS.glob("*.tsv")):
+        with path.open(encoding="utf-8") as lines:
+            first = next(lines).split("\t")[:2]
+            assert not any(line.split("\t")[:2] == first for line in lines), path.name
 
 
 # ── The pinakes:63 US-2 loaders' own dialect decisions ───────────────────────
@@ -716,9 +722,7 @@ def test_belligerents_are_objects_not_stringified_items(tmp_path: Path) -> None:
         "b2\tUnparseable\t-1\tnot json",
     )
     battles = storage.load_battles(tmp_path)
-    assert battles[0]["belligerents"] == [
-        {"name": "Egypt", "civilization_id": "egypt"}
-    ]
+    assert battles[0]["belligerents"] == [{"name": "Egypt", "civilization_id": "egypt"}]
     assert battles[1]["belligerents"] == []
 
 

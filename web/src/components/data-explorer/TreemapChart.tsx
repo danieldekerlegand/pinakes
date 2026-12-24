@@ -6,6 +6,19 @@ import { count, useTip, useWidth, withUnit } from './chart';
 
 const MIN_SHARE = 0.0015;
 
+/** Lines the label needs in a tile this wide, or null when a word of it would be cut. */
+function labelLines(label: string, width: number): number | null {
+  const perLine = Math.floor((width - 12) / 6.6);
+  const words = label.split(/(?<=[\s-])/);
+  if (words.some((word) => word.trim().length > perLine)) return null;
+  let [lines, used] = [1, 0];
+  for (const word of words) {
+    if (used + word.trimEnd().length > perLine) [lines, used] = [lines + 1, 0];
+    used += word.length;
+  }
+  return lines;
+}
+
 /**
  * One level at a time: each tile is a group, sized by what it holds, and opens on click.
  * Groups too small to see are gathered into one tile that opens like the rest.
@@ -77,6 +90,8 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
           const leaf = data.children.length === 0;
           // Five steps of one hue; the area says the same thing, more precisely.
           const step = leaf ? 1 : Math.min(5, 1 + Math.floor(Math.sqrt(data.size / largest) * 5));
+          const lines = labelLines(data.label, w);
+          const named = lines !== null && h > 10 + lines * 15;
           const share = `${((100 * data.size) / total).toFixed(1)}% of what is shown`;
           const Tag = leaf ? 'div' : 'button';
           return (
@@ -89,8 +104,8 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
               style={{ left: x0, top: y0, width: w, height: h, padding: w < 24 || h < 24 ? 0 : undefined, background: `var(--viz-seq-${step})`, color: `var(--viz-on-seq-${step})` }}
               {...bind({ title: data.label, lines: leaf ? [data.detail] : [withUnit(data.size, view.unit), share, data.detail] })}
             >
-              {w > 44 && h > 22 && <span className={`block ${h > 44 ? 'line-clamp-2' : 'truncate'} ${w > 140 && h > 60 ? 'text-sm font-medium' : ''}`}>{data.label}</span>}
-              {w > 44 && h > 44 && !leaf && <span className="block opacity-80">{count(data.size)}</span>}
+              {named && <span className={`block ${w > 140 && h > 60 ? 'text-sm font-medium' : ''}`}>{data.label}</span>}
+              {named && h > 26 + lines * 15 && !leaf && <span className="block opacity-80">{count(data.size)}</span>}
             </Tag>
           );
         })}

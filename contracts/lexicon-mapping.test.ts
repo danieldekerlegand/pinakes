@@ -39,7 +39,7 @@ describe("lexicon → canonical mapping (US-002)", () => {
     expect([...onDisk].filter((f) => !mapped.has(f))).toEqual([]);
     // Mapping entries with no file on disk (renamed/deleted lexicon).
     expect([...mapped].filter((f) => !onDisk.has(f))).toEqual([]);
-    expect(onDisk.size).toBe(57);
+    expect(onDisk.size).toBe(58);
   });
 
   it("references only real column names, and every column is accounted for", () => {

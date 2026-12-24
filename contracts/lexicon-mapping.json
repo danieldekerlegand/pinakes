@@ -445,6 +445,32 @@
       ]
     },
     {
+      "file": "empire-phases.tsv",
+      "kind": "attribute",
+      "node": null,
+      "note": "Named phases of an empire with approximate borders; attaches to a culture node via empire_id.",
+      "columns": [
+        { "column": "id", "property": true },
+        { "column": "empire_id", "property": true },
+        { "column": "name", "property": true },
+        { "column": "phase", "property": true },
+        { "column": "time_start", "property": true },
+        { "column": "time_end", "property": true },
+        { "column": "time_label", "property": true },
+        { "column": "geometry", "property": true },
+        { "column": "capital", "property": true },
+        { "column": "territory_km2", "property": true },
+        { "column": "population", "property": true },
+        { "column": "key_event", "property": true },
+        { "column": "successor_id", "property": true },
+        { "column": "predecessor_id", "property": true },
+        { "column": "associated_language_ids", "property": true },
+        { "column": "sources", "property": true },
+        { "column": "notes", "property": true },
+        { "column": "license", "target": "license" }
+      ]
+    },
+    {
       "file": "empires-timeline.tsv",
       "kind": "attribute",
       "node": null,

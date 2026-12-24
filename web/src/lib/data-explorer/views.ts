@@ -45,6 +45,9 @@ export function nameFromId(id: string): string {
   return id.replace(/[-_]+/g, ' ').replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 }
 
+/** "split-from" → "Split from" */
+const sentence = (id: string) => id.charAt(0).toUpperCase() + id.slice(1).replace(/[-_]+/g, ' ');
+
 /** There was no year 0; loaders write it where the date is missing. */
 export function year(value: unknown): number | null {
   return parseYear(value) || null;
@@ -236,6 +239,21 @@ function points(noun: string, at: (row: Row) => unknown, detail?: (row: Row) => 
       }.`,
     };
   };
+}
+
+/** Outlines, for map features that have one. */
+function borders(rows: Row[], detail?: (row: Row) => string): MapModel['areas'] {
+  return rows.flatMap((f) => {
+    const rings: [number, number][][] = f.geometry?.type === 'Polygon' ? f.geometry.coordinates : [];
+    // The loader stamps a one-degree square at 0,0 on a record that has no boundary.
+    if (!rings.length || rings[0].every(([x, y]) => Math.abs(x) <= 1 && Math.abs(y) <= 1)) return [];
+    const { start, end } = f.properties.timePeriod;
+    return [{
+      rings,
+      label: text(f.properties.name),
+      detail: [span(year(start), year(end)), detail?.(f)].filter(Boolean).join('. ') || undefined,
+    }];
+  });
 }
 
 function timeline(
@@ -551,7 +569,7 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
                 id,
                 label,
                 parentId: from?.sourceId ?? '',
-                detail: from && `${nameFromId(from.relationshipType)}, ${span(year(from.timeStart), year(from.timeEnd))}`,
+                detail: from && `${sentence(from.relationshipType)}, ${span(year(from.timeStart), year(from.timeEnd))}`,
               };
             }),
           ),
@@ -572,7 +590,7 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
             source: r.sourceId,
             target: r.targetId,
             value: 1,
-            label: nameFromId(r.relationshipType),
+            label: sentence(r.relationshipType),
           })),
         },
         unit: 'links',
@@ -624,13 +642,7 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
       (f) => text(f.properties.name),
     ),
     map: (rows) => {
-      const areas = rows.flatMap((f) => {
-        const rings: [number, number][][] = f.geometry?.type === 'Polygon' ? f.geometry.coordinates : [];
-        // The loader stamps a one-degree square at 0,0 on a record that has no boundary.
-        if (!rings.length || rings[0].every(([x, y]) => Math.abs(x) <= 1 && Math.abs(y) <= 1)) return [];
-        const { start, end } = f.properties.timePeriod;
-        return [{ rings, label: text(f.properties.name), detail: span(year(start), year(end)) }];
-      });
+      const areas = borders(rows);
       return {
         model: { kind: 'map', points: [], lines: [], areas },
         unit: 'civilizations',
@@ -658,6 +670,22 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
         model: { kind: 'timeline', rows: dated },
         unit: 'empires',
         caption: `${n(rows.length)} events in ${n(dated.length)} empires. Each bar runs from the first recorded event to the last, which may not be the empire's whole life.`,
+      };
+    },
+  },
+  'empire-phases': {
+    timeline: timeline(
+      'phases',
+      (f) => ({ start: f.properties.timePeriod.start, end: f.properties.timePeriod.end }),
+      (f) => text(f.properties.name),
+      (f) => text(f.properties.keyEvent) || undefined,
+    ),
+    map: (rows) => {
+      const areas = borders(rows, (f) => text(f.properties.keyEvent));
+      return {
+        model: { kind: 'map', points: [], lines: [], areas },
+        unit: 'phases',
+        caption: `Rough extents of ${share(areas.length, rows.length, 'phases')} in the lives of ${n(new Set(rows.map((f) => f.properties.empireId)).size)} empires, all at once, so they overlap. These are sketches, not surveyed borders.`,
       };
     },
   },

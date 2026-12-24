@@ -393,7 +393,7 @@ columns are the transitional carrier until `121`'s property ontology gives both 
 
 ## 6. Per-lexicon mapping table (US-002)
 
-The mapping from each of the 57 `data/source/lexicons/*.tsv` to a canonical node/edge type is ratified
+The mapping from each of the 58 `data/source/lexicons/*.tsv` to a canonical node/edge type is ratified
 here and, machine-readably, in [`contracts/lexicon-mapping.json`](../../contracts/lexicon-mapping.json)
 (typed accessors in `contracts/lexicon-mapping.ts`; totality + real-column checks in
 `contracts/lexicon-mapping.test.ts`). The JSON is the source of truth; this table is the
@@ -465,6 +465,7 @@ into `lat`/`lon` by the export (US-004). Loose `associated_*` id lists are kept 
 | `cooking-techniques.tsv` | attribute | → cuisine (`cuisine_id`) |
 | `culture-events.tsv` | attribute | → culture (`culture_profile_id`) |
 | `daily-life.tsv` | attribute | → culture (`culture_profile_id`) |
+| `empire-phases.tsv` | attribute | → culture (`empire_id`) |
 | `empires-timeline.tsv` | attribute | → culture (`empire_id`) |
 | `foodway-events.tsv` | attribute | diffusion event (candidate migration/derived-from edges) |
 | `grammar-features.tsv` | attribute | → language (`language_id`) |

@@ -2,9 +2,9 @@
   "schemaVersion": "chief.readme-tracker/v0",
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
-  "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T10:01:17+00:00",
-  "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
+  "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
+  "updated": "2026-12-24T17:36:31+00:00",
+  "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
       "id": 0,
@@ -184,6 +184,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Green; a comment claimed all wheels share a commit"
+        },
+        {
+          "at": "2026-12-24T17:31:22+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Green in CI, image healthy; needs one more pass"
         }
       ]
     },
@@ -209,6 +216,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Green; needs one more pass"
+        },
+        {
+          "at": "2026-12-24T17:31:22+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Workflow green; SECURITY.md still described the old broken job"
         }
       ]
     },
@@ -245,15 +259,25 @@
       "status": "in-progress",
       "category": "fix",
       "source": "routers/scraping.py",
-      "note": "Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds."
+      "note": "Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.",
+      "rounds": [
+        {
+          "at": "2026-12-24T17:31:22+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Generators gone; printed fetch commands did not run, dead scrape buttons and a stale tracker lede remained"
+        }
+      ]
     },
     {
       "wave": 2,
       "id": "fix-empires-timeline-cols",
       "title": "Repair 67 empires-timeline rows with language arrays in the licence column",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "corpus-tier-report.json"
+      "source": "corpus-tier-report.json",
+      "note": "Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only."
     },
     {
       "wave": 2,
@@ -583,15 +607,15 @@
   "loops": [
     {
       "id": "pinakes-main",
-      "status": "paused",
+      "status": "active",
       "item": "fix-explore-placeholders",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-24T09:54:17+00:00",
-      "summary": "Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two..",
-      "stage": "paused by the operator"
+      "updatedAt": "2026-12-24T17:27:25+00:00",
+      "summary": "Resumed. Critic rounds for the built items, while the Explore charts are finished.",
+      "stage": "critics"
     }
   ]
 }

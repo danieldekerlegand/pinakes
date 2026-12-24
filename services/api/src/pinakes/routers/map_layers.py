@@ -23,12 +23,9 @@ Four things in here are contract rather than implementation.
   in registration order, so the first wins and the second is dead. The `{id}`
   route has only one registration, over the *dead* one's loader. Reproduced;
   `test_map_routes.py` pins it.
-* **`GET /api/map/empires-timeline` is a 500 on this corpus, on both backends.**
-  `loadEmpiresTimeline` requires a `name` column and `empires-timeline.tsv` has
-  the *event* vocabulary instead, so `getIdx` throws. The flat
-  `/api/empires-timeline` group reads the same file through the loader that
-  matches it. A port that quietly made the map layer answer 200 would be a
-  behaviour change dressed as a fix.
+* **`GET /api/map/empires-timeline` and `/api/empires-timeline` read two files.**
+  The map layer serves the phases and borders in `empire-phases.tsv`; the flat
+  group serves the dated events in `empires-timeline.tsv`.
 * **Numeric parameters are parsed, never declared** — `routers/domains._echo`'s
   three rules apply verbatim here, and this module imports that helper rather
   than restating it.
@@ -266,12 +263,7 @@ def map_civilizations(request: Request) -> Any:
 
 @router.get("/api/map/empires-timeline")
 def map_empires_timeline(request: Request) -> Any:
-    """Empire phases as polygons — **a 500 on this corpus**, deliberately.
-
-    See the module docstring: the loader requires a `name` column the file does
-    not have. The handler is a faithful port and answers whatever the loader
-    does, so it becomes a 200 the day the corpus grows the phase vocabulary.
-    """
+    """Empire phases as polygons, from `empire-phases.tsv`."""
     time_start = _int(request, "timeStart")
     time_end = _int(request, "timeEnd")
     empire_id = _string_param(request, "empireId")

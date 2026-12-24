@@ -27,6 +27,7 @@ export type LexiconFileName =
   | "daily-life.tsv"
   | "dance-traditions.tsv"
   | "deities.tsv"
+  | "empire-phases.tsv"
   | "empires-timeline.tsv"
   | "etymology-relations.tsv"
   | "families.tsv"
@@ -87,6 +88,7 @@ export const LEXICON_FILES = [
   "daily-life.tsv",
   "dance-traditions.tsv",
   "deities.tsv",
+  "empire-phases.tsv",
   "empires-timeline.tsv",
   "etymology-relations.tsv",
   "families.tsv",

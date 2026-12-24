@@ -10,6 +10,8 @@ type Link = SankeyLink<NodeDatum, LinkDatum>;
 
 const NODE_WIDTH = 10;
 const HEADING = 28;
+/** Roughly the width of one character of a label. */
+const CHAR = 6.4;
 
 export function SankeyChart({ view }: { view: View<FlowModel> }) {
   const { model, unit } = view;
@@ -19,26 +21,29 @@ export function SankeyChart({ view }: { view: View<FlowModel> }) {
   const last = model.columns.length - 1;
   const width = Math.max(available, 300 + last * 180);
 
-  const { nodes, links, height, colors } = useMemo(() => {
+  const { nodes, links, height, colors, fits } = useMemo(() => {
     const inColumn = model.columns.map((_, c) => model.nodes.filter((n) => n.column === c).length);
     const height = HEADING + Math.max(360, Math.max(...inColumn) * 24);
-    // Labels of the outer columns sit outside them.
-    const margin = Math.min(150, width * 0.25);
+    // Labels of the outer columns sit outside them, so leave room for the longest.
+    const margin = (column: number) =>
+      Math.min(width * 0.32, 48 + CHAR * Math.max(...model.nodes.filter((n) => n.column === column).map((n) => n.label.length)));
+    const [left, right] = [margin(0), margin(last)];
     const graph = sankey<NodeDatum, LinkDatum>()
       .nodeId((d) => d.id)
       .nodeAlign((d) => (d as Node & NodeDatum).column)
       .nodeWidth(NODE_WIDTH)
       .nodePadding(12)
       .nodeSort((a, b) => Number(a.label === 'Other') - Number(b.label === 'Other') || (b.value ?? 0) - (a.value ?? 0))
-      .extent([[margin, HEADING], [width - margin, height - 8]])({
+      .extent([[left, HEADING], [width - right, height - 8]])({
         nodes: model.nodes.map((n) => ({ ...n })),
         links: model.links.map((l) => ({ ...l })),
       });
     const totals = new Map(
       graph.nodes.filter((n) => n.column === 0 && n.label !== 'Other').map((n) => [n.id, n.value ?? 0]),
     );
-    return { ...graph, height, colors: rankBy(totals) };
-  }, [model, width]);
+    const fits = model.columns.map((_, c) => (c === 0 || c === last ? Math.floor((margin(c) - 48) / CHAR) : Infinity));
+    return { ...graph, height, colors: rankBy(totals), fits };
+  }, [model, width, last]);
 
   const end = (side: Link['source']) => side as Node;
   const touches = (link: Link) =>
@@ -112,7 +117,7 @@ export function SankeyChart({ view }: { view: View<FlowModel> }) {
                     textAnchor={onLeft ? 'end' : 'start'}
                     className="fill-[var(--viz-ink)] text-xs [paint-order:stroke] [stroke-width:3px] [stroke:var(--viz-surface)]"
                   >
-                    {node.label}
+                    {node.label.length > fits[node.column] ? `${node.label.slice(0, fits[node.column] - 1).trimEnd()}…` : node.label}
                     <tspan className="fill-[var(--viz-ink-2)]" dx={5}>{count(node.value ?? 0)}</tspan>
                   </text>
                 </g>
