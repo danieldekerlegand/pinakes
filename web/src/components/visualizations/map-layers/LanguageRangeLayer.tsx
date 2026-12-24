@@ -1,12 +1,11 @@
 import React, { useMemo } from 'react';
-import { GeoJSON, Popup } from 'react-leaflet';
-import type { PathOptions, Path } from 'leaflet';
+import { GeoJSON } from 'react-leaflet';
+import { canvas, type PathOptions, type Path } from 'leaflet';
 import { getFamilyColor } from '../../../lib/visualization/d3-helpers';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import { smoothFeature } from '../../../lib/visualization/spline-interpolation';
 import type { LanguageRangeFeature } from '../../../lib/visualization/geospatial-types';
-import { Badge } from '../../ui/badge';
-import { Button } from '../../ui/button';
+import { escapeHtml } from '../../../lib/culture-profile-report';
 import { INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { useBoundaryResolver } from '../hooks/useBoundaryResolver';
 import {
@@ -24,6 +23,8 @@ interface LanguageRangeLayerProps {
   /** Use precise GeoJSON boundaries from boundary resolver when available */
   usePreciseBoundaries?: boolean;
   fillType?: TerritorialFillType;
+  /** Published outlines: drawn exactly as they came, thousands at a time. */
+  published?: boolean;
 }
 
 export function LanguageRangeLayer({
@@ -31,8 +32,9 @@ export function LanguageRangeLayer({
   opacity = 0.6,
   onFeatureClick,
   selectedFeatureId,
-  smoothBoundaries = true,
-  usePreciseBoundaries = true,
+  published = false,
+  smoothBoundaries = !published,
+  usePreciseBoundaries = !published,
   fillType = 'solid',
 }: LanguageRangeLayerProps) {
   // Resolve precise GeoJSON boundaries where available
@@ -112,8 +114,9 @@ export function LanguageRangeLayer({
       fillColor: isSelected ? INTERACTION_COLORS.selected : familyColor,
       fillOpacity: isSelected ? 0.5 : fillType === 'gradient' ? opacity * 0.15 : opacity * 0.5,
       color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
-      weight: isSelected ? 3 : (isPrecise ? 2.5 : 2),
+      weight: isSelected ? 3 : published ? 0.5 : isPrecise ? 2.5 : 2,
       opacity: isSelected ? 1 : 0.8,
+      dashArray: published || isPrecise ? undefined : '6 4',
       ...(className ? { className } : {}),
     };
   };
@@ -128,13 +131,13 @@ export function LanguageRangeLayer({
 
       container.innerHTML = `
         <div>
-          <h3 class="font-bold text-base mb-1">${props.languageName}</h3>
+          <h3 class="font-bold text-base mb-1">${escapeHtml(props.languageName)}</h3>
           ${props.nativeName ? `<p class="text-sm text-gray-600 mb-2">(${props.nativeName})</p>` : ''}
 
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between">
               <span class="text-gray-600">Family:</span>
-              <span class="font-medium">${props.familyName}</span>
+              <span class="font-medium">${escapeHtml(props.familyName)}</span>
             </div>
 
             <div class="flex justify-between">
@@ -175,6 +178,12 @@ export function LanguageRangeLayer({
               </div>
             ` : ''}
 
+            <div class="pt-2 border-t text-gray-600 text-xs">
+              ${props.sourceUrl
+                ? `<a href="${escapeHtml(props.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(props.sources?.[0] ?? 'Published data')}</a> · ${escapeHtml(props.license ?? 'licence unknown')}`
+                : 'Drawn by hand; the outline is approximate.'}
+            </div>
+
             ${props._boundarySource ? `
               <div class="pt-2 border-t">
                 <span class="text-gray-600 text-xs">Boundary: ${props._boundarySource}</span>
@@ -199,7 +208,7 @@ export function LanguageRangeLayer({
       if (feature.id !== selectedFeatureId) {
         this.setStyle({
           fillOpacity: opacity * 0.7,
-          weight: 3,
+          weight: published ? 1.5 : 3,
         });
       }
     });
@@ -208,11 +217,13 @@ export function LanguageRangeLayer({
       if (feature.id !== selectedFeatureId) {
         this.setStyle({
           fillOpacity: opacity * 0.5,
-          weight: 2,
+          weight: published ? 0.5 : 2,
         });
       }
     });
   };
+
+  const renderer = useMemo(() => (published ? canvas({ padding: 0.5 }) : undefined), [published]);
 
   // Convert features to GeoJSON FeatureCollection
   const geoJsonData = useMemo(() => ({
@@ -237,6 +248,7 @@ export function LanguageRangeLayer({
       <GeoJSON
         key={JSON.stringify(features.map(f => f.id))}
         data={geoJsonData}
+        {...(renderer ? { renderer } : {})}
         style={style}
         onEachFeature={onEachFeature}
       />

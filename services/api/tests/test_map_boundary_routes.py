@@ -1,7 +1,7 @@
 """The four non-corpus `/api/map/*` routes (pinakes:80 US-1).
 
 Half of this file is about the state a plain checkout is actually in — no
-`data/boundaries/`, no Glottolog submodule, therefore an empty index — and half
+`data/boundaries/`, no Glottolog clone, therefore an empty index — and half
 about what the resolver does once a directory *is* there, which is the part a
 future `data/boundaries/` will be graded by.
 

@@ -159,7 +159,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function SourcesList({ sources }: { sources?: string[] }) {
+function SourcesList({ sources, url, license }: { sources?: string[]; url?: string; license?: string }) {
   if (!sources || sources.length === 0) return null;
   return (
     <Section title="Sources">
@@ -168,6 +168,13 @@ function SourcesList({ sources }: { sources?: string[] }) {
           <li key={i} className="text-xs text-gray-600 dark:text-gray-400">{s}</li>
         ))}
       </ul>
+      {(url || license) && (
+        <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+          {url && <a href={url} target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">Published data</a>}
+          {url && license && ' · '}
+          {license}
+        </p>
+      )}
     </Section>
   );
 }
@@ -196,7 +203,10 @@ function LanguageRangeDetail({ feature, onClose }: { feature: LanguageRangeFeatu
         {p.region && <InfoRow label="Region" value={p.region} />}
         {p.status && <InfoRow label="Status" value={p.status} />}
         {p.iso639_1 && <InfoRow label="ISO 639-1" value={p.iso639_1} />}
-        <SourcesList sources={p.sources} />
+        {!p.sourceUrl && (
+          <p className="text-xs text-gray-600 dark:text-gray-400">Drawn by hand. The outline is approximate and no published map backs it.</p>
+        )}
+        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} />
       </DetailDrawerContent>
     </>
   );

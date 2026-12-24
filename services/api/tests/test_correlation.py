@@ -255,9 +255,28 @@ def test_ranking_sorts_descending_caps_at_fifty_and_summarizes() -> None:
     assert len(ranked["correlations"]) == correlation.RESULT_LIMIT
     assert ranked["correlations"][0]["score"] == 0.59
     assert ranked["summary"] == (
-        "Found 50 co-occurrence correlations between language and cuisine "
-        "domains (avg score: 0.35)."
+        "Showing the top 50 of 60 co-occurrence correlations between language "
+        "and cuisine domains (avg score: 0.35)."
     )
+
+
+def test_a_scan_that_stopped_early_does_not_claim_a_total(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(correlation, "COUNT_LIMIT", 55)
+    perfect = (
+        {
+            "entityA": {"id": f"a{i}", "name": "A", "domain": "language"},
+            "entityB": {"id": f"b{i}", "name": "B", "domain": "cuisine"},
+            "score": 1.0,
+            "evidence": [],
+        }
+        for i in range(60)
+    )
+    ranked = correlation.rank_correlations(
+        "language", "cuisine", "co-occurrence", perfect
+    )
+    assert ranked["summary"].startswith("Showing the top 50 of at least 55 ")
 
 
 def test_an_empty_result_still_summarizes() -> None:
@@ -545,7 +564,7 @@ def test_ranking_stops_once_nothing_can_beat_what_it_holds() -> None:
 
     ranked = correlation.rank_correlations("a", "b", "geographic-overlap", endless())
     assert [entry["n"] for entry in ranked["correlations"]] == list(range(1, 100, 2))
-    assert taken == 99
+    assert taken == correlation.COUNT_LIMIT
 
 
 def test_the_live_corpus_answers_every_prebuilt_query(

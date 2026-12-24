@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T18:42:16+00:00",
+  "updated": "2026-12-24T20:15:38+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -303,6 +303,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "No model output reaches the corpus without a named reviewer."
+        },
+        {
+          "at": "2026-12-24T18:51:43+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "The engine write-back would still fill a blank cell from an llm-generated row."
         }
       ]
     },
@@ -328,6 +335,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "47 and 67 rows match the file; two schema doc lines read alike."
+        },
+        {
+          "at": "2026-12-24T18:51:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "58 lexicons uniform; both routes match their files."
         }
       ]
     },
@@ -338,7 +352,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "browser-verification-coverage.md",
-      "note": "Done when: every suggested query returns real matches on the live corpus and draws them, its text says what is measured, and no uncited essay stands beside it"
+      "note": "Done when: every suggested query returns real matches on the live corpus and draws them, its text says what is measured, and no uncited essay stands beside it",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:51:44+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Results are cut to 50 and drawn to 30 without saying so; one text says 'each civilization'."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -408,6 +431,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The Languages map drew 491 unplaced languages at 0,0 and claimed all were placed."
+        },
+        {
+          "at": "2026-12-24T18:51:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 39 datasets and every view draw real records; one label clipped, one tree scaled per group without saying so."
         }
       ]
     },
@@ -418,7 +448,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "ROADMAP.md",
-      "note": "Done when: ROADMAP says what gates it, and the counts in CLAUDE.md, ROADMAP and the engine docs match the tree"
+      "note": "Done when: ROADMAP says what gates it, and the counts in CLAUDE.md, ROADMAP and the engine docs match the tree",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:51:44+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "engine-integration.md quotes old node, edge and type counts."
+        }
+      ]
     },
     {
       "wave": 3,
@@ -646,7 +685,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: the repo tracks no gitlink without a .gitmodules entry, nothing reads the two paths as submodules, and CI runs without the warning"
+      "note": "Done when: the repo tracks no gitlink without a .gitmodules entry, nothing reads the two paths as submodules, and CI runs without the warning",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:51:44+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No gitlink, no warning in three CI jobs."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -655,7 +703,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: CI runs every check in .chief/verify.sh except the one that needs a koine checkout, on every push, and is green"
+      "note": "Done when: CI runs every check in .chief/verify.sh except the one that needs a koine checkout, on every push, and is green",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:51:44+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The JSON parse check of verify.sh is not in CI."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -735,9 +792,10 @@
       "wave": 2,
       "id": "fix-tsv-direct-writes",
       "title": "Send accepted AI drafts and bulk imports through Wikibase, not straight into the TSVs",
-      "status": "todo",
+      "status": "blocked",
       "category": "fix",
-      "source": "contributions/ai_review.py, dataset/bulk_import.py"
+      "source": "contributions/ai_review.py, dataset/bulk_import.py",
+      "note": "Needs a running Wikibase to write to: waits on op-wikibase-ops (where it runs)."
     },
     {
       "wave": 2,
@@ -761,25 +819,28 @@
       "wave": 2,
       "id": "fix-hand-drawn-ranges",
       "title": "The default map shows 8 hand-drawn language boxes while 3,880 published Glottography ranges sit unused",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: the default map opens on the published Glottography ranges with their source and licence, hand-drawn outlines are a separate layer that says they are approximate, and a browser test holds both."
     },
     {
       "wave": 2,
       "id": "fix-empire-identity",
       "title": "Persian Empire and Achaemenid Empire are one empire under two ids, and founding phases have predecessor and successor swapped",
-      "status": "todo",
+      "status": "blocked",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "A corpus correction, so it must be a Wikibase edit: waits on op-wikibase-ops (where it runs)."
     },
     {
       "wave": 3,
       "id": "fix-map-unmount",
       "title": "The map disappears behind a spinner each time a layer loads",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: a layer that loads or refetches never takes the map off the page, the view keeps its place, and a browser test holds it."
     },
     {
       "wave": 5,
@@ -805,6 +866,14 @@
       "category": "fix",
       "source": "critic of 1fac901a",
       "note": "Done when: any pair of domains the page offers answers without memory growing with the number of pairs, a test bounds how much is read, and rankings are unchanged."
+    },
+    {
+      "wave": 5,
+      "id": "ui-correlation-narrow",
+      "title": "On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic round 2026-12-24"
     }
   ],
   "loops": [

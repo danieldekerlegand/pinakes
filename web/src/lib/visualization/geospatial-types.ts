@@ -27,6 +27,8 @@ export interface LanguageRangeProperties extends NonNullable<GeoJsonProperties> 
   confidence: number; // 1-100, for reconstructed ranges
   sources: string[]; // Array of source citations
   license?: string;
+  /** Where the published outline comes from; a hand-drawn one has none. */
+  sourceUrl?: string;
   totalSpeakers?: number;
   region?: string;
   status?: string;
@@ -558,8 +560,8 @@ export const DEFAULT_LAYER_CONFIGS: LayerConfig[] = [
     id: 'language-ranges',
     type: 'language-ranges',
     category: 'languages',
-    name: 'Language Ranges',
-    visible: true,
+    name: 'Approximate Language Ranges',
+    visible: false,
     opacity: 0.6,
     zIndex: 100,
     renderStyle: {
@@ -574,8 +576,8 @@ export const DEFAULT_LAYER_CONFIGS: LayerConfig[] = [
     id: 'language-range-polygons',
     type: 'language-range-polygons',
     category: 'languages',
-    name: 'Language Range Polygons',
-    visible: false,
+    name: 'Language Ranges',
+    visible: true,
     opacity: 0.5,
     zIndex: 90,
     renderStyle: {

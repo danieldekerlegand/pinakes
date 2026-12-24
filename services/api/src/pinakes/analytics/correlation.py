@@ -58,6 +58,9 @@ RELATIONSHIP_TYPES: tuple[str, ...] = (
 #: Ranked output is capped here, before the summary is built from it.
 RESULT_LIMIT = 50
 
+#: Pairs counted for the total before a scan whose ranking is settled may stop.
+COUNT_LIMIT = 100_000
+
 #: Earth's mean radius, in kilometres.
 EARTH_RADIUS_KM = 6371
 
@@ -109,7 +112,7 @@ PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
         "id": "languages-of-civilizations",
         "name": "Languages of the civilizations",
         "description": (
-            "Each civilization and the languages recorded for it."
+            "Civilizations matched with the languages recorded for them."
         ),
         "request": {
             "domainA": "civilization",
@@ -121,8 +124,8 @@ PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
         "id": "languages-near-faiths",
         "name": "Languages spoken near where a faith began",
         "description": (
-            "Languages within 2,000 km of the place a religion is recorded as "
-            "beginning."
+            "The languages recorded nearest to the place where a religion is "
+            "recorded as beginning."
         ),
         "request": {
             "domainA": "religion",
@@ -304,16 +307,16 @@ def score_correlations(
 def _until_unbeatable(
     correlations: Iterable[dict[str, Any]],
 ) -> Iterator[dict[str, Any]]:
-    """Stop once ``RESULT_LIMIT`` results hold the top score of 1.
+    """Stop after ``COUNT_LIMIT`` once ``RESULT_LIMIT`` hold the top score of 1.
 
     Ties keep their order, so nothing later can enter the ranking. Languages against
     languages is 75 million pairs, and keeping them all once exhausted the server.
     """
     perfect = 0
-    for entry in correlations:
+    for seen, entry in enumerate(correlations, start=1):
         yield entry
         perfect += entry["score"] >= 1
-        if perfect == RESULT_LIMIT:
+        if perfect >= RESULT_LIMIT and seen >= COUNT_LIMIT:
             return
 
 
@@ -324,8 +327,16 @@ def rank_correlations(
     correlations: Iterable[dict[str, Any]],
 ) -> dict[str, Any]:
     """Sort by score descending, keep the top 50, and build the summary line."""
+    found = 0
+
+    def counted() -> Iterator[dict[str, Any]]:
+        nonlocal found
+        for entry in _until_unbeatable(correlations):
+            found += 1
+            yield entry
+
     ranked = heapq.nlargest(
-        RESULT_LIMIT, _until_unbeatable(correlations), key=lambda e: float(e["score"])
+        RESULT_LIMIT, counted(), key=lambda e: float(e["score"])
     )
     # Accumulated in a loop, NOT with `sum()`: since 3.12 the builtin uses
     # Neumaier compensated summation over floats, which is more accurate than
@@ -335,8 +346,15 @@ def rank_correlations(
     for entry in ranked:
         total += float(entry["score"])
     average = total / len(ranked) if ranked else 0.0
+    # A scan that stopped early leaves the total a lower bound.
+    stopped = found >= COUNT_LIMIT and ranked[-1]["score"] >= 1
+    if found > RESULT_LIMIT:
+        total_text = f"at least {found:,}" if stopped else f"{found:,}"
+        opening = f"Showing the top {RESULT_LIMIT} of {total_text}"
+    else:
+        opening = f"Found {found}"
     summary = (
-        f"Found {len(ranked)} {relationship_type} correlations between "
+        f"{opening} {relationship_type} correlations between "
         f"{domain_a} and {domain_b} domains (avg score: {to_fixed(average, 2)})."
     )
     return {

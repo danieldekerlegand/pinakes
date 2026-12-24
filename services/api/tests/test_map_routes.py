@@ -70,15 +70,18 @@ RANGE_HEADER = (
 
 @pytest.fixture
 def ranges(corpus: Path) -> Path:
-    for filename in ("language-ranges.tsv", "language-range-polygons.tsv"):
+    for filename, url in (
+        ("language-ranges.tsv", ""),
+        ("language-range-polygons.tsv", "https://atlas.example/"),
+    ):
         write(
             corpus,
             filename,
-            RANGE_HEADER,
+            RANGE_HEADER + "\tsource_url",
             f"west\tlat\titalic\t{square(0, 40, 10, 50)}\thistorical\t-500\t500\t"
-            'Classical\t80\t["a"]\t\tCC-BY-4.0',
+            f'Classical\t80\t["a"]\t\tCC-BY-4.0\t{url}',
             f"east\tsan\tindic\t{square(70, 20, 80, 30)}\tattested\t-1500\t\t"
-            "Vedic\t\t\t\tCC-BY-4.0",
+            f"Vedic\t\t\t\tCC-BY-4.0\t{url}",
             "broken\tnah\tuto\t\thistorical\t0\t100\t\t50\t\t",
         )
     return corpus
@@ -169,6 +172,23 @@ def test_range_polygons_add_an_exact_range_type_filter(
     ).json()
     assert ids(body["features"]) == ["east"]
     assert body["metadata"]["rangeType"] == "attested"
+
+
+def test_an_outline_with_no_source_is_never_served_as_published(
+    unbuilt_client: TestClient, ranges: Path
+) -> None:
+    write(
+        ranges,
+        "language-range-polygons.tsv",
+        RANGE_HEADER + "\tsource_url",
+        f"drawn\tlat\titalic\t{square(0, 40, 10, 50)}\tcurrent\t1500\t\t\t\t\t\t\t",
+        f"mapped\tlat\titalic\t{square(0, 40, 10, 50)}\tcurrent\t2007\t\t\t\t\t\t\t"
+        "https://atlas.example/",
+    )
+    published = unbuilt_client.get("/api/map/language-range-polygons").json()
+    approximate = unbuilt_client.get("/api/map/language-ranges").json()
+    assert ids(published["features"]) == ["mapped"]
+    assert ids(approximate["features"]) == ["west", "east", "drawn"]
 
 
 def test_range_polygons_surface_the_source_license(

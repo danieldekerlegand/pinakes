@@ -449,9 +449,9 @@ def test_find_by_id_returns_the_first_match() -> None:
         (storage.load_settlements, 642),
         # The eight pinakes:80 US-1 geospatial loaders, likewise diffed against
         # the live Express app before being pinned.
-        (storage.load_language_ranges, 8),
-        # 135 curated + 3,745 Glottography speaker areas landed by 113 US-2.
-        (storage.load_language_range_polygons, 3880),
+        # 8 + 135 hand-drawn outlines, then the 3,745 published speaker areas.
+        (storage.load_language_ranges, 143),
+        (storage.load_language_range_polygons, 3745),
         (storage.load_historical_routes, 104),
         (storage.load_material_cultures, 45),
         (storage.load_archaeological_cultures, 277),

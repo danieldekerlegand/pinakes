@@ -1349,8 +1349,8 @@ new modules under them — `analytics/{visualizations,validation}.py`,
   `JSON.stringify` writes no key for an `undefined`. Defaulting them to `False`
   would be a different document; `_reference()` is built to leave them out.
 - **`geo/boundaries.py` carries the slice's one deliberate divergence, and the
-  index is empty in a plain checkout anyway.** Neither `data/boundaries/` nor the
-  Glottolog submodule exists, so `resolve` is a 404 and `search` answers
+  index is empty in a plain checkout anyway.** Neither `data/boundaries/` nor a
+  Glottolog clone exists, so `resolve` is a 404 and `search` answers
   `{boundaries: [], total: 0}` — the Express answer too. The port is written out
   in full because those directories are configuration; what did **not** come
   across is `turf.union`, which dissolves shared borders through a

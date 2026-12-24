@@ -33,6 +33,7 @@ Four shapes are reproduced rather than tidied:
 from __future__ import annotations
 
 import math
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -1365,13 +1366,28 @@ def _int_present_or_zero(row: list[str], index: int) -> int | None:
     return _int_if_present(row, index)
 
 
-def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
-    """The body ``loadLanguageRanges`` and ``loadLanguageRangePolygons`` share.
+def _names(lexicons: Path, filename: str) -> Iterator[tuple[str, tuple[str, str]]]:
+    """Each record's id, with its name and its parent's id."""
+    header, rows = tsv.read_tsv(lexicons, filename) or ([], [])
+    name_index = tsv.index_of(header, "name")
+    parent_index = tsv.index_of(header, "parent_id")
+    for row in rows:
+        yield row[0], (tsv.cell(row, name_index), tsv.cell(row, parent_index))
 
-    The two TypeScript methods are the same fifty lines twice over the same
-    column vocabulary, differing only in the file they read — the expanded
-    polygon dataset is a second table in the first one's schema, not a second
-    schema. One function here, called with two filenames.
+
+def _top_family(family_id: str, families: Mapping[str, tuple[str, str]]) -> str:
+    """The family at the root, so that a map colours all of Bantu alike."""
+    seen = {family_id}
+    while (parent := families.get(family_id, ("", ""))[1]) in families:
+        if parent in seen:
+            break
+        seen.add(parent)
+        family_id = parent
+    return family_id
+
+
+def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
+    """The ranges one of the two range files holds; both have the same columns.
 
     **A row with no geometry does not exist**, and neither does one whose
     geometry will not parse: both are dropped before anything can find them, the
@@ -1392,6 +1408,9 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
     confidence_index = tsv.index_of(header, "confidence")
     sources_index = tsv.index_of(header, "sources")
     license_index = tsv.index_of(header, "license")
+    url_index = tsv.index_of(header, "source_url")
+    language_names = {key: name for key, (name, _) in _names(lexicons, "languages.tsv")}
+    families = dict(_names(lexicons, "families.tsv"))
 
     features: list[Feature] = []
     for row in rows:
@@ -1408,13 +1427,10 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
                 "id": tsv.cell(row, id_index),
                 "geometry": geometry,
                 "properties": {
-                    # Both names are the *id* again. The TypeScript's comment
-                    # says "will be enriched later" and nothing ever does, so
-                    # the client renders the id — reproduced, not corrected.
                     "languageId": language_id,
-                    "languageName": language_id,
-                    "familyId": family_id,
-                    "familyName": family_id,
+                    "languageName": language_names.get(language_id, language_id),
+                    "familyId": _top_family(family_id, families),
+                    "familyName": families.get(family_id, (family_id, ""))[0],
                     "rangeType": tsv.text_cell(row, type_index, "historical"),
                     "timePeriod": _time_period(
                         _int_or(row, start_index, 0),
@@ -1423,7 +1439,10 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
                     ),
                     "confidence": _int(row, confidence_index),
                     "sources": tsv.json_cell(row, sources_index, []),
-                    **_defined(license=tsv.optional_text(row, license_index)),
+                    **_defined(
+                        license=tsv.optional_text(row, license_index),
+                        sourceUrl=tsv.optional_text(row, url_index),
+                    ),
                 },
             }
         )
@@ -1431,17 +1450,22 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
 
 
 def load_language_ranges(lexicons: Path) -> list[Feature]:
-    """`language-ranges.tsv` → GeoJSON territory features (``loadLanguageRanges``)."""
-    return _language_range_features(lexicons, "language-ranges.tsv")
+    """The hand-drawn outlines: every range, in either file, with no source URL."""
+    return [
+        feature
+        for filename in ("language-ranges.tsv", "language-range-polygons.tsv")
+        for feature in _language_range_features(lexicons, filename)
+        if "sourceUrl" not in feature["properties"]
+    ]
 
 
 def load_language_range_polygons(lexicons: Path) -> list[Feature]:
-    """`language-range-polygons.tsv` → the expanded polygon dataset.
-
-    ``loadLanguageRangePolygons``. Same shape as :func:`load_language_ranges`,
-    and the only loader whose records carry a `rangeType` the route filters on.
-    """
-    return _language_range_features(lexicons, "language-range-polygons.tsv")
+    """The published ranges: each has the URL of the atlas it was digitised from."""
+    return [
+        feature
+        for feature in _language_range_features(lexicons, "language-range-polygons.tsv")
+        if "sourceUrl" in feature["properties"]
+    ]
 
 
 def load_empires_timeline(lexicons: Path) -> list[Feature]:

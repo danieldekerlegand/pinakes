@@ -154,6 +154,19 @@ describe("import-from-engine / write-back (US-007)", () => {
     }
   });
 
+  it("never writes a model-generated row, even into a blank cell or with overwrite", () => {
+    const dir = fullFixture();
+    try {
+      const canon = exportTo(dir);
+      editCanonicalCell(canon, "language", "latin", "aliases", "INVENTED");
+      editCanonicalCell(canon, "language", "latin", "source", "llm-generated");
+      const { report } = buildWriteBack(canon, dir, { overwrite: true });
+      expect(report.changes.filter((c) => c.pinakesId === "latin")).toEqual([]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("fills a lexicon gap from the graph return (enrichment where a mapping exists)", () => {
     const dir = fullFixture();
     try {

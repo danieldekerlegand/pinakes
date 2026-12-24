@@ -466,7 +466,7 @@ into `lat`/`lon` by the export (US-004). Loose `associated_*` id lists are kept 
 | `culture-events.tsv` | attribute | → culture (`culture_profile_id`) |
 | `daily-life.tsv` | attribute | → culture (`culture_profile_id`) |
 | `empire-phases.tsv` | attribute | one stage of an empire → culture (`empire_id`) |
-| `empires-timeline.tsv` | attribute | one span per empire → culture (`empire_id`) |
+| `empires-timeline.tsv` | attribute | dated events in an empire's life → culture (`empire_id`) |
 | `foodway-events.tsv` | attribute | diffusion event (candidate migration/derived-from edges) |
 | `grammar-features.tsv` | attribute | → language (`language_id`) |
 | `haplogroups.tsv` | attribute | genetic (no v1 node type) |

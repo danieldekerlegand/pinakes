@@ -32,6 +32,18 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
+      - name: Every JSON file parses
+        # The same exemption as .chief/verify.sh: some test fixtures are malformed on purpose.
+        run: |
+          git ls-files '*.json' | grep -vE '(^|/)fixtures?/' | python3 -c '
+          import json, sys
+          bad = []
+          for path in sys.stdin.read().splitlines():
+              try:
+                  json.load(open(path, encoding="utf-8"))
+              except ValueError as error:
+                  bad.append(f"{path}: {error}")
+          sys.exit("\n".join(bad) or 0)'
       - name: Typecheck (web app)
         run: npm run check
       - name: Typecheck (scripts)

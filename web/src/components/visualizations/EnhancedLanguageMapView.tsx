@@ -1,6 +1,6 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Keyboard, Camera } from 'lucide-react';
 import { Button } from '../ui/button';
 import { exportMapPNG } from '../../lib/visualization/export-utils';
@@ -488,6 +488,7 @@ export function EnhancedLanguageMapView({
   // Fetch language range data
   const { data: languageRangesData, isLoading: loadingRanges, isError: failedRanges, refetch: retryRanges } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-ranges', viewportKey],
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000, // 5 minutes
     enabled: isLayerVisible('language-ranges'),
   });
@@ -495,6 +496,7 @@ export function EnhancedLanguageMapView({
   // Fetch language range polygons data (expanded dataset)
   const { data: languageRangePolygonsData, isLoading: loadingRangePolygons, isError: failedRangePolygons, refetch: retryRangePolygons } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-range-polygons', viewportKey],
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('language-range-polygons'),
   });
@@ -502,6 +504,7 @@ export function EnhancedLanguageMapView({
   // Fetch archaeological sites data
   const { data: archaeologicalSitesData, isLoading: loadingSites, isError: failedSites, refetch: retrySites } = useQuery<ArchaeologicalSiteCollection>({
     queryKey: ['/api/map/archaeological-sites', viewportKey],
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('archaeological-sites'),
   });
@@ -874,7 +877,7 @@ export function EnhancedLanguageMapView({
 
   // Build feature lookup collections for the info panel
   const featureLookupCollections = useMemo<FeatureLookupCollections>(() => ({
-    languageRanges: allLanguageRanges,
+    languageRanges: [...allLanguageRangePolygons, ...allLanguageRanges],
     archaeologicalSites: allArchaeologicalSites,
     archaeologicalCultures: allArchaeologicalCultures,
     civilizations: allCivilizations,
@@ -893,7 +896,7 @@ export function EnhancedLanguageMapView({
     cookingTechniques: allCookingTechniques,
     urheimatHypotheses: allUrheimatHypotheses,
   }), [
-    allLanguageRanges, allArchaeologicalSites, allArchaeologicalCultures,
+    allLanguageRangePolygons, allLanguageRanges, allArchaeologicalSites, allArchaeologicalCultures,
     allCivilizations, allRoutes, filteredCuisines, filteredMusicTraditions,
     filteredDanceTraditions, filteredReligions, allBattles, filteredDeities,
     allHaplogroups, allFoodwayEvents, allKinshipSystems, allArchitecturalStyles,
@@ -1039,17 +1042,6 @@ export function EnhancedLanguageMapView({
       }
     }
 
-    if (isLayerVisible('language-range-polygons')) {
-      for (const f of filteredLanguageRangePolygons) {
-        territories.push({
-          id: `lrp-${f.id ?? f.properties.languageId}`,
-          layerId: 'language-range-polygons',
-          color: getFamilyColor(f.properties.familyId),
-          feature: f,
-        });
-      }
-    }
-
     if (isLayerVisible('civilizations')) {
       for (const f of filteredCivilizations) {
         const civId = f.properties.civilizationId;
@@ -1079,7 +1071,6 @@ export function EnhancedLanguageMapView({
   }, [
     isLayerVisible,
     filteredLanguageRanges,
-    filteredLanguageRangePolygons,
     filteredCivilizations,
     filteredArchaeologicalCultures,
   ]);
@@ -1207,30 +1198,7 @@ export function EnhancedLanguageMapView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggle, stepBackward, stepForward, jumpToStart, jumpToEnd, a11y.handleAccessibilityKey, featureNav.handleFeatureNavKey]);
 
-  // Calculate initial map center and zoom
-  const initialCenter: [number, number] = useMemo(() => {
-    if (filteredLanguageRanges.length > 0) {
-      // Calculate average position from features
-      const lats = filteredLanguageRanges.map((f) => {
-        const coords = f.geometry.type === 'Polygon'
-          ? f.geometry.coordinates[0][0]
-          : f.geometry.coordinates[0][0][0];
-        return coords[1];
-      });
-      const lngs = filteredLanguageRanges.map((f) => {
-        const coords = f.geometry.type === 'Polygon'
-          ? f.geometry.coordinates[0][0]
-          : f.geometry.coordinates[0][0][0];
-        return coords[0];
-      });
-
-      const avgLat = lats.reduce((a, b) => a + b, 0) / lats.length;
-      const avgLng = lngs.reduce((a, b) => a + b, 0) / lngs.length;
-
-      return [avgLat, avgLng];
-    }
-    return [20, 0]; // Default world view
-  }, [filteredLanguageRanges]);
+  const initialCenter: [number, number] = [20, 0];
 
   const [drawnCount, setDrawnCount] = useState<number | null>(null);
 
@@ -1281,17 +1249,6 @@ export function EnhancedLanguageMapView({
     Array.from(layerState.activeLayers).length,
     [layerState.activeLayers]
   );
-
-  if (isLoadingAnyLayer) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-lg" role="status" aria-label="Loading map data">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" aria-hidden="true" />
-          <p className="text-sm text-gray-600">Loading map data...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div
@@ -1359,6 +1316,7 @@ export function EnhancedLanguageMapView({
         {/* Language Range Polygons Layer (expanded dataset) */}
         {isLayerVisible('language-range-polygons') && filteredLanguageRangePolygons.length > 0 && (
           <LanguageRangeLayer
+            published
             features={filteredLanguageRangePolygons}
             opacity={getLayerConfig('language-range-polygons')?.opacity || 0.5}
             onFeatureClick={(id) => handleFeatureClick(id, 'language-range')}
@@ -2000,6 +1958,15 @@ export function EnhancedLanguageMapView({
         onDismissNarration={dismissNarration}
       />
 
+      {isLoadingAnyLayer && (
+        <div
+          role="status"
+          className="absolute bottom-24 left-1/2 z-[1001] flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        >
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Loading map data...
+        </div>
+      )}
       <MapDataNotice layers={layerQueries} drawn={drawnCount} year={displayYear} />
 
       {/* Loading indicator for time changes */}

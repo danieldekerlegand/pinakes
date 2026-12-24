@@ -9,7 +9,7 @@ test("a layer that cannot be read says so, and loads on a second try", async ({ 
   await page.route(RANGES, (route) => (broken ? route.fulfill({ status: 500, body: "{}" }) : route.fallback()));
   await page.goto("/?view=map&layers=language-ranges&year=100");
 
-  const notice = page.getByRole("alert").filter({ hasText: "Could not load Language Ranges." });
+  const notice = page.getByRole("alert").filter({ hasText: "Could not load Approximate Language Ranges." });
   await expect(notice).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(marks)).toHaveCount(0);
 

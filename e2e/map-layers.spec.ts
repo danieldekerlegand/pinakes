@@ -19,6 +19,7 @@ for (const { id, name } of DEFAULT_LAYER_CONFIGS) {
 /** Which response holds each feature type, and the layer that draws it. */
 const PANELS: [type: string, layer: string, endpoint: string][] = [
   ["language-range", "language-ranges", "/api/map/language-ranges"],
+  ["language-range", "language-range-polygons", "/api/map/language-range-polygons"],
   ["archaeological-site", "archaeological-sites", "/api/map/archaeological-sites"],
   ["archaeological-culture", "archaeological-cultures", "/api/map/archaeological-cultures"],
   ["civilization", "civilizations", "/api/map/civilizations"],
@@ -39,7 +40,7 @@ const PANELS: [type: string, layer: string, endpoint: string][] = [
 ];
 
 for (const [type, layer, endpoint] of PANELS) {
-  test(`the ${type} panel describes a real record`, async ({ page, request }) => {
+  test(`the ${type} panel on ${layer} describes a real record`, async ({ page, request }) => {
     const body = await (await request.get(endpoint)).json();
     const records = Object.values(body).find(Array.isArray) as any[];
     // Kinship systems take their place from their languages.

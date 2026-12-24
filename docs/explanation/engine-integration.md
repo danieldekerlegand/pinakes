@@ -74,7 +74,7 @@ data-layer-convergence work (US-001…US-008) closed each gap; the code lives un
 | Layer | pinakes-engine | pinakes today | Status |
 |---|---|---|---|
 | **Identity** | `csid` derived from Wikidata QID + reconciliation cascade (`wikidata_qid → getty_id → language code → normalized(name,type,region) → fuzzy`) | `id`, `iso639_1`, `iso639_2` on languages; opaque ids elsewhere; **no QIDs** | **DONE** — csid QID-anchored `cs:<node-type>:<QID>` when a row carries a `wikidata_qid`, else `cs:<node-type>:<pinakes-id>` (US-005); `pinakes_id` kept as round-trip alias; reconciliation keys (ISO codes; normalized name/type/region) emitted by `scripts/reconciliation-report.ts`. |
-| **Entity schema** | `nodes/<type>.tsv`, typed Neo4j headers (`csid:ID`, `:LABEL`) | 58 domain TSVs (`languages.tsv`, `archaeological-cultures.tsv`, …) | **DONE** — every one of the 57 `data/source/lexicons/*.tsv` mapped to a canonical node/edge type (or `attribute`/`excluded`) in `contracts/lexicon-mapping.json` (US-002); export writes `nodes/<node-type>.tsv` (US-004). |
+| **Entity schema** | `nodes/<type>.tsv`, typed Neo4j headers (`csid:ID`, `:LABEL`) | 58 domain TSVs (`languages.tsv`, `archaeological-cultures.tsv`, …) | **DONE** — every one of the 58 `data/source/lexicons/*.tsv` mapped to a canonical node/edge type (or `attribute`/`excluded`) in `contracts/lexicon-mapping.json` (US-002); export writes `nodes/<node-type>.tsv` (US-004). |
 | **Edges** | `edges/<type>.tsv` (`:START_ID`,`:END_ID`,`:TYPE`,`time_start:int`,`confidence:float`) | `cultural-lineages.tsv` = `source_id,target_id,relationship_type,time_start,time_end,confidence,evidence_types,sources`; archaeological cultures carry `predecessor/successor_culture_ids`; families carry `parent_id`; languages carry `family_id`/`parent_language_id` | **DONE** — `scripts/lib/canonical-edges.ts` extracts edges from the whole-file edge tables **and** embedded FK columns; export writes `edges/<edge-type>.tsv` (US-003/US-004). |
 | **Provenance** | every row: `source,source_url,source_query,retrieved_at,confidence` | `confidence` + `sources` on lineages/cultures only | **DONE** — all four provenance columns stamped on **every** node and edge; `source="pinakes"`; citations preserved in `source_query`; URLs never fabricated; per-type coverage in the export manifest (US-006). |
 | **Store / correlation** | Wikibase is authoritative; Neo4j (graph) and DuckDB (analytics) are disposable derived read-indexes; Datalog (`.pl`/`.dl`) is inference | in-memory TS (`cross-domain-correlation.ts`, `genetic-linguistic-correlation.ts`, relationship scoring) | **Rebuild path** — `rebuild-indexes` projects a Wikibase snapshot; API reads indexes and never writes them. CPU-domain compute stays TS. |
@@ -164,7 +164,7 @@ The data-layer-convergence PRD delivered these artifacts. Each is specified in a
 
 | Story | Capability | Code | Spec |
 |---|---|---|---|
-| US-001 | Canonical node/edge schema (17 node types, 14 edge types), identity + provenance columns | `contracts/canonical-schema.json` (+ `.ts` types/validators) | §1–§5 |
+| US-001 | Canonical node/edge schema (21 node types, 21 edge types), identity + provenance columns | `contracts/canonical-schema.json` (+ `.ts` types/validators) | §1–§5 |
 | US-002 | Mapping of all 58 `data/source/lexicons/*.tsv` → canonical node/edge type, per-column disposition | `contracts/lexicon-mapping.json` (+ `.ts`) | §6 |
 | US-003 | Edge extraction from whole-file edge tables + embedded FK columns | `scripts/lib/canonical-edges.ts` | §6.4 |
 | US-004 | Export lexicons to canonical `nodes/*.tsv` + `edges/*.tsv` (idempotent, import-clean) | `scripts/export-for-engine.ts` | §7 |
@@ -173,8 +173,8 @@ The data-layer-convergence PRD delivered these artifacts. Each is specified in a
 | US-007 | Bidirectional write-back (graph → lexicons), conflict-safe, ambiguous-id-safe | `scripts/import-from-engine.ts` | §9 |
 | US-008 | Network-free QA gate: id-overlap, unreconciled rate, provenance, **schema-drift hard-fail** | `scripts/convergence-qa.ts` | §10 |
 
-**Live snapshot** (committed): the export produces **6,835 nodes** across 17 node types and
-**5,836 edges** across 8 edge types — see [`docs/reference/engine-export-manifest.json`](../reference/engine-export-manifest.json)
+**Live snapshot** (committed): the export produces **19,055 nodes** across 17 node types and
+**17,532 edges** across 8 edge types — see [`docs/reference/engine-export-manifest.json`](../reference/engine-export-manifest.json)
 and [`docs/reference/reconciliation-report.json`](../reference/reconciliation-report.json). The `build/corpus/`
 tree itself is gitignored (regenerate with the CLIs below).
 

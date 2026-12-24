@@ -38,6 +38,7 @@ interface CorrelationEntry {
 }
 
 interface CorrelationResult {
+  relationshipType: RelationshipType;
   domainA: DomainType;
   domainB: DomainType;
   correlations: CorrelationEntry[];
@@ -74,6 +75,17 @@ const DOMAINS: { value: DomainType; label: string; color: string }[] = [
   { value: "haplogroup", label: "Haplogroup", color: "#10b981" },
   { value: "civilization", label: "Civilization", color: "#ef4444" },
 ];
+
+/** More links than this and the diagram's labels stop being readable. */
+const DRAWN_LINKS = 30;
+
+const SCORE_MEANING: Record<RelationshipType, string> = {
+  "co-occurrence": "The percentage is the share of their languages that both have in common.",
+  "temporal-correlation":
+    "The percentage is how much of the longer span the two share, plus 5 points for each shared language.",
+  "geographic-overlap":
+    "The percentage falls from 100 at the same spot to 0 at 2,000 km. A shared region counts as at least 50, and each shared language adds 5.",
+};
 
 const RELATIONSHIP_TYPES: {
   value: RelationshipType;
@@ -127,7 +139,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
         });
         if (res.ok) {
           const data = await res.json();
-          setResult(data);
+          setResult({ ...data, relationshipType: rel });
         }
       } finally {
         setLoading(false);
@@ -159,7 +171,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
     const nodeSet = new Map<string, { name: string; domain: DomainType }>();
     const linkMap = new Map<string, number>();
 
-    for (const c of result.correlations.slice(0, 30)) {
+    for (const c of result.correlations.slice(0, DRAWN_LINKS)) {
       const aKey = `${c.entityA.domain}:${c.entityA.id}`;
       const bKey = `${c.entityB.domain}:${c.entityB.id}`;
       nodeSet.set(aKey, { name: c.entityA.name, domain: c.entityA.domain });
@@ -617,6 +629,11 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
               {/* Summary */}
               <div className="px-6 py-3 bg-white border-b">
                 <p className="text-sm text-gray-600">{result.summary}</p>
+                <p className="mt-1 text-sm text-gray-600">
+                  {SCORE_MEANING[result.relationshipType]}
+                  {result.correlations.length > DRAWN_LINKS &&
+                    ` The Sankey draws the top ${DRAWN_LINKS}; the list has all ${result.correlations.length}.`}
+                </p>
               </div>
 
               {/* View toggle */}
@@ -683,7 +700,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                   Top Correlations ({result.correlations.length})
                 </h3>
                 <div className="space-y-2 max-h-96 overflow-y-auto">
-                  {result.correlations.slice(0, 25).map((c, i) => (
+                  {result.correlations.map((c, i) => (
                     <Card
                       key={i}
                       className={`p-3 cursor-pointer transition-colors ${

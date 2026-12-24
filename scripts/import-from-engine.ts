@@ -265,6 +265,9 @@ function reverseColumnMap(file: string, headers: string[]): Map<string, { column
   return map;
 }
 
+/** The `source` the engine's `llm-generate` adapter stamps on its rows. */
+const MODEL_SOURCE = "llm-generated";
+
 /**
  * Build the write-back from a canonical export directory and a lexicons directory.
  * Pure (returns edited in-memory files + a report); {@link writeWriteBack} does the
@@ -365,6 +368,8 @@ export function buildWriteBack(
         nodesMatched += 1;
       }
       const incomingSource = cell(canonRow, sourceFieldIdx);
+      // Model output enters the corpus only as a draft a person has reviewed.
+      if (incomingSource.includes(MODEL_SOURCE)) continue;
 
       for (const [field, { column, idx: lexIdx }] of reverse) {
         const canonIdx = fieldIdx.get(field) ?? -1;
