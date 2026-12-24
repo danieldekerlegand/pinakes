@@ -17,7 +17,7 @@ Three consequences of counting that way, all of them reproduced:
   than a 500 — the opposite of `lexicons/storage.py`'s "a missing required column
   is an error".
 * **`languages.tsv` gets a second pass** for the coverage triple, and its column
-  reads are `indexOf`-optional: a corpus that lost `writingSystem` reports zero
+  reads are `indexOf`-optional: a corpus that lost `writing_system` reports zero
   writing systems, not a failure.
 
 The catalog is a literal list in source, and `deities`/`myth-motifs` appear
@@ -136,8 +136,8 @@ def language_coverage(lexicons: Path) -> dict[str, int]:
     header = lines[0].split("\t")
     latitude = header.index("latitude") if "latitude" in header else -1
     longitude = header.index("longitude") if "longitude" in header else -1
-    origin = header.index("originYear") if "originYear" in header else -1
-    writing = header.index("writingSystem") if "writingSystem" in header else -1
+    origin = header.index("time_origin") if "time_origin" in header else -1
+    writing = header.index("writing_system") if "writing_system" in header else -1
 
     def filled(columns: list[str], index: int) -> bool:
         """``cols[idx]?.trim()`` — a short row is `undefined`, which is falsy."""

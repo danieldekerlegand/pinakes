@@ -5,6 +5,7 @@ import type { CultureProfile } from "@contracts/types";
 import {
   buildCultureProfileReportHtml,
   REPORT_CSS,
+  type ReportSocioCulturalSummary,
 } from "@/lib/culture-profile-report";
 
 interface EntityMedia {
@@ -16,6 +17,15 @@ interface EntityMedia {
     attribution?: string;
     primary?: boolean;
   }>;
+}
+
+type Named = { id: string; name?: string };
+
+/** The records a profile names by id alone, from the list each is served in. */
+async function namedRecords(path: string, key: string): Promise<Map<string, string>> {
+  const res = await fetch(`/api/${path}`);
+  const rows: Named[] = res.ok ? (await res.json())[key] ?? [] : [];
+  return new Map(rows.map((row) => [row.id, row.name ?? row.id]));
 }
 
 export default function CultureProfileReportPage() {
@@ -44,16 +54,50 @@ export default function CultureProfileReportPage() {
     },
   });
 
+  const { data: names, isLoading: namesLoading } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[] }>({
+    queryKey: ["/api/culture-profiles", cultureId, "socio-cultural"],
+    enabled: !!profile,
+    queryFn: async () => {
+      const [res, art, music, architecture, literature, cuisines, settlements] = await Promise.all([
+        fetch(`/api/culture-profiles/${cultureId}/socio-cultural`),
+        namedRecords("art-traditions", "traditions"),
+        namedRecords("music-traditions", "traditions"),
+        namedRecords("architectural-styles", "styles"),
+        namedRecords("literary-traditions", "traditions"),
+        namedRecords("cuisines", "cuisines"),
+        namedRecords("settlements", "settlements"),
+      ]);
+      const served: ReportSocioCulturalSummary = res.ok ? await res.json() : {};
+      const named = (names: Map<string, string>, ids?: string[]) =>
+        (ids ?? []).map((id) => ({ id, name: names.get(id) }));
+      const cuisine = profile!.associatedCuisineId;
+      return {
+        summary: {
+          languages: served.languages,
+          religions: served.religions,
+          writingSystems: served.writingSystems,
+          artTraditions: named(art, profile!.associatedArtTraditionIds),
+          musicTraditions: named(music, profile!.associatedMusicTraditionIds),
+          architecturalStyles: named(architecture, profile!.associatedArchitecturalStyleIds),
+          literaryTraditions: named(literature, profile!.associatedLiteraryTraditionIds),
+          cuisine: cuisine ? { id: cuisine, name: cuisines.get(cuisine) } : null,
+        },
+        places: (profile!.notableSettlements ?? []).map((id) => settlements.get(id) ?? id),
+      };
+    },
+  });
+
   const reportHtml = useMemo(() => {
     if (!profile) return "";
     const origin =
       typeof window !== "undefined" ? window.location.origin : "";
     return buildCultureProfileReportHtml({
-      profile,
+      profile: names ? { ...profile, notableSettlements: names.places } : profile,
       media: mediaResponse?.assets,
+      socioCultural: names?.summary,
       shareUrl: `${origin}/culture-profile/${profile.id}/report`,
     });
-  }, [profile, mediaResponse]);
+  }, [profile, mediaResponse, names]);
 
   useEffect(() => {
     if (profile) {
@@ -69,7 +113,7 @@ export default function CultureProfileReportPage() {
     );
   }
 
-  if (isLoading) {
+  if (isLoading || namesLoading) {
     return (
       <div className="p-8 text-center text-gray-600" data-testid="report-loading">
         Loading culture profile report...

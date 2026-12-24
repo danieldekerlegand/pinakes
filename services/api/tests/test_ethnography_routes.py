@@ -66,6 +66,7 @@ def test_ingredient_origins_serve_every_row_in_the_shape_the_client_reads(
         "sources",
         "sourceUrl",
         "license",
+        "confidence",
     }
     chinese = unbuilt_client.get("/api/ingredient-origins?cuisineId=chinese").json()
     assert chinese["count"] == 3
@@ -97,6 +98,7 @@ def test_cooking_techniques_serve_every_row_in_the_shape_the_client_reads(
         "sources": [],
         "sourceUrl": None,
         "license": "unknown",
+        "confidence": None,
     }
     assert sum(t["coordinates"] is not None for t in body["cookingTechniques"]) == 42
     chinese = unbuilt_client.get("/api/cooking-techniques?cuisineId=chinese").json()

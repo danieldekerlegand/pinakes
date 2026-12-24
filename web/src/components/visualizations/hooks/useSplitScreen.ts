@@ -49,6 +49,12 @@ export function yearsFrom(prev: SplitScreenState, currentYear: number, minYear: 
   return { leftYear, rightYear };
 }
 
+/** Both sides open with what the map was showing, or with civilizations if that cannot be compared. */
+export function sidesFrom(shown: ComparisonLayerType[]) {
+  const layers: ComparisonLayerType[] = shown.length > 0 ? shown : ['civilizations'];
+  return { leftLayers: new Set(layers), rightLayers: new Set(layers) };
+}
+
 interface UseSplitScreenReturn {
   state: SplitScreenState;
   activate: (mode?: ComparisonMode) => void;
@@ -73,6 +79,8 @@ export function useSplitScreen(
   currentYear: number = 2024,
   minYear: number = -3000,
   maxYear: number = 2024,
+  /** The comparable layers on the map now: opening starts both sides with them. */
+  shownLayers: ComparisonLayerType[] = [],
 ): UseSplitScreenReturn {
   const [state, setState] = useState<SplitScreenState>({
     ...DEFAULT_SPLIT_STATE,
@@ -109,10 +117,11 @@ export function useSplitScreen(
         isActive: true,
         mode,
         ...yearsFrom(prev, currentYear, minYear, maxYear),
+        ...sidesFrom(shownLayers),
         blinkShowingLeft: true,
       }));
     },
-    [currentYear, minYear, maxYear],
+    [currentYear, minYear, maxYear, shownLayers],
   );
 
   const deactivate = useCallback(() => {
@@ -124,9 +133,9 @@ export function useSplitScreen(
       if (prev.isActive) {
         return { ...prev, isActive: false, blinkShowingLeft: true };
       }
-      return { ...prev, isActive: true, blinkShowingLeft: true, ...yearsFrom(prev, currentYear, minYear, maxYear) };
+      return { ...prev, isActive: true, blinkShowingLeft: true, ...yearsFrom(prev, currentYear, minYear, maxYear), ...sidesFrom(shownLayers) };
     });
-  }, [currentYear, minYear, maxYear]);
+  }, [currentYear, minYear, maxYear, shownLayers]);
 
   const setMode = useCallback((mode: ComparisonMode) => {
     setState((prev) => ({ ...prev, mode, blinkShowingLeft: true }));

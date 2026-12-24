@@ -750,8 +750,10 @@ def test_an_ingredient_without_an_origin_is_not_placed_at_zero_zero() -> None:
         "sources": [],
         "sourceUrl": None,
         "license": "CC0-1.0",
+        "confidence": None,
     }
     assert by_id["yeast"]["coordinates"] is None
+    assert by_id["yeast"]["confidence"] == 0.8
     assert by_id["yeast"]["sourceUrl"].startswith("http://www.wikidata.org/")
 
 

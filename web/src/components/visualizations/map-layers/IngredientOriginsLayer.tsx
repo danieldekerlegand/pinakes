@@ -16,6 +16,7 @@ export interface IngredientOriginFeature {
   description: string;
   sources: string[];
   sourceUrl: string | null;
+  confidence: number | null;
   license: string | null;
 }
 

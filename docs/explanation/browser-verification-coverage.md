@@ -1,6 +1,6 @@
 # Browser-verification coverage — the atlas UI against the populated graph
 
-> **Status:** Current · **Updated:** 2026-08-14 · **Owner:** pinakes
+> **Status:** Current · **Updated:** 2026-12-24 · **Owner:** pinakes
 
 **What this closes.** ROADMAP [Phase A](../../ROADMAP.md#phase-a--real-data-production-hardening)
 row 1 / [`prd-pinakes-deep-history-roadmap.md`](roadmap/prd-pinakes-deep-history-roadmap.md)
@@ -100,32 +100,19 @@ Full text in [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md) → *"What is deliberately N
 | `/explore`'s Sankey/Chord tiles | they render `PlaceholderRenderer` — an icon and a caption. Asserting on them would file placeholder text as flow-diagram coverage |
 | `drag_sort` / `map_click` quiz answering | `quiz.spec.ts` verifies both types **render**; answering them is HTML5 drag-and-drop and a Leaflet coordinate click — interaction-shaped, not data-shaped, and the scoring they feed is unit-covered on both sides |
 
-### Not yet browser-covered — outside this tasklist's scope
+### The surfaces that were unit-tested only
 
-`chief/100` US-3 enumerated the surfaces it would cover; these were never in it. They remain
-**unit-tested only**, and each is an honest gap in Phase A's *"confirm the unit-test-gated UI
-works with real data"*, not a claim of coverage. None is known-broken — none has been driven in
-a browser against real data, which is a different statement.
+Until 2026-12-24 nineteen surfaces had no browser test. `e2e/surfaces.spec.ts` now opens each
+of them, and `map-data-notice.spec.ts` (3D map) and `ai-review.spec.ts` cover the other two.
+Most tests compare the page with what the service returned. These check less than that:
 
-| Surface | Route / view | Status |
-|---|---|---|
-| Family tree · Network · Timeline | `?view=tree` / `network` / `timeline` | unit-tested only |
-| 3D map | `?view=map-3d` | unit-tested only (distinct from `/immersive`, which **is** covered) |
-| Contribute | `?view=contribute` | unit-tested only — writes to the contribution pipeline |
-| Data Overview | `?panel=data-overview` | unit-tested only — the in-app `/api/data-quality` surface this file reads from the API side |
-| Text analyzer · Word comparison · Linguistic distance | `?panel=text-analyzer` / `comparison` / `distance` | unit-tested only |
-| Phonology (IPA) · Grammar · Writing systems · Verb paradigms | the Specialist panels | unit-tested only |
-| Mesopotamia showcase | `/mesopotamia` | unit-tested only |
-| Civilization timeline | `/civilization-timeline` | unit-tested only |
-| Endangered-language dashboard | `/endangered-languages` | unit-tested only |
-| Collections + share view | `/collections`, `/shared/collection/:token` | unit-tested only |
-| Stable entity URLs | `/entity/:domain/:id` | unit-tested only |
-| Culture-profile report | `/culture-profile/:id/report` | unit-tested only |
-| Embed view | `/embed` | unit-tested only |
-| Advanced tools | `/advanced-tools` | unit-tested only |
-| Hypothesis & site-location generation | `/hypotheses` | unit-tested only |
-| Scraper dashboard · AI review queue | `/scraper`, `/ai-review` | unit-tested only — operator surfaces, and the AI paths need live model credentials |
-| Living dataset / DOI snapshots | `/living-dataset` | unit-tested only; the first real DOI snapshot is Phase A `chief/102` |
+| Surface | What its test leaves out |
+|---|---|
+| Timeline, network | that marks are drawn, not which; their labels print over each other (`ui-timeline-labels`) |
+| Text analyzer | that the analysis is answered, not its figures |
+| Contribute, advanced tools | that the form opens; nothing is submitted, and a query needs the graph |
+| Shared collection | not opened; only making a collection is tested |
+| Scraper | counts only; no job is started |
 
 ## What the browser run actually caught
 

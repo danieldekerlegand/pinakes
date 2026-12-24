@@ -689,17 +689,6 @@ export function TopographicMapView({
     drawn = deckLayers.reduce((sum, layer) => sum + countInView(layer?.props.data, { west, south, east, north }), 0);
   }
 
-  if (isLoadingAnyLayer) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-lg">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm text-gray-600">Loading 3D map data...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div
       ref={containerRef}
@@ -719,6 +708,15 @@ export function TopographicMapView({
         />
       </DeckGL>
 
+      {isLoadingAnyLayer && (
+        <div
+          role="status"
+          className="absolute bottom-24 left-1/2 z-[1001] flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        >
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Loading map data...
+        </div>
+      )}
       <MapDataNotice
         layers={layerQueries}
         drawn={drawn}

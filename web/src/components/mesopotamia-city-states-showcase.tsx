@@ -182,6 +182,14 @@ export default function MesopotamiaCityStatesShowcase({
     return { min: Math.min(...years) - 200, max: Math.max(...years) + 200 };
   }, [mesopotamianEvents]);
 
+  // Cities are older than the empires, so their dots have a scale of their own.
+  const foundingRange = useMemo(() => {
+    const years = uniqueSettlements.flatMap((s) => s.foundedYear ?? []);
+    return years.length ? { min: Math.min(...years), max: Math.max(...years) } : { min: 0, max: 1 };
+  }, [uniqueSettlements]);
+  const foundingToPercent = (year: number) =>
+    ((year - foundingRange.min) / Math.max(1, foundingRange.max - foundingRange.min)) * 98;
+
   const yearToPercent = (year: number) => {
     const range = timelineRange.max - timelineRange.min;
     return ((year - timelineRange.min) / range) * 100;
@@ -417,7 +425,6 @@ export default function MesopotamiaCityStatesShowcase({
               </h3>
               <div className="space-y-1">
                 {uniqueSettlements.slice(0, 30).map((s) => {
-                  const left = yearToPercent(s.foundedYear ?? -3500);
                   const color =
                     SETTLEMENT_TYPE_COLORS[s.type] ?? "#6b7280";
 
@@ -428,10 +435,10 @@ export default function MesopotamiaCityStatesShowcase({
                       </div>
                       <div className="flex-1 relative h-5">
                         <div className="absolute inset-0 bg-gray-50 rounded" />
-                        <button
+                        {s.foundedYear != null && <button
                           className="absolute h-3 w-3 rounded-full top-1 hover:scale-125 transition-transform cursor-pointer"
                           style={{
-                            left: `${Math.max(0, Math.min(left, 98))}%`,
+                            left: `${foundingToPercent(s.foundedYear)}%`,
                             backgroundColor: color,
                           }}
                           title={`${s.name} — founded ${formatYear(s.foundedYear)}`}
@@ -440,7 +447,7 @@ export default function MesopotamiaCityStatesShowcase({
                               expandedSettlement === s.id ? null : s.id
                             )
                           }
-                        />
+                        />}
                       </div>
                       <div className="w-24 text-xs text-gray-500 flex-shrink-0">
                         {formatYear(s.foundedYear)}

@@ -115,7 +115,7 @@ import type { MapFeatureType } from '../../lib/visualization/map-accessibility';
 import type { NavigableFeature } from '../../lib/visualization/map-feature-traversal';
 import { TerritorialShadingProvider } from './map-layers/TerritorialShadingProvider';
 import type { TerritorialFillType } from '../../lib/visualization/territorial-shading';
-import { isComparisonLayer, useSplitScreen, type ComparisonLayerType } from './hooks/useSplitScreen';
+import { ALL_COMPARISON_LAYERS, COMPARISON_LAYER_LABELS, formatYear, isComparisonLayer, useSplitScreen, type ComparisonLayerType } from './hooks/useSplitScreen';
 import { useMapBookmarks } from './hooks/useMapBookmarks';
 import type { MapViewState } from './hooks/useMapBookmarks';
 import { BookmarkPanel } from './map-layers/BookmarkPanel';
@@ -298,7 +298,8 @@ export function EnhancedLanguageMapView({
   const a11y = useMapAccessibility();
 
   // Split-screen comparison
-  const splitScreen = useSplitScreen(currentYear, timeState.minYear, timeState.maxYear);
+  const comparable = useMemo(() => ALL_COMPARISON_LAYERS.filter(isLayerOn), [isLayerOn]);
+  const splitScreen = useSplitScreen(currentYear, timeState.minYear, timeState.maxYear, comparable);
   const comparison = splitScreen.state.isActive ? splitScreen.state : null;
   // While two years are compared, each side has its own switches for the layers they share.
   const isLayerVisible = useCallback(
@@ -1244,7 +1245,19 @@ export function EnhancedLanguageMapView({
     ['cooking-techniques', loadingCookingTechniques, failedCookingTechniques, retryCookingTechniques],
     ['urheimat-hypotheses', loadingUrheimat, failedUrheimat, retryUrheimat],
     ['density-heatmap', false, false, () => undefined],
-  ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
+  ] satisfies LayerQuery[]).filter(([id]) => (isComparisonLayer(id) ? isLayerNeeded(id) : isLayerVisible(id)));
+  /** Why a side of the comparison is blank, or null while it has something or is loading. */
+  const emptySide = (layers: Set<ComparisonLayerType>, year: number) => {
+    if (layers.size === 0) return 'No layer is on for this side.';
+    if (layerQueries.some(([id, loading, failed]) => isComparisonLayer(id) && layers.has(id) && (loading || failed))) return null;
+    const recorded = {
+      'civilizations': allCivilizations,
+      'language-ranges': allLanguageRanges,
+      'language-range-polygons': allLanguageRangePolygons,
+    };
+    if ([...layers].some((id) => filterGeoJSONByTime<CivilizationFeature | LanguageRangeFeature>(recorded[id], year).length > 0)) return null;
+    return `No ${[...layers].map((id) => COMPARISON_LAYER_LABELS[id].toLowerCase()).join(' or ')} recorded for ${formatYear(year)}.`;
+  };
   // A refetch after a pan or zoom counts too: the new area is blank until it lands.
   const isLoadingAnyLayer =
     useIsFetching({ predicate: ({ queryKey }) => String(queryKey[0]).startsWith('/api/map/') }) > 0 ||
@@ -1278,7 +1291,9 @@ export function EnhancedLanguageMapView({
       {/* Screen reader summary (visually hidden) */}
       <div className="sr-only" aria-live="polite">
         {visibleLayerCount} layers active, {drawnCount ?? 0} markers and shapes drawn.
-        Current year: {currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}.
+        {comparison
+          ? `Comparing ${formatYear(comparison.leftYear)} with ${formatYear(comparison.rightYear)}.`
+          : `Current year: ${formatYear(currentYear)}.`}{' '}
         Press question mark for keyboard shortcuts.
       </div>
 
@@ -1644,6 +1659,8 @@ export function EnhancedLanguageMapView({
             prepare={prepareTerritories}
             opacityOf={(layer) => getLayerConfig(layer)?.opacity || 0.5}
             onFeatureClick={handleFeatureClick}
+            fillType={territorialFillType}
+            selectedIn={selectedIn}
           />
         )}
 
@@ -1652,7 +1669,7 @@ export function EnhancedLanguageMapView({
 
         {/* Map Context Menu (right-click "What was here?") */}
         <MapContextMenu
-          currentYear={displayYear}
+          yearAt={(x) => (comparison?.mode === 'swipe' && x > comparison.dividerPosition / 100 ? comparison.rightYear : displayYear)}
           onFeatureSelect={handleFeatureClick}
         />
       </MapContainer>
@@ -1694,6 +1711,8 @@ export function EnhancedLanguageMapView({
         dividerPosition={splitScreen.state.dividerPosition}
         blinkInterval={splitScreen.state.blinkInterval}
         blinkShowingLeft={splitScreen.state.blinkShowingLeft}
+        emptyLeft={comparison && emptySide(comparison.leftLayers, comparison.leftYear)}
+        emptyRight={comparison && emptySide(comparison.rightLayers, comparison.rightYear)}
         minYear={timeState.minYear}
         maxYear={timeState.maxYear}
         onToggle={splitScreen.toggle}
@@ -1954,8 +1973,8 @@ export function EnhancedLanguageMapView({
         {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
       </Button>
 
-      {/* Time Slider */}
-      <TimeSlider
+      {/* Time Slider: a comparison has two years and its own controls for them */}
+      {!comparison && <TimeSlider
         currentYear={currentYear}
         minYear={timeState.minYear}
         maxYear={timeState.maxYear}
@@ -1973,7 +1992,7 @@ export function EnhancedLanguageMapView({
         onJumpToStart={jumpToStart}
         onJumpToEnd={jumpToEnd}
         onDismissNarration={dismissNarration}
-      />
+      />}
 
       {isLoadingAnyLayer && (
         <div
@@ -1984,7 +2003,7 @@ export function EnhancedLanguageMapView({
           Loading map data...
         </div>
       )}
-      <MapDataNotice layers={layerQueries} drawn={drawnCount} year={displayYear} />
+      <MapDataNotice layers={layerQueries} drawn={comparison ? null : drawnCount} year={displayYear} />
 
       {/* Loading indicator for time changes */}
       {isPlaying && (

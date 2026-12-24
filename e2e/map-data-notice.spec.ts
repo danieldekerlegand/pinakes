@@ -147,3 +147,21 @@ test("an address naming no known layer opens the usual map", async ({ page }) =>
   await page.goto("/?view=map&layers=bogus&year=2020");
   await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
 });
+
+test("the 3D map stays while a layer loads", async ({ page }) => {
+  await page.route("**/api/map/language-ranges*", async (route) => {
+    await new Promise((done) => setTimeout(done, 2000));
+    await route.continue();
+  });
+  await page.goto("/?view=map-3d&layers=civilizations&year=1000");
+  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
+  const canvas = page.locator("#deckgl-overlay");
+  await canvas.evaluate((el) => (el.dataset.kept = "yes"));
+  await page.getByRole("button", { name: "Layers" }).click();
+  await page.getByText("Approximate Language Ranges", { exact: true }).click();
+  await expect(page.getByText("Loading map data...")).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-kept", "yes");
+  await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
+  await expect(canvas).toHaveAttribute("data-kept", "yes");
+});

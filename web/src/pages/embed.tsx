@@ -135,7 +135,9 @@ function EmbedContent() {
 export default function EmbedPage() {
   return (
     <VisualizationProvider>
-      <EmbedContent />
+      <div className="h-screen w-full">
+        <EmbedContent />
+      </div>
     </VisualizationProvider>
   );
 }

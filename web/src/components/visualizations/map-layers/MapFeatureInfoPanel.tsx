@@ -163,7 +163,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function SourcesList({ sources, url, license }: { sources?: string[]; url?: string | null; license?: string | null }) {
+function SourcesList({ sources, url, license, confidence }: { sources?: string[]; url?: string | null; license?: string | null; confidence?: number | null }) {
   if (!sources?.length && !url && !license) return null;
   return (
     <Section title="Sources">
@@ -179,6 +179,9 @@ function SourcesList({ sources, url, license }: { sources?: string[]; url?: stri
           {license && (url || !sources?.length) && ' · '}
           {license === 'unknown' ? 'Licence unknown' : license}
         </p>
+      )}
+      {confidence != null && (
+        <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">Confidence {Math.round(confidence * 100)}%</p>
       )}
     </Section>
   );
@@ -591,7 +594,7 @@ function IngredientOriginDetail({ feature, onClose }: { feature: IngredientOrigi
         {p.cuisineId && <InfoRow label="Cuisine" value={<span className="capitalize">{p.cuisineId}</span>} />}
         {p.timeOrigin !== null && <InfoRow label="Domesticated" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
-        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} />
+        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} confidence={p.confidence} />
       </DetailDrawerContent>
     </>
   );
@@ -611,8 +614,9 @@ function CookingTechniqueDetail({ feature, onClose }: { feature: CookingTechniqu
       <DetailDrawerContent>
         {p.cuisineId && <InfoRow label="Cuisine" value={<span className="capitalize">{p.cuisineId}</span>} />}
         {p.category && <InfoRow label="Category" value={<span className="capitalize">{p.category}</span>} />}
+        {p.timeOrigin !== null && <InfoRow label="First known" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
-        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} />
+        <SourcesList sources={p.sources} url={p.sourceUrl} license={p.license} confidence={p.confidence} />
       </DetailDrawerContent>
     </>
   );

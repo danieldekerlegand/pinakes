@@ -41,11 +41,15 @@ for (const category of new Set(DATASET_REGISTRY.map((d) => d.category))) {
   });
 }
 
+/** Serbian's grammar, filed under Sora's code: left out until the record is corrected (`tsv.MISCODED_RECORDS`). */
+const LEFT_OUT = new Set(["gram_020"]);
+
 test("each dataset serves every row of the file it names", async ({ request }) => {
   const different: string[] = [];
   for (const { id, endpoint, file } of DATASET_REGISTRY) {
-    const [header, ...lines] = readFileSync(`data/source/lexicons/${file}`, "utf8").split(/\r?\n/).filter((l) => l.trim());
+    const [header, ...all] = readFileSync(`data/source/lexicons/${file}`, "utf8").split(/\r?\n/).filter((l) => l.trim());
     const column = header.split("\t").indexOf("id");
+    const lines = all.filter((l) => !LEFT_OUT.has(l.split("\t")[column]));
     const ids = new Set(lines.map((l) => l.split("\t")[column]));
     const served = recordsOf(id, rowsOf(await (await request.get(endpoint)).json()));
     const strangers = served.filter((r) => !ids.has(r.id));

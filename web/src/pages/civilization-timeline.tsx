@@ -94,6 +94,7 @@ export default function CivilizationTimeline() {
         endYear: props.timePeriod.end,
         metadata: {
           nativeName: props.nativeName,
+          region: inferRegion(props),
           politicalStructure: props.politicalStructure,
           capital: props.capital,
           population: props.population,
@@ -115,7 +116,7 @@ export default function CivilizationTimeline() {
       name: item.name,
       nativeName: meta.nativeName as string | undefined,
       type: 'civilization',
-      region: item.groupName,
+      region: meta.region === 'Other' ? undefined : (meta.region as string),
       timeOrigin: formatYear(item.startYear),
       timeEnd: formatYear(item.endYear),
       politicalStructure: meta.politicalStructure as string | undefined,

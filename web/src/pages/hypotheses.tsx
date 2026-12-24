@@ -23,7 +23,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   type SitePrediction,
   buildUncertaintyCircles,
-  overlayCenter,
+  joinAcrossDateLine,
+  overlayBounds,
 } from "@/lib/hypotheses/site-overlay";
 
 interface SharedTrait {
@@ -76,13 +77,13 @@ export default function HypothesesPage() {
   });
 
   const ancestor = data?.ancestorHypotheses ?? [];
-  const predictions = data?.sitePredictions ?? [];
+  const predictions = useMemo(() => joinAcrossDateLine(data?.sitePredictions ?? []), [data]);
 
   const circles = useMemo(
     () => buildUncertaintyCircles(predictions),
     [predictions],
   );
-  const center = useMemo(() => overlayCenter(predictions), [predictions]);
+  const bounds = useMemo(() => overlayBounds(predictions), [predictions]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6" data-testid="hypotheses-page">
@@ -144,8 +145,8 @@ export default function HypothesesPage() {
           <CardContent className="p-0">
             <div className="h-[420px] w-full overflow-hidden rounded-md" data-testid="prediction-map">
               <MapContainer
-                center={center}
-                zoom={2}
+                key={bounds.join()}
+                bounds={bounds}
                 style={{ height: "100%", width: "100%" }}
                 scrollWheelZoom
                 className="z-0"

@@ -227,7 +227,9 @@ export default function EndangeredLanguagesPage() {
                 <div>
                   <p className="text-2xl font-bold">{pct(data.endangermentRate)}</p>
                   <p className="text-sm text-muted-foreground">
-                    of still-spoken languages are endangered
+                    of the {(data.byCategory.living + data.byCategory.endangered).toLocaleString()}{" "}
+                    spoken languages with a recorded status are endangered.{" "}
+                    {data.byCategory.unknown.toLocaleString()} have none recorded.
                   </p>
                 </div>
               </CardContent>

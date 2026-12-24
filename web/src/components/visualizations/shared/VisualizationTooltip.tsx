@@ -52,6 +52,20 @@ export function VisualizationTooltip({ data, x, y, visible }: VisualizationToolt
               </div>
             )}
 
+            {data.politicalStructure && (
+              <div className="flex justify-between gap-3">
+                <span className="text-gray-500">Political structure:</span>
+                <span className="font-medium">{data.politicalStructure}</span>
+              </div>
+            )}
+
+            {data.capital && (
+              <div className="flex justify-between gap-3">
+                <span className="text-gray-500">Capital:</span>
+                <span className="font-medium">{data.capital}</span>
+              </div>
+            )}
+
             {data.status && (
               <div className="flex justify-between">
                 <span className="text-gray-500">Status:</span>
@@ -91,6 +105,13 @@ export function VisualizationTooltip({ data, x, y, visible }: VisualizationToolt
               <div className="flex justify-between">
                 <span className="text-gray-500">Origin:</span>
                 <span className="font-medium">{data.timeOrigin}</span>
+              </div>
+            )}
+
+            {data.timeEnd && (
+              <div className="flex justify-between gap-3">
+                <span className="text-gray-500">End:</span>
+                <span className="font-medium">{data.timeEnd}</span>
               </div>
             )}
 

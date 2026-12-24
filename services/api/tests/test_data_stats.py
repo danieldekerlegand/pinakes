@@ -70,7 +70,7 @@ def test_a_crlf_header_keeps_its_carriage_return_on_the_last_column(
     universal-newline translation would silently "fix" that and report a column
     node does not find — `families.tsv` is CRLF in the live corpus today."""
     (corpus / "languages.tsv").write_bytes(
-        b"id\tlatitude\tlongitude\toriginYear\twritingSystem\r\n"
+        b"id\tlatitude\tlongitude\ttime_origin\twriting_system\r\n"
         b"fin\t60.2\t24.9\t-1000\tLatin\r\n"
     )
     coverage = data_stats.language_coverage(corpus)
@@ -79,7 +79,7 @@ def test_a_crlf_header_keeps_its_carriage_return_on_the_last_column(
 
 def test_coordinates_need_both_halves(corpus: Path) -> None:
     (corpus / "languages.tsv").write_text(
-        "id\tlatitude\tlongitude\toriginYear\twritingSystem\n"
+        "id\tlatitude\tlongitude\ttime_origin\twriting_system\n"
         "a\t60.2\t24.9\t-1000\tLatin\n"
         "b\t60.2\t\t\t\n"
         "c\t\t24.9\t-500\t\n",
@@ -170,6 +170,6 @@ def test_the_live_language_coverage() -> None:
     # 312 rows leave the place blank and 179 hold 0,0, which is open sea.
     assert data_stats.language_coverage(LIVE_LEXICONS) == {
         "coordinates": 8207,
-        "temporal": 0,
-        "writingSystem": 0,
+        "temporal": 1099,
+        "writingSystem": 922,
     }

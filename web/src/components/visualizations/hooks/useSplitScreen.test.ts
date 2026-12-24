@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { formatYear, ALL_COMPARISON_LAYERS, COMPARISON_LAYER_LABELS,
   yearsFrom,
+  sidesFrom,
 } from './useSplitScreen';
 import type { ComparisonMode, ComparisonLayerType, SplitScreenState } from './useSplitScreen';
 
@@ -347,5 +348,18 @@ describe('yearsFrom', () => {
   it('never opens on the same year twice, or on a later left side', () => {
     expect(yearsFrom(prev, -500, -10000, 2026)).toEqual({ leftYear: -1500, rightYear: -500 });
     expect(yearsFrom(prev, -9800, -10000, 2026)).toEqual({ leftYear: -10000, rightYear: -9800 });
+  });
+});
+
+describe('sidesFrom', () => {
+  it('starts both sides with the layers on the map', () => {
+    const sides = sidesFrom(['language-range-polygons']);
+    expect([...sides.leftLayers]).toEqual(['language-range-polygons']);
+    expect([...sides.rightLayers]).toEqual(['language-range-polygons']);
+    expect(sides.leftLayers).not.toBe(sides.rightLayers);
+  });
+
+  it('starts with civilizations when nothing on the map can be compared', () => {
+    expect([...sidesFrom([]).leftLayers]).toEqual(['civilizations']);
   });
 });

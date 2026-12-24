@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ComponentProps } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 import { Pane, useMap } from 'react-leaflet';
 import { filterGeoJSONByTime } from '../../../lib/visualization/geospatial-transformers';
@@ -23,10 +23,12 @@ interface MapComparisonProps {
   prepare: <F extends CivilizationFeature | LanguageRangeFeature>(features: F[]) => F[];
   opacityOf: (layer: ComparisonLayerType) => number;
   onFeatureClick: (id: string, type: 'civilization' | 'language-range') => void;
+  fillType?: ComponentProps<typeof CivilizationLayer>['fillType'];
+  selectedIn: (type: 'civilization' | 'language-range') => string | null | undefined;
 }
 
 /** The right half of a swipe: the same layers as the left, drawn for the other year. */
-export function MapComparison({ state, civilizations, languageRanges, languageRangePolygons, prepare, opacityOf, onFeatureClick }: MapComparisonProps) {
+export function MapComparison({ state, civilizations, languageRanges, languageRangePolygons, prepare, opacityOf, onFeatureClick, fillType, selectedIn }: MapComparisonProps) {
   const map = useMap();
   const { rightYear, rightLayers, dividerPosition } = state;
 
@@ -49,15 +51,16 @@ export function MapComparison({ state, civilizations, languageRanges, languageRa
     polygons: at('language-range-polygons', languageRangePolygons),
   }), [civilizations, languageRanges, languageRangePolygons, prepare, rightLayers, rightYear]);
 
+  const range = { fillType, selectedFeatureId: selectedIn('language-range') };
   const openRange = (id: string) => onFeatureClick(id, 'language-range');
   return (
     <>
       <Pane name={RIGHT_PANES[0]} style={{ zIndex: 440 }}>
-        <LanguageRangeLayer published features={right.polygons} opacity={opacityOf('language-range-polygons')} onFeatureClick={openRange} />
+        <LanguageRangeLayer {...range} published features={right.polygons} opacity={opacityOf('language-range-polygons')} onFeatureClick={openRange} />
       </Pane>
       <Pane name={RIGHT_PANES[1]} style={{ zIndex: 450 }}>
-        <LanguageRangeLayer features={right.ranges} opacity={opacityOf('language-ranges')} onFeatureClick={openRange} />
-        <CivilizationLayer features={right.civilizations} opacity={opacityOf('civilizations')} onFeatureClick={(id) => onFeatureClick(id, 'civilization')} />
+        <LanguageRangeLayer {...range} features={right.ranges} opacity={opacityOf('language-ranges')} onFeatureClick={openRange} />
+        <CivilizationLayer fillType={fillType} selectedFeatureId={selectedIn('civilization')} features={right.civilizations} opacity={opacityOf('civilizations')} onFeatureClick={(id) => onFeatureClick(id, 'civilization')} />
       </Pane>
     </>
   );
@@ -91,6 +94,8 @@ export function MapComparisonOverlays({
   dividerPosition,
   blinkInterval,
   blinkShowingLeft,
+  emptyLeft,
+  emptyRight,
   minYear,
   maxYear,
   onToggle,
@@ -113,6 +118,9 @@ export function MapComparisonOverlays({
   dividerPosition: number;
   blinkInterval: number;
   blinkShowingLeft: boolean;
+  /** Why a side shows nothing, if it does. */
+  emptyLeft: string | null;
+  emptyRight: string | null;
   minYear: number;
   maxYear: number;
   onToggle: () => void;
@@ -144,6 +152,22 @@ export function MapComparisonOverlays({
           onPositionChange={onDividerPositionChange}
         />
       )}
+
+      {isActive && (mode === 'swipe'
+        ? [[emptyLeft, 0, dividerPosition], [emptyRight, dividerPosition, 100]] as const
+        : [[blinkShowingLeft ? emptyLeft : emptyRight, 0, 100]] as const
+      ).map(([message, from, to]) => message && (
+        <div
+          key={from}
+          role="status"
+          className="pointer-events-none absolute top-1/2 z-[1000] flex justify-center px-4"
+          style={{ left: `${from}%`, width: `${to - from}%` }}
+        >
+          <span className="rounded-lg border bg-white px-3 py-2 text-center text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
+            {message}
+          </span>
+        </div>
+      ))}
 
       {/* Blink mode indicator */}
       {isActive && mode === 'blink' && (

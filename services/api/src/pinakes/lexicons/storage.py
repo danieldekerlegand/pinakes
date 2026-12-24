@@ -1970,6 +1970,7 @@ def load_ingredient_origins(lexicons: Path) -> list[Record]:
     sources_index = tsv.index_of(header, "sources")
     url_index = tsv.index_of(header, "source_url")
     license_index = tsv.index_of(header, "license")
+    confidence_index = tsv.index_of(header, "confidence")
 
     return [
         {
@@ -1985,6 +1986,7 @@ def load_ingredient_origins(lexicons: Path) -> list[Record]:
             "sources": tsv.json_array(row, sources_index),
             "sourceUrl": tsv.text_cell(row, url_index) or None,
             "license": tsv.text_cell(row, license_index) or None,
+            "confidence": tsv.json_cell(row, confidence_index, None),
         }
         for row in rows
     ]
@@ -2011,6 +2013,7 @@ def load_cooking_techniques(lexicons: Path) -> list[Record]:
     sources_index = tsv.index_of(header, "sources")
     url_index = tsv.index_of(header, "source_url")
     license_index = tsv.index_of(header, "license")
+    confidence_index = tsv.index_of(header, "confidence")
 
     return [
         {
@@ -2025,6 +2028,7 @@ def load_cooking_techniques(lexicons: Path) -> list[Record]:
             "sources": tsv.json_array(row, sources_index),
             "sourceUrl": tsv.text_cell(row, url_index) or None,
             "license": tsv.text_cell(row, license_index) or None,
+            "confidence": tsv.json_cell(row, confidence_index, None),
         }
         for row in rows
     ]

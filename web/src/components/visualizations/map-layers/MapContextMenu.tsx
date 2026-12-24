@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import L from 'leaflet';
 import { useMapEvents } from 'react-leaflet';
 import { Search, MapPin, Loader2, X, Globe, Landmark, Swords, Church, Music, UtensilsCrossed, Palette, Package, Pickaxe } from 'lucide-react';
 
@@ -31,18 +32,20 @@ const ENTITY_ICONS: Record<string, React.ReactNode> = {
 };
 
 interface MapContextMenuProps {
-  currentYear: number;
+  /** The year shown at a point, given how far across the map it is (0 to 1). */
+  yearAt: (across: number) => number;
   onFeatureSelect?: (id: string) => void;
 }
 
-export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuProps) {
+export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps) {
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const [clickLatLng, setClickLatLng] = useState<{ lat: number; lng: number } | null>(null);
+  const [year, setYear] = useState(0);
   const [results, setResults] = useState<SpatialSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const resultsRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
 
   useMapEvents({
     contextmenu(e) {
@@ -50,6 +53,7 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
       const containerPoint = e.containerPoint;
       setMenuPosition({ x: containerPoint.x, y: containerPoint.y });
       setClickLatLng({ lat: e.latlng.lat, lng: e.latlng.lng });
+      setYear(yearAt(containerPoint.x / e.target.getSize().x));
       setShowResults(false);
       setResults([]);
     },
@@ -60,6 +64,13 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
       }
     },
   });
+
+  // The map would otherwise take a click in the menu as one on itself, and close it first.
+  const shield = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    L.DomEvent.disableClickPropagation(el);
+    L.DomEvent.disableScrollPropagation(el);
+  }, []);
 
   // Close menu on outside click
   useEffect(() => {
@@ -87,9 +98,7 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
         lng: clickLatLng.lng.toFixed(4),
         radius: '300',
       });
-      if (currentYear) {
-        params.set('year', String(currentYear));
-      }
+      params.set('year', String(year));
       const res = await fetch(`/api/search/spatial?${params}`);
       if (res.ok) {
         const data: SpatialSearchResponse = await res.json();
@@ -100,7 +109,7 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
     } finally {
       setLoading(false);
     }
-  }, [clickLatLng, currentYear]);
+  }, [clickLatLng, year]);
 
   const handleCloseResults = useCallback(() => {
     setShowResults(false);
@@ -119,7 +128,7 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
       {/* Right-click context menu */}
       {menuPosition && (
         <div
-          ref={menuRef}
+          ref={(el) => { menuRef.current = el; shield(el); }}
           className="absolute z-[2000] bg-white rounded-lg shadow-lg border border-gray-200 py-1 min-w-[200px]"
           style={{ left: menuPosition.x, top: menuPosition.y }}
         >
@@ -142,7 +151,7 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
       {/* Results panel */}
       {showResults && (
         <div
-          ref={resultsRef}
+          ref={(el) => { resultsRef.current = el; shield(el); }}
           className="absolute bottom-24 right-4 z-[1500] bg-white rounded-lg shadow-lg border border-gray-200 w-80 max-h-96 overflow-hidden flex flex-col"
         >
           <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100">
@@ -160,7 +169,7 @@ export function MapContextMenu({ currentYear, onFeatureSelect }: MapContextMenuP
           {clickLatLng && (
             <div className="px-3 py-1.5 text-xs text-gray-500 bg-gray-50 border-b border-gray-100">
               {clickLatLng.lat.toFixed(4)}, {clickLatLng.lng.toFixed(4)}
-              {currentYear ? ` · ${currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}` : ''}
+              {year ? ` · ${year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`}` : ''}
             </div>
           )}
 

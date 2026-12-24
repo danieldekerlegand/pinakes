@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T21:28:27+00:00",
+  "updated": "2026-12-24T21:37:12+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -763,6 +763,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The 3D map is silent when nothing is in view."
+        },
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "A layer failing on the right of a comparison says nothing."
         }
       ]
     },
@@ -898,6 +905,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "3D tooltips print null CE for undated sites."
+        },
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 111 origins and 92 techniques open without null."
         }
       ]
     },
@@ -930,6 +944,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "No 0,0 anywhere; the stories page would crash on a step without a centre."
+        },
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No record is placed at 0,0 on about 45 routes."
         }
       ]
     },
@@ -985,7 +1006,7 @@
       "wave": 2,
       "id": "fix-hand-drawn-ranges",
       "title": "The default map shows 8 hand-drawn language boxes while 3,880 published Glottography ranges sit unused",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
       "note": "Done when: the default map opens on the published Glottography ranges with their source and licence, hand-drawn outlines are a separate layer that says they are approximate, and a browser test holds both.",
@@ -1003,8 +1024,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Source, licence and record all reachable from a range."
+        },
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Both maps open on published ranges with source and licence."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:29:29+00:00"
     },
     {
       "wave": 2,
@@ -1037,6 +1066,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "The test delays a layer and checks the same map survives."
+        },
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "The 3D map still vanishes while a layer loads; its 2D test raced in CI."
         }
       ]
     },
@@ -1199,6 +1235,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Source, link and licence served; say when no source is recorded."
+        },
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Confidence is recorded for 120 rows and not shown."
         }
       ]
     },
@@ -1218,7 +1261,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: swiping shows the left year only on the left and the right year only on the right, at any map position, with each side's own layers, and a browser test holds it."
+      "note": "Done when: swiping shows the left year only on the left and the right year only on the right, at any map position, with each side's own layers, and a browser test holds it.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Comparing from the default map opens on an empty half."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1227,7 +1279,7 @@
       "status": "blocked",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Waits on op-wikibase-ops. mro, xel, occ, msc, miz and tig are left as written. Seventeen records use another language's code (tsv.MISCODED_RECORDS); the service leaves those references out until they are corrected."
+      "note": "Waits on op-wikibase-ops. mro, xel, occ, msc, miz and tig are left as written. Eighteen records use another language's code (tsv.MISCODED_RECORDS); the service leaves those references out until they are corrected."
     },
     {
       "wave": 2,
@@ -1236,7 +1288,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: the tooltip says civilization and population."
+      "note": "Done when: the tooltip says civilization and population.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:29:29+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The tooltip gives the political structure as the region."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1269,25 +1330,28 @@
       "wave": 3,
       "id": "fix-data-overview-coverage",
       "title": "Data Overview says no language has dates or a script",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "browser survey"
+      "source": "browser survey",
+      "note": "Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it."
     },
     {
       "wave": 3,
       "id": "fix-endangered-share",
       "title": "Endangered dashboard: 58% leaves out 7,599 languages of unknown status",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "browser survey"
+      "source": "browser survey",
+      "note": "Done when: the share says how many languages it covers and how many have no recorded status."
     },
     {
       "wave": 3,
       "id": "fix-survey-displays",
       "title": "Mesopotamia founding dates bunch up, hypotheses map opens on empty sea, profile report prints ids",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "browser survey"
+      "source": "browser survey",
+      "note": "Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three."
     },
     {
       "wave": 5,
@@ -1295,6 +1359,14 @@
       "title": "Timeline and network: labels print over each other",
       "status": "todo",
       "category": "ui",
+      "source": "browser survey"
+    },
+    {
+      "wave": 3,
+      "id": "fix-ocean-predictions",
+      "title": "Undiscovered-site predictions fall in open ocean on sea crossings",
+      "status": "todo",
+      "category": "fix",
       "source": "browser survey"
     }
   ],

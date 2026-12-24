@@ -65,3 +65,34 @@ test("blinking shows one year and then the other", async ({ page }) => {
   await expect(page.getByText("Period B: 1000 CE")).toBeVisible();
   await expect.poll(() => shapes(page, "overlay").count()).not.toBe(before);
 });
+
+test("comparing from the default map keeps its layer and explains an empty side", async ({ page }) => {
+  await page.goto("/?view=map");
+  await expect(page.locator(".leaflet-overlay-pane canvas")).toBeAttached({ timeout: 30_000 });
+  await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 30_000 });
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await expect(page.locator(".leaflet-comparison-ranges-pane canvas")).toBeAttached();
+  await expect(page.getByText(/^No language ranges recorded for \d+ BCE\.$/)).toHaveCount(1);
+});
+
+test("a layer that fails on the right side alone says so", async ({ page }) => {
+  await page.route("**/api/map/language-range-polygons*", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await expect(shapes(page, "overlay").first()).toBeAttached({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.locator("label", { hasText: /^Language Ranges$/ }).last().click();
+  await expect(page.getByRole("alert").filter({ hasText: "Could not load Language Ranges" })).toBeVisible({ timeout: 20_000 });
+});
+
+test("'What was here?' asks about the year of the side it is asked on", async ({ page }) => {
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await expect(shapes(page, "overlay").first()).toBeAttached({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  const box = (await page.locator(".leaflet-container").boundingBox())!;
+  for (const [across, year] of [[0.2, "-500"], [0.6, "1000"]] as const) {
+    await page.mouse.click(box.x + box.width * across, box.y + box.height * 0.75, { button: "right" });
+    const asked = page.waitForRequest("**/api/search/spatial*");
+    await page.getByRole("button", { name: /What was here/ }).click();
+    expect(new URL((await asked).url()).searchParams.get("year")).toBe(year);
+  }
+});

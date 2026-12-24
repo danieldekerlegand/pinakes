@@ -5,7 +5,8 @@ import {
   confidenceTier,
   toUncertaintyCircle,
   buildUncertaintyCircles,
-  overlayCenter,
+  joinAcrossDateLine,
+  overlayBounds,
 } from "./site-overlay";
 
 function pred(overrides: Partial<SitePrediction> & { id: string }): SitePrediction {
@@ -65,16 +66,25 @@ describe("buildUncertaintyCircles", () => {
   });
 });
 
-describe("overlayCenter", () => {
-  it("averages prediction centers", () => {
-    const c = overlayCenter([
-      pred({ id: "a", center: { lat: 0, lng: 0 } }),
-      pred({ id: "b", center: { lat: 40, lng: 20 } }),
+describe("overlayBounds", () => {
+  it("frames a cluster that crosses the 180° line as one", () => {
+    const joined = joinAcrossDateLine([
+      pred({ id: "a", center: { lat: -20, lng: 175 } }),
+      pred({ id: "b", center: { lat: 0, lng: -160 } }),
     ]);
-    expect(c).toEqual([20, 10]);
+    expect(overlayBounds(joined)).toEqual([[-25, 170], [5, 205]]);
   });
 
-  it("falls back when there are no predictions", () => {
-    expect(overlayCenter([], [10, 10])).toEqual([10, 10]);
+  it("leaves a cluster on one side as it is", () => {
+    const predictions = [
+      pred({ id: "a", center: { lat: 0, lng: -20 } }),
+      pred({ id: "b", center: { lat: 0, lng: 40 } }),
+    ];
+    expect(joinAcrossDateLine(predictions)).toEqual(predictions);
+  });
+
+  it("shows the world when there is nothing to frame", () => {
+    expect(joinAcrossDateLine([])).toEqual([]);
+    expect(overlayBounds([])).toEqual([[-50, -120], [70, 160]]);
   });
 });
