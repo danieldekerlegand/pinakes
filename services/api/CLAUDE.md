@@ -950,14 +950,8 @@ handful of places where they are *not*.
   where `lang ?? …` keeps the blank, and `?freshDays=abc` applied a `NaN`
   threshold because **`NaN` is falsy in JavaScript and truthy in Python**. Both
   now have a named test.
-- **Two loaders raise on the committed corpus, and both are ports.**
-  `load_ingredient_origins` asks for a `category` column `ingredient-origins.tsv`
-  does not have (it carries `cuisine_id`), so `/api/ingredient-origins` and its
-  `{id}` are a **500 on both backends** — the `load_empires_timeline` situation
-  again, guarded by `test_the_ingredient_origin_loader_raises_on_the_live_corpus`,
-  which is also what will announce the fix. And
-  `wikimedia-commons-images.tsv` does not exist at all, so that route's live
-  answer is `{images: [], count: 0}`.
+- **`wikimedia-commons-images.tsv` does not exist**, so that route's live answer is
+  `{images: [], count: 0}`.
 - **`routers/_reads.py` is the four shapes, hoisted.** `failed` /
   `failed_plain` / `missing` / `text` / `query_int` / `query_number` / `echo`
   were inline in `routers/domains.py`; three router files need them now.
@@ -1055,8 +1049,8 @@ hole two earlier bands documented rather than fixed.
   `jobs.create_job` takes `Any` for the same reason — `totalWords || 0` keeps a
   junk value, it does not validate one.
 - **`/api/data/stats` never parses and that is the point.** It counts non-blank
-  *lines*, so `ingredient-origins.tsv` — whose loader raises on the live corpus —
-  still reports a row count. `_lines` opens with `newline=""` because the split is
+  *lines*, so a file its loader cannot
+  read still reports a row count. `_lines` opens with `newline=""` because the split is
   on `"\n"` alone: a CRLF file keeps a `\r` on its last header cell, and
   `families.tsv` is CRLF today. Same trap `analytics/quality.py` documents.
 - **The whole slice was proved byte-identical to Express over 52 live requests**

@@ -25,8 +25,7 @@ appear here and none of them is uniform across neighbours:
   organisation's `politicalStructure`/`subsistencePattern`/`region`, a Commons
   image's `associatedCulture`/`region`;
 * **membership** — a dance's `associatedLanguageIds`, a haplogroup's
-  `associatedLanguageFamilyIds`, a literary tradition's `genreFocus`, a
-  technique's `cuisinesUsing`.
+  `associatedLanguageFamilyIds`, a literary tradition's `genreFocus`.
 
 Three rules are worth naming on their own because they change what a query
 means rather than how a string is compared:
@@ -191,18 +190,14 @@ def filter_cooking_techniques(
     category: str | None = None,
     cuisine_id: str | None = None,
 ) -> list[Record]:
-    """`GET /api/cooking-techniques` — the same two filters over `cuisinesUsing`."""
+    """`GET /api/cooking-techniques` — by category and cuisine."""
     result = items
     if _active(category):
         assert category is not None
         result = [row for row in result if _same(row.get("category"), category)]
     if _active(cuisine_id):
         assert cuisine_id is not None
-        result = [
-            row
-            for row in result
-            if any(_same(entry, cuisine_id) for entry in row.get("cuisinesUsing", []))
-        ]
+        result = [row for row in result if _same(row.get("cuisineId"), cuisine_id)]
     return result
 
 

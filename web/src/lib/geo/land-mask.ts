@@ -47,7 +47,10 @@ export function createLandMask(topology: Topology): IsLand {
   }
 
   return (lng, lat) => {
-    const x = wrap(lng);
+    // Rings that cross 180 are closed along that meridian, and the ice sheet along the pole;
+    // a point exactly on such a seam is judged by its neighbour.
+    if (lat <= -90) return true;
+    const x = wrap(Math.abs(wrap(lng) - 180) < 1e-6 ? 180 + 1e-6 : lng);
     let isLand = false;
     for (const [lngA, latA, lngB, latB] of edges[Math.floor(x)]) {
       // An edge filed past 360 is met one turn on.

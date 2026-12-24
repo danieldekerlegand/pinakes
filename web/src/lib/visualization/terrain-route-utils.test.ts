@@ -90,12 +90,12 @@ describe('describeTerrain', () => {
 
   it('says what the drawn line crosses', () => {
     expect(describeLine(-10, 10, allLand)).toBe('Land');
-    expect(describeLine(-10, 10, allWater)).toBe('Water');
-    expect(describeLine(-30, 10, westIsLand)).toBe('Land 75%, water 25%');
+    expect(describeLine(-10, 10, allWater)).toBe('Sea');
+    expect(describeLine(-30, 10, westIsLand)).toBe('Land 75%, sea 25%');
   });
 
   it('never rounds a real crossing away', () => {
-    expect(describeLine(-120, 0.9, westIsLand)).toBe('Land 99%, water 1%');
+    expect(describeLine(-120, 0.9, westIsLand)).toBe('Land 99%, sea 1%');
   });
 });
 
@@ -120,6 +120,13 @@ describe('buildElevationProfile', () => {
     const deadSea = async (points: [number, number][]) => points.map(() => -400);
     const profile = await buildElevationProfile([[-9, 0], [-5, 0]], westIsLand, deadSea);
     expect(profile!.minElevation).toBe(-400);
+  });
+
+  it('keeps the Caspian shore, which lies below sea level beside water', async () => {
+    const shore = async (points: [number, number][]) => points.map(() => -20);
+    const westOfBaku = (lng: number) => lng < 50;
+    const profile = await buildElevationProfile([[48, 40.4], [51, 40.4]], westOfBaku, shore);
+    expect(profile!.minElevation).toBe(-20);
   });
 
   it('has nothing to say about a line that never touches land', async () => {

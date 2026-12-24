@@ -8,7 +8,8 @@ export interface IngredientOriginFeature {
   name: string;
   cuisineId: string;
   originRegion: string;
-  coordinates: { lat: number; lng: number };
+  /** Null when the record gives no place. */
+  coordinates: { lat: number; lng: number } | null;
   timeOrigin: number | null;
   timeEnd: number | null;
   nativeName: string;
@@ -47,6 +48,7 @@ export function IngredientOriginsLayer({
   return (
     <>
       {ingredients.map((ingredient) => {
+        if (!ingredient.coordinates) return null;
         const { lat, lng } = ingredient.coordinates;
         const isSelected = selectedIngredientId === ingredient.id;
         const color = getRegionColor(ingredient.originRegion);
@@ -84,12 +86,16 @@ export function IngredientOriginsLayer({
                 )}
 
                 <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Cuisine:</span>
-                    <span className="font-medium capitalize">{ingredient.cuisineId}</span>
-                  </div>
+                  {ingredient.cuisineId && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Cuisine:</span>
+                      <span className="font-medium capitalize">{ingredient.cuisineId}</span>
+                    </div>
+                  )}
 
-                  {ingredient.timeOrigin !== null && (
+                  {ingredient.timeOrigin === null ? (
+                    <p className="!my-0 text-xs text-gray-500">No date recorded.</p>
+                  ) : (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Domesticated:</span>
                       <span className="font-medium">{formatYear(ingredient.timeOrigin)}</span>

@@ -65,7 +65,7 @@ test.describe("route popup", () => {
       }),
     );
     const popup = await openSilkRoad(page);
-    await expect(popup.getByText(/^Land( \d+%, water \d+%)?$/)).toBeVisible();
+    await expect(popup.getByText(/^Land( \d+%, sea \d+%)?$/)).toBeVisible();
     await expect(popup.getByText("Highest 1,000 m")).toBeVisible();
     await expect(popup.getByText(/Natural Earth/)).toBeVisible();
   });

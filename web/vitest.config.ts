@@ -10,6 +10,8 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
 export default defineConfig({
   root: REPO_ROOT,
+  // tsconfig preserves JSX for Vite's React plugin, which these tests run without.
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     globals: true,
     include: ["**/*.test.ts"],

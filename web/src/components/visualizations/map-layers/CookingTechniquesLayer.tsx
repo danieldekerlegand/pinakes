@@ -8,7 +8,8 @@ export interface CookingTechniqueFeature {
   name: string;
   cuisineId: string;
   category: string;
-  coordinates: { lat: number; lng: number };
+  /** Null when the record gives no place. */
+  coordinates: { lat: number; lng: number } | null;
   timeOrigin: number | null;
   timeEnd: number | null;
   description: string;
@@ -55,6 +56,7 @@ export function CookingTechniquesLayer({
   return (
     <>
       {techniques.map((technique) => {
+        if (!technique.coordinates) return null;
         const { lat, lng } = technique.coordinates;
         const isSelected = selectedTechniqueId === technique.id;
         const color = getCategoryColor(technique.category);

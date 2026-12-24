@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**8 of 54 items done** — 31 todo · 8 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 17:36.*
+**8 of 54 items done** — 31 todo · 8 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 17:44.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="8 of 54 items done">
 
@@ -64,13 +64,13 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* · rounds 6 | in-progress | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column<br>*Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.* | in-progress | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
-| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 | in-progress | fix | terrain-route-utils.ts |
+| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 → 9 | in-progress | fix | terrain-route-utils.ts |
 | 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore<br>*Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.* | in-progress | fix | data-explorer.tsx |
 | 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red | todo | fix | ROADMAP.md |
 | 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing | todo | fix | found by pinakes-main |
 | 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns | todo | fix | found by pinakes-main |
 | 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate | todo | fix | found by pinakes-main |
-| 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Built in 86f6d2cd; needs critic rounds.* | in-progress | fix | found by pinakes-main |
+| 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Done when: /api/ingredient-origins and /api/cooking-techniques serve every row from the columns the files have, missing places stay null, and every map panel reads only fields its record has.* · rounds 7 | in-progress | fix | found by pinakes-main |
 | 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic | todo | fix | found by pinakes-main |
 | 2 | `fix-tsv-direct-writes` | Send accepted AI drafts and bulk imports through Wikibase, not straight into the TSVs | todo | fix | contributions/ai_review.py, dataset/bulk_import.py |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |

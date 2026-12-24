@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T17:36:31+00:00",
+  "updated": "2026-12-24T17:44:21+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -309,6 +309,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Rings crossing 180 degrees smeared land round the globe; coarse sampling; sea floor read as land"
+        },
+        {
+          "at": "2026-12-24T17:44:21+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "2,500 points and all 143 routes checked independently; exact 180° seam, lakes and the Caspian shore were minor and are now fixed"
         }
       ]
     },
@@ -585,7 +592,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Built in 86f6d2cd; needs critic rounds."
+      "note": "Done when: /api/ingredient-origins and /api/cooking-techniques serve every row from the columns the files have, missing places stay null, and every map panel reads only fields its record has.",
+      "rounds": [
+        {
+          "at": "2026-12-24T17:44:21+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "The map panel still read the old field and the service guide still said the loader fails; both fixed, with the same fault in eight other map panels"
+        }
+      ]
     },
     {
       "wave": 2,

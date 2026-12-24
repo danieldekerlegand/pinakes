@@ -169,15 +169,15 @@ export function routeTerrain(segments: RouteSegment[]): RouteTerrain {
   return types.size > 1 ? 'mixed' : segments[0]?.terrainType ?? 'land';
 }
 
-/** e.g. "Land 72%, water 28%", or just "Land" when the line never leaves it. */
+/** e.g. "Land 72%, sea 28%", or just "Land" when the line never leaves it. */
 export function describeTerrain(segments: RouteSegment[]): string {
   switch (routeTerrain(segments)) {
     case 'land': return 'Land';
-    case 'maritime': return 'Water';
+    case 'maritime': return 'Sea';
     case 'mixed': {
       // A crossing too short to round to 1% still happened, so never print 0% or 100%.
       const water = Math.min(99, Math.max(1, Math.round(waterShare(segments) * 100)));
-      return `Land ${100 - water}%, water ${water}%`;
+      return `Land ${100 - water}%, sea ${water}%`;
     }
   }
 }
@@ -185,12 +185,17 @@ export function describeTerrain(segments: RouteSegment[]): string {
 /** How far the drawn coastline and the terrain model may disagree about the shore. */
 const COAST_MARGIN_KM = 25;
 
+/** The Caspian's surface is 28 m below the ocean's, so its shores are too. */
+function onCaspianShore({ lng, lat }: PathPoint, elevation: number): boolean {
+  return elevation > -30 && lng > 44 && lng < 56 && lat > 36 && lat < 49;
+}
+
 /**
  * Whether a reading below sea level is the sea floor, not a real depression. On land by
  * the coastline but with water close by, it is; the Dead Sea shore is 75 km inland.
  */
 function isSeaFloor(point: PathPoint, elevation: number, isLand: IsLand): boolean {
-  if (elevation >= 0) return false;
+  if (elevation >= 0 || onCaspianShore(point, elevation)) return false;
   for (const km of [COAST_MARGIN_KM / 4, COAST_MARGIN_KM / 2, COAST_MARGIN_KM]) {
     for (let bearing = 0; bearing < 360; bearing += 45) {
       const [lng, lat] = turf.destination([point.lng, point.lat], km, bearing).geometry.coordinates;

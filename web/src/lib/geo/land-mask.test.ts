@@ -36,6 +36,11 @@ describe('land mask', () => {
     ['Chukotka, east of 180', -175, 67, true],
     ['Antarctic plateau', 0, -89, true],
     ['North Pole', 0, 90, false],
+    ['South Pole', 0, -90, true],
+    ['Chukotka, on 180', 180, 68, true],
+    ['Chukotka, on -180', -180, 68, true],
+    ['Antarctica, on 180', 180, -85, true],
+    ['Pacific, on 180', 180, 30, false],
   ])('%s', async (_name, lng, lat, expected) => {
     const isLand = await loadLandMask();
     expect(isLand(lng, lat)).toBe(expected);

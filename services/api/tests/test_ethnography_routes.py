@@ -16,11 +16,15 @@ answering a bare array, and `?freshDays=abc` being no override rather than a
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pinakes_contracts import contracts_dir
+
+LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
 
 
 @pytest.fixture
@@ -38,6 +42,59 @@ def write(directory: Path, filename: str, header: str, *rows: str) -> None:
 
 def ids(rows: list[dict[str, Any]]) -> list[str]:
     return [row["id"] for row in rows]
+
+
+# ── Ingredient origins, over the committed corpus ───────────────────────────
+
+
+def test_ingredient_origins_serve_every_row_in_the_shape_the_client_reads(
+    unbuilt_client: TestClient, corpus: Path
+) -> None:
+    shutil.copy(LIVE_LEXICONS / "ingredient-origins.tsv", corpus)
+    body = unbuilt_client.get("/api/ingredient-origins").json()
+    assert body["count"] == len(body["ingredientOrigins"]) == 111
+    assert set(body["ingredientOrigins"][0]) == {
+        "id",
+        "name",
+        "cuisineId",
+        "originRegion",
+        "coordinates",
+        "timeOrigin",
+        "timeEnd",
+        "nativeName",
+        "description",
+    }
+    chinese = unbuilt_client.get("/api/ingredient-origins?cuisineId=chinese").json()
+    assert chinese["count"] == 3
+    assert {r["cuisineId"] for r in chinese["ingredientOrigins"]} == {"chinese"}
+    # A record with no place says so, and is not put at 0,0.
+    assert (
+        unbuilt_client.get("/api/ingredient-origins/yeast").json()["coordinates"]
+        is None
+    )
+    assert unbuilt_client.get("/api/ingredient-origins/nope").status_code == 404
+
+
+def test_cooking_techniques_serve_every_row_in_the_shape_the_client_reads(
+    unbuilt_client: TestClient, corpus: Path
+) -> None:
+    shutil.copy(LIVE_LEXICONS / "cooking-techniques.tsv", corpus)
+    body = unbuilt_client.get("/api/cooking-techniques").json()
+    assert body["count"] == 92
+    wok = next(t for t in body["cookingTechniques"] if t["id"] == "wok-frying")
+    assert wok == {
+        "id": "wok-frying",
+        "name": "Wok Stir-Frying",
+        "cuisineId": "chinese",
+        "category": "heat",
+        "coordinates": {"lat": 28.0, "lng": 113.0},
+        "timeOrigin": -200,
+        "timeEnd": None,
+        "description": "High-heat quick cooking in a rounded wok",
+    }
+    assert sum(t["coordinates"] is not None for t in body["cookingTechniques"]) == 42
+    chinese = unbuilt_client.get("/api/cooking-techniques?cuisineId=chinese").json()
+    assert 0 < chinese["count"] < 92
 
 
 # ── Haplogroups ──────────────────────────────────────────────────────────────
@@ -245,9 +302,9 @@ def test_social_organization_mixes_three_substrings_with_one_exact_filter(
     assert set(body) == {"organizations", "count"}
     assert ids(body["organizations"]) == ["so1"]
     assert (
-        unbuilt_client.get("/api/social-organization?descent_system=Patrilineal").json()[
-            "count"
-        ]
+        unbuilt_client.get(
+            "/api/social-organization?descent_system=Patrilineal"
+        ).json()["count"]
         == 0
     )
     assert ids(
@@ -407,9 +464,10 @@ def test_cultural_lineages_answer_a_bare_array(
     body = unbuilt_client.get("/api/cultural-lineages").json()
     assert isinstance(body, list)
     assert ids(body) == ["n1", "n2", "n3", "n4"]
-    assert ids(
-        unbuilt_client.get("/api/cultural-lineages?source_id=sumer").json()
-    ) == ["n1", "n3"]
+    assert ids(unbuilt_client.get("/api/cultural-lineages?source_id=sumer").json()) == [
+        "n1",
+        "n3",
+    ]
 
 
 def test_the_descendant_walk_returns_edges_so_a_doubled_path_repeats(
@@ -451,9 +509,9 @@ def test_an_unparseable_max_depth_is_nan_and_bounds_nothing(
         == 0
     )
     assert (
-        unbuilt_client.get(
-            "/api/cultural-lineages/descendants/sumer?maxDepth="
-        ).json()["count"]
+        unbuilt_client.get("/api/cultural-lineages/descendants/sumer?maxDepth=").json()[
+            "count"
+        ]
         == 4
     )
 
@@ -497,8 +555,7 @@ def literature(corpus: Path) -> Path:
         "\toriginal_script\tcoordinates",
         "gilgamesh\tGilgamesh\t-\takkadian\takk\t-2100\tnull\tepic\tverse"
         "\t-\t-\tcuneiform\t{}",
-        "iliad\tIliad\tHomer\tgreek\tgrc\t-750\tnull\tepic\tverse"
-        "\t-\t-\tgreek\t{}",
+        "iliad\tIliad\tHomer\tgreek\tgrc\t-750\tnull\tepic\tverse\t-\t-\tgreek\t{}",
     )
     return corpus
 
@@ -586,9 +643,11 @@ def test_evolution_events_come_back_oldest_first(
     body = unbuilt_client.get("/api/culture-profiles/sumer/evolution-events").json()
     assert set(body) == {"cultureProfileId", "events", "count"}
     assert ids(body["events"]) == ["e2", "e1"]
-    assert unbuilt_client.get(
-        "/api/culture-profiles/zzz/evolution-events"
-    ).json() == {"cultureProfileId": "zzz", "events": [], "count": 0}
+    assert unbuilt_client.get("/api/culture-profiles/zzz/evolution-events").json() == {
+        "cultureProfileId": "zzz",
+        "events": [],
+        "count": 0,
+    }
 
 
 def test_socio_cultural_resolves_references_and_drops_the_dangling_ones(
@@ -602,8 +661,7 @@ def test_socio_cultural_resolves_references_and_drops_the_dangling_ones(
         "id\tname\tcivilization_id\tassociated_language_ids"
         "\tassociated_religion_ids\tassociated_writing_system_ids"
         "\tnotable_settlements",
-        'sumer\tSumer\tsumer\t["akk","zzz"]\t["mesopotamian"]\t["cuneiform"]'
-        '\t["Uruk"]',
+        'sumer\tSumer\tsumer\t["akk","zzz"]\t["mesopotamian"]\t["cuneiform"]\t["Uruk"]',
     )
     write(
         corpus,

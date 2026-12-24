@@ -704,7 +704,7 @@ export function EnhancedLanguageMapView({
   });
 
   // Fetch cooking techniques data
-  const { data: cookingTechniquesData, isLoading: loadingCookingTechniques } = useQuery<{ techniques: CookingTechniqueFeature[]; count: number }>({
+  const { data: cookingTechniquesData, isLoading: loadingCookingTechniques } = useQuery<{ cookingTechniques: CookingTechniqueFeature[]; count: number }>({
     queryKey: ['/api/cooking-techniques', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cooking-techniques'),
@@ -869,10 +869,11 @@ export function EnhancedLanguageMapView({
     );
   }, [ingredientOriginsData, currentYear]);
 
-  // Cooking techniques data (already filtered by year on server)
   const allCookingTechniques = useMemo(() => {
-    return cookingTechniquesData?.techniques ?? [];
-  }, [cookingTechniquesData]);
+    return (cookingTechniquesData?.cookingTechniques ?? []).filter(
+      (t) => t.coordinates && (t.timeOrigin === null || t.timeOrigin <= currentYear),
+    );
+  }, [cookingTechniquesData, currentYear]);
 
   // Urheimat hypotheses data
   const allUrheimatHypotheses = useMemo(() => {

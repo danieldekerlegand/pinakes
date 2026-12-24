@@ -2016,37 +2016,33 @@ def load_ingredient_origins(lexicons: Path) -> list[Record]:
 
 
 def load_cooking_techniques(lexicons: Path) -> list[Record]:
-    """`cooking-techniques.tsv` → the technique records (``loadCookingTechniques``)."""
+    """`cooking-techniques.tsv` → the technique records.
+
+    Rows and gaps are those of :func:`load_ingredient_origins`: an acquired
+    technique has no cuisine, category or place.
+    """
     parsed = tsv.read_tsv(lexicons, "cooking-techniques.tsv")
     if parsed is None:
         return []
     header, rows = parsed
     id_index = tsv.required_index(header, "id")
     name_index = tsv.required_index(header, "name")
-    category_index = tsv.required_index(header, "category")
-    region_index = tsv.index_of(header, "origin_region")
-    coordinates_index = tsv.index_of(header, "origin_coordinates")
-    time_index = tsv.index_of(header, "time_origin")
-    culture_index = tsv.index_of(header, "origin_culture")
-    spread_index = tsv.index_of(header, "spread_pattern")
-    cuisines_index = tsv.index_of(header, "cuisines_using")
-    related_index = tsv.index_of(header, "related_techniques")
-    language_index = tsv.index_of(header, "associated_languages")
+    cuisine_index = tsv.index_of(header, "cuisine_id")
+    category_index = tsv.index_of(header, "category")
+    coordinates_index = tsv.index_of(header, "coordinates")
+    start_index = tsv.index_of(header, "time_origin")
+    end_index = tsv.index_of(header, "time_end")
     description_index = tsv.index_of(header, "description")
 
     return [
         {
             "id": tsv.cell(row, id_index),
             "name": tsv.cell(row, name_index),
+            "cuisineId": tsv.text_cell(row, cuisine_index),
             "category": tsv.text_cell(row, category_index),
-            "originRegion": tsv.text_cell(row, region_index),
-            "originCoordinates": _coordinates(row, coordinates_index),
-            "timeOrigin": _int(row, time_index),
-            "originCulture": tsv.text_cell(row, culture_index),
-            "spreadPattern": tsv.json_cell(row, spread_index, []),
-            "cuisinesUsing": tsv.json_cell(row, cuisines_index, []),
-            "relatedTechniques": tsv.json_cell(row, related_index, []),
-            "associatedLanguages": tsv.json_cell(row, language_index, []),
+            "coordinates": tsv.json_cell(row, coordinates_index, None),
+            "timeOrigin": _int(row, start_index),
+            "timeEnd": _int(row, end_index),
             "description": tsv.text_cell(row, description_index),
         }
         for row in rows

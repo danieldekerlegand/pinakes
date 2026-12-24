@@ -117,7 +117,7 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                       />
                     ))}
                     <LineKey color="#6b7280" label="Over land" />
-                    <LineKey color="#6b7280" label="Over water" dashed />
+                    <LineKey color="#6b7280" label="Over sea" dashed />
                   </div>
                 )}
 

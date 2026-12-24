@@ -201,7 +201,7 @@ export function RoutesLayer({
                     >
                       <Tooltip direction="top" offset={[0, -5]} permanent={false}>
                         <span className="text-xs">
-                          Crosses about {Math.round(piece.lengthKm / 50) * 50} km of water
+                          Crosses about {Math.round(piece.lengthKm / 50) * 50} km of sea
                         </span>
                       </Tooltip>
                     </CircleMarker>
@@ -252,7 +252,7 @@ function RoutePopupContent({
         ) : (
           <p className="!my-0 text-xs text-gray-500">
             {coastlineFailed
-              ? 'The coastline could not be loaded, so land, water and elevation are not shown.'
+              ? 'The coastline could not be loaded, so land, sea and elevation are not shown.'
               : 'Loading the coastline…'}
           </p>
         )}

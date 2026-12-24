@@ -10,6 +10,7 @@ import {
   DetailDrawerContent,
 } from '../../ui/detail-drawer';
 import { Badge } from '../../ui/badge';
+import { formatYear } from '@/lib/data-explorer/format-year';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type {
   LanguageRangeFeature,
@@ -345,7 +346,7 @@ function RouteDetail({ feature, onClose }: { feature: HistoricalRouteFeature; on
 }
 
 function CuisineDetail({ feature, onClose }: { feature: CuisineFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -357,8 +358,8 @@ function CuisineDetail({ feature, onClose }: { feature: CuisineFeature; onClose:
       />
       <DetailDrawerContent>
         {p.region && <InfoRow label="Region" value={p.region} />}
-        {p.stapleFoods && <Section title="Staple Foods"><TagList items={Array.isArray(p.stapleFoods) ? p.stapleFoods : [p.stapleFoods]} color="amber" /></Section>}
-        {p.cookingMethods && <Section title="Cooking Methods"><TagList items={Array.isArray(p.cookingMethods) ? p.cookingMethods : [p.cookingMethods]} color="green" /></Section>}
+        {p.nativeName && <InfoRow label="Native Name" value={p.nativeName} />}
+        {p.timeOrigin !== null && <InfoRow label="Origin" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -366,7 +367,7 @@ function CuisineDetail({ feature, onClose }: { feature: CuisineFeature; onClose:
 }
 
 function MusicDetail({ feature, onClose }: { feature: MusicTraditionFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -386,7 +387,7 @@ function MusicDetail({ feature, onClose }: { feature: MusicTraditionFeature; onC
 }
 
 function DanceDetail({ feature, onClose }: { feature: DanceTraditionFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -405,7 +406,7 @@ function DanceDetail({ feature, onClose }: { feature: DanceTraditionFeature; onC
 }
 
 function ReligionDetail({ feature, onClose }: { feature: ReligionFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -416,8 +417,9 @@ function ReligionDetail({ feature, onClose }: { feature: ReligionFeature; onClos
         gradient="from-indigo-50 to-blue-50 dark:from-indigo-950 dark:to-blue-950"
       />
       <DetailDrawerContent>
-        {p.region && <InfoRow label="Region" value={p.region} />}
-        {p.adherents && <InfoRow label="Adherents" value={typeof p.adherents === 'number' ? p.adherents.toLocaleString() : p.adherents} />}
+        {p.originRegion && <InfoRow label="Origin Region" value={p.originRegion} />}
+        {p.religionType && <InfoRow label="Type" value={<span className="capitalize">{p.religionType}</span>} />}
+        {p.timeOrigin !== null && <InfoRow label="Origin" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -425,7 +427,7 @@ function ReligionDetail({ feature, onClose }: { feature: ReligionFeature; onClos
 }
 
 function BattleDetail({ feature, onClose }: { feature: BattleFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -436,17 +438,18 @@ function BattleDetail({ feature, onClose }: { feature: BattleFeature; onClose: (
         gradient="from-red-50 to-rose-50 dark:from-red-950 dark:to-rose-950"
       />
       <DetailDrawerContent>
-        {p.year && <InfoRow label="Year" value={p.year < 0 ? `${Math.abs(p.year)} BCE` : `${p.year} CE`} />}
-        {p.belligerents && <Section title="Belligerents"><TagList items={Array.isArray(p.belligerents) ? p.belligerents : [p.belligerents]} color="red" /></Section>}
+        {p.date && <InfoRow label="Date" value={/^-?\d+$/.test(p.date) ? formatYear(Number(p.date)) : p.date} />}
+        {p.warName && <InfoRow label="War" value={p.warName} />}
+        {p.belligerents.length > 0 && <Section title="Belligerents"><TagList items={p.belligerents.map((b) => b.name)} color="red" /></Section>}
         {p.outcome && <InfoRow label="Outcome" value={p.outcome} />}
-        {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
+        {p.significance && <Section title="Significance"><p className="text-sm text-gray-700 dark:text-gray-300">{p.significance}</p></Section>}
       </DetailDrawerContent>
     </>
   );
 }
 
 function DeityDetail({ feature, onClose }: { feature: DeityFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -457,8 +460,8 @@ function DeityDetail({ feature, onClose }: { feature: DeityFeature; onClose: () 
         gradient="from-yellow-50 to-amber-50 dark:from-yellow-950 dark:to-amber-950"
       />
       <DetailDrawerContent>
-        {p.pantheon && <InfoRow label="Pantheon" value={p.pantheon} />}
-        {p.domain && <InfoRow label="Domain" value={p.domain} />}
+        {p.mythology && <InfoRow label="Mythology" value={<span className="capitalize">{p.mythology}</span>} />}
+        {p.domain.length > 0 && <InfoRow label="Domain" value={p.domain.join(', ')} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -466,7 +469,7 @@ function DeityDetail({ feature, onClose }: { feature: DeityFeature; onClose: () 
 }
 
 function HaplogroupDetail({ feature, onClose }: { feature: HaplogroupFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -479,7 +482,7 @@ function HaplogroupDetail({ feature, onClose }: { feature: HaplogroupFeature; on
       <DetailDrawerContent>
         {p.haplogroupType && <InfoRow label="Type" value={p.haplogroupType} />}
         {p.geographicOrigin && <InfoRow label="Geographic Origin" value={p.geographicOrigin} />}
-        {p.timeOrigin && <InfoRow label="Time of Origin" value={p.timeOrigin} />}
+        {p.timeOrigin !== null && <InfoRow label="Time of Origin" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -487,7 +490,7 @@ function HaplogroupDetail({ feature, onClose }: { feature: HaplogroupFeature; on
 }
 
 function FoodwayEventDetail({ feature, onClose }: { feature: FoodwayEventFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -498,7 +501,10 @@ function FoodwayEventDetail({ feature, onClose }: { feature: FoodwayEventFeature
         gradient="from-lime-50 to-green-50 dark:from-lime-950 dark:to-green-950"
       />
       <DetailDrawerContent>
-        {p.eventType && <InfoRow label="Event Type" value={<Badge variant="outline" className="capitalize">{p.eventType}</Badge>} />}
+        <InfoRow label="From" value={p.originRegion} />
+        <InfoRow label="To" value={p.destinationRegion} />
+        <InfoRow label="Date" value={formatYear(p.date)} />
+        {p.mechanism && <InfoRow label="Spread By" value={<Badge variant="outline" className="capitalize">{p.mechanism}</Badge>} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -506,27 +512,27 @@ function FoodwayEventDetail({ feature, onClose }: { feature: FoodwayEventFeature
 }
 
 function KinshipSystemDetail({ feature, onClose }: { feature: KinshipSystemFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
         icon={<Users className="h-6 w-6 text-sky-600" />}
-        title={p.name || p.id}
+        title={`${p.systemType} kinship`}
         subtitle="Kinship system"
         onClose={onClose}
         gradient="from-sky-50 to-blue-50 dark:from-sky-950 dark:to-blue-950"
       />
       <DetailDrawerContent>
-        {p.systemType && <InfoRow label="System Type" value={<Badge variant="outline" className="capitalize">{p.systemType}</Badge>} />}
         {p.descentRule && <InfoRow label="Descent Rule" value={p.descentRule} />}
-        {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
+        {p.residenceRule && <InfoRow label="Residence Rule" value={p.residenceRule} />}
+        {p.associatedCivilizations && <InfoRow label="Civilizations" value={p.associatedCivilizations} />}
       </DetailDrawerContent>
     </>
   );
 }
 
 function ArchitecturalStyleDetail({ feature, onClose }: { feature: ArchitecturalStyleFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -545,7 +551,7 @@ function ArchitecturalStyleDetail({ feature, onClose }: { feature: Architectural
 }
 
 function IngredientOriginDetail({ feature, onClose }: { feature: IngredientOriginFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -556,8 +562,10 @@ function IngredientOriginDetail({ feature, onClose }: { feature: IngredientOrigi
         gradient="from-green-50 to-lime-50 dark:from-green-950 dark:to-lime-950"
       />
       <DetailDrawerContent>
+        {p.nativeName && <InfoRow label="Native Name" value={p.nativeName} />}
         {p.originRegion && <InfoRow label="Origin Region" value={p.originRegion} />}
-        {p.domesticationDate && <InfoRow label="Domesticated" value={p.domesticationDate} />}
+        {p.cuisineId && <InfoRow label="Cuisine" value={<span className="capitalize">{p.cuisineId}</span>} />}
+        {p.timeOrigin !== null && <InfoRow label="Domesticated" value={formatYear(p.timeOrigin)} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -565,7 +573,7 @@ function IngredientOriginDetail({ feature, onClose }: { feature: IngredientOrigi
 }
 
 function CookingTechniqueDetail({ feature, onClose }: { feature: CookingTechniqueFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
@@ -576,7 +584,8 @@ function CookingTechniqueDetail({ feature, onClose }: { feature: CookingTechniqu
         gradient="from-red-50 to-orange-50 dark:from-red-950 dark:to-orange-950"
       />
       <DetailDrawerContent>
-        {p.region && <InfoRow label="Region" value={p.region} />}
+        {p.cuisineId && <InfoRow label="Cuisine" value={<span className="capitalize">{p.cuisineId}</span>} />}
+        {p.category && <InfoRow label="Category" value={<span className="capitalize">{p.category}</span>} />}
         {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
       </DetailDrawerContent>
     </>
@@ -584,21 +593,21 @@ function CookingTechniqueDetail({ feature, onClose }: { feature: CookingTechniqu
 }
 
 function UrheimatDetail({ feature, onClose }: { feature: UrheimatHypothesisFeature; onClose: () => void }) {
-  const p = feature as any;
+  const p = feature;
   return (
     <>
       <DetailDrawerHeader
         icon={<BookOpen className="h-6 w-6 text-violet-600" />}
-        title={p.name || p.id}
+        title={p.hypothesisName}
         subtitle="Urheimat hypothesis"
         onClose={onClose}
         gradient="from-violet-50 to-purple-50 dark:from-violet-950 dark:to-purple-950"
       />
       <DetailDrawerContent>
-        {p.languageFamily && <InfoRow label="Language Family" value={p.languageFamily} />}
-        {p.proposedBy && <InfoRow label="Proposed By" value={p.proposedBy} />}
-        {p.confidence && <InfoRow label="Confidence" value={`${p.confidence}%`} />}
-        {p.description && <Section title="Description"><p className="text-sm text-gray-700 dark:text-gray-300">{p.description}</p></Section>}
+        <InfoRow label="Language Family" value={p.languageFamilyId} />
+        <InfoRow label="Region" value={p.proposedRegion} />
+        {p.keyProponents.length > 0 && <InfoRow label="Proponents" value={p.keyProponents.join(', ')} />}
+        <SourcesList sources={p.sources} />
       </DetailDrawerContent>
     </>
   );
