@@ -115,6 +115,7 @@ def connections(type: str, id: str, request: Request) -> Any:
             type,
             _limit(request, DEFAULT_CONNECTION_LIMIT),
             now_year=cross_domain.current_year(),
+            names=tsv.language_names(lexicons_dir()),
         )
     except Exception as error:  # noqa: BLE001 - the handler's own try/catch
         return _reads.failed(

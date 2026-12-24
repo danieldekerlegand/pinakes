@@ -166,14 +166,14 @@ function rectsOverlap(a: ScreenRect, b: ScreenRect): boolean {
 
 /**
  * Given a list of candidate labels (already sorted by priority descending),
- * greedily select non-overlapping labels.
+ * greedily select those clear of each other and of the `occupied` rectangles.
  */
-export function resolveCollisions(labels: VisibleLabel[]): VisibleLabel[] {
+export function resolveCollisions(labels: VisibleLabel[], occupied: ScreenRect[] = []): VisibleLabel[] {
   const placed: { label: VisibleLabel; rect: ScreenRect }[] = [];
 
   for (const label of labels) {
     const rect = labelBounds(label);
-    const overlaps = placed.some((p) => rectsOverlap(rect, p.rect));
+    const overlaps = [...occupied, ...placed.map((p) => p.rect)].some((other) => rectsOverlap(rect, other));
     if (!overlaps) {
       placed.push({ label, rect });
     }
@@ -196,23 +196,32 @@ export interface RegionLabel {
   textWidth: number;
 }
 
+export interface PlacedRegionLabel {
+  id: string;
+  text: string;
+  path: string;
+  /** The room it takes on screen. */
+  rect: ScreenRect;
+}
+
 const REGION_TEXT_HEIGHT = 16;
 const PATH_SLACK = 4;
 
 /**
  * Lays each region's name along its longest axis, on a path long enough for all of it. A
  * name longer than its region, or on top of a more important one, waits for a closer zoom:
- * SVG would otherwise drop the letters that run past the path.
+ * SVG would otherwise drop the letters that run past the path. A name with several
+ * regions, such as a language spoken in two places, is written once, on the largest.
  */
-export function placeRegionLabels(labels: RegionLabel[]): { id: string; text: string; path: string }[] {
-  const placed: { rect: ScreenRect; id: string; text: string; path: string }[] = [];
+export function placeRegionLabels(labels: RegionLabel[]): PlacedRegionLabel[] {
+  const placed: PlacedRegionLabel[] = [];
   const measured = labels
     .filter((label) => label.text && label.outline.length >= 3)
     .map((label) => ({ label, ...longestAxis(label.outline) }))
     .sort((a, b) => b.label.priority - a.label.priority || b.reach - a.reach);
 
   for (const { label, center, angle, reach } of measured) {
-    if (label.textWidth > reach * 2) continue;
+    if (label.textWidth > reach * 2 || placed.some((other) => other.text === label.text)) continue;
     const half = label.textWidth / 2 + PATH_SLACK;
     const [dx, dy] = [Math.cos(angle) * half, Math.sin(angle) * half];
     const width = 2 * Math.abs(dx) + REGION_TEXT_HEIGHT;
@@ -227,7 +236,7 @@ export function placeRegionLabels(labels: RegionLabel[]): { id: string; text: st
       path: `M ${center.x - dx} ${center.y - dy} Q ${bend.x} ${bend.y} ${center.x + dx} ${center.y + dy}`,
     });
   }
-  return placed.map(({ id, text, path }) => ({ id, text, path }));
+  return placed;
 }
 
 /** The middle of an outline, the direction of its farthest corner, and how far that is. */
@@ -266,6 +275,7 @@ export function placeLabels(
   zoom: number,
   enabledLabelLayers: Set<string>,
   project: LatLngToScreen,
+  occupied: ScreenRect[] = [],
 ): VisibleLabel[] {
   // Step 1 & 2: filter
   const candidates = labels.filter(
@@ -289,5 +299,5 @@ export function placeLabels(
   projected.sort((a, b) => b.priority - a.priority);
 
   // Step 6: collision resolution
-  return resolveCollisions(projected);
+  return resolveCollisions(projected, occupied);
 }

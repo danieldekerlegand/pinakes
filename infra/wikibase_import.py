@@ -173,5 +173,5 @@ def resumable_plan(plan: ImportPlan, completed: set[str]) -> ImportPlan:
 
 if __name__ == "__main__":
     raise SystemExit(
-        "Use infra/wikibase-import.py for the live importer; this module is the tested plan core."
+        "There is no live importer yet; this module only computes the import plan."
     )

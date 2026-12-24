@@ -10,19 +10,16 @@ statement identity (property, value, and references).
 
 ## Run
 
-Build the canonical export first, then run the live importer from the repository root:
+**There is no live importer yet.** `infra/wikibase_import.py` computes the plan and the
+checkpoints, and is tested, but nothing sends the edits to a Wikibase; the script this page
+used to name was never committed. Building one waits on where Wikibase runs
+(`op-wikibase-ops` on the roadmap). What exists today is the export the plan reads:
 
 ```sh
 npx tsx scripts/export-for-engine.ts
-uv run --all-packages python infra/wikibase-import.py \
-  --corpus build/corpus \
-  --out build/wikibase-import \
-  --checkpoint build/wikibase-import/checkpoint.json
 ```
 
-The importer uses the MediaWiki API settings from `WIKIBASE_API`, `WIKIBASE_CONCEPT`,
-`WIKIBASE_USER`, and `WIKIBASE_PASSWORD` (the local compose defaults are used when these
-are absent). It writes the `csid` entity map and a checkpoint only after each successful
+The importer is to write the `csid` entity map and a checkpoint only after each successful
 entity edit. Wikibase is the canonical write store; `data/source/lexicons/` is a generated,
 reviewable projection. The store-to-TSV projection is explicit and integrity checked:
 
@@ -37,7 +34,8 @@ write. `build/corpus` can be regenerated at any time from the store snapshot.
 
 ## Resume and repeat
 
-If the process is interrupted, re-run the same command. The checkpoint contains a SHA-256
+The rules the plan already follows, for the importer to keep: after an interruption, the
+same command is run again. The checkpoint contains a SHA-256
 digest of the canonical input and completed csids; a changed corpus is refused rather than
 silently mixing two runs. A second run against the same corpus computes an empty plan and
 performs no API edits, so it creates no duplicate statements or revision churn.

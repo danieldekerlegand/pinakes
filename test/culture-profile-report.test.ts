@@ -160,8 +160,8 @@ describe("buildCultureProfileReportHtml", () => {
 
   it("renders associated language ids when no socio-cultural names are provided", () => {
     const html = buildCultureProfileReportHtml({ profile: SAMPLE_PROFILE });
-    expect(html).toContain(">latin<");
-    expect(html).toContain(">greek<");
+    expect(html).toContain(">Latin<");
+    expect(html).toContain(">Greek<");
   });
 
   it("prefers resolved socio-cultural names when provided", () => {
@@ -176,7 +176,7 @@ describe("buildCultureProfileReportHtml", () => {
     });
     expect(html).toContain("Classical Latin");
     expect(html).toContain("Koine Greek");
-    expect(html).not.toMatch(/<li>latin<\/li>/);
+    expect(html).not.toMatch(/<li>Latin<\/li>/);
   });
 
   it("renders notable settlements", () => {
@@ -260,7 +260,7 @@ describe("buildCultureProfileReportHtml", () => {
   it("renders cuisine when present on profile", () => {
     const html = buildCultureProfileReportHtml({ profile: SAMPLE_PROFILE });
     expect(html).toContain("<h3>Cuisine</h3>");
-    expect(html).toContain("roman-cuisine");
+    expect(html).toContain("Roman Cuisine");
   });
 
   it("prefers resolved cuisine name when provided", () => {

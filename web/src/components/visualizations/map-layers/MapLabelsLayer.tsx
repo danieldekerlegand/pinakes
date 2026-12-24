@@ -43,14 +43,14 @@ function extractRegionLabels(
   nameKey: string,
   importanceKey?: string,
 ): MapLabel[] {
-  return features.map((f) => {
+  return features.map((f, index) => {
     const { type, coordinates } = f.geometry;
     const ring: [number, number][] | undefined =
       type === 'Point' ? undefined : type === 'MultiPolygon' ? coordinates[0][0] : coordinates[0];
     const [lng, lat] = ring ? polygonCentroid(ring) : coordinates;
     const importance = importanceKey ? f.properties[importanceKey] : undefined;
     return {
-      id: `${layerId}-${f.properties.name || f.properties[nameKey]}`,
+      id: `${layerId}-${index}`,
       text: f.properties.name || f.properties[nameKey] || '',
       type: 'region' as const,
       lat,
@@ -169,15 +169,6 @@ export function MapLabelsLayer({
     return labels;
   }, [languageRanges, civilizations, archaeologicalCultures, archaeologicalSites, routes]);
 
-  // Run placement pipeline
-  const visibleLabels = useMemo((): VisibleLabel[] => {
-    const project = (lat: number, lng: number) => {
-      const { x, y } = map.latLngToLayerPoint(L.latLng(lat, lng));
-      return { x, y };
-    };
-    return placeLabels(allLabels, zoom, enabledLabelLayers, project);
-  }, [allLabels, zoom, origin, enabledLabelLayers, map]);
-
   const regionLabels = useMemo(
     () =>
       placeRegionLabels(
@@ -193,6 +184,21 @@ export function MapLabelsLayer({
       ),
     [allLabels, enabledLabelLayers, zoom, origin, map],
   );
+
+  // Labels on a point keep clear of the names laid along regions.
+  const visibleLabels = useMemo((): VisibleLabel[] => {
+    const project = (lat: number, lng: number) => {
+      const { x, y } = map.latLngToLayerPoint(L.latLng(lat, lng));
+      return { x, y };
+    };
+    return placeLabels(
+      allLabels.filter((l) => !l.curvePath),
+      zoom,
+      enabledLabelLayers,
+      project,
+      regionLabels.map((l) => l.rect),
+    );
+  }, [allLabels, regionLabels, zoom, origin, enabledLabelLayers, map]);
 
   // Render labels via a Leaflet pane with a custom SVG element
   useEffect(() => {
@@ -278,9 +284,6 @@ export function MapLabelsLayer({
 
     // Render point labels (settlements, routes, non-curved regions)
     for (const label of visibleLabels) {
-      // Skip region labels that will be rendered as curved textPaths
-      if (label.type === 'region' && label.curvePath) continue;
-
       const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
       // Halo for readability

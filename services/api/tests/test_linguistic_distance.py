@@ -1,12 +1,5 @@
 """The `/api/linguistic-distance/*` group — `routers/linguistic_distance.py`.
 
-The whole slice was diffed against the live Express app before landing (the
-throwaway-script method the earlier cutover slices describe), driving both sides
-from the *same* pseudo-random generator so that LDND — which samples its
-different-meaning baseline with `Math.random()` — is reproducible on both. That
-is what :func:`_sequence` stands in for here: a generator whose draws are known,
-so a test can state what LDND *is* rather than that it is between 0 and 1.
-
 Three groups of assertion, in this order: the pure edit distances and set
 algebra, the routes over a temp corpus, and the handful of facts about the
 **live** corpus that this port's behaviour actually rests on — 108 languages
@@ -17,7 +10,7 @@ with word data, acyclic parent chains, and the 105 malformed
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -30,25 +23,6 @@ from pinakes.lexicons import storage
 from pinakes.paths import LEXICONS_RELPATH, repo_root
 
 LIVE_LEXICONS = repo_root() / LEXICONS_RELPATH
-
-
-def _sequence(*values: float) -> Callable[[], float]:
-    """A generator handing back `values`, then cycling — `Math.random`'s stand-in."""
-    state = {"index": 0}
-
-    def draw() -> float:
-        value = values[state["index"] % len(values)]
-        state["index"] += 1
-        return value
-
-    return draw
-
-
-@pytest.fixture(autouse=True)
-def reset_distance_random() -> Iterator[None]:
-    """`calculator.configure` is module state; leave it as we found it."""
-    yield
-    calculator.configure()
 
 
 # --------------------------------------------------------------------------
@@ -305,49 +279,35 @@ def test_no_shared_vocabulary_is_minus_one_not_an_error(corpus: Path) -> None:
 def test_ldnd_is_the_same_meaning_average_over_the_different_meaning_one(
     corpus: Path,
 ) -> None:
-    """With the sampler pinned, the whole metric is arithmetic.
-
-    `aa` and `ab` share `hand` (identical ASJP) and `foot` (`yalka`/`yalg`), so
-    the same-meaning average is `(0 + 2/5) / 2`. Every sampled pair here is the
-    first concept of each language — the same concept, which is *skipped* — so
-    the baseline falls back to 1.0 and LDND is the average itself.
+    """`aa` and `ab` share `hand` (identical ASJP) and `foot` (`yalka`/`yalg`), so
+    the same-meaning average is `(0 + 2/5) / 2`. The baseline sets each one's `hand`
+    against the other's `foot`.
     """
-    calculator.configure(_sequence(0.0))
     lexicon = calculator.Lexicon(corpus)
     metrics = calculator.calculate_ldnd(lexicon.forms("aa"), lexicon.forms("ab"))
     assert metrics["comparedWords"] == 2
     assert metrics["avgLevenshtein"] == pytest.approx((0 + 2 / 5) / 2)
-    assert metrics["ldnd"] == pytest.approx(metrics["avgLevenshtein"])
+    # `kasi` against `yalg` is 3/4, and `yalka` against `kasi` 4/5.
+    baseline = (3 / 4 + 4 / 5) / 2
+    assert metrics["ldnd"] == pytest.approx(metrics["avgLevenshtein"] / baseline)
     assert metrics["sharedCognates"] == 2
     assert metrics["coverage"] == pytest.approx(2 / 3)
 
 
-def test_a_skipped_sample_still_consumes_two_draws(corpus: Path) -> None:
-    """The two indices are drawn *before* the same-concept test.
-
-    That is what lets one generator reproduce the same sample on both backends;
-    drawing lazily would desynchronise the sequence at the first skip.
-    """
-    draws: list[float] = []
-
-    def counted() -> float:
-        draws.append(0.0)
-        return 0.0
-
-    calculator.configure(counted)
-    lexicon = calculator.Lexicon(corpus)
-    calculator.calculate_ldnd(lexicon.forms("aa"), lexicon.forms("ab"))
-    # min(100, 2 shared * 2) = 4 iterations, every one of them skipped.
-    assert len(draws) == 8
+def test_a_distance_is_the_same_every_time_and_both_ways() -> None:
+    lexicon = calculator.Lexicon(LIVE_LEXICONS)
+    chinese, turkish = lexicon.forms("cmn"), lexicon.forms("tur")
+    first = calculator.calculate_ldnd(chinese, turkish)["ldnd"]
+    assert calculator.calculate_ldnd(chinese, turkish)["ldnd"] == first
+    assert calculator.calculate_ldnd(turkish, chinese)["ldnd"] == pytest.approx(first)
+    german, dutch = lexicon.forms("deu"), lexicon.forms("nld")
+    assert calculator.calculate_ldnd(german, dutch)["ldnd"] < 0.8 < first
 
 
 def test_the_phonetic_mode_chooses_the_column_per_pair(corpus: Path) -> None:
-    calculator.configure(_sequence(0.0))
     lexicon = calculator.Lexicon(corpus)
     asjp = calculator.calculate_ldnd(lexicon.forms("aa"), lexicon.forms("ab"), "asjp")
-    calculator.configure(_sequence(0.0))
     ipa = calculator.calculate_ldnd(lexicon.forms("aa"), lexicon.forms("ab"), "ipa")
-    calculator.configure(_sequence(0.0))
     wordform = calculator.calculate_ldnd(
         lexicon.forms("aa"), lexicon.forms("ab"), "wordform"
     )
@@ -468,7 +428,6 @@ def test_available_languages_intersects_the_scan_with_the_language_table(
 def test_pairwise_carries_the_genealogical_and_geographic_gaps(
     client: TestClient,
 ) -> None:
-    calculator.configure(_sequence(0.0))
     answer = client.post(
         "/api/linguistic-distance/pairwise",
         json={"language1Id": "aa", "language2Id": "ab"},
@@ -556,7 +515,6 @@ def test_matrix_refusals(
 def test_the_matrix_is_symmetric_with_an_uncomputed_diagonal(
     client: TestClient,
 ) -> None:
-    calculator.configure(_sequence(0.0))
     body = client.post(
         "/api/linguistic-distance/matrix",
         json={"languageIds": ["aa", "ab", "zz"], "metric": "levenshtein"},
@@ -571,7 +529,6 @@ def test_the_matrix_is_symmetric_with_an_uncomputed_diagonal(
 def test_an_unrecognised_metric_and_mode_fall_back_rather_than_422(
     client: TestClient,
 ) -> None:
-    calculator.configure(_sequence(0.0))
     body = client.post(
         "/api/linguistic-distance/matrix",
         json={"languageIds": ["aa", "ab"], "metric": "bogus", "phoneticMode": "bogus"},
@@ -581,7 +538,6 @@ def test_an_unrecognised_metric_and_mode_fall_back_rather_than_422(
 
 @pytest.mark.parametrize("query", ["", "?k=", "?k=abc", "?k=0", "?k=0.5", "?k=-0.5"])
 def test_a_falsy_k_is_the_default_ten(client: TestClient, query: str) -> None:
-    calculator.configure(_sequence(0.0))
     answer = client.get(f"/api/linguistic-distance/nearest/aa{query}")
     assert answer.status_code == 200
     # `parseInt("0.5")` is 0 and `parseInt("-0.5")` is **-0**, both falsy, so
@@ -600,7 +556,6 @@ def test_an_out_of_range_k_is_a_400(client: TestClient, k: str) -> None:
 def test_nearest_ranks_ascending_so_a_language_with_no_data_leads(
     client: TestClient,
 ) -> None:
-    calculator.configure(_sequence(0.0))
     body = client.get("/api/linguistic-distance/nearest/aa?k=3").json()
     assert body["targetLanguage"]["id"] == "aa"
     ranked = body["nearestLanguages"]
@@ -623,7 +578,6 @@ def test_an_unknown_language_is_a_404_on_both_nearest_routes(
 def test_enhanced_pairwise_describes_every_measurable_dimension(
     client: TestClient,
 ) -> None:
-    calculator.configure(_sequence(0.0))
     answer = client.post(
         "/api/linguistic-distance/enhanced/pairwise",
         json={"language1Id": "aa", "language2Id": "ab"},
@@ -668,7 +622,6 @@ def test_a_dimension_with_no_data_is_null_and_leaves_the_others_alone(
 def test_an_unrecognised_mode_falls_back_on_the_post_and_400s_on_the_get(
     client: TestClient,
 ) -> None:
-    calculator.configure(_sequence(0.0))
     posted = client.post(
         "/api/linguistic-distance/enhanced/pairwise",
         json={"language1Id": "aa", "language2Id": "ab", "mode": "bogus"},
@@ -695,7 +648,6 @@ def test_enhanced_nearest_answers_vocabulary_from_the_lexical_ranker(
     client: TestClient,
 ) -> None:
     """A different result shape from the other three modes, on purpose."""
-    calculator.configure(_sequence(0.0))
     body = client.get(
         "/api/linguistic-distance/enhanced/nearest/aa?mode=vocabulary&k=2"
     ).json()

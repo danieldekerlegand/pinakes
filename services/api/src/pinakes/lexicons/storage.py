@@ -1430,7 +1430,9 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
                 "geometry": geometry,
                 "properties": {
                     "languageId": language_id,
-                    "languageName": language_names.get(language_id, language_id),
+                    "languageName": tsv.language_label(
+                        language_names, language_id
+                    ),
                     "familyId": _top_family(family_id, families),
                     "familyName": families.get(family_id, (family_id, ""))[0],
                     "rangeType": tsv.text_cell(row, type_index, "historical"),

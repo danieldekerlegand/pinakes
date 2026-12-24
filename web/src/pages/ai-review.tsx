@@ -205,7 +205,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
 
 export default function AiReviewPage() {
   const [reviewer, setReviewer] = useState("");
-  const { data, isLoading } = useQuery<{ drafts: AiDraftView[]; total: number }>({
+  const { data, isLoading, isError } = useQuery<{ drafts: AiDraftView[]; total: number }>({
     queryKey: ["/api/ai-review", { status: "pending" }],
   });
 
@@ -238,6 +238,10 @@ export default function AiReviewPage() {
         <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading drafts…
         </div>
+      ) : isError ? (
+        <p role="alert" className="text-destructive">
+          The drafts could not be loaded. Reload the page to try again.
+        </p>
       ) : drafts.length === 0 ? (
         <p className="text-muted-foreground">No AI drafts awaiting review.</p>
       ) : (

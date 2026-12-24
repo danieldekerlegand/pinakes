@@ -46,6 +46,9 @@ def lexicons(tmp_path: Path) -> Path:
         # Two languages of one name: nothing says which.
         ("gondi", "gondi"),
         ("wheel-of-law", "wheel-of-law"),
+        # Codes for a group of languages are not its one member with a record.
+        ("nah", "nahuatl"),
+        ("trk", "turkic-languages"),
         ("", ""),
     ],
 )
@@ -164,3 +167,21 @@ def test_a_search_finds_records_by_the_name_of_their_language(
         tsv.language_names(LIVE_LEXICONS),
     )
     assert len(found) >= least
+
+
+def test_a_group_of_languages_is_not_shown_as_one_of_them() -> None:
+    names = tsv.language_names(LIVE_LEXICONS)
+    aztec = next(
+        row
+        for row in storage.load_civilizations(LIVE_LEXICONS)
+        if row["properties"]["civilizationId"] == "aztec-empire"
+    )
+    labels = [
+        tsv.language_label(names, ref)
+        for ref in aztec["properties"]["associatedLanguageIds"]
+    ]
+    assert "Nahuatl" in labels
+    assert "Huasteca Nahuatl" not in labels
+    # One language's own code still reaches its record, wherever it is filed.
+    assert names[tsv.language_ref(LIVE_LEXICONS, "yua")] == "Yucatec Maya"
+    assert names[tsv.language_ref(LIVE_LEXICONS, "swh")] == "Swahili"

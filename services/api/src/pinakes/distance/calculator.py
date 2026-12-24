@@ -11,17 +11,11 @@ baseline is what separates shared history from shared sound.
 
 Three things about this file are worth knowing before touching it.
 
-**LDND is not deterministic, and that is the TypeScript's.** The different-meaning
-baseline is a sample of up to 100 *random* pairs (`Math.random()`), redrawn per
-call — so two identical requests to `POST /api/linguistic-distance/pairwise`
-disagree in the low decimals on both backends, and always did. It is reproduced
-rather than repaired: seeding it here would make the two servers answer
-differently about the same pair mid-cutover, and the fix (score every
-different-meaning pair, or sample deterministically from the concept ids) is a
-change to the metric, not to the port. :func:`configure` is the seam that makes
-it testable, and the same seam is what let the whole group be diffed against
-Express byte for byte — drive both sides from the same generator and the sample
-is the same sample.
+**LDND's baseline is a fixed one.** The metric divides by how far apart words of
+*different* meaning are. The TypeScript drew 100 random pairs for that on every call, so
+one pair of languages had a new distance on each request. It now pairs each of up to
+:data:`BASELINE_CONCEPTS` shared concepts with the one half a list away, in both
+directions, so a distance is the same every time and whichever language comes first.
 
 **The word table is loaded once per request, not per pair.** `parseLanguageWordForms`
 re-read all 121,633 rows of `words.tsv` for every language it was asked about, and
@@ -37,8 +31,6 @@ from __future__ import annotations
 
 import logging
 import math
-import random
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -55,17 +47,8 @@ SPINE_FILES = frozenset(
 
 PHONETIC_MODES = ("asjp", "ipa", "ipa-weighted", "wordform")
 
-_random: Callable[[], float] = random.random
-
-
-def configure(random_source: Callable[[], float] | None = None) -> None:
-    """Point the different-meaning sampler at a generator, or back at `random`.
-
-    The counterpart of monkeypatching `Math.random` on the Express side, and the
-    only module state in this package.
-    """
-    global _random
-    _random = random.random if random_source is None else random_source
+#: How many shared concepts the different-meaning baseline is taken from.
+BASELINE_CONCEPTS = 200
 
 
 class WordForm(NamedTuple):
@@ -350,24 +333,16 @@ def calculate_ldnd(
     ]
     avg_same_meaning = _mean(same_meaning)
 
-    sample_size = min(100, len(shared) * 2)
-    concepts1 = list(lang1_forms)
-    concepts2 = list(lang2_forms)
-
+    ordered = sorted(shared)
+    half = len(ordered) // 2
+    step = max(1, len(ordered) // BASELINE_CONCEPTS)
     different_meaning: list[float] = []
-    for _ in range(sample_size):
-        # Both draws happen before the same-concept test, so a skipped pair
-        # still consumes two numbers from the generator. That is what makes a
-        # shared generator reproduce the same sample on both backends.
-        index1 = math.floor(_random() * len(concepts1))
-        index2 = math.floor(_random() * len(concepts2))
-        concept1 = concepts1[index1]
-        concept2 = concepts2[index2]
-        if concept1 == concept2:
-            continue
-        different_meaning.append(
-            _ldn(lang1_forms[concept1], lang2_forms[concept2], phonetic_mode)
-        )
+    for index in range(0, len(ordered) if half else 0, step):
+        one, other = ordered[index], ordered[(index + half) % len(ordered)]
+        for left, right in ((one, other), (other, one)):
+            different_meaning.append(
+                _ldn(lang1_forms[left], lang2_forms[right], phonetic_mode)
+            )
 
     avg_different_meaning = _mean(different_meaning) if different_meaning else 1.0
     ldnd = (

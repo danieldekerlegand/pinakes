@@ -38,6 +38,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from pinakes.analytics import tsv
 from pinakes.analytics.jsmath import js_number
 from pinakes.contributions.store import js_slice
 from pinakes.lexicons import domains, storage
@@ -214,7 +215,11 @@ def current_year() -> int:
 
 
 def compute_relationship(
-    source: Record, target: Record, *, now_year: int
+    source: Record,
+    target: Record,
+    *,
+    now_year: int,
+    names: Mapping[str, str] | None = None,
 ) -> Record | None:
     """The pairwise relationship, or ``None`` when it is too weak to report.
 
@@ -234,7 +239,8 @@ def compute_relationship(
         language for language in source_languages if language in target_languages
     ]
     if shared:
-        shared_attributes.append(f"shared languages: {', '.join(shared)}")
+        labels = ", ".join(tsv.language_label(names or {}, ref) for ref in shared)
+        shared_attributes.append(f"shared languages: {labels}")
         strength += min(len(shared) * 0.2, 0.6)
 
     source_region = source.get("region")
@@ -296,6 +302,7 @@ def find_connections(
     max_results: float,
     *,
     now_year: int,
+    names: Mapping[str, str] | None = None,
 ) -> list[Record]:
     """``findConnections`` — every scoring partner, strongest first.
 
@@ -322,7 +329,9 @@ def find_connections(
             and target.get("entityType") == source.get("entityType")
         ):
             continue
-        relationship = compute_relationship(source, target, now_year=now_year)
+        relationship = compute_relationship(
+            source, target, now_year=now_year, names=names
+        )
         if relationship is not None:
             relationships.append(relationship)
 

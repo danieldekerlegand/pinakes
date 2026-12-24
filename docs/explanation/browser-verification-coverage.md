@@ -54,8 +54,8 @@ Data Overview grades the corpus with, so this record cannot drift from what the 
 - **Coverage: 14/15 domains at target**, 1 under — `language-range-polygons` at 135/200 (68%),
   closed in Phase B (`chief/109`), not here.
 
-Those are the same numbers as the committed [`coverage-report.md`](coverage-report.md) /
-[`coverage-report.json`](../reference/coverage-report.json) snapshots — both `/api/data-quality`'s coverage
+Those were the numbers of the run on 2026-08-14. Today's are in the committed [`coverage-report.md`](coverage-report.md) /
+[`coverage-report.json`](../reference/coverage-report.json) snapshots: both `/api/data-quality`'s coverage
 section and the committed report compute from `ROADMAP_TARGETS` over the same lexicon row
 counts (`services/api/src/pinakes/analytics/quality.py` ·
 `scripts/lib/data-quality-scorer.ts`), which is what keeps this verification tracking the
@@ -95,23 +95,18 @@ Full text in [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md) → *"What is deliberately N
 | Surface | Why not |
 |---|---|
 | WebXR / headset sessions (`/immersive`, `/ar-history`) | headless Chromium exposes no `navigator.xr`, so the "Headset ready" branch is unreachable. The decision logic is unit-covered against an injected environment (`detectImmersiveSupport`); `immersive.spec.ts` verifies both *other* branches by reading the capability badge |
-| `SankeyDiagramVisualization` / `ChordDiagramVisualization` | **not mounted anywhere** — their only importers are themselves unreferenced, so no URL puts them on screen. Wiring an orphan into a surface is a feature change, not verification. `flows.spec.ts` covers the Sankey a user *can* reach |
-| A treemap | there isn't one. `VisualizationType` has no `treemap` member and no component draws one |
-| `/explore`'s Sankey/Chord tiles | they render `PlaceholderRenderer` — an icon and a caption. Asserting on them would file placeholder text as flow-diagram coverage |
 | `drag_sort` / `map_click` quiz answering | `quiz.spec.ts` verifies both types **render**; answering them is HTML5 drag-and-drop and a Leaflet coordinate click — interaction-shaped, not data-shaped, and the scoring they feed is unit-covered on both sides |
 
 ### The surfaces that were unit-tested only
 
-Until 2026-12-24 nineteen surfaces had no browser test. `e2e/surfaces.spec.ts` now opens each
-of them, and `map-data-notice.spec.ts` (3D map) and `ai-review.spec.ts` cover the other two.
-Most tests compare the page with what the service returned. These check less than that:
+Until 2026-12-24 twenty-one surfaces had no browser test. `e2e/surfaces.spec.ts` covers
+nineteen of them, `map-data-notice.spec.ts` the 3D map and `ai-review.spec.ts` AI review.
+Each test compares the page with what the service returned, apart from these:
 
 | Surface | What its test leaves out |
 |---|---|
-| Timeline, network | that marks are drawn, not which; their labels print over each other (`ui-timeline-labels`) |
-| Text analyzer | that the analysis is answered, not its figures |
+| Timeline, network | which marks are drawn beyond the ones it names; their labels print over each other (`ui-timeline-labels`) |
 | Contribute, advanced tools | that the form opens; nothing is submitted, and a query needs the graph |
-| Shared collection | not opened; only making a collection is tested |
 | Scraper | counts only; no job is started |
 
 ## What the browser run actually caught

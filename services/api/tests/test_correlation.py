@@ -139,7 +139,7 @@ def test_co_occurrence_scores_jaccard_similarity_of_language_sets() -> None:
     # One shared id out of a one-element union.
     assert by_pair[("lat", "roman")]["score"] == 1
     assert by_pair[("lat", "roman")]["evidence"] == [
-        "Shared language IDs: lat",
+        "Shared languages: lat",
         "Jaccard similarity: 1/1",
     ]
 
@@ -172,7 +172,7 @@ def test_temporal_correlation_needs_a_start_and_scores_the_overlap() -> None:
     assert latin_roman["score"] == 0.74
     assert latin_roman["evidence"] == [
         "Temporal overlap: 900 years (-500 to 400)",
-        "Also share languages: lat",
+        "Shared languages: lat",
     ]
 
 

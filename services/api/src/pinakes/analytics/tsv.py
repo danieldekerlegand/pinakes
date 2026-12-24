@@ -30,6 +30,7 @@ import json
 import math
 import re
 import unicodedata
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -139,6 +140,18 @@ MISCODED_RECORDS: dict[str, frozenset[str]] = {
 }
 
 
+#: ISO codes for a whole group of languages. The corpus files one modern member under
+#: each, Huasteca Nahuatl under `nah`, but the Aztec Empire's `nah` is Nahuatl at large.
+GROUP_CODES = {
+    "nah": "nahuatl",
+    "myn": "mayan-languages",
+    "trk": "turkic-languages",
+}
+
+#: Codes of one language whose record is filed under another.
+CODE_ALIASES = {"swh": "swa", "yua": "myn"}
+
+
 def is_miscoded(row: list[str], raw: str) -> bool:
     """Whether *row* uses the code *raw* for a language other than its own."""
     return cell(row, 0) in MISCODED_RECORDS.get(raw.lower(), ())
@@ -161,14 +174,25 @@ def language_ref(lexicons: Path, raw: str) -> str:
     up to three letters is only ever read as a code: `mon` is Mongolian there, and also
     the name of an unrelated language.
     """
-    if raw.lower() in MISUSED_CODES:
+    code = raw.lower()
+    if code in MISUSED_CODES:
         return raw
+    if code in GROUP_CODES:
+        return GROUP_CODES[code]
+    raw = CODE_ALIASES.get(code, raw)
     return _reference(Path(lexicons) / "languages.tsv", raw)
 
 
 def language_names(lexicons: Path) -> dict[str, str]:
     """Each language's name by its id."""
     return _names_in(Path(lexicons) / "languages.tsv")
+
+
+def language_label(names: Mapping[str, str], ref: str) -> str:
+    """What to call the language *ref*; one with no record has its id spelled out."""
+    if ref in names or len(ref) <= 3:
+        return names.get(ref, ref)
+    return re.sub(r"[-_]+", " ", ref).title()
 
 
 def family_names(lexicons: Path) -> dict[str, str]:

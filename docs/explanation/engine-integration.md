@@ -329,8 +329,8 @@ built from the same corpus data (parity); the negotiation lives in
 
 **Degradation contract.** When a backend is unreachable the query routes answer
 **HTTP 503** with a structured `{ available: false, error, detail }` body and never crash
-(`GraphUnavailableError` / `EngineUnavailableError` → 503). A malformed/unusable
-upstream response (`EngineError`) maps to **502**. `/api/graph/status` is itself a
+(`EngineUnavailable` → 503). A malformed/unusable
+upstream response (`EngineFailure`) maps to **502**. `/api/graph/status` is itself a
 health probe and always returns 200 so the client can gate graph-dependent UI (US-005).
 
 **Health & graceful degradation (US-005).** `/api/graph/status`
@@ -532,13 +532,13 @@ To surface a new shared-graph capability at the app origin:
 
 1. **Pick the backend.** Relational/graph traversal → add a typed method to
    `services/api/src/pinakes/engine/graph.py` (parameterized Cypher, coerce Neo4j integers at the
-   boundary, raise `GraphUnavailableError` when the driver is down). A corpus-served capability
+   boundary, raise `EngineUnavailable` when the driver is down). A corpus-served capability
    (search, metrics, datalog, cypher, completeness) → add a wrapper under
-   `services/api/src/pinakes/engine/` (raise `EngineUnavailableError` for an absent backend,
-   `EngineError` for a malformed one).
+   `services/api/src/pinakes/engine/` (raise `EngineUnavailable` for an absent backend,
+   `EngineFailure` for a malformed one).
 2. **Add the route** in `services/api/src/pinakes/routers/graph.py`. Reuse the shared failure
-   mapping so `GraphUnavailableError`/`EngineUnavailableError` → **503**
-   `{ available:false, error, detail }` and `EngineError` → **502**. Never let an unreachable
+   mapping so `EngineUnavailable` → **503**
+   `{ available:false, error, detail }` and `EngineFailure` → **502**. Never let an unreachable
    backend crash the process.
 3. **Test it** in `services/api/tests/test_graph_routes.py`, against the fake Neo4j driver and a
    temp-dir corpus, exercising success **and** the unavailable path.
@@ -566,34 +566,23 @@ the export). To add it to the explorer, follow the `shared-graph.adapter.ts` pat
   named in this list were retired with `tasks/ralph/`; the work they drove is described in
   §7/§10b/§10c above, which is now the only record in this tree.)*
 
-## 10d. Migrating a correlation from in-memory TS to the graph (US-007)
+## 10d. A correlation scored from the graph (US-007)
 
-The first correlation moved off the bespoke in-memory TSV joins and onto the shared
-graph is the **cross-domain correlation** (`POST /api/cross-domain/correlate`). This is
-the template for retiring the remaining hand-rolled joins (`cross-domain-correlation.ts`,
-`genetic-linguistic-correlation.ts`) as the live graph fills in.
+`POST /api/cross-domain/correlate` can read its entities from the lexicon files or from the
+shared graph. `services/api/src/pinakes/analytics/correlation.py` holds both paths.
 
-- **The scoring is a single pure core, shared by both paths.**
-  `cross-domain-correlation.ts` exposes `scoreCorrelations` (co-occurrence Jaccard /
-  temporal-overlap / geographic) + `rankCorrelations` (sort → top-50 → summary), and the
-  in-memory `CrossDomainCorrelation.queryCorrelation` now just loads entities from
-  `TsvStorage` and calls them. The graph path
-  (`cross-domain-correlation-graph.ts`) loads the **same** `DomainEntity` shape from Neo4j
-  via `graph-store.getNodesByLabel(<:LABEL>)` and calls the identical core. Because the
-  math is shared, the two paths produce **bit-identical** ranked results on a shared
-  fixture — that is the parity guarantee (`cross-domain-correlation-graph.test.ts`).
-- **Domain → `:LABEL` map** (`DOMAIN_LABELS`): `language→Language`, `cuisine→Cuisine`,
-  `religion→Religion`, `civilization→Culture`. `music`/`haplogroup` are pinakes-only
-  domains with no graph node type, so a query touching them is not graph-eligible and
-  always uses the in-memory path. Node props project as: `pinakes_id`→id (fallback
-  csid), `lat`/`lon`→coordinates, `time_start`/`time_end`, `region`, and
-  `associated_language_ids`→`languageIds`.
-- **Feature-flagged + degrades cleanly.** `correlateWithGraphFallback` is the single
-  decision point the route calls: it uses the graph only when
-  `CORRELATION_GRAPH_ENABLED` is truthy **and** both domains are graph-eligible **and**
-  Neo4j is reachable; a `GraphUnavailableError` (graph down, or a non-graph domain) falls
-  back to the in-memory path. The flag is **off by default**, so the app keeps serving the
-  in-memory path out of the box. The response carries a `source: "graph" | "memory"` field.
+- **One scorer.** `score_correlations` and `rank_correlations` serve both paths, so the same
+  entities give the same ranking. `query_correlation` loads them from the files;
+  `correlate_via_graph` loads them from Neo4j and projects each node with
+  `graph_node_to_domain_entity`. `services/api/tests/test_correlation.py` holds the two to
+  the same answer.
+- **Which domains.** `DOMAIN_LABELS` maps `language`, `cuisine`, `religion` and
+  `civilization` (`:Culture`) to node labels. `music` and `haplogroup` have none, so a query
+  with either always reads the files.
+- **Off by default.** `correlate_with_graph_fallback` uses the graph only when
+  `CORRELATION_GRAPH_ENABLED` is set, both domains have a label and Neo4j answers;
+  `EngineUnavailable` falls back to the files. The response says which was used in
+  `source: "graph" | "memory"`.
 
 ## 11. Non-goals
 

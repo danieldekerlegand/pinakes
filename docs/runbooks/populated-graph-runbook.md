@@ -187,8 +187,7 @@ surfaces that had no browser coverage — `immersive`, `lineage` (cultural linea
 `/ancestry`), `flows` (the correlation Sankey), `etymology`, `stories` and `quiz`. They are
 **TSV-backed**, so they run identically in both graph states and need no bring-up of their
 own; they ride the same `npm run test:e2e:graph` wiring so one command covers everything.
-The per-spec map and the list of surfaces deliberately left uncovered (WebXR, the unmounted
-Sankey/Chord components, the non-existent treemap) are in
+The per-spec map and the list of surfaces deliberately left uncovered are in
 [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md).
 
 The probe is `e2e/support/graph-state.ts` (`/api/graph/status`, once per worker). "The gate
@@ -307,6 +306,6 @@ Steps 1–3 are `npm run graph:up`; 1–4 are `npm run dev:full`; 1–3 + 6–7 
 - [`docs/explanation/engine-integration.md`](../explanation/engine-integration.md) — the degradation contract.
 - [`docs/explanation/browser-verification-coverage.md`](../explanation/browser-verification-coverage.md) — **what this
   bring-up proved**: which UI story each spec browser-verifies against the populated graph, and
-  which surfaces are still unit-tested only.
+  what the tests leave out.
 - [`e2e/CLAUDE.md`](../../e2e/CLAUDE.md) — the Playwright suite, which treats the graph as optional.
 - [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md) — the smoke test's design rules.

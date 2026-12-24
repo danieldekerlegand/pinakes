@@ -217,7 +217,19 @@ export const REPORT_CSS = `
   @page { size: A4; margin: 18mm 16mm; }
 `;
 
-function renderPillList(title: string, items: string[]): string {
+/**
+ * What to call something a profile lists. A profile may name a place outright, or give an
+ * id that no record has: that is spelled out ("mohenjo-daro" as "Mohenjo Daro"), unless
+ * it is only a number such as "art-003", which names nothing.
+ */
+export function nameFromId(id: string): string | undefined {
+  if (!/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(id)) return id;
+  if (/\d/.test(id)) return undefined;
+  return id.replace(/[-_]/g, " ").replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+}
+
+function renderPillList(title: string, ids: string[]): string {
+  const items = ids.map(nameFromId).filter((name) => name !== undefined);
   if (!items.length) return "";
   const pills = items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
   return `<h3>${escapeHtml(title)}</h3><ul class="pill-list">${pills}</ul>`;
@@ -340,9 +352,9 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
       ${renderNamedPillList("Literary Traditions", socioCultural?.literaryTraditions) || renderPillList("Literary Traditions", profile.associatedLiteraryTraditionIds)}
       ${
         socioCultural?.cuisine
-          ? `<h3>Cuisine</h3><p>${escapeHtml(socioCultural.cuisine.name || socioCultural.cuisine.id)}</p>`
+          ? `<h3>Cuisine</h3><p>${escapeHtml(socioCultural.cuisine.name || nameFromId(socioCultural.cuisine.id) || "Not recorded")}</p>`
           : profile.associatedCuisineId
-            ? `<h3>Cuisine</h3><p>${escapeHtml(profile.associatedCuisineId)}</p>`
+            ? `<h3>Cuisine</h3><p>${escapeHtml(nameFromId(profile.associatedCuisineId) || "Not recorded")}</p>`
             : ""
       }
     </section>

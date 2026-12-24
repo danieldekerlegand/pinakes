@@ -57,7 +57,7 @@ API and a fully-populated Neo4j corpus remain operational work; and `npm run che
 > caught six defects no unit run could see. It is *partial* on purpose: the graph surfaces,
 > lineage, ancestry, correlation flows, etymology, stories, quizzes, the immersive globe and the
 > core shell/map/explorer are browser-confirmed; the family-tree/network/timeline views, the
-> specialist panels and roughly a dozen routes remain unit-tested only. Which is which, with the
+> specialist panels and roughly a dozen routes were then unit-tested only, until 2026-12-24. Which is which, with the
 > reason for every gap, is recorded in
 > [`docs/explanation/browser-verification-coverage.md`](../browser-verification-coverage.md) — read that
 > before treating any surface here as production-verified. The other three legs (real

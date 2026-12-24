@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pinakes.analytics import corpus
+from pinakes.analytics import corpus, tsv
 from pinakes.analytics.jsmath import js_round, round_to, to_fixed
 from pinakes.engine import graph as engine_graph
 from pinakes.engine.errors import EngineUnavailable
@@ -110,10 +110,10 @@ PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "languages-near-faiths",
-        "name": "Languages spoken near where a faith began",
+        "name": "Languages recorded nearest to where a faith began",
         "description": (
-            "Languages recorded near the place where a religion is recorded as "
-            "beginning."
+            "Languages placed near where a religion is recorded as beginning. "
+            "Dates are not compared, so some are far younger than the faith."
         ),
         "request": {
             "domainA": "religion",
@@ -122,6 +122,10 @@ PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
         },
     },
 )
+
+
+#: Language names by id, for callers that have none to give.
+_NO_NAMES: Mapping[str, str] = {}
 
 
 def haversine_km(a: Mapping[str, float], b: Mapping[str, float]) -> float:
@@ -155,8 +159,15 @@ def _shared_languages(a: DomainEntity, b: DomainEntity) -> list[str]:
     return [identifier for identifier in a.language_ids if identifier in b.language_ids]
 
 
+def _shared_text(shared: Sequence[str], names: Mapping[str, str]) -> str:
+    labels = ", ".join(tsv.language_label(names, ref) for ref in shared)
+    return f"Shared languages: {labels}"
+
+
 def compute_co_occurrence(
-    entities_a: Sequence[DomainEntity], entities_b: Sequence[DomainEntity]
+    entities_a: Sequence[DomainEntity],
+    entities_b: Sequence[DomainEntity],
+    names: Mapping[str, str] = _NO_NAMES,
 ) -> Iterator[dict[str, Any]]:
     """Jaccard similarity of the two entities' associated-language sets."""
     speakers: dict[str, set[int]] = {}
@@ -178,7 +189,7 @@ def compute_co_occurrence(
                 "entityB": _entity_ref(b),
                 "score": round_to(score, 2),
                 "evidence": [
-                    f"Shared language IDs: {', '.join(shared)}",
+                    _shared_text(shared, names),
                     f"Jaccard similarity: {len(shared)}/{len(union)}",
                 ],
             }
@@ -188,6 +199,7 @@ def compute_temporal_correlation(
     entities_a: Sequence[DomainEntity],
     entities_b: Sequence[DomainEntity],
     now_year: int,
+    names: Mapping[str, str] = _NO_NAMES,
 ) -> Iterator[dict[str, Any]]:
     """Overlapping active spans, boosted when the pair also shares languages.
 
@@ -224,7 +236,7 @@ def compute_temporal_correlation(
                 f"({overlap_start} to {overlap_end})"
             ]
             if shared:
-                evidence.append(f"Also share languages: {', '.join(shared)}")
+                evidence.append(_shared_text(shared, names))
 
             yield {
                 "entityA": _entity_ref(a),
@@ -235,7 +247,9 @@ def compute_temporal_correlation(
 
 
 def compute_geographic_overlap(
-    entities_a: Sequence[DomainEntity], entities_b: Sequence[DomainEntity]
+    entities_a: Sequence[DomainEntity],
+    entities_b: Sequence[DomainEntity],
+    names: Mapping[str, str] = _NO_NAMES,
 ) -> Iterator[dict[str, Any]]:
     """Coordinate proximity (< 2000 km) and/or overlapping region names."""
     for a in entities_a:
@@ -262,7 +276,7 @@ def compute_geographic_overlap(
             shared = _shared_languages(a, b)
             if shared:
                 score = min(score + len(shared) * 0.05, 1)
-                evidence.append(f"Shared languages: {', '.join(shared)}")
+                evidence.append(_shared_text(shared, names))
 
             if score < 0.1 or not evidence:
                 continue
@@ -280,15 +294,16 @@ def score_correlations(
     entities_a: Sequence[DomainEntity],
     entities_b: Sequence[DomainEntity],
     now_year: int | None = None,
+    names: Mapping[str, str] = _NO_NAMES,
 ) -> Iterable[dict[str, Any]]:
     """Dispatch to the scorer for *relationship_type*. Unknown types score nothing."""
     if relationship_type == "co-occurrence":
-        return compute_co_occurrence(entities_a, entities_b)
+        return compute_co_occurrence(entities_a, entities_b, names)
     if relationship_type == "temporal-correlation":
         year = now_year if now_year is not None else _datetime.date.today().year
-        return compute_temporal_correlation(entities_a, entities_b, year)
+        return compute_temporal_correlation(entities_a, entities_b, year, names)
     if relationship_type == "geographic-overlap":
-        return compute_geographic_overlap(entities_a, entities_b)
+        return compute_geographic_overlap(entities_a, entities_b, names)
     return []
 
 
@@ -458,7 +473,13 @@ def query_correlation(
     """The in-memory path: load both domains off disk and score them."""
     entities_a = load_domain(domain_a, lexicons)
     entities_b = load_domain(domain_b, lexicons)
-    scored = score_correlations(relationship_type, entities_a, entities_b, now_year)
+    scored = score_correlations(
+        relationship_type,
+        entities_a,
+        entities_b,
+        now_year,
+        tsv.language_names(lexicons),
+    )
     return rank_correlations(domain_a, domain_b, relationship_type, scored)
 
 

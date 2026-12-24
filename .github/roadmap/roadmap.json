@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T21:50:15+00:00",
+  "updated": "2026-12-24T22:10:55+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -372,10 +372,10 @@
       "wave": 2,
       "id": "fix-correlation-queries",
       "title": "Re-curate the four 'Interesting Queries' that return nothing",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "browser-verification-coverage.md",
-      "note": "Done when: every suggested query returns real matches on the live corpus and draws them, its text says what is measured, and no uncited essay stands beside it",
+      "note": "Five rounds used, last score 8. Its two minors are fixed: the third query says dates are not compared, and shared languages are named. That has not been judged.",
       "rounds": [
         {
           "at": "2026-12-24T18:51:44+00:00",
@@ -404,6 +404,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "One query links West African religion to Pygmy music, because aka is Akan in ISO and the Aka people in that row."
+        },
+        {
+          "at": "2026-12-24T21:59:19+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Third query compares no dates and does not say so; evidence shows ids."
         }
       ]
     },
@@ -497,10 +504,10 @@
       "wave": 2,
       "id": "docs-truth",
       "title": "ROADMAP 'nothing gates this file'; docs claim green while CI is red",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "ROADMAP.md",
-      "note": "Done when: ROADMAP says what gates it, and the counts in CLAUDE.md, ROADMAP and the engine docs match the tree",
+      "note": "Five rounds used, none passing. All four majors and three minors of the last round are fixed; that has not been judged.",
       "rounds": [
         {
           "at": "2026-12-24T18:51:44+00:00",
@@ -529,6 +536,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "DATA_SCHEMA.md describes files and columns that do not exist."
+        },
+        {
+          "at": "2026-12-24T21:59:19+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 4,
+          "note": "Import runbook names a missing script; three pages describe code that is gone."
         }
       ]
     },
@@ -539,7 +553,16 @@
       "status": "in-progress",
       "category": "unblock",
       "source": "browser-verification-coverage.md",
-      "note": "Done when: every surface listed as unit-tested only has a browser test that checks content the service served, and the coverage page says so."
+      "note": "Done when: every surface listed as unit-tested only has a browser test that checks content the service served, and the coverage page says so.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:59:19+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Several tests pass with wrong content on the page."
+        }
+      ]
     },
     {
       "wave": 3,
@@ -581,9 +604,10 @@
       "wave": 4,
       "id": "replace-search-fts5",
       "title": "Global search: SQLite FTS5 + rapidfuzz instead of a linear scan",
-      "status": "todo",
+      "status": "in-progress",
       "category": "replace",
-      "source": "rosetta DECISIONS"
+      "source": "rosetta DECISIONS",
+      "note": "Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms."
     },
     {
       "wave": 4,
@@ -742,10 +766,10 @@
       "wave": 2,
       "id": "fix-map-sample-fallback",
       "title": "Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no invented record is left in the client; a layer that fails names itself and offers a retry; an empty view says so; a browser test covers both",
+      "note": "Five rounds used; the last one passed (9). Gap: a layer that is empty beside a full one says nothing.",
       "rounds": [
         {
           "at": "2026-12-24T18:32:36+00:00",
@@ -774,6 +798,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "A layer failing on the right of a comparison says nothing."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 25 flat-map layers name themselves when they fail. A layer that is empty beside a full one says nothing."
         }
       ]
     },
@@ -807,10 +838,10 @@
       "wave": 2,
       "id": "ci-full-gate",
       "title": "CI runs one vitest file and no service tests; run the whole gate",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: CI runs every check in .chief/verify.sh except the one that needs a koine checkout, on every push, and is green",
+      "note": "Five rounds used; the last one passed (9) with no findings. One more pass would close it.",
       "rounds": [
         {
           "at": "2026-12-24T18:51:44+00:00",
@@ -839,6 +870,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "e2e failed in CI: a test read the map's place before the zoom began."
+        },
+        {
+          "at": "2026-12-24T21:59:18+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every local check has a CI step except the koine mirror."
         }
       ]
     },
@@ -870,10 +908,10 @@
       "wave": 2,
       "id": "fix-ingredient-origins",
       "title": "/api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: /api/ingredient-origins and /api/cooking-techniques serve every row from the columns the files have, missing places stay null, and every map panel reads only fields its record has.",
+      "note": "Two passes in a row.",
       "rounds": [
         {
           "at": "2026-12-24T17:44:21+00:00",
@@ -916,17 +954,25 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 111 origins and 92 techniques open without null."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second pass in a row."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:54:29+00:00"
     },
     {
       "wave": 2,
       "id": "fix-null-island",
       "title": "Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no loader writes 0,0 or a stand-in polygon for a missing place; unplaced records stay in lists and off maps and out of distance scores; every map layer and every feature panel opens on real data in a browser test",
+      "note": "Two passes in a row.",
       "rounds": [
         {
           "at": "2026-12-24T18:32:36+00:00",
@@ -955,8 +1001,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "No record is placed at 0,0 on about 45 routes."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No stray 0,0 point on 123 JSON routes; second pass in a row."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:54:28+00:00"
     },
     {
       "wave": 2,
@@ -971,10 +1025,10 @@
       "wave": 2,
       "id": "fix-familyless-languages",
       "title": "213 languages with no family, Basque and Sumerian included, are missing from the whole site",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: /api/languages serves every row of languages.tsv, and two languages with no family never count as related",
+      "note": "Two passes in a row.",
       "rounds": [
         {
           "at": "2026-12-24T18:32:36+00:00",
@@ -1003,8 +1057,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 8,698 served; the header says what it counts."
+        },
+        {
+          "at": "2026-12-24T21:59:18+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 8,698 languages served with the right family; second pass in a row."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:59:19+00:00"
     },
     {
       "wave": 2,
@@ -1077,6 +1139,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "The 3D map still vanishes while a layer loads; its 2D test raced in CI."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Slow layers never remove either map."
         }
       ]
     },
@@ -1110,6 +1179,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Codes that are another language's id pass through, such as sum at Uruk."
+        },
+        {
+          "at": "2026-12-24T21:59:19+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Codes for a group of languages show as one modern language."
         }
       ]
     },
@@ -1221,6 +1297,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Every resolved family is right; five have a record under another name."
+        },
+        {
+          "at": "2026-12-24T21:59:19+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "49 names resolve to the right family."
         }
       ]
     },
@@ -1246,6 +1329,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Confidence is recorded for 120 rows and not shown."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Confidence, licence and link match the files."
         }
       ]
     },
@@ -1273,6 +1363,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Comparing from the default map opens on an empty half."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Right side shows no region names; the panel covers a phone's map."
         }
       ]
     },
@@ -1300,6 +1397,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The tooltip gives the political structure as the region."
+        },
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Tooltip for the top row runs off the top of the screen."
         }
       ]
     },
@@ -1319,7 +1423,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both."
+      "note": "Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "An edit with no value still counts as a decision in the API."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1328,7 +1441,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it."
+      "note": "Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Two ranges of one language draw both names in one place; region names print over culture names."
+        }
+      ]
     },
     {
       "wave": 3,
@@ -1337,7 +1459,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "browser survey",
-      "note": "Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it."
+      "note": "Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Counts match; numbers spill from their cards at 390 px."
+        }
+      ]
     },
     {
       "wave": 3,
@@ -1346,7 +1477,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "browser survey",
-      "note": "Done when: the share says how many languages it covers and how many have no recorded status."
+      "note": "Done when: the share says how many languages it covers and how many have no recorded status.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Wording right; the Unknown bar looks empty."
+        }
+      ]
     },
     {
       "wave": 3,
@@ -1355,7 +1495,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "browser survey",
-      "note": "Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three."
+      "note": "Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:54:28+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Seven culture reports still print ids."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -1373,6 +1522,50 @@
       "category": "fix",
       "source": "browser survey",
       "note": "Done when: no predicted site lies in open sea, judged by the published language ranges, and tests hold it."
+    },
+    {
+      "wave": 2,
+      "id": "fix-ai-draft-rows",
+      "title": "Approving an AI draft writes a short row that breaks analytics, can repeat, and drops edited coordinates",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "critic round, 24 Dec",
+      "note": "Done when: an approved draft fits the file's own columns, is reviewed once, and keeps edited coordinates or refuses them."
+    },
+    {
+      "wave": 2,
+      "id": "fix-hidden-failures",
+      "title": "AI review, What was here? and Mesopotamia show a failed request as an empty result",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "critic round, 24 Dec",
+      "note": "Done when: AI review, What was here? and Mesopotamia each say that a request failed."
+    },
+    {
+      "wave": 2,
+      "id": "fix-odd-families",
+      "title": "Standard Arabic is filed under Zaparoan and Siberian Yupik under Esselen",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic round, 24 Dec",
+      "note": "Waits on op-wikibase-ops: the family is part of the record. arb and ess in languages.tsv."
+    },
+    {
+      "wave": 2,
+      "id": "fix-distance-random",
+      "title": "A linguistic distance changed on every request",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "found while strengthening e2e, 24 Dec",
+      "note": "Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page."
+    },
+    {
+      "wave": 2,
+      "id": "fix-wordless-comparison",
+      "title": "Word Comparison offers thousands of languages that have no words, such as Yue",
+      "status": "todo",
+      "category": "fix",
+      "source": "found while strengthening e2e, 24 Dec"
     }
   ],
   "loops": [

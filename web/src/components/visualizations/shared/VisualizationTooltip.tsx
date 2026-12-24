@@ -1,4 +1,4 @@
-import React from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { formatNumber } from '../../../lib/visualization/d3-helpers';
 import type { TooltipData } from '../../../lib/visualization/types';
 
@@ -9,17 +9,37 @@ interface VisualizationTooltipProps {
   visible: boolean;
 }
 
+const EDGE = 8;
+
+/** Above the pointer, or below it where there is no room, and never past a side. */
+export function tooltipPosition(
+  pointer: { x: number; y: number },
+  box: { width: number; height: number },
+  screen: { width: number; height: number },
+): { left: number; top: number } {
+  const above = pointer.y - box.height;
+  const top = above >= EDGE ? above : Math.min(pointer.y + 2 * EDGE, screen.height - box.height - EDGE);
+  const left = Math.min(pointer.x - box.width / 2, screen.width - box.width - EDGE);
+  return { left: Math.max(EDGE, left), top: Math.max(EDGE, top) };
+}
+
 export function VisualizationTooltip({ data, x, y, visible }: VisualizationTooltipProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    if (!box.current) return;
+    const { offsetWidth: width, offsetHeight: height } = box.current;
+    setSize((was) => (was.width === width && was.height === height ? was : { width, height }));
+  }, [data, visible]);
+
   if (!visible || !data) return null;
 
   return (
     <div
-      className="fixed z-50 pointer-events-none"
-      style={{
-        left: `${x}px`,
-        top: `${y}px`,
-        transform: 'translate(-50%, -100%)',
-      }}
+      ref={box}
+      role="tooltip"
+      className="fixed z-50 w-max max-w-[calc(100vw-1rem)] pointer-events-none"
+      style={tooltipPosition({ x, y }, size, { width: window.innerWidth, height: window.innerHeight })}
     >
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 max-w-sm">
         <div className="space-y-1.5">

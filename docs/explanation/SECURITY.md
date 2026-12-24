@@ -29,7 +29,7 @@ Representative client-facing proxy endpoints (the client posts content, the serv
 
 Translation is proxied server-side. The client calls **`POST /api/translate`** with `{ text, to, from? }`; the server (`services/api/src/pinakes/routers/translate.py` over `pinakes.ingest.translate` since pinakes:64 US-1; the graded spec it was ported from, `server/services/translate.ts`, was deleted with the rest of `server/` in the 80-cutover) makes the upstream Google Translation v2 call using the server-side **`GOOGLE_TRANSLATE_API_KEY`**. The key never reaches the browser.
 
-- **Client:** `web/src/lib/scraping.ts`'s `GoogleTranslateAPI` posts to `/api/translate` and no longer reads any `process.env` / `VITE_` key. A `503` (no key configured) or `502` (upstream failure) degrades gracefully to the next translation source.
+- **Client:** nothing in `web/` calls the route today; the scraping client that did was deleted. A new caller gets a `503` when no key is configured and a `502` on an upstream failure.
 - **Server contract:** `200 { translation, source, from, to }`; `400` invalid body (missing `text`/`to`); `502` upstream failure; `503` when no server-side key is configured (translation is optional — the app runs without it, mirroring `GEONAMES_USERNAME`).
 - **Injectable boundary:** the network call is behind `TranslateDeps` and the key is a parameter, so `services/api/tests/{test_translate,test_ingest_routes}.py` exercise the proxy with a fake upstream and **no real key** (asserting the server-side key is used and never echoed back). The live call is a POST through the engine's rate-limited client, and is **not cached** — a cached response carries the URL it was fetched from.
 
@@ -440,7 +440,7 @@ graph-down path just lets the real server return its unavailable responses.
    trigger render **disabled with an offline/unavailable tooltip** when the graph
    is down (the affordance called out in the acceptance criteria).
 
-Result: **11/11 passing** (7 graph-ui + 4 smoke), screenshots under
+Result at the time: **11/11 passing** (7 graph-ui + 4 smoke), screenshots under
 `test-results/graph-ui/`.
 
 ### Fixes surfaced by the verification
@@ -459,7 +459,7 @@ Result: **11/11 passing** (7 graph-ui + 4 smoke), screenshots under
 ### Running it
 
 ```bash
-npx playwright test e2e/graph-ui.spec.ts   # both graph-up and graph-down states
+npx playwright test --config web/playwright.config.ts e2e/graph-ui.spec.ts   # both graph-up and graph-down states
 ```
 
 ## Typecheck as a verification gate (US-004 / US-005)

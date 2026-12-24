@@ -201,6 +201,8 @@ def apply_field_reviews(
             continue
         if kind == "edit":
             value = decision.get("value")
+            if field == "coordinates":
+                value = _coordinates(value)
             accepted[field] = value
             reviews[field] = {"decision": "edit", "value": value}
             continue
@@ -220,6 +222,7 @@ def undecided_fields(contribution: Contribution, decisions: Any) -> list[str]:
         for entry in project_draft(contribution)["fields"]
         if not isinstance(decision := given.get(entry["field"]), dict)
         or decision.get("decision") not in FIELD_DECISIONS
+        or (decision["decision"] == "edit" and "value" not in decision)
     ]
 
 
@@ -252,6 +255,25 @@ def _str(value: Any) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
+
+
+def _coordinates(value: Any) -> Any:
+    """Edited coordinates, which a form sends as text: JSON, or "lat, lng"."""
+    if not isinstance(value, str) or not value.strip():
+        return value
+    try:
+        parsed = json.loads(value)
+    except ValueError:
+        parts = value.split(",")
+        try:
+            lat, lng = (float(part) for part in parts)
+        except ValueError:
+            parsed = None
+        else:
+            parsed = {"lat": lat, "lng": lng}
+    if not _coord_cell(parsed) or abs(parsed["lat"]) > 90 or abs(parsed["lng"]) > 180:
+        raise AiReviewError("Coordinates must be a latitude and a longitude")
+    return parsed
 
 
 def _coord_cell(value: Any) -> str:
@@ -394,6 +416,13 @@ def slugify(value: str) -> str:
     return re.sub(r"-+", "-", text) or "entity"
 
 
+def _header(path: Path) -> tuple[str, ...]:
+    if not path.is_file():
+        return ()
+    with path.open(encoding="utf-8") as handle:
+        return tuple(handle.readline().rstrip("\r\n").split("\t"))
+
+
 def _existing_ids(path: Path) -> set[str]:
     """The first column of every data row — a TSV's id set."""
     if not path.is_file():
@@ -412,11 +441,12 @@ def _unique_id(base: str, existing: set[str]) -> str:
 
 
 def append_row(path: Path, header: tuple[str, ...], cells: dict[str, str]) -> None:
-    """Append one row aligned to *header*, creating the file with it when absent.
+    """Append one row under the file's own header, or start the file with *header*.
 
     Tabs and newlines inside a cell become spaces — a TSV has no quoting, so a
     stray one would silently split the row into two.
     """
+    header = _header(path) or header
     row = "\t".join(
         re.sub(r"[\t\n\r]", " ", cells.get(column, "")) for column in header
     )
@@ -466,7 +496,7 @@ def promote_contribution(
 
     cells: dict[str, str] = target.cells(accepted_data, overall_confidence)
     cells["id"] = target_id
-    if "sources" in target.header:
+    if "sources" in (_header(path) or target.header):
         cells["sources"] = json.dumps(
             [f"AI-extracted via {ai_source}; reviewed by {reviewer}"],
             separators=(",", ":"),

@@ -12,12 +12,14 @@ that is the statement that the two backends answer the same about the same rows.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pinakes_contracts import contracts_dir
 
 from pinakes.search import global_search as gs
 from pinakes.search.graph_resolver import EntityRef, ResolvedCsid
+from pinakes.search.index import name_score
 
 LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
 
@@ -110,25 +112,15 @@ def test_filter_parsing_drops_blanks_and_unknown_sources(
 # ── Scoring (pure) ───────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize(
-    ("text", "query", "expected"),
-    [
-        ("sumer", "sumer", 1.0),  # exact: 1 + 0.3 + 0.5, capped
-        ("Sumerian", "sumer", 1.0),  # substring: 1 + 0.3
-        ("Sumerian Empire", "sumer empire", 1.0),
-        ("Sumerian Empire", "sumer akkad", 0.5),  # one of two tokens
-        ("Sumerian", "akkad", 0.0),
-    ],
-)
-def test_the_fuzzy_scorer_matches_the_typescript(
-    text: str, query: str, expected: float
-) -> None:
-    assert gs.fuzzy_match(text, query.split()) == pytest.approx(expected)
-
-
-def test_best_score_ignores_blank_fields() -> None:
-    assert gs.best_score(["sumer"], None, "", "Sumerian") == pytest.approx(1.0)
-    assert gs.best_score(["sumer"], None, "") == 0.0
+def test_a_closer_name_scores_higher() -> None:
+    exact, longer, half, none = (
+        name_score("sumer", name)
+        for name in ("Sumer", "Sumerian Empire", "Akkad", "Consumer")
+    )
+    assert exact == 1.0
+    assert exact > longer > 0
+    assert half == none == 0.0
+    assert name_score("sumer akkad", "Sumer") < exact
 
 
 @pytest.mark.parametrize(
@@ -330,9 +322,9 @@ def test_total_count_sums_both_halves_and_facets_are_combined(tmp_path: Path) ->
 def test_the_live_corpus_answers_the_recorded_express_response() -> None:
     """The whole `get-search` fixture sample, value for value.
 
-    Not just the shape the parity replay checks: the results, their order and the
-    facet counts Express recorded for ``?q=sumer``, plus the Sumerian language, which
-    Express left out because it has no family.
+    Not just the shape the parity replay checks: the results and the facet counts
+    Express recorded for ``?q=sumer``, plus the Sumerian language, which Express left
+    out because it has no family. The exact name now comes first.
     """
     answer = gs.local_search("sumer", LIVE_LEXICONS)
     assert answer["query"] == "sumer"
@@ -341,11 +333,11 @@ def test_the_live_corpus_answers_the_recorded_express_response() -> None:
         (result["entityType"], result["id"], result["displayName"])
         for result in answer["results"]
     ] == [
-        ("language", "sux", "Sumerian"),
+        ("civilization", "sumerian", "Sumer"),
         ("language-family", "sumerian-family", "Sumerian"),
+        ("language", "sux", "Sumerian"),
         ("language-family", "sumerian__sumerian_language", "Sumerian Language"),
         ("writing-system", "ws_026", "Cuneiform (Sumero-Akkadian)"),
-        ("civilization", "sumerian", "Sumer"),
     ]
     assert answer["facets"]["entityType"] == [
         {"value": "language-family", "count": 2},
@@ -390,3 +382,38 @@ def test_a_live_filter_narrows_results_without_moving_the_facet_counts() -> None
     assert filtered["facets"] == unfiltered["facets"]
     assert filtered["totalCount"] < unfiltered["totalCount"]
     assert {result["entityType"] for result in filtered["results"]} == {"language"}
+
+
+def test_a_misspelt_word_still_finds_its_match() -> None:
+    names = [r["displayName"] for r in _results("sumerain")]
+    assert "Sumerian" in names
+    assert _results("zzzqq") == []
+
+
+def test_accents_and_punctuation_do_not_matter() -> None:
+    assert _results("Náhuatl") == _results("nahuatl") != []
+    for query in ('"', "*", "a-b", "NOT", "(", "names:", "'; --"):
+        gs.local_search(query, LIVE_LEXICONS)
+
+
+def test_a_name_comes_before_a_mention() -> None:
+    named = ["egypt" in r["displayName"].lower() for r in _results("egypt")]
+    assert True in named
+    assert False in named
+    assert named == sorted(named, reverse=True)
+
+
+def test_the_index_follows_the_files(tmp_path: Path) -> None:
+    for file in LIVE_LEXICONS.glob("*.tsv"):
+        (tmp_path / file.name).symlink_to(file)
+    families = tmp_path / "families.tsv"
+    text = families.read_text(encoding="utf-8")
+    assert gs.local_search("sumerian", tmp_path)["results"]
+    families.unlink()
+    families.write_text(text.replace("Sumerian", "Zzyzxian"), encoding="utf-8")
+    assert gs.local_search("zzyzxian", tmp_path)["results"]
+
+
+def _results(query: str) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = gs.local_search(query, LIVE_LEXICONS)["results"]
+    return results

@@ -43,6 +43,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
   const [year, setYear] = useState(0);
   const [results, setResults] = useState<SpatialSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -90,6 +91,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
     if (!clickLatLng) return;
     setMenuPosition(null);
     setLoading(true);
+    setFailed(false);
     setShowResults(true);
 
     try {
@@ -100,12 +102,12 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
       });
       params.set('year', String(year));
       const res = await fetch(`/api/search/spatial?${params}`);
-      if (res.ok) {
-        const data: SpatialSearchResponse = await res.json();
-        setResults(data.results);
-      }
+      if (!res.ok) throw new Error(`${res.status}`);
+      const data: SpatialSearchResponse = await res.json();
+      setResults(data.results);
     } catch {
-      // ignore network errors
+      setResults([]);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -183,7 +185,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
 
             {!loading && results.length === 0 && (
               <div className="py-8 text-center text-sm text-gray-500">
-                No results found nearby.
+                {failed ? 'The search failed. Please try again.' : 'No results found nearby.'}
               </div>
             )}
 

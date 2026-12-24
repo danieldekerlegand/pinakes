@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /** Pages that had only unit tests: each must show what the service serves. */
 const json = async (request: any, path: string) => (await request.get(path)).json();
@@ -16,14 +16,26 @@ test("family tree draws the families served", async ({ page, request }) => {
   await expect(page.locator("svg text", { hasText: families[0].name }).first()).toBeAttached({ timeout: 20_000 });
 });
 
-test("network says how many nodes it draws", async ({ page }) => {
+test("network draws every family and every language in one", async ({ page, request }) => {
+  const languages: any[] = await json(request, "/api/languages");
   await page.goto("/?view=network");
   await expect(page.getByText(/Canvas mode \([1-9]\d{3,} nodes\)/)).toBeVisible({ timeout: 30_000 });
+  const inFamilies = languages.filter((l) => l.familyId).length;
+  await expect(page.getByText(`${inFamilies} languages in families`)).toBeVisible();
 });
 
-test("timeline draws bars", async ({ page }) => {
+test("timeline draws the families served", async ({ page, request }) => {
+  const names = new Set<string>();
+  const waiting: any[] = [...(await json(request, "/api/language-families/tree"))];
+  for (let family = waiting.pop(); family; family = waiting.pop()) {
+    names.add(family.name);
+    waiting.push(...(family.children ?? []));
+  }
   await page.goto("/?view=timeline");
   await expect.poll(() => page.locator("svg rect").count(), { timeout: 30_000 }).toBeGreaterThan(50);
+  const labels = (await page.locator("svg text").allTextContents()).filter((t) => t && !/^\d+ B?CE$/.test(t) && !t.endsWith("…") && !t.endsWith("..."));
+  expect(labels.length).toBeGreaterThan(50);
+  expect(labels.filter((label) => !names.has(label))).toEqual([]);
 });
 
 test("contribute offers the form", async ({ page }) => {
@@ -42,25 +54,75 @@ test("data overview gives the served counts and coverage", async ({ page, reques
   }
 });
 
-test("text analyzer traces a sentence", async ({ page }) => {
+test("text analyzer traces a sentence", async ({ page, request }) => {
+  const text = "mother and water";
+  const analysis = await (await request.post("/api/text-analysis/origins", { data: { text, language: "eng" } })).json();
   await page.goto("/?panel=text-analyzer");
-  await page.getByPlaceholder("Paste your text here...").fill("mother and water");
-  const answer = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/api/"));
+  await page.getByPlaceholder("Paste your text here...").fill(text);
   await page.getByRole("button", { name: "Analyze", exact: true }).last().click();
-  expect((await answer).status()).toBe(200);
+  await expect(page.getByText(`${analysis.analyzedWords} of ${analysis.totalWords} words analyzed`)).toBeVisible();
+  for (const { languageName, percentage } of analysis.origins) {
+    await expect(page.getByRole("button", { name: new RegExp(`${languageName}.*${percentage}%`) })).toBeVisible();
+  }
 });
 
-for (const panel of ["comparison", "distance", "phonology"]) {
-  test(`${panel} compares two languages`, async ({ page }) => {
-    await page.goto(`/?panel=${panel}`);
-    const boxes = page.getByRole("checkbox");
-    await expect(boxes.nth(1)).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/^Select (at least )?2/)).toBeVisible();
-    await boxes.nth(0).click();
-    await boxes.nth(1).click();
-    await expect(page.getByText(/^Select (at least )?2/)).toHaveCount(0);
-  });
+/** Ticks a panel's first two languages. */
+async function pickTwo(page: Page, panel: string) {
+  await page.goto(`/?panel=${panel}`);
+  const boxes = page.getByRole("checkbox");
+  await expect(boxes.nth(1)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/^Select (at least )?2/)).toBeVisible();
+  await boxes.nth(0).click();
+  await boxes.nth(1).click();
+  await expect(page.getByText(/^Select (at least )?2/)).toHaveCount(0);
 }
+
+test("comparison sets the words served side by side", async ({ page, request }) => {
+  await pickTwo(page, "comparison");
+  const asked = page.waitForRequest(/\/api\/word-comparisons\?/);
+  await page.getByRole("button", { name: "Compare Languages" }).click();
+  const url = new URL((await asked).url());
+  const words: any[] = await json(request, url.pathname + url.search);
+  const languages = url.searchParams.getAll("languages");
+  const shown = page.locator("tbody tr");
+  await expect(shown).toHaveCount(words.length);
+  for (const word of words.slice(0, 5)) {
+    const row = shown.nth(words.indexOf(word));
+    await expect(row).toContainText(word.baseWord);
+    for (const language of languages) {
+      const form = word.translations[language]?.form;
+      if (form) await expect(row).toContainText(form);
+    }
+  }
+});
+
+test("distance gives the figure served", async ({ page, request }) => {
+  await pickTwo(page, "distance");
+  const asked = page.waitForRequest(/\/api\/linguistic-distance\/matrix/);
+  await page.getByRole("button", { name: "Analyze Distances" }).click();
+  const data = (await asked).postDataJSON();
+  const { matrix } = await (await request.post("/api/linguistic-distance/matrix", { data })).json();
+  const [first, second] = data.languageIds;
+  const distance = Array.isArray(matrix) ? matrix[0][1] : matrix[first][second];
+  expect(distance).toBeGreaterThan(0);
+  await expect(page.getByRole("cell", { name: distance.toFixed(3) })).toHaveCount(2);
+});
+
+test("phonology counts the sounds served", async ({ page, request }) => {
+  const { inventories } = await json(request, "/api/phonological-inventories");
+  const languages: any[] = await json(request, "/api/languages");
+  await pickTwo(page, "phonology");
+  const header = await page.locator("tr", { hasText: "Feature" }).first().getByRole("columnheader").allTextContents();
+  const picked = header.slice(1).map((name) => {
+    const ids = languages.filter((l) => l.name === name).map((l) => l.id);
+    return inventories.find((i: any) => ids.includes(i.languageId));
+  });
+  expect(picked).toHaveLength(2);
+  for (const [label, key] of [["Total Consonants", "consonants"], ["Total Vowels", "vowels"]]) {
+    const cells = page.locator("tr", { hasText: label }).getByRole("cell");
+    await expect(cells).toHaveText([label, ...picked.map((i) => String(i[key].length))]);
+  }
+});
 
 test("grammar lists every profile served", async ({ page, request }) => {
   const profiles = await json(request, "/api/grammar-features");
@@ -69,19 +131,26 @@ test("grammar lists every profile served", async ({ page, request }) => {
   await expect(page.getByText(`${count} languages`)).toBeVisible({ timeout: 20_000 });
 });
 
-test("writing systems open, with and without a type", async ({ page }) => {
+test("writing systems open, with and without a type", async ({ page, request }) => {
+  const { systems } = await json(request, "/api/writing-systems");
   await page.goto("/?panel=writing");
-  await expect(page.getByText(/^115 of 115 systems$/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${systems.length} of ${systems.length} systems`, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(systems[0].name, { exact: true }).first()).toBeAttached();
   await page.getByRole("combobox").filter({ hasText: "All Types" }).click();
   await expect(page.getByRole("option", { name: "Abjad" })).toBeVisible();
 });
 
-test("verb paradigms find a language", async ({ page }) => {
+test("verb paradigms give the forms served", async ({ page, request }) => {
+  const { paradigms } = await json(request, "/api/verb-paradigms?verb_concept=to+be");
+  const { conjugationTable: table } = paradigms.find((p: any) => p.languageId === "eng");
   await page.goto("/?panel=verbs");
   await expect(page.getByText("Verb Conjugation Comparison")).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder("Search languages...").fill("English");
   await page.getByText("(eng)").click();
-  await expect(page.getByText("No languages selected")).toHaveCount(0);
+  for (const [person, label] of [["1sg", "1st Sg"], ["3pl", "3rd Pl"]]) {
+    const forms = ["present", "past", "future", "subjunctive"].map((tense) => table[tense][person]);
+    await expect(page.locator("tr", { hasText: label }).getByRole("cell")).toHaveText([label, ...forms]);
+  }
 });
 
 test("Mesopotamia puts older cities further left", async ({ page }) => {
@@ -96,7 +165,7 @@ test("a civilization's tooltip keeps its region and its government apart", async
   await page.goto("/civilization-timeline");
   await expect(page.locator("svg rect").nth(3)).toBeAttached({ timeout: 20_000 });
   await page.locator("svg rect").nth(3).hover({ force: true });
-  const tooltip = page.locator(".fixed.pointer-events-none").filter({ hasText: "Type:" });
+  const tooltip = page.getByRole("tooltip");
   await expect(tooltip).toContainText("Political structure:");
   await expect(tooltip).toContainText("End:");
   await expect(tooltip).not.toContainText(/Region:\s*(Empire|Kingdom|City-states|Federation)/);
@@ -107,11 +176,20 @@ test("endangered dashboard says what its share leaves out", async ({ page }) => 
   await expect(page.getByText(/^of the \d+ spoken languages with a recorded status are endangered\. [\d,]+ have none recorded\.$/)).toBeVisible({ timeout: 20_000 });
 });
 
-test("a collection can be made and opened", async ({ page }) => {
+test("a collection can be made, shared and opened by its link", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/collections");
-  await page.getByPlaceholder(/New collection title/).fill("Rivers");
+  const title = `Rivers ${Date.now()}`;
+  await page.getByPlaceholder(/New collection title/).fill(title);
   await page.getByRole("button", { name: "Create" }).click();
-  await expect(page.getByText("Rivers").first()).toBeVisible();
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.getByRole("button", { name: "Private" }).click();
+  await page.getByRole("button", { name: "Copy share link" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
+  await expect(page.getByText("Shared collection")).toBeVisible();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
 test("a language's own address names it", async ({ page }) => {
@@ -128,9 +206,37 @@ test("a culture report prints names, not ids", async ({ page }) => {
   await expect(report).not.toContainText(/ws_001|art-003|arch-003|lit-trad-003/);
 });
 
-test("the embed shows the tree", async ({ page }) => {
+test("no culture report prints an id", async ({ page }) => {
+  test.slow();
+  const profiles = ["ancient-egypt", "ancient-greek", "sumerian", "indus-valley", "byzantine", "tiwanaku", "persian-achaemenid"];
+  for (const id of profiles) {
+    await page.goto(`/culture-profile/cp-${id}/report`);
+    const pills = page.getByTestId("culture-profile-report").locator(".pill-list li");
+    await expect(pills.first()).toBeVisible();
+    const names = await pills.allTextContents();
+    expect(names.filter((name) => /^[a-z0-9]+([-_][a-z0-9]+)*$/.test(name)), id).toEqual([]);
+  }
+});
+
+test("a timeline tooltip stays on the screen", async ({ page }) => {
+  await page.goto("/civilization-timeline");
+  await expect(page.locator("svg rect").nth(3)).toBeAttached({ timeout: 20_000 });
+  const tooltip = page.getByRole("tooltip");
+  for (const x of [540, 1200]) {
+    await page.mouse.move(x, 138);
+    await expect(tooltip).toBeVisible();
+    const box = (await tooltip.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+});
+
+test("the embed shows the families served", async ({ page, request }) => {
+  const families = await json(request, "/api/language-families/tree");
   await page.goto("/embed");
-  await expect(page.locator("svg text").first()).toBeVisible({ timeout: 20_000 });
+  for (const { name } of families.slice(0, 5)) {
+    await expect(page.locator("svg text", { hasText: name }).first()).toBeAttached({ timeout: 20_000 });
+  }
 });
 
 test("the research console opens with a query", async ({ page }) => {
@@ -152,12 +258,16 @@ test("hypotheses are all on the map when it opens", async ({ page, request }) =>
   expect(outside).toBe(0);
 });
 
-test("scraper counts the languages with word lists", async ({ page }) => {
+test("scraper counts the languages with word lists", async ({ page, request }) => {
+  const lists = (await json(request, "/api/scraping/coverage")).filter((l: any) => l.wordCount > 0);
+  const { totalLanguages } = await json(request, "/api/stats");
   await page.goto("/scraper");
-  await expect(page.getByText(/^108 \/ \d+$/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${lists.length} / ${totalLanguages}`, { exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
-test("living dataset lists every file's age", async ({ page }) => {
+test("living dataset lists every file's age", async ({ page, request }) => {
+  const { freshness } = await json(request, "/api/living-dataset/status");
   await page.goto("/living-dataset");
-  await expect(page.getByText(/records across 58 files/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(new RegExp(`records across ${freshness.datasets.length} files`))).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(freshness.datasets[0].name).first()).toBeVisible();
 });

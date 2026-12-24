@@ -1,8 +1,9 @@
 """Federated, faceted global search — `server/services/global-search.ts`, ported.
 
-`GET /api/search` merges two result sets: eighteen local lexicon domains scored
-by a token-overlap fuzzy matcher, and the shared graph's own full-text hits. The
-merge, the dedup and the facet arithmetic are all here; the router is an adapter.
+`GET /api/search` merges two result sets: eighteen local lexicon domains from
+a full-text index (:mod:`pinakes.search.index`), and the shared graph's own
+full-text hits. The merge, the dedup and the facet arithmetic are all here; the
+router is an adapter.
 
 **What changed in the port, and it is the story's point.** The graph half used to
 be an HTTP call to the engine sidecar (`server/services/engine-client.ts`
@@ -38,8 +39,8 @@ from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
-from pinakes.lexicons import storage
 from pinakes.search.graph_resolver import EntityRef, Resolver, graph_resolver
+from pinakes.search.index import name_score, search_index
 
 Record = dict[str, Any]
 
@@ -51,8 +52,6 @@ RESULT_LIMIT = 50
 
 #: Floor for a graph *name* match, so a real hit is never scored out of the page.
 GRAPH_NAME_FLOOR = 0.4
-
-_WHITESPACE = re.compile(r"\s+")
 
 
 # ── Faceting (pure) ──────────────────────────────────────────────────────────
@@ -157,451 +156,40 @@ def parse_search_filters(
     return filters
 
 
-# ── Scoring (pure) ───────────────────────────────────────────────────────────
-
-
-def fuzzy_match(text: str, query_tokens: Sequence[str]) -> float:
-    """Token-containment score in ``[0, 1]``, boosted for exact matches.
-
-    The ratio of query tokens appearing anywhere in *text*, ``+0.3`` when the
-    whole query is a substring and a further ``+0.5`` when the text *is* the
-    query, capped at ``1.0``.
-    """
-    lowered = text.lower()
-    matched = sum(1 for token in query_tokens if token in lowered)
-    if matched == 0:
-        return 0.0
-    score = matched / len(query_tokens)
-    full_query = " ".join(query_tokens)
-    if full_query in lowered:
-        score += 0.3
-    if lowered == full_query:
-        score += 0.5
-    return min(score, 1.0)
-
-
-def best_score(query_tokens: Sequence[str], *fields: str | None) -> float:
-    """The best :func:`fuzzy_match` across the given fields; blanks are skipped."""
-    best = 0.0
-    for value in fields:
-        if value:
-            score = fuzzy_match(value, query_tokens)
-            if score > best:
-                best = score
-    return best
-
-
-def _text(record: Record, key: str) -> str | None:
-    """A record field as a scorable string, or ``None`` when it is not one."""
-    value = record.get(key)
-    if isinstance(value, str):
-        return value
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return str(value)
-    return None
-
-
-def _joined(record: Record, key: str) -> str | None:
-    """A string-array field joined with spaces — ``Array.join(" ")``."""
-    value = record.get(key)
-    if isinstance(value, list):
-        return " ".join(str(item) for item in value)
-    return None
-
-
-def _clip(value: str | None, length: int = 120) -> str:
-    """``description?.slice(0, 120)`` — an absent description is blank."""
-    return (value or "")[:length]
-
-
-def _property(feature: Record, key: str) -> str | None:
-    """One property off a GeoJSON feature, as a string when it is one."""
-    properties = feature.get("properties")
-    if not isinstance(properties, dict):
-        return None
-    return _text(properties, key)
-
-
 # ── The local corpus half ────────────────────────────────────────────────────
 
 
 def local_search(
     query: str, lexicons: Path, filters: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """The eighteen-domain local search — ``globalSearch``.
+    """The eighteen-domain local search, over :mod:`pinakes.search.index`.
 
-    A blank query short-circuits to an empty response *with* empty facets; every
-    other query loads every domain and scores it. Nothing is cached, in keeping
-    with the rest of :mod:`pinakes.lexicons.storage`.
+    A blank query short-circuits to an empty response *with* empty facets.
     """
     filters = filters or {}
     trimmed = query.strip()
-    if not trimmed:
-        return {
-            "results": [],
-            "query": trimmed,
-            "totalCount": 0,
-            "facets": empty_facets(),
-            "filters": filters,
+    hits = [
+        {
+            "entityType": document.entity_type,
+            "id": document.id,
+            "displayName": document.names[0],
+            "description": document.description,
+            "linkPath": document.link,
+            "relevance": relevance,
+            "source": "local",
+            "tier": "curated",
         }
-
-    tokens = _WHITESPACE.split(trimmed.lower())
-    hits: list[Record] = []
-
-    def add(
-        entity_type: str,
-        identifier: str,
-        display_name: str,
-        description: str,
-        link_path: str,
-        relevance: float,
-    ) -> None:
-        hits.append(
-            {
-                "entityType": entity_type,
-                "id": identifier,
-                "displayName": display_name,
-                "description": description,
-                "linkPath": link_path,
-                "relevance": relevance,
-            }
+        for document, relevance in (
+            search_index(lexicons).search(trimmed) if trimmed else ()
         )
-
-    for language in storage.load_languages(lexicons):
-        score = best_score(
-            tokens,
-            _text(language, "name"),
-            _text(language, "nativeName"),
-            _text(language, "id"),
-        )
-        if score > 0:
-            native = language.get("nativeName")
-            identifier = str(language["id"])
-            add(
-                "language",
-                identifier,
-                str(language["name"]),
-                f"{native} — {identifier}" if native else identifier,
-                f"/languages/{identifier}",
-                score,
-            )
-
-    for word in storage.load_base_words(lexicons):
-        score = best_score(
-            tokens,
-            _text(word, "word"),
-            _text(word, "definition"),
-            _text(word, "category"),
-        )
-        if score > 0:
-            identifier = str(word["id"])
-            add(
-                "word",
-                identifier,
-                str(word["word"]),
-                (word.get("definition") or word.get("category") or ""),
-                f"/words/{identifier}",
-                score,
-            )
-
-    for family in storage.language_families_with_counts(lexicons):
-        score = best_score(tokens, _text(family, "name"))
-        if score > 0:
-            identifier = str(family["id"])
-            add(
-                "language-family",
-                identifier,
-                str(family["name"]),
-                "Language family",
-                f"/language-families/{identifier}",
-                score,
-            )
-
-    for system in storage.load_writing_systems(lexicons):
-        score = best_score(
-            tokens,
-            _text(system, "name"),
-            _text(system, "type"),
-            _text(system, "originRegion"),
-        )
-        if score > 0:
-            identifier = str(system["id"])
-            add(
-                "writing-system",
-                identifier,
-                str(system["name"]),
-                f"{system['type']} — {system['direction']} — {system['originRegion']}",
-                f"/writing-systems/{identifier}",
-                score,
-            )
-
-    for battle in storage.load_battles(lexicons):
-        score = best_score(
-            tokens,
-            _text(battle, "name"),
-            _text(battle, "warName"),
-            _text(battle, "significance"),
-        )
-        if score > 0:
-            identifier = str(battle["id"])
-            add(
-                "battle",
-                identifier,
-                str(battle["name"]),
-                f"{battle['warName']} — {battle['date']}",
-                f"/battles/{identifier}",
-                score,
-            )
-
-    for route in storage.load_migration_routes(lexicons):
-        score = best_score(
-            tokens,
-            _text(route, "name"),
-            _text(route, "description"),
-            _joined(route, "peoples"),
-        )
-        if score > 0:
-            identifier = str(route["id"])
-            add(
-                "migration-route",
-                identifier,
-                str(route["name"]),
-                _clip(_text(route, "description")) or str(route["routeType"]),
-                f"/migration-routes/{identifier}",
-                score,
-            )
-
-    for religion in storage.load_religions(lexicons):
-        score = best_score(
-            tokens,
-            _text(religion, "name"),
-            _text(religion, "originRegion"),
-            _text(religion, "religionType"),
-            _text(religion, "description"),
-        )
-        if score > 0:
-            identifier = str(religion["id"])
-            add(
-                "religion",
-                identifier,
-                str(religion["name"]),
-                f"{religion['religionType']} — {religion['originRegion']}",
-                f"/religions/{identifier}",
-                score,
-            )
-
-    for tradition in storage.load_music_traditions(lexicons):
-        score = best_score(
-            tokens,
-            _text(tradition, "name"),
-            _text(tradition, "region"),
-            _text(tradition, "description"),
-        )
-        if score > 0:
-            identifier = str(tradition["id"])
-            add(
-                "music-tradition",
-                identifier,
-                str(tradition["name"]),
-                _clip(_text(tradition, "description")) or str(tradition["region"]),
-                f"/music-traditions/{identifier}",
-                score,
-            )
-
-    for instrument in storage.load_musical_instruments(lexicons):
-        score = best_score(
-            tokens,
-            _text(instrument, "name"),
-            _text(instrument, "instrumentFamily"),
-            _text(instrument, "originRegion"),
-        )
-        if score > 0:
-            identifier = str(instrument["id"])
-            add(
-                "musical-instrument",
-                identifier,
-                str(instrument["name"]),
-                f"{instrument['instrumentFamily']} — {instrument['originRegion']}",
-                f"/musical-instruments/{identifier}",
-                score,
-            )
-
-    for cuisine in storage.load_cuisines(lexicons):
-        score = best_score(
-            tokens,
-            _text(cuisine, "name"),
-            _text(cuisine, "region"),
-            _text(cuisine, "description"),
-        )
-        if score > 0:
-            identifier = str(cuisine["id"])
-            add(
-                "cuisine",
-                identifier,
-                str(cuisine["name"]),
-                _clip(_text(cuisine, "description")) or str(cuisine["region"]),
-                f"/cuisines/{identifier}",
-                score,
-            )
-
-    for item in storage.load_cuisine_items(lexicons):
-        score = best_score(tokens, _text(item, "name"), _text(item, "foodType"))
-        if score > 0:
-            identifier = str(item["id"])
-            add(
-                "cuisine-item",
-                identifier,
-                str(item["name"]),
-                str(item["foodType"]),
-                f"/cuisine-items/{identifier}",
-                score,
-            )
-
-    for art in storage.load_art_traditions(lexicons):
-        score = best_score(
-            tokens,
-            _text(art, "name"),
-            _text(art, "category"),
-            _text(art, "description"),
-        )
-        if score > 0:
-            identifier = str(art["id"])
-            add(
-                "art-tradition",
-                identifier,
-                str(art["name"]),
-                _clip(_text(art, "description")) or str(art["category"]),
-                f"/art-traditions/{identifier}",
-                score,
-            )
-
-    for style in storage.load_architectural_styles(lexicons):
-        score = best_score(
-            tokens,
-            _text(style, "name"),
-            _text(style, "stylePeriod"),
-            _text(style, "region"),
-            _text(style, "description"),
-        )
-        if score > 0:
-            identifier = str(style["id"])
-            add(
-                "architectural-style",
-                identifier,
-                str(style["name"]),
-                _clip(_text(style, "description")) or str(style["stylePeriod"]),
-                f"/architectural-styles/{identifier}",
-                score,
-            )
-
-    for kinship in storage.load_kinship_systems(lexicons):
-        score = best_score(
-            tokens,
-            _text(kinship, "id"),
-            _text(kinship, "systemType"),
-            _text(kinship, "descentRule"),
-            _text(kinship, "residenceRule"),
-        )
-        if score > 0:
-            identifier = str(kinship["id"])
-            add(
-                "kinship-system",
-                identifier,
-                f"{kinship['systemType']} ({identifier})",
-                f"{kinship['descentRule']} — {kinship['residenceRule']}",
-                f"/kinship-systems/{identifier}",
-                score,
-            )
-
-    for good in storage.load_trade_goods(lexicons):
-        score = best_score(
-            tokens,
-            _text(good, "name"),
-            _text(good, "category"),
-            _text(good, "economicSignificance"),
-        )
-        if score > 0:
-            identifier = str(good["id"])
-            add(
-                "trade-good",
-                identifier,
-                str(good["name"]),
-                f"{good['category']} — {good['originRegion']}",
-                f"/trade-goods/{identifier}",
-                score,
-            )
-
-    for event in storage.load_foodway_events(lexicons):
-        score = best_score(
-            tokens,
-            _text(event, "name"),
-            _text(event, "foodItem"),
-            _text(event, "mechanism"),
-        )
-        if score > 0:
-            identifier = str(event["id"])
-            add(
-                "foodway-event",
-                identifier,
-                str(event["name"]),
-                f"{event['foodItem']} — {event['mechanism']}",
-                f"/foodway-events/{identifier}",
-                score,
-            )
-
-    for civilization in storage.load_civilizations(lexicons):
-        name = _property(civilization, "name")
-        civilization_id = _property(civilization, "civilizationId")
-        capital = _property(civilization, "capital")
-        structure = _property(civilization, "politicalStructure")
-        score = best_score(tokens, name, capital, structure)
-        if score > 0:
-            fallback = str(civilization.get("id"))
-            add(
-                "civilization",
-                civilization_id or fallback,
-                name or f"Civilization {fallback}",
-                " — ".join(
-                    part
-                    for part in (structure, f"Capital: {capital}" if capital else "")
-                    if part
-                ),
-                f"/civilizations/{civilization_id or fallback}",
-                score,
-            )
-
-    for site in storage.load_archaeological_sites(lexicons):
-        name = _property(site, "name")
-        site_id = _property(site, "siteId")
-        site_type = _property(site, "siteType")
-        properties = site.get("properties")
-        findings = (
-            _joined(properties, "findings") if isinstance(properties, dict) else None
-        )
-        score = best_score(tokens, name, site_type, findings)
-        if score > 0:
-            fallback = str(site.get("id"))
-            add(
-                "archaeological-site",
-                site_id or fallback,
-                name or f"Site {fallback}",
-                site_type or "",
-                f"/archaeological-sites/{site_id or fallback}",
-                score,
-            )
-
-    # Sort by relevance descending, stamp the source, compute facets over the
-    # FULL match set (before filtering and before the cap), then filter and slice.
-    hits.sort(key=lambda hit: hit["relevance"], reverse=True)
-    stamped = [{**hit, "source": "local", "tier": "curated"} for hit in hits]
-    facets = compute_facets(stamped)
-    filtered = apply_facet_filters(stamped, filters)
-
+    ]
+    # Facets cover the FULL match set, before filtering and before the cap.
+    filtered = apply_facet_filters(hits, filters)
     return {
         "results": filtered[:RESULT_LIMIT],
         "query": trimmed,
         "totalCount": len(filtered),
-        "facets": facets,
+        "facets": compute_facets(hits) if hits else empty_facets(),
         "filters": filters,
     }
 
@@ -657,7 +245,6 @@ def merge_graph_results(
             merged["csid"] = resolved.csid
         stamped_local.append(merged)
 
-    tokens = [token for token in query.lower().split() if token]
     seen: set[str] = set()
     graph_results: list[Record] = []
     for hit in graph_hits:
@@ -672,7 +259,7 @@ def merge_graph_results(
         relevance = (
             1.0
             if exact
-            else max(fuzzy_match(str(hit.get("name") or ""), tokens), GRAPH_NAME_FLOOR)
+            else max(name_score(query, str(hit.get("name") or "")), GRAPH_NAME_FLOOR)
         )
         qid = hit.get("qid")
         matched_field = hit.get("field")
@@ -782,12 +369,10 @@ __all__ = [
     "GRAPH_SEARCH_LIMIT",
     "RESULT_LIMIT",
     "apply_facet_filters",
-    "best_score",
     "combine_facets",
     "compute_facets",
     "empty_facets",
     "federated_search",
-    "fuzzy_match",
     "graph_hit_tier",
     "label_to_entity_type",
     "local_search",

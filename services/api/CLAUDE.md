@@ -1180,19 +1180,11 @@ corpus and a DELETE that rewrites it.
 The six `/api/linguistic-distance/*` routes: ASJP/LDND over word forms, plus the
 multi-dimensional "enhanced" pair over phoneme inventories and typological
 profiles. Coverage 267/306 → **273/306**. The biggest single port unit left when
-the slice opened, and the first one whose answer is *not a function of the
-corpus alone*.
+the slice opened.
 
-- **LDND calls `Math.random()`, so the metric is nondeterministic on both
-  backends.** The different-meaning baseline is a sample of up to 100 random
-  concept pairs, redrawn per call; two identical requests disagree in the low
-  decimals, and always did. Reproduced rather than seeded —
-  `calculator.configure(random_source)` is the seam, the counterpart of
-  monkeypatching `Math.random` over there. **That seam is what made the diff
-  possible**: both sides were driven from the same mulberry32, reset before
-  every request, and every LDND matched digit for digit. Repairing the sampler
-  here would have made the two servers answer differently about the same pair
-  mid-cutover; the real fix is to the metric, upstream of both.
+- **LDND is the same every time.** Its different-meaning baseline was 100 random pairs a
+  call, so one pair of languages had a new distance on each request. It is now up to 200
+  shared concepts, each set against the one half a list away, in both directions.
 - **A grouped `tense_aspect_mood` cell is compared as one set.** 105 of the 1,091
   `grammar-features.tsv` rows hold `{"tenses": [...], "aspects": [...]}` where the
   other 986 hold a list. Express threw on them, so half the enhanced surface was a

@@ -90,6 +90,12 @@ def review_draft(
     if contribution is None or not ai_review.is_ai_draft(contribution):
         return _not_found(id)
 
+    if contribution.get("status") != "pending":
+        return JSONResponse(
+            status_code=409,
+            content={"error": f"This draft is already {contribution.get('status')}"},
+        )
+
     fields = payload.get("fields")
     try:
         applied = ai_review.apply_field_reviews(

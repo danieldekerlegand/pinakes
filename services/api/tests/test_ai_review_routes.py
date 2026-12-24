@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from pinakes.contributions import ai_review
@@ -374,3 +375,69 @@ def test_a_tab_in_a_cell_cannot_split_the_row(tmp_path: Path) -> None:
     )
     row = (tmp_path / "t.tsv").read_text(encoding="utf-8").splitlines()[1]
     assert row == "x\ta b c"
+
+
+def test_a_promoted_row_fits_the_files_own_columns(
+    unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
+) -> None:
+    path = isolated_data_trees["lexicons"] / "civilizations.tsv"
+    path.write_text("name\tid\tlicense\tsources\n", encoding="utf-8")
+    draft = queue_draft(unbuilt_client)
+    _review(unbuilt_client, draft["id"], ACCEPT_ALL)
+    name, target_id, licence, sources = path.read_text("utf-8").splitlines()[1].split(
+        "\t"
+    )
+    assert (name, target_id, licence) == ("AItlantis", "aitlantis", "")
+    assert "reviewed by curator" in sources
+
+
+def test_a_draft_is_reviewed_once(
+    unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
+) -> None:
+    draft = queue_draft(unbuilt_client)
+    assert _review(unbuilt_client, draft["id"], ACCEPT_ALL).status_code == 200
+    assert _review(unbuilt_client, draft["id"], ACCEPT_ALL).status_code == 409
+    again = _review(unbuilt_client, draft["id"], {}, decision="rejected")
+    assert again.status_code == 409
+    path = isolated_data_trees["lexicons"] / "civilizations.tsv"
+    assert len(path.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_an_edit_needs_a_value(unbuilt_client: TestClient) -> None:
+    draft = queue_draft(unbuilt_client)
+    fields = {**ACCEPT_ALL, "description": {"decision": "edit"}}
+    assert _review(unbuilt_client, draft["id"], fields).status_code == 400
+
+
+@pytest.mark.parametrize("text", ["12.5, 30", '{"lat":12.5,"lng":30}'])
+def test_edited_coordinates_are_kept(
+    unbuilt_client: TestClient, isolated_data_trees: dict[str, Path], text: str
+) -> None:
+    data = {
+        "name": "Dig",
+        "coordinates": {"lat": 1, "lng": 2},
+        "aiGenerated": True,
+        "source": "text-extractor",
+    }
+    draft = queue_draft(
+        unbuilt_client, entityType="archaeological-site", entityData=data
+    )
+    bad = {
+        "name": {"decision": "accept"},
+        "coordinates": {"decision": "edit", "value": "somewhere"},
+    }
+    assert _review(unbuilt_client, draft["id"], bad).status_code == 400
+    bad["coordinates"]["value"] = text
+    assert _review(unbuilt_client, draft["id"], bad).status_code == 200
+    path = isolated_data_trees["lexicons"] / "archaeological-sites.tsv"
+    cells = path.read_text(encoding="utf-8").splitlines()[1].split("\t")
+    assert json.loads(cells[2]) == {"lat": 12.5, "lng": 30}
+
+
+def _review(
+    client: TestClient, draft: str, fields: Any, decision: str = "approved"
+) -> Any:
+    return client.patch(
+        f"/api/ai-review/{draft}",
+        json={"decision": decision, "reviewer": "curator", "fields": fields},
+    )

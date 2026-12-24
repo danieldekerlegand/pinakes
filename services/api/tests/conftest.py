@@ -214,8 +214,7 @@ def reset_quiz_random() -> Iterator[None]:
 
     `/api/quiz` draws every choice from an injectable source — the seam that
     replaces monkeypatching `Math.random` — and a test that installs a scripted
-    one must not leave it installed. The counterpart of
-    `distance.calculator.configure(None)`.
+    one must not leave it installed.
     """
     quiz_handles.configure(None)
     yield

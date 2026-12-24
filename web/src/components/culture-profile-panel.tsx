@@ -26,6 +26,7 @@ import CultureComparisonView from "@/components/visualizations/CultureComparison
 import CultureLanguageWritingSection from "@/components/culture-language-writing-section";
 import { ShowInGraphButton } from "@/components/graph/ShowInGraphButton";
 import { RelatedEntities } from "@/components/shared/RelatedEntities";
+import { nameFromId } from "@/lib/culture-profile-report";
 import ReligionMythologySection from "@/components/culture-profile/religion-mythology-section";
 import ArchitectureUrbanPlanningSection from "@/components/culture-profile/architecture-urban-planning-section";
 import Architecture3DReconstructionSection from "@/components/culture-profile/architecture-3d-reconstruction-section";
@@ -195,7 +196,7 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
             {profile.notableSettlements.map((s) => (
               <Badge key={s} variant="outline" className="text-xs">
                 <MapPin className="h-3 w-3 mr-1" />
-                {s}
+                {nameFromId(s) ?? s}
               </Badge>
             ))}
           </div>
@@ -222,7 +223,7 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
           <div className="flex flex-wrap gap-1">
             {profile.associatedReligionIds.map((id) => (
               <Badge key={id} variant="outline" className="text-xs bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800">
-                {id}
+                {nameFromId(id) ?? id}
               </Badge>
             ))}
           </div>

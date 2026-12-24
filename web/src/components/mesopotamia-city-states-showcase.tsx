@@ -98,25 +98,27 @@ export default function MesopotamiaCityStatesShowcase({
   const [expandedSettlement, setExpandedSettlement] = useState<string | null>(null);
   const [selectedEmpire, setSelectedEmpire] = useState<string | null>(null);
 
-  const { data: settlementsData, isLoading: settlementsLoading } = useQuery<{
+  const { data: settlementsData, isLoading: settlementsLoading, isError: settlementsFailed } = useQuery<{
     settlements: Settlement[];
     count: number;
   }>({
     queryKey: ["/api/settlements", { region: "Mesopotamia" }],
     queryFn: async () => {
       const res = await fetch("/api/settlements?region=Mesopotamia");
+      if (!res.ok) throw new Error(`${res.status}`);
       return res.json();
     },
     enabled: isOpen || !!embedded,
   });
 
-  const { data: empiresData, isLoading: empiresLoading } = useQuery<{
+  const { data: empiresData, isLoading: empiresLoading, isError: empiresFailed } = useQuery<{
     events: EmpireEvent[];
     count: number;
   }>({
     queryKey: ["/api/empires-timeline", { mesopotamian: true }],
     queryFn: async () => {
       const res = await fetch("/api/empires-timeline?year_start=-4000&year_end=-330");
+      if (!res.ok) throw new Error(`${res.status}`);
       return res.json();
     },
     enabled: isOpen || !!embedded,
@@ -184,9 +186,9 @@ export default function MesopotamiaCityStatesShowcase({
 
   // Cities are older than the empires, so their dots have a scale of their own.
   const foundingRange = useMemo(() => {
-    const years = uniqueSettlements.flatMap((s) => s.foundedYear ?? []);
+    const years = settlements.flatMap((s) => s.foundedYear ?? []);
     return years.length ? { min: Math.min(...years), max: Math.max(...years) } : { min: 0, max: 1 };
-  }, [uniqueSettlements]);
+  }, [settlements]);
   const foundingToPercent = (year: number) =>
     ((year - foundingRange.min) / Math.max(1, foundingRange.max - foundingRange.min)) * 98;
 
@@ -297,6 +299,10 @@ export default function MesopotamiaCityStatesShowcase({
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin h-8 w-8 border-2 border-violet-400 border-t-transparent rounded-full" />
           </div>
+        ) : settlementsFailed || empiresFailed ? (
+          <p role="alert" className="text-center text-red-700 py-16">
+            The city-states could not be loaded. Reload the page to try again.
+          </p>
         ) : viewMode === "timeline" ? (
           <div className="space-y-6">
             {/* Empire Timeline */}
