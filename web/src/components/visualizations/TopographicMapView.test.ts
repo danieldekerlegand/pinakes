@@ -89,32 +89,6 @@ describe('TopographicMapView types and helpers', () => {
     });
   });
 
-  describe('hashString determinism', () => {
-    function hashString(str: string): number {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = str.charCodeAt(i) + ((hash << 5) - hash);
-      }
-      return Math.abs(hash);
-    }
-
-    it('produces consistent hash for same input', () => {
-      const h1 = hashString('roman-empire');
-      const h2 = hashString('roman-empire');
-      expect(h1).toBe(h2);
-    });
-
-    it('produces different hashes for different inputs', () => {
-      const h1 = hashString('roman-empire');
-      const h2 = hashString('byzantine-empire');
-      expect(h1).not.toBe(h2);
-    });
-
-    it('handles empty string', () => {
-      expect(hashString('')).toBe(0);
-    });
-  });
-
   describe('extrusion value calculation', () => {
     function getExtrusionValue(
       population: number | undefined,

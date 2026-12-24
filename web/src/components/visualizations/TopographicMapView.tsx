@@ -29,6 +29,7 @@ import { escapeHtml } from '../../lib/culture-profile-report';
 import { MapDataNotice, type LayerQuery } from './MapDataNotice';
 import {
   CIVILIZATION_PALETTE,
+  paletteColor,
   CORE_PALETTE,
   ROUTE_TYPE_COLORS,
 } from '../../lib/visualization/color-theme';
@@ -97,22 +98,12 @@ function hexToRgba(hex: string, alpha = 255): [number, number, number, number] {
   return [r, g, b, alpha];
 }
 
-function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash);
-}
-
 function getLanguageFamilyColor(familyId: string): [number, number, number, number] {
-  const idx = hashString(familyId) % CORE_PALETTE.length;
-  return hexToRgba(CORE_PALETTE[idx], 180);
+  return hexToRgba(paletteColor(familyId, CORE_PALETTE), 180);
 }
 
 function getCivilizationColor(civId: string): [number, number, number, number] {
-  const idx = hashString(civId) % CIVILIZATION_PALETTE.length;
-  return hexToRgba(CIVILIZATION_PALETTE[idx], 160);
+  return hexToRgba(paletteColor(civId, CIVILIZATION_PALETTE), 160);
 }
 
 function getRouteColor(routeType: string): [number, number, number, number] {
@@ -500,8 +491,8 @@ export function TopographicMapView({
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const idx = hashString(f.properties.cultureId || f.properties.name || '') % CORE_PALETTE.length;
-            return hexToRgba(CORE_PALETTE[idx], Math.round(160 * opacity));
+            const color = paletteColor(f.properties.cultureId || f.properties.name || '', CORE_PALETTE);
+            return hexToRgba(color, Math.round(160 * opacity));
           },
           getPointRadius: 7,
           pointRadiusUnits: 'pixels' as const,

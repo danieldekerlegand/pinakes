@@ -1,3 +1,4 @@
+import { paletteColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import { CircleMarker, type PathOptions, type Path } from 'leaflet';
@@ -21,13 +22,7 @@ interface ArchaeologicalCultureLayerProps {
   fillType?: TerritorialFillType;
 }
 
-const getCultureColor = (cultureId: string): string => {
-  let hash = 0;
-  for (let i = 0; i < cultureId.length; i++) {
-    hash = cultureId.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return ARCHAEOLOGICAL_CULTURE_PALETTE[Math.abs(hash) % ARCHAEOLOGICAL_CULTURE_PALETTE.length];
-};
+const getCultureColor = (cultureId: string) => paletteColor(cultureId, ARCHAEOLOGICAL_CULTURE_PALETTE);
 
 export function ArchaeologicalCultureLayer({
   features,

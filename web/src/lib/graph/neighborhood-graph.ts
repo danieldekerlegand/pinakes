@@ -12,6 +12,7 @@
  * following the existing transform-test convention (see
  * `musical-tradition-explorer.test.ts`).
  */
+import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
 import type {
   NetworkGraphNode,
   NetworkGraphEdge,
@@ -47,21 +48,7 @@ export interface NeighborhoodPayload {
 
 // ── Label → colour ───────────────────────────────────────────────────────────
 
-/** Stable qualitative palette; nodes are grouped/coloured by their first label. */
-const LABEL_COLORS = [
-  "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6",
-  "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16",
-] as const;
-
 const UNLABELLED = "Node";
-
-function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash);
-}
 
 /**
  * The umbrella `:LABEL` the canonical export puts on EVERY node, alongside the
@@ -93,7 +80,7 @@ export function primaryLabel(node: GraphNodePayload): string {
 
 /** Deterministic colour for a label, so the graph and its legend agree. */
 export function labelColor(label: string): string {
-  return LABEL_COLORS[hashString(label) % LABEL_COLORS.length];
+  return paletteColor(label, CORE_PALETTE);
 }
 
 // ── Projections into the NetworkGraph renderer ───────────────────────────────

@@ -1,3 +1,4 @@
+import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
 import { BaseMapSelector } from '../map-layers/BaseMapSelector';
@@ -25,19 +26,8 @@ export interface GeoDistributionMapProps {
   renderPopup?: (point: GeoPoint) => React.ReactNode;
 }
 
-const DEFAULT_COLORS: Record<string, string> = {};
-const PALETTE = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
-];
-let colorIdx = 0;
-
 function defaultColorScale(category: string): string {
-  if (!DEFAULT_COLORS[category]) {
-    DEFAULT_COLORS[category] = PALETTE[colorIdx % PALETTE.length];
-    colorIdx++;
-  }
-  return DEFAULT_COLORS[category];
+  return paletteColor(category, CORE_PALETTE);
 }
 
 function AutoBounds({ points }: { points: GeoPoint[] }) {

@@ -1,3 +1,4 @@
+import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as d3 from 'd3';
 import { useVisualizationResize } from '../hooks/useVisualizationResize';
@@ -63,17 +64,8 @@ export interface NetworkGraphProps {
   className?: string;
 }
 
-const DEFAULT_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
-];
-
 function defaultColorScale(category: string): string {
-  let hash = 0;
-  for (let i = 0; i < category.length; i++) {
-    hash = category.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return DEFAULT_COLORS[Math.abs(hash) % DEFAULT_COLORS.length];
+  return paletteColor(category, CORE_PALETTE);
 }
 
 function getNodeLabel(node: NetworkGraphNode): string {

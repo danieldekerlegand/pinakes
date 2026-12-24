@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**20 of 83 items done** — 19 todo · 22 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 20 done. *Updated 2026-12-24 22:20.*
+**20 of 83 items done** — 18 todo · 23 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 20 done. *Updated 2026-12-24 22:22.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="20 of 83 items done">
 
@@ -106,7 +106,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3<br>*Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan<br>*Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client<br>*Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.* | in-progress | replace | rosetta DECISIONS |
-| 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals | todo | replace | rosetta DECISIONS |
+| 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals<br>*Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-rdf-shacl` | RDF/SHACL prototype → rdflib + pySHACL<br>*Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-workflow-dagster` | Evaluate Dagster for the STAGE_ORDER runner | parked | replace | rosetta DECISIONS |
 | 5 | `ui-design-system` | One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack<br>*1,489 hard-coded gray/white classes; 41 of 220 files respect dark mode.* | todo | feature | backlog scan 2026-12-23 |

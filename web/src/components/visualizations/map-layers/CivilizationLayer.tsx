@@ -1,3 +1,4 @@
+import { paletteColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { PathOptions, Path } from 'leaflet';
@@ -35,13 +36,7 @@ export function CivilizationLayer({
   fillType = 'solid',
 }: CivilizationLayerProps) {
   // Civilization colors (different from language family colors)
-  const getCivilizationColor = (civilizationId: string): string => {
-    let hash = 0;
-    for (let i = 0; i < civilizationId.length; i++) {
-      hash = civilizationId.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return CIVILIZATION_PALETTE[Math.abs(hash) % CIVILIZATION_PALETTE.length];
-  };
+  const getCivilizationColor = (civilizationId: string) => paletteColor(civilizationId, CIVILIZATION_PALETTE);
 
   // Resolve precise GeoJSON boundaries where available
   const { resolvedFeatures } = useBoundaryResolver(features, {

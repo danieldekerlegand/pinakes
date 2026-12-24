@@ -1,3 +1,5 @@
+import { CORE_PALETTE, paletteColor } from './color-theme';
+
 // ============================================================================
 // Generic NetworkGraph types and utilities
 // ============================================================================
@@ -39,22 +41,9 @@ export interface SimulationConfig {
 // Default styling utilities
 // ============================================================================
 
-const DEFAULT_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
-];
-
-export function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash);
-}
-
 export function defaultNodeColor(node: GraphNode): string {
-  if (!node.group) return DEFAULT_COLORS[0];
-  return DEFAULT_COLORS[hashString(node.group) % DEFAULT_COLORS.length];
+  if (!node.group) return CORE_PALETTE[0];
+  return paletteColor(node.group, CORE_PALETTE);
 }
 
 export function defaultNodeRadius(node: GraphNode): number {

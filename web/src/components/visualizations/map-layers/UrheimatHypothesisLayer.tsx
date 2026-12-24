@@ -1,3 +1,4 @@
+import { hashIndex } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { PathOptions } from 'leaflet';
@@ -62,12 +63,7 @@ function getFamilyColor(familyId: string): string {
   if (FAMILY_COLORS[prefix]) return FAMILY_COLORS[prefix];
 
   // Fallback: hash-based color
-  let hash = 0;
-  for (let i = 0; i < familyId.length; i++) {
-    hash = familyId.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash) % 360;
-  return `hsl(${hue}, 65%, 50%)`;
+  return `hsl(${hashIndex(familyId, 360)}, 65%, 50%)`;
 }
 
 function formatYear(year: number): string {

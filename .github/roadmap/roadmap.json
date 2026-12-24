@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T22:20:06+00:00",
+  "updated": "2026-12-24T22:22:11+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -622,9 +622,10 @@
       "wave": 4,
       "id": "replace-viz-colors",
       "title": "One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals",
-      "status": "todo",
+      "status": "in-progress",
       "category": "replace",
-      "source": "rosetta DECISIONS"
+      "source": "rosetta DECISIONS",
+      "note": "Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines."
     },
     {
       "wave": 4,

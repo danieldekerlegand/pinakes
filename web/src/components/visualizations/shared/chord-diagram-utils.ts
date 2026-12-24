@@ -3,15 +3,11 @@
  * Extracted for testability and reuse.
  */
 
-const DEFAULT_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444',
-  '#8b5cf6', '#ec4899', '#14b8a6', '#f97316',
-  '#6366f1', '#84cc16',
-];
+import { CORE_PALETTE } from '@/lib/visualization/color-theme';
 
 /** Default color assignment by index, cycling through a palette */
 export function defaultColorFn(index: number): string {
-  return DEFAULT_COLORS[index % DEFAULT_COLORS.length];
+  return CORE_PALETTE[index % CORE_PALETTE.length];
 }
 
 /** Default group (arc) tooltip text */
