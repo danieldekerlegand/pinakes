@@ -136,6 +136,9 @@ def _empire_events(lexicons: Path) -> list[Record]:
                 "desc": event.get("description"),
             }
             continue
+        if year < existing["minYear"]:
+            # The span is described by whatever begins it.
+            existing["desc"] = event.get("description")
         existing["minYear"] = _js_min(existing["minYear"], year)
         existing["maxYear"] = _js_max(existing["maxYear"], year)
         for language in event.get("associatedLanguageIds") or []:

@@ -44,11 +44,10 @@ function extractRegionLabels(
   importanceKey?: string,
 ): MapLabel[] {
   return features.map((f) => {
-    const ring: [number, number][] =
-      f.geometry.type === 'MultiPolygon'
-        ? f.geometry.coordinates[0][0]
-        : f.geometry.coordinates[0];
-    const [lng, lat] = polygonCentroid(ring);
+    const { type, coordinates } = f.geometry;
+    const ring: [number, number][] | undefined =
+      type === 'Point' ? undefined : type === 'MultiPolygon' ? coordinates[0][0] : coordinates[0];
+    const [lng, lat] = ring ? polygonCentroid(ring) : coordinates;
     const importance = importanceKey ? f.properties[importanceKey] : undefined;
     return {
       id: `${layerId}-${f.properties.name || f.properties[nameKey]}`,

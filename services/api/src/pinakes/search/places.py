@@ -462,8 +462,8 @@ def search_places(
                     "name": battle["name"],
                     "category": "battle",
                     "geometryType": "point",
-                    "lat": pair[1],
-                    "lng": pair[0],
+                    "lat": pair[0],
+                    "lng": pair[1],
                     "description": " · ".join(
                         part
                         for part in (battle.get("warName"), battle.get("date"))

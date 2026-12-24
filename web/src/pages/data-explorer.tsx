@@ -41,7 +41,7 @@ import {
   type VisualizationType,
   type VisualizationOption,
 } from "@/lib/data-explorer/registry";
-import { NEEDS_LANGUAGE_NAMES, type Row } from "@/lib/data-explorer/views";
+import { NAMES_FROM, rowsOf, type Row } from "@/lib/data-explorer/views";
 
 const DatasetChart = lazy(() => import("@/components/data-explorer/DatasetChart"));
 
@@ -172,27 +172,19 @@ export default function DataExplorer() {
     enabled: !!selectedDataset,
   });
 
-  // A few datasets name languages by id only.
-  const needsNames =
-    !!selectedDataset && activeViz !== "table" && NEEDS_LANGUAGE_NAMES.has(selectedDataset.id);
-  const { data: languages, isPending: namesPending } = useQuery<Row[]>({
-    queryKey: ["data-explorer", "/api/languages"],
-    queryFn: () => fetchJson("/api/languages"),
-    enabled: needsNames,
+  // A few datasets name another's records by id only.
+  const namesFrom = selectedDataset && activeViz !== "table" ? NAMES_FROM[selectedDataset.id] : undefined;
+  const { data: named, isPending: namesPending } = useQuery({
+    queryKey: ["data-explorer", namesFrom],
+    queryFn: () => fetchJson(namesFrom!),
+    enabled: !!namesFrom,
   });
-  const languageName = useMemo(() => {
-    const names = needsNames ? new globalThis.Map(languages?.map((l) => [l.id, l.name])) : null;
-    return (id: string): string => names?.get(id) ?? id;
-  }, [needsNames, languages]);
+  const nameOf = useMemo(() => {
+    const names = new globalThis.Map(rowsOf(namesFrom && named).map((r) => [r.id, r.name]));
+    return (id: string): string => names.get(id) ?? id;
+  }, [namesFrom, named]);
 
-  // Most endpoints wrap their records in an object
-  const dataRows: Row[] = useMemo(() => {
-    if (!rawData) return [];
-    if (Array.isArray(rawData)) return rawData;
-    const first = Object.values(rawData).find(Array.isArray);
-    if (first) return first as Row[];
-    return [rawData];
-  }, [rawData]);
+  const dataRows = useMemo(() => rowsOf(rawData), [rawData]);
 
   return (
     <div className="h-screen flex flex-col bg-gray-50">
@@ -307,11 +299,6 @@ export default function DataExplorer() {
                           >
                             <Icon className="h-3.5 w-3.5" />
                             <span className="hidden sm:inline">{opt.label}</span>
-                            {isSuggested && (
-                              <Badge variant="secondary" className="text-[10px] px-1 py-0 ml-0.5 hidden md:inline-flex">
-                                auto
-                              </Badge>
-                            )}
                           </TabsTrigger>
                         );
                       })}
@@ -322,16 +309,18 @@ export default function DataExplorer() {
 
               {/* Visualization content */}
               <div className="flex-1 overflow-auto p-4">
-                {(isLoading || (needsNames && namesPending)) && <Loading what={selectedDataset.name} />}
+                {(isLoading || (namesFrom && namesPending)) && <Loading what={selectedDataset.name} />}
                 {error && (
                   <div className="flex items-center justify-center h-64 gap-2 text-red-600">
                     <AlertCircle className="h-5 w-5" />
                     <span>Failed to load data: {(error as Error).message}</span>
                   </div>
                 )}
-                {!error && rawData && !(needsNames && namesPending) && (
+                {!error && rawData && !(namesFrom && namesPending) && (
                   <Card className="overflow-clip">
-                    {activeViz === "table" ? (
+                    {dataRows.length === 0 ? (
+                      <p className="p-8 text-center text-sm text-gray-600">{selectedDataset.file} has no records.</p>
+                    ) : activeViz === "table" ? (
                       <TableRenderer data={dataRows} />
                     ) : (
                       <Suspense fallback={<Loading what="chart" />}>
@@ -340,7 +329,7 @@ export default function DataExplorer() {
                           datasetId={selectedDataset.id}
                           type={activeViz!}
                           rows={dataRows}
-                          languageName={languageName}
+                          nameOf={nameOf}
                         />
                       </Suspense>
                     )}
@@ -433,7 +422,7 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
             Pick one below or from the list. Each opens in the view that shows it best.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {suggestions.map((s) => {
             const ds = DATASET_REGISTRY.find((d) => d.id === s.id);
             if (!ds) return null;
@@ -443,7 +432,7 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
               <Button
                 key={s.id}
                 variant="outline"
-                className="h-auto py-3 px-4 flex flex-col items-start gap-1 text-left"
+                className="flex h-auto min-w-0 flex-col items-start justify-start gap-1 whitespace-normal px-4 py-3 text-left"
                 onClick={() => onSelectDataset(s.id)}
               >
                 <div className="flex items-center gap-2">

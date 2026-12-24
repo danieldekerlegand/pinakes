@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**8 of 54 items done** — 31 todo · 8 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 17:44.*
+**9 of 59 items done** — 33 todo · 10 in-progress · 4 decision owed · 1 blocked · 2 parked · 9 done. *Updated 2026-12-24 18:16.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="8 of 54 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="9 of 59 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -26,20 +26,20 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ▶ active | `fix-explore-placeholders` · critics | 1 | claude-code · cloud session | 2026-12-24 17:27 | Resumed. Critic rounds for the built items, while the Explore charts are finished. |
+| pinakes backlog and UI gauntlet | ▶ active | `fix-null-island` · critic round | 1 | claude-code · cloud session | 2026-12-24 18:16 | Critics' findings fixed: map layers, trade routes, missing languages, Mesopotamia page |
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
 
-**Recently done:** `op-gemini-generators` (2026-12-24) · `fix-ci-convergence-qa` (2026-12-24) · `fix-ci-node24` (2026-12-24) · `wikibase-cutover` (2026-08-21)
+**Recently done:** `fix-ci-engine-job` (2026-12-24) · `op-gemini-generators` (2026-12-24) · `fix-ci-convergence-qa` (2026-12-24) · `fix-ci-node24` (2026-12-24) · `wikibase-cutover` (2026-08-21)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 6"> 1 / 6 |
-| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="2 of 16"> 2 / 16 |
-| 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 4"> 0 / 4 |
+| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="3 of 19"> 3 / 19 |
+| 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 5"> 0 / 5 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 10"> 0 / 10 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 11"> 0 / 11 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="0 of 7"> 0 / 7 |
 
 <details><summary><b>Every item, by wave</b></summary>
@@ -58,25 +58,29 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora | decision | replace | routers/translate.py |
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
 | 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* · rounds 9 → 9 | done | fix | CI run 34664323780 |
-| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 → 9 | in-progress | fix | CI |
-| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 → 9 → 8 | in-progress | fix | .github/workflows/e2e.yml |
+| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 → 9 → 9 | done | fix | CI |
+| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 → 9 → 8 → 9 | in-progress | fix | .github/workflows/e2e.yml |
 | 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* · rounds 9 → 9 | done | fix | CI annotations |
-| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* · rounds 6 | in-progress | fix | routers/scraping.py |
-| 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column<br>*Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.* | in-progress | fix | corpus-tier-report.json |
+| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* · rounds 6 → 8 | in-progress | fix | routers/scraping.py |
+| 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column<br>*Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.* · rounds 7 | in-progress | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
-| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 → 9 | in-progress | fix | terrain-route-utils.ts |
-| 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore<br>*Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.* | in-progress | fix | data-explorer.tsx |
+| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 → 9 → 8 | in-progress | fix | terrain-route-utils.ts |
+| 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore<br>*Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.* · rounds 6 | in-progress | fix | data-explorer.tsx |
 | 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red | todo | fix | ROADMAP.md |
-| 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing | todo | fix | found by pinakes-main |
+| 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing<br>*Done when: no invented record is left in the client; a layer that fails names itself and offers a retry; an empty view says so; a browser test covers both* | in-progress | fix | found by pinakes-main |
 | 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns | todo | fix | found by pinakes-main |
 | 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate | todo | fix | found by pinakes-main |
-| 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Done when: /api/ingredient-origins and /api/cooking-techniques serve every row from the columns the files have, missing places stay null, and every map panel reads only fields its record has.* · rounds 7 | in-progress | fix | found by pinakes-main |
-| 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic | todo | fix | found by pinakes-main |
+| 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Done when: /api/ingredient-origins and /api/cooking-techniques serve every row from the columns the files have, missing places stay null, and every map panel reads only fields its record has.* · rounds 7 → 5 | in-progress | fix | found by pinakes-main |
+| 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic<br>*Done when: no loader writes 0,0 or a stand-in polygon for a missing place; unplaced records stay in lists and off maps and out of distance scores; every map layer and every feature panel opens on real data in a browser test* | in-progress | fix | found by pinakes-main |
 | 2 | `fix-tsv-direct-writes` | Send accepted AI drafts and bulk imports through Wikibase, not straight into the TSVs | todo | fix | contributions/ai_review.py, dataset/bulk_import.py |
+| 2 | `fix-familyless-languages` | 213 languages with no family, Basque and Sumerian included, are missing from the whole site<br>*Done when: /api/languages serves every row of languages.tsv, and two languages with no family never count as related* | in-progress | fix | found by pinakes-main |
+| 2 | `fix-hand-drawn-ranges` | The default map shows 8 hand-drawn language boxes while 3,880 published Glottography ranges sit unused | todo | fix | found by pinakes-main |
+| 2 | `fix-empire-identity` | Persian Empire and Achaemenid Empire are one empire under two ids, and founding phases have predecessor and successor swapped | todo | fix | found by pinakes-main |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |
 | 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints | todo | unblock | cross-domain-lineage-coverage.json |
 | 3 | `dead-routes` | Decide on 98 uncalled API routes and 37 test-only modules | todo | unblock | dead-code-undecidable-us3.md |
+| 3 | `fix-map-unmount` | The map disappears behind a spinner each time a layer loads | todo | fix | found by pinakes-main |
 | 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3 | todo | replace | rosetta DECISIONS |
 | 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan | todo | replace | rosetta DECISIONS |
 | 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client | todo | replace | rosetta DECISIONS |
@@ -93,6 +97,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `fix-third-party-script` | The client loads a script from replit.com on every page | todo | fix | found by pinakes-main |
 | 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide | todo | fix | found by pinakes-main |
 | 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup | todo | fix | found by pinakes-main |
+| 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family | todo | feature | found by pinakes-main |
 | 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
 | 6 | `living-dataset` | Scheduled ingestion and the annual DOI release | in-progress | feature | ROADMAP Ongoing |
 | 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |

@@ -124,7 +124,7 @@ describe('buildElevationProfile', () => {
 
   it('keeps the Caspian shore, which lies below sea level beside water', async () => {
     const shore = async (points: [number, number][]) => points.map(() => -20);
-    const westOfBaku = (lng: number) => lng < 50;
+    const westOfBaku = Object.assign((lng: number) => lng < 50, { isEnclosedSea: (lng: number) => lng >= 50 });
     const profile = await buildElevationProfile([[48, 40.4], [51, 40.4]], westOfBaku, shore);
     expect(profile!.minElevation).toBe(-20);
   });

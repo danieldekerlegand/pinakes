@@ -59,7 +59,7 @@ export function ChordChart({ view }: { view: View<ChordModel> }) {
                   className="outline-none focus-visible:[&>path]:stroke-[var(--viz-ink)]"
                   {...events}
                   onPointerEnter={() => setActive(g.index)}
-                  onPointerLeave={() => { setActive(null); events.onPointerLeave(); }}
+                  onPointerLeave={(e) => { setActive(null); events.onPointerLeave(e); }}
                   onFocus={(e) => { setActive(g.index); events.onFocus(e); }}
                   onBlur={() => { setActive(null); events.onBlur(); }}
                 >

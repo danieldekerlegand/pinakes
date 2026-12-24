@@ -14,7 +14,7 @@ export interface MaterialCultureItem {
   name: string;
   category: string;
   originDate: number;
-  originCoordinates: [number, number];
+  originCoordinates: [number, number] | null;
   spreadData: SpreadEvent[];
   description: string;
   associatedLanguages: string[];
@@ -72,6 +72,8 @@ export function MaterialCultureWaveLayer({
   return (
     <>
       {visibleItems.map((item) => {
+        const origin = item.originCoordinates;
+        if (!origin) return null;
         const color = getCategoryColor(item.category);
         const isSelected = selectedItemId === item.id;
 
@@ -88,7 +90,7 @@ export function MaterialCultureWaveLayer({
           return (
             <Circle
               key={`${item.id}-wave-${ring}`}
-              center={[item.originCoordinates[0], item.originCoordinates[1]]}
+              center={origin}
               radius={radius}
               pathOptions={{
                 color,
@@ -109,7 +111,7 @@ export function MaterialCultureWaveLayer({
 
             {/* Origin point marker */}
             <CircleMarker
-              center={[item.originCoordinates[0], item.originCoordinates[1]]}
+              center={origin}
               radius={isSelected ? 10 : 7}
               pathOptions={{
                 color: INTERACTION_COLORS.defaultNodeBorder,

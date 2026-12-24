@@ -29,14 +29,14 @@ interface DatasetChartProps {
   datasetId: string;
   type: ChartType;
   rows: Row[];
-  languageName: LanguageName;
+  nameOf: LanguageName;
 }
 
-export default function DatasetChart({ datasetId, type, rows, languageName }: DatasetChartProps) {
+export default function DatasetChart({ datasetId, type, rows, nameOf }: DatasetChartProps) {
   const chart = useMemo(() => {
-    const view = VIEWS[datasetId][type]!(rows, languageName);
+    const view = VIEWS[datasetId][type]!(rows, nameOf);
     return { caption: view.caption, body: chartFor(view) };
-  }, [datasetId, type, rows, languageName]);
+  }, [datasetId, type, rows, nameOf]);
   return (
     <figure className="viz m-0 p-4" data-testid={`explore-${type}`}>
       <figcaption className="max-w-prose pb-3 text-sm text-[var(--viz-ink-2)]">{chart.caption}</figcaption>

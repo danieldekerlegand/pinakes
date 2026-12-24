@@ -23,12 +23,7 @@ import { TimeSlider } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
 import { TERRARIUM_TILE_URL } from '../../lib/geo/elevation-tiles';
 import { filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
-import {
-  sampleLanguageRanges,
-  sampleArchaeologicalSites,
-  sampleCivilizations,
-  sampleHistoricalRoutes,
-} from '../../lib/visualization/sample-map-data';
+import { MapDataNotice, type LayerQuery } from './MapDataNotice';
 import {
   CIVILIZATION_PALETTE,
   CORE_PALETTE,
@@ -188,72 +183,59 @@ export function TopographicMapView({
   } = useTimeSlider({}, true, DEFAULT_NARRATION_POINTS);
 
   // ---- Data fetching (same as EnhancedLanguageMapView) ----
-  const { data: languageRangesData, isLoading: loadingRanges } = useQuery<LanguageRangeCollection>({
+  const { data: languageRangesData, isLoading: loadingRanges, isError: failedRanges, refetch: retryRanges } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-ranges'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('language-ranges'),
   });
 
-  const { data: languageRangePolygonsData, isLoading: loadingRangePolygons } = useQuery<LanguageRangeCollection>({
+  const { data: languageRangePolygonsData, isLoading: loadingRangePolygons, isError: failedRangePolygons, refetch: retryRangePolygons } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-range-polygons'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('language-range-polygons'),
   });
 
-  const { data: archaeologicalSitesData, isLoading: loadingSites } = useQuery<ArchaeologicalSiteCollection>({
+  const { data: archaeologicalSitesData, isLoading: loadingSites, isError: failedSites, refetch: retrySites } = useQuery<ArchaeologicalSiteCollection>({
     queryKey: ['/api/map/archaeological-sites'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('archaeological-sites'),
   });
 
-  const { data: archaeologicalCulturesData, isLoading: loadingCultures } = useQuery<ArchaeologicalCultureCollection>({
+  const { data: archaeologicalCulturesData, isLoading: loadingCultures, isError: failedCultures, refetch: retryCultures } = useQuery<ArchaeologicalCultureCollection>({
     queryKey: ['/api/map/archaeological-cultures'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('archaeological-cultures'),
   });
 
-  const { data: civilizationsData, isLoading: loadingCivilizations } = useQuery<CivilizationCollection>({
+  const { data: civilizationsData, isLoading: loadingCivilizations, isError: failedCivilizations, refetch: retryCivilizations } = useQuery<CivilizationCollection>({
     queryKey: ['/api/map/civilizations'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('civilizations'),
   });
 
-  const { data: routesData, isLoading: loadingRoutes } = useQuery<HistoricalRouteCollection>({
+  const { data: routesData, isLoading: loadingRoutes, isError: failedRoutes, refetch: retryRoutes } = useQuery<HistoricalRouteCollection>({
     queryKey: ['/api/map/routes'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('routes'),
   });
 
-  // ---- Fallback to sample data ----
-  const allLanguageRanges = useMemo(() => {
-    if (languageRangesData?.features?.length) return languageRangesData.features;
-    return sampleLanguageRanges;
-  }, [languageRangesData]);
+  const allLanguageRanges = useMemo(() => languageRangesData?.features ?? [], [languageRangesData]);
 
   const allLanguageRangePolygons = useMemo(
     () => languageRangePolygonsData?.features ?? [],
     [languageRangePolygonsData],
   );
 
-  const allArchaeologicalSites = useMemo(() => {
-    if (archaeologicalSitesData?.features?.length) return archaeologicalSitesData.features;
-    return sampleArchaeologicalSites;
-  }, [archaeologicalSitesData]);
+  const allArchaeologicalSites = useMemo(() => archaeologicalSitesData?.features ?? [], [archaeologicalSitesData]);
 
   const allArchaeologicalCultures = useMemo(
-    () => archaeologicalCulturesData?.features ?? [],
+    () => (archaeologicalCulturesData?.features ?? []).filter((f) => f.geometry),
     [archaeologicalCulturesData],
   );
 
-  const allCivilizations = useMemo(() => {
-    if (civilizationsData?.features?.length) return civilizationsData.features;
-    return sampleCivilizations;
-  }, [civilizationsData]);
+  const allCivilizations = useMemo(() => (civilizationsData?.features ?? []).filter((f) => f.geometry), [civilizationsData]);
 
-  const allRoutes = useMemo(() => {
-    if (routesData?.features?.length) return routesData.features;
-    return sampleHistoricalRoutes;
-  }, [routesData]);
+  const allRoutes = useMemo(() => routesData?.features ?? [], [routesData]);
 
   // ---- Time filtering ----
   const filteredLanguageRanges = useMemo(
@@ -507,6 +489,8 @@ export function TopographicMapView({
             const idx = hashString(f.properties.cultureId || f.properties.name || '') % CORE_PALETTE.length;
             return hexToRgba(CORE_PALETTE[idx], Math.round(160 * opacity));
           },
+          getPointRadius: 7,
+          pointRadiusUnits: 'pixels' as const,
           getLineColor: [139, 92, 46, 200] as [number, number, number, number],
           getLineWidth: 2,
           lineWidthUnits: 'pixels' as const,
@@ -676,13 +660,15 @@ export function TopographicMapView({
   }, []);
 
   // ---- Loading state ----
-  const isLoadingAnyLayer =
-    (loadingRanges && isLayerVisible('language-ranges')) ||
-    (loadingRangePolygons && isLayerVisible('language-range-polygons')) ||
-    (loadingSites && isLayerVisible('archaeological-sites')) ||
-    (loadingCultures && isLayerVisible('archaeological-cultures')) ||
-    (loadingCivilizations && isLayerVisible('civilizations')) ||
-    (loadingRoutes && isLayerVisible('routes'));
+  const layerQueries = ([
+    ['language-ranges', loadingRanges, failedRanges, retryRanges, filteredLanguageRanges.length],
+    ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons, filteredLanguageRangePolygons.length],
+    ['archaeological-sites', loadingSites, failedSites, retrySites, filteredArchaeologicalSites.length],
+    ['archaeological-cultures', loadingCultures, failedCultures, retryCultures, filteredArchaeologicalCultures.length],
+    ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations, filteredCivilizations.length],
+    ['routes', loadingRoutes, failedRoutes, retryRoutes, filteredRoutes.length],
+  ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
+  const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
 
   if (isLoadingAnyLayer) {
     return (
@@ -713,6 +699,8 @@ export function TopographicMapView({
           attributionControl={false}
         />
       </DeckGL>
+
+      <MapDataNotice layers={layerQueries} year={currentYear} />
 
       {/* 3D Camera Controls */}
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">

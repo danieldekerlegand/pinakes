@@ -101,7 +101,7 @@ import { MapSearchBar } from './map-layers/MapSearchBar';
 import CultureProfilePanel from '../culture-profile-panel';
 import { findCultureProfileIdForFeature } from '../../lib/visualization/culture-profile-lookup';
 import type { CultureProfile } from '@contracts/types';
-import { useMapFeatureSelection } from './hooks/useMapFeatureSelection';
+import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureSelection';
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
 import { filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
 import { getFamilyColor } from '../../lib/visualization/d3-helpers';
@@ -123,13 +123,7 @@ import type { MapBookmark } from '../../lib/visualization/geospatial-types';
 import { MapComparisonController, MapComparisonOverlays } from './map-layers/MapComparisonController';
 import { DensityHeatmapLayer } from './map-layers/DensityHeatmapLayer';
 import type { DensityDataSources } from './map-layers/DensityHeatmapLayer';
-import {
-  sampleLanguageRanges,
-  sampleArchaeologicalSites,
-  sampleCivilizations,
-  sampleHistoricalRoutes,
-  sampleMaterialCultureDistributions,
-} from '../../lib/visualization/sample-map-data';
+import { MapDataNotice, type LayerQuery } from './MapDataNotice';
 import type {
   LanguageRangeFeature,
   LanguageRangeCollection,
@@ -492,119 +486,119 @@ export function EnhancedLanguageMapView({
   const viewportKey = viewportParams(perf.viewport, perf.zoom);
 
   // Fetch language range data
-  const { data: languageRangesData, isLoading: loadingRanges } = useQuery<LanguageRangeCollection>({
+  const { data: languageRangesData, isLoading: loadingRanges, isError: failedRanges, refetch: retryRanges } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-ranges', viewportKey],
     staleTime: 5 * 60 * 1000, // 5 minutes
     enabled: isLayerVisible('language-ranges'),
   });
 
   // Fetch language range polygons data (expanded dataset)
-  const { data: languageRangePolygonsData, isLoading: loadingRangePolygons } = useQuery<LanguageRangeCollection>({
+  const { data: languageRangePolygonsData, isLoading: loadingRangePolygons, isError: failedRangePolygons, refetch: retryRangePolygons } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-range-polygons', viewportKey],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('language-range-polygons'),
   });
 
   // Fetch archaeological sites data
-  const { data: archaeologicalSitesData, isLoading: loadingSites } = useQuery<ArchaeologicalSiteCollection>({
+  const { data: archaeologicalSitesData, isLoading: loadingSites, isError: failedSites, refetch: retrySites } = useQuery<ArchaeologicalSiteCollection>({
     queryKey: ['/api/map/archaeological-sites', viewportKey],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('archaeological-sites'),
   });
 
   // Fetch archaeological cultures data
-  const { data: archaeologicalCulturesData, isLoading: loadingCultures } = useQuery<ArchaeologicalCultureCollection>({
+  const { data: archaeologicalCulturesData, isLoading: loadingCultures, isError: failedCultures, refetch: retryCultures } = useQuery<ArchaeologicalCultureCollection>({
     queryKey: ['/api/map/archaeological-cultures'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('archaeological-cultures'),
   });
 
   // Fetch civilizations data
-  const { data: civilizationsData, isLoading: loadingCivilizations } = useQuery<CivilizationCollection>({
+  const { data: civilizationsData, isLoading: loadingCivilizations, isError: failedCivilizations, refetch: retryCivilizations } = useQuery<CivilizationCollection>({
     queryKey: ['/api/map/civilizations'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('civilizations'),
   });
 
   // Fetch routes data
-  const { data: routesData, isLoading: loadingRoutes } = useQuery<HistoricalRouteCollection>({
+  const { data: routesData, isLoading: loadingRoutes, isError: failedRoutes, refetch: retryRoutes } = useQuery<HistoricalRouteCollection>({
     queryKey: ['/api/map/routes'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('routes'),
   });
 
   // Fetch material cultures heatmap data
-  const { data: materialCulturesData, isLoading: loadingMaterialCultures } = useQuery<{ distributions: MaterialCultureDistribution[]; metadata: unknown }>({
+  const { data: materialCulturesData, isLoading: loadingMaterialCultures, isError: failedMaterialCultures, refetch: retryMaterialCultures } = useQuery<{ distributions: MaterialCultureDistribution[]; metadata: unknown }>({
     queryKey: ['/api/map/material-cultures'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('material-culture-heatmap'),
   });
 
   // Fetch material culture items for wave visualization
-  const { data: materialCultureItemsData, isLoading: loadingMaterialCultureItems } = useQuery<{ items: MaterialCultureItem[]; count: number }>({
+  const { data: materialCultureItemsData, isLoading: loadingMaterialCultureItems, isError: failedMaterialCultureItems, refetch: retryMaterialCultureItems } = useQuery<{ items: MaterialCultureItem[]; count: number }>({
     queryKey: ['/api/material-culture'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('material-culture'),
   });
 
   // Fetch cuisines data with temporal filtering
-  const { data: cuisinesData, isLoading: loadingCuisines } = useQuery<{ cuisines: CuisineFeature[]; count: number }>({
+  const { data: cuisinesData, isLoading: loadingCuisines, isError: failedCuisines, refetch: retryCuisines } = useQuery<{ cuisines: CuisineFeature[]; count: number }>({
     queryKey: ['/api/cuisines', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cuisines'),
   });
 
   // Fetch music traditions data with temporal filtering
-  const { data: musicData, isLoading: loadingMusic } = useQuery<{ traditions: MusicTraditionFeature[]; count: number }>({
+  const { data: musicData, isLoading: loadingMusic, isError: failedMusic, refetch: retryMusic } = useQuery<{ traditions: MusicTraditionFeature[]; count: number }>({
     queryKey: ['/api/music-traditions', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('music'),
   });
 
   // Fetch dance traditions data with temporal filtering
-  const { data: danceData, isLoading: loadingDance } = useQuery<{ traditions: DanceTraditionFeature[]; count: number }>({
+  const { data: danceData, isLoading: loadingDance, isError: failedDance, refetch: retryDance } = useQuery<{ traditions: DanceTraditionFeature[]; count: number }>({
     queryKey: ['/api/dance-traditions', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('dance'),
   });
 
   // Fetch religions data with temporal filtering
-  const { data: religionsData, isLoading: loadingReligions } = useQuery<{ religions: ReligionFeature[]; count: number }>({
+  const { data: religionsData, isLoading: loadingReligions, isError: failedReligions, refetch: retryReligions } = useQuery<{ religions: ReligionFeature[]; count: number }>({
     queryKey: ['/api/religions', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('religions'),
   });
 
   // Fetch deities data
-  const { data: deitiesData, isLoading: loadingDeities } = useQuery<{ deities: DeityFeature[]; count: number }>({
+  const { data: deitiesData, isLoading: loadingDeities, isError: failedDeities, refetch: retryDeities } = useQuery<{ deities: DeityFeature[]; count: number }>({
     queryKey: ['/api/deities', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('mythology'),
   });
 
   // Fetch settlements data
-  const { data: settlementsData, isLoading: loadingSettlements } = useQuery<{ settlements: Settlement[]; count: number }>({
+  const { data: settlementsData, isLoading: loadingSettlements, isError: failedSettlements, refetch: retrySettlements } = useQuery<{ settlements: Settlement[]; count: number }>({
     queryKey: ['/api/settlements'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('settlements'),
   });
 
   // Fetch rivers and water features data
-  const { data: riversData, isLoading: loadingRivers } = useQuery<{ features: RiverWaterFeature[]; count: number }>({
+  const { data: riversData, isLoading: loadingRivers, isError: failedRivers, refetch: retryRivers } = useQuery<{ features: RiverWaterFeature[]; count: number }>({
     queryKey: ['/api/rivers-and-waters'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('rivers-and-waters'),
   });
 
   // Fetch battles data
-  const { data: battlesData, isLoading: loadingBattles } = useQuery<{ battles: BattleFeature[]; count: number }>({
+  const { data: battlesData, isLoading: loadingBattles, isError: failedBattles, refetch: retryBattles } = useQuery<{ battles: BattleFeature[]; count: number }>({
     queryKey: ['/api/battles'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('battles'),
   });
 
   // Fetch haplogroups data
-  const { data: haplogroupsData, isLoading: loadingHaplogroups } = useQuery<{ haplogroups: HaplogroupFeature[]; count: number }>({
+  const { data: haplogroupsData, isLoading: loadingHaplogroups, isError: failedHaplogroups, refetch: retryHaplogroups } = useQuery<{ haplogroups: HaplogroupFeature[]; count: number }>({
     queryKey: ['/api/haplogroups'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('haplogroups'),
@@ -614,19 +608,18 @@ export function EnhancedLanguageMapView({
         id: h.id,
         name: h.name,
         haplogroupType: h.haplogroupType || h.haplogroup_type || 'Y-DNA',
-        geographicOrigin: h.geographicOrigin || h.geographic_origin || 'Unknown',
+        geographicOrigin: h.geographicOrigin || '',
         timeOrigin: h.timeOrigin || h.time_origin || null,
         description: h.description || '',
         associatedLanguageFamilyIds: h.associatedLanguageFamilyIds || h.associated_language_family_ids || [],
         associatedCivilizationIds: h.associatedCivilizationIds || h.associated_civilization_ids || [],
-        coordinates: { lat: 0, lng: 0 }, // Will be resolved by layer component from geographicOrigin
       }));
       return { haplogroups, count: haplogroups.length };
     },
   });
 
   // Fetch language contacts data
-  const { data: languageContactsData, isLoading: loadingContacts } = useQuery<{ contacts: LanguageContactFeature[]; count: number }>({
+  const { data: languageContactsData, isLoading: loadingContacts, isError: failedContacts, refetch: retryContacts } = useQuery<{ contacts: LanguageContactFeature[]; count: number }>({
     queryKey: ['/api/language-contacts'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('language-contacts'),
@@ -665,7 +658,7 @@ export function EnhancedLanguageMapView({
   }, []);
 
   const [glcHaplogroupTypeFilter, setGlcHaplogroupTypeFilter] = React.useState<'Y-chromosome' | 'mtDNA' | null>(null);
-  const { data: glcData, isLoading: loadingGlc } = useQuery<{
+  const { data: glcData, isLoading: loadingGlc, isError: failedGlc, refetch: retryGlc } = useQuery<{
     correlations: CorrelationFeature[];
     divergences: DivergenceAnnotation[];
     summary: string;
@@ -676,42 +669,42 @@ export function EnhancedLanguageMapView({
   });
 
   // Fetch foodway events data
-  const { data: foodwayEventsData, isLoading: loadingFoodwayEvents } = useQuery<{ events: FoodwayEventFeature[]; count: number }>({
+  const { data: foodwayEventsData, isLoading: loadingFoodwayEvents, isError: failedFoodwayEvents, refetch: retryFoodwayEvents } = useQuery<{ events: FoodwayEventFeature[]; count: number }>({
     queryKey: ['/api/foodway-events'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('foodway-events'),
   });
 
   // Fetch kinship systems data
-  const { data: kinshipSystemsData, isLoading: loadingKinshipSystems } = useQuery<{ systems: KinshipSystemFeature[]; count: number }>({
+  const { data: kinshipSystemsData, isLoading: loadingKinshipSystems, isError: failedKinshipSystems, refetch: retryKinshipSystems } = useQuery<{ systems: KinshipSystemFeature[]; count: number }>({
     queryKey: ['/api/kinship-systems'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('kinship-systems'),
   });
 
   // Fetch architectural styles data
-  const { data: architecturalStylesData, isLoading: loadingArchitecturalStyles } = useQuery<{ styles: ArchitecturalStyleFeature[]; count: number }>({
+  const { data: architecturalStylesData, isLoading: loadingArchitecturalStyles, isError: failedArchitecturalStyles, refetch: retryArchitecturalStyles } = useQuery<{ styles: ArchitecturalStyleFeature[]; count: number }>({
     queryKey: ['/api/architectural-styles'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('architectural-styles'),
   });
 
   // Fetch ingredient origins data
-  const { data: ingredientOriginsData, isLoading: loadingIngredientOrigins } = useQuery<{ ingredientOrigins: IngredientOriginFeature[]; count: number }>({
+  const { data: ingredientOriginsData, isLoading: loadingIngredientOrigins, isError: failedIngredientOrigins, refetch: retryIngredientOrigins } = useQuery<{ ingredientOrigins: IngredientOriginFeature[]; count: number }>({
     queryKey: ['/api/ingredient-origins'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('ingredient-origins'),
   });
 
   // Fetch cooking techniques data
-  const { data: cookingTechniquesData, isLoading: loadingCookingTechniques } = useQuery<{ cookingTechniques: CookingTechniqueFeature[]; count: number }>({
+  const { data: cookingTechniquesData, isLoading: loadingCookingTechniques, isError: failedCookingTechniques, refetch: retryCookingTechniques } = useQuery<{ cookingTechniques: CookingTechniqueFeature[]; count: number }>({
     queryKey: ['/api/cooking-techniques', { year: currentYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cooking-techniques'),
   });
 
   // Fetch urheimat hypotheses data
-  const { data: urheimatData, isLoading: loadingUrheimat } = useQuery<{ hypotheses: UrheimatHypothesisFeature[]; count: number }>({
+  const { data: urheimatData, isLoading: loadingUrheimat, isError: failedUrheimat, refetch: retryUrheimat } = useQuery<{ hypotheses: UrheimatHypothesisFeature[]; count: number }>({
     queryKey: ['/api/urheimat-hypotheses'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('urheimat-hypotheses'),
@@ -730,12 +723,8 @@ export function EnhancedLanguageMapView({
       })),
   });
 
-  // Use sample data as fallback when API returns empty data
   const allLanguageRanges = useMemo(() => {
-    if (languageRangesData?.features && languageRangesData.features.length > 0) {
-      return languageRangesData.features;
-    }
-    return sampleLanguageRanges;
+    return languageRangesData?.features ?? [];
   }, [languageRangesData]);
 
   const allLanguageRangePolygons = useMemo(() => {
@@ -743,38 +732,23 @@ export function EnhancedLanguageMapView({
   }, [languageRangePolygonsData]);
 
   const allArchaeologicalSites = useMemo(() => {
-    if (archaeologicalSitesData?.features && archaeologicalSitesData.features.length > 0) {
-      return archaeologicalSitesData.features;
-    }
-    return sampleArchaeologicalSites;
+    return archaeologicalSitesData?.features ?? [];
   }, [archaeologicalSitesData]);
 
   const allArchaeologicalCultures = useMemo(() => {
-    if (archaeologicalCulturesData?.features && archaeologicalCulturesData.features.length > 0) {
-      return archaeologicalCulturesData.features;
-    }
-    return [];
+    return (archaeologicalCulturesData?.features ?? []).filter((f) => f.geometry);
   }, [archaeologicalCulturesData]);
 
   const allCivilizations = useMemo(() => {
-    if (civilizationsData?.features && civilizationsData.features.length > 0) {
-      return civilizationsData.features;
-    }
-    return sampleCivilizations;
+    return (civilizationsData?.features ?? []).filter((f) => f.geometry);
   }, [civilizationsData]);
 
   const allRoutes = useMemo(() => {
-    if (routesData?.features && routesData.features.length > 0) {
-      return routesData.features;
-    }
-    return sampleHistoricalRoutes;
+    return routesData?.features ?? [];
   }, [routesData]);
 
   const allMaterialCultures = useMemo(() => {
-    if (materialCulturesData?.distributions && materialCulturesData.distributions.length > 0) {
-      return materialCulturesData.distributions;
-    }
-    return sampleMaterialCultureDistributions;
+    return materialCulturesData?.distributions ?? [];
   }, [materialCulturesData]);
 
   const materialCultureItems = useMemo(() => {
@@ -783,27 +757,27 @@ export function EnhancedLanguageMapView({
 
   // Cuisine data (already filtered by year on server)
   const filteredCuisines = useMemo(() => {
-    return cuisinesData?.cuisines ?? [];
+    return (cuisinesData?.cuisines ?? []).filter((r) => r.coordinates);
   }, [cuisinesData]);
 
   // Music tradition data (already filtered by year on server)
   const filteredMusicTraditions = useMemo(() => {
-    return musicData?.traditions ?? [];
+    return (musicData?.traditions ?? []).filter((r) => r.coordinates);
   }, [musicData]);
 
   // Dance tradition data (already filtered by year on server)
   const filteredDanceTraditions = useMemo(() => {
-    return danceData?.traditions ?? [];
+    return (danceData?.traditions ?? []).filter((r) => r.coordinates);
   }, [danceData]);
 
   // Religion data (already filtered by year on server)
   const filteredReligions = useMemo(() => {
-    return religionsData?.religions ?? [];
+    return (religionsData?.religions ?? []).filter((r) => r.coordinates);
   }, [religionsData]);
 
   // Deities data
   const filteredDeities = useMemo(() => {
-    return deitiesData?.deities ?? [];
+    return (deitiesData?.deities ?? []).filter((r) => r.coordinates);
   }, [deitiesData]);
 
   // Settlements data
@@ -818,7 +792,7 @@ export function EnhancedLanguageMapView({
 
   // Battles data
   const allBattles = useMemo(() => {
-    return battlesData?.battles ?? [];
+    return (battlesData?.battles ?? []).filter((r) => r.coordinates);
   }, [battlesData]);
 
   // Haplogroups data
@@ -1046,6 +1020,9 @@ export function EnhancedLanguageMapView({
 
   // Derive the active selected feature ID — internal selection takes priority
   const activeSelectedFeatureId = internalSelectedFeatureId ?? selectedFeatureId ?? null;
+  /** The selected id, for the layer that holds it: another layer may use the same id. */
+  const selectedIn = (type: FeatureType) =>
+    selectedFeatureData && selectedFeatureData.featureType !== type ? null : activeSelectedFeatureId;
 
   // Collect active polygon territories for overlap detection
   const overlapTerritories = useMemo((): TerritoryFeature[] => {
@@ -1088,6 +1065,7 @@ export function EnhancedLanguageMapView({
 
     if (isLayerVisible('archaeological-cultures')) {
       for (const f of filteredArchaeologicalCultures) {
+        if (f.geometry.type === 'Point') continue;
         territories.push({
           id: `ac-${f.id ?? f.properties.cultureId}`,
           layerId: 'archaeological-cultures',
@@ -1111,8 +1089,8 @@ export function EnhancedLanguageMapView({
   // archaeological-culture cross-reference or direct id), also surface the
   // richer CultureProfilePanel.
   const handleFeatureClick = useCallback(
-    (id: string) => {
-      selectFeature(id);
+    (id: string, featureType?: FeatureType) => {
+      selectFeature(id, featureType);
       const cultureId = findCultureProfileIdForFeature(id, cultureProfiles);
       if (cultureId) {
         setSelectedCultureProfileId(cultureId);
@@ -1174,7 +1152,7 @@ export function EnhancedLanguageMapView({
   ]);
 
   const featureNav = useMapFeatureNavigation(navigableFeatures, {
-    onSelect: (f) => handleFeatureClick(f.id),
+    onSelect: (f) => handleFeatureClick(f.id, f.type as FeatureType),
   });
   const focusedNavFeature = useMemo(
     () => navigableFeatures.find((f) => f.id === featureNav.focusedId) ?? null,
@@ -1254,32 +1232,36 @@ export function EnhancedLanguageMapView({
     return [20, 0]; // Default world view
   }, [filteredLanguageRanges]);
 
-  // Check if any enabled layers are loading
-  const isLoadingAnyLayer =
-    (loadingRanges && isLayerVisible('language-ranges')) ||
-    (loadingRangePolygons && isLayerVisible('language-range-polygons')) ||
-    (loadingSites && isLayerVisible('archaeological-sites')) ||
-    (loadingCultures && isLayerVisible('archaeological-cultures')) ||
-    (loadingCivilizations && isLayerVisible('civilizations')) ||
-    (loadingRoutes && isLayerVisible('routes')) ||
-    (loadingMaterialCultures && isLayerVisible('material-culture-heatmap')) ||
-    (loadingMaterialCultureItems && isLayerVisible('material-culture')) ||
-    (loadingCuisines && isLayerVisible('cuisines')) ||
-    (loadingMusic && isLayerVisible('music')) ||
-    (loadingReligions && isLayerVisible('religions')) ||
-    (loadingDeities && isLayerVisible('mythology')) ||
-    (loadingSettlements && isLayerVisible('settlements')) ||
-    (loadingRivers && isLayerVisible('rivers-and-waters')) ||
-    (loadingBattles && isLayerVisible('battles')) ||
-    (loadingHaplogroups && isLayerVisible('haplogroups')) ||
-    (loadingContacts && isLayerVisible('language-contacts')) ||
-    (loadingGlc && isLayerVisible('genetic-linguistic-correlation')) ||
-    (loadingFoodwayEvents && isLayerVisible('foodway-events')) ||
-    (loadingKinshipSystems && isLayerVisible('kinship-systems')) ||
-    (loadingArchitecturalStyles && isLayerVisible('architectural-styles')) ||
-    (loadingIngredientOrigins && isLayerVisible('ingredient-origins')) ||
-    (loadingCookingTechniques && isLayerVisible('cooking-techniques')) ||
-    (loadingUrheimat && isLayerVisible('urheimat-hypotheses'));
+  // Every layer that fetches: its id, then its state, as MapDataNotice reads it.
+  const layerQueries = ([
+    ['language-ranges', loadingRanges, failedRanges, retryRanges, filteredLanguageRanges.length],
+    ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons, filteredLanguageRangePolygons.length],
+    ['archaeological-sites', loadingSites, failedSites, retrySites, filteredArchaeologicalSites.length],
+    ['archaeological-cultures', loadingCultures, failedCultures, retryCultures, filteredArchaeologicalCultures.length],
+    ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations, filteredCivilizations.length],
+    ['routes', loadingRoutes, failedRoutes, retryRoutes, filteredRoutes.length],
+    ['material-culture-heatmap', loadingMaterialCultures, failedMaterialCultures, retryMaterialCultures, filteredMaterialCultures.length],
+    ['material-culture', loadingMaterialCultureItems, failedMaterialCultureItems, retryMaterialCultureItems, materialCultureItems.length],
+    ['cuisines', loadingCuisines, failedCuisines, retryCuisines, filteredCuisines.length],
+    ['music', loadingMusic, failedMusic, retryMusic, filteredMusicTraditions.length],
+    ['dance', loadingDance, failedDance, retryDance, filteredDanceTraditions.length],
+    ['religions', loadingReligions, failedReligions, retryReligions, filteredReligions.length],
+    ['mythology', loadingDeities, failedDeities, retryDeities, filteredDeities.length],
+    ['settlements', loadingSettlements, failedSettlements, retrySettlements, allSettlements.length],
+    ['rivers-and-waters', loadingRivers, failedRivers, retryRivers, allRiversAndWaters.length],
+    ['battles', loadingBattles, failedBattles, retryBattles, allBattles.length],
+    ['haplogroups', loadingHaplogroups, failedHaplogroups, retryHaplogroups, allHaplogroups.length],
+    ['language-contacts', loadingContacts, failedContacts, retryContacts, allLanguageContacts.length],
+    ['genetic-linguistic-correlation', loadingGlc, failedGlc, retryGlc, glcCorrelations.length + glcDivergences.length],
+    ['foodway-events', loadingFoodwayEvents, failedFoodwayEvents, retryFoodwayEvents, allFoodwayEvents.length],
+    ['kinship-systems', loadingKinshipSystems, failedKinshipSystems, retryKinshipSystems, allKinshipSystems.length],
+    ['architectural-styles', loadingArchitecturalStyles, failedArchitecturalStyles, retryArchitecturalStyles, allArchitecturalStyles.length],
+    ['ingredient-origins', loadingIngredientOrigins, failedIngredientOrigins, retryIngredientOrigins, allIngredientOrigins.length],
+    ['cooking-techniques', loadingCookingTechniques, failedCookingTechniques, retryCookingTechniques, allCookingTechniques.length],
+    ['urheimat-hypotheses', loadingUrheimat, failedUrheimat, retryUrheimat, allUrheimatHypotheses.length],
+  ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
+  const totalVisibleFeatures = layerQueries.reduce((sum, [, , , , count]) => sum + count, 0);
+  const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
 
   // Compute pattern specs for TerritorialShadingProvider
   const territorialPatterns = useMemo(() => {
@@ -1292,23 +1274,6 @@ export function EnhancedLanguageMapView({
       color,
     }));
   }, [territorialFillType]);
-
-  // Total visible feature count for screen reader summary.
-  // Must be declared BEFORE the early-return below — otherwise React's
-  // Rules of Hooks fire when isLoadingAnyLayer flips false and these hooks
-  // are encountered for the first time mid-tree.
-  const totalVisibleFeatures = useMemo(() =>
-    filteredLanguageRanges.length + filteredLanguageRangePolygons.length +
-    filteredArchaeologicalSites.length + filteredArchaeologicalCultures.length +
-    filteredCivilizations.length + filteredRoutes.length +
-    filteredCuisines.length + filteredMusicTraditions.length +
-    filteredDanceTraditions.length + filteredReligions.length +
-    filteredDeities.length + allSettlements.length + allBattles.length,
-    [filteredLanguageRanges, filteredLanguageRangePolygons, filteredArchaeologicalSites,
-     filteredArchaeologicalCultures, filteredCivilizations, filteredRoutes,
-     filteredCuisines, filteredMusicTraditions, filteredDanceTraditions,
-     filteredReligions, filteredDeities, allSettlements, allBattles]
-  );
 
   const visibleLayerCount = useMemo(() =>
     Array.from(layerState.activeLayers).length,
@@ -1381,8 +1346,8 @@ export function EnhancedLanguageMapView({
           <LanguageRangeLayer
             features={filteredLanguageRanges}
             opacity={getLayerConfig('language-ranges')?.opacity || 0.6}
-            onFeatureClick={handleFeatureClick}
-            selectedFeatureId={activeSelectedFeatureId}
+            onFeatureClick={(id) => handleFeatureClick(id, 'language-range')}
+            selectedFeatureId={selectedIn('language-range')}
             fillType={territorialFillType}
           />
         )}
@@ -1392,8 +1357,8 @@ export function EnhancedLanguageMapView({
           <LanguageRangeLayer
             features={filteredLanguageRangePolygons}
             opacity={getLayerConfig('language-range-polygons')?.opacity || 0.5}
-            onFeatureClick={handleFeatureClick}
-            selectedFeatureId={activeSelectedFeatureId}
+            onFeatureClick={(id) => handleFeatureClick(id, 'language-range')}
+            selectedFeatureId={selectedIn('language-range')}
             fillType={territorialFillType}
           />
         )}
@@ -1403,8 +1368,8 @@ export function EnhancedLanguageMapView({
           <ArchaeologicalSitesLayer
             features={filteredArchaeologicalSites}
             opacity={getLayerConfig('archaeological-sites')?.opacity || 0.8}
-            onFeatureClick={handleFeatureClick}
-            selectedFeatureId={activeSelectedFeatureId}
+            onFeatureClick={(id) => handleFeatureClick(id, 'archaeological-site')}
+            selectedFeatureId={selectedIn('archaeological-site')}
           />
         )}
 
@@ -1413,8 +1378,8 @@ export function EnhancedLanguageMapView({
           <ArchaeologicalCultureLayer
             features={filteredArchaeologicalCultures}
             opacity={getLayerConfig('archaeological-cultures')?.opacity || 0.5}
-            onFeatureClick={handleFeatureClick}
-            selectedFeatureId={activeSelectedFeatureId}
+            onFeatureClick={(id) => handleFeatureClick(id, 'archaeological-culture')}
+            selectedFeatureId={selectedIn('archaeological-culture')}
             fillType={territorialFillType}
           />
         )}
@@ -1435,8 +1400,8 @@ export function EnhancedLanguageMapView({
           <CivilizationLayer
             features={filteredCivilizations}
             opacity={getLayerConfig('civilizations')?.opacity || 0.5}
-            onFeatureClick={handleFeatureClick}
-            selectedFeatureId={activeSelectedFeatureId}
+            onFeatureClick={(id) => handleFeatureClick(id, 'civilization')}
+            selectedFeatureId={selectedIn('civilization')}
             fillType={territorialFillType}
           />
         )}
@@ -1446,8 +1411,8 @@ export function EnhancedLanguageMapView({
           <RoutesLayer
             features={filteredRoutes}
             opacity={getLayerConfig('routes')?.opacity || 0.7}
-            onFeatureClick={handleFeatureClick}
-            selectedFeatureId={activeSelectedFeatureId}
+            onFeatureClick={(id) => handleFeatureClick(id, 'route')}
+            selectedFeatureId={selectedIn('route')}
             isAnimating={isPlaying}
             highlightedRouteIds={highlightedRouteIds}
           />
@@ -1490,8 +1455,8 @@ export function EnhancedLanguageMapView({
           <CuisineLayer
             cuisines={filteredCuisines}
             opacity={getLayerConfig('cuisines')?.opacity || 0.8}
-            onCuisineClick={handleFeatureClick}
-            selectedCuisineId={selectedFeatureId}
+            onCuisineClick={(id) => handleFeatureClick(id, 'cuisine')}
+            selectedCuisineId={selectedIn('cuisine')}
           />
         )}
 
@@ -1500,8 +1465,8 @@ export function EnhancedLanguageMapView({
           <MusicTraditionLayer
             traditions={filteredMusicTraditions}
             opacity={getLayerConfig('music')?.opacity || 0.8}
-            onTraditionClick={handleFeatureClick}
-            selectedTraditionId={selectedFeatureId}
+            onTraditionClick={(id) => handleFeatureClick(id, 'music')}
+            selectedTraditionId={selectedIn('music')}
           />
         )}
 
@@ -1510,8 +1475,8 @@ export function EnhancedLanguageMapView({
           <DanceTraditionLayer
             traditions={filteredDanceTraditions}
             opacity={getLayerConfig('dance')?.opacity || 0.8}
-            onTraditionClick={handleFeatureClick}
-            selectedTraditionId={selectedFeatureId}
+            onTraditionClick={(id) => handleFeatureClick(id, 'dance')}
+            selectedTraditionId={selectedIn('dance')}
           />
         )}
 
@@ -1520,8 +1485,8 @@ export function EnhancedLanguageMapView({
           <ReligionLayer
             religions={filteredReligions}
             opacity={getLayerConfig('religions')?.opacity || 0.8}
-            onReligionClick={handleFeatureClick}
-            selectedReligionId={selectedFeatureId}
+            onReligionClick={(id) => handleFeatureClick(id, 'religion')}
+            selectedReligionId={selectedIn('religion')}
           />
         )}
 
@@ -1530,8 +1495,8 @@ export function EnhancedLanguageMapView({
           <MythologyLayer
             deities={filteredDeities}
             opacity={getLayerConfig('mythology')?.opacity || 0.8}
-            onDeityClick={handleFeatureClick}
-            selectedDeityId={selectedFeatureId}
+            onDeityClick={(id) => handleFeatureClick(id, 'deity')}
+            selectedDeityId={selectedIn('deity')}
           />
         )}
 
@@ -1560,8 +1525,8 @@ export function EnhancedLanguageMapView({
           <HaplogroupLayer
             haplogroups={allHaplogroups}
             opacity={getLayerConfig('haplogroups')?.opacity || 0.7}
-            onHaplogroupClick={handleFeatureClick}
-            selectedHaplogroupId={selectedFeatureId}
+            onHaplogroupClick={(id) => handleFeatureClick(id, 'haplogroup')}
+            selectedHaplogroupId={selectedIn('haplogroup')}
           />
         )}
         {/* Language Contacts Layer */}
@@ -1591,8 +1556,8 @@ export function EnhancedLanguageMapView({
           <FoodwayEventLayer
             events={allFoodwayEvents}
             opacity={getLayerConfig('foodway-events')?.opacity || 0.8}
-            onEventClick={handleFeatureClick}
-            selectedEventId={selectedFeatureId}
+            onEventClick={(id) => handleFeatureClick(id, 'foodway-event')}
+            selectedEventId={selectedIn('foodway-event')}
             isAnimating={isPlaying}
           />
         )}
@@ -1602,8 +1567,8 @@ export function EnhancedLanguageMapView({
           <KinshipSystemLayer
             systems={allKinshipSystems}
             opacity={getLayerConfig('kinship-systems')?.opacity || 0.8}
-            onSystemClick={handleFeatureClick}
-            selectedSystemId={selectedFeatureId}
+            onSystemClick={(id) => handleFeatureClick(id, 'kinship-system')}
+            selectedSystemId={selectedIn('kinship-system')}
           />
         )}
 
@@ -1612,8 +1577,8 @@ export function EnhancedLanguageMapView({
           <ArchitecturalStylesLayer
             styles={allArchitecturalStyles}
             opacity={getLayerConfig('architectural-styles')?.opacity || 0.8}
-            onStyleClick={handleFeatureClick}
-            selectedStyleId={selectedFeatureId}
+            onStyleClick={(id) => handleFeatureClick(id, 'architectural-style')}
+            selectedStyleId={selectedIn('architectural-style')}
           />
         )}
 
@@ -1622,8 +1587,8 @@ export function EnhancedLanguageMapView({
           <IngredientOriginsLayer
             ingredients={allIngredientOrigins}
             opacity={getLayerConfig('ingredient-origins')?.opacity || 0.8}
-            onIngredientClick={handleFeatureClick}
-            selectedIngredientId={selectedFeatureId}
+            onIngredientClick={(id) => handleFeatureClick(id, 'ingredient-origin')}
+            selectedIngredientId={selectedIn('ingredient-origin')}
           />
         )}
 
@@ -1632,8 +1597,8 @@ export function EnhancedLanguageMapView({
           <CookingTechniquesLayer
             techniques={allCookingTechniques}
             opacity={getLayerConfig('cooking-techniques')?.opacity || 0.8}
-            onTechniqueClick={handleFeatureClick}
-            selectedTechniqueId={selectedFeatureId}
+            onTechniqueClick={(id) => handleFeatureClick(id, 'cooking-technique')}
+            selectedTechniqueId={selectedIn('cooking-technique')}
           />
         )}
 
@@ -1643,8 +1608,8 @@ export function EnhancedLanguageMapView({
             hypotheses={allUrheimatHypotheses}
             opacity={getLayerConfig('urheimat-hypotheses')?.opacity || 0.6}
             currentYear={currentYear}
-            onHypothesisClick={handleFeatureClick}
-            selectedHypothesisId={activeHypothesisId ?? selectedFeatureId}
+            onHypothesisClick={(id) => handleFeatureClick(id, 'urheimat-hypothesis')}
+            selectedHypothesisId={activeHypothesisId ?? selectedIn('urheimat-hypothesis')}
           />
         )}
 
@@ -2033,23 +1998,7 @@ export function EnhancedLanguageMapView({
         onDismissNarration={dismissNarration}
       />
 
-      {/* Instructions Overlay */}
-      {filteredLanguageRanges.length === 0 &&
-        filteredArchaeologicalSites.length === 0 &&
-        filteredCivilizations.length === 0 &&
-        filteredRoutes.length === 0 &&
-        filteredMaterialCultures.length === 0 &&
-        !isLoadingAnyLayer && (
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[1000] text-center p-8 bg-white rounded-lg shadow-lg border">
-            <h3 className="text-lg font-semibold mb-2">No Data Available</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              No map data is available for the current time period ({currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}).
-            </p>
-            <p className="text-xs text-gray-500">
-              Try adjusting the time slider or enabling different layers.
-            </p>
-          </div>
-        )}
+      <MapDataNotice layers={layerQueries} year={displayYear} />
 
       {/* Loading indicator for time changes */}
       {isPlaying && (

@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
 import { useMapEvents } from 'react-leaflet';
-import type { Feature, Polygon, MultiPolygon } from 'geojson';
+import type { Feature, Polygon, MultiPolygon, Point } from 'geojson';
 import type { BoundingBox } from '../../../lib/visualization/geospatial-types';
 import {
   cullToViewport,
@@ -54,8 +54,10 @@ export function useMapPerformance() {
      * Apply LOD simplification to polygon features based on current zoom.
      */
     simplifyPolygons: useCallback(
-      <T extends Feature<Polygon | MultiPolygon>>(features: T[]): T[] => {
-        return features.map((f) => simplifyFeature(f, zoom));
+      <T extends Feature<Polygon | MultiPolygon | Point>>(features: T[]): T[] => {
+        return features.map((f) =>
+          f.geometry.type === 'Point' ? f : (simplifyFeature(f as Feature<Polygon | MultiPolygon>, zoom) as T),
+        );
       },
       [zoom]
     ),

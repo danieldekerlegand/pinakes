@@ -1060,10 +1060,6 @@ hole two earlier bands documented rather than fixed.
   tie-break rule itself agrees (V8's stable sort and Python's
   `sorted(reverse=True)` both keep insertion order among equal timestamps) and is
   pinned by `test_the_job_list_is_newest_first_and_ties_keep_insertion_order`.
-- **`POST /api/scraping/{families,mythology}` deliberately did not come across**
-  and are still 501. They are ~1,000 lines of Gemini prompt/schema plus a direct
-  TSV **write** into the live corpus — a port of a generator, not of a route.
-  (Ported later, then deleted; see *No model writes the corpus* below.)
 - **The stand-in chore came due twice, and the second one ended it.**
   `test_not_implemented.SAMPLE_REQUESTS` and `test_router_discovery`'s drop-in
   both named `/api/scraping-jobs`; they name `/api/text-analysis/compare` and
@@ -1462,8 +1458,7 @@ one request.
 - The stand-in chore did **not** come due: `test_not_implemented` and
   `test_router_discovery` both already named `/api/openapi.json`, and their
   prose about `/api/languages/preservation` being shadowed was updated rather
-  than repointed. Four routes are left — `POST /api/scraping/{families,mythology}`,
-  the confirm/verification pair, and `/api/openapi.json`.
+  than repointed.
 
 ## No model writes the corpus — `POST /api/scraping/{families,mythology}` are retired
 

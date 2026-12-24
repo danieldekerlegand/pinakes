@@ -783,9 +783,17 @@ def test_the_live_corpus_has_word_data_for_108_languages() -> None:
     available = set(lexicon.available_language_ids())
     languages = storage.load_languages(LIVE_LEXICONS)
     # Word data did not grow with the Glottolog substrate ingest — `words.tsv` is
-    # untouched — so the 103 stands while the denominator moved 1,099 -> 8,485.
-    assert len([one for one in languages if one["id"] in available]) == 103
-    assert len(languages) == 8485
+    # untouched — so it covers 108 of a list that is now far longer.
+    assert len([one for one in languages if one["id"] in available]) == 108
+    assert len(languages) == 8698
+
+
+def test_two_languages_without_a_family_are_not_related() -> None:
+    """Basque and Sumerian share a blank family, which is not a shared family."""
+    by_id = {one["id"]: one for one in storage.load_languages(LIVE_LEXICONS)}
+    basque, sumerian = by_id["eus"], by_id["sux"]
+    assert basque["familyId"] is None and sumerian["familyId"] is None
+    assert calculator.calculate_genealogy_distance(basque, sumerian, []) == -1
 
 
 def test_every_live_parent_chain_terminates() -> None:

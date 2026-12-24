@@ -27,24 +27,32 @@
                 "kind": "string"
               },
               "geometry": {
-                "kind": "object",
-                "properties": {
-                  "type": {
-                    "kind": "string"
-                  },
-                  "coordinates": {
-                    "kind": "array",
-                    "items": {
-                      "kind": "array",
-                      "items": {
+                "kind": "union",
+                "of": [
+                  {
+                    "kind": "object",
+                    "properties": {
+                      "type": {
+                        "kind": "string"
+                      },
+                      "coordinates": {
                         "kind": "array",
                         "items": {
-                          "kind": "number"
+                          "kind": "array",
+                          "items": {
+                            "kind": "array",
+                            "items": {
+                              "kind": "number"
+                            }
+                          }
                         }
                       }
                     }
+                  },
+                  {
+                    "kind": "null"
                   }
-                }
+                ]
               },
               "properties": {
                 "kind": "object",

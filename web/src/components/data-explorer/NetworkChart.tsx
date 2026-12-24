@@ -142,7 +142,7 @@ export function NetworkChart({ view }: { view: View<NetworkModel> }) {
                     className="outline-none focus-visible:[&>circle]:stroke-[var(--viz-ink)]"
                     {...events}
                     onPointerEnter={() => setActive(n.id)}
-                    onPointerLeave={() => { setActive(null); events.onPointerLeave(); }}
+                    onPointerLeave={(e) => { setActive(null); events.onPointerLeave(e); }}
                     onFocus={(e) => { setActive(n.id); events.onFocus(e); }}
                     onBlur={() => { setActive(null); events.onBlur(); }}
                   >

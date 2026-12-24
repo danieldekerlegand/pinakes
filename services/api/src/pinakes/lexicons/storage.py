@@ -39,20 +39,6 @@ from typing import Any
 from pinakes.analytics import tsv
 from pinakes.analytics.jsmath import js_number
 
-#: What a blank or unparseable coordinate cell means to the loaders that carry
-#: one — the origin, not nothing. `pinakes.analytics.corpus` documents why this
-#: is observable rather than harmless: such rows really do score geographic
-#: proximity to each other at Null Island.
-#: `{lat: 0, lng: 0}` — **integers**, because that is how the TypeScript
-#: literal serialises. A float zero would reach the wire as `0.0`.
-ORIGIN: dict[str, Any] = {"lat": 0, "lng": 0}
-
-#: The placeholder ring `loadCivilizations` gives a civilization with no
-#: boundary row, so every feature in the layer has a geometry to render.
-PLACEHOLDER_RING: list[list[list[float]]] = [
-    [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]]
-]
-
 Record = dict[str, Any]
 Feature = dict[str, Any]
 
@@ -124,8 +110,8 @@ def _finite_number(row: list[str], index: int) -> float | int | None:
 
 
 def _coordinates(row: list[str], index: int) -> Any:
-    """A ``{"lat","lng"}`` cell, defaulting to :data:`ORIGIN`."""
-    return tsv.json_cell(row, index, dict(ORIGIN))
+    """A ``{"lat","lng"}`` cell, or ``None``: an unrecorded place is not 0,0."""
+    return tsv.json_cell(row, index, None)
 
 
 def _defined(**fields: Any) -> Record:
@@ -192,10 +178,9 @@ def load_language_families(lexicons: Path) -> list[Record]:
 def load_languages(lexicons: Path) -> list[Record]:
     """`languages.tsv` → the language records.
 
-    ``loadScrapedLanguages``. **A language without a family is not a language**:
-    `id`, `name` *and* `family_id` must all be non-blank, so an unclassified row
-    is absent from every downstream read — including `/api/summaries/languages`
-    and the canonical-URL resolver.
+    ``loadScrapedLanguages``, except that Express also dropped every language with no
+    family: 213 of them, Basque and Sumerian included. They are kept here, with a
+    ``None`` `familyId`.
     """
     parsed = tsv.read_tsv(lexicons, "languages.tsv")
     if parsed is None:
@@ -234,7 +219,7 @@ def load_languages(lexicons: Path) -> list[Record]:
         identifier = tsv.cell(row, id_index)
         name = tsv.cell(row, name_index)
         family = tsv.cell(row, family_index)
-        if not identifier or not name or not family:
+        if not identifier or not name:
             continue
 
         latitude = (
@@ -257,7 +242,7 @@ def load_languages(lexicons: Path) -> list[Record]:
                 "nativeName": tsv.optional_text(row, native_index),
                 "iso639_1": tsv.optional_text(row, iso1_index),
                 "iso639_2": tsv.optional_text(row, iso2_index),
-                "familyId": family,
+                "familyId": family or None,
                 "parentLanguageId": tsv.optional_text(row, parent_index),
                 "region": tsv.optional_text(row, region_index),
                 "countries": countries.split(";") if countries else [],
@@ -308,6 +293,8 @@ def language_families_with_counts(lexicons: Path) -> list[Record]:
 
     direct: dict[str, int] = {}
     for language in languages:
+        if language["familyId"] is None:
+            continue
         family_id = str(language["familyId"])
         direct[family_id] = direct.get(family_id, 0) + 1
 
@@ -339,8 +326,7 @@ def load_civilizations(lexicons: Path) -> list[Feature]:
 
     ``loadCivilizations``. The boundary file supplies the geometry and a *time
     period of last resort*: a civilization whose own `time_period_start` is
-    blank inherits its boundary's, and one with no boundary at all gets a
-    placeholder square at the origin so the layer still renders it.
+    blank inherits its boundary's. One with no boundary has a ``null`` geometry.
     """
     civilizations = tsv.read_tsv(lexicons, "civilizations.tsv")
     boundaries = tsv.read_tsv(lexicons, "civilization-boundaries.tsv")
@@ -405,11 +391,8 @@ def load_civilizations(lexicons: Path) -> list[Feature]:
             {
                 "type": "Feature",
                 "id": identifier,
-                "geometry": (
-                    boundary["geometry"]
-                    if boundary
-                    else {"type": "Polygon", "coordinates": PLACEHOLDER_RING}
-                ),
+                # GeoJSON's own spelling of "no place recorded".
+                "geometry": boundary["geometry"] if boundary else None,
                 "properties": {
                     "civilizationId": identifier,
                     "name": tsv.cell(row, name_index),
@@ -709,7 +692,7 @@ def load_battles(lexicons: Path) -> list[Record]:
             # A `[lat, lng]` pair here, not the `{lat, lng}` object the other
             # domains carry. `server/CLAUDE.md` records the same asymmetry for
             # material culture; both are corpus shape, not a slip.
-            "coordinates": tsv.json_cell(row, coordinates_index, [0, 0]),
+            "coordinates": tsv.json_cell(row, coordinates_index, None),
             # `json_cell`, not `json_array`: the cell is an array of **objects**
             # (`{name, civilization_id}`), and `json_array` stringifies its items
             # — which turned every belligerent into `"{'name': …}"` on the wire
@@ -1270,9 +1253,8 @@ def load_kinship_systems(lexicons: Path) -> list[Record]:
 def load_foodway_events(lexicons: Path) -> list[Record]:
     """`foodway-events.tsv` → the diffusion records (``loadFoodwayEvents``).
 
-    Both coordinate columns are ``[lat, lng]`` **pairs** whose fallback is
-    ``[0, 0]`` — the same asymmetry `battles.tsv` has, and the opposite of the
-    ``{lat, lng}`` object art traditions and trade goods carry.
+    Both coordinate columns are ``[lng, lat]`` **pairs**: the reverse of
+    `battles.tsv`, and not the ``{lat, lng}`` object art traditions carry.
     """
     parsed = tsv.read_tsv(lexicons, "foodway-events.tsv")
     if parsed is None:
@@ -1299,10 +1281,10 @@ def load_foodway_events(lexicons: Path) -> list[Record]:
             "name": tsv.cell(row, name_index),
             "foodItem": tsv.cell(row, food_index),
             "originRegion": tsv.cell(row, origin_region_index),
-            "originCoordinates": tsv.json_cell(row, origin_coordinates_index, [0, 0]),
+            "originCoordinates": tsv.json_cell(row, origin_coordinates_index, None),
             "destinationRegion": tsv.cell(row, destination_region_index),
             "destinationCoordinates": tsv.json_cell(
-                row, destination_coordinates_index, [0, 0]
+                row, destination_coordinates_index, None
             ),
             "date": tsv.int_or_zero(row, date_index),
             "mechanism": tsv.text_cell(row, mechanism_index),
@@ -1508,10 +1490,9 @@ def load_empires_timeline(lexicons: Path) -> list[Feature]:
     The phases once sat below a second header inside `empires-timeline.tsv`, where
     this loader could not read them and :func:`load_empire_timeline` misread them.
 
-    Two shapes are kept as found: a row with no usable geometry gets the
-    :data:`PLACEHOLDER_RING` square at the origin so the layer still renders it,
-    and `phase` is read *without* a ``|| "peak"`` fallback — a blank cell really
-    is a blank phase, and only an absent **column** defaults.
+    A row with no usable geometry has a ``null`` one. `phase` is read *without* a
+    ``|| "peak"`` fallback — a blank cell really is a blank phase, and only an absent
+    **column** defaults.
     """
     parsed = tsv.read_tsv(lexicons, "empire-phases.tsv")
     if parsed is None:
@@ -1538,9 +1519,7 @@ def load_empires_timeline(lexicons: Path) -> list[Feature]:
 
     features: list[Feature] = []
     for row in rows:
-        geometry = tsv.json_cell(row, geometry_index, None)
-        if not geometry:
-            geometry = {"type": "Polygon", "coordinates": PLACEHOLDER_RING}
+        geometry = tsv.json_cell(row, geometry_index, None) or None
         features.append(
             {
                 "type": "Feature",
@@ -1683,7 +1662,7 @@ def load_material_cultures(lexicons: Path) -> list[Record]:
             "name": tsv.cell(row, name_index),
             "category": tsv.text_cell(row, category_index, "unknown"),
             "originDate": tsv.int_or_zero(row, origin_date_index),
-            "originCoordinates": tsv.json_cell(row, origin_coordinates_index, [0, 0]),
+            "originCoordinates": tsv.json_cell(row, origin_coordinates_index, None),
             "spreadData": _spread(row),
             "description": tsv.text_cell(row, description_index),
             "associatedLanguages": _languages(row),
@@ -1696,14 +1675,9 @@ def load_material_cultures(lexicons: Path) -> list[Record]:
 def load_archaeological_cultures(lexicons: Path) -> list[Record]:
     """`archaeological-cultures.tsv` → the culture records.
 
-    ``loadArchaeologicalCultures``.
-
-    Three columns this loader names are **not in the file**: `associated_language_ids`,
-    `associated_civilization_ids` and `material_goods`, plus `predecessor_culture_id`
-    where the corpus writes `predecessor_culture_ids`. All four are optional
-    reads, so they answer `[]`/`""` rather than raising — which is why
-    `?language=` on `/api/archaeological-cultures` selects nothing at all.
-    Reproduced: fixing it here would make the two backends disagree mid-cutover.
+    The file names no languages or civilizations, so those two lists are always
+    empty and `?language=` selects nothing. A culture with no recorded place or
+    outline says ``null``.
     """
     parsed = tsv.read_tsv(lexicons, "archaeological-cultures.tsv")
     if parsed is None:
@@ -1718,9 +1692,15 @@ def load_archaeological_cultures(lexicons: Path) -> list[Record]:
     label_index = tsv.index_of(header, "time_period_label")
     language_index = tsv.index_of(header, "associated_language_ids")
     civilization_index = tsv.index_of(header, "associated_civilization_ids")
-    predecessor_index = tsv.index_of(header, "predecessor_culture_id")
+    predecessor_index = tsv.index_of(header, "predecessor_culture_ids")
     successor_index = tsv.index_of(header, "successor_culture_ids")
-    goods_index = tsv.index_of(header, "material_goods")
+    boundary_index = tsv.index_of(header, "boundary_geometry")
+    subsistence_index = tsv.index_of(header, "subsistence_pattern")
+    pottery_index = tsv.index_of(header, "pottery_style")
+    burial_index = tsv.index_of(header, "burial_practices")
+    traits_index = tsv.index_of(header, "material_culture_traits")
+    family_index = tsv.index_of(header, "probable_language_family")
+    haplogroups_index = tsv.index_of(header, "probable_haplogroups")
     description_index = tsv.index_of(header, "description")
     confidence_index = tsv.index_of(header, "confidence")
     sources_index = tsv.index_of(header, "sources")
@@ -1736,9 +1716,15 @@ def load_archaeological_cultures(lexicons: Path) -> list[Record]:
             "timePeriodLabel": tsv.text_cell(row, label_index),
             "associatedLanguageIds": tsv.json_cell(row, language_index, []),
             "associatedCivilizationIds": tsv.json_cell(row, civilization_index, []),
-            "predecessorCultureId": tsv.text_cell(row, predecessor_index),
+            "predecessorCultureIds": tsv.json_cell(row, predecessor_index, []),
             "successorCultureIds": tsv.json_cell(row, successor_index, []),
-            "materialGoods": tsv.json_cell(row, goods_index, []),
+            "boundary": tsv.json_cell(row, boundary_index, None),
+            "subsistencePattern": tsv.text_cell(row, subsistence_index),
+            "potteryStyle": tsv.text_cell(row, pottery_index),
+            "burialPractices": tsv.text_cell(row, burial_index),
+            "materialCultureTraits": tsv.text_cell(row, traits_index),
+            "probableLanguageFamily": tsv.text_cell(row, family_index),
+            "probableHaplogroups": tsv.json_cell(row, haplogroups_index, []),
             "description": tsv.text_cell(row, description_index),
             "confidence": tsv.int_or_zero(row, confidence_index),
             "sources": tsv.json_cell(row, sources_index, []),
@@ -1748,14 +1734,7 @@ def load_archaeological_cultures(lexicons: Path) -> list[Record]:
 
 
 def load_trade_routes(lexicons: Path) -> list[Record]:
-    """`trade-routes.tsv` → the trade-route records (``loadTradeRoutes``).
-
-    Not to be confused with :func:`load_historical_routes`, which is what
-    `GET /api/trade-routes` (the *list*) answers from — `routes.ts` registers
-    that path twice and the first registration wins. This loader is reached only
-    by `GET /api/trade-routes/{id}`, so the two halves of one client-visible
-    resource read different files. Reproduced; see `routers/map_layers.py`.
-    """
+    """`trade-routes.tsv` → the trade-route records (``loadTradeRoutes``)."""
     parsed = tsv.read_tsv(lexicons, "trade-routes.tsv")
     if parsed is None:
         return []
@@ -1982,8 +1961,7 @@ def load_ingredient_origins(lexicons: Path) -> list[Record]:
     """`ingredient-origins.tsv` → the ingredient records.
 
     A row is one ingredient in one cuisine, or an acquired ingredient with no
-    cuisine and usually no origin. A missing origin stays ``null``: the shared
-    0,0 default would put it in the Atlantic.
+    cuisine and usually no origin.
     """
     parsed = tsv.read_tsv(lexicons, "ingredient-origins.tsv")
     if parsed is None:

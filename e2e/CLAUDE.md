@@ -18,7 +18,7 @@ export, no mocks, asserting on named corpus content).
 probe the graph-state-aware describes branch on. Helpers live under `support/`;
 `testMatch` is `*.spec.ts`, so nothing there is collected as a test.
 
-Six more specs (pinakes:100 US-3) cover the atlas surfaces that had **zero**
+The specs below cover the atlas surfaces that had **zero**
 browser coverage, each driven against the populated stack and each asserting on
 real corpus content rather than "the route mounted":
 
@@ -29,6 +29,10 @@ real corpus content rather than "the route mounted":
 | `flows.spec.ts` | the correlation Sankey (`/?panel=correlation`) | the `<rect>`/`<path>` join re-derived from `/api/cross-domain/correlate`, labelled with the real entity names |
 | `explore.spec.ts` | `/explore` — every dataset in every view it offers | each view draws marks from the live endpoint; the etymology Sankey carries the corpus' own count; the treemap opens and returns |
 | `etymology.spec.ts` | `/word-etymology` + `EtymologyTreeVisualization` | a word the corpus can actually trace, and its real related words drawn as `<text>` |
+| `map-layers.spec.ts` | `/?view=map` — every layer it offers, and a panel for every feature type | each layer opens over the live corpus with no page error; each panel names a real record |
+| `map-data-notice.spec.ts` | `/?view=map` when a layer fails or is empty | the notice names the layer, nothing is drawn in its place, and Try again loads it |
+| `route-elevation.spec.ts` | a migration route's popup | land and sea shares from the real coastline; the profile, or why there is none |
+| `mesopotamia.spec.ts` | `/mesopotamia` | nine empires drawn, and a city card with the corpus' own date, name and features |
 | `stories.spec.ts` | `/stories` + `/stories/:id` | every narrative `/api/narratives` serves, its step count, and step 1's verbatim text |
 | `quiz.spec.ts` | `/quiz` + `/shared/quiz/:token` | the asked language and all four options are real corpus names; a played session's score round-trips through the share token |
 
@@ -61,7 +65,7 @@ All TSV-backed, so it needs no graph.
   `include` is only `web/src`/`contracts`/`server`, so `e2e/` is outside it.
   Playwright transpiles specs itself. (Keep them clean anyway.)
 - **The server is booted by Playwright** via `webServer` (`npm run build &&
-  npm start` on `E2E_PORT`, default `3055` — distinct from the usual `3050`).
+  npm start` on `E2E_PORT`; it needs uv, default `3055` — distinct from the usual `3050`).
   Locally it **reuses** an already-running server; in CI (`process.env.CI`) it
   starts its own. No external services required.
 - **`npm install` does NOT install the browser.** Only the `@playwright/test`

@@ -16,13 +16,6 @@ Four things in here are contract rather than implementation.
   layers answer the bare `filters` and never call `applyViewport` at all, so
   their `bbox` stays the string it arrived as. Which layer does which is not
   guessable; it is copied route by route.
-* **`/api/trade-routes` and `/api/trade-routes/{id}` read different files.**
-  `routes.ts` registers `GET /api/trade-routes` **twice** — once as a GeoJSON
-  convenience view over `migration-routes.tsv` filtered to `routeTypes:
-  ["trade"]`, once as a flat list over `trade-routes.tsv` — and Express matches
-  in registration order, so the first wins and the second is dead. The `{id}`
-  route has only one registration, over the *dead* one's loader. Reproduced;
-  `test_map_routes.py` pins it.
 * **`GET /api/map/empires-timeline` and `/api/empires-timeline` read two files.**
   The map layer serves the phases and borders in `empire-phases.tsv`; the flat
   group serves the dated events in `empires-timeline.tsv`.
@@ -212,13 +205,7 @@ def archaeological_sites(request: Request) -> Any:
 
 @router.get("/api/map/archaeological-cultures")
 def map_archaeological_cultures(request: Request) -> Any:
-    """Archaeological cultures, wrapped as a FeatureCollection they are not.
-
-    The handler labels the payload `"FeatureCollection"` and puts the flat
-    *records* `getArchaeologicalCultures` returns in its `features` array — they
-    have `id`/`name`/`coordinates`, not `type`/`geometry`/`properties`. Kept:
-    the client reads `features[].coordinates` off this route by name.
-    """
+    """Archaeological cultures as features; one with no outline has no geometry."""
     time_start = _int(request, "timeStart")
     time_end = _int(request, "timeEnd")
     region = _string_param(request, "region")
@@ -236,7 +223,8 @@ def map_archaeological_cultures(request: Request) -> Any:
             error,
         )
     return _collection(
-        found, _echo(timeStart=time_start, timeEnd=time_end, region=region)
+        layers.archaeological_culture_features(found),
+        _echo(timeStart=time_start, timeEnd=time_end, region=region),
     )
 
 
@@ -395,10 +383,12 @@ def map_features(body: Body) -> Any:
             elif layer == "archaeological-cultures":
                 result[layer] = {
                     "type": "FeatureCollection",
-                    "features": layers.filter_archaeological_cultures(
-                        storage.load_archaeological_cultures(lexicons),
-                        time_start=time_start,
-                        time_end=time_end,
+                    "features": layers.archaeological_culture_features(
+                        layers.filter_archaeological_cultures(
+                            storage.load_archaeological_cultures(lexicons),
+                            time_start=time_start,
+                            time_end=time_end,
+                        )
                     ),
                 }
             elif layer == "civilizations":
@@ -439,30 +429,22 @@ def map_features(body: Body) -> Any:
 
 
 @router.get("/api/trade-routes")
-def trade_routes(request: Request) -> Any:
-    """Trade routes as GeoJSON — `/api/map/routes` pinned to `routeTypes=["trade"]`.
+def trade_routes() -> Any:
+    """Every trade route in `trade-routes.tsv`.
 
-    Reads `migration-routes.tsv`, **not** `trade-routes.tsv`: this is the first
-    of two registrations of the path in `routes.ts`, and Express matches in
-    registration order. The envelope has a `count` and no `metadata`.
+    Express answered this path with the "trade" rows of `migration-routes.tsv`, which
+    `/api/map/routes?routeTypes=trade` still does. No client wanted those here.
     """
-    time_start = _int(request, "timeStart")
-    time_end = _int(request, "timeEnd")
     try:
-        found = layers.filter_historical_routes(
-            storage.load_historical_routes(lexicons_dir()),
-            time_start=time_start,
-            time_end=time_end,
-            route_types=["trade"],
-        )
+        found = storage.load_trade_routes(lexicons_dir())
     except Exception as error:  # noqa: BLE001 - reported as the Express 500
         return _failed("fetching trade routes", "Failed to fetch trade routes", error)
-    return {"type": "FeatureCollection", "features": found, "count": len(found)}
+    return {"routes": found, "count": len(found)}
 
 
 @router.get("/api/trade-routes/{id}")
 def trade_route(id: str) -> Any:
-    """One trade route — out of `trade-routes.tsv`, which the list above never reads."""
+    """One trade route."""
     try:
         found = storage.find_by_id(storage.load_trade_routes(lexicons_dir()), id)
     except Exception as error:  # noqa: BLE001 - reported as the Express 500

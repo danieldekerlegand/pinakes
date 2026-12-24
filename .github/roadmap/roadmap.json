@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T17:44:21+00:00",
+  "updated": "2026-12-24T18:16:51+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -166,7 +166,7 @@
       "wave": 2,
       "id": "fix-ci-engine-job",
       "title": "Fix the failing pinakes-engine CI job (exit 2)",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "CI",
       "note": "Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.",
@@ -191,8 +191,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Green in CI, image healthy; needs one more pass"
+        },
+        {
+          "at": "2026-12-24T17:58:41+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "CI, image and docs re-checked on 0d9dae64"
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T17:58:41+00:00"
     },
     {
       "wave": 2,
@@ -223,6 +231,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Workflow green; SECURITY.md still described the old broken job"
+        },
+        {
+          "at": "2026-12-24T17:58:41+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "CI green on 0d9dae64; guide and workflow agree"
         }
       ]
     },
@@ -267,6 +282,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Generators gone; printed fetch commands did not run, dead scrape buttons and a stale tracker lede remained"
+        },
+        {
+          "at": "2026-12-24T17:58:41+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Done-when met; a dead pause button, a mock translator and two stale guide passages remained, now gone"
         }
       ]
     },
@@ -277,7 +299,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "corpus-tier-report.json",
-      "note": "Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only."
+      "note": "Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.",
+      "rounds": [
+        {
+          "at": "2026-12-24T17:58:42+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Data split verified lossless; the Mesopotamia panel read old field names and showed 0 empires"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -316,6 +347,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "2,500 points and all 143 routes checked independently; exact 180° seam, lakes and the Caspian shore were minor and are now fixed"
+        },
+        {
+          "at": "2026-12-24T17:58:41+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "The Caspian rule was itself a coordinate box; it now comes from the coastline's own enclosed sea"
         }
       ]
     },
@@ -326,7 +364,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "data-explorer.tsx",
-      "note": "Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view."
+      "note": "Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view.",
+      "rounds": [
+        {
+          "at": "2026-12-24T17:58:42+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Tree counts showed leaves, not descendants; Trade Routes drew another file's rows"
+        }
+      ]
     },
     {
       "wave": 2,
@@ -541,9 +588,10 @@
       "wave": 2,
       "id": "fix-map-sample-fallback",
       "title": "Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: no invented record is left in the client; a layer that fails names itself and offers a retry; an empty view says so; a browser test covers both"
     },
     {
       "wave": 2,
@@ -600,6 +648,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "The map panel still read the old field and the service guide still said the loader fails; both fixed, with the same fault in eight other map panels"
+        },
+        {
+          "at": "2026-12-24T17:58:41+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "The archaeological-cultures layer blanked the page: its route sent records in the wrong shape. Fixed, and every layer now has a browser test"
         }
       ]
     },
@@ -607,9 +662,10 @@
       "wave": 2,
       "id": "fix-null-island",
       "title": "Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: no loader writes 0,0 or a stand-in polygon for a missing place; unplaced records stay in lists and off maps and out of distance scores; every map layer and every feature panel opens on real data in a browser test"
     },
     {
       "wave": 2,
@@ -618,20 +674,61 @@
       "status": "todo",
       "category": "fix",
       "source": "contributions/ai_review.py, dataset/bulk_import.py"
+    },
+    {
+      "wave": 2,
+      "id": "fix-familyless-languages",
+      "title": "213 languages with no family, Basque and Sumerian included, are missing from the whole site",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "found by pinakes-main",
+      "note": "Done when: /api/languages serves every row of languages.tsv, and two languages with no family never count as related"
+    },
+    {
+      "wave": 2,
+      "id": "fix-hand-drawn-ranges",
+      "title": "The default map shows 8 hand-drawn language boxes while 3,880 published Glottography ranges sit unused",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 2,
+      "id": "fix-empire-identity",
+      "title": "Persian Empire and Achaemenid Empire are one empire under two ids, and founding phases have predecessor and successor swapped",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 3,
+      "id": "fix-map-unmount",
+      "title": "The map disappears behind a spinner each time a layer loads",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 5,
+      "id": "ui-familyless-tree",
+      "title": "The language tree has no place for the 213 languages with no known family",
+      "status": "todo",
+      "category": "feature",
+      "source": "found by pinakes-main"
     }
   ],
   "loops": [
     {
       "id": "pinakes-main",
       "status": "active",
-      "item": "fix-explore-placeholders",
+      "item": "fix-null-island",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-24T17:27:25+00:00",
-      "summary": "Resumed. Critic rounds for the built items, while the Explore charts are finished.",
-      "stage": "critics"
+      "updatedAt": "2026-12-24T18:16:51+00:00",
+      "summary": "Critics' findings fixed: map layers, trade routes, missing languages, Mesopotamia page",
+      "stage": "critic round"
     }
   ]
 }

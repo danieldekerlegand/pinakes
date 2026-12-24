@@ -454,19 +454,19 @@ def write_correlation_corpus(lexicons: Path) -> None:
     )
 
 
-def test_the_language_loader_skips_a_row_with_no_family(
+def test_the_language_loader_keeps_a_row_with_no_family(
     isolated_data_trees: dict[str, Path],
 ) -> None:
     lexicons = isolated_data_trees["lexicons"]
     write_correlation_corpus(lexicons)
     entities = correlation.load_domain("language", lexicons)
-    assert [entity.id for entity in entities] == ["lat", "grc"]
+    assert [entity.id for entity in entities] == ["lat", "grc", "xxx"]
     assert entities[0].coordinates == {"lat": 41.9, "lng": 12.5}
     # A language's only "associated language" is itself.
     assert entities[0].language_ids == ["lat"]
 
 
-def test_a_blank_coordinate_cell_reads_as_the_origin(
+def test_a_blank_coordinate_cell_is_no_place(
     isolated_data_trees: dict[str, Path],
 ) -> None:
     lexicons = isolated_data_trees["lexicons"]
@@ -476,7 +476,7 @@ def test_a_blank_coordinate_cell_reads_as_the_origin(
         for entity in correlation.load_domain("cuisine", lexicons)
         if entity.id == "nowhere"
     )
-    assert nowhere.coordinates == {"lat": 0.0, "lng": 0.0}
+    assert nowhere.coordinates is None
     # The literal "null" cell is the corpus's absent-year sentinel.
     assert nowhere.time_start is None
 

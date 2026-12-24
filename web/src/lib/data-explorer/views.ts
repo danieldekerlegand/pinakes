@@ -53,12 +53,12 @@ export function year(value: unknown): number | null {
   return parseYear(value) || null;
 }
 
-/** [lng, lat] from either form the API uses. 0,0 is how loaders write "no coordinates". */
+/** [lng, lat] from either form the API uses. */
 export function lngLat(value: unknown): [number, number] | null {
   const [lat, lng] = Array.isArray(value)
     ? value
     : [(value as Row | null)?.lat, (value as Row | null)?.lng];
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   return [lng, lat];
 }
 
@@ -118,7 +118,10 @@ function sum(nodes: TreeNode[]): number {
 
 const bySize = (a: TreeNode, b: TreeNode) => b.size - a.size || a.label.localeCompare(b.label);
 
-/** Nest records by parent id. A record whose parent is missing, or loops, is a root. */
+/**
+ * Nest records by parent id, each sized by every record under it. A record whose parent
+ * is missing, or loops, is a root.
+ */
 export function nest(
   records: { id: string; parentId: string; label: string; detail?: string }[],
 ): TreeNode[] {
@@ -138,7 +141,7 @@ export function nest(
   }
   const build = ({ id, label, detail }: (typeof records)[number]): TreeNode => {
     const below = (children.get(id) ?? []).map(build).sort(bySize);
-    return { id, label, detail, children: below, size: below.length ? sum(below) : 1 };
+    return { id, label, detail, children: below, size: below.length ? below.length + sum(below.filter((b) => b.children.length)) : 1 };
   };
   return roots.map(build).sort(bySize);
 }
@@ -245,8 +248,7 @@ function points(noun: string, at: (row: Row) => unknown, detail?: (row: Row) => 
 function borders(rows: Row[], detail?: (row: Row) => string): MapModel['areas'] {
   return rows.flatMap((f) => {
     const rings: [number, number][][] = f.geometry?.type === 'Polygon' ? f.geometry.coordinates : [];
-    // The loader stamps a one-degree square at 0,0 on a record that has no boundary.
-    if (!rings.length || rings[0].every(([x, y]) => Math.abs(x) <= 1 && Math.abs(y) <= 1)) return [];
+    if (!rings.length) return [];
     const { start, end } = f.properties.timePeriod;
     return [{
       rings,
@@ -755,11 +757,11 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
   'trade-routes': {
     map: (rows) => {
       const lines = rows
-        .filter((f) => f.geometry?.type === 'LineString')
-        .map((f) => ({
-          coordinates: f.geometry.coordinates as [number, number][],
-          label: text(f.properties.name),
-          detail: span(year(f.properties.timePeriod.start), year(f.properties.timePeriod.end)),
+        .filter((r) => r.waypoints?.type === 'LineString')
+        .map((r) => ({
+          coordinates: r.waypoints.coordinates as [number, number][],
+          label: text(r.name),
+          detail: span(year(r.startDate), year(r.endDate)),
         }));
       return {
         model: { kind: 'map', points: [], lines, areas: [] },
@@ -767,8 +769,8 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
         caption: `${share(lines.length, rows.length, 'trade routes')}, each drawn through a handful of approximate waypoints.`,
       };
     },
-    network: (rows) => {
-      const pairs = rows.flatMap((f) => ((f.properties.tradedGoods ?? []) as string[]).map((good) => ({ a: f.id, aLabel: text(f.properties.name), b: good, bLabel: good })));
+    network: (rows, name) => {
+      const pairs = rows.flatMap((r) => ((r.tradedGoods ?? []) as string[]).map((good) => ({ a: r.id, aLabel: text(r.name), b: good, bLabel: name(good) })));
       return {
         model: twoSided(pairs, 'Route', 'Good'),
         unit: 'links',
@@ -822,5 +824,16 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
   },
 };
 
-/** Views that show language ids, so they wait for the language list. */
-export const NEEDS_LANGUAGE_NAMES = new Set(['etymology-relations', 'language-contacts']);
+/** The records of a response, which most endpoints wrap in an object. */
+export function rowsOf(body: unknown): Row[] {
+  if (!body) return [];
+  if (Array.isArray(body)) return body;
+  return Object.values(body).find(Array.isArray) ?? [body as Row];
+}
+
+/** Datasets that name another dataset's records by id only, and where the names are. */
+export const NAMES_FROM: Record<string, string> = {
+  'etymology-relations': '/api/languages',
+  'language-contacts': '/api/languages',
+  'trade-routes': '/api/trade-goods',
+};

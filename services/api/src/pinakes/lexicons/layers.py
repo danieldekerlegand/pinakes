@@ -289,7 +289,7 @@ def material_culture_distributions(
             not _truthy(time_start) or _gte(origin_date, time_start)
         ) and (not _truthy(time_end) or _lte(origin_date, time_end))
         spread = item["spreadData"]
-        if origin_in_range:
+        if origin_in_range and item["originCoordinates"]:
             distributions.append(
                 {
                     "lat": _coordinate(item["originCoordinates"], 0),
@@ -309,7 +309,7 @@ def material_culture_distributions(
             in_range = (not _truthy(time_start) or _gte(date, time_start)) and (
                 not _truthy(time_end) or _lte(date, time_end)
             )
-            if not in_range:
+            if not in_range or not event.get("coordinates"):
                 continue
             distributions.append(
                 {
@@ -341,6 +341,48 @@ def _spread_intensity(date: Any, origin_date: Any) -> float | int | None:
         return None
     difference = abs(float(date) - float(origin_date))
     return js_number(max(MIN_SPREAD_INTENSITY, 1.0 - difference / SPREAD_DECAY_YEARS))
+
+
+def _point(at: Record | None) -> Record | None:
+    return at and {"type": "Point", "coordinates": [at["lng"], at["lat"]]}
+
+
+def archaeological_culture_features(cultures: list[Record]) -> list[Record]:
+    """The culture records as GeoJSON: an outline, else a point, else nowhere."""
+    return [
+        {
+            "type": "Feature",
+            "id": culture["id"],
+            "geometry": culture["boundary"] or _point(culture["coordinates"]),
+            "properties": {
+                "cultureId": culture["id"],
+                "timePeriod": {
+                    "start": culture["timePeriodStart"],
+                    "end": culture["timePeriodEnd"],
+                    "label": culture["timePeriodLabel"],
+                },
+                **{
+                    key: culture[key]
+                    for key in (
+                        "name",
+                        "region",
+                        "subsistencePattern",
+                        "potteryStyle",
+                        "burialPractices",
+                        "materialCultureTraits",
+                        "probableLanguageFamily",
+                        "probableHaplogroups",
+                        "predecessorCultureIds",
+                        "successorCultureIds",
+                        "confidence",
+                        "sources",
+                        "description",
+                    )
+                },
+            },
+        }
+        for culture in cultures
+    ]
 
 
 def filter_archaeological_cultures(
@@ -436,6 +478,7 @@ def filter_empire_timeline(
 
 
 __all__ = [
+    "archaeological_culture_features",
     "filter_archaeological_cultures",
     "filter_archaeological_sites",
     "filter_by_time",

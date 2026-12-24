@@ -9,7 +9,7 @@ export interface DeityFeature {
   nativeName: string;
   mythology: string;
   domain: string[];
-  coordinates: { lat: number; lng: number };
+  coordinates: { lat: number; lng: number } | null;
   timeOrigin: number | null;
   timeEnd: number | null;
   associatedLanguageIds: string[];
@@ -53,18 +53,18 @@ export function MythologyLayer({
 
   // Build equivalent links between deities that are both in the dataset
   const deityMap = new Map(deities.map((d) => [d.id, d]));
-  const equivalentLinks: Array<{ from: DeityFeature; to: DeityFeature }> = [];
+  const equivalentLinks: Array<{ from: DeityFeature; to: DeityFeature; line: { lat: number; lng: number }[] }> = [];
 
   if (showEquivalentLinks) {
     const seen = new Set<string>();
     for (const deity of deities) {
       for (const eqId of deity.equivalentDeityIds) {
         const other = deityMap.get(eqId);
-        if (!other) continue;
+        if (!deity.coordinates || !other?.coordinates) continue;
         const key = [deity.id, eqId].sort().join('-');
         if (seen.has(key)) continue;
         seen.add(key);
-        equivalentLinks.push({ from: deity, to: other });
+        equivalentLinks.push({ from: deity, to: other, line: [deity.coordinates, other.coordinates] });
       }
     }
   }
@@ -72,13 +72,10 @@ export function MythologyLayer({
   return (
     <>
       {/* Equivalent deity connection lines */}
-      {equivalentLinks.map(({ from, to }) => (
+      {equivalentLinks.map(({ from, to, line }) => (
         <Polyline
           key={`link-${from.id}-${to.id}`}
-          positions={[
-            [from.coordinates.lat, from.coordinates.lng],
-            [to.coordinates.lat, to.coordinates.lng],
-          ]}
+          positions={line}
           pathOptions={{
             color: VIS_TEXT_COLORS.muted,
             weight: 1.5,
@@ -90,6 +87,7 @@ export function MythologyLayer({
 
       {/* Deity markers */}
       {deities.map((deity) => {
+        if (!deity.coordinates) return null;
         const { lat, lng } = deity.coordinates;
         const isSelected = selectedDeityId === deity.id;
         const color = getMythologyColor(deity.mythology);

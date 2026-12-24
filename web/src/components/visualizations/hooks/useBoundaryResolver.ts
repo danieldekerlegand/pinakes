@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { Feature, Polygon, MultiPolygon, GeoJsonProperties } from 'geojson';
+import type { Feature, Geometry, Polygon, MultiPolygon, GeoJsonProperties } from 'geojson';
 
 interface ResolvedBoundary {
   id: string;
@@ -15,9 +15,9 @@ interface UseBoundaryResolverOptions {
   regionNameKey?: string;
 }
 
-interface UseBoundaryResolverResult<P extends GeoJsonProperties> {
+interface UseBoundaryResolverResult<P extends GeoJsonProperties, G extends Geometry> {
   /** Features with resolved precise boundaries where available */
-  resolvedFeatures: Feature<Polygon | MultiPolygon, P>[];
+  resolvedFeatures: Feature<G | Polygon | MultiPolygon, P>[];
   /** Whether boundary resolution is in progress */
   isResolving: boolean;
   /** Number of features that were enhanced with precise boundaries */
@@ -53,12 +53,12 @@ async function resolveBoundary(name: string): Promise<ResolvedBoundary | null> {
  * high-fidelity boundaries from the server's boundary resolver.
  * Falls back to original geometry when no precise boundary is available.
  */
-export function useBoundaryResolver<P extends GeoJsonProperties>(
-  features: Feature<Polygon | MultiPolygon, P>[],
+export function useBoundaryResolver<P extends GeoJsonProperties, G extends Geometry>(
+  features: Feature<G, P>[],
   options: UseBoundaryResolverOptions = {}
-): UseBoundaryResolverResult<P> {
+): UseBoundaryResolverResult<P, G> {
   const { enabled = true, regionNameKey = 'name' } = options;
-  const [resolvedFeatures, setResolvedFeatures] = useState<Feature<Polygon | MultiPolygon, P>[]>(features);
+  const [resolvedFeatures, setResolvedFeatures] = useState<Feature<G | Polygon | MultiPolygon, P>[]>(features);
   const [isResolving, setIsResolving] = useState(false);
   const [resolvedCount, setResolvedCount] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -80,7 +80,6 @@ export function useBoundaryResolver<P extends GeoJsonProperties>(
     async function resolveAll() {
       setIsResolving(true);
 
-      const results: Feature<Polygon | MultiPolygon, P>[] = [];
       let count = 0;
 
       // Resolve boundaries in parallel

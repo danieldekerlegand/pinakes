@@ -61,7 +61,9 @@ and covered by its own tests under `services/api/tests/`. The only legitimate
 edit here is a deletion — retiring a route the baseline promised, which is a
 decision to break a client, not a bookkeeping change.
 
-### The one recorded shape that has been widened, and why (113 US-1)
+### The recorded shapes that have been widened, and why
+
+#### `get-languages`: `timeOrigin` (113 US-1)
 
 `get-languages` recorded `timeOrigin` as `string`, because every one of the 1,099
 hand-curated language rows the Express app was recorded against happened to carry a
@@ -77,3 +79,17 @@ never-null, not contractually never-null, and the widening makes the baseline
 describe the declared contract rather than one corpus's luck. Treat it as the bar for
 any future edit here: a recorded shape may only be widened to something the *client's
 own* type already tolerates, and the reason goes in this section.
+
+#### `get-map-civilizations`: `geometry`
+
+The recording says every civilization has a polygon. 82 of the 170 have no recorded
+boundary, and Express drew those as a one-degree square at 0,0, in the Atlantic. The
+service answers `geometry: null` for them, which is how GeoJSON says a feature has no
+place, and the fixtures now allow it. The client drops them from the map and still lists
+them where only their dates matter.
+
+#### `get-languages`: `familyId`
+
+Express left out every language with no family, so the recording never saw a blank one.
+That hid 213 languages, Basque and Sumerian among them. They are served with
+`familyId: null`, and `Language` in `contracts/types.ts` says so.

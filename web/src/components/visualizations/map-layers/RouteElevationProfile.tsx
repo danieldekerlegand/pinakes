@@ -4,7 +4,7 @@ import type { Position } from 'geojson';
 import { ELEVATION_SOURCE, sampleElevations } from '../../../lib/geo/elevation-tiles';
 import type { IsLand } from '../../../lib/geo/land-mask';
 import {
-  buildElevationProfile,
+  buildElevationProfile, COAST_MARGIN_KM,
   type ElevationProfile,
 } from '../../../lib/visualization/terrain-route-utils';
 
@@ -46,7 +46,8 @@ export function RouteElevationProfile({
             <ProfileChart profile={profile} color={color} />
             <p className="!my-1 text-[10px] leading-snug text-gray-500">
               Sampled every {Math.max(1, Math.round(profile.sampleSpacing))} km over{' '}
-              {Math.round(profile.totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}.
+              {Math.round(profile.totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}. The sea is drawn at 0 m,
+              and so is anything below sea level within {COAST_MARGIN_KM} km of it.
             </p>
           </>
         ) : (

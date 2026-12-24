@@ -7,20 +7,10 @@ on. This module is that slice — the same discipline
 corpus reader is its own port unit (`tasks/chief/63-port-entity-search.json`)
 and neither of these is a head start on it.
 
-Two shapes of the TypeScript loaders are reproduced rather than tidied, because
-both are observable through the API:
-
-* **A missing coordinate is the origin, not nothing.** ``loadCuisines`` /
-  ``loadMusicTraditions`` / ``loadReligions`` default ``coordinates`` to
-  ``{lat: 0, lng: 0}`` and the correlation loaders read them through ``?? null``,
-  which does not replace an object. So a row with a blank coordinate cell scores
-  geographic proximity *at Null Island* rather than dropping out. It changes what
-  `/api/cross-domain/correlate` returns, so the port keeps it. (``languages.tsv``
-  is the exception: it yields a real ``None`` when either latitude or longitude
-  fails to parse.)
-* **A language row without a family is not a language.** ``loadScrapedLanguages``
-  requires `id`, `name` *and* `family_id`, so an unclassified row is absent from
-  every downstream count.
+* **A missing coordinate is ``None``**, so a row with no recorded place scores no
+  geographic proximity. It used to stand at 0,0, where every such row was the
+  next one's neighbour.
+* **A language with no family is kept**, with a blank `family_id`; Express dropped it.
 """
 
 from __future__ import annotations
@@ -30,9 +20,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from pinakes.analytics import tsv
-
-#: What a blank/unparseable coordinate cell means to the loaders that have one.
-ORIGIN: dict[str, float] = {"lat": 0.0, "lng": 0.0}
 
 
 @dataclass(frozen=True)
@@ -56,7 +43,7 @@ class Cuisine:
     id: str
     name: str
     region: str
-    coordinates: dict[str, float]
+    coordinates: dict[str, float] | None
     associated_language_ids: list[str]
     time_origin: int | None
     time_end: int | None
@@ -67,7 +54,7 @@ class MusicTradition:
     id: str
     name: str
     region: str
-    coordinates: dict[str, float]
+    coordinates: dict[str, float] | None
     associated_language_ids: list[str]
     time_origin: int | None
     time_end: int | None
@@ -82,7 +69,7 @@ class Religion:
     id: str
     name: str
     origin_region: str
-    coordinates: dict[str, float]
+    coordinates: dict[str, float] | None
     associated_language_ids: list[str]
     time_origin: int | None
     time_end: int | None
@@ -113,7 +100,7 @@ class ArtTradition:
     id: str
     name: str
     category: str
-    origin_coordinates: dict[str, float]
+    origin_coordinates: dict[str, float] | None
     associated_civilizations: str
     associated_languages: list[str]
     key_features: list[str]
@@ -129,19 +116,19 @@ class MaterialCulture:
     associated_languages: list[str]
 
 
-def _coordinates(row: list[str], index: int) -> dict[str, float]:
-    """A ``{"lat": …, "lng": …}`` cell, defaulting to the origin (see the header)."""
+def _coordinates(row: list[str], index: int) -> dict[str, float] | None:
+    """A ``{"lat": …, "lng": …}`` cell, or ``None`` when it does not hold both."""
     parsed = tsv.json_cell(row, index, None)
     if not isinstance(parsed, dict):
-        return dict(ORIGIN)
-    return {
-        "lat": float(parsed.get("lat", 0) or 0),
-        "lng": float(parsed.get("lng", 0) or 0),
-    }
+        return None
+    lat, lng = parsed.get("lat"), parsed.get("lng")
+    if lat is None or lng is None:
+        return None
+    return {"lat": float(lat), "lng": float(lng)}
 
 
 def load_languages(lexicons: Path) -> list[Language]:
-    """`languages.tsv`. A row without id/name/family_id is skipped entirely."""
+    """`languages.tsv`. A row without an id or a name is skipped."""
     parsed = tsv.read_tsv(lexicons, "languages.tsv")
     if parsed is None:
         return []
@@ -158,7 +145,7 @@ def load_languages(lexicons: Path) -> list[Language]:
         identifier = tsv.cell(row, id_index)
         name = tsv.cell(row, name_index)
         family_id = tsv.cell(row, family_index)
-        if not identifier or not name or not family_id:
+        if not identifier or not name:
             continue
         lat = tsv.js_number(tsv.cell(row, lat_index)) if lat_index >= 0 else math.nan
         lon = tsv.js_number(tsv.cell(row, lon_index)) if lon_index >= 0 else math.nan
@@ -436,7 +423,7 @@ def load_material_cultures(lexicons: Path) -> list[MaterialCulture]:
         coordinates = (
             [float(value) for value in raw]
             if isinstance(raw, list) and all(isinstance(v, (int, float)) for v in raw)
-            else [0.0, 0.0]
+            else []
         )
         # A comma-separated cell here, not a JSON array — the one column in the
         # corpus that spells an id list that way.

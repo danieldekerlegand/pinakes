@@ -16,9 +16,9 @@ interface ArchaeologicalCulture {
   timePeriodLabel: string;
   associatedLanguageIds: string[];
   associatedCivilizationIds: string[];
-  predecessorCultureId: string;
+  predecessorCultureIds: string[];
   successorCultureIds: string[];
-  materialGoods: string[];
+  materialCultureTraits: string;
   description: string;
   confidence: number;
   sources: string[];
@@ -31,7 +31,7 @@ function matchesQuery(c: ArchaeologicalCulture, q: string): boolean {
     c.name.toLowerCase().includes(ql) ||
     c.region?.toLowerCase().includes(ql) ||
     c.timePeriodLabel?.toLowerCase().includes(ql) ||
-    c.materialGoods.some((g) => g.toLowerCase().includes(ql))
+    c.materialCultureTraits.toLowerCase().includes(ql)
   );
 }
 
@@ -48,12 +48,11 @@ function project(
 
   const filteredIds = new Set(filtered.map((c) => c.id));
 
-  // Hierarchical: predecessorCultureId is the parent (when it exists in the filtered set)
+  // Hierarchical: the first predecessor in the filtered set is the parent
   const depthCache = new Map<string, number>();
   const parentOf = (id: string): string | null => {
     const c = filtered.find((x) => x.id === id);
-    if (!c || !c.predecessorCultureId || !filteredIds.has(c.predecessorCultureId)) return null;
-    return c.predecessorCultureId;
+    return c?.predecessorCultureIds.find((p) => filteredIds.has(p)) ?? null;
   };
   const computeDepth = (id: string, visiting: Set<string>): number => {
     const cached = depthCache.get(id);
@@ -90,8 +89,8 @@ function project(
     relationalLinks.push({ source: a, target: b, kind });
   };
   for (const c of filtered) {
-    if (c.predecessorCultureId && filteredIds.has(c.predecessorCultureId)) {
-      pushLink(c.predecessorCultureId, c.id, "predecessor-of");
+    for (const id of c.predecessorCultureIds) {
+      if (filteredIds.has(id)) pushLink(id, c.id, "predecessor-of");
     }
     for (const succId of c.successorCultureIds) {
       if (filteredIds.has(succId)) pushLink(c.id, succId, "predecessor-of");
@@ -103,7 +102,7 @@ function project(
       id: c.id,
       label: c.name,
       group: c.region,
-      magnitude: c.successorCultureIds.length + (c.predecessorCultureId ? 1 : 0),
+      magnitude: c.successorCultureIds.length + c.predecessorCultureIds.length,
       payload: c,
     })),
     links: relationalLinks,
@@ -146,7 +145,6 @@ function project(
       timePeriod: c.timePeriodLabel,
       languages: c.associatedLanguageIds,
       civilizations: c.associatedCivilizationIds,
-      materialGoods: c.materialGoods,
       confidence: c.confidence,
     },
     payload: c,
@@ -173,11 +171,11 @@ export const archaeologicalCulturesAdapter: DatasetAdapter<ArchaeologicalCulture
         label: "Period",
         value: `${c.timePeriodStart ?? "?"} – ${c.timePeriodEnd ?? "?"}`,
       },
-      { label: "Predecessor", value: c.predecessorCultureId || null },
+      { label: "Predecessors", value: c.predecessorCultureIds },
       { label: "Successors", value: c.successorCultureIds },
       { label: "Languages", value: c.associatedLanguageIds },
       { label: "Civilizations", value: c.associatedCivilizationIds },
-      { label: "Material goods", value: c.materialGoods },
+      { label: "Material culture", value: c.materialCultureTraits || null },
       { label: "Confidence", value: `${c.confidence}%` },
       { label: "Description", value: c.description },
     ],

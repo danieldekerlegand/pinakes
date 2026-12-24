@@ -183,23 +183,20 @@ export function describeTerrain(segments: RouteSegment[]): string {
 }
 
 /** How far the drawn coastline and the terrain model may disagree about the shore. */
-const COAST_MARGIN_KM = 25;
-
-/** The Caspian's surface is 28 m below the ocean's, so its shores are too. */
-function onCaspianShore({ lng, lat }: PathPoint, elevation: number): boolean {
-  return elevation > -30 && lng > 44 && lng < 56 && lat > 36 && lat < 49;
-}
+export const COAST_MARGIN_KM = 25;
 
 /**
  * Whether a reading below sea level is the sea floor, not a real depression. On land by
- * the coastline but with water close by, it is; the Dead Sea shore is 75 km inland.
+ * the coastline but with open sea close by, it is; the Dead Sea shore is 75 km inland.
+ * An enclosed sea does not count, because its shores can lie below sea level themselves:
+ * the Caspian's do.
  */
 function isSeaFloor(point: PathPoint, elevation: number, isLand: IsLand): boolean {
-  if (elevation >= 0 || onCaspianShore(point, elevation)) return false;
+  if (elevation >= 0) return false;
   for (const km of [COAST_MARGIN_KM / 4, COAST_MARGIN_KM / 2, COAST_MARGIN_KM]) {
     for (let bearing = 0; bearing < 360; bearing += 45) {
       const [lng, lat] = turf.destination([point.lng, point.lat], km, bearing).geometry.coordinates;
-      if (!isLand(lng, lat)) return true;
+      if (!isLand(lng, lat) && !isLand.isEnclosedSea?.(lng, lat)) return true;
     }
   }
   return false;

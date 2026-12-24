@@ -9,7 +9,7 @@ export interface CuisineFeature {
   name: string;
   nativeName: string;
   region: string;
-  coordinates: { lat: number; lng: number };
+  coordinates: { lat: number; lng: number } | null;
   associatedLanguageIds: string[];
   timeOrigin: number | null;
   timeEnd: number | null;
@@ -61,6 +61,7 @@ export function CuisineLayer({
   return (
     <>
       {cuisines.map((cuisine) => {
+        if (!cuisine.coordinates) return null;
         const { lat, lng } = cuisine.coordinates;
         const isSelected = selectedCuisineId === cuisine.id;
         const color = getRegionColor(cuisine.region);

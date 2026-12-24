@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import { DATASET_REGISTRY, getCompatibleVisualizations } from "../web/src/lib/data-explorer/registry";
+import { rowsOf } from "../web/src/lib/data-explorer/views";
 
 /**
  * /explore offers a dataset only the views it can draw. This walks every one of them
@@ -24,7 +26,7 @@ for (const category of new Set(DATASET_REGISTRY.map((d) => d.category))) {
       await page.locator("aside").getByRole("button", { name: dataset.name, exact: true }).click();
       for (const { type, label } of getCompatibleVisualizations(dataset)) {
         await test.step(`${dataset.id} as ${type}`, async () => {
-          await page.getByRole("tab", { name: new RegExp(`^${label}( auto)?$`) }).click();
+          await page.getByRole("tab", { name: new RegExp(`^${label}$`) }).click();
           const chart = type === "table" ? page.locator("main table") : page.getByTestId(`explore-${type}`);
           await expect(chart.locator("[data-mark]").first()).toBeAttached({ timeout: 20_000 });
           await expect(chart).not.toContainText(/NaN|undefined|Infinity|\[object/);
@@ -38,6 +40,27 @@ for (const category of new Set(DATASET_REGISTRY.map((d) => d.category))) {
     expect(errors).toEqual([]);
   });
 }
+
+/** Datasets whose response is not one record per row of the file they name. */
+const NOT_ROW_FOR_ROW = {
+  "language-families": "nests its families",
+};
+
+test("each dataset serves every row of the file it names", async ({ request }) => {
+  const different: string[] = [];
+  for (const { id, endpoint, file } of DATASET_REGISTRY) {
+    if (id in NOT_ROW_FOR_ROW) continue;
+    const [header, ...lines] = readFileSync(`data/source/lexicons/${file}`, "utf8").split(/\r?\n/).filter((l) => l.trim());
+    const column = header.split("\t").indexOf("id");
+    const ids = new Set(lines.map((l) => l.split("\t")[column]));
+    const served = rowsOf(await (await request.get(endpoint)).json());
+    const strangers = served.filter((r) => !ids.has(r.id));
+    if (strangers.length || served.length !== lines.length) {
+      different.push(`${id}: ${served.length} of ${lines.length} rows, ${strangers.length} from elsewhere`);
+    }
+  }
+  expect(different).toEqual([]);
+});
 
 test("the etymology Sankey carries the corpus' own counts", async ({ page, request }) => {
   const { relations } = await (await request.get("/api/etymology-relations")).json();
@@ -62,4 +85,24 @@ test("the treemap opens a group and comes back", async ({ page }) => {
   await expect(chart.getByRole("button", { name: /^Open Dessert,/ })).toBeVisible();
   await button(page, "All").click();
   await expect(chart.getByRole("button", { name: /^Open Japanese,/ })).toBeVisible();
+});
+
+test("a place on the map can be read by tap and by keyboard", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/explore");
+  await page.getByRole("button", { name: /^Battles/ }).last().click();
+  const map = page.getByTestId("explore-map");
+  const svg = map.locator("svg[role=group]");
+  await expect(svg.locator("[data-mark]")).toBeAttached({ timeout: 20_000 });
+  await svg.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(map.getByRole("status")).toContainText(/\w/);
+  await page.keyboard.press("Tab");
+  await expect(map.getByRole("status")).toHaveCount(0);
+
+  const start = (await svg.locator("[data-mark]").getAttribute("d"))!.match(/M([\d.]+),([\d.]+)/)!;
+  await svg.tap({ position: { x: Number(start[1]), y: Number(start[2]) } });
+  await expect(map.getByRole("status")).toContainText(/\w/);
+  await context.close();
 });

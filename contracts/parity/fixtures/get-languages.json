@@ -54,7 +54,15 @@
             ]
           },
           "familyId": {
-            "kind": "string"
+            "kind": "union",
+            "of": [
+              {
+                "kind": "string"
+              },
+              {
+                "kind": "null"
+              }
+            ]
           },
           "parentLanguageId": {
             "kind": "union",

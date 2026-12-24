@@ -8,7 +8,7 @@ export interface UrheimatHypothesisFeature {
   languageFamilyId: string;
   hypothesisName: string;
   proposedRegion: string;
-  proposedCoordinates: { lat: number; lng: number };
+  proposedCoordinates: { lat: number; lng: number } | null;
   proposedBoundary: { type: string; coordinates: number[][][] };
   timeRangeStart: number | null;
   timeRangeEnd: number | null;

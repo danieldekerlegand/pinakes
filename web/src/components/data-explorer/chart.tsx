@@ -1,6 +1,6 @@
 /** What every /explore chart shares: colours, size, tooltip. */
 
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 /** The first seven entries of a chart, in fixed order; anything after them is neutral. */
 export function entityColor(rank: number): string {
@@ -41,24 +41,32 @@ export interface Tip {
   lines?: (string | undefined)[];
 }
 
-/** Hover and focus both open the tooltip, so it is reachable from the keyboard. */
+/** Hover, focus and tap all open the tooltip. One opened by a tap stays until the next. */
 export function useTip() {
   const [tip, setTip] = useState<(Tip & { x: number; y: number }) | null>(null);
   const show = useCallback((content: Tip, x: number, y: number) => setTip({ ...content, x, y }), []);
   const hide = useCallback(() => setTip(null), []);
+  const leave = useCallback((e: React.PointerEvent) => { if (e.pointerType === 'mouse') hide(); }, [hide]);
+  const open = tip !== null;
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener('pointerdown', hide, true);
+    return () => window.removeEventListener('pointerdown', hide, true);
+  }, [open, hide]);
   const bind = useCallback(
     (content: Tip) => ({
       onPointerMove: (e: React.PointerEvent) => show(content, e.clientX, e.clientY),
-      onPointerLeave: hide,
+      onPointerDown: (e: React.PointerEvent) => show(content, e.clientX, e.clientY),
+      onPointerLeave: leave,
       onFocus: (e: React.FocusEvent) => {
         const box = e.currentTarget.getBoundingClientRect();
         show(content, box.left + box.width / 2, box.top + box.height / 2);
       },
       onBlur: hide,
     }),
-    [show, hide],
+    [show, hide, leave],
   );
-  return { bind, show, hide, node: tip && <TipBox {...tip} /> };
+  return { bind, show, hide, leave, node: tip && <TipBox {...tip} /> };
 }
 
 function TipBox({ title, lines, x, y }: Tip & { x: number; y: number }) {

@@ -72,166 +72,53 @@ export interface FeatureLookupCollections {
   urheimatHypotheses?: any[];
 }
 
+export type FeatureType = MapFeatureData['featureType'];
+
+/** Where each type's features live, and the property holding a GeoJSON feature's id. */
+const COLLECTIONS: [type: FeatureType, collection: keyof FeatureLookupCollections, idProperty?: string][] = [
+  ['language-range', 'languageRanges', 'languageId'],
+  ['archaeological-site', 'archaeologicalSites', 'siteId'],
+  ['archaeological-culture', 'archaeologicalCultures', 'cultureId'],
+  ['civilization', 'civilizations', 'civilizationId'],
+  ['route', 'routes', 'routeId'],
+  ['cuisine', 'cuisines'],
+  ['music', 'music'],
+  ['dance', 'dance'],
+  ['religion', 'religions'],
+  ['battle', 'battles'],
+  ['deity', 'deities'],
+  ['haplogroup', 'haplogroups'],
+  ['foodway-event', 'foodwayEvents'],
+  ['kinship-system', 'kinshipSystems'],
+  ['architectural-style', 'architecturalStyles'],
+  ['ingredient-origin', 'ingredientOrigins'],
+  ['cooking-technique', 'cookingTechniques'],
+  ['urheimat-hypothesis', 'urheimatHypotheses'],
+];
+
 /**
- * Attempts to find a feature across all collections by id and returns
- * the appropriate MapFeatureData.
+ * Finds a feature by id. Ids are unique within a type only ("french" is a language range
+ * and a cuisine), so the wanted type is searched first when it is known.
  */
-export function findFeatureById(
+export function findFeature(
   featureId: string,
   collections: FeatureLookupCollections,
+  featureType?: string,
 ): MapFeatureData | null {
-  // Search each collection in order, checking common id patterns
-  const idMatchers = [
-    {
-      items: collections.languageRanges,
-      type: 'language-range' as const,
-      getId: (f: any) => f.properties?.languageId || f.id,
-    },
-    {
-      items: collections.archaeologicalSites,
-      type: 'archaeological-site' as const,
-      getId: (f: any) => f.properties?.siteId || f.id,
-    },
-    {
-      items: collections.archaeologicalCultures,
-      type: 'archaeological-culture' as const,
-      getId: (f: any) => f.properties?.cultureId || f.id,
-    },
-    {
-      items: collections.civilizations,
-      type: 'civilization' as const,
-      getId: (f: any) => f.properties?.civilizationId || f.id,
-    },
-    {
-      items: collections.routes,
-      type: 'route' as const,
-      getId: (f: any) => f.properties?.routeId || f.id,
-    },
-    {
-      items: collections.cuisines,
-      type: 'cuisine' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.music,
-      type: 'music' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.dance,
-      type: 'dance' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.religions,
-      type: 'religion' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.battles,
-      type: 'battle' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.deities,
-      type: 'deity' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.haplogroups,
-      type: 'haplogroup' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.foodwayEvents,
-      type: 'foodway-event' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.kinshipSystems,
-      type: 'kinship-system' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.architecturalStyles,
-      type: 'architectural-style' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.ingredientOrigins,
-      type: 'ingredient-origin' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.cookingTechniques,
-      type: 'cooking-technique' as const,
-      getId: (f: any) => f.id,
-    },
-    {
-      items: collections.urheimatHypotheses,
-      type: 'urheimat-hypothesis' as const,
-      getId: (f: any) => f.id,
-    },
-  ];
-
-  for (const { items, type, getId } of idMatchers) {
-    if (!items) continue;
-    const found = items.find((f) => getId(f) === featureId);
-    if (found) {
-      return { featureType: type, feature: found } as MapFeatureData;
-    }
+  const order = [...COLLECTIONS].sort((a, b) => Number(b[0] === featureType) - Number(a[0] === featureType));
+  for (const [type, collection, idProperty] of order) {
+    const feature = (collections[collection] as any[] | undefined)?.find(
+      (f) => ((idProperty && f.properties?.[idProperty]) || f.id) === featureId,
+    );
+    if (feature) return { featureType: type, feature } as MapFeatureData;
   }
   return null;
-}
-
-/**
- * Finds a feature using both featureType hint and featureId for faster lookup.
- */
-export function findFeatureByTypeAndId(
-  featureType: string,
-  featureId: string,
-  collections: FeatureLookupCollections,
-): MapFeatureData | null {
-  const typeToCollection: Record<string, { items: any[] | undefined; getId: (f: any) => string }> = {
-    'language-range': { items: collections.languageRanges, getId: (f) => f.properties?.languageId || f.id },
-    'archaeological-site': { items: collections.archaeologicalSites, getId: (f) => f.properties?.siteId || f.id },
-    'archaeological-culture': { items: collections.archaeologicalCultures, getId: (f) => f.properties?.cultureId || f.id },
-    'civilization': { items: collections.civilizations, getId: (f) => f.properties?.civilizationId || f.id },
-    'route': { items: collections.routes, getId: (f) => f.properties?.routeId || f.id },
-    'cuisine': { items: collections.cuisines, getId: (f) => f.id },
-    'music': { items: collections.music, getId: (f) => f.id },
-    'dance': { items: collections.dance, getId: (f) => f.id },
-    'religion': { items: collections.religions, getId: (f) => f.id },
-    'battle': { items: collections.battles, getId: (f) => f.id },
-    'deity': { items: collections.deities, getId: (f) => f.id },
-    'haplogroup': { items: collections.haplogroups, getId: (f) => f.id },
-    'foodway-event': { items: collections.foodwayEvents, getId: (f) => f.id },
-    'kinship-system': { items: collections.kinshipSystems, getId: (f) => f.id },
-    'architectural-style': { items: collections.architecturalStyles, getId: (f) => f.id },
-    'ingredient-origin': { items: collections.ingredientOrigins, getId: (f) => f.id },
-    'cooking-technique': { items: collections.cookingTechniques, getId: (f) => f.id },
-    'urheimat-hypothesis': { items: collections.urheimatHypotheses, getId: (f) => f.id },
-  };
-
-  const entry = typeToCollection[featureType];
-  if (!entry?.items) {
-    // Fallback to global search
-    return findFeatureById(featureId, collections);
-  }
-
-  const found = entry.items.find((f: any) => entry.getId(f) === featureId);
-  if (found) {
-    return { featureType, feature: found } as MapFeatureData;
-  }
-
-  // Fallback to global search if not found in expected collection
-  return findFeatureById(featureId, collections);
 }
 
 export interface UseMapFeatureSelectionReturn {
   selectedFeatureData: MapFeatureData | null;
   selectedFeatureId: string | null;
-  selectFeature: (id: string) => void;
+  selectFeature: (id: string, featureType?: FeatureType) => void;
   clearSelection: () => void;
 }
 
@@ -263,20 +150,14 @@ export function useMapFeatureSelection(
     }
 
     const urlInfo = getInitialFeatureFromURL();
-    let data: MapFeatureData | null;
-    if (urlInfo && urlInfo.featureId === selectedFeatureId) {
-      data = findFeatureByTypeAndId(urlInfo.featureType, selectedFeatureId, collections);
-    } else {
-      data = findFeatureById(selectedFeatureId, collections);
-    }
-
-    setSelectedFeatureData(data);
+    const type = urlInfo?.featureId === selectedFeatureId ? urlInfo.featureType : undefined;
+    setSelectedFeatureData(findFeature(selectedFeatureId, collections, type));
   }, [selectedFeatureId, collections]);
 
   const selectFeature = useCallback(
-    (id: string) => {
+    (id: string, featureType?: FeatureType) => {
       setSelectedFeatureId(id);
-      const data = findFeatureById(id, collections);
+      const data = findFeature(id, collections, featureType);
       setSelectedFeatureData(data);
       if (data) {
         updateURLFeature(data.featureType, id);

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { hierarchy, treemap, treemapSquarify, type HierarchyRectangularNode } from 'd3';
 import { ChevronRight } from 'lucide-react';
 import type { TreeModel, TreeNode, View } from '@/lib/data-explorer/models';
@@ -62,7 +63,13 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
     };
   }, [shown, width, height]);
 
-  const open = (next: TreeNode[]) => { hide(); setPath(next); };
+  // The tile or crumb that was pressed is gone after this, so focus moves to the new level.
+  const crumb = useRef<HTMLSpanElement>(null);
+  const open = (next: TreeNode[]) => {
+    hide();
+    flushSync(() => setPath(next));
+    crumb.current?.focus();
+  };
 
   return (
     <div>
@@ -73,7 +80,7 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
             <span key={node?.id ?? 'all'} className="flex items-center gap-1">
               {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-[var(--viz-ink-2)]" aria-hidden="true" />}
               {here ? (
-                <span aria-current="true" className="font-medium">{node?.label ?? 'All'}</span>
+                <span ref={crumb} tabIndex={-1} aria-current="true" className="font-medium outline-none">{node?.label ?? 'All'}</span>
               ) : (
                 <button type="button" className="rounded text-[var(--viz-link)] underline-offset-2 hover:underline" onClick={() => open(path.slice(0, i))}>
                   {node?.label ?? 'All'}
@@ -92,6 +99,8 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
           const step = leaf ? 1 : Math.min(5, 1 + Math.floor(Math.sqrt(data.size / largest) * 5));
           const lines = labelLines(data.label, w);
           const named = lines !== null && h > 10 + lines * 15;
+          // A long word is cut short in a tile with room for most of it.
+          const cut = !named && w >= 56 && h >= 24;
           const share = `${((100 * data.size) / total).toFixed(1)}% of what is shown`;
           const Tag = leaf ? 'div' : 'button';
           return (
@@ -105,6 +114,8 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
               {...bind({ title: data.label, lines: leaf ? [data.detail] : [withUnit(data.size, view.unit), share, data.detail] })}
             >
               {named && <span className={`block ${w > 140 && h > 60 ? 'text-sm font-medium' : ''}`}>{data.label}</span>}
+              {cut && <span className="block truncate">{data.label}</span>}
+              {cut && h >= 42 && !leaf && <span className="block opacity-80">{count(data.size)}</span>}
               {named && h > 26 + lines * 15 && !leaf && <span className="block opacity-80">{count(data.size)}</span>}
             </Tag>
           );

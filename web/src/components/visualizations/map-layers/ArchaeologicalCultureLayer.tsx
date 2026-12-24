@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
-import type { PathOptions, Path } from 'leaflet';
+import { CircleMarker, type PathOptions, type Path } from 'leaflet';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { ArchaeologicalCultureFeature } from '../../../lib/visualization/geospatial-types';
 import { ARCHAEOLOGICAL_CULTURE_PALETTE, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
@@ -246,6 +246,7 @@ export function ArchaeologicalCultureLayer({
         key={JSON.stringify(features.map(f => f.id))}
         data={geoJsonData}
         style={style}
+        pointToLayer={(_, at) => new CircleMarker(at, { radius: 7 })}
         onEachFeature={onEachFeature}
       />
     </>

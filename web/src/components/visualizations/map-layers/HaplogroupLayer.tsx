@@ -12,7 +12,6 @@ export interface HaplogroupFeature {
   description: string;
   associatedLanguageFamilyIds: string[];
   associatedCivilizationIds: string[];
-  coordinates: { lat: number; lng: number };
 }
 
 interface HaplogroupLayerProps {
@@ -56,10 +55,11 @@ const REGION_COORDS: Record<string, { lat: number; lng: number }> = {
   'Arctic': { lat: 70, lng: -40 },
 };
 
-function getCoordinatesForRegion(region: string): { lat: number; lng: number } {
+function getCoordinatesForRegion(region: string): { lat: number; lng: number } | null {
   // Try exact match first
   if (REGION_COORDS[region]) return REGION_COORDS[region];
 
+  if (!region) return null;
   // Try partial match
   for (const [key, coords] of Object.entries(REGION_COORDS)) {
     if (region.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(region.toLowerCase())) {
@@ -67,8 +67,7 @@ function getCoordinatesForRegion(region: string): { lat: number; lng: number } {
     }
   }
 
-  // Default to center of world
-  return { lat: 20, lng: 0 };
+  return null;
 }
 
 const formatYear = (year: number | null): string => {
@@ -90,9 +89,8 @@ export function HaplogroupLayer({
   return (
     <>
       {haplogroups.map((haplo) => {
-        const coords = haplo.coordinates.lat !== 0 || haplo.coordinates.lng !== 0
-          ? haplo.coordinates
-          : getCoordinatesForRegion(haplo.geographicOrigin);
+        const coords = getCoordinatesForRegion(haplo.geographicOrigin);
+        if (!coords) return null;
         const isSelected = selectedHaplogroupId === haplo.id;
         const color = getHaplogroupColor(haplo.haplogroupType);
 

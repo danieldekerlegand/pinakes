@@ -9,9 +9,9 @@ export interface FoodwayEventFeature {
   name: string;
   foodItem: string;
   originRegion: string;
-  originCoordinates: [number, number];
+  originCoordinates: [number, number] | null;
   destinationRegion: string;
-  destinationCoordinates: [number, number];
+  destinationCoordinates: [number, number] | null;
   date: number;
   mechanism: string;
   associatedRouteId: string;
@@ -87,6 +87,7 @@ export function FoodwayEventLayer({
         const dashArray = getMechanismDash(event.mechanism);
 
         // Coordinates in TSV are [lng, lat], Leaflet needs [lat, lng]
+        if (!event.originCoordinates || !event.destinationCoordinates) return null;
         const originPos: LatLngExpression = [event.originCoordinates[1], event.originCoordinates[0]];
         const destPos: LatLngExpression = [event.destinationCoordinates[1], event.destinationCoordinates[0]];
         const positions: LatLngExpression[] = [originPos, destPos];

@@ -23,7 +23,7 @@ type Hit = Tip & { x: number; y: number };
 export function MapChart({ view }: { view: View<MapModel> }) {
   const { points, lines, areas } = view.model;
   const [ref, width] = useWidth();
-  const { bind, show, hide, node: tip } = useTip();
+  const { bind, show, hide, leave, node: tip } = useTip();
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [transform, setTransform] = useState(zoomIdentity);
@@ -96,6 +96,20 @@ export function MapChart({ view }: { view: View<MapModel> }) {
     else if (points.length) hide();
   };
 
+  // Left and right walk the points from west to east.
+  const step = (e: React.KeyboardEvent) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!by || !drawn?.placed.length) return;
+    e.preventDefault();
+    const order = [...drawn.placed].sort((a, b) => a.x - b.x || a.y - b.y);
+    const at = hit ? order.findIndex((p) => p.x === hit.x && p.y === hit.y && p.title === hit.title) : -1;
+    const next = order[at < 0 ? (by > 0 ? 0 : order.length - 1) : (at + by + order.length) % order.length];
+    const box = svgRef.current!.getBoundingClientRect();
+    const [x, y] = transform.apply([next.x, next.y]);
+    setHit(next);
+    show(next, box.left + x, box.top + y);
+  };
+
   const many = points.length > 1500;
   const dot = many ? 3 : 8;
 
@@ -107,11 +121,15 @@ export function MapChart({ view }: { view: View<MapModel> }) {
             ref={svgRef}
             width={width}
             height={height}
-            role="img"
-            aria-label={`Map: ${view.caption}`}
-            className="block cursor-grab active:cursor-grabbing"
+            role="group"
+            aria-label={`Map: ${view.caption}${points.length ? ' Left and right arrows step through the places.' : ''}`}
+            tabIndex={points.length ? 0 : undefined}
+            onKeyDown={points.length ? step : undefined}
+            onBlur={() => { setHit(null); hide(); }}
+            className="block cursor-grab rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--viz-link)] active:cursor-grabbing"
             onPointerMove={points.length ? find : undefined}
-            onPointerLeave={() => { setHit(null); hide(); }}
+            onPointerDown={points.length ? find : undefined}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHit(null); leave(e); }}
           >
             <g transform={transform.toString()} strokeLinejoin="round" strokeLinecap="round">
               <path d={drawn.sphere} fill="var(--viz-sea)" />
@@ -119,14 +137,14 @@ export function MapChart({ view }: { view: View<MapModel> }) {
               {drawn.land && <path data-land d={drawn.land} fill="var(--viz-land)" stroke="var(--viz-coast)" strokeWidth={0.5} vectorEffect="non-scaling-stroke" />}
               {drawn.areas.map((d, i) => (
                 <path key={i} data-mark d={d} fill="var(--viz-1)" fillOpacity={0.12} stroke="var(--viz-1)" strokeOpacity={0.7} vectorEffect="non-scaling-stroke"
-                  className="hover:[fill-opacity:0.5]"
+                  tabIndex={0} className="outline-none hover:[fill-opacity:0.5] focus-visible:[fill-opacity:0.5]"
                   {...bind({ title: areas[i].label, lines: [areas[i].detail] })} />
               ))}
               {drawn.lines.map((d, i) => (
-                <g key={i} className="group" {...bind({ title: lines[i].label, lines: [lines[i].detail] })}>
+                <g key={i} className="group outline-none" tabIndex={0} {...bind({ title: lines[i].label, lines: [lines[i].detail] })}>
                   <path d={d} fill="none" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke" />
                   <path data-mark d={d} fill="none" stroke="var(--viz-2)" strokeOpacity={0.6} strokeWidth={1.5} vectorEffect="non-scaling-stroke"
-                    className="group-hover:[stroke-opacity:1] group-hover:[stroke-width:3.5]" />
+                    className="group-hover:[stroke-opacity:1] group-hover:[stroke-width:3.5] group-focus-visible:[stroke-opacity:1] group-focus-visible:[stroke-width:3.5]" />
                 </g>
               ))}
               {points.length > 0 && (
@@ -139,7 +157,7 @@ export function MapChart({ view }: { view: View<MapModel> }) {
             </g>
           </svg>
         )}
-        <div className="absolute right-2 top-2 flex flex-col gap-1">
+        <div className="mt-2 flex gap-1 sm:absolute sm:right-2 sm:top-2 sm:mt-0 sm:flex-col">
           <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Zoom in" onClick={() => zoomBy(2)}>+</Button>
           <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Zoom out" onClick={() => zoomBy(0.5)}>−</Button>
         </div>

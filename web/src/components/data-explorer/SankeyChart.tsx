@@ -97,7 +97,7 @@ export function SankeyChart({ view }: { view: View<FlowModel> }) {
                   className="outline-none focus-visible:[&>rect]:stroke-[var(--viz-ink)]"
                   {...events}
                   onPointerEnter={() => setActive(node.id)}
-                  onPointerLeave={() => { setActive(null); events.onPointerLeave(); }}
+                  onPointerLeave={(e) => { setActive(null); events.onPointerLeave(e); }}
                   onFocus={(e) => { setActive(node.id); events.onFocus(e); }}
                   onBlur={() => { setActive(null); events.onBlur(); }}
                 >

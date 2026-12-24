@@ -1,8 +1,8 @@
 name: engine-image
 
 # Builds the standalone explorer image (infra/engine.Dockerfile) and checks that it
-# serves. Compiling Soufflé takes minutes, so this runs only when something that decides
-# whether the image *builds* changes; the engine's own suite covers its source.
+# serves. Compiling Soufflé takes minutes, so this runs only when something that goes into
+# the image changes.
 on:
   push:
     branches: ["**"]
@@ -11,6 +11,8 @@ on:
       - infra/docker-compose.yml
       - engine/pyproject.toml
       - engine/PLAN.md
+      - engine/src/**
+      - engine/tests/fixtures/**
       - engine/vendor/**
       - contracts/python/**
       - .github/workflows/engine-image.yml

@@ -46,6 +46,14 @@ describe('land mask', () => {
     expect(isLand(lng, lat)).toBe(expected);
   });
 
+  it('knows the Caspian for an enclosed sea, and no other water', async () => {
+    const { isEnclosedSea } = await loadLandMask();
+    expect(isEnclosedSea!(51, 42)).toBe(true);
+    for (const [lng, lat] of [[34, 43], [18, 35], [20, 58], [38, 20], [-90, 25], [51, 27]]) {
+      expect(isEnclosedSea!(lng, lat), `${lng}, ${lat}`).toBe(false);
+    }
+  });
+
   it('agrees with a spherical point-in-polygon test everywhere', async () => {
     const topology: Topology = JSON.parse(
       readFileSync(new URL('../../../../node_modules/world-atlas/land-50m.json', import.meta.url), 'utf8'),

@@ -187,7 +187,8 @@ export interface ArchaeologicalCultureProperties extends NonNullable<GeoJsonProp
   description: string;
 }
 
-export type ArchaeologicalCultureFeature = Feature<Polygon | MultiPolygon, ArchaeologicalCultureProperties>;
+/** A culture with no recorded outline is a point. */
+export type ArchaeologicalCultureFeature = Feature<Polygon | MultiPolygon | Point, ArchaeologicalCultureProperties>;
 
 // ============================================================================
 // Material Culture Types

@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Pause } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { ScrapingJob } from "@contracts/types";
 
 export default function ScrapingStatusBar() {
@@ -44,14 +43,6 @@ export default function ScrapingStatusBar() {
           <span className="text-sm text-gray-600" data-testid="text-progress-percentage">
             {Math.round(progress)}%
           </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-primary hover:text-primary-dark"
-            data-testid="button-pause-scraping"
-          >
-            <Pause className="h-4 w-4" />
-          </Button>
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ export interface ArchitecturalStyleFeature {
   stylePeriod: string;
   originDate: number;
   endDate: number;
-  originCoordinates: { lat: number; lng: number };
+  originCoordinates: { lat: number; lng: number } | null;
   region: string;
   description: string;
   associatedCivilizations: string;
@@ -57,6 +57,7 @@ export function ArchitecturalStylesLayer({
   return (
     <>
       {styles.map((style) => {
+        if (!style.originCoordinates) return null;
         const { lat, lng } = style.originCoordinates;
         const isSelected = selectedStyleId === style.id;
         const color = getRegionColor(style.region);

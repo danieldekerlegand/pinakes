@@ -150,7 +150,7 @@ def corpus(isolated_data_trees: dict[str, Path]) -> Path:
     )
     (lexicons / "battles.tsv").write_text(
         "id\tname\tdate\tcoordinates\twar_name\n"
-        "kadesh\tBattle of Kadesh\t1274 BCE\t[36.5, 34.5]\tEgyptian-Hittite wars\n",
+        "kadesh\tBattle of Kadesh\t1274 BCE\t[34.5, 36.5]\tEgyptian-Hittite wars\n",
         encoding="utf-8",
     )
     return lexicons
@@ -184,7 +184,7 @@ def test_sites_and_battles_rank_below_settlements(corpus: Path) -> None:
     battle = places.search_places("Battle of Kadesh", corpus)["results"][0]
     assert site["relevance"] == pytest.approx(0.95)
     assert battle["relevance"] == pytest.approx(0.9)
-    assert battle["lat"] == 34.5 and battle["lng"] == 36.5  # `[lng, lat]` pair
+    assert battle["lat"] == 34.5 and battle["lng"] == 36.5  # `[lat, lng]` pair
 
 
 def test_autocomplete_needs_two_characters_and_never_leaves_the_corpus(

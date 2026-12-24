@@ -7,7 +7,7 @@ export interface BattleFeature {
   id: string;
   name: string;
   date: string;
-  coordinates: [number, number]; // [lat, lng]
+  coordinates: [number, number] | null; // [lat, lng]
   belligerents: Array<{ name: string; civilization_id: string | null }>;
   outcome: string;
   casualtiesEstimate: string;
@@ -82,7 +82,8 @@ export function BattlesLayer({
 
   const clusterMarkers = useMemo(() => {
     if (visibleBattles.length < CLUSTER_THRESHOLD) return null;
-    return visibleBattles.map((battle) => {
+    return visibleBattles.flatMap((battle) => {
+      if (!battle.coordinates) return [];
       const [lat, lng] = battle.coordinates;
       return {
         position: [lat, lng] as [number, number],
@@ -111,6 +112,7 @@ export function BattlesLayer({
   return (
     <>
       {visibleBattles.map((battle) => {
+        if (!battle.coordinates) return null;
         const [lat, lng] = battle.coordinates;
         const isFlashing = flashingBattles.has(battle.id);
         const battleYear = parseInt(battle.date);

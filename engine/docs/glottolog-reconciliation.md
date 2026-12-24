@@ -146,16 +146,12 @@ guessed one would be a wrong edge.
 
 ### The residual, stated rather than hidden
 
-**172 of the 7 599 appended language rows are invisible to `/api/languages`.**
-`pinakes.lexicons.storage.load_languages` enforces its own rule — *a language without a
-family is not a language* — so a row with a blank `family_id` is absent from every
-downstream read. Glottolog's **183 isolates** have no family *by definition*
-(`Is_Isolate=true`, no `Family_ID`, no classification path), and a handful more are the
-languages whose parent was withheld as ambiguous. `languages.tsv` holds 8 698 rows;
-`load_languages` reads 8 526 of them. Neither number is wrong: the file is the corpus, the
-loader is the API's view of it, and the gap is exactly the isolates. Giving an isolate a
-synthetic one-member family would make it visible, but it would be a node Glottolog does
-not publish — so it is left for 119 to decide with the rest of the spine.
+**213 of the corpus' 8 698 languages have no family.** Glottolog's **183 isolates** have
+none *by definition* (`Is_Isolate=true`, no `Family_ID`, no classification path), and a
+handful more are the languages whose parent was withheld as ambiguous. `load_languages`
+used to drop them all, which hid Basque and Sumerian from the whole site; it now serves
+them with a null `familyId`. Giving an isolate a synthetic one-member family would be a
+node Glottolog does not publish, so none is made.
 
 Gate after the run: `bun run convergence-qa` **PASS** — 0 drift, 0 attribution and 0 dedup
 regressions against `docs/reference/convergence-qa-baseline.json`

@@ -467,7 +467,7 @@ def calculate_genealogy_distance(
     """
     if lang1["id"] == lang2["id"]:
         return 0
-    if lang1["familyId"] != lang2["familyId"]:
+    if lang1["familyId"] is None or lang1["familyId"] != lang2["familyId"]:
         return -1
 
     by_id = {language["id"]: language for language in all_languages}

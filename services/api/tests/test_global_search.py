@@ -330,17 +330,18 @@ def test_total_count_sums_both_halves_and_facets_are_combined(tmp_path: Path) ->
 def test_the_live_corpus_answers_the_recorded_express_response() -> None:
     """The whole `get-search` fixture sample, value for value.
 
-    Not just the shape the parity replay checks: the exact five results, their
-    order, their descriptions and the facet counts Express recorded for
-    ``?q=sumer``.
+    Not just the shape the parity replay checks: the results, their order and the
+    facet counts Express recorded for ``?q=sumer``, plus the Sumerian language, which
+    Express left out because it has no family.
     """
     answer = gs.local_search("sumer", LIVE_LEXICONS)
     assert answer["query"] == "sumer"
-    assert answer["totalCount"] == 4
+    assert answer["totalCount"] == 5
     assert [
         (result["entityType"], result["id"], result["displayName"])
         for result in answer["results"]
     ] == [
+        ("language", "sux", "Sumerian"),
         ("language-family", "sumerian-family", "Sumerian"),
         ("language-family", "sumerian__sumerian_language", "Sumerian Language"),
         ("writing-system", "ws_026", "Cuneiform (Sumero-Akkadian)"),
@@ -349,9 +350,10 @@ def test_the_live_corpus_answers_the_recorded_express_response() -> None:
     assert answer["facets"]["entityType"] == [
         {"value": "language-family", "count": 2},
         {"value": "civilization", "count": 1},
+        {"value": "language", "count": 1},
         {"value": "writing-system", "count": 1},
     ]
-    assert answer["facets"]["source"] == [{"value": "local", "count": 4}]
+    assert answer["facets"]["source"] == [{"value": "local", "count": 5}]
     assert all(result["tier"] == "curated" for result in answer["results"])
 
 

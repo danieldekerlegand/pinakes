@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+import { DEFAULT_LAYER_CONFIGS } from "../web/src/lib/visualization/geospatial-types";
+
+/** Every layer the map offers opens over the real corpus without breaking the page. */
+for (const { id, name } of DEFAULT_LAYER_CONFIGS) {
+  test(`the ${name} layer opens`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`/?view=map&layers=${id}&year=1000`);
+    await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.getByText(/^Could not load/)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+/** Which response holds each feature type, and the layer that draws it. */
+const PANELS: [type: string, layer: string, endpoint: string][] = [
+  ["language-range", "language-ranges", "/api/map/language-ranges"],
+  ["archaeological-site", "archaeological-sites", "/api/map/archaeological-sites"],
+  ["archaeological-culture", "archaeological-cultures", "/api/map/archaeological-cultures"],
+  ["civilization", "civilizations", "/api/map/civilizations"],
+  ["route", "routes", "/api/map/routes"],
+  ["cuisine", "cuisines", "/api/cuisines"],
+  ["music", "music", "/api/music-traditions"],
+  ["dance", "dance", "/api/dance-traditions"],
+  ["religion", "religions", "/api/religions"],
+  ["battle", "battles", "/api/battles"],
+  ["deity", "mythology", "/api/deities"],
+  ["haplogroup", "haplogroups", "/api/haplogroups"],
+  ["foodway-event", "foodway-events", "/api/foodway-events"],
+  ["kinship-system", "kinship-systems", "/api/kinship-systems"],
+  ["architectural-style", "architectural-styles", "/api/architectural-styles"],
+  ["ingredient-origin", "ingredient-origins", "/api/ingredient-origins"],
+  ["cooking-technique", "cooking-techniques", "/api/cooking-techniques"],
+  ["urheimat-hypothesis", "urheimat-hypotheses", "/api/urheimat-hypotheses"],
+];
+
+for (const [type, layer, endpoint] of PANELS) {
+  test(`the ${type} panel describes a real record`, async ({ page, request }) => {
+    const body = await (await request.get(endpoint)).json();
+    const records = Object.values(body).find(Array.isArray) as any[];
+    // Any record with a place will do; kinship systems take theirs from their languages.
+    const record = records.find((r) => r.geometry ?? r.coordinates ?? r.originCoordinates ?? r.proposedCoordinates) ?? records[0];
+    const id = record.properties?.languageId ?? record.id;
+
+    // The map holds only what its year does.
+    const year = record.properties?.timePeriod?.start ?? record.timeOrigin ?? 2000;
+
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`/?view=map&layers=${layer}&year=${year}&feature=${type}:${encodeURIComponent(id)}`);
+    const title = record.properties?.name ?? record.properties?.languageName ?? record.hypothesisName ?? record.name ?? record.systemType;
+    const panel = page.getByRole("dialog");
+    await expect(panel).toContainText(title, { timeout: 20_000 });
+    await expect(panel).not.toContainText(/undefined|NaN|null|\[object/);
+    expect(errors).toEqual([]);
+  });
+}

@@ -150,7 +150,8 @@ def pairwise(body: Annotated[Any, Body()] = None) -> Any:
             **_pairwise(result),
             "genealogical": {
                 "distance": genealogical,
-                "sameFamily": lang1["familyId"] == lang2["familyId"],
+                "sameFamily": lang1["familyId"] is not None
+                and lang1["familyId"] == lang2["familyId"],
             },
             "geographic": {
                 "distanceKm": None

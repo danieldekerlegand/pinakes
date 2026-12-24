@@ -2,8 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   encodeFeatureParam,
   decodeFeatureParam,
-  findFeatureById,
-  findFeatureByTypeAndId,
+  findFeature,
 } from './useMapFeatureSelection';
 import type { FeatureLookupCollections } from './useMapFeatureSelection';
 
@@ -75,74 +74,80 @@ function makeCollections(): FeatureLookupCollections {
   };
 }
 
-describe('findFeatureById', () => {
+describe('findFeature by id', () => {
   const collections = makeCollections();
 
   it('finds a language range by its languageId property', () => {
-    const result = findFeatureById('lang-001', collections);
+    const result = findFeature('lang-001', collections);
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('language-range');
   });
 
   it('finds a civilization by its civilizationId property', () => {
-    const result = findFeatureById('civ-001', collections);
+    const result = findFeature('civ-001', collections);
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('civilization');
   });
 
   it('finds a route by its routeId property', () => {
-    const result = findFeatureById('route-001', collections);
+    const result = findFeature('route-001', collections);
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('route');
   });
 
   it('finds a cuisine by its id', () => {
-    const result = findFeatureById('cuisine-001', collections);
+    const result = findFeature('cuisine-001', collections);
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('cuisine');
   });
 
   it('finds a battle by its id', () => {
-    const result = findFeatureById('battle-001', collections);
+    const result = findFeature('battle-001', collections);
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('battle');
   });
 
   it('returns null for unknown id', () => {
-    const result = findFeatureById('nonexistent', collections);
+    const result = findFeature('nonexistent', collections);
     expect(result).toBeNull();
   });
 
   it('returns null when all collections are empty', () => {
-    const result = findFeatureById('any-id', {});
+    const result = findFeature('any-id', {});
     expect(result).toBeNull();
   });
 });
 
-describe('findFeatureByTypeAndId', () => {
+describe('findFeature by type and id', () => {
   const collections = makeCollections();
 
   it('finds a feature by type hint and id', () => {
-    const result = findFeatureByTypeAndId('civilization', 'civ-001', collections);
+    const result = findFeature('civ-001', collections, 'civilization');
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('civilization');
   });
 
   it('falls back to global search when type hint has no collection', () => {
-    const result = findFeatureByTypeAndId('unknown-type', 'cuisine-001', collections);
+    const result = findFeature('cuisine-001', collections, 'unknown-type');
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('cuisine');
   });
 
   it('falls back to global search when id not found in hinted collection', () => {
     // cuisine-001 won't be found in the civilization collection
-    const result = findFeatureByTypeAndId('civilization', 'cuisine-001', collections);
+    const result = findFeature('cuisine-001', collections, 'civilization');
     expect(result).not.toBeNull();
     expect(result!.featureType).toBe('cuisine');
   });
 
+  it('keeps two types that share an id apart', () => {
+    const shared = { languageRanges: [{ id: 'french' }], cuisines: [{ id: 'french' }] } as never;
+    expect(findFeature('french', shared, 'cuisine')!.featureType).toBe('cuisine');
+    expect(findFeature('french', shared, 'language-range')!.featureType).toBe('language-range');
+  });
+
   it('returns null when feature does not exist anywhere', () => {
-    const result = findFeatureByTypeAndId('civilization', 'nonexistent', collections);
+    const result = findFeature('nonexistent', collections, 'civilization');
     expect(result).toBeNull();
   });
 });

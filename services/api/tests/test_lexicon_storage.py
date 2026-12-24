@@ -99,8 +99,8 @@ def test_a_missing_file_is_an_empty_domain_not_an_error(
 # ── The two language loaders ─────────────────────────────────────────────────
 
 
-def test_a_language_without_a_family_is_not_a_language(tmp_path: Path) -> None:
-    """`id`, `name` *and* `family_id` are all required to survive the loader."""
+def test_a_language_without_a_family_is_kept(tmp_path: Path) -> None:
+    """Express dropped it, which hid Basque, Sumerian and 211 more."""
     write(
         tmp_path,
         "languages.tsv",
@@ -109,7 +109,9 @@ def test_a_language_without_a_family_is_not_a_language(tmp_path: Path) -> None:
         "orphan\tOrphan\t\tliving",
         "\tNameless\tindo_european\tliving",
     )
-    assert [row["id"] for row in storage.load_languages(tmp_path)] == ["eng"]
+    english, orphan = storage.load_languages(tmp_path)
+    assert english["familyId"] == "indo_european"
+    assert orphan["id"] == "orphan" and orphan["familyId"] is None
 
 
 def test_a_broken_language_file_is_empty_rather_than_an_error(tmp_path: Path) -> None:
@@ -179,7 +181,6 @@ def test_an_integral_coordinate_is_an_int_not_a_float(tmp_path: Path) -> None:
     assert isinstance(a["coordinates"]["lat"], int)
     assert isinstance(a["coordinates"]["lng"], float)
     assert isinstance(b["coordinates"]["lat"], int)
-    assert isinstance(storage.ORIGIN["lat"], int)
 
 
 def test_a_zero_speaker_count_reads_as_unknown(tmp_path: Path) -> None:
@@ -267,14 +268,10 @@ def test_a_site_defaults_importance_and_confidence_to_fifty(tmp_path: Path) -> N
     assert (b["properties"]["importance"], b["properties"]["confidence"]) == (10, 50)
 
 
-def test_a_civilization_without_a_boundary_gets_a_placeholder(tmp_path: Path) -> None:
-    """Every feature in the layer has a geometry, so the map never drops one."""
+def test_a_civilization_without_a_boundary_has_no_geometry(tmp_path: Path) -> None:
     write(tmp_path, "civilizations.tsv", "id\tname", "nowhere\tNowhere")
     feature = storage.load_civilizations(tmp_path)[0]
-    assert feature["geometry"] == {
-        "type": "Polygon",
-        "coordinates": storage.PLACEHOLDER_RING,
-    }
+    assert feature["geometry"] is None
     assert feature["properties"]["timePeriod"] == {"start": 0, "end": None, "label": ""}
 
 
@@ -379,10 +376,9 @@ def test_an_unparseable_json_array_is_empty_never_an_error(tmp_path: Path) -> No
     assert storage.load_religions(tmp_path)[0]["sacredTexts"] == []
 
 
-def test_a_blank_coordinate_cell_is_the_origin(tmp_path: Path) -> None:
-    """Reproduced, not fixed: such rows really do cluster at Null Island."""
+def test_a_blank_coordinate_cell_is_no_place(tmp_path: Path) -> None:
     write(tmp_path, "cuisines.tsv", "id\tname\tcoordinates", "a\tA\t")
-    assert storage.load_cuisines(tmp_path)[0]["coordinates"] == storage.ORIGIN
+    assert storage.load_cuisines(tmp_path)[0]["coordinates"] is None
 
 
 def test_trade_goods_require_every_column(tmp_path: Path) -> None:
@@ -431,12 +427,7 @@ def test_find_by_id_returns_the_first_match() -> None:
         # answer against the committed corpus, pinned so a loader that starts
         # dropping rows says so.
         # 1,099 / 543 until the Glottolog 5.3 substrate ingest (113 US-1).
-        # `load_languages` reads 8,485 of the file's 8,698 rows, not all of them:
-        # its own rule is that a language without a `family_id` is not a language,
-        # and Glottolog's 183 isolates have no family by definition. That residual
-        # is recorded in engine/docs/glottolog-reconciliation.md; it is the
-        # loader's rule, not a parse failure.
-        (storage.load_languages, 8485),
+        (storage.load_languages, 8698),
         (storage.language_families_with_counts, 5150),
         (storage.load_civilizations, 170),
         (storage.load_archaeological_sites, 550),
@@ -579,7 +570,7 @@ def test_every_empire_event_and_phase_is_dated_and_placed() -> None:
     for feature in storage.load_empires_timeline(LIVE_LEXICONS):
         period = feature["properties"]["timePeriod"]
         assert period["start"] and period["end"] >= period["start"], feature["id"]
-        assert feature["geometry"]["coordinates"] != storage.PLACEHOLDER_RING
+        assert feature["geometry"]["coordinates"]
 
 
 def test_no_lexicon_holds_a_second_header() -> None:
@@ -645,10 +636,7 @@ def test_a_migration_route_with_no_waypoints_gets_an_object_not_a_list(
     assert route["peoples"] == []
 
 
-def test_foodway_coordinates_are_pairs_and_art_coordinates_are_objects(
-    tmp_path: Path,
-) -> None:
-    """Two shapes for "where", in two files, both corpus rather than slip."""
+def test_unreadable_coordinates_are_no_place(tmp_path: Path) -> None:
     write(
         tmp_path,
         "foodway-events.tsv",
@@ -665,12 +653,9 @@ def test_foodway_coordinates_are_pairs_and_art_coordinates_are_objects(
         "a1\tMinoan\tfresco\tBronze Age\t-2000\t-1400\tbroken\t\t[]\t[]\t[]",
     )
     event = storage.load_foodway_events(tmp_path)[0]
-    assert event["originCoordinates"] == [0, 0]
-    assert event["destinationCoordinates"] == [0, 0]
-    assert storage.load_art_traditions(tmp_path)[0]["originCoordinates"] == {
-        "lat": 0.0,
-        "lng": 0.0,
-    }
+    assert event["originCoordinates"] is None
+    assert event["destinationCoordinates"] is None
+    assert storage.load_art_traditions(tmp_path)[0]["originCoordinates"] is None
 
 
 def test_a_settlement_with_a_blank_coordinate_sits_at_the_origin(
@@ -1028,7 +1013,7 @@ def test_the_live_coverage_report_is_the_living_languages() -> None:
     """Historical variants and dialects are excluded, so this is shorter than
     `load_languages`. Sorted by raw word count, not by percentage."""
     coverage = forms.word_coverage_by_language(LIVE_LEXICONS)
-    assert len(coverage) == 8434
+    assert len(coverage) == 8646
     assert coverage[0]["wordCount"] == 1016
     assert coverage[0]["coveragePercent"] == 100
     assert [row["wordCount"] for row in coverage] == sorted(

@@ -16,7 +16,8 @@ export type Language = {
   nativeName?: string | null;
   iso639_1?: string | null;
   iso639_2?: string | null;
-  familyId: string;
+  /** Null for an isolate or an unclassified language. */
+  familyId: string | null;
   parentLanguageId?: string | null;
   region?: string | null;
   countries?: string[];

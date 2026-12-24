@@ -826,8 +826,7 @@ export default function LinguisticDistanceAnalyzer({
                   No Languages with Word Data Found
                 </p>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Distance analysis requires languages to have lexical data in the database.
-                  Please scrape word lists for languages first using the floating action button.
+                  Comparing languages needs a word list for each, and none could be read.
                 </p>
               </Card>
             )}

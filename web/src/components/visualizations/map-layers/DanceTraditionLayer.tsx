@@ -9,7 +9,7 @@ export interface DanceTraditionFeature {
   name: string;
   nativeName: string;
   region: string;
-  coordinates: { lat: number; lng: number };
+  coordinates: { lat: number; lng: number } | null;
   timeOrigin: number | null;
   timeEnd: number | null;
   associatedLanguageIds: string[];
@@ -56,6 +56,7 @@ export function DanceTraditionLayer({
   return (
     <>
       {traditions.map((tradition) => {
+        if (!tradition.coordinates) return null;
         const { lat, lng } = tradition.coordinates;
         const isSelected = selectedTraditionId === tradition.id;
         const color = getDanceTypeColor(tradition.danceType);

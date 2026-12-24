@@ -13,7 +13,6 @@ describe("reading fields", () => {
     expect(year(0)).toBeNull();
     expect(year(null)).toBeNull();
     expect(year(-3100)).toBe(-3100);
-    expect(lngLat({ lat: 0, lng: 0 })).toBeNull();
     expect(lngLat(null)).toBeNull();
   });
 
@@ -48,14 +47,16 @@ describe("flow", () => {
 });
 
 describe("nest and group", () => {
-  it("sizes a parent by its leaves and roots an orphan", () => {
+  it("sizes a parent by every record under it and roots an orphan", () => {
     const roots = nest([
       { id: "a", parentId: "", label: "A" },
       { id: "b", parentId: "a", label: "B" },
       { id: "c", parentId: "a", label: "C" },
+      { id: "e", parentId: "b", label: "E" },
       { id: "d", parentId: "gone", label: "D" },
     ]);
-    expect(roots.map((r) => [r.id, r.size])).toEqual([["a", 2], ["d", 1]]);
+    expect(roots.map((r) => [r.id, r.size])).toEqual([["a", 3], ["d", 1]]);
+    expect(roots[0].children.map((r) => [r.id, r.size])).toEqual([["b", 1], ["c", 1]]);
   });
 
   it("survives records that are each other's parent", () => {
@@ -118,17 +119,16 @@ describe("what each view says it left out", () => {
   it("leaves records without a location off a map", () => {
     const view = draw<MapModel>("cuisines", "map", [
       { name: "Thai", coordinates: { lat: 15, lng: 101 } },
-      { name: "Unplaced", coordinates: { lat: 0, lng: 0 } },
+      { name: "Unplaced", coordinates: null },
     ]);
     expect(view.model.points).toMatchObject([{ label: "Thai", lng: 101, lat: 15 }]);
     expect(view.caption).toBe("1 of 2 cuisines. The rest have no recorded location.");
   });
 
-  it("leaves out the square the loader draws at 0,0 for a civilization with no border", () => {
-    const square = [[[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]];
+  it("leaves out a civilization with no recorded border", () => {
     const properties = { name: "X", timePeriod: { start: 1, end: 2 } };
     const { model } = draw<MapModel>("civilizations", "map", [
-      { properties, geometry: { type: "Polygon", coordinates: square } },
+      { properties, geometry: null },
       { properties, geometry: { type: "Polygon", coordinates: [[[10, 10], [20, 10], [20, 20], [10, 10]]] } },
     ]);
     expect(model.areas).toHaveLength(1);

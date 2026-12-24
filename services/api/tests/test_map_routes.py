@@ -303,7 +303,7 @@ def test_civilizations_cull_to_the_viewport(
     assert body["metadata"]["total"] == 1
 
 
-def test_a_civilization_with_no_boundary_gets_the_placeholder_ring(
+def test_a_civilization_with_no_boundary_has_no_geometry(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:
     write(
@@ -314,12 +314,10 @@ def test_a_civilization_with_no_boundary_gets_the_placeholder_ring(
         "\t\t\t\t",
     )
     feature = unbuilt_client.get("/api/map/civilizations").json()["features"][0]
-    assert feature["geometry"]["coordinates"] == [
-        [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]
-    ]
+    assert feature["geometry"] is None
 
 
-# ── Historical routes, and the two `/api/trade-routes` registrations ─────────
+# ── Historical routes and trade routes ───────────────────────────────────────
 
 MIGRATION_HEADER = (
     "id\tname\troute_type\twaypoints\tstart_date\tend_date\tpeoples\t"
@@ -379,23 +377,6 @@ def test_map_routes_echoes_the_raw_bbox_and_culls_nothing(
     assert "total" not in body["metadata"]
 
 
-def test_trade_routes_reads_migration_routes_not_trade_routes(
-    unbuilt_client: TestClient, routes: Path
-) -> None:
-    """`routes.ts` registers `GET /api/trade-routes` twice; the first wins.
-
-    The winning registration is the GeoJSON view over `migration-routes.tsv`
-    filtered to `routeTypes: ["trade"]` — so this route answers a
-    FeatureCollection with a `count`, and `trade-routes.tsv` (which is not even
-    seeded here) is never opened.
-    """
-    body = unbuilt_client.get("/api/trade-routes").json()
-    assert body["type"] == "FeatureCollection"
-    assert ids(body["features"]) == ["silk"]
-    assert body["count"] == 1
-    assert "routes" not in body
-
-
 TRADE_ROUTE_HEADER = (
     "id\tname\troute_type\twaypoints\tstart_date\tend_date\ttraded_goods\t"
     "key_cities\tcontrolling_powers\tassociated_languages\tdescription\t"
@@ -403,10 +384,10 @@ TRADE_ROUTE_HEADER = (
 )
 
 
-def test_the_trade_route_id_route_reads_the_file_the_list_ignores(
+def test_the_trade_route_list_and_detail_read_trade_routes_tsv(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:
-    """Two halves of one client-visible resource, over two different files."""
+    """The list once served the ten "trade" rows of `migration-routes.tsv`."""
     write(
         corpus,
         "trade-routes.tsv",
@@ -414,7 +395,10 @@ def test_the_trade_route_id_route_reads_the_file_the_list_ignores(
         'incense\tIncense Route\tcaravan\t{}\t-700\t200\t["myrrh"]\t[]\t[]\t[]\t'
         "Arabia to Levant.\thigh",
     )
+    body = unbuilt_client.get("/api/trade-routes").json()
+    assert body["count"] == 1
     found = unbuilt_client.get("/api/trade-routes/incense").json()
+    assert body["routes"] == [found]
     assert found["name"] == "Incense Route"
     assert found["tradedGoods"] == ["myrrh"]
     missing = unbuilt_client.get("/api/trade-routes/nope")
@@ -591,14 +575,15 @@ def test_the_language_filter_selects_nothing_because_the_column_is_absent(
     assert body["cultures"] == []
 
 
-def test_the_map_layer_wraps_the_same_flat_records_as_a_feature_collection(
+def test_the_culture_map_layer_is_geojson(
     unbuilt_client: TestClient, cultures: Path
 ) -> None:
-    """They are not GeoJSON features and the envelope says they are anyway."""
+    """It once sent flat records, and the client crashed on the first one."""
     body = unbuilt_client.get("/api/map/archaeological-cultures").json()
     assert body["type"] == "FeatureCollection"
-    assert body["features"][0]["coordinates"] == {"lat": 47, "lng": 40}
-    assert "geometry" not in body["features"][0]
+    yamnaya = body["features"][0]
+    assert yamnaya["geometry"] == {"type": "Point", "coordinates": [40, 47]}
+    assert yamnaya["properties"]["timePeriod"]["start"] == -3300
 
 
 def test_the_map_layer_uses_camel_case_where_the_flat_group_uses_snake(

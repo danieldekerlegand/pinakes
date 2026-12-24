@@ -14,38 +14,29 @@ import {
   Users,
 } from "lucide-react";
 
-interface Settlement {
+/** The fields of `/api/settlements` and `/api/empires-timeline` that this panel reads. */
+export interface Settlement {
   id: string;
   name: string;
-  alternate_names: string;
   latitude: number;
   longitude: number;
   type: string;
-  culture_id: string;
-  civilization_id: string;
-  founded_year: number;
-  abandoned_year: number | null;
-  peak_population: number;
-  notable_features: string;
-  associated_languages: string;
-  modern_name: string;
-  region: string;
+  civilizationId: string;
+  foundedYear: number | null;
+  abandonedYear: number | null;
+  peakPopulation: number | null;
+  notableFeatures: string[];
+  associatedLanguages: string[];
+  modernName: string;
 }
 
-interface EmpireEvent {
+export interface EmpireEvent {
   id: string;
-  empire_id: string;
-  empire_name: string;
+  empireId: string;
+  empireName: string;
   year: number;
-  event_type: string;
-  territory_change: string;
-  capital: string;
-  population_estimate: number;
+  eventType: string;
   ruler: string;
-  government_type: string;
-  vassal_states: string;
-  rival_empires: string;
-  associated_language_ids: string;
   description: string;
 }
 
@@ -94,15 +85,6 @@ function formatYear(year: number | null): string {
   return `${year} CE`;
 }
 
-function parseJsonArray(val: string): string[] {
-  if (!val) return [];
-  try {
-    return JSON.parse(val);
-  } catch {
-    return [];
-  }
-}
-
 type ViewMode = "timeline" | "map" | "cards";
 type CivFilter = "all" | string;
 
@@ -145,15 +127,15 @@ export default function MesopotamiaCityStatesShowcase({
 
   const mesopotamianEvents = useMemo(
     () =>
-      allEvents.filter((e) => MESOPOTAMIAN_EMPIRE_IDS.includes(e.empire_id)),
+      allEvents.filter((e) => MESOPOTAMIAN_EMPIRE_IDS.includes(e.empireId)),
     [allEvents]
   );
 
   const empireGroups = useMemo(() => {
     const groups: Record<string, EmpireEvent[]> = {};
     mesopotamianEvents.forEach((e) => {
-      if (!groups[e.empire_id]) groups[e.empire_id] = [];
-      groups[e.empire_id].push(e);
+      if (!groups[e.empireId]) groups[e.empireId] = [];
+      groups[e.empireId].push(e);
     });
     // Sort groups by earliest event year
     return Object.entries(groups).sort(
@@ -164,7 +146,7 @@ export default function MesopotamiaCityStatesShowcase({
   const civilizationIds = useMemo(() => {
     const ids = new Set<string>();
     settlements.forEach((s) => {
-      if (s.civilization_id) ids.add(s.civilization_id);
+      if (s.civilizationId) ids.add(s.civilizationId);
     });
     return Array.from(ids).sort();
   }, [settlements]);
@@ -172,9 +154,9 @@ export default function MesopotamiaCityStatesShowcase({
   const filteredSettlements = useMemo(() => {
     let result = settlements;
     if (civFilter !== "all") {
-      result = result.filter((s) => s.civilization_id === civFilter);
+      result = result.filter((s) => s.civilizationId === civFilter);
     }
-    return result.sort((a, b) => (a.founded_year ?? 0) - (b.founded_year ?? 0));
+    return result.sort((a, b) => (a.foundedYear ?? 0) - (b.foundedYear ?? 0));
   }, [settlements, civFilter]);
 
   // Deduplicate settlements by name (keep the one with earlier founded_year)
@@ -182,12 +164,12 @@ export default function MesopotamiaCityStatesShowcase({
     const seen = new Map<string, Settlement>();
     filteredSettlements.forEach((s) => {
       const existing = seen.get(s.name);
-      if (!existing || (s.founded_year ?? 0) < (existing.founded_year ?? 0)) {
+      if (!existing || (s.foundedYear ?? 0) < (existing.foundedYear ?? 0)) {
         seen.set(s.name, s);
       }
     });
     return Array.from(seen.values()).sort(
-      (a, b) => (a.founded_year ?? 0) - (b.founded_year ?? 0)
+      (a, b) => (a.foundedYear ?? 0) - (b.foundedYear ?? 0)
     );
   }, [filteredSettlements]);
 
@@ -254,7 +236,7 @@ export default function MesopotamiaCityStatesShowcase({
               {civilizationIds.map((id) => (
                 <option key={id} value={id}>
                   {id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}{" "}
-                  ({settlements.filter((s) => s.civilization_id === id).length})
+                  ({settlements.filter((s) => s.civilizationId === id).length})
                 </option>
               ))}
             </select>
@@ -333,11 +315,11 @@ export default function MesopotamiaCityStatesShowcase({
               <div className="space-y-2">
                 {empireGroups.map(([empireId, events]) => {
                   const founding = events.find(
-                    (e) => e.event_type === "founding"
+                    (e) => e.eventType === "founding"
                   );
                   const end = events.find(
                     (e) =>
-                      e.event_type === "fall" || e.event_type === "collapse"
+                      e.eventType === "fall" || e.eventType === "collapse"
                   );
                   if (!founding) return null;
 
@@ -355,7 +337,7 @@ export default function MesopotamiaCityStatesShowcase({
                     <div key={empireId} className="relative">
                       <div className="flex items-center space-x-3">
                         <div className="w-40 text-xs text-gray-600 text-right flex-shrink-0 truncate">
-                          {founding.empire_name}
+                          {founding.empireName}
                         </div>
                         <div className="flex-1 relative h-7">
                           <div className="absolute inset-0 bg-gray-50 rounded" />
@@ -371,7 +353,7 @@ export default function MesopotamiaCityStatesShowcase({
                                 ? "2px solid #1e293b"
                                 : "none",
                             }}
-                            title={`${founding.empire_name}\n${formatYear(startYear)} – ${formatYear(endYear)}`}
+                            title={`${founding.empireName}\n${formatYear(startYear)} – ${formatYear(endYear)}`}
                             onClick={() =>
                               setSelectedEmpire(
                                 isSelected ? null : empireId
@@ -406,7 +388,7 @@ export default function MesopotamiaCityStatesShowcase({
                               </Badge>
                               <div>
                                 <span className="font-medium text-gray-800">
-                                  {event.event_type.replace(/_/g, " ")}
+                                  {event.eventType.replace(/_/g, " ")}
                                 </span>
                                 {event.ruler && (
                                   <span className="text-gray-500">
@@ -435,7 +417,7 @@ export default function MesopotamiaCityStatesShowcase({
               </h3>
               <div className="space-y-1">
                 {uniqueSettlements.slice(0, 30).map((s) => {
-                  const left = yearToPercent(s.founded_year ?? -3500);
+                  const left = yearToPercent(s.foundedYear ?? -3500);
                   const color =
                     SETTLEMENT_TYPE_COLORS[s.type] ?? "#6b7280";
 
@@ -452,7 +434,7 @@ export default function MesopotamiaCityStatesShowcase({
                             left: `${Math.max(0, Math.min(left, 98))}%`,
                             backgroundColor: color,
                           }}
-                          title={`${s.name} — founded ${formatYear(s.founded_year)}`}
+                          title={`${s.name} — founded ${formatYear(s.foundedYear)}`}
                           onClick={() =>
                             setExpandedSettlement(
                               expandedSettlement === s.id ? null : s.id
@@ -461,7 +443,7 @@ export default function MesopotamiaCityStatesShowcase({
                         />
                       </div>
                       <div className="w-24 text-xs text-gray-500 flex-shrink-0">
-                        {formatYear(s.founded_year)}
+                        {formatYear(s.foundedYear)}
                       </div>
                     </div>
                   );
@@ -530,30 +512,6 @@ export default function MesopotamiaCityStatesShowcase({
                     </button>
                   );
                 })}
-
-                {/* Rivers (simplified) */}
-                <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none"
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                >
-                  {/* Euphrates */}
-                  <path
-                    d="M 15,15 C 30,25 40,35 55,50 C 65,60 70,70 80,85"
-                    fill="none"
-                    stroke="#93c5fd"
-                    strokeWidth="0.8"
-                    opacity="0.6"
-                  />
-                  {/* Tigris */}
-                  <path
-                    d="M 35,10 C 45,20 50,35 60,50 C 65,60 72,72 82,85"
-                    fill="none"
-                    stroke="#93c5fd"
-                    strokeWidth="0.8"
-                    opacity="0.6"
-                  />
-                </svg>
               </div>
 
               {/* Legend */}
@@ -590,8 +548,8 @@ export default function MesopotamiaCityStatesShowcase({
               {uniqueSettlements.map((s) => {
                 const color =
                   SETTLEMENT_TYPE_COLORS[s.type] ?? "#6b7280";
-                const features = parseJsonArray(s.notable_features);
-                const languages = parseJsonArray(s.associated_languages);
+                const features = s.notableFeatures;
+                const languages = s.associatedLanguages;
                 const isExpanded = expandedSettlement === s.id;
 
                 return (
@@ -625,20 +583,20 @@ export default function MesopotamiaCityStatesShowcase({
                     <div className="mt-2 flex items-center space-x-4 text-xs text-gray-500">
                       <span className="flex items-center space-x-1">
                         <Clock className="h-3 w-3" />
-                        <span>{formatYear(s.founded_year)}</span>
+                        <span>{formatYear(s.foundedYear)}</span>
                       </span>
-                      {s.peak_population > 0 && (
+                      {s.peakPopulation !== null && s.peakPopulation > 0 && (
                         <span className="flex items-center space-x-1">
                           <Users className="h-3 w-3" />
                           <span>
-                            {s.peak_population.toLocaleString()}
+                            {s.peakPopulation.toLocaleString()}
                           </span>
                         </span>
                       )}
-                      {s.modern_name && (
+                      {s.modernName && (
                         <span className="flex items-center space-x-1">
                           <MapPin className="h-3 w-3" />
-                          <span>{s.modern_name}</span>
+                          <span>{s.modernName}</span>
                         </span>
                       )}
                     </div>
@@ -669,10 +627,10 @@ export default function MesopotamiaCityStatesShowcase({
                             {languages.join(", ")}
                           </div>
                         )}
-                        {s.civilization_id && (
+                        {s.civilizationId && (
                           <div className="text-xs text-gray-600">
                             <span className="font-medium">Civilization:</span>{" "}
-                            {s.civilization_id.replace(/-/g, " ")}
+                            {s.civilizationId.replace(/-/g, " ")}
                           </div>
                         )}
                       </div>
@@ -707,8 +665,8 @@ function SettlementDetail({
 }) {
   if (!settlement) return null;
 
-  const features = parseJsonArray(settlement.notable_features);
-  const languages = parseJsonArray(settlement.associated_languages);
+  const features = settlement.notableFeatures;
+  const languages = settlement.associatedLanguages;
 
   return (
     <Card className="p-4 border-violet-200" data-testid="settlement-detail">
@@ -724,19 +682,19 @@ function SettlementDetail({
             <strong>Type:</strong> {settlement.type.replace(/-/g, " ")}
           </span>
           <span>
-            <strong>Founded:</strong> {formatYear(settlement.founded_year)}
+            <strong>Founded:</strong> {formatYear(settlement.foundedYear)}
           </span>
-          {settlement.abandoned_year && (
+          {settlement.abandonedYear && (
             <span>
               <strong>Abandoned:</strong>{" "}
-              {formatYear(settlement.abandoned_year)}
+              {formatYear(settlement.abandonedYear)}
             </span>
           )}
         </div>
-        {settlement.peak_population > 0 && (
+        {settlement.peakPopulation !== null && settlement.peakPopulation > 0 && (
           <div>
             <strong>Peak Population:</strong>{" "}
-            {settlement.peak_population.toLocaleString()}
+            {settlement.peakPopulation.toLocaleString()}
           </div>
         )}
         {features.length > 0 && (
@@ -756,9 +714,9 @@ function SettlementDetail({
             <strong>Languages:</strong> {languages.join(", ")}
           </div>
         )}
-        {settlement.modern_name && (
+        {settlement.modernName && (
           <div>
-            <strong>Modern Name:</strong> {settlement.modern_name}
+            <strong>Modern Name:</strong> {settlement.modernName}
           </div>
         )}
       </div>

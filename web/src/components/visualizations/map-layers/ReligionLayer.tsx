@@ -9,7 +9,7 @@ export interface ReligionFeature {
   nativeName: string;
   religionType: string;
   originRegion: string;
-  coordinates: { lat: number; lng: number };
+  coordinates: { lat: number; lng: number } | null;
   timeOrigin: number | null;
   timeEnd: number | null;
   sacredTexts: string[];
@@ -55,6 +55,7 @@ export function ReligionLayer({
   return (
     <>
       {religions.map((religion) => {
+        if (!religion.coordinates) return null;
         const { lat, lng } = religion.coordinates;
         const isSelected = selectedReligionId === religion.id;
         const color = getReligionColor(religion.religionType);
