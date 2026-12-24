@@ -2,10 +2,8 @@ import { describe, it, expect } from 'vitest';
 import type { Feature, Polygon, MultiPolygon, Point, LineString } from 'geojson';
 import {
   featureBounds,
-  extractCoordinates,
   boundsOverlap,
   cullToViewport,
-  simplifyRing,
   toleranceForZoom,
   simplifyFeature,
   TileCache,
@@ -54,38 +52,6 @@ function makeMultiPolygonFeature(coords: number[][][][]): Feature<MultiPolygon> 
 // A simple square polygon [0,0] -> [10,10]
 const squareRing = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
 const squareFeature = makePolygonFeature([squareRing]);
-
-// ---------------------------------------------------------------------------
-// extractCoordinates
-// ---------------------------------------------------------------------------
-
-describe('extractCoordinates', () => {
-  it('extracts from Point', () => {
-    const coords = extractCoordinates(makePointFeature(5, 10));
-    expect(coords).toEqual([[5, 10]]);
-  });
-
-  it('extracts from LineString', () => {
-    const coords = extractCoordinates(makeLineFeature([[0, 0], [1, 1], [2, 2]]));
-    expect(coords).toEqual([[0, 0], [1, 1], [2, 2]]);
-  });
-
-  it('extracts from Polygon', () => {
-    const coords = extractCoordinates(squareFeature);
-    expect(coords).toEqual(squareRing);
-  });
-
-  it('extracts from MultiPolygon', () => {
-    const mp = makeMultiPolygonFeature([[squareRing]]);
-    const coords = extractCoordinates(mp);
-    expect(coords).toEqual(squareRing);
-  });
-
-  it('returns empty for null geometry', () => {
-    const f = { type: 'Feature' as const, properties: {}, geometry: null as any };
-    expect(extractCoordinates(f)).toEqual([]);
-  });
-});
 
 // ---------------------------------------------------------------------------
 // featureBounds
@@ -172,46 +138,6 @@ describe('cullToViewport', () => {
 });
 
 // ---------------------------------------------------------------------------
-// simplifyRing
-// ---------------------------------------------------------------------------
-
-describe('simplifyRing', () => {
-  it('preserves rings with 3 or fewer points', () => {
-    const ring = [[0, 0], [1, 1], [0, 0]];
-    expect(simplifyRing(ring, 0.5)).toEqual(ring);
-  });
-
-  it('simplifies a detailed ring', () => {
-    // Create a zigzag ring with small perturbations
-    const ring: number[][] = [];
-    for (let i = 0; i <= 20; i++) {
-      ring.push([i, i % 2 === 0 ? 0 : 0.01]); // tiny zigzag
-    }
-    ring.push([0, 0]); // close ring
-
-    const simplified = simplifyRing(ring, 0.1);
-    // Should be significantly fewer points
-    expect(simplified.length).toBeLessThan(ring.length);
-    expect(simplified.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('keeps endpoints', () => {
-    const ring = [[0, 0], [5, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
-    const simplified = simplifyRing(ring, 0.1);
-    expect(simplified[0]).toEqual([0, 0]);
-  });
-
-  it('ensures ring closure', () => {
-    const ring = [[0, 0], [5, 5], [10, 0], [5, -5], [0, 0]];
-    const simplified = simplifyRing(ring, 0.001);
-    const first = simplified[0];
-    const last = simplified[simplified.length - 1];
-    expect(first[0]).toBe(last[0]);
-    expect(first[1]).toBe(last[1]);
-  });
-});
-
-// ---------------------------------------------------------------------------
 // toleranceForZoom
 // ---------------------------------------------------------------------------
 
@@ -257,6 +183,12 @@ describe('simplifyFeature', () => {
     const simplified = simplifyFeature(detailed, 2);
     const simplifiedRing = simplified.geometry.coordinates[0];
     expect(simplifiedRing.length).toBeLessThan(ring.length);
+  });
+
+  it('keeps every ring closed', () => {
+    const [ring] = simplifyFeature(squareFeature, 2).geometry.coordinates;
+    expect(ring[0]).toEqual(ring[ring.length - 1]);
+    expect(ring.length).toBeGreaterThanOrEqual(4);
   });
 
   it('handles MultiPolygon', () => {

@@ -16,6 +16,7 @@
  * these layers; all decision logic lives here.
  */
 
+import { bearing, bearingToAzimuth } from '@turf/turf';
 import { centroidFromGeometry } from '@/lib/visualization/density-heatmap-utils';
 import { haversineDistance } from '@/lib/visualization/terrain-route-utils';
 import type { TimePeriod } from '@/lib/visualization/geospatial-types';
@@ -145,14 +146,7 @@ const DEFAULT_MAX_LAYERS = 12;
  * Initial compass bearing from point A to point B, degrees clockwise from north.
  */
 export function bearingBetween(from: UserLocation, to: UserLocation): number {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const φ1 = toRad(from.lat);
-  const φ2 = toRad(to.lat);
-  const Δλ = toRad(to.lng - from.lng);
-  const y = Math.sin(Δλ) * Math.cos(φ2);
-  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
-  const θ = Math.atan2(y, x);
-  return ((θ * 180) / Math.PI + 360) % 360;
+  return bearingToAzimuth(bearing([from.lng, from.lat], [to.lng, to.lat]));
 }
 
 function readTimePeriod(props: Record<string, unknown> | null | undefined): TimePeriod {

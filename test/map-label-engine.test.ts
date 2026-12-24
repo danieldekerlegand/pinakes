@@ -8,7 +8,6 @@ import {
   placeLabels,
   placeRegionLabels,
   type RegionLabel,
-  polygonCentroid,
   LABEL_PRIORITY,
   SETTLEMENT_RANK_BOOST,
   ZOOM_THRESHOLDS,
@@ -226,21 +225,6 @@ describe('placeRegionLabels', () => {
     const [{ path }] = placeRegionLabels([region('CREE', { outline })]);
     const numbers = path.match(/-?[\d.]+/g)!.map(Number);
     expect(numbers[4]).toBeGreaterThan(numbers[0]);
-  });
-});
-
-describe('polygonCentroid', () => {
-  it('computes centroid of a square', () => {
-    const ring: [number, number][] = [
-      [0, 0], [10, 0], [10, 10], [0, 10],
-    ];
-    const [cx, cy] = polygonCentroid(ring);
-    expect(cx).toBe(5);
-    expect(cy).toBe(5);
-  });
-
-  it('returns [0,0] for empty ring', () => {
-    expect(polygonCentroid([])).toEqual([0, 0]);
   });
 });
 

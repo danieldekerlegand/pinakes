@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T21:37:12+00:00",
+  "updated": "2026-12-24T21:50:15+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -545,33 +545,37 @@
       "wave": 3,
       "id": "licence-unknown",
       "title": "Curate the 131k unknown-licence rows (121k are words.tsv)",
-      "status": "todo",
+      "status": "blocked",
       "category": "unblock",
-      "source": "corpus-tier-report.json"
+      "source": "corpus-tier-report.json",
+      "note": "Waits on op-wikibase-ops: a licence is part of the record, so it is written in Wikibase. 121,632 of the rows are words.tsv, which docs/archive/MIGRATION_SUMMARY.md says was the NorthEuraLex 0.9 forms file, so one check of that release's licence settles most of it."
     },
     {
       "wave": 3,
       "id": "lineage-endpoints",
       "title": "Resolve 83 of 95 unresolved lineage-DAG endpoints",
-      "status": "todo",
+      "status": "blocked",
       "category": "unblock",
-      "source": "cross-domain-lineage-coverage.json"
+      "source": "cross-domain-lineage-coverage.json",
+      "note": "Waits on op-wikibase-ops. 83 endpoints name proto-languages and states with no record, such as proto_germanic and shang_dynasty. They need records or an agreed match to existing families, both of which are corpus edits."
     },
     {
       "wave": 3,
       "id": "dead-routes",
       "title": "Decide on 98 uncalled API routes and 37 test-only modules",
-      "status": "todo",
+      "status": "decision",
       "category": "unblock",
-      "source": "dead-code-undecidable-us3.md"
+      "source": "dead-code-undecidable-us3.md",
+      "note": "Which of the 98 routes with no caller here are used from outside? Recommended: keep the routes, since the frozen API lists them, and delete the modules only tests import."
     },
     {
       "wave": 4,
       "id": "replace-geo-turf",
       "title": "Swap 2,209 lines of hand-rolled geometry for turf/d3",
-      "status": "todo",
+      "status": "in-progress",
       "category": "replace",
-      "source": "rosetta DECISIONS"
+      "source": "rosetta DECISIONS",
+      "note": "Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes."
     },
     {
       "wave": 4,
@@ -1365,9 +1369,10 @@
       "wave": 3,
       "id": "fix-ocean-predictions",
       "title": "Undiscovered-site predictions fall in open ocean on sea crossings",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "browser survey"
+      "source": "browser survey",
+      "note": "Done when: no predicted site lies in open sea, judged by the published language ranges, and tests hold it."
     }
   ],
   "loops": [

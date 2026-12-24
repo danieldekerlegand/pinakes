@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
+from pinakes_contracts import contracts_dir
 
 from pinakes.analytics import hypothesis
 from pinakes.analytics.anomaly import CultureNode, NodeFeature
@@ -584,3 +585,21 @@ def test_an_absent_corpus_is_an_empty_generation_not_a_500(
     assert payload["ancestorHypotheses"] == []
     assert payload["sitePredictions"] == []
     assert payload["stats"]["knownSites"] == 0
+
+
+def test_a_site_is_not_predicted_at_sea() -> None:
+    for lat, lng in [(23.0, 5.0), (62.0, 100.0), (-25.0, 134.0), (19.6, -155.5)]:
+        assert hypothesis.is_land(lat, lng), (lat, lng)
+    for lat, lng in [(0.0, -140.0), (30.0, -40.0), (0.0, 220.0), (0.0, -40.0)]:
+        assert not hypothesis.is_land(lat, lng), (lat, lng)
+    assert hypothesis.is_land(-90.0, 180.0)
+    assert not hypothesis.is_land(90.0, -180.0)
+
+    lexicons = contracts_dir().parent / "data" / "source" / "lexicons"
+    found = hypothesis.predict_site_regions(
+        hypothesis.load_corridors(lexicons), hypothesis.load_known_sites(lexicons)
+    )
+    assert found
+    assert all(
+        hypothesis.is_land(p["center"]["lat"], p["center"]["lng"]) for p in found
+    )

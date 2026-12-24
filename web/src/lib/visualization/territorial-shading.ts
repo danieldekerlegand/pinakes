@@ -8,50 +8,16 @@
  * - striped: vertical stripe pattern (overlapping claims)
  */
 
+import { mean, polygonCentroid as d3PolygonCentroid } from 'd3';
 import type { Position } from 'geojson';
 
 export type TerritorialFillType = 'solid' | 'gradient' | 'hatched' | 'striped';
 
-/**
- * Compute the centroid of a polygon ring.
- * Uses the signed-area weighted centroid formula for accuracy.
- */
+/** The centre of a ring by area, or the mean of its points when it has no area. */
 export function polygonCentroid(ring: Position[]): Position {
-  const pts =
-    ring.length > 1 &&
-    ring[0][0] === ring[ring.length - 1][0] &&
-    ring[0][1] === ring[ring.length - 1][1]
-      ? ring.slice(0, -1)
-      : ring;
-
-  const n = pts.length;
-  if (n === 0) return [0, 0];
-  if (n === 1) return [pts[0][0], pts[0][1]];
-  if (n === 2) return [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
-
-  let area = 0;
-  let cx = 0;
-  let cy = 0;
-
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    const cross = pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1];
-    area += cross;
-    cx += (pts[i][0] + pts[j][0]) * cross;
-    cy += (pts[i][1] + pts[j][1]) * cross;
-  }
-
-  area /= 2;
-  if (Math.abs(area) < 1e-10) {
-    // Degenerate polygon — fall back to arithmetic mean
-    const sx = pts.reduce((s, p) => s + p[0], 0);
-    const sy = pts.reduce((s, p) => s + p[1], 0);
-    return [sx / n, sy / n];
-  }
-
-  cx /= 6 * area;
-  cy /= 6 * area;
-  return [cx, cy];
+  if (ring.length === 0) return [0, 0];
+  const centre = d3PolygonCentroid(ring as [number, number][]);
+  return centre.every(Number.isFinite) ? centre : [mean(ring, (p) => p[0])!, mean(ring, (p) => p[1])!];
 }
 
 /**

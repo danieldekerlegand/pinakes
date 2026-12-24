@@ -244,16 +244,6 @@ function longestAxis(outline: { x: number; y: number }[]) {
   return { center, angle, reach: distance(far) };
 }
 
-/**
- * Compute the centroid of a polygon ring ([lng, lat] pairs).
- */
-export function polygonCentroid(ring: [number, number][]): [number, number] {
-  if (ring.length === 0) return [0, 0];
-  const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length;
-  const cy = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-  return [cx, cy];
-}
-
 // ---------------------------------------------------------------------------
 // Pipeline: full label placement pass
 // ---------------------------------------------------------------------------

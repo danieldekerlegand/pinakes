@@ -67,6 +67,9 @@ pinakes-engine = { workspace = true }
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"pinakes.analytics" = ["*.txt"]
+
 [tool.mypy]
 python_version = "3.11"
 strict = true

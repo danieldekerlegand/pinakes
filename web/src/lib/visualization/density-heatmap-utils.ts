@@ -6,6 +6,9 @@
  * any combination of active layers.
  */
 
+import { centroid } from '@turf/turf';
+import type { Geometry } from 'geojson';
+
 // ---------------------------------------------------------------------------
 // Core types
 // ---------------------------------------------------------------------------
@@ -66,51 +69,16 @@ export interface PointWithCoords {
   lng: number;
 }
 
-/**
- * Extract centroid from a GeoJSON geometry.
- * Supports Point, Polygon, and MultiPolygon.
- */
+/** The middle of a point or an area, or null for anything else. */
 export function centroidFromGeometry(
   geometry: { type: string; coordinates: any },
 ): { lat: number; lng: number } | null {
-  if (!geometry || !geometry.coordinates) return null;
-
-  switch (geometry.type) {
-    case 'Point': {
-      const [lng, lat] = geometry.coordinates as [number, number];
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-      return { lat, lng };
-    }
-    case 'Polygon': {
-      const ring = (geometry.coordinates as number[][][])[0];
-      if (!ring || ring.length === 0) return null;
-      let sumLat = 0;
-      let sumLng = 0;
-      for (const [lng, lat] of ring) {
-        sumLat += lat;
-        sumLng += lng;
-      }
-      return { lat: sumLat / ring.length, lng: sumLng / ring.length };
-    }
-    case 'MultiPolygon': {
-      const polys = geometry.coordinates as number[][][][];
-      let sumLat = 0;
-      let sumLng = 0;
-      let count = 0;
-      for (const poly of polys) {
-        const ring = poly[0];
-        if (!ring) continue;
-        for (const [lng, lat] of ring) {
-          sumLat += lat;
-          sumLng += lng;
-          count++;
-        }
-      }
-      if (count === 0) return null;
-      return { lat: sumLat / count, lng: sumLng / count };
-    }
-    default:
-      return null;
+  if (!geometry || !['Point', 'Polygon', 'MultiPolygon'].includes(geometry.type)) return null;
+  try {
+    const [lng, lat] = centroid(geometry as Geometry).geometry.coordinates;
+    return { lat, lng };
+  } catch {
+    return null; // no coordinates, or some that are not numbers
   }
 }
 

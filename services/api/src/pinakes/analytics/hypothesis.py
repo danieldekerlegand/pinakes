@@ -36,6 +36,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -428,6 +429,8 @@ def predict_site_regions(
 ) -> list[dict[str, Any]]:
     """Scan corridor samples for points far from any known site.
 
+    A point at sea is passed over: nobody settled the middle of a crossing.
+
     A surviving gap becomes a predicted region whose uncertainty radius scales
     with the gap. Near-identical centers collapse into one ~1° cell, so a single
     long empty corridor yields a lead rather than a stream of them.
@@ -447,6 +450,8 @@ def predict_site_regions(
             if cell in seen_cells:
                 continue
             seen_cells.add(cell)
+            if not is_land(point["lat"], point["lng"]):
+                continue
 
             uncertainty = js_round(_clamp(gap * 0.5, 50, max_uncertainty_km))
             # A bigger gap on a documented corridor is a stronger lead, but an
@@ -633,6 +638,22 @@ def load_corridors(lexicons: Path) -> list[Corridor]:
             )
         )
     return corridors
+
+
+def is_land(lat: float, lng: float) -> bool:
+    """Whether the 1° square holding a point has any land, on Natural Earth's coastline.
+
+    `land-grid.txt` has a line for each degree of latitude from 90° N and a character
+    for each degree of longitude from 180° W. `scripts/gen-land-grid.ts` writes it.
+    """
+    row = min(max(math.floor(90 - lat), 0), 179)
+    return _land_grid()[row][math.floor(lng + 180) % 360] == "#"
+
+
+@lru_cache(maxsize=1)
+def _land_grid() -> list[str]:
+    path = Path(__file__).with_name("land-grid.txt")
+    return path.read_text(encoding="ascii").splitlines()
 
 
 def load_known_sites(lexicons: Path) -> list[dict[str, float]]:

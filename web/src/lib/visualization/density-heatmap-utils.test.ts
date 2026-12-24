@@ -74,7 +74,7 @@ describe('centroidFromGeometry', () => {
   it('computes centroid of a Polygon', () => {
     const result = centroidFromGeometry({
       type: 'Polygon',
-      coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]],
+      coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]],
     });
     expect(result).not.toBeNull();
     expect(result!.lat).toBe(5);
@@ -85,12 +85,12 @@ describe('centroidFromGeometry', () => {
     const result = centroidFromGeometry({
       type: 'MultiPolygon',
       coordinates: [
-        [[[0, 0], [2, 0], [2, 2], [0, 2]]],
-        [[[10, 10], [12, 10], [12, 12], [10, 12]]],
+        [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]],
+        [[[10, 10], [12, 10], [12, 12], [10, 12], [10, 10]]],
       ],
     });
     expect(result).not.toBeNull();
-    // Average of all 8 ring vertices
+    // Average of the 8 corners
     expect(result!.lat).toBeCloseTo(6);
     expect(result!.lng).toBeCloseTo(6);
   });

@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**17 of 78 items done** — 27 todo · 20 in-progress · 2 review · 4 decision owed · 6 blocked · 2 parked · 17 done. *Updated 2026-12-24 21:37.*
+**17 of 78 items done** — 22 todo · 22 in-progress · 2 review · 5 decision owed · 8 blocked · 2 parked · 17 done. *Updated 2026-12-24 21:50.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="17 of 78 items done">
 
@@ -28,7 +28,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 |---|---|---|---|---|---|---|
 | pinakes backlog and UI gauntlet | ▶ active | `fix-null-island` · critic round | 1 | claude-code · cloud session | 2026-12-24 18:16 | Critics' findings fixed: map layers, trade routes, missing languages, Mesopotamia page |
 
-**Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
+**Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules
 
 **Recently done:** `fix-hand-drawn-ranges` (2026-12-24) · `fix-civilization-dates` (2026-12-24) · `fix-enhanced-distance` (2026-12-24) · `fix-gemini-overwrite` (2026-12-24) · `fix-correlate-memory` (2026-12-24)
 
@@ -90,15 +90,15 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-ai-review-undecided` | Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included<br>*Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both.* | in-progress | fix | critic round 2026-12-24 |
 | 2 | `fix-map-labels` | Map labels are cut to fragments at the edge of their shape, such as LAINS CRE for Plains Cree<br>*Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it.* | in-progress | fix | critic round 2026-12-24 |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested<br>*Done when: every surface listed as unit-tested only has a browser test that checks content the service served, and the coverage page says so.* | in-progress | unblock | browser-verification-coverage.md |
-| 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |
-| 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints | todo | unblock | cross-domain-lineage-coverage.json |
-| 3 | `dead-routes` | Decide on 98 uncalled API routes and 37 test-only modules | todo | unblock | dead-code-undecidable-us3.md |
+| 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv)<br>*Waits on op-wikibase-ops: a licence is part of the record, so it is written in Wikibase. 121,632 of the rows are words.tsv, which docs/archive/MIGRATION_SUMMARY.md says was the NorthEuraLex 0.9 forms file, so one check of that release's licence settles most of it.* | blocked | unblock | corpus-tier-report.json |
+| 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints<br>*Waits on op-wikibase-ops. 83 endpoints name proto-languages and states with no record, such as proto_germanic and shang_dynasty. They need records or an agreed match to existing families, both of which are corpus edits.* | blocked | unblock | cross-domain-lineage-coverage.json |
+| 3 | `dead-routes` | Decide on 98 uncalled API routes and 37 test-only modules<br>*Which of the 98 routes with no caller here are used from outside? Recommended: keep the routes, since the frozen API lists them, and delete the modules only tests import.* | decision | unblock | dead-code-undecidable-us3.md |
 | 3 | `fix-map-unmount` | The map disappears behind a spinner each time a layer loads<br>*Done when: a layer that loads or refetches never takes the map off the page, the view keeps its place, and a browser test holds it.* · rounds 7 → 9 → 5 | in-progress | fix | found by pinakes-main |
 | 3 | `fix-data-overview-coverage` | Data Overview says no language has dates or a script<br>*Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it.* | in-progress | fix | browser survey |
 | 3 | `fix-endangered-share` | Endangered dashboard: 58% leaves out 7,599 languages of unknown status<br>*Done when: the share says how many languages it covers and how many have no recorded status.* | in-progress | fix | browser survey |
 | 3 | `fix-survey-displays` | Mesopotamia founding dates bunch up, hypotheses map opens on empty sea, profile report prints ids<br>*Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three.* | in-progress | fix | browser survey |
-| 3 | `fix-ocean-predictions` | Undiscovered-site predictions fall in open ocean on sea crossings | todo | fix | browser survey |
-| 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3 | todo | replace | rosetta DECISIONS |
+| 3 | `fix-ocean-predictions` | Undiscovered-site predictions fall in open ocean on sea crossings<br>*Done when: no predicted site lies in open sea, judged by the published language ranges, and tests hold it.* | in-progress | fix | browser survey |
+| 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3<br>*Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan | todo | replace | rosetta DECISIONS |
 | 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client | todo | replace | rosetta DECISIONS |
 | 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals | todo | replace | rosetta DECISIONS |

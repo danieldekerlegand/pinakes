@@ -15,8 +15,8 @@ import {
   computePriority,
   minZoomForLabel,
   placeRegionLabels,
-  polygonCentroid,
 } from '../../../lib/visualization/map-label-engine';
+import { polygonCentroid } from '../../../lib/visualization/territorial-shading';
 import { VIS_TEXT_COLORS } from '../../../lib/visualization/color-theme';
 
 // ---------------------------------------------------------------------------
