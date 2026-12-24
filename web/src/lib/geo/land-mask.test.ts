@@ -19,6 +19,8 @@ describe('land mask', () => {
     ['Central Asia', 65, 45, true],
     ['Alaska', -150, 65, true],
     ['New Zealand', 175.5, -39, true],
+    ['Alaska, counted east past 180', 210, 65, true],
+    ['mid-Pacific, counted east past 180', 200, 0, false],
   ])('%s', async (_name, lng, lat, expected) => {
     const isLand = await loadLandMask();
     expect(isLand(lng, lat)).toBe(expected);

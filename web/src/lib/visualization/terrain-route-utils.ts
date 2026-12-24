@@ -53,18 +53,33 @@ const mercatorY = (lat: number) => Math.asinh(Math.tan((lat * Math.PI) / 180));
 const inverseMercatorY = (y: number) => (Math.atan(Math.sinh(y)) * 180) / Math.PI;
 
 /**
- * Points along a route at most `spacingKm` apart, keeping every waypoint. Interpolated
+ * Longitudes that carry on past 180 instead of jumping to -180, so that each leg goes
+ * the short way round. Drawn and measured as given, a Pacific leg would cross the whole
+ * map the wrong way.
+ */
+export function unwrapRoute(coordinates: Position[]): LngLat[] {
+  const route: LngLat[] = [];
+  for (const [lng, lat] of coordinates) {
+    const prev = route[route.length - 1]?.[0] ?? lng;
+    route.push([lng - 360 * Math.round((lng - prev) / 360), lat]);
+  }
+  return route;
+}
+
+/**
+ * Points along a route about `spacingKm` apart, keeping every waypoint. Interpolated
  * in Web Mercator, where the map draws each leg as a straight line, so the points sit
  * on the line the reader sees.
  */
 export function densifyRoute(coordinates: Position[], spacingKm: number): PathPoint[] {
   if (coordinates.length === 0) return [];
-  const [lng0, lat0] = coordinates[0];
+  const route = unwrapRoute(coordinates);
+  const [lng0, lat0] = route[0];
   const path: PathPoint[] = [{ lng: lng0, lat: lat0, distance: 0 }];
 
-  for (let i = 1; i < coordinates.length; i++) {
-    const [aLng, aLat] = coordinates[i - 1];
-    const [bLng, bLat] = coordinates[i];
+  for (let i = 1; i < route.length; i++) {
+    const [aLng, aLat] = route[i - 1];
+    const [bLng, bLat] = route[i];
     const steps = Math.max(1, Math.ceil(haversineDistance(aLat, aLng, bLat, bLng) / spacingKm));
     const [aY, bY] = [mercatorY(aLat), mercatorY(bLat)];
     for (let s = 1; s <= steps; s++) {

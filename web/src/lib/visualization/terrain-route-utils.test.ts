@@ -43,6 +43,14 @@ describe('densifyRoute', () => {
     expect(mid.lat).toBeCloseTo(35.3, 0);
   });
 
+  it('crosses the antimeridian the short way', () => {
+    for (const route of [[[175, -20], [-175, -15]], [[-175, -15], [175, -20]]]) {
+      const path = densifyRoute(route, 100);
+      expect(path.at(-1)!.distance).toBeCloseTo(haversineDistance(-20, 175, -15, -175), -1);
+      expect(path.every((p) => Math.abs(p.lng) >= 175 && Math.abs(p.lng) <= 185)).toBe(true);
+    }
+  });
+
   it('handles an empty route', () => {
     expect(densifyRoute([], 100)).toEqual([]);
   });

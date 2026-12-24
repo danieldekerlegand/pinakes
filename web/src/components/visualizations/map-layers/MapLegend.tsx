@@ -3,7 +3,19 @@ import { Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { Card } from '../../ui/card';
 import { Button } from '../../ui/button';
 import type { LayerConfig } from '../../../lib/visualization/geospatial-types';
+import { ROUTE_TYPE_COLORS } from '../../../lib/visualization/color-theme';
 import { MapIconLegend } from './MapIcons';
+
+function LineKey({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <svg width="20" height="12" className="flex-shrink-0" aria-hidden="true">
+        <line x1="0" y1="6" x2="20" y2="6" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '5 3' : undefined} />
+      </svg>
+      <span className="text-xs text-gray-600">{label}</span>
+    </div>
+  );
+}
 
 interface MapLegendProps {
   layerConfigs: Map<string, LayerConfig>;
@@ -97,27 +109,15 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                 {/* Historical Routes */}
                 {layer.type === 'routes' && (
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="12" className="flex-shrink-0">
-                        <line x1="0" y1="6" x2="16" y2="6" stroke="#22c55e" strokeWidth="2" />
-                        <polygon points="13,3 16,6 13,9" fill="#22c55e" />
-                      </svg>
-                      <span className="text-xs text-gray-600">Trade Route</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="12" className="flex-shrink-0">
-                        <line x1="0" y1="6" x2="16" y2="6" stroke="#3b82f6" strokeWidth="2" strokeDasharray="2,2" />
-                        <polygon points="13,3 16,6 13,9" fill="#3b82f6" />
-                      </svg>
-                      <span className="text-xs text-gray-600">Migration Route</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="12" className="flex-shrink-0">
-                        <line x1="0" y1="6" x2="16" y2="6" stroke="#ef4444" strokeWidth="2" />
-                        <polygon points="13,3 16,6 13,9" fill="#ef4444" />
-                      </svg>
-                      <span className="text-xs text-gray-600">Conquest Route</span>
-                    </div>
+                    {Object.entries(ROUTE_TYPE_COLORS).map(([type, color]) => (
+                      <LineKey
+                        key={type}
+                        color={color}
+                        label={type === 'unknown' ? 'Other' : type[0].toUpperCase() + type.slice(1)}
+                      />
+                    ))}
+                    <LineKey color="#6b7280" label="Over land" />
+                    <LineKey color="#6b7280" label="Over water" dashed />
                   </div>
                 )}
 

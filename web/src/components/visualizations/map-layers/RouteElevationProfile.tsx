@@ -27,6 +27,8 @@ export function RouteElevationProfile({
     queryFn: () => buildElevationProfile(coordinates, isLand, sampleElevations),
     staleTime: Infinity,
     retry: 1,
+    // Offline, fail and say so instead of waiting for a connection.
+    networkMode: 'always',
   });
 
   return (
@@ -41,6 +43,15 @@ export function RouteElevationProfile({
       ) : (
         profile && <ProfileChart profile={profile} color={color} />
       )}
+      <p className="!my-1 text-[10px] leading-snug text-gray-500">
+        {profile && (
+          <>
+            Sampled every {Math.max(1, Math.round(profile.sampleSpacing))} km over{' '}
+            {Math.round(profile.totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}.{' '}
+          </>
+        )}
+        Coastline: {LAND_MASK_SOURCE}.
+      </p>
     </figure>
   );
 }
@@ -52,7 +63,7 @@ const metres = (m: number) => `${Math.round(m).toLocaleString('en')} m`;
 
 export function ProfileChart({ profile, color }: { profile: ElevationProfile; color: string }) {
   const gradientId = useId();
-  const { points, minElevation, maxElevation, totalDistance, sampleSpacing } = profile;
+  const { points, minElevation, maxElevation, totalDistance } = profile;
 
   // Sea level is always in frame, so a plateau reads as high rather than as flat.
   const floor = Math.min(0, minElevation);
@@ -82,11 +93,6 @@ export function ProfileChart({ profile, color }: { profile: ElevationProfile; co
         <span>Lowest {metres(minElevation)}</span>
         <span>Highest {metres(maxElevation)}</span>
       </div>
-      <p className="!my-1 text-[10px] leading-snug text-gray-500">
-        Sampled every {Math.max(1, Math.round(sampleSpacing))} km over{' '}
-        {Math.round(totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}. Coastline:{' '}
-        {LAND_MASK_SOURCE}.
-      </p>
     </>
   );
 }

@@ -31,15 +31,23 @@ export function createLandMask(topology: Topology): IsLand {
       return polygon;
     });
 
-  return (lng, lat) => polygons.some((p) => turf.booleanPointInPolygon([lng, lat], p));
+  return (lng, lat) => {
+    // A line drawn across the antimeridian carries on past 180; the coastline does not.
+    const wrapped = lng >= -180 && lng <= 180 ? lng : ((((lng + 180) % 360) + 360) % 360) - 180;
+    return polygons.some((p) => turf.booleanPointInPolygon([wrapped, lat], p));
+  };
 }
 
 let mask: Promise<IsLand> | undefined;
 
 /** Loads the coastline on first use; it is not part of the main bundle. */
 export function loadLandMask(): Promise<IsLand> {
-  mask ??= import('world-atlas/land-110m.json').then((m) =>
-    createLandMask(m.default as unknown as Topology),
+  mask ??= import('world-atlas/land-110m.json').then(
+    (m) => createLandMask(m.default as unknown as Topology),
+    (error) => {
+      mask = undefined; // so the next caller tries again
+      throw error;
+    },
   );
   return mask;
 }

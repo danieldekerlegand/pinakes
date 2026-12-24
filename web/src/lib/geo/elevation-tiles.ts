@@ -7,7 +7,7 @@
 export const TERRARIUM_TILE_URL =
   'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
-export const ELEVATION_SOURCE = 'Terrain Tiles (SRTM, GMTED2010, ETOPO1)';
+export const ELEVATION_SOURCE = 'Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1)';
 
 const TILE_SIZE = 256;
 const MAX_ZOOM = 7;

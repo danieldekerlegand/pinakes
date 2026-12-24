@@ -5,9 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { HistoricalRouteFeature } from '../../../lib/visualization/geospatial-types';
 import { ROUTE_TYPE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { loadLandMask, type IsLand } from '../../../lib/geo/land-mask';
+import { LAND_MASK_SOURCE, loadLandMask, type IsLand } from '../../../lib/geo/land-mask';
 import {
   splitRouteByTerrain,
+  unwrapRoute,
   routeTerrain,
   describeTerrain,
   getTerrainStyle,
@@ -97,10 +98,12 @@ export function RoutesLayer({
 
   // Until the coastline has loaded (or if it cannot be), routes are drawn plainly and
   // nothing is said about what they cross.
-  const { data: isLand } = useQuery({
+  const { data: isLand, isError: coastlineFailed } = useQuery({
     queryKey: ['land-mask'],
     queryFn: async () => ({ test: await loadLandMask() }),
     staleTime: Infinity,
+    // Offline, fail and say so instead of waiting for a connection.
+    networkMode: 'always',
     select: (mask) => mask.test,
   });
 
@@ -131,7 +134,7 @@ export function RoutesLayer({
         const dimFactor = emphasis === 'dim' && !isSelected ? DIMMED_OPACITY_FACTOR : 1;
         const weightBonus = emphasis === 'highlight' && !isSelected ? HIGHLIGHT_WEIGHT_BONUS : 0;
         const pieces = segments ?? [
-          { coordinates: feature.geometry.coordinates, terrainType: 'land' as const, lengthKm: 0 },
+          { coordinates: unwrapRoute(feature.geometry.coordinates), terrainType: 'land' as const, lengthKm: 0 },
         ];
 
         return (
@@ -173,6 +176,7 @@ export function RoutesLayer({
                         feature={feature}
                         segments={segments}
                         isLand={isLand}
+                        coastlineFailed={coastlineFailed}
                         baseColor={baseColor}
                         onFeatureClick={onFeatureClick}
                       />
@@ -212,12 +216,14 @@ function RoutePopupContent({
   feature,
   segments,
   isLand,
+  coastlineFailed,
   baseColor,
   onFeatureClick,
 }: {
   feature: HistoricalRouteFeature;
   segments: RouteSegment[] | null;
   isLand: IsLand | undefined;
+  coastlineFailed: boolean;
   baseColor: string;
   onFeatureClick?: (id: string) => void;
 }) {
@@ -234,11 +240,19 @@ function RoutePopupContent({
           </Badge>
         </div>
 
-        {segments && (
+        {segments ? (
           <div className="flex justify-between">
             <span className="text-gray-600">Drawn line crosses:</span>
-            <span className="font-medium">{describeTerrain(segments)}</span>
+            <span className="font-medium" title={`Coastline: ${LAND_MASK_SOURCE}`}>
+              {describeTerrain(segments)}
+            </span>
           </div>
+        ) : (
+          coastlineFailed && (
+            <p className="!my-0 text-xs text-gray-500">
+              The coastline could not be loaded, so land, water and elevation are not shown.
+            </p>
+          )
         )}
 
         <div className="flex justify-between">

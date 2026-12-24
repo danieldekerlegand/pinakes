@@ -76,4 +76,11 @@ test.describe("route popup", () => {
     await expect(popup.getByText("Elevation data could not be loaded.")).toBeVisible();
     await expect(popup.getByText(/Highest/)).toHaveCount(0);
   });
+
+  test("says so when the coastline cannot be read", async ({ page }) => {
+    await page.route("**/land-110m*", (route) => route.abort());
+    const popup = await openSilkRoad(page);
+    await expect(popup.getByText(/The coastline could not be loaded/)).toBeVisible();
+    await expect(popup.getByText("Drawn line crosses:")).toHaveCount(0);
+  });
 });

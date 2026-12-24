@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T09:39:20+00:00",
+  "updated": "2026-12-24T09:43:24+00:00",
   "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
   "waves": [
     {
@@ -238,15 +238,25 @@
       "status": "in-progress",
       "category": "fix",
       "source": "terrain-route-utils.ts",
-      "note": "Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item."
+      "note": "Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.",
+      "rounds": [
+        {
+          "at": "2026-12-24T09:43:23+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Pacific routes went the long way round; coastline failure was silent; legend was wrong"
+        }
+      ]
     },
     {
       "wave": 2,
       "id": "fix-explore-placeholders",
       "title": "Build real Sankey, Chord and treemap views in /explore",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "data-explorer.tsx"
+      "source": "data-explorer.tsx",
+      "note": "Done when: every view /explore offers draws that dataset's real records (Sankey, chord and treemap included), views a dataset cannot support are gone, and a browser test walks every dataset and view."
     },
     {
       "wave": 2,
@@ -504,19 +514,36 @@
       "status": "todo",
       "category": "fix",
       "source": "found by pinakes-main"
+    },
+    {
+      "wave": 2,
+      "id": "fix-ingredient-origins",
+      "title": "/api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
+    },
+    {
+      "wave": 2,
+      "id": "fix-null-island",
+      "title": "Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic",
+      "status": "todo",
+      "category": "fix",
+      "source": "found by pinakes-main"
     }
   ],
   "loops": [
     {
       "id": "pinakes-main",
       "status": "active",
-      "item": "fix-fabricated-geography",
+      "item": "fix-explore-placeholders",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-24T09:39:20+00:00",
-      "summary": "CI: engine, image, Node 24 and convergence-qa fixed; confirming e2e. Geography now real."
+      "updatedAt": "2026-12-24T09:43:24+00:00",
+      "summary": "CI: engine, image, Node 24 and convergence-qa fixed; confirming e2e. Geography now real.",
+      "stage": "building"
     }
   ]
 }
