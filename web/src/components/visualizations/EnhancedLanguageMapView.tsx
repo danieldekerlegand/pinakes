@@ -115,12 +115,12 @@ import type { MapFeatureType } from '../../lib/visualization/map-accessibility';
 import type { NavigableFeature } from '../../lib/visualization/map-feature-traversal';
 import { TerritorialShadingProvider } from './map-layers/TerritorialShadingProvider';
 import type { TerritorialFillType } from '../../lib/visualization/territorial-shading';
-import { useSplitScreen } from './hooks/useSplitScreen';
+import { isComparisonLayer, useSplitScreen, type ComparisonLayerType } from './hooks/useSplitScreen';
 import { useMapBookmarks } from './hooks/useMapBookmarks';
 import type { MapViewState } from './hooks/useMapBookmarks';
 import { BookmarkPanel } from './map-layers/BookmarkPanel';
 import type { MapBookmark } from '../../lib/visualization/geospatial-types';
-import { MapComparisonController, MapComparisonOverlays } from './map-layers/MapComparisonController';
+import { MapComparison, MapComparisonOverlays } from './map-layers/MapComparisonController';
 import { DensityHeatmapLayer } from './map-layers/DensityHeatmapLayer';
 import type { DensityDataSources } from './map-layers/DensityHeatmapLayer';
 import { PageLayer } from '../ui/page-layer';
@@ -260,7 +260,7 @@ export function EnhancedLanguageMapView({
   // Initialize hooks
   const {
     state: layerState,
-    isLayerVisible,
+    isLayerVisible: isLayerOn,
     toggleLayer,
     setLayerOpacity,
     setLayerVisibility,
@@ -299,6 +299,18 @@ export function EnhancedLanguageMapView({
 
   // Split-screen comparison
   const splitScreen = useSplitScreen(currentYear, timeState.minYear, timeState.maxYear);
+  const comparison = splitScreen.state.isActive ? splitScreen.state : null;
+  // While two years are compared, each side has its own switches for the layers they share.
+  const isLayerVisible = useCallback(
+    (id: Parameters<typeof isLayerOn>[0]) => {
+      if (!comparison || !isComparisonLayer(id)) return isLayerOn(id);
+      const showsRight = comparison.mode === 'blink' && !comparison.blinkShowingLeft;
+      return (showsRight ? comparison.rightLayers : comparison.leftLayers).has(id);
+    },
+    [comparison, isLayerOn],
+  );
+  const isLayerNeeded = (id: ComparisonLayerType) =>
+    isLayerVisible(id) || Boolean(comparison?.leftLayers.has(id) || comparison?.rightLayers.has(id));
 
   // Story mode state
   const [showStoryMode, setShowStoryMode] = useState(false);
@@ -475,11 +487,8 @@ export function EnhancedLanguageMapView({
     setTimeout(() => setFlyToTarget(null), 1500);
   }, [hideAll, setLayerVisibility, setLayerOpacity, setCurrentYear, setBaseMap]);
 
-  // In blink mode, override the displayed year
-  const [blinkOverrideYear, setBlinkOverrideYear] = React.useState<number | null>(null);
-  const displayYear = splitScreen.state.isActive && splitScreen.state.mode === 'blink'
-    ? splitScreen.activeYear
-    : currentYear;
+  // The year on the map: the slider's, or while comparing the left side's.
+  const displayYear = splitScreen.activeYear;
 
   // Server-side viewport culling: pass the current bbox/zoom so the API returns
   // only features intersecting the viewport (empty until the map first settles,
@@ -491,7 +500,7 @@ export function EnhancedLanguageMapView({
     queryKey: ['/api/map/language-ranges', viewportKey],
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    enabled: isLayerVisible('language-ranges'),
+    enabled: isLayerNeeded('language-ranges'),
   });
 
   // Fetch language range polygons data (expanded dataset)
@@ -499,7 +508,7 @@ export function EnhancedLanguageMapView({
     queryKey: ['/api/map/language-range-polygons', viewportKey],
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
-    enabled: isLayerVisible('language-range-polygons'),
+    enabled: isLayerNeeded('language-range-polygons'),
   });
 
   // Fetch archaeological sites data
@@ -521,7 +530,7 @@ export function EnhancedLanguageMapView({
   const { data: civilizationsData, isLoading: loadingCivilizations, isError: failedCivilizations, refetch: retryCivilizations } = useQuery<CivilizationCollection>({
     queryKey: ['/api/map/civilizations'],
     staleTime: 5 * 60 * 1000,
-    enabled: isLayerVisible('civilizations'),
+    enabled: isLayerNeeded('civilizations'),
   });
 
   // Fetch routes data
@@ -926,6 +935,10 @@ export function EnhancedLanguageMapView({
   const [selectedCultureProfileId, setSelectedCultureProfileId] = useState<string | null>(null);
 
   // Filter features by display time, then apply viewport culling + LOD simplification
+  const prepareTerritories = useCallback(
+    <F,>(features: F[]): F[] => perf.simplifyPolygons(perf.cullFeatures(features as any) as any) as any,
+    [perf.cullFeatures, perf.simplifyPolygons],
+  );
   const filteredLanguageRanges = useMemo(() => {
     const byTime = filterGeoJSONByTime(allLanguageRanges, displayYear);
     const culled = perf.cullFeatures(byTime);
@@ -1354,7 +1367,7 @@ export function EnhancedLanguageMapView({
         {isLayerVisible('rivers-and-waters') && allRiversAndWaters.length > 0 && (
           <RiverWaterLayer
             features={allRiversAndWaters}
-            currentYear={currentYear}
+            currentYear={displayYear}
             opacity={getLayerConfig('rivers-and-waters')?.opacity || 0.8}
             onFeatureClick={handleFeatureClick}
             selectedFeatureId={activeSelectedFeatureId}
@@ -1389,7 +1402,7 @@ export function EnhancedLanguageMapView({
           <MaterialCultureWaveLayer
             items={materialCultureItems}
             opacity={getLayerConfig('material-culture')?.opacity || 0.7}
-            currentYear={currentYear}
+            currentYear={displayYear}
             onItemClick={handleFeatureClick}
             selectedItemId={selectedFeatureId}
             animationEnabled={isPlaying}
@@ -1470,7 +1483,7 @@ export function EnhancedLanguageMapView({
         {isLayerVisible('settlements') && allSettlements.length > 0 && (
           <SettlementsLayer
             settlements={allSettlements}
-            currentYear={currentYear}
+            currentYear={displayYear}
             opacity={getLayerConfig('settlements')?.opacity || 0.9}
             onSettlementClick={handleFeatureClick}
             selectedSettlementId={selectedFeatureId}
@@ -1481,7 +1494,7 @@ export function EnhancedLanguageMapView({
         {isLayerVisible('battles') && allBattles.length > 0 && (
           <BattlesLayer
             battles={allBattles}
-            currentYear={currentYear}
+            currentYear={displayYear}
             opacity={getLayerConfig('battles')?.opacity || 0.9}
           />
         )}
@@ -1571,7 +1584,7 @@ export function EnhancedLanguageMapView({
           <UrheimatHypothesisLayer
             hypotheses={allUrheimatHypotheses}
             opacity={getLayerConfig('urheimat-hypotheses')?.opacity || 0.6}
-            currentYear={currentYear}
+            currentYear={displayYear}
             onHypothesisClick={(id) => handleFeatureClick(id, 'urheimat-hypothesis')}
             selectedHypothesisId={activeHypothesisId ?? selectedIn('urheimat-hypothesis')}
           />
@@ -1622,24 +1635,24 @@ export function EnhancedLanguageMapView({
           />
         )}
 
-        {/* Map Comparison Controller (renders comparison layers inside the map) */}
-        <MapComparisonController
-          currentYear={currentYear}
-          minYear={timeState.minYear}
-          maxYear={timeState.maxYear}
-          allCivilizations={allCivilizations}
-          allLanguageRanges={allLanguageRanges}
-          onActiveYearChange={setBlinkOverrideYear}
-          civilizationOpacity={getLayerConfig('civilizations')?.opacity}
-          languageRangeOpacity={getLayerConfig('language-ranges')?.opacity}
-        />
+        {comparison?.mode === 'swipe' && (
+          <MapComparison
+            state={comparison}
+            civilizations={allCivilizations}
+            languageRanges={allLanguageRanges}
+            languageRangePolygons={allLanguageRangePolygons}
+            prepare={prepareTerritories}
+            opacityOf={(layer) => getLayerConfig(layer)?.opacity || 0.5}
+            onFeatureClick={handleFeatureClick}
+          />
+        )}
 
         {/* Boundary Drawing Layer */}
         <BoundaryDrawingLayer drawing={drawingTool} />
 
         {/* Map Context Menu (right-click "What was here?") */}
         <MapContextMenu
-          currentYear={currentYear}
+          currentYear={displayYear}
           onFeatureSelect={handleFeatureClick}
         />
       </MapContainer>
@@ -1787,7 +1800,7 @@ export function EnhancedLanguageMapView({
         routes={filteredRoutes}
         archaeologicalSites={filteredArchaeologicalSites}
         battles={allBattles}
-        isVisible={isPlaying || filteredCivilizations.length > 0 || allBattles.length > 0}
+        isVisible={!comparison && (isPlaying || filteredCivilizations.length > 0 || allBattles.length > 0)}
       />
 
       {/* Story Mode Toggle */}

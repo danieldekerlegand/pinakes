@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { List as VirtualList } from "react-window";
 import { X, Eye, Download, ChevronUp, ChevronDown, BookOpen, FlaskConical } from "lucide-react";
 import { useLocation } from "wouter";
+import { useLanguageName } from "@/components/language-names";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -81,6 +82,10 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
   const { data: language, isLoading } = useQuery<LanguageWithStats>({
     queryKey: ['/api/languages', languageId],
   });
+
+  const familyRef = language?.familyId || language?.classification;
+  const nameOfFamily = useLanguageName('family');
+  const familyName = familyRef ? nameOfFamily(familyRef) : null;
 
   const { data: wordList = [], isLoading: isLoadingWords } = useQuery<LanguageWord[]>({
     queryKey: ['/api/languages', languageId, 'word-list'],
@@ -191,7 +196,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                 )}
               </h2>
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                {language.classification}
+                {familyName}
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={onClose}>
@@ -209,7 +214,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600 dark:text-gray-400">Family:</span>
                 <span className="text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1" data-testid="text-classification">
-                  {language.classification}
+                  {familyName || 'None recorded'}
                   <SuggestEditButton
                     entityType="language"
                     entityId={languageId}

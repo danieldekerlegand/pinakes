@@ -66,6 +66,13 @@ export function VisualizationTooltip({ data, x, y, visible }: VisualizationToolt
               </div>
             )}
 
+            {data.population !== undefined && (
+              <div className="flex justify-between">
+                <span className="text-gray-500">Population:</span>
+                <span className="font-medium">{formatNumber(data.population)}</span>
+              </div>
+            )}
+
             {data.nativeSpeakers !== undefined && (
               <div className="flex justify-between">
                 <span className="text-gray-500">Native:</span>

@@ -88,6 +88,7 @@ def search(request: Request) -> Any:
             ),
             query,
             _limit(request, DEFAULT_SEARCH_LIMIT),
+            tsv.language_names(lexicons_dir()),
         )
     except Exception as error:  # noqa: BLE001 - the handler's own try/catch
         return _reads.failed(

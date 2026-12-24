@@ -89,7 +89,9 @@ def _js_set(value: Any) -> set[Any]:
     if isinstance(value, str):
         return {_member_key(character) for character in value}
     if isinstance(value, dict):
-        return set().union(*(_js_set(group) for group in value.values()))
+        # A group that says "none" lists no feature.
+        features = set().union(*(_js_set(group) for group in value.values()))
+        return features - {_member_key("none")}
     return {_member_key(value)}
 
 

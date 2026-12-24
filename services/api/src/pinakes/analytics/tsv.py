@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -113,6 +114,12 @@ def json_array(row: list[str], index: int) -> list[str]:
     return [str(item) for item in parsed] if isinstance(parsed, list) else []
 
 
+#: Codes the corpus uses for a language other than the one ISO gives them to: `mro` at
+#: Meroë is not Mru, nor `xel` in the Achaemenid Empire Kelo. They stay as written until
+#: the records are corrected (fix-miscoded-languages on the board).
+MISUSED_CODES = frozenset({"mro", "xel", "occ", "msc", "miz", "tig"})
+
+
 def language_ref(lexicons: Path, raw: str) -> str:
     """The id of the language *raw* names, or *raw* itself when that is not certain.
 
@@ -120,12 +127,61 @@ def language_ref(lexicons: Path, raw: str) -> str:
     up to three letters is only ever read as a code: `mon` is Mongolian there, and also
     the name of an unrelated language.
     """
+    if raw.lower() in MISUSED_CODES:
+        return raw
     return _reference(Path(lexicons) / "languages.tsv", raw)
 
 
+def language_names(lexicons: Path) -> dict[str, str]:
+    """Each language's name by its id."""
+    path = Path(lexicons) / "languages.tsv"
+    if not path.is_file():
+        return {}
+    stat = path.stat()
+    return _names_by_id(path, stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=2)
+def _names_by_id(path: Path, _mtime_ns: int, _size: int) -> dict[str, str]:
+    header, rows = parse_tsv(path.read_text(encoding="utf-8"))
+    name_index = index_of(header, "name")
+    return {row[0]: cell(row, name_index) for row in rows}
+
+
 def family_ref(lexicons: Path, raw: str) -> str:
-    """The id of the language family *raw* names, on the same terms."""
-    return _reference(Path(lexicons) / "families.tsv", raw)
+    """The id of the language family *raw* names, on the same terms.
+
+    Family names differ in accents and hyphens alone: `na-dené` and Na-Dene,
+    `austro-asiatic` and Austroasiatic.
+    """
+    path = Path(lexicons) / "families.tsv"
+    found = _reference(path, raw)
+    if found != raw or not raw or not path.is_file():
+        return found
+    stat = path.stat()
+    return _folded_names(path, stat.st_mtime_ns, stat.st_size).get(_fold(raw), raw)
+
+
+def _fold(name: str) -> str:
+    plain = unicodedata.normalize("NFKD", name.lower())
+    return "".join(character for character in plain if character.isalnum())
+
+
+@lru_cache(maxsize=2)
+def _folded_names(path: Path, _mtime_ns: int, _size: int) -> dict[str, str]:
+    header, rows = parse_tsv(path.read_text(encoding="utf-8"))
+    name_index = index_of(header, "name")
+    names: dict[str, set[str]] = {}
+    for row in rows:
+        if folded := _fold(cell(row, name_index)):
+            names.setdefault(folded, set()).add(row[0])
+    settled = {}
+    for name, ids in names.items():
+        # `sino_tibetan` also has a row for itself among its own branches.
+        roots = [i for i in ids if all(o == i or o.startswith(f"{i}__") for o in ids)]
+        if len(roots) == 1:
+            settled[name] = roots[0]
+    return settled
 
 
 def _reference(path: Path, raw: str) -> str:

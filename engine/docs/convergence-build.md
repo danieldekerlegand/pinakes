@@ -37,7 +37,7 @@ root unless noted). The design-level round trip is
 |---|---|---|---|
 | 1 | **Export** the live lexicons → canonical TSV | `npx tsx scripts/export-for-engine.ts` *(repo root)* | [full corpus (US-001)](#the-full-publishable-corpus-us-001) |
 | — | **Reconcile** dry-run (optional preview) | `npx tsx scripts/reconciliation-report.ts` *(repo root)* | [§8](../../docs/explanation/engine-integration.md) |
-| 2 | **Build** the corpus (acquire → normalize → reconcile/link → export) | `uv run pinakes_engine run jobs/pinakes-full.yml --force` *(--force after a re-export; stage fingerprints skip a stale corpus otherwise)* | [US-001](#the-full-publishable-corpus-us-001) |
+| 2 | **Build** the corpus (acquire → normalize → reconcile/link → export) | `uv run pinakes_engine run inputs/jobs/pinakes-full.yml --force` *(--force after a re-export; stage fingerprints skip a stale corpus otherwise)* | [US-001](#the-full-publishable-corpus-us-001) |
 | — | **Validate + QA** the output | `uv run pinakes_engine validate out/pinakes-full/corpus` | [US-001](#the-full-publishable-corpus-us-001) |
 | 3 | **Publish** the versioned artifact (`.tar.gz` + SHA-256 manifest) | `uv run pinakes_engine package out/pinakes-full/corpus --out dist --name pinakes-full-corpus` | [US-001](#the-full-publishable-corpus-us-001) |
 | 4 | **Load** into Neo4j (constraints/indexes + idempotent MERGE) | `uv run pinakes_engine to-neo4j out/pinakes-full/corpus --mode loadcsv` | [US-002](#load-the-corpus-into-neo4j-us-002) |
@@ -63,17 +63,17 @@ all you need.
   corpus each refresh; there is nothing to migrate. Re-sync
   `docs/datalog-materialization-manifest.json` if the derived counts move.
 - **CI runs the fixture path only** (offline, deterministic): `pinakes_engine run
-  jobs/pinakes.yml` + the manifest snapshot test. The full/live path (phases 1–6)
+  inputs/jobs/pinakes.yml` + the manifest snapshot test. The full/live path (phases 1–6)
   needs the live lexicons, Neo4j, and Docker, so it is an operator step, not a CI gate.
 
 ## The one command
 
 ```bash
 cd core
-pinakes_engine run jobs/pinakes.yml
+pinakes_engine run inputs/jobs/pinakes.yml
 ```
 
-`jobs/pinakes.yml` declares a single category (`categories/pinakes.yml`) that
+`inputs/jobs/pinakes.yml` declares a single category (`inputs/categories/pinakes.yml`) that
 reads pinakes's canonical `nodes/*.tsv` + `edges/*.tsv` export through the
 `pinakes-export` adapter. `pinakes_engine run` sees a full-pipeline job (all of
 `acquire → normalize → link → export`) and takes the **corpus** path
@@ -120,7 +120,7 @@ over `docs/convergence-manifest.json`, or the snapshot test fails.
 
 ## Relaxed corpus floors (why this job sets two)
 
-`jobs/pinakes.yml` declares two optional overrides:
+`inputs/jobs/pinakes.yml` declares two optional overrides:
 
 ```yaml
 min_provenance_completeness: 0.0
@@ -140,7 +140,7 @@ Both suit a **pinakes-only** convergence corpus and are honest, not a loophole:
 
 A truly **merged** corpus (native Wikidata categories, which carry `source_url`, plus this
 pinakes category) meets both defaults and can drop the overrides — add the pinakes
-category to a job like `jobs/seed-corpus.yml` to build it (that path needs live Wikidata, so
+category to a job like `inputs/jobs/seed-corpus.yml` to build it (that path needs live Wikidata, so
 it is not offline/deterministic).
 
 ## Validate + QA the output
@@ -160,7 +160,7 @@ Everything above builds from the committed **6-row fixture** so the job is offli
 CI-deterministic. To build and publish the **full** pinakes-inclusive corpus (every
 mapped domain — ~5.3k nodes / ~5.4M linked edges) from the *live* lexicons, use the parallel
 `pinakes-full` job. It is identical to `pinakes.yml` except its category
-(`categories/pinakes-full.yml`) points `source.query` at the real export tree instead of
+(`inputs/categories/pinakes-full.yml`) points `source.query` at the real export tree instead of
 the fixture, so the fixture-pinned snapshot test is untouched.
 
 ```bash
@@ -174,7 +174,7 @@ npx tsx scripts/export-for-engine.ts
 #    `run` can report "job up to date" and re-emit the STALE corpus (old node counts). After
 #    re-exporting, always rebuild with --force so acquire/normalize re-read the new export:
 cd core
-uv run pinakes_engine run jobs/pinakes-full.yml --force
+uv run pinakes_engine run inputs/jobs/pinakes-full.yml --force
 
 # 3. Validate + QA the output (the build already runs both; re-check independently):
 uv run pinakes_engine validate out/pinakes-full/corpus
@@ -199,7 +199,7 @@ import json
 art = json.load(open("dist/pinakes-full-corpus-manifest.json"))
 release = {
     "job": "pinakes-full",
-    "built_from": "build/corpus (scripts/export-for-engine.ts) -> jobs/pinakes-full.yml",
+    "built_from": "build/corpus (scripts/export-for-engine.ts) -> inputs/jobs/pinakes-full.yml",
     "note": "node/edge counts + nodes_by_label/edges_by_type are the DETERMINISTIC corpus fingerprint; "
             "'digest'/per-file 'sha256' pin THIS point-in-time bundle (retrieved_at carries the "
             "ingestion wall-clock, so the bytes are not reproducible across builds).",
@@ -342,7 +342,7 @@ full rebuild** — export → link → to-datalog (both dialects) → Neo4j impo
 npx tsx scripts/export-for-engine.ts
 # 2. build + link + project (Neo4j script + graph.pl/graph.dl) in one command
 cd core
-uv run pinakes_engine run jobs/pinakes-full.yml --force
+uv run pinakes_engine run inputs/jobs/pinakes-full.yml --force
 ```
 
 Measured on the dev machine (Linux, 2026-07-12; `swipl`/`souffle` absent locally so the
@@ -364,7 +364,7 @@ membership) are stored.
 
 **Connectivity is honestly lower now.** The stored graph's largest component is **17%**
 (1,136/6,848 nodes) — the old `CONTEMPORARY_WITH` blob fused everything into one artificial giant
-component (~100%). The `min_component_fraction` floor in `jobs/pinakes-full.yml` was lowered
+component (~100%). The `min_component_fraction` floor in `inputs/jobs/pinakes-full.yml` was lowered
 0.5 → 0.12 to reflect the post-US-001 model; the temporal layer reconnects co-dated entities at
 query time via `contemporary/2`, it just isn't a *stored* edge. The strict pinakes gates
 (provenance = 1.0, duplicate/dangling = 0) still pass unchanged.

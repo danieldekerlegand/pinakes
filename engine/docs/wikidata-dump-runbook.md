@@ -42,7 +42,7 @@ User-Agent-identified per the Wikimedia policy).
 ```bash
 cd core
 uv run pinakes_engine build-slice \
-  blueprints/food-drink.yml blueprints/language.yml blueprints/myth-religion.yml \
+  inputs/blueprints/food-drink.yml inputs/blueprints/language.yml inputs/blueprints/myth-religion.yml \
   --out out/wikidata/wikidata-$(date -u +%Y%m%d)-blueprint-slice.json.gz \
   --limit-per-class 200
 ```
@@ -214,18 +214,18 @@ SLICE=$(pwd)/out/wikidata/wikidata-20260712-blueprint-slice.json.gz
 
 # 1. Expand the blueprint into dump-sourced categories + a runnable job.
 #    Use ABSOLUTE paths for --dump/--index so the categories resolve from anywhere.
-uv run pinakes_engine generate blueprints/food-drink.yml \
+uv run pinakes_engine generate inputs/blueprints/food-drink.yml \
   --dump  "$SLICE" \
   --index "$SLICE.index.sqlite3" \
   --hydrate default \
   --out out/food-drink-dump/categories \
-  --job jobs/food-drink-dump.yml \
+  --job inputs/jobs/food-drink-dump.yml \
   --force
 # (--min-component-fraction / --min-provenance-completeness are written into the
 #  job if you need to relax the corpus floors; food-drink needs neither — see below.)
 
 # 2. Run the whole pipeline offline. The dump adapter opens no connection.
-uv run pinakes_engine run jobs/food-drink-dump.yml --workers 4
+uv run pinakes_engine run inputs/jobs/food-drink-dump.yml --workers 4
 ```
 
 The generated job carries no floor overrides — the single food-drink domain
@@ -320,19 +320,19 @@ cd core
 SLICE=$(pwd)/out/wikidata/wikidata-20260712-blueprint-slice.json.gz
 
 # 1. Assemble the merged job: language + myth-religion (dump) + the live export.
-uv run pinakes_engine merge blueprints/language.yml blueprints/myth-religion.yml \
+uv run pinakes_engine merge inputs/blueprints/language.yml inputs/blueprints/myth-religion.yml \
   --dump  "$SLICE" \
   --index "$SLICE.index.sqlite3" \
   --hydrate default \
   --pinakes "$(cd ../.. && pwd)/build/corpus" \
   --out out/merged/categories \
-  --job jobs/merged-dump.yml \
+  --job inputs/jobs/merged-dump.yml \
   --name merged-dump \
   --min-component-fraction 0.1 --min-provenance-completeness 0.0 \
   --force
 
 # 2. Build the merged corpus offline (the dump + export adapters open no network).
-uv run pinakes_engine run jobs/merged-dump.yml --workers 4
+uv run pinakes_engine run inputs/jobs/merged-dump.yml --workers 4
 
 # 3. Prove the Neo4j load is idempotent (offline: MERGE double-load, no server).
 uv run pinakes_engine neo4j-counts --dataset out/merged-dump/corpus
@@ -359,7 +359,7 @@ with the live pinakes export (`build/corpus`):
 | QA | all corpus gates **pass** (0 duplicates after QID-reconcile, 0 dangling edges) |
 
 **Relaxed floors (documented).** The merged corpus carries the same two overrides
-as `jobs/pinakes-full.yml`: `min_provenance_completeness: 0.0` (pinakes
+as `inputs/jobs/pinakes-full.yml`: `min_provenance_completeness: 0.0` (pinakes
 rows carry the canonical `source` stamp but no external `source_url`; the
 pinakes provenance gate still enforces it) and `min_component_fraction: 0.1`.
 The measured largest component is **14.79%** — the pinakes corpus's own real
@@ -535,7 +535,7 @@ recorded within the window is skipped.
 ```bash
 # Diff the fresher slice, re-hydrate only the changed dishes, prove idempotency.
 # --old-dump is the slice the corpus was last built from; --new-dump the fresher one.
-pinakes_engine sync-wikidata jobs/food-drink-dump.yml \
+pinakes_engine sync-wikidata inputs/jobs/food-drink-dump.yml \
   --old-dump  "$PWD/out/wikidata/wikidata-20260712-blueprint-slice.json.gz" \
   --new-dump  "$PWD/out/wikidata/wikidata-20260801-blueprint-slice.json.gz" \
   --new-index "$PWD/out/wikidata/wikidata-20260801-blueprint-slice.json.gz.index.sqlite3" \

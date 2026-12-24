@@ -16,7 +16,7 @@ import {
 
 interface NarrativeStep {
   text: string;
-  mapCenter: [number, number];
+  mapCenter: [number, number] | null;
   mapZoom: number;
   timePoint: number;
   highlightedEntities: string[];
@@ -220,10 +220,12 @@ function NarrativePlayer() {
                   <Clock className="w-3.5 h-3.5" />
                   {formatYear(step.timePoint)}
                 </span>
-                <span className="bg-green-500/20 text-green-300 px-3 py-1 rounded-full flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {step.mapCenter[0].toFixed(1)}, {step.mapCenter[1].toFixed(1)}
-                </span>
+                {step.mapCenter && (
+                  <span className="bg-green-500/20 text-green-300 px-3 py-1 rounded-full flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5" />
+                    {step.mapCenter[0].toFixed(1)}, {step.mapCenter[1].toFixed(1)}
+                  </span>
+                )}
                 {step.highlightedEntities.length > 0 && (
                   <span className="bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full">
                     {step.highlightedEntities.join(", ")}

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pinakes_contracts import contracts_dir
 
-from pinakes.analytics import corpus, tsv
+from pinakes.analytics import corpus, cross_domain, tsv
 from pinakes.lexicons import storage
 
 LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
@@ -77,7 +77,14 @@ def test_a_haplogroup_reaches_the_families_it_names() -> None:
         for row in storage.load_haplogroups(LIVE_LEXICONS)
         for family in row["associatedLanguageFamilyIds"]
     ]
-    assert sum(family in known for family in named) >= 65
+    assert sum(family in known for family in named) >= 80
+    assert {
+        "sino_tibetan",
+        "niger_congo",
+        "hmong_mien",
+        "nilo_saharan",
+        "austroasiatic",
+    } <= set(named)
 
 
 def test_the_live_corpus_reaches_languages_it_names() -> None:
@@ -90,3 +97,30 @@ def test_the_live_corpus_reaches_languages_it_names() -> None:
     assert len(linked) >= 50
     cuisines = corpus.load_cuisines(lexicons)
     assert sum(bool(set(c.associated_language_ids) & known) for c in cuisines) >= 15
+
+
+def test_a_miscoded_language_is_not_given_a_wrong_name() -> None:
+    sites = {
+        row["properties"]["siteId"]: row
+        for row in storage.load_archaeological_sites(LIVE_LEXICONS)
+    }
+    meroe = sites["meroe-site"]["properties"]["associatedLanguageIds"]
+    assert meroe == ["mro"]
+    for code in sorted(tsv.MISUSED_CODES):
+        assert tsv.language_ref(LIVE_LEXICONS, code) == code
+
+
+@pytest.mark.parametrize(
+    ("query", "least"),
+    [("latin", 4), ("hindi", 4), ("sanskrit", 4), ("tamil", 3), ("yoruba", 1)],
+)
+def test_a_search_finds_records_by_the_name_of_their_language(
+    query: str, least: int
+) -> None:
+    found = cross_domain.search_entities(
+        cross_domain.get_all_entities(LIVE_LEXICONS),
+        query,
+        100,
+        tsv.language_names(LIVE_LEXICONS),
+    )
+    assert len(found) >= least

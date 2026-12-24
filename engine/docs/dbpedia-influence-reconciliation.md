@@ -36,7 +36,7 @@ papered over by loosening the reconciliation until something matched.
 
 ## Result
 
-### Ingest (`jobs/dbpedia-influenced-by.yml`)
+### Ingest (`inputs/jobs/dbpedia-influenced-by.yml`)
 
 | metric | count |
 | --- | --- |

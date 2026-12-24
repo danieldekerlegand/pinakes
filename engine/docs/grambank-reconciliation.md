@@ -7,8 +7,8 @@ Reproduce with:
 
 ```bash
 git clone https://github.com/grambank/grambank /tmp/grambank        # the CLDF release
-# point categories/grambank.yml's source.query at /tmp/grambank/cldf
-uv run pinakes_engine run jobs/grambank.yml          # ingest → normalize → stitch
+# point inputs/categories/grambank.yml's source.query at /tmp/grambank/cldf
+uv run pinakes_engine run inputs/jobs/grambank.yml          # ingest → normalize → stitch
 uv run python scripts/reconcile_grambank.py          # reconcile → out/.../reconciliation
 ```
 
@@ -20,7 +20,7 @@ either: the adapter reads the release's own `StructureDataset-metadata.json` and
 *enrichment*: the join to the language lexicon is a **reconciliation**, not a graph descent
 edge.
 
-## Modelling (category `grambank.yml`, job `jobs/grambank.yml`)
+## Modelling (category `grambank.yml`, job `inputs/jobs/grambank.yml`)
 
 - **Keyed by glottocode.** Each datapoint lands as its own **Typology** attribute-fact node
   carrying the language's Glottocode on `language_code` (the reconciler's primary blocking

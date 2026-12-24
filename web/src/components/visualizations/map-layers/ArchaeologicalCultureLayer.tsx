@@ -4,7 +4,7 @@ import { CircleMarker, type PathOptions, type Path } from 'leaflet';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { ArchaeologicalCultureFeature } from '../../../lib/visualization/geospatial-types';
 import { ARCHAEOLOGICAL_CULTURE_PALETTE, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { useBoundaryResolver } from '../hooks/useBoundaryResolver';
+import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
 import {
   type TerritorialFillType,
   generateInwardGradientRings,
@@ -237,13 +237,13 @@ export function ArchaeologicalCultureLayer({
       {/* Inward gradient rings for core-to-periphery fill */}
       {inwardGradientData && inwardGradientData.features.length > 0 && (
         <GeoJSON
-          key={`inward-gradient-${JSON.stringify(features.map(f => f.id))}`}
+          key={`inward-gradient-${shapesKey(resolvedFeatures)}`}
           data={inwardGradientData as any}
           style={inwardGradientStyle}
         />
       )}
       <GeoJSON
-        key={JSON.stringify(features.map(f => f.id))}
+        key={shapesKey(resolvedFeatures)}
         data={geoJsonData}
         style={style}
         pointToLayer={(_, at) => new CircleMarker(at, { radius: 7 })}

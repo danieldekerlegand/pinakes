@@ -10,6 +10,7 @@ import {
   DetailDrawerContent,
 } from '../../ui/detail-drawer';
 import { Button } from '../../ui/button';
+import { LanguageNames } from '../../language-names';
 import { Badge } from '../../ui/badge';
 import { formatYear } from '@/lib/data-explorer/format-year';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
@@ -174,7 +175,8 @@ function SourcesList({ sources, url, license }: { sources?: string[]; url?: stri
       {(url || license) && (
         <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
           {url && <a href={url} target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">Published data</a>}
-          {url && license && ' · '}
+          {!url && !sources?.length && 'No source recorded'}
+          {license && (url || !sources?.length) && ' · '}
           {license === 'unknown' ? 'Licence unknown' : license}
         </p>
       )}
@@ -628,7 +630,7 @@ function UrheimatDetail({ feature, onClose }: { feature: UrheimatHypothesisFeatu
         gradient="from-violet-50 to-purple-50 dark:from-violet-950 dark:to-purple-950"
       />
       <DetailDrawerContent>
-        <InfoRow label="Language Family" value={p.languageFamilyId} />
+        <InfoRow label="Language Family" value={<LanguageNames kind="family" refs={[p.languageFamilyId]} />} />
         <InfoRow label="Region" value={p.proposedRegion} />
         {p.keyProponents.length > 0 && <InfoRow label="Proponents" value={p.keyProponents.join(', ')} />}
         <SourcesList sources={p.sources} />

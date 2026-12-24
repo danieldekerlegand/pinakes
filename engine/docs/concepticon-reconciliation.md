@@ -6,8 +6,8 @@ sibling of [`docs/grambank-reconciliation.md`](grambank-reconciliation.md)). Rep
 
 ```bash
 git clone https://github.com/concepticon/concepticon-cldf /tmp/concepticon-cldf
-# point categories/concepticon.yml's source.query at /tmp/concepticon-cldf/cldf
-uv run pinakes_engine run jobs/concepticon.yml        # ingest → normalize → stitch
+# point inputs/categories/concepticon.yml's source.query at /tmp/concepticon-cldf/cldf
+uv run pinakes_engine run inputs/jobs/concepticon.yml        # ingest → normalize → stitch
 uv run python scripts/reconcile_concepticon.py        # reconcile → out/.../reconciliation
 ```
 
@@ -31,7 +31,7 @@ and ships the CC BY 4.0 legal code. 118 US-1 verified that from the release's ow
 and registered it with its citation in `schema/cldf_licenses.py`, so this ingest runs for
 real rather than as a skipped placeholder.
 
-## Modelling (category `concepticon.yml`, job `jobs/concepticon.yml`)
+## Modelling (category `concepticon.yml`, job `inputs/jobs/concepticon.yml`)
 
 - **One node per concept set.** Each of the 4 034 concept sets lands as a **ConceptSet** node
   whose `name` is the gloss (`NAPE (OF NECK)`) and whose `description` is the catalogue
@@ -43,7 +43,7 @@ real rather than as a skipped placeholder.
 - **Per-record licence.** Every node's `license` column carries `CC-BY-4.0`, the id verified
   from the release's own `dc:license` (118 US-1). `tests/test_cldf_licenses.py` pins the
   category cell against `schema/cldf_licenses.py`, so the spec cannot drift from it.
-- **Connectivity relaxed** (`min_component_fraction: 0.0`), as for `jobs/grambank.yml`: a
+- **Connectivity relaxed** (`min_component_fraction: 0.0`), as for `inputs/jobs/grambank.yml`: a
   concept set links only to its synthetic type/category hubs.
 
 ### The payload is the release's *parameter* table

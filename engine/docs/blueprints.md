@@ -1,11 +1,11 @@
 # Blueprints — the domain catalog
 
-A **blueprint** (`blueprints/<domain>.yml`) is the compact source from which a
+A **blueprint** (`inputs/blueprints/<domain>.yml`) is the compact source from which a
 whole domain's categories and runnable job are generated. Rather than
-hand-writing a `categories/<id>.yml` per Wikidata class, a blueprint declares the
+hand-writing a `inputs/categories/<id>.yml` per Wikidata class, a blueprint declares the
 defaults a domain shares once (label, dimensions, links) and then lists one short
 **stub** per category. `pinakes_engine generate` expands every stub into a full,
-validated `categories/<id>.yml` and an optional `jobs/<domain>.yml` that runs the
+validated `inputs/categories/<id>.yml` and an optional `inputs/jobs/<domain>.yml` that runs the
 lot end to end.
 
 This page is the catalog of what ships, and the recipe for adding more. The
@@ -35,7 +35,7 @@ classes that resolve to zero entities are not shipped.
 | `sports-games` | 10 | temporal, geographic, linguistic, genetic | `VARIANT_OF`, `DERIVED_FROM`, `ORIGINATES_FROM` |
 | `visual-art` | 14 | temporal, geographic | `CREATED_BY`, `ORIGINATES_FROM` |
 
-[`blueprints/example.yml`](../inputs/blueprints/example.yml) is a small worked example
+[`inputs/blueprints/example.yml`](../inputs/blueprints/example.yml) is a small worked example
 (4 categories) kept as documentation; it is not part of the seed corpus.
 
 Every link `:TYPE` above is registered in
@@ -77,21 +77,21 @@ The whole flow is offline and end-to-end — no human hand-off, no placeholders.
 4. **Write the blueprint.** Put the domain's shared `label`, `dimensions`, and
    `links` under `defaults:`, then one stub per category under `categories:`.
    Per-stub keys override the defaults. See
-   [`blueprints/example.yml`](../inputs/blueprints/example.yml) for the minimal shape.
+   [`inputs/blueprints/example.yml`](../inputs/blueprints/example.yml) for the minimal shape.
 
 5. **Generate the categories and job:**
 
    ```sh
-   pinakes_engine generate blueprints/<domain>.yml \
-       --out categories --job jobs/<domain>.yml
+   pinakes_engine generate inputs/blueprints/<domain>.yml \
+       --out inputs/categories --job inputs/jobs/<domain>.yml
    ```
 
-   This writes a validated `categories/<id>.yml` per stub and a runnable
-   `jobs/<domain>.yml`. Regenerating an unchanged blueprint is idempotent (no
-   spurious diffs). Run the domain with `pinakes_engine run jobs/<domain>.yml`.
+   This writes a validated `inputs/categories/<id>.yml` per stub and a runnable
+   `inputs/jobs/<domain>.yml`. Regenerating an unchanged blueprint is idempotent (no
+   spurious diffs). Run the domain with `pinakes_engine run inputs/jobs/<domain>.yml`.
 
 6. **Wire it in.** Add the domain to the table above and, if it belongs in the
-   default end-to-end run, to [`jobs/seed-corpus.yml`](../inputs/jobs/seed-corpus.yml).
+   default end-to-end run, to [`inputs/jobs/seed-corpus.yml`](../inputs/jobs/seed-corpus.yml).
    Add at least one Cypher and one Datalog example exercising its signature
    relationship.
 
@@ -104,5 +104,5 @@ generated category passes `load_category`, **every** minted link `:TYPE` is
 registered, **every** dimension is valid, and **every** shipped job parses.
 Per-domain suites (`tests/test_blueprint_*.py`) cover each domain's required
 slices; `tests/test_shipped_jobs.py` covers the jobs in detail. Dropping a new
-`blueprints/<domain>.yml` in is automatically covered — there is no per-domain
+`inputs/blueprints/<domain>.yml` in is automatically covered — there is no per-domain
 test to remember to add for the catalog-wide guarantees.

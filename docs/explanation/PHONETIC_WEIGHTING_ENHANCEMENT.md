@@ -188,7 +188,7 @@ The weights correspond to actual phonetic processes documented in the linguistic
 ### Via API
 
 ```bash
-curl -X POST http://localhost:5000/api/linguistic-distance/matrix \
+curl -X POST http://localhost:3050/api/linguistic-distance/matrix \
   -H "Content-Type: application/json" \
   -d '{
     "languageIds": ["swe", "dan", "nor"],

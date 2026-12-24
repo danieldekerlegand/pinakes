@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { formatYear, ALL_COMPARISON_LAYERS, COMPARISON_LAYER_LABELS } from './useSplitScreen';
+import { formatYear, ALL_COMPARISON_LAYERS, COMPARISON_LAYER_LABELS,
+  yearsFrom,
+} from './useSplitScreen';
 import type { ComparisonMode, ComparisonLayerType, SplitScreenState } from './useSplitScreen';
 
 /** Helper to create a SplitScreenState with default layer sets */
@@ -316,7 +318,8 @@ describe('comparison layer constants', () => {
   it('ALL_COMPARISON_LAYERS contains expected layer types', () => {
     expect(ALL_COMPARISON_LAYERS).toContain('civilizations');
     expect(ALL_COMPARISON_LAYERS).toContain('language-ranges');
-    expect(ALL_COMPARISON_LAYERS.length).toBe(2);
+    expect(ALL_COMPARISON_LAYERS).toContain('language-range-polygons');
+    expect(ALL_COMPARISON_LAYERS.length).toBe(3);
   });
 
   it('COMPARISON_LAYER_LABELS has labels for all layer types', () => {
@@ -329,6 +332,20 @@ describe('comparison layer constants', () => {
 
   it('has readable label names', () => {
     expect(COMPARISON_LAYER_LABELS['civilizations']).toBe('Civilizations');
-    expect(COMPARISON_LAYER_LABELS['language-ranges']).toBe('Language Ranges');
+    expect(COMPARISON_LAYER_LABELS['language-range-polygons']).toBe('Language Ranges');
+    expect(COMPARISON_LAYER_LABELS['language-ranges']).toBe('Approximate Ranges');
+  });
+});
+
+describe('yearsFrom', () => {
+  const prev = { leftYear: -500 } as SplitScreenState;
+
+  it('compares the year on screen with the earlier one', () => {
+    expect(yearsFrom(prev, 1000, -10000, 2026)).toEqual({ leftYear: -500, rightYear: 1000 });
+  });
+
+  it('never opens on the same year twice, or on a later left side', () => {
+    expect(yearsFrom(prev, -500, -10000, 2026)).toEqual({ leftYear: -1500, rightYear: -500 });
+    expect(yearsFrom(prev, -9800, -10000, 2026)).toEqual({ leftYear: -10000, rightYear: -9800 });
   });
 });

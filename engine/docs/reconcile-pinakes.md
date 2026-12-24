@@ -153,7 +153,7 @@ non-zero on any violation. Every QA run emits both a machine-readable JSON repor
 ## Reproducible build (US-008)
 
 The whole flow above is packaged as a one-command, offline, deterministic recipe:
-`pinakes_engine run jobs/pinakes.yml` (re)builds the pinakes-inclusive corpus from
+`pinakes_engine run inputs/jobs/pinakes.yml` (re)builds the pinakes-inclusive corpus from
 the committed fixture export and generates its Neo4j + Datalog exports. A committed
 [`docs/convergence-manifest.json`](convergence-manifest.json) records the node/edge type
 counts and is asserted against a fresh build in CI. See

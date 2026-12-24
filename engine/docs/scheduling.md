@@ -7,7 +7,7 @@ manual runs.
 
 ## How `--since` decides what to refresh
 
-`run --since <duration> jobs/<name>.yml` grades every category in the job against
+`run --since <duration> inputs/jobs/<name>.yml` grades every category in the job against
 the corpus catalog (`<output_root>/catalog.json`, written after each run):
 
 - a category whose recorded `last_run` is **older than `now - duration`** (or
@@ -47,7 +47,7 @@ state is needed.
 
 ```cron
 # m h dom mon dow  command
-15 3 * * *  cd /srv/pinakes-engine && /srv/pinakes-engine/.venv/bin/pinakes_engine run --since 24h jobs/seed-corpus.yml >> /var/log/pinakes_engine/refresh.log 2>&1
+15 3 * * *  cd /srv/pinakes-engine && /srv/pinakes-engine/.venv/bin/pinakes_engine run --since 24h inputs/jobs/seed-corpus.yml >> /var/log/pinakes_engine/refresh.log 2>&1
 ```
 
 ## Example: weekly refresh with a systemd timer
@@ -63,7 +63,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/srv/pinakes-engine
-ExecStart=/srv/pinakes-engine/.venv/bin/pinakes_engine run --since 7d jobs/seed-corpus.yml
+ExecStart=/srv/pinakes-engine/.venv/bin/pinakes_engine run --since 7d inputs/jobs/seed-corpus.yml
 ```
 
 `/etc/systemd/system/pinakes_engine-refresh.timer`:

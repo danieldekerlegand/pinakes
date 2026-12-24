@@ -120,7 +120,11 @@ if [ "$py_engine" -eq 1 ] || [ "$py_api" -eq 1 ]; then
   else
     PYTEST=(uv run --all-packages pytest -q -p no:cacheprovider)
     # -p no:cacheprovider: keep the gate from writing .pytest_cache into a clean worktree.
-    [ "$py_engine" -eq 1 ] && run "${PYTEST[@]}" engine/tests
+    if [ "$py_engine" -eq 1 ]; then
+      run uv run --directory engine --all-packages ruff check .
+      run uv run --directory engine --all-packages mypy src
+      run "${PYTEST[@]}" engine/tests
+    fi
     if [ "$py_api" -eq 1 ]; then
       run "${PYTEST[@]}" services/api/tests
       run uv run --all-packages ruff check services/api

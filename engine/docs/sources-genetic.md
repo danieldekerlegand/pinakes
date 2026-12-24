@@ -35,7 +35,7 @@ existing `wikidata-sparql` adapter already returns native TSV. Coverage is
 uneven by domain (well-populated for cocktails, films, software, music genres;
 sparse for folk dishes), but it is **CC0**, curated, and reachable today. This
 is the source the shipped category spec uses
-(`categories/derived-cocktails.yml`).
+(`inputs/categories/derived-cocktails.yml`).
 
 ### DBpedia
 
@@ -72,7 +72,7 @@ of` (anchor the entity to its type before reading derivation).
 
 ## Category-spec snippet — pulling derivation edges from Wikidata
 
-The shipped `categories/derived-cocktails.yml` is the runnable demonstration
+The shipped `inputs/categories/derived-cocktails.yml` is the runnable demonstration
 (cocktails and the earlier cocktails they derive from, via `P144`):
 
 ```yaml
@@ -100,7 +100,7 @@ links:
 ## Decision
 
 1. **Ship now:** a Wikidata SPARQL category spec
-   (`categories/derived-cocktails.yml`) — ingestible immediately via the
+   (`inputs/categories/derived-cocktails.yml`) — ingestible immediately via the
    existing adapter, demonstrates the genetic dimension and `DERIVED_FROM`.
 2. **Next:** a **DBpedia** `dbo:influencedBy` adapter (`source.type: dump` or a
    SPARQL endpoint) for broader influence coverage, license-aware.

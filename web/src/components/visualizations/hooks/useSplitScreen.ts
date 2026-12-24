@@ -3,13 +3,17 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 export type ComparisonMode = 'swipe' | 'blink';
 
 /** Layer types available for per-side configuration in comparison mode */
-export type ComparisonLayerType = 'civilizations' | 'language-ranges';
+export type ComparisonLayerType = 'civilizations' | 'language-range-polygons' | 'language-ranges';
 
-export const ALL_COMPARISON_LAYERS: ComparisonLayerType[] = ['civilizations', 'language-ranges'];
+export const ALL_COMPARISON_LAYERS: ComparisonLayerType[] = ['civilizations', 'language-range-polygons', 'language-ranges'];
+
+export const isComparisonLayer = (id: string): id is ComparisonLayerType =>
+  (ALL_COMPARISON_LAYERS as string[]).includes(id);
 
 export const COMPARISON_LAYER_LABELS: Record<ComparisonLayerType, string> = {
   'civilizations': 'Civilizations',
-  'language-ranges': 'Language Ranges',
+  'language-range-polygons': 'Language Ranges',
+  'language-ranges': 'Approximate Ranges',
 };
 
 export interface SplitScreenState {
@@ -34,9 +38,16 @@ const DEFAULT_SPLIT_STATE: SplitScreenState = {
   dividerPosition: 50,
   blinkInterval: 1500,
   blinkShowingLeft: true,
-  leftLayers: new Set<ComparisonLayerType>(['civilizations', 'language-ranges']),
-  rightLayers: new Set<ComparisonLayerType>(['civilizations', 'language-ranges']),
+  leftLayers: new Set<ComparisonLayerType>(['civilizations']),
+  rightLayers: new Set<ComparisonLayerType>(['civilizations']),
 };
+
+/** Opening compares the year on screen with the earlier one, or with a millennium before. */
+export function yearsFrom(prev: SplitScreenState, currentYear: number, minYear: number, maxYear: number) {
+  const rightYear = Math.max(minYear, Math.min(maxYear, currentYear));
+  const leftYear = prev.leftYear < rightYear ? prev.leftYear : Math.max(minYear, rightYear - 1000);
+  return { leftYear, rightYear };
+}
 
 interface UseSplitScreenReturn {
   state: SplitScreenState;
@@ -48,7 +59,7 @@ interface UseSplitScreenReturn {
   setRightYear: (year: number) => void;
   setDividerPosition: (position: number) => void;
   setBlinkInterval: (interval: number) => void;
-  /** In blink mode, returns the year currently being displayed */
+  /** The year the map's own layers show: the left one, or in blink mode whichever is up. */
   activeYear: number;
   /** Swap left and right years */
   swapYears: () => void;
@@ -97,11 +108,11 @@ export function useSplitScreen(
         ...prev,
         isActive: true,
         mode,
-        rightYear: prev.rightYear === currentYear ? currentYear : prev.rightYear,
+        ...yearsFrom(prev, currentYear, minYear, maxYear),
         blinkShowingLeft: true,
       }));
     },
-    [currentYear],
+    [currentYear, minYear, maxYear],
   );
 
   const deactivate = useCallback(() => {
@@ -113,9 +124,9 @@ export function useSplitScreen(
       if (prev.isActive) {
         return { ...prev, isActive: false, blinkShowingLeft: true };
       }
-      return { ...prev, isActive: true, blinkShowingLeft: true };
+      return { ...prev, isActive: true, blinkShowingLeft: true, ...yearsFrom(prev, currentYear, minYear, maxYear) };
     });
-  }, []);
+  }, [currentYear, minYear, maxYear]);
 
   const setMode = useCallback((mode: ComparisonMode) => {
     setState((prev) => ({ ...prev, mode, blinkShowingLeft: true }));
@@ -188,7 +199,9 @@ export function useSplitScreen(
       ? state.blinkShowingLeft
         ? state.leftYear
         : state.rightYear
-      : currentYear;
+      : state.isActive
+        ? state.leftYear
+        : currentYear;
 
   return {
     state,

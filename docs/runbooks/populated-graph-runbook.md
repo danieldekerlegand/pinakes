@@ -116,7 +116,8 @@ edge counts by type (total 2267):
 
 ## Verifying it is populated — `npm run smoke:graph`
 
-`scripts/smoke-graph.ts` is the gate. Against the bring-up above it prints:
+`scripts/smoke-graph.ts` is the gate. It prints one line a check, like this run against a smaller corpus
+(the counts follow the export you loaded):
 
 ```
 ▶ Live-graph smoke test against http://localhost:3050

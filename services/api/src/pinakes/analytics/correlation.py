@@ -109,18 +109,6 @@ PREBUILT_QUERIES: tuple[dict[str, Any], ...] = (
         },
     },
     {
-        "id": "languages-of-civilizations",
-        "name": "Languages of the civilizations",
-        "description": (
-            "Civilizations matched with the languages recorded for them."
-        ),
-        "request": {
-            "domainA": "civilization",
-            "domainB": "language",
-            "relationshipType": "co-occurrence",
-        },
-    },
-    {
         "id": "languages-near-faiths",
         "name": "Languages spoken near where a faith began",
         "description": (

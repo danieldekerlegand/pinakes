@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useLeafletContext } from '@react-leaflet/core';
 import { GeoJSON } from 'react-leaflet';
 import { canvas, type PathOptions, type Path } from 'leaflet';
 import { getFamilyColor } from '../../../lib/visualization/d3-helpers';
@@ -7,7 +8,7 @@ import { smoothFeature } from '../../../lib/visualization/spline-interpolation';
 import type { LanguageRangeFeature } from '../../../lib/visualization/geospatial-types';
 import { escapeHtml } from '../../../lib/culture-profile-report';
 import { INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { useBoundaryResolver } from '../hooks/useBoundaryResolver';
+import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
 import {
   type TerritorialFillType,
   generateInwardGradientRings,
@@ -223,7 +224,12 @@ export function LanguageRangeLayer({
     });
   };
 
-  const renderer = useMemo(() => (published ? canvas({ padding: 0.5 }) : undefined), [published]);
+  // A canvas joins the overlay pane unless told which pane it is in.
+  const { pane } = useLeafletContext();
+  const renderer = useMemo(
+    () => (published ? canvas({ padding: 0.5, ...(pane ? { pane } : {}) }) : undefined),
+    [published, pane],
+  );
 
   // Convert features to GeoJSON FeatureCollection
   const geoJsonData = useMemo(() => ({
@@ -240,13 +246,13 @@ export function LanguageRangeLayer({
       {/* Inward gradient rings for core-to-periphery fill */}
       {inwardGradientData && inwardGradientData.features.length > 0 && (
         <GeoJSON
-          key={`inward-gradient-${JSON.stringify(features.map(f => f.id))}`}
+          key={`inward-gradient-${shapesKey(processedFeatures)}`}
           data={inwardGradientData as any}
           style={inwardGradientStyle}
         />
       )}
       <GeoJSON
-        key={JSON.stringify(features.map(f => f.id))}
+        key={shapesKey(processedFeatures)}
         data={geoJsonData}
         {...(renderer ? { renderer } : {})}
         style={style}

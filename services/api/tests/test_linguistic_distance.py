@@ -736,7 +736,7 @@ def test_a_ranked_language_with_no_row_in_the_table_falls_back_to_its_id(
     assert ghost == [{"id": "ghost", "name": "ghost"}]
 
 
-def test_an_object_valued_grammar_cell_is_a_500_naming_the_javascript_reason(
+def test_an_object_valued_grammar_cell_is_read_as_its_features(
     client: TestClient, corpus: Path
 ) -> None:
     """The live corpus's 105 malformed rows, in miniature."""

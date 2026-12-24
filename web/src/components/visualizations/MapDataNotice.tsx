@@ -55,6 +55,8 @@ export function MapDataNotice({ layers, drawn, year, undrawable = [] }: {
 }) {
   const failed = layers.filter(([, , isError]) => isError);
   const empty = layers.length + undrawable.length > 0 && drawn === 0 && failed.length === 0 && !layers.some(([, loading]) => loading);
+  // This one draws what the other layers hold, so alone it has nothing, wherever the map is.
+  const needsAnother = layers.length > 0 && layers.every(([id]) => id === 'density-heatmap');
   if (failed.length === 0 && !empty && undrawable.length === 0) return null;
 
   return (
@@ -63,7 +65,11 @@ export function MapDataNotice({ layers, drawn, year, undrawable = [] }: {
       className="absolute bottom-24 left-1/2 z-[1001] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
     >
       {empty && layers.length > 0 && (
-        <span>Nothing recorded here for {formatYear(year)}. Move the map or the year, or turn on another layer.</span>
+        <span>
+          {needsAnother
+            ? 'The density heatmap sums up the other layers. Turn one on to see it.'
+            : `Nothing recorded here for ${formatYear(year)}. Move the map or the year, or turn on another layer.`}
+        </span>
       )}
       {undrawable.length > 0 && (
         <span>The 3D map cannot show {undrawable.map(layerName).join(', ')}. Open the flat map to see it.</span>

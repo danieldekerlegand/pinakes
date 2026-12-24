@@ -52,13 +52,13 @@ export function SplitScreenComparison({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg border p-3 w-72">
+    <div className="absolute top-16 right-4 z-[1000] bg-white rounded-lg shadow-lg border p-3 w-72">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Columns2 className="h-4 w-4 text-blue-600" />
           <span className="font-medium text-sm">Map Comparison</span>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0">
+        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close comparison" className="h-6 w-6 p-0">
           <X className="h-3 w-3" />
         </Button>
       </div>
@@ -122,6 +122,7 @@ export function SplitScreenComparison({
             min={minYear}
             max={maxYear}
             value={leftYear}
+            aria-label="Left year"
             onChange={(e) => onLeftYearChange(parseInt(e.target.value))}
             className="w-full h-1.5 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600"
           />
@@ -134,6 +135,7 @@ export function SplitScreenComparison({
             min={minYear}
             max={maxYear}
             value={rightYear}
+            aria-label="Right year"
             onChange={(e) => onRightYearChange(parseInt(e.target.value))}
             className="w-full h-1.5 bg-orange-100 rounded-lg appearance-none cursor-pointer accent-orange-500"
           />
@@ -150,13 +152,14 @@ export function SplitScreenComparison({
         <div className="mb-3">
           <label className="text-xs text-gray-600 mb-1 block flex items-center gap-1">
             <Columns2 className="h-3 w-3" />
-            Divider position: {dividerPosition}%
+            Divider position: {Math.round(dividerPosition)}%
           </label>
           <input
             type="range"
             min={10}
             max={90}
             value={dividerPosition}
+            aria-label="Divider position"
             onChange={(e) => onDividerPositionChange(parseInt(e.target.value))}
             className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-600"
           />
@@ -176,6 +179,7 @@ export function SplitScreenComparison({
             max={5000}
             step={100}
             value={blinkInterval}
+            aria-label="Blink speed"
             onChange={(e) => onBlinkIntervalChange(parseInt(e.target.value))}
             className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-600"
           />
@@ -246,7 +250,7 @@ export function SplitScreenComparison({
       {/* Tips */}
       <div className="text-[10px] text-gray-400 border-t pt-2">
         {mode === 'swipe'
-          ? 'Drag the divider to compare time periods side by side'
+          ? 'Drag the divider. Other layers show on the left only.'
           : 'Map alternates between two time periods'}
       </div>
     </div>

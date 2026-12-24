@@ -114,13 +114,13 @@ export default function CivilizationTimeline() {
       id: item.id,
       name: item.name,
       nativeName: meta.nativeName as string | undefined,
-      type: 'family',
+      type: 'civilization',
       region: item.groupName,
       timeOrigin: formatYear(item.startYear),
       timeEnd: formatYear(item.endYear),
       politicalStructure: meta.politicalStructure as string | undefined,
       capital: meta.capital as string | undefined,
-      totalSpeakers: meta.population as number | undefined,
+      population: meta.population as number | undefined,
       writingSystems: meta.writingSystems as string[] | undefined,
     };
   }, []);

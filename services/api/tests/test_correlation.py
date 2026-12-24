@@ -570,9 +570,9 @@ def test_ranking_stops_once_nothing_can_beat_what_it_holds() -> None:
 def test_the_live_corpus_answers_every_prebuilt_query(
     unbuilt_client: TestClient,
 ) -> None:
-    """All four once came back empty."""
+    """They once came back empty."""
     payload = unbuilt_client.get("/api/cross-domain/prebuilt-queries").json()
-    assert payload["count"] == len(payload["queries"]) == 4
+    assert payload["count"] == len(payload["queries"]) == 3
     for query in payload["queries"]:
         asked = query["request"]
         answer = correlation.query_correlation(

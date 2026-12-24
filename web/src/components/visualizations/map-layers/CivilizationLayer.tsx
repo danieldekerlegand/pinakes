@@ -5,7 +5,7 @@ import { formatTimePeriod } from '../../../lib/visualization/geospatial-transfor
 import { smoothFeature, generateGradientEdgeRings } from '../../../lib/visualization/spline-interpolation';
 import type { CivilizationFeature } from '../../../lib/visualization/geospatial-types';
 import { CIVILIZATION_PALETTE, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { useBoundaryResolver } from '../hooks/useBoundaryResolver';
+import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
 import {
   type TerritorialFillType,
   generateInwardGradientRings,
@@ -306,7 +306,7 @@ export function CivilizationLayer({
       {/* Gradient edge layers (rendered behind main boundaries) */}
       {gradientEdgeData && gradientEdgeData.features.length > 0 && (
         <GeoJSON
-          key={`gradient-${JSON.stringify(features.map(f => f.id))}`}
+          key={`gradient-${shapesKey(processedFeatures)}`}
           data={gradientEdgeData as any}
           style={gradientEdgeStyle}
         />
@@ -314,14 +314,14 @@ export function CivilizationLayer({
       {/* Inward gradient rings for core-to-periphery fill */}
       {inwardGradientData && inwardGradientData.features.length > 0 && (
         <GeoJSON
-          key={`inward-gradient-${JSON.stringify(features.map(f => f.id))}`}
+          key={`inward-gradient-${shapesKey(processedFeatures)}`}
           data={inwardGradientData as any}
           style={inwardGradientStyle}
         />
       )}
       {/* Main boundary layer - precise GeoJSON where available, smoothed fallback */}
       <GeoJSON
-        key={JSON.stringify(features.map(f => f.id))}
+        key={shapesKey(processedFeatures)}
         data={geoJsonData}
         style={style}
         onEachFeature={onEachFeature}

@@ -14,7 +14,7 @@ uv run python scripts/prepare_glottography_release.py \
     --out out/language-ranges/release \
     --range-type current --time-period-start 2007 \
     --time-period-label "Contemporary speaker area (Asher & Moseley 2007)"
-# 3. point categories/language-range-polygons.yml's source.query at it, then
+# 3. point inputs/categories/language-range-polygons.yml's source.query at it, then
 uv run pinakes_engine run inputs/jobs/language-ranges.yml
 # 4. curate + land (from the repo root)
 npx tsx scripts/acquire-language-range-additions.ts
@@ -80,7 +80,7 @@ language, so "West Makian"/"East Makian" are one Jaro hair apart).
 
 ## Result
 
-### Ingest (`jobs/language-ranges.yml`)
+### Ingest (`inputs/jobs/language-ranges.yml`)
 
 | metric | count |
 | --- | --- |

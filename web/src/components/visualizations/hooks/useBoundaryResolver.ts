@@ -58,14 +58,13 @@ export function useBoundaryResolver<P extends GeoJsonProperties, G extends Geome
   options: UseBoundaryResolverOptions = {}
 ): UseBoundaryResolverResult<P, G> {
   const { enabled = true, regionNameKey = 'name' } = options;
-  const [resolvedFeatures, setResolvedFeatures] = useState<Feature<G | Polygon | MultiPolygon, P>[]>(features);
+  const [resolved, setResolved] = useState<{ from: typeof features; to: Feature<G | Polygon | MultiPolygon, P>[] } | null>(null);
   const [isResolving, setIsResolving] = useState(false);
   const [resolvedCount, setResolvedCount] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!enabled || features.length === 0) {
-      setResolvedFeatures(features);
       setResolvedCount(0);
       return;
     }
@@ -103,10 +102,10 @@ export function useBoundaryResolver<P extends GeoJsonProperties, G extends Geome
         return feature;
       });
 
-      const resolved = await Promise.all(promises);
+      const to = await Promise.all(promises);
 
       if (!cancelled) {
-        setResolvedFeatures(resolved);
+        setResolved({ from: features, to });
         setResolvedCount(count);
         setIsResolving(false);
       }
@@ -120,8 +119,14 @@ export function useBoundaryResolver<P extends GeoJsonProperties, G extends Geome
     };
   }, [features, enabled, regionNameKey]);
 
+  // An answer for an earlier list must not stand in for this one, not even for one render.
+  const resolvedFeatures = enabled && resolved?.from === features ? resolved.to : features;
   return { resolvedFeatures, isResolving, resolvedCount };
 }
+
+/** A GeoJSON layer never redraws new data, so its key says which shapes it was given. */
+export const shapesKey = (features: Feature[]): string =>
+  JSON.stringify(features.map((f) => (f.properties?._boundaryResolved ? `${f.id}+` : f.id)));
 
 /**
  * Clear the client-side boundary cache.

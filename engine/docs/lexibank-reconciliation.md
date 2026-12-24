@@ -5,7 +5,7 @@ Lexibank ABVD wordlist ingestion (`docs/sources-linguistic.md`; Phase 4 of the
 neurosymbolic roadmap). Reproduce with:
 
 ```bash
-uv run pinakes_engine run jobs/lexibank.yml            # ingest ABVD → stitch → link
+uv run pinakes_engine run inputs/jobs/lexibank.yml            # ingest ABVD → stitch → link
 uv run python scripts/reconcile_lexibank.py           # reconcile → out/.../reconciliation
 ```
 
@@ -17,7 +17,7 @@ Like WALS/PHOIBLE, a wordlist enriches language nodes but is **not** a `words.ts
 rewrite (`words.tsv` is untouched); the join to the language lexicon is a
 **reconciliation**, not a graph descent edge.
 
-## Modelling (category `lexibank-abvd.yml`, job `jobs/lexibank.yml`)
+## Modelling (category `lexibank-abvd.yml`, job `inputs/jobs/lexibank.yml`)
 
 - **Keyed by glottocode.** Each form carries the language's Glottocode on
   `language_code` (the reconciler's primary blocking key) and its ISO 639-3 code on
@@ -53,7 +53,7 @@ CI + the unit tests). The coverage below is from a **bounded local ABVD run** �
 520 doculects of the CLDF `forms.csv` (a per-doculect form cap keeps the normalize
 fuzzy-merge tractable), denormalised against `languages.csv` (Glottocode / ISO639P3code)
 and `cognates.csv` (Form_ID → Cognateset_ID). The download + denormalised slice stay
-gitignored; repoint `categories/lexibank-abvd.yml`'s `source.query` at the full
+gitignored; repoint `inputs/categories/lexibank-abvd.yml`'s `source.query` at the full
 denormalised `forms.csv` to ingest all ~2,000 doculects / **~1,050 glottocodes**.
 
 | metric | count |

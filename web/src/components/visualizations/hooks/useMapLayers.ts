@@ -11,7 +11,10 @@ function parseLayerStateFromURL(): { layers?: string[]; opacities?: Record<strin
 
   if (!layersParam) return null;
 
-  const layers = layersParam.split(',').filter(Boolean);
+  const known = new Set(['none', ...DEFAULT_LAYER_CONFIGS.map((config) => config.id)]);
+  const layers = layersParam.split(',').filter((id) => known.has(id));
+  // An address that names no layer we have opens the usual map, not a blank one.
+  if (layers.length === 0) return null;
   let opacities: Record<string, number> | undefined;
 
   if (opacitiesParam) {

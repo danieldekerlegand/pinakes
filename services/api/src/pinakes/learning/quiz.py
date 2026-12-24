@@ -486,9 +486,9 @@ def civilization_chronology_question(
 ) -> Record | None:
     """Order civilizations by founding date.
 
-    A founding year of **0** is the loader's missing-data sentinel and is
-    filtered out, and the first row wins for a repeated name — so a civilization
-    recorded twice is asked about once, with its earliest-listed date.
+    A civilization with no recorded founding year is left out, and the first
+    row wins for a repeated name — so a civilization recorded twice is asked about
+    once, with its earliest-listed date.
     """
     by_name: dict[str, Record] = {}
     for feature in corpus.civilizations:

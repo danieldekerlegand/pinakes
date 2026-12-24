@@ -119,11 +119,12 @@ export interface TooltipData {
   id: string;
   name: string;
   nativeName?: string;
-  type: 'family' | 'language';
+  type: 'family' | 'language' | 'civilization';
   familyName?: string;
   region?: string;
   status?: string;
   totalSpeakers?: number;
+  population?: number;
   nativeSpeakers?: number;
   languageCount?: number;
   timeOrigin?: string;

@@ -3,6 +3,7 @@ import { unwrapRoute } from '../../lib/visualization/terrain-route-utils';
 import { DeckGL } from '@deck.gl/react';
 import { Map as MapLibreMap } from 'react-map-gl/maplibre';
 import { GeoJsonLayer, ScatterplotLayer, PathLayer } from '@deck.gl/layers';
+import { WebMercatorViewport } from '@deck.gl/core';
 import { TerrainLayer } from '@deck.gl/geo-layers';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -22,7 +23,9 @@ import { DEFAULT_NARRATION_POINTS } from '../../lib/visualization/narration-poin
 import { TimeSlider } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
 import { TERRARIUM_TILE_URL } from '../../lib/geo/elevation-tiles';
-import { filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
+import { filterGeoJSONByTime, formatTimePeriod } from '../../lib/visualization/geospatial-transformers';
+import { boundsOverlap, featureBounds } from '../../lib/visualization/map-performance';
+import { escapeHtml } from '../../lib/culture-profile-report';
 import { MapDataNotice, type LayerQuery } from './MapDataNotice';
 import {
   CIVILIZATION_PALETTE,
@@ -30,6 +33,7 @@ import {
   ROUTE_TYPE_COLORS,
 } from '../../lib/visualization/color-theme';
 import type {
+  BoundingBox,
   LanguageRangeFeature,
   LanguageRangeCollection,
   ArchaeologicalSiteFeature,
@@ -140,10 +144,14 @@ function getExtrusionValue(
 // Component
 // ============================================================================
 
-/** How many records a deck.gl layer holds, as a list or as GeoJSON. */
-function countOf(data: unknown): number {
+/** How many of a deck.gl layer's records, listed or as GeoJSON, reach into the view. */
+export function countInView(data: unknown, view: BoundingBox): number {
   const records = (data as { features?: unknown } | null)?.features ?? data;
-  return Array.isArray(records) ? records.length : 0;
+  if (!Array.isArray(records)) return 0;
+  return records.filter((record) => {
+    const bounds = featureBounds(record);
+    return bounds !== null && boundsOverlap(bounds, view);
+  }).length;
 }
 
 export function TopographicMapView({
@@ -642,19 +650,17 @@ export function TopographicMapView({
     const props = info.object.properties || info.object;
     const name =
       props.name || props.languageName || props.familyName || 'Feature';
-    const period = props.timePeriod
-      ? `${props.timePeriod.start < 0 ? Math.abs(props.timePeriod.start) + ' BCE' : props.timePeriod.start + ' CE'} – ${props.timePeriod.end === null ? 'present' : props.timePeriod.end < 0 ? Math.abs(props.timePeriod.end) + ' BCE' : props.timePeriod.end + ' CE'}`
-      : '';
+    const period = props.timePeriod ? formatTimePeriod(props.timePeriod.start, props.timePeriod.end) : '';
     const pop = props.population
       ? `Pop: ${props.population.toLocaleString()}`
       : '';
 
     return {
       html: `<div style="padding:8px;max-width:280px">
-        <strong>${name}</strong>
+        <strong>${escapeHtml(name)}</strong>
         ${period ? `<br/><span style="color:#666">${period}</span>` : ''}
         ${pop ? `<br/><span style="color:#666">${pop}</span>` : ''}
-        ${props.politicalStructure ? `<br/><span style="color:#666">${props.politicalStructure}</span>` : ''}
+        ${props.politicalStructure ? `<br/><span style="color:#666">${escapeHtml(props.politicalStructure)}</span>` : ''}
       </div>`,
       style: {
         backgroundColor: 'white',
@@ -675,6 +681,13 @@ export function TopographicMapView({
     ['routes', loadingRoutes, failedRoutes, retryRoutes],
   ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
   const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
+
+  const { clientWidth: width = 0, clientHeight: height = 0 } = containerRef.current ?? {};
+  let drawn: number | null = null;
+  if (width > 0 && height > 0) {
+    const [west, south, east, north] = new WebMercatorViewport({ ...viewState, width, height }).getBounds();
+    drawn = deckLayers.reduce((sum, layer) => sum + countInView(layer?.props.data, { west, south, east, north }), 0);
+  }
 
   if (isLoadingAnyLayer) {
     return (
@@ -708,7 +721,7 @@ export function TopographicMapView({
 
       <MapDataNotice
         layers={layerQueries}
-        drawn={deckLayers.reduce((sum, layer) => sum + countOf(layer?.props.data), 0)}
+        drawn={drawn}
         undrawable={[...layerState.activeLayers].filter((id) => !layerQueries.some(([drawable]) => drawable === id))}
         year={currentYear}
       />

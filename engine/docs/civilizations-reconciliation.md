@@ -5,7 +5,7 @@ civilizations pilot (`docs/explanation/roadmap/prd-pinakes-deep-history-roadmap.
 with:
 
 ```bash
-uv run pinakes_engine run jobs/civilizations.yml          # acquire (network) → stitch
+uv run pinakes_engine run inputs/jobs/civilizations.yml          # acquire (network) → stitch
 uv run python scripts/reconcile_civilizations.py         # reconcile → out/.../reconciliation
 ```
 

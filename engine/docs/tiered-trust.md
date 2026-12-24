@@ -44,11 +44,11 @@ pinakes_engine merge <blueprint…> \
     --dump  /abs/path/to/slice.json.gz \
     --index /abs/path/to/slice.json.gz.index.sqlite3 \
     --pinakes /abs/path/to/build/corpus \
-    --job jobs/merged-tiered.yml --name merged-tiered
+    --job inputs/jobs/merged-tiered.yml --name merged-tiered
     # add --no-tiered to write a plain (untiered) merged job
 
 # 2. Build it — stitch, link, reconcile same-QID nodes, classify tiers, gate, export.
-pinakes_engine run jobs/merged-tiered.yml
+pinakes_engine run inputs/jobs/merged-tiered.yml
 ```
 
 `build_corpus` then writes, beside the corpus TSV (`out/<name>/corpus/`):
@@ -110,7 +110,7 @@ in both stores — no new schema is needed:
 Tiering carries no extra refresh state — a refresh is the ordinary corpus refresh, and the
 tier of each row is recomputed from its provenance on every build:
 
-- **Full rebuild** — re-run `pinakes_engine run jobs/merged-tiered.yml` (regenerates
+- **Full rebuild** — re-run `pinakes_engine run inputs/jobs/merged-tiered.yml` (regenerates
   `tiers.json` / `qa-tiers.json`). Do this after the pinakes export or the dump slice
   changes materially.
 - **Incremental (QID-keyed) upsert** — [`orchestrate/incremental.py`](../src/pinakes_engine/orchestrate/incremental.py)

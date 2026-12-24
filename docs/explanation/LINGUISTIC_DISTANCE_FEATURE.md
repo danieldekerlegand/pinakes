@@ -129,17 +129,17 @@ The feature was validated with known language pairs:
 
 ```bash
 # Pairwise distance
-curl -X POST http://localhost:5000/api/linguistic-distance/pairwise \
+curl -X POST http://localhost:3050/api/linguistic-distance/pairwise \
   -H "Content-Type: application/json" \
   -d '{"language1Id": "spa", "language2Id": "por"}'
 
 # Distance matrix
-curl -X POST http://localhost:5000/api/linguistic-distance/matrix \
+curl -X POST http://localhost:3050/api/linguistic-distance/matrix \
   -H "Content-Type: application/json" \
   -d '{"languageIds": ["spa", "por", "fra", "ita"], "metric": "ldnd"}'
 
 # Find nearest languages
-curl http://localhost:5000/api/linguistic-distance/nearest/eng?k=10
+curl http://localhost:3050/api/linguistic-distance/nearest/eng?k=10
 ```
 
 ### Running Tests:
@@ -247,7 +247,7 @@ to restate them, which is how two copies of one number drift apart.
 - `services/api/src/pinakes/distance/phonetic.py` - Phonetic feature database and weighted distance calculation
 - `services/api/src/pinakes/distance/enhanced.py` - The `enhanced/*` variants
 - `services/api/src/pinakes/routers/linguistic_distance.py` - the six endpoints
-- `services/api/tests/test_linguistic_distance.py` - 40 tests, the live grading
+- `services/api/tests/test_linguistic_distance.py` - the live grading
 - `web/src/components/linguistic-distance-analyzer.tsx` - UI component
 - `web/src/pages/dashboard.tsx` - Integrated analyzer into UI
 

@@ -41,7 +41,7 @@ chain** up to a family root such as Indo-European (`Q19860`). Etymology lives at
 the **lexeme** layer. Coverage is uneven versus Glottolog but it is **CC0** and,
 crucially, reachable **with no new code**: the existing `wikidata-sparql` adapter
 already returns native TSV. This is the source the shipped category spec uses
-(`categories/indo-european-languages.yml`).
+(`inputs/categories/indo-european-languages.yml`).
 
 ### WALS / PHOIBLE
 Typological and phonological **feature** datasets rather than genealogies — they
@@ -55,8 +55,8 @@ adapter remains to build (`chief/107`).
 WALS's natural partner: the same glottocode key, a different question set. Grambank v1.0
 codes 195 **binary/ordinal grammatical** features over 2,467 languoids — 441,663 datapoints,
 the largest open typological release — and ships as a plain CLDF StructureDataset, so it is a
-category-only ingest on the reusable `cldf-dump` adapter (`categories/grambank.yml` +
-`jobs/grambank.yml`), with no denormalisation step. Like WALS it is enrichment: each
+category-only ingest on the reusable `cldf-dump` adapter (`inputs/categories/grambank.yml` +
+`inputs/jobs/grambank.yml`), with no denormalisation step. Like WALS it is enrichment: each
 datapoint is a `Typology` attribute-fact node keyed by glottocode, and the language join is a
 reconciliation, not a descent edge.
 
@@ -74,7 +74,7 @@ gloss (`NAPE (OF NECK)`), a definition, a semantic field and an ontological cate
 `data/source/lexicons/words-base.tsv` has always carried a hand-transcribed `concepticon`
 gloss + `concepticon_id` on every row, so ingesting the release turns an informal
 transcription into a maintained upstream artifact
-(`categories/concepticon.yml` + `jobs/concepticon.yml`, category-only on the `cldf-dump`
+(`inputs/categories/concepticon.yml` + `inputs/jobs/concepticon.yml`, category-only on the `cldf-dump`
 adapter). It is **not** a lexicon rewrite: the join is a reconciliation report
 (`schema/concepticon_reconcile.py`, `docs/concepticon-reconciliation.md`) and curated cells
 are never overwritten.
@@ -104,7 +104,7 @@ glottocode, and forms sharing a source **cognate set** are linked with
 of doculects, so a clique is intractable). The shipped ingest is **ABVD**
 (Austronesian Basic Vocabulary Database): ~2,000 doculects over **~1,050 distinct
 glottocodes** with ~250k expert cognate judgements, plain CLDF CSV — a category-only
-tabular-dump ingest (`categories/lexibank-abvd.yml` + `jobs/lexibank.yml`).
+tabular-dump ingest (`inputs/categories/lexibank-abvd.yml` + `inputs/jobs/lexibank.yml`).
 **Licence is per-dataset, not per-collection:** Lexibank licences vary by dataset
 (most CC-BY 4.0, but the ecosystem also holds share-alike / non-commercial data), so
 the SPDX id is resolved from the per-dataset registry
@@ -119,8 +119,8 @@ templates (`{{bor|…}}`, `{{inh|…}}`, `{{cog|…}}`, …) as structured `{nam
 objects. `schema/kaikki_etymology.py` maps the directed-relation tokens onto the
 canonical edge vocabulary (`BORROWED_FROM` / `DERIVED_FROM` / `COGNATE_WITH`) and
 skips + reports every unmappable token (display helpers, ambiguous calques, and the
-`ncog` **non**-cognate assertion — never mis-typed). Category `categories/kaikki.yml`
-+ job `jobs/kaikki.yml`; per-record `CC-BY-SA-3.0` (dual GFDL). See
+`ncog` **non**-cognate assertion — never mis-typed). Category `inputs/categories/kaikki.yml`
++ job `inputs/jobs/kaikki.yml`; per-record `CC-BY-SA-3.0` (dual GFDL). See
 `docs/kaikki-reconciliation.md` (source-breadth US-004).
 
 ## Wikidata properties for the linguistic ontology edges
@@ -142,7 +142,7 @@ language nodes to Glottolog), `P5238` `combines lexemes`, `P5920` `root`.
 ## Decision
 
 1. **Ship now:** a Wikidata SPARQL category spec
-   (`categories/indo-european-languages.yml`) — ingestible immediately via the
+   (`inputs/categories/indo-european-languages.yml`) — ingestible immediately via the
    existing adapter, demonstrates the linguistic dimension and `DESCENDS_FROM`.
 2. **Next:** a **Glottolog** CLDF dump adapter (`source.type: dump`) for
    authoritative family trees, modelled on the Getty/Pleiades dump adapters.

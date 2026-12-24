@@ -215,7 +215,7 @@ The round trip, with the exact command and artifact at each hop:
 - **Steps 1, 2, 3, 6 and GATE are TypeScript in this repo** (`scripts/`). Step 4 is Python
   under `engine/`; step 5 is the pinakes app.
 - **Step 4 is itself a one-command, offline, reproducible recipe:** `pinakes_engine run
-  jobs/pinakes.yml` (re)builds the pinakes-inclusive corpus — ingest → reconcile →
+  inputs/jobs/pinakes.yml` (re)builds the pinakes-inclusive corpus — ingest → reconcile →
   link → Datalog/Neo4j — from the committed fixture export, with a committed manifest
   (`engine/docs/convergence-manifest.json`) asserted against a fresh build in
   CI. The full operational recipe — build the *live* corpus, load Neo4j, materialize Datalog,

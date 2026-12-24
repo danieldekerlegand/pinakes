@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T20:45:01+00:00",
+  "updated": "2026-12-24T21:09:29+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -278,7 +278,7 @@
       "wave": 2,
       "id": "fix-gemini-overwrite",
       "title": "Stop /api/scraping/{families,mythology} overwriting the corpus TSVs",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "routers/scraping.py",
       "note": "Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.",
@@ -317,8 +317,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "No route, script or button writes model output without a review."
+        },
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Model rows are always marked, skipped and counted."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T21:04:23+00:00"
     },
     {
       "wave": 2,
@@ -382,6 +390,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Totals, cut-offs and percentages are stated and match the code."
+        },
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The civilizations query draws false pairs from old corpus rows, such as Mongol Empire and Turkish."
         }
       ]
     },
@@ -493,6 +508,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The populated-graph runbook quotes the old node and edge counts."
+        },
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The runbook's smoke output and the engine's job paths are out of date."
         }
       ]
     },
@@ -719,6 +741,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The 3D map called layers it had drawn empty; fixed since, with off-screen marks and a retry for the tree."
+        },
+        {
+          "at": "2026-12-24T20:57:17+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The 3D map is silent when nothing is in view."
         }
       ]
     },
@@ -770,6 +799,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Four workflows green; no check missing but the koine one."
+        },
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "Engine lint failed in CI; the local gate does not run it."
         }
       ]
     },
@@ -833,6 +869,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 111 origins and 92 techniques served; unplaced ones stay unplaced."
+        },
+        {
+          "at": "2026-12-24T20:57:17+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "3D tooltips print null CE for undated sites."
         }
       ]
     },
@@ -858,6 +901,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "One loader could still write 0,0 for a tour step; fixed since."
+        },
+        {
+          "at": "2026-12-24T20:57:17+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No 0,0 anywhere; the stories page would crash on a step without a centre."
         }
       ]
     },
@@ -892,6 +942,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "The contact Sankey still grouped them as unknown; fixed since."
+        },
+        {
+          "at": "2026-12-24T20:57:17+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 8,698 served; the header still counts tree nodes."
         }
       ]
     },
@@ -910,6 +967,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Clicking a range opened the language drawer over the one with its source and licence."
+        },
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Source, licence and record all reachable from a range."
         }
       ]
     },
@@ -937,6 +1001,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The browser test passes even with the unmount restored; it must load a layer slowly."
+        },
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "The test delays a layer and checks the same map survives."
         }
       ]
     },
@@ -955,13 +1026,22 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. Macrolanguage codes stay as written."
+      "note": "Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. Macrolanguage codes stay as written.",
+      "rounds": [
+        {
+          "at": "2026-12-24T20:57:17+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Eight references resolve to the wrong language; names since restored on screen, but search still matches ids only."
+        }
+      ]
     },
     {
       "wave": 2,
       "id": "fix-correlate-memory",
       "title": "Correlating languages with languages by geography compares every pair and exhausts the server's memory",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic of 1fac901a",
       "note": "Done when: any pair of domains the page offers answers without memory growing with the number of pairs, a test bounds how much is read, and rankings are unchanged.",
@@ -972,8 +1052,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "108 combinations answered at 930 MB; rankings byte-identical."
+        },
+        {
+          "at": "2026-12-24T20:57:17+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "10.9 s and 658 MB for the largest query."
         }
-      ]
+      ],
+      "doneAt": "2026-12-24T20:57:18+00:00"
     },
     {
       "wave": 5,
@@ -990,7 +1078,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: an undated civilization is served and drawn as undated on the map, the timeline and in correlations, and a browser test holds the timeline."
+      "note": "Done when: an undated civilization is served and drawn as undated on the map, the timeline and in correlations, and a browser test holds the timeline.",
+      "rounds": [
+        {
+          "at": "2026-12-24T20:57:18+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "81 undated civilizations are absent or said to be undated everywhere."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -999,7 +1096,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: every pair and every nearest-language query with grammar data answers 200, and a live-corpus test holds it."
+      "note": "Done when: every pair and every nearest-language query with grammar data answers 200, and a live-corpus test holds it.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "111,405 pairs compared, no failures."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1008,7 +1114,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: a haplogroup's language families resolve to a record when one can be meant, and people read names, not ids."
+      "note": "Done when: a haplogroup's language families resolve to a record when one can be meant, and people read names, not ids.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Sino-Tibetan, Niger-Congo, Hmong-Mien and Nilo-Saharan stay unresolved."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1017,7 +1132,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: both routes serve source, link and licence, and both panels show them, or say the licence is unknown."
+      "note": "Done when: both routes serve source, link and licence, and both panels show them, or say the licence is unknown.",
+      "rounds": [
+        {
+          "at": "2026-12-24T21:03:25+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Source, link and licence served; say when no source is recorded."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1032,6 +1156,50 @@
       "wave": 2,
       "id": "fix-map-comparison",
       "title": "The map's year comparison clips panes that have no size and reads layers the default map does not load, so its two sides do not show their own years",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "critic round 2026-12-24",
+      "note": "Done when: swiping shows the left year only on the left and the right year only on the right, at any map position, with each side's own layers, and a browser test holds it."
+    },
+    {
+      "wave": 2,
+      "id": "fix-miscoded-languages",
+      "title": "Eight records name a language by another language's ISO code (mro, xel, occ, msc, miz, tig)",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic round 2026-12-24",
+      "note": "Blocked on op-wikibase-ops: the records must be corrected in Wikibase. Until then the resolver leaves these codes as written, so none points at a wrong language."
+    },
+    {
+      "wave": 2,
+      "id": "fix-timeline-tooltip",
+      "title": "The civilization timeline's tooltip calls an empire a family and its population its speakers",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "critic round 2026-12-24",
+      "note": "Done when: the tooltip says civilization and population."
+    },
+    {
+      "wave": 2,
+      "id": "fix-civilization-languages",
+      "title": "Civilizations list languages they did not speak, such as Turkish for the Mongol Empire and Yoruba for Mali",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic round 2026-12-24",
+      "note": "Blocked on op-wikibase-ops: the rows must be corrected in Wikibase from a source. The suggested query built on them is withdrawn."
+    },
+    {
+      "wave": 2,
+      "id": "fix-ai-review-undecided",
+      "title": "Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic round 2026-12-24"
+    },
+    {
+      "wave": 2,
+      "id": "fix-map-labels",
+      "title": "Map labels are cut to fragments at the edge of their shape, such as LAINS CRE for Plains Cree",
       "status": "todo",
       "category": "fix",
       "source": "critic round 2026-12-24"

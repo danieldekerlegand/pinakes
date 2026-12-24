@@ -45,7 +45,7 @@ export — acquire, normalize, link, validate — is pure Python.
 
 A **category** is the unit of acquisition: a well-defined set of entities
 ("every Peruvian dish") described by a small YAML spec. The repo ships several
-under `categories/`; here is `categories/peruvian-dishes.yml`:
+under `inputs/categories/`; here is `inputs/categories/peruvian-dishes.yml`:
 
 ```yaml
 id: peruvian-dishes
@@ -75,13 +75,13 @@ The full field reference is in [`docs/data-model.md`](data-model.md) under
 specs and change `id`, `source`, and `label`.
 
 **Generating many at once.** Hand-writing one spec per class doesn't scale. A
-*blueprint* ([`blueprints/example.yml`](../inputs/blueprints/example.yml)) declares the
+*blueprint* ([`inputs/blueprints/example.yml`](../inputs/blueprints/example.yml)) declares the
 defaults a whole domain shares once, then lists a one-line stub per category —
 usually just an id, a gloss, and a Wikidata class id. Expand it into validated
 specs (and a runnable job) with:
 
 ```sh
-pinakes_engine generate blueprints/example.yml --out categories --job jobs/example.yml
+pinakes_engine generate inputs/blueprints/example.yml --out inputs/categories --job inputs/jobs/example.yml
 ```
 
 Each stub names one source: `wikidata_class` (instance-of a class), `subclass_of`
@@ -103,7 +103,7 @@ QA → export — and stitches every category into one connected corpus. The shi
 seed job spans five domains:
 
 ```sh
-pinakes_engine run jobs/seed-corpus.yml
+pinakes_engine run inputs/jobs/seed-corpus.yml
 ```
 
 It fetches from the network, so it needs connectivity. When it finishes,
@@ -117,7 +117,7 @@ unpack the same stages one command at a time.
 **Acquire** one category's raw records (this is the step that hits the network):
 
 ```sh
-pinakes_engine fetch categories/peruvian-dishes.yml --out out/raw
+pinakes_engine fetch inputs/categories/peruvian-dishes.yml --out out/raw
 ```
 
 **Normalize** those raw records into the canonical TSV schema — typed node and
@@ -125,7 +125,7 @@ edge files with provenance:
 
 ```sh
 pinakes_engine normalize out/raw/peruvian-dishes.jsonl \
-    --category categories/peruvian-dishes.yml --out out/normalize
+    --category inputs/categories/peruvian-dishes.yml --out out/normalize
 ```
 
 **Validate** that the result honors the schema contract (headers, id formats, no

@@ -17,7 +17,7 @@ uv run python scripts/prepare_glottolog_release.py \
     --release /tmp/glottolog-cldf/glottolog-cldf-5.3/cldf \
     --out out/glottolog/release
 
-# 3. point categories/glottolog.yml's source.query at out/glottolog/release, then
+# 3. point inputs/categories/glottolog.yml's source.query at out/glottolog/release, then
 uv run pinakes_engine run inputs/jobs/glottolog.yml   # ingest → normalize → stitch
 uv run python scripts/reconcile_glottolog.py          # reconcile → out/.../reconciliation
 

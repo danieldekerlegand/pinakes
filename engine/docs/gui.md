@@ -75,7 +75,7 @@ QA reports. Each category is graded **complete**, **incomplete**, **failed**, or
 by `?status=failed` and sort by `?sort=nodes`. Every row links to its action page.
 
 `/completeness/{category_id}` is the operator playbook for one category: the
-copy-pasteable commands to rebuild (`pinakes_engine run jobs/…`), scheduled-refresh
+copy-pasteable commands to rebuild (`pinakes_engine run inputs/jobs/…`), scheduled-refresh
 (`pinakes_engine run --since 7d …`), and package it, the locations of its Neo4j and
 Datalog exports and manifest (flagged when not yet built), and the last
 scheduled-refresh decision from `refresh-log.jsonl`. It needs a job root; a bare

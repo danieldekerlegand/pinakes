@@ -27,7 +27,7 @@ for (const layer of ["language-contacts", "kinship-systems"]) {
   });
 }
 
-for (const [layer, year] of [["battles", -9000], ["urheimat-hypotheses", 2000], ["density-heatmap", 1000]] as const) {
+for (const [layer, year] of [["battles", -9000], ["urheimat-hypotheses", 2000]] as const) {
   test(`${layer} with nothing to draw in ${year} says so`, async ({ page }) => {
     await page.goto(`/?view=map&layers=${layer}&year=${year}`);
     await expect(page.getByText("Nothing recorded here for", { exact: false })).toBeVisible({ timeout: 20_000 });
@@ -105,4 +105,45 @@ test("an empty layer is reported as empty", async ({ page }) => {
   await page.goto("/?view=map&layers=language-ranges&year=100");
   await expect(page.getByText("Nothing recorded here for 100 CE.", { exact: false })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(marks)).toHaveCount(0);
+});
+
+test("the 3D map says so when every mark is off screen", async ({ page }) => {
+  await page.goto("/?view=map-3d&layers=civilizations&year=1000");
+  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  const notice = page.getByText("Nothing recorded here", { exact: false });
+  await expect(notice).toHaveCount(0);
+  const box = (await page.locator("#deckgl-wrapper, .deckgl-overlay, canvas").first().boundingBox())!;
+  // Zoom in on the open Atlantic.
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.6);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -300);
+  await expect(notice).toBeVisible();
+});
+
+test("the 3D map's labels never print a missing year", async ({ page }) => {
+  await page.goto("/?view=map-3d&layers=archaeological-cultures&year=1000");
+  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  const box = (await page.locator("canvas").first().boundingBox())!;
+  const tip = page.locator(".deck-tooltip");
+  let read = 0;
+  for (let x = 0.3; x < 0.85 && read < 5; x += 0.02) {
+    for (let y = 0.3; y < 0.6 && read < 5; y += 0.03) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      if (!(await tip.isVisible())) continue;
+      read += 1;
+      expect(await tip.innerText()).not.toMatch(/null|undefined|NaN/);
+    }
+  }
+  expect(read).toBeGreaterThan(0);
+});
+
+test("the density heatmap alone asks for another layer", async ({ page }) => {
+  await page.goto("/?view=map&layers=density-heatmap&year=1000");
+  await expect(page.getByText("Turn one on to see it", { exact: false })).toBeVisible({ timeout: 20_000 });
+});
+
+test("an address naming no known layer opens the usual map", async ({ page }) => {
+  await page.goto("/?view=map&layers=bogus&year=2020");
+  await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
 });

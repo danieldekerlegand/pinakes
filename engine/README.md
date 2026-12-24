@@ -18,12 +18,12 @@ The whole pipeline runs from a single CLI:
 
 ```sh
 uv sync                                      # or: pip install -e ".[gui,neo4j]"
-uv run pinakes_engine run jobs/seed-corpus.yml   # acquire → normalize → link → export
+uv run pinakes_engine run inputs/jobs/seed-corpus.yml   # acquire → normalize → link → export
 ```
 
 ## How it works
 
-A **category** (a YAML spec under `categories/`) is the unit of
+A **category** (a YAML spec under `inputs/categories/`) is the unit of
 acquisition. Each becomes canonical node/edge TSV; categories are stitched into
 one graph through shared entities and cross-dimensional edges, then exported.
 
@@ -35,12 +35,12 @@ the same canonical schema either way, so switching `source.type` changes nothing
 downstream. See [`docs/acquisition.md`](./docs/acquisition.md) for obtaining a dump,
 building the membership index, rich hydration, and dump-backed enrichment.
 
-The `blueprints/` directory holds a library of verified domain
+The `inputs/blueprints/` directory holds a library of verified domain
 blueprints — visual art, architecture, civilizations, conflicts, myth & religion,
 food & drink, language, music, sports & games, science & technology, material
 culture, and living traditions — twelve domains expanding into 119 categories of live-verified
 Wikidata classes. Generate and run a whole domain with
-`pinakes_engine generate blueprints/<domain>.yml --out categories --job jobs/<domain>.yml`;
+`pinakes_engine generate inputs/blueprints/<domain>.yml --out inputs/categories --job inputs/jobs/<domain>.yml`;
 see [`docs/blueprints.md`](./docs/blueprints.md) for the catalog and authoring guide.
 
 ```

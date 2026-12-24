@@ -33,6 +33,7 @@ Two rules in the projection below are load-bearing:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -338,16 +339,20 @@ def _js_head(items: list[Record], limit: float) -> list[Record]:
 
 
 def search_entities(
-    entities: list[Record], query: str, limit: float
+    entities: list[Record],
+    query: str,
+    limit: float,
+    language_names: Mapping[str, str] | None = None,
 ) -> list[Record]:
     """``search`` — a weighted substring scan, highest score first.
 
     The weights are name 3, native name 2, and one apiece for description,
-    region, an associated language id and the entity's own id. Note the language
-    and id tests compare against the **lower-cased query** without lower-casing
-    the value, which is the TypeScript's asymmetry and not a slip.
+    region, an associated language's id or name, and the entity's own id. The
+    id tests compare against the **lower-cased query** without lower-casing the
+    value, which is the TypeScript's asymmetry and not a slip.
     """
     lowered = query.lower()
+    names = language_names or {}
     scored: list[tuple[int, Record]] = []
     for entity in entities:
         score = 0
@@ -363,7 +368,7 @@ def search_entities(
         if region is not None and lowered in str(region).lower():
             score += 1
         if any(
-            lowered in language
+            lowered in language or lowered in names.get(language, "").lower()
             for language in (entity.get("associatedLanguageIds") or [])
         ):
             score += 1

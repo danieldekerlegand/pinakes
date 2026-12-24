@@ -1,137 +1,82 @@
-import React from 'react';
-import { useMap } from 'react-leaflet';
-import { useSplitScreen } from '../hooks/useSplitScreen';
+import { useEffect, useMemo } from 'react';
+import type { Map as LeafletMap } from 'leaflet';
+import { Pane, useMap } from 'react-leaflet';
+import { filterGeoJSONByTime } from '../../../lib/visualization/geospatial-transformers';
+import type { CivilizationFeature, LanguageRangeFeature } from '../../../lib/visualization/geospatial-types';
+import { formatYear, type ComparisonLayerType, type SplitScreenState } from '../hooks/useSplitScreen';
+import { CivilizationLayer } from './CivilizationLayer';
+import { LanguageRangeLayer } from './LanguageRangeLayer';
 import { SplitScreenComparison, SplitScreenToggle } from './SplitScreenComparison';
 import { SwipeDivider } from './SwipeDivider';
-import { ComparisonOverlay, useClipDefaultPane } from './ComparisonOverlay';
-import type { CivilizationFeature, LanguageRangeFeature } from '../../../lib/visualization/geospatial-types';
-import type { ComparisonLayerType } from '../hooks/useSplitScreen';
 
-interface MapComparisonControllerProps {
-  currentYear: number;
-  minYear: number;
-  maxYear: number;
-  /** All civilizations (unfiltered by time — comparison overlay filters internally) */
-  allCivilizations: CivilizationFeature[];
-  /** All language ranges (unfiltered by time) */
-  allLanguageRanges: LanguageRangeFeature[];
-  /** Callback to override the displayed year in blink mode */
-  onActiveYearChange?: (year: number) => void;
-  civilizationOpacity?: number;
-  languageRangeOpacity?: number;
+const RIGHT_PANES = ['comparison-ranges', 'comparison'];
+/** Both sides share the base map, and a popup may cross the divider. */
+const SHARED_PANES = new Set(['mapPane', 'tilePane', 'tooltipPane', 'popupPane']);
+
+interface MapComparisonProps {
+  state: SplitScreenState;
+  /** Every loaded feature of each layer, whatever its year. */
+  civilizations: CivilizationFeature[];
+  languageRanges: LanguageRangeFeature[];
+  languageRangePolygons: LanguageRangeFeature[];
+  /** The map's own culling and simplifying, so both sides draw alike. */
+  prepare: <F extends CivilizationFeature | LanguageRangeFeature>(features: F[]) => F[];
+  opacityOf: (layer: ComparisonLayerType) => number;
+  onFeatureClick: (id: string, type: 'civilization' | 'language-range') => void;
 }
 
-/**
- * Manages map comparison state and renders the split-screen UI.
- * Must be rendered inside a MapContainer.
- */
-export function MapComparisonController({
-  currentYear,
-  minYear,
-  maxYear,
-  allCivilizations,
-  allLanguageRanges,
-  onActiveYearChange,
-  civilizationOpacity,
-  languageRangeOpacity,
-}: MapComparisonControllerProps) {
+/** The right half of a swipe: the same layers as the left, drawn for the other year. */
+export function MapComparison({ state, civilizations, languageRanges, languageRangePolygons, prepare, opacityOf, onFeatureClick }: MapComparisonProps) {
   const map = useMap();
+  const { rightYear, rightLayers, dividerPosition } = state;
 
-  const {
-    state: splitState,
-    activate,
-    deactivate,
-    toggle,
-    setMode,
-    setLeftYear,
-    setRightYear,
-    setDividerPosition,
-    setBlinkInterval,
-    activeYear,
-    swapYears,
-    toggleLeftLayer,
-    toggleRightLayer,
-  } = useSplitScreen(currentYear, minYear, maxYear);
+  useEffect(() => {
+    const clip = () => clipSides(map, dividerPosition);
+    clip();
+    // Layers switched on while comparing bring panes of their own.
+    map.on('move zoom resize viewreset layeradd', clip);
+    return () => {
+      map.off('move zoom resize viewreset layeradd', clip);
+      for (const pane of Object.values(map.getPanes())) if (pane) pane.style.clipPath = '';
+    };
+  }, [map, dividerPosition]);
 
-  // Clip default panes when in swipe mode
-  useClipDefaultPane(
-    map,
-    splitState.dividerPosition,
-    splitState.isActive && splitState.mode === 'swipe',
-  );
+  const at = <F extends CivilizationFeature | LanguageRangeFeature>(layer: ComparisonLayerType, all: F[]) =>
+    rightLayers.has(layer) ? prepare(filterGeoJSONByTime(all, rightYear)) : [];
+  const right = useMemo(() => ({
+    civilizations: at('civilizations', civilizations),
+    ranges: at('language-ranges', languageRanges),
+    polygons: at('language-range-polygons', languageRangePolygons),
+  }), [civilizations, languageRanges, languageRangePolygons, prepare, rightLayers, rightYear]);
 
-  // Notify parent of active year changes (for blink mode)
-  React.useEffect(() => {
-    if (onActiveYearChange && splitState.isActive && splitState.mode === 'blink') {
-      onActiveYearChange(activeYear);
-    }
-  }, [activeYear, splitState.isActive, splitState.mode, onActiveYearChange]);
-
+  const openRange = (id: string) => onFeatureClick(id, 'language-range');
   return (
     <>
-      {/* Comparison overlay layers (right side in swipe mode) */}
-      {splitState.isActive && splitState.mode === 'swipe' && (
-        <ComparisonOverlay
-          year={splitState.rightYear}
-          dividerPosition={splitState.dividerPosition}
-          civilizations={allCivilizations}
-          languageRanges={allLanguageRanges}
-          civilizationOpacity={civilizationOpacity}
-          languageRangeOpacity={languageRangeOpacity}
-          visibleLayers={splitState.rightLayers}
-        />
-      )}
-
-      {/* Rendered via portal-like pattern since these are HTML overlays */}
-      <MapComparisonUI
-        splitState={splitState}
-        minYear={minYear}
-        maxYear={maxYear}
-        onToggle={toggle}
-        onClose={deactivate}
-        onModeChange={setMode}
-        onLeftYearChange={setLeftYear}
-        onRightYearChange={setRightYear}
-        onDividerPositionChange={setDividerPosition}
-        onBlinkIntervalChange={setBlinkInterval}
-        onSwapYears={swapYears}
-      />
+      <Pane name={RIGHT_PANES[0]} style={{ zIndex: 440 }}>
+        <LanguageRangeLayer published features={right.polygons} opacity={opacityOf('language-range-polygons')} onFeatureClick={openRange} />
+      </Pane>
+      <Pane name={RIGHT_PANES[1]} style={{ zIndex: 450 }}>
+        <LanguageRangeLayer features={right.ranges} opacity={opacityOf('language-ranges')} onFeatureClick={openRange} />
+        <CivilizationLayer features={right.civilizations} opacity={opacityOf('civilizations')} onFeatureClick={(id) => onFeatureClick(id, 'civilization')} />
+      </Pane>
     </>
   );
 }
 
 /**
- * HTML overlay components for the comparison UI.
- * Rendered outside the Leaflet pane system.
+ * Cuts every pane at the divider. A Leaflet pane has no size of its own and slides as the
+ * map is dragged, so the cut is in pixels from the pane's origin, never in per cent.
  */
-function MapComparisonUI({
-  splitState,
-  minYear,
-  maxYear,
-  onToggle,
-  onClose,
-  onModeChange,
-  onLeftYearChange,
-  onRightYearChange,
-  onDividerPositionChange,
-  onBlinkIntervalChange,
-  onSwapYears,
-}: {
-  splitState: ReturnType<typeof useSplitScreen>['state'];
-  minYear: number;
-  maxYear: number;
-  onToggle: () => void;
-  onClose: () => void;
-  onModeChange: (mode: 'swipe' | 'blink') => void;
-  onLeftYearChange: (year: number) => void;
-  onRightYearChange: (year: number) => void;
-  onDividerPositionChange: (position: number) => void;
-  onBlinkIntervalChange: (interval: number) => void;
-  onSwapYears: () => void;
-}) {
-  // This component needs to be rendered as an HTML overlay on top of the map
-  // We use null here — the actual UI is rendered by the parent outside MapContainer
-  return null;
+function clipSides(map: LeafletMap, dividerPosition: number) {
+  const { x, y } = map.containerPointToLayerPoint([0, 0]);
+  const { x: width, y: height } = map.getSize();
+  const divider = x + (width * dividerPosition) / 100;
+  const box = (from: number, to: number) =>
+    `polygon(${from}px ${y}px, ${to}px ${y}px, ${to}px ${y + height}px, ${from}px ${y + height}px)`;
+  for (const [name, pane] of Object.entries(map.getPanes())) {
+    if (!pane || SHARED_PANES.has(name)) continue;
+    pane.style.clipPath = RIGHT_PANES.includes(name) ? box(divider, x + width) : box(x, divider);
+  }
 }
 
 /**
@@ -211,8 +156,8 @@ export function MapComparisonOverlays({
             }`}
           >
             {blinkShowingLeft
-              ? `Period A: ${leftYear < 0 ? `${Math.abs(leftYear)} BCE` : `${leftYear} CE`}`
-              : `Period B: ${rightYear < 0 ? `${Math.abs(rightYear)} BCE` : `${rightYear} CE`}`}
+              ? `Period A: ${formatYear(leftYear)}`
+              : `Period B: ${formatYear(rightYear)}`}
           </div>
         </div>
       )}

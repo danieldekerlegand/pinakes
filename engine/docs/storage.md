@@ -12,7 +12,7 @@ versioned release artifact.
 | Versioned (committed, small, diffable) | Generated (ignored, regenerable) |
 |---|---|
 | `src/` — the pipeline | `out/` — every stage's output |
-| `categories/`, `blueprints/`, `jobs/` — what to scrape | `out/<job>/corpus/` — canonical TSV + `metrics.json`, `qa.json` |
+| `inputs/categories/`, `inputs/blueprints/`, `inputs/jobs/` — what to scrape | `out/<job>/corpus/` — canonical TSV + `metrics.json`, `qa.json` |
 | `docs/`, `PLAN.md`, `README.md` | `out/<job>/corpus-neo4j/`, `corpus-datalog/` — exports |
 | `ralph/` — the build tasklists | `out/<job>/catalog.json` and per-category trees |
 | `tests/` and their fixtures | `dist/` — packaged artifacts; `.http-cache/` — fetch caches |
@@ -27,7 +27,7 @@ tests run against, not generated output.
 A corpus is regenerable from the versioned inputs alone:
 
 ```sh
-pinakes_engine run jobs/seed-corpus.yml      # rebuilds out/seed-corpus/ from scratch
+pinakes_engine run inputs/jobs/seed-corpus.yml      # rebuilds out/seed-corpus/ from scratch
 ```
 
 Because the inputs are committed and the build is deterministic, anyone with the

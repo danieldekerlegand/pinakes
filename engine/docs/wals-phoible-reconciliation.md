@@ -5,7 +5,7 @@ Point-in-time snapshot of the **acquire → normalize → reconcile** step of th
 the neurosymbolic roadmap). Reproduce with:
 
 ```bash
-uv run pinakes_engine run jobs/typology.yml           # ingest WALS + PHOIBLE → stitch
+uv run pinakes_engine run inputs/jobs/typology.yml           # ingest WALS + PHOIBLE → stitch
 uv run python scripts/reconcile_typology.py          # reconcile → out/.../reconciliation
 ```
 
@@ -76,7 +76,7 @@ whole catalogues (WALS ~2.6k languages × ~190 features; PHOIBLE ~2.1k languages
   `source_url`, `source_query`, `retrieved_at` (ISO-8601 UTC), `confidence=0.8`
   (curated-verified rubric) and its `license`. The corpus QA gate passes (provenance
   completeness ≥ 0.5, duplicate-rate 0, dangling-edge 0). Connectivity is relaxed
-  (`min_component_fraction: 0.0` in `jobs/typology.yml`): typology/phonology facts are
+  (`min_component_fraction: 0.0` in `inputs/jobs/typology.yml`): typology/phonology facts are
   disjoint per-language attribute stars linking only to their synthetic type/category
   hubs, so the language join is the reconciliation, not descent connectivity.
 

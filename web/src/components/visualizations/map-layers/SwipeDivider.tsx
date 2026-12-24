@@ -95,24 +95,18 @@ export function SwipeDivider({ position, leftYear, rightYear, onPositionChange }
         </div>
       </div>
 
-      {/* Left year label */}
+      {/* Each side's year, beside the handle */}
       <div
-        className="absolute top-3 pointer-events-none"
-        style={{ left: `${Math.max(2, position / 2)}%` }}
+        className="absolute top-1/2 -translate-y-1/2 rounded bg-blue-700 px-2 py-1 text-xs font-medium text-white shadow-md"
+        style={{ right: `calc(${100 - position}% + 24px)` }}
       >
-        <div className="bg-blue-600 text-white text-xs font-medium px-2 py-1 rounded shadow-md">
-          {formatYear(leftYear)}
-        </div>
+        {formatYear(leftYear)}
       </div>
-
-      {/* Right year label */}
       <div
-        className="absolute top-3 pointer-events-none"
-        style={{ left: `${position + (100 - position) / 2}%`, transform: 'translateX(-50%)' }}
+        className="absolute top-1/2 -translate-y-1/2 rounded bg-orange-700 px-2 py-1 text-xs font-medium text-white shadow-md"
+        style={{ left: `calc(${position}% + 24px)` }}
       >
-        <div className="bg-orange-500 text-white text-xs font-medium px-2 py-1 rounded shadow-md">
-          {formatYear(rightYear)}
-        </div>
+        {formatYear(rightYear)}
       </div>
     </div>
   );

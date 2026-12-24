@@ -156,7 +156,7 @@ Relationship `:TYPE` vocabulary (extensible; defined formally in `src/pinakes_en
 
 ## Category specification (input)
 
-A category is declared in YAML (`categories/<name>.yml`):
+A category is declared in YAML (`inputs/categories/<name>.yml`):
 
 ```yaml
 id: peruvian-dishes

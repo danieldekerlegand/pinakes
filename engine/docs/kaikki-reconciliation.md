@@ -8,8 +8,8 @@ carries becomes ingestible **without** the heavy wikitext parsing
 yields one **Wordform** node per entry, keyed by the entry's language; the linguistic
 linker turns each entry's etymology templates into the canonical edge vocabulary.
 
-- **Category / job:** `categories/kaikki.yml`, `jobs/kaikki.yml`
-  (`uv run pinakes_engine run jobs/kaikki.yml`).
+- **Category / job:** `inputs/categories/kaikki.yml`, `inputs/jobs/kaikki.yml`
+  (`uv run pinakes_engine run inputs/jobs/kaikki.yml`).
 - **Fixture slice (committed, network-free):**
   `tests/fixtures/kaikki/etymology.jsonl` (6 entries, 4 languages).
 - **Reconcile driver:** `scripts/reconcile_kaikki.py` →
@@ -56,7 +56,7 @@ not ingested records — per-record licence is a node-level guarantee for the in
 
 ## Fixture-slice numbers
 
-Reconciling the committed fixture (`uv run pinakes_engine run jobs/kaikki.yml` then
+Reconciling the committed fixture (`uv run pinakes_engine run inputs/jobs/kaikki.yml` then
 `uv run python scripts/reconcile_kaikki.py`):
 
 ### Etymology edges
@@ -82,7 +82,7 @@ auto-merged. On the 4-language fixture: 0 matched / 4 new / 0 ambiguous.
 
 ## Scaling to the full extract
 
-Repoint `categories/kaikki.yml`'s `source.query` at a real gitignored kaikki.org
+Repoint `inputs/categories/kaikki.yml`'s `source.query` at a real gitignored kaikki.org
 download — a per-language or all-words `*.jsonl` extract from
 <https://kaikki.org/dictionary/> — and rebuild. The adapter streams JSONL line by line,
 so memory is bounded by one entry. The extract is gitignored (`out/*` discipline); commit

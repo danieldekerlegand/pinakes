@@ -184,7 +184,7 @@ function LanguageFamilyVisualizationContent({
           </h2>
           <div className="flex items-center gap-3 text-xs text-gray-400">
             <span>{networkData.nodes.filter((n) => n.type === 'family').length} families</span>
-            <span>{networkData.nodes.filter((n) => n.type === 'language').length} languages</span>
+            <span>{networkData.nodes.filter((n) => n.type === 'language').length} languages in families</span>
             {timelineData.length > 0 && <span>{timelineData.length} with temporal data</span>}
             {mapData.length > 0 && <span>{mapData.length} with geographic data</span>}
             {state.selectedLanguageIds.size > 0 && (
