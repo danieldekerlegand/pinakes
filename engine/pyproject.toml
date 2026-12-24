@@ -82,6 +82,8 @@ dev = [
     # text); problog is a *test* dependency — CI computes a marginal probability
     # over a fixture export to prove the emitted syntax is valid ProbLog.
     "problog>=2.2",
+    # Reads the RDF samples of `pinakes_engine.experimental`, which only tests import.
+    "rdflib>=7.1",
 ]
 
 [tool.setuptools.packages.find]

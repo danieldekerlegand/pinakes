@@ -31,6 +31,8 @@ export interface MapLabelsLayerProps {
   routes?: HistoricalRouteFeature[];
   enabledLabelLayers: Set<string>;
   opacity?: number;
+  /** The Leaflet pane the names are drawn in; each layer of names needs its own. */
+  paneName?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -126,6 +128,7 @@ export function MapLabelsLayer({
   routes = [],
   enabledLabelLayers,
   opacity = 1,
+  paneName = 'labelsPane',
 }: MapLabelsLayerProps) {
   const map = useMap();
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -203,9 +206,9 @@ export function MapLabelsLayer({
   // Render labels via a Leaflet pane with a custom SVG element
   useEffect(() => {
     // Create or get the labels pane
-    let pane = map.getPane('labelsPane');
+    let pane = map.getPane(paneName);
     if (!pane) {
-      pane = map.createPane('labelsPane');
+      pane = map.createPane(paneName);
       pane.style.zIndex = '650';
       pane.style.pointerEvents = 'none';
     }
@@ -229,7 +232,7 @@ export function MapLabelsLayer({
         svgRef.current = null;
       }
     };
-  }, [map]);
+  }, [map, paneName]);
 
   // Update SVG contents when labels change
   useEffect(() => {
@@ -248,7 +251,7 @@ export function MapLabelsLayer({
 
     // Render curved region labels as textPath elements
     for (const rl of regionLabels) {
-      const pathId = `label-path-${rl.id}`;
+      const pathId = `${paneName}-${rl.id}`;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('id', pathId);
       path.setAttribute('d', rl.path);
@@ -320,7 +323,7 @@ export function MapLabelsLayer({
 
       svg.appendChild(group);
     }
-  }, [visibleLabels, regionLabels, map, zoom, opacity]);
+  }, [visibleLabels, regionLabels, map, zoom, opacity, paneName]);
 
   return null; // rendering is handled imperatively via SVG
 }

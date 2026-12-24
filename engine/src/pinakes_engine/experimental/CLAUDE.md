@@ -10,9 +10,8 @@ the evaluation it supports is decided.
 - **Committed, hand-authored sample** under `<name>_sample/` mimicking the real source's
   structure so CI is network-free (a `README.md` states it is *not* a redistribution and
   what a live ingest would do instead). Same discipline as the datalog replay `.tsv`s.
-- **Dependency-free parsers** for the sample's formats (don't add heavy deps like
-  `rdflib` for an experiment — a bounded mini-parser over the constrained sample subset
-  is enough, documented as such).
+- **Read standard formats with the standard library for them** (`rdflib` for RDF and
+  Turtle), as a `dev` dependency only: nothing the service installs may need it.
 - **Reuse the corpus' own maps, don't duplicate them:** map external classes onto corpus
   `:LABEL`s via `acquire.taxonomy.CORPUS_CLASS_QIDS` (inverted), external properties onto
   edge predicates via `datalog.edges.predicate_for_type`, and detect *redundant* rules by

@@ -29,7 +29,7 @@ bun run check:scripts  # tsc -p scripts/tsconfig.json — scripts/ has its OWN p
 bun run test           # full vitest suite (2904 passed / 10 skipped, 160 files, ~15s;
                        #   scope with: bun run test <path>)
 
-uv run --all-packages pytest -q engine/tests        # engine suite (2472 passed, 25 skipped, ~35s;
+uv run --all-packages pytest -q engine/tests        # engine suite (2470 passed, 25 skipped, ~35s;
                        #   4 fewer skip where swi-prolog and souffle are installed)
 uv run --all-packages pytest -q services/api/tests  # service suite (2120 passed, ~150s)
 uv run --all-packages ruff check services/api       # lint (service half)

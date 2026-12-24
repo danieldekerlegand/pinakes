@@ -44,6 +44,7 @@ import {
   WRITEBACK_DIR,
   type EnrichmentRecord,
 } from "./import-from-engine.ts";
+import { queryWikidata } from "./lib/wdqs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
@@ -51,10 +52,6 @@ const DATA_DIR = path.join(REPO_ROOT, "scripts", "data");
 
 /** Committed, deterministic candidates artifact — the network-free replay source of truth. */
 export const CANDIDATES_FILE = path.join(DATA_DIR, "lexicon-qid-candidates.tsv");
-
-const WDQS_ENDPOINT = "https://query.wikidata.org/sparql";
-const USER_AGENT =
-  "pinakes/1.0 (+https://github.com/danieldekerlegand/pinakes; qid-backfill)";
 
 /** Fixed retrieval date → a deterministic committed artifact (no wall-clock). */
 export const RETRIEVED_AT = "2026-07-13";
@@ -209,34 +206,6 @@ interface Binding {
   name: { value: string };
 }
 
-async function runQuery(query: string): Promise<Binding[]> {
-  const body = new URLSearchParams({ query });
-  let lastError = "";
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const res = await fetch(WDQS_ENDPOINT, {
-        method: "POST",
-        headers: {
-          Accept: "application/sparql-results+json",
-          "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": USER_AGENT,
-        },
-        body,
-      });
-      const text = await res.text();
-      if (res.ok) {
-        const json = JSON.parse(text) as { results: { bindings: Binding[] } };
-        return json.results.bindings;
-      }
-      lastError = `HTTP ${res.status}: ${text.slice(0, 160)}`;
-    } catch (err: unknown) {
-      lastError = err instanceof Error ? err.message : String(err);
-    }
-    if (attempt < 3) await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
-  }
-  throw new Error(`Wikidata query failed after 4 attempts: ${lastError}`);
-}
-
 /** QID from a Wikidata entity URI, or "" for a non-entity value. */
 function qidOf(uri: string): string {
   const q = uri.split("/").pop() ?? "";
@@ -278,7 +247,7 @@ export async function proposeQids(
       log(
         `  class=${classQid || "(global)"} batch ${i + 1}/${batches.length} (${batch.length} labels)`,
       );
-      const bindings = await runQuery(exactLabelSparql(batch, classQid));
+      const bindings = queryWikidata<Binding>(exactLabelSparql(batch, classQid));
       for (const b of bindings) {
         const qid = qidOf(b.item.value);
         const name = b.name.value;

@@ -6,11 +6,10 @@ SHACL shapes that enforce logical consistency. The rules layer asks: is it a sho
 to breadth *and* axioms, or is it redundant with the Wikidata path we already run?
 
 This module answers that empirically over a small, committed sample (``yago_sample/``,
-hand-authored to mimic YAGO 4.5's structure — see its ``README.md``; a real ingestion
-would ``rdflib``-parse the CC-BY-SA dumps). It:
+hand-authored to mimic YAGO 4.5's structure — see its ``README.md``). It:
 
 1. **parses** a YAGO facts + taxonomy N-Triples slice and a SHACL Turtle slice with
-   dependency-free mini-parsers (:func:`parse_ntriples`, :func:`parse_turtle`);
+   ``rdflib``, a development dependency;
 2. **maps the taxonomy** onto the canonical schema — each class carries a
    ``ys:fromClass`` link to its Wikidata class, so :func:`map_taxonomy` resolves it to a
    corpus ``:LABEL`` via the corpus' own class-QID table and classifies every
@@ -32,9 +31,11 @@ this is its evidence. The measured summary is pinned to
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from rdflib import RDF, RDFS, SH, Graph, Literal, Namespace, URIRef
+from rdflib.term import Node
 
 from pinakes_engine.acquire.taxonomy import CORPUS_CLASS_QIDS
 from pinakes_engine.datalog.edges import predicate_for_type
@@ -60,23 +61,8 @@ RECOMMENDATION = "partially-adopt"
 
 # --- well-known IRIs ---------------------------------------------------------
 
-RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-RDFS_SUBCLASS_OF = "http://www.w3.org/2000/01/rdf-schema#subClassOf"
-YS_FROM_CLASS = "http://yago-knowledge.org/schema#fromClass"
-YS_FROM_PROPERTY = "http://yago-knowledge.org/schema#fromProperty"
+YS = Namespace("http://yago-knowledge.org/schema#")
 WIKIDATA_ENTITY_PREFIX = "http://www.wikidata.org/entity/"
-
-_SH = "http://www.w3.org/ns/shacl#"
-SH_NODE_SHAPE = _SH + "NodeShape"
-SH_TARGET_CLASS = _SH + "targetClass"
-SH_PROPERTY = _SH + "property"
-SH_PATH = _SH + "path"
-SH_NODE = _SH + "node"
-SH_CLASS = _SH + "class"
-SH_DATATYPE = _SH + "datatype"
-SH_MAX_COUNT = _SH + "maxCount"
-SH_MIN_COUNT = _SH + "minCount"
-SH_OR = _SH + "or"
 
 #: Corpus ``:LABEL`` for each Wikidata class QID — the inverse of the corpus' own
 #: class-QID table, so this prototype never drifts from the map the taxonomy acquirer
@@ -91,224 +77,6 @@ YAGO_PROPERTY_MAP: dict[str, str] = {
     "http://schema.org/containedInPlace": "LOCATED_IN",
     "http://schema.org/location": "LOCATED_IN",
 }
-
-
-class YagoParseError(ValueError):
-    """Raised when a sample file cannot be parsed."""
-
-
-# --- N-Triples ---------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Triple:
-    """One N-Triples statement. *obj* is the object IRI or, for a literal, its lexical
-    value; *obj_is_literal* distinguishes the two."""
-
-    subject: str
-    predicate: str
-    obj: str
-    obj_is_literal: bool
-
-
-_NT_IRI = r"<([^>]*)>"
-_NT_LITERAL = r'"((?:[^"\\]|\\.)*)"(?:\^\^<[^>]*>|@[A-Za-z][A-Za-z0-9-]*)?'
-_NT_LINE = re.compile(
-    rf"\A\s*{_NT_IRI}\s+{_NT_IRI}\s+(?:{_NT_IRI}|{_NT_LITERAL})\s*\.\s*\Z"
-)
-
-
-def parse_ntriples(text: str) -> list[Triple]:
-    """Parse an N-Triples document (IRI subject/predicate; IRI or literal object).
-
-    Blank lines and ``#`` comment lines are skipped. Any non-blank, non-comment line
-    that is not a well-formed triple raises :class:`YagoParseError` — the sample is
-    meant to be clean.
-    """
-    triples: list[Triple] = []
-    for lineno, raw in enumerate(text.splitlines(), start=1):
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        match = _NT_LINE.match(line)
-        if match is None:
-            raise YagoParseError(f"line {lineno}: not a valid N-Triple: {raw!r}")
-        subject, predicate, obj_iri, obj_lit = match.groups()
-        if obj_iri is not None:
-            triples.append(Triple(subject, predicate, obj_iri, obj_is_literal=False))
-        else:
-            triples.append(Triple(subject, predicate, obj_lit, obj_is_literal=True))
-    return triples
-
-
-# --- a Turtle subset (enough for YAGO's SHACL shapes) ------------------------
-
-
-@dataclass(frozen=True)
-class Literal:
-    """A Turtle literal (its lexical value; datatype/lang are irrelevant here)."""
-
-    value: str
-
-
-@dataclass(frozen=True)
-class BlankNode:
-    """An inline ``[ ... ]`` blank node: its predicate→objects map."""
-
-    predicates: dict[str, list[TurtleObject]]
-
-
-@dataclass(frozen=True)
-class Collection:
-    """An RDF ``( ... )`` collection."""
-
-    items: list[TurtleObject]
-
-
-#: A parsed Turtle object: a resolved IRI (``str``), a literal, a blank node, or a list.
-TurtleObject = str | Literal | BlankNode | Collection
-
-#: One parsed top-level statement: subject IRI → predicate IRI → objects.
-TurtleStatement = tuple[str, dict[str, list[TurtleObject]]]
-
-_PREFIX_RE = re.compile(r"@prefix\s+([A-Za-z][\w-]*):\s+<([^>]*)>\s*\.")
-_TOKEN_RE = re.compile(
-    r"""
-      (?P<WS>\s+)
-    | (?P<COMMENT>\#[^\n]*)
-    | (?P<IRI><[^>]*>)
-    | (?P<STRING>"(?:[^"\\]|\\.)*")
-    | (?P<LANG>@[A-Za-z][A-Za-z0-9-]*)
-    | (?P<CARET>\^\^)
-    | (?P<NUMBER>-?\d+(?:\.\d+)?)
-    | (?P<PNAME>[A-Za-z][\w.-]*:[A-Za-z_][\w.\-]*)
-    | (?P<A>a(?=[\s;,.\]]|\Z))
-    | (?P<PUNCT>[;,.\[\]()])
-    """,
-    re.VERBOSE,
-)
-
-
-class _Turtle:
-    """A tiny recursive-descent parser for the Turtle subset YAGO's SHACL uses.
-
-    Handles ``@prefix`` directives, prefixed names / IRIs / string+number literals, the
-    ``a`` keyword, ``;``/``,`` predicate-object lists, ``[ ... ]`` blank nodes and
-    ``( ... )`` collections — no more. Anything outside the subset raises.
-    """
-
-    def __init__(self, text: str) -> None:
-        self.prefixes: dict[str, str] = {}
-        body = _PREFIX_RE.sub(self._record_prefix, text)
-        self.tokens: list[tuple[str, str]] = []
-        pos = 0
-        length = len(body)
-        while pos < length:
-            match = _TOKEN_RE.match(body, pos)
-            if match is None:
-                raise YagoParseError(
-                    f"unexpected character at offset {pos}: {body[pos]!r}"
-                )
-            pos = match.end()
-            kind = match.lastgroup
-            assert kind is not None
-            if kind in ("WS", "COMMENT"):
-                continue
-            self.tokens.append((kind, match.group()))
-        self.index = 0
-
-    def _record_prefix(self, match: re.Match[str]) -> str:
-        self.prefixes[match.group(1)] = match.group(2)
-        return ""
-
-    def _resolve(self, kind: str, value: str) -> str:
-        if kind == "IRI":
-            return value[1:-1]
-        prefix, _, local = value.partition(":")
-        if prefix not in self.prefixes:
-            raise YagoParseError(f"unknown prefix {prefix!r} in {value!r}")
-        return self.prefixes[prefix] + local
-
-    def _peek(self) -> tuple[str, str] | None:
-        return self.tokens[self.index] if self.index < len(self.tokens) else None
-
-    def _next(self) -> tuple[str, str]:
-        token = self._peek()
-        if token is None:
-            raise YagoParseError("unexpected end of input")
-        self.index += 1
-        return token
-
-    def _expect_punct(self, value: str) -> None:
-        kind, got = self._next()
-        if kind != "PUNCT" or got != value:
-            raise YagoParseError(f"expected {value!r}, got {got!r}")
-
-    def parse(self) -> list[TurtleStatement]:
-        statements: list[TurtleStatement] = []
-        while self._peek() is not None:
-            subject_kind, subject_value = self._next()
-            if subject_kind not in ("IRI", "PNAME"):
-                raise YagoParseError(f"expected a subject, got {subject_value!r}")
-            predicates = self._parse_predicate_object_list()
-            self._expect_punct(".")
-            statements.append((self._resolve(subject_kind, subject_value), predicates))
-        return statements
-
-    def _parse_predicate_object_list(self) -> dict[str, list[TurtleObject]]:
-        result: dict[str, list[TurtleObject]] = {}
-        while True:
-            kind, value = self._next()
-            predicate = RDF_TYPE if kind == "A" else self._resolve(kind, value)
-            result.setdefault(predicate, []).extend(self._parse_object_list())
-            nxt = self._peek()
-            if nxt is not None and nxt == ("PUNCT", ";"):
-                self._next()
-                following = self._peek()
-                closers = (("PUNCT", "."), ("PUNCT", "]"))
-                if following is not None and following in closers:
-                    break  # trailing ';'
-                continue
-            break
-        return result
-
-    def _parse_object_list(self) -> list[TurtleObject]:
-        objects = [self._parse_object()]
-        while self._peek() == ("PUNCT", ","):
-            self._next()
-            objects.append(self._parse_object())
-        return objects
-
-    def _parse_object(self) -> TurtleObject:
-        kind, value = self._next()
-        if kind == "PUNCT" and value == "[":
-            predicates = self._parse_predicate_object_list()
-            self._expect_punct("]")
-            return BlankNode(predicates)
-        if kind == "PUNCT" and value == "(":
-            items: list[TurtleObject] = []
-            while self._peek() != ("PUNCT", ")"):
-                items.append(self._parse_object())
-            self._next()
-            return Collection(items)
-        if kind == "STRING":
-            nxt = self._peek()
-            if nxt is not None and nxt[0] == "LANG":
-                self._next()
-            elif nxt is not None and nxt[0] == "CARET":
-                self._next()
-                self._next()  # the datatype IRI/pname
-            return Literal(value[1:-1])
-        if kind == "NUMBER":
-            return Literal(value)
-        if kind in ("IRI", "PNAME"):
-            return self._resolve(kind, value)
-        raise YagoParseError(f"unexpected object token {value!r}")
-
-
-def parse_turtle(text: str) -> list[TurtleStatement]:
-    """Parse the Turtle subset YAGO's SHACL shapes use into resolved statements."""
-    return _Turtle(text).parse()
 
 
 # --- SHACL shapes ------------------------------------------------------------
@@ -336,56 +104,46 @@ class NodeShape:
     properties: tuple[PropertyShape, ...]
 
 
-def _first_iri(objects: list[TurtleObject]) -> str | None:
-    for obj in objects:
-        if isinstance(obj, str):
-            return obj
-    return None
+def _iri(graph: Graph, node: Node, predicate: URIRef) -> str | None:
+    value = graph.value(node, predicate)
+    return str(value) if isinstance(value, URIRef) else None
 
 
-def _first_int(objects: list[TurtleObject]) -> int | None:
-    for obj in objects:
-        if isinstance(obj, Literal) and obj.value.lstrip("-").isdigit():
-            return int(obj.value)
-    return None
+def _int(graph: Graph, node: Node, predicate: URIRef) -> int | None:
+    value = graph.value(node, predicate)
+    return int(value) if isinstance(value, Literal) else None
 
 
-def _property_shape(node: BlankNode) -> PropertyShape:
-    preds = node.predicates
-    value_class = _first_iri(preds.get(SH_NODE, [])) or _first_iri(
-        preds.get(SH_CLASS, [])
-    )
+def _property_shape(graph: Graph, node: Node) -> PropertyShape:
     return PropertyShape(
-        path=_first_iri(preds.get(SH_PATH, [])),
-        value_class=value_class,
-        datatype=_first_iri(preds.get(SH_DATATYPE, [])),
-        max_count=_first_int(preds.get(SH_MAX_COUNT, [])),
-        min_count=_first_int(preds.get(SH_MIN_COUNT, [])),
-        has_or=SH_OR in preds,
-        from_property=_first_iri(preds.get(YS_FROM_PROPERTY, [])),
+        path=_iri(graph, node, SH.path),
+        value_class=_iri(graph, node, SH.node) or _iri(graph, node, SH["class"]),
+        datatype=_iri(graph, node, SH.datatype),
+        max_count=_int(graph, node, SH.maxCount),
+        min_count=_int(graph, node, SH.minCount),
+        has_or=(node, SH["or"], None) in graph,
+        from_property=_iri(graph, node, YS.fromProperty),
     )
 
 
-def extract_shapes(statements: list[TurtleStatement]) -> list[NodeShape]:
-    """The ``sh:NodeShape``s among *statements*, with their property shapes."""
-    shapes: list[NodeShape] = []
-    for subject, preds in statements:
-        types = [obj for obj in preds.get(RDF_TYPE, []) if isinstance(obj, str)]
-        if SH_NODE_SHAPE not in types:
-            continue
-        properties = tuple(
-            _property_shape(obj)
-            for obj in preds.get(SH_PROPERTY, [])
-            if isinstance(obj, BlankNode)
+def extract_shapes(graph: Graph) -> list[NodeShape]:
+    """The ``sh:NodeShape``s in *graph*, with their property shapes, sorted."""
+    return [
+        NodeShape(
+            shape_iri=str(shape),
+            target_class=_iri(graph, shape, SH.targetClass),
+            properties=tuple(
+                sorted(
+                    (
+                        _property_shape(graph, node)
+                        for node in graph.objects(shape, SH.property)
+                    ),
+                    key=lambda prop: prop.path or "",
+                )
+            ),
         )
-        shapes.append(
-            NodeShape(
-                shape_iri=subject,
-                target_class=_first_iri(preds.get(SH_TARGET_CLASS, [])),
-                properties=properties,
-            )
-        )
-    return shapes
+        for shape in sorted(graph.subjects(RDF.type, SH.NodeShape), key=str)
+    ]
 
 
 # --- taxonomy mapping --------------------------------------------------------
@@ -426,7 +184,7 @@ def _qid_of(entity_iri: str) -> str | None:
 
 
 def map_taxonomy(
-    triples: list[Triple],
+    graph: Graph,
     existing_edges: frozenset[tuple[str, str]] | None = None,
 ) -> TaxonomyMapping:
     """Resolve a YAGO taxonomy slice onto corpus ``:LABEL``s and classify its edges.
@@ -444,22 +202,18 @@ def map_taxonomy(
     class_to_label: dict[str, str] = {}
     mapped = 0
     with_fromclass = 0
-    for triple in triples:
-        if triple.predicate != YS_FROM_CLASS or triple.obj_is_literal:
-            continue
+    for subject, entity in graph.subject_objects(YS.fromClass):
         with_fromclass += 1
-        qid = _qid_of(triple.obj)
+        qid = _qid_of(str(entity))
         label = QID_TO_LABEL.get(qid) if qid is not None else None
         if label is not None:
-            class_to_label[triple.subject] = label
+            class_to_label[str(subject)] = label
             mapped += 1
 
     edges: list[SubclassClassification] = []
-    for triple in triples:
-        if triple.predicate != RDFS_SUBCLASS_OF or triple.obj_is_literal:
-            continue
-        child_label = class_to_label.get(triple.subject)
-        parent_label = class_to_label.get(triple.obj)
+    for child, parent in sorted(graph.subject_objects(RDFS.subClassOf)):
+        child_label = class_to_label.get(str(child))
+        parent_label = class_to_label.get(str(parent))
         if child_label is not None and parent_label is not None:
             status = (
                 "redundant"
@@ -472,8 +226,8 @@ def map_taxonomy(
             status = "unmapped"
         edges.append(
             SubclassClassification(
-                child_iri=triple.subject,
-                parent_iri=triple.obj,
+                child_iri=str(child),
+                parent_iri=str(parent),
                 child_label=child_label,
                 parent_label=parent_label,
                 status=status,
@@ -680,13 +434,6 @@ def translate_shapes(
 # --- the evaluation ----------------------------------------------------------
 
 
-def _load(path: Path) -> str:
-    try:
-        return path.read_text(encoding="utf-8")
-    except OSError as exc:  # pragma: no cover - defensive
-        raise YagoParseError(f"cannot read {path}: {exc}") from exc
-
-
 def evaluate() -> dict[str, object]:
     """Run the whole evaluation over the committed sample and return a JSON summary.
 
@@ -695,20 +442,14 @@ def evaluate() -> dict[str, object]:
     de-dup-able against our Wikidata path), and how many SHACL shapes translate to rules
     we already have vs new ones. Pinned to ``docs/yago-evaluation-report.json``.
     """
-    taxonomy_triples = parse_ntriples(_load(TAXONOMY_NT))
-    fact_triples = parse_ntriples(_load(FACTS_NT))
-    shapes = extract_shapes(parse_turtle(_load(SHAPES_TTL)))
-
-    mapping = map_taxonomy(taxonomy_triples)
+    facts = Graph().parse(FACTS_NT)
+    shapes = extract_shapes(Graph().parse(SHAPES_TTL))
+    mapping = map_taxonomy(Graph().parse(TAXONOMY_NT))
     translation = translate_shapes(shapes, mapping.class_to_label)
 
-    type_assertions = [t for t in fact_triples if t.predicate == RDF_TYPE]
-    mappable = [t for t in fact_triples if t.predicate in YAGO_PROPERTY_MAP]
-    backlinks = [
-        t
-        for t in fact_triples
-        if not t.obj_is_literal and t.obj.startswith(WIKIDATA_ENTITY_PREFIX)
-    ]
+    type_assertions = list(facts.subject_objects(RDF.type))
+    mappable = [p for p in facts.predicates() if str(p) in YAGO_PROPERTY_MAP]
+    backlinks = [o for o in facts.objects() if _qid_of(str(o)) is not None]
 
     edge_status_counts: dict[str, int] = {}
     for edge in mapping.edges:
@@ -730,9 +471,9 @@ def evaluate() -> dict[str, object]:
             ],
         },
         "facts": {
-            "triples_total": len(fact_triples),
+            "triples_total": len(facts),
             "type_assertions": len(type_assertions),
-            "typed_entities": len({t.subject for t in type_assertions}),
+            "typed_entities": len({subject for subject, _ in type_assertions}),
             "mappable_property_facts": len(mappable),
             "wikidata_backlinks": len(backlinks),
         },
@@ -752,9 +493,6 @@ def evaluate() -> dict[str, object]:
 
 
 __all__ = [
-    "BlankNode",
-    "Collection",
-    "Literal",
     "NodeShape",
     "PropertyShape",
     "RECOMMENDATION",
@@ -762,13 +500,9 @@ __all__ = [
     "SkippedShape",
     "SubclassClassification",
     "TaxonomyMapping",
-    "Triple",
-    "YagoParseError",
     "YagoRule",
     "evaluate",
     "extract_shapes",
     "map_taxonomy",
-    "parse_ntriples",
-    "parse_turtle",
     "translate_shapes",
 ]

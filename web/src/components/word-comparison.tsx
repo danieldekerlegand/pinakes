@@ -37,10 +37,11 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
   const [searchTerm, setSearchTerm] = useState("");
   const [sequenceConceptId, setSequenceConceptId] = useState<string>("");
 
-  // Fetch available languages
-  const { data: languages = [] } = useQuery<Language[]>({
-    queryKey: ['/api/languages'],
+  // Only languages with a word list have anything to compare.
+  const { data: available } = useQuery<{ languages: Language[] }>({
+    queryKey: ['/api/linguistic-distance/available-languages'],
   });
+  const languages = useMemo(() => available?.languages ?? [], [available]);
 
   // Family tree drives the genealogical ordering of the "Sound of the family" player.
   const { data: families = [] } = useQuery<LanguageFamily[]>({

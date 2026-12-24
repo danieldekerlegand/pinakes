@@ -29,6 +29,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { confidenceCellForClass } from "@contracts/confidence-rubric";
+import { queryWikidata } from "./lib/wdqs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
@@ -39,10 +40,6 @@ const OUT_FILE = path.join(
   "data",
   "archaeological-cultures-additions.tsv",
 );
-
-const WDQS_ENDPOINT = "https://query.wikidata.org/sparql";
-const USER_AGENT =
-  "pinakes/1.0 (+https://github.com/danieldekerlegand/pinakes; data-population)";
 
 /** Wikidata class Q465299 = "archaeological culture". */
 const CULTURE_CLASS = "Q465299";
@@ -132,34 +129,6 @@ function relSparql(minSitelinks: number): string {
   FILTER(?sl >= ${minSitelinks})
   { ?s wdt:P155 ?follows } UNION { ?s wdt:P156 ?followedby }
 }`;
-}
-
-async function runQuery<T>(query: string): Promise<T[]> {
-  const body = new URLSearchParams({ query });
-  let lastError = "";
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const res = await fetch(WDQS_ENDPOINT, {
-        method: "POST",
-        headers: {
-          Accept: "application/sparql-results+json",
-          "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": USER_AGENT,
-        },
-        body,
-      });
-      const text = await res.text();
-      if (res.ok) {
-        const json = JSON.parse(text) as { results: { bindings: T[] } };
-        return json.results.bindings;
-      }
-      lastError = `HTTP ${res.status}: ${text.slice(0, 120)}`;
-    } catch (err: unknown) {
-      lastError = err instanceof Error ? err.message : String(err);
-    }
-    if (attempt < 3) await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
-  }
-  throw new Error(`Wikidata query failed after 4 attempts: ${lastError}`);
 }
 
 /** `Point(lng lat)` → `{"lat":..,"lng":..}` (the lexicon's coordinate cell shape). */
@@ -403,8 +372,8 @@ async function main(): Promise<void> {
 
   // eslint-disable-next-line no-console
   console.log(`Querying Wikidata for archaeological cultures (>= ${minSitelinks} sitelinks)…`);
-  const base = await runQuery<BaseBinding>(baseSparql(minSitelinks));
-  const rel = await runQuery<RelBinding>(relSparql(minSitelinks));
+  const base = queryWikidata<BaseBinding>(baseSparql(minSitelinks));
+  const rel = queryWikidata<RelBinding>(relSparql(minSitelinks));
   const rels = indexRelations(rel);
   const retrievedAt = new Date().toISOString();
   const { rows, stats } = curate(base, rels, limit, retrievedAt);

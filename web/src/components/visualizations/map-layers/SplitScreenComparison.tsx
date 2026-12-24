@@ -1,5 +1,5 @@
-import React from 'react';
-import { Columns2, X, ArrowLeftRight, Eye, Timer, Layers } from 'lucide-react';
+import React, { useState } from 'react';
+import { Columns2, X, ArrowLeftRight, Eye, Timer, Layers, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../../ui/button';
 import type { ComparisonMode, ComparisonLayerType } from '../hooks/useSplitScreen';
 import { formatYear, ALL_COMPARISON_LAYERS, COMPARISON_LAYER_LABELS } from '../hooks/useSplitScreen';
@@ -49,22 +49,38 @@ export function SplitScreenComparison({
   onToggleLeftLayer,
   onToggleRightLayer,
 }: SplitScreenComparisonProps) {
+  // On a phone the open panel would cover the map it compares.
+  const [showOptions, setShowOptions] = useState(() => window.innerWidth >= 640);
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-16 right-4 z-[1000] bg-white rounded-lg shadow-lg border p-3 w-72">
-      <div className="flex items-center justify-between mb-3">
+    <div className="absolute top-16 right-4 z-[1000] bg-white rounded-lg shadow-lg border p-3 w-72 max-w-[calc(100%-2rem)]">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Columns2 className="h-4 w-4 text-blue-600" />
           <span className="font-medium text-sm">Map Comparison</span>
         </div>
+        <div className="flex items-center">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowOptions((shown) => !shown)}
+          aria-expanded={showOptions}
+          aria-label="Comparison options"
+          className="h-6 w-6 p-0"
+        >
+          {showOptions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+        </Button>
         <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close comparison" className="h-6 w-6 p-0">
           <X className="h-3 w-3" />
         </Button>
+        </div>
       </div>
 
+      {showOptions && (
+      <>
       {/* Mode Selector */}
-      <div className="flex gap-1 mb-3 bg-gray-100 rounded-md p-0.5">
+      <div className="mt-3 flex gap-1 mb-3 bg-gray-100 rounded-md p-0.5">
         <button
           onClick={() => onModeChange('swipe')}
           className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium transition-colors ${
@@ -253,6 +269,8 @@ export function SplitScreenComparison({
           ? 'Drag the divider. Other layers show on the left only.'
           : 'Map alternates between two time periods'}
       </div>
+      </>
+      )}
     </div>
   );
 }

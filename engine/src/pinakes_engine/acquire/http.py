@@ -43,6 +43,8 @@ from typing import Protocol
 from urllib.parse import urlsplit
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
 #: Default User-Agent identifying the project per the Wikimedia policy. Callers
 #: are encouraged to override this with their own contact details.
@@ -127,7 +129,12 @@ class RequestsTransport:
     """Default :class:`Transport` backed by a :class:`requests.Session`."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
-        self._session = session if session is not None else requests.Session()
+        if session is None:
+            session = requests.Session()
+            # A connection that was never made is safe to try again, whatever the verb.
+            retry = Retry(total=3, read=0, status=0, backoff_factor=1)
+            session.mount("https://", HTTPAdapter(max_retries=retry))
+        self._session = session
 
     def request(
         self,

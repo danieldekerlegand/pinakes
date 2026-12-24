@@ -86,6 +86,9 @@ test("comparison sets the words served side by side", async ({ page, request }) 
   const languages = url.searchParams.getAll("languages");
   const shown = page.locator("tbody tr");
   await expect(shown).toHaveCount(words.length);
+  for (const language of languages) {
+    expect(words.filter((word) => word.translations[language]?.form).length).toBeGreaterThan(100);
+  }
   for (const word of words.slice(0, 5)) {
     const row = shown.nth(words.indexOf(word));
     await expect(row).toContainText(word.baseWord);
@@ -259,10 +262,10 @@ test("hypotheses are all on the map when it opens", async ({ page, request }) =>
 });
 
 test("scraper counts the languages with word lists", async ({ page, request }) => {
-  const lists = (await json(request, "/api/scraping/coverage")).filter((l: any) => l.wordCount > 0);
-  const { totalLanguages } = await json(request, "/api/stats");
+  const lists: any[] = await json(request, "/api/scraping/coverage");
+  const filled = lists.filter((l) => l.wordCount > 0).length;
   await page.goto("/scraper");
-  await expect(page.getByText(`${lists.length} / ${totalLanguages}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${filled} / ${lists.length}`, { exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
 test("living dataset lists every file's age", async ({ page, request }) => {

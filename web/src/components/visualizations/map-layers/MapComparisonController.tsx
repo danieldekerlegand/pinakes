@@ -6,10 +6,11 @@ import type { CivilizationFeature, LanguageRangeFeature } from '../../../lib/vis
 import { formatYear, type ComparisonLayerType, type SplitScreenState } from '../hooks/useSplitScreen';
 import { CivilizationLayer } from './CivilizationLayer';
 import { LanguageRangeLayer } from './LanguageRangeLayer';
+import { MapLabelsLayer } from './MapLabelsLayer';
 import { SplitScreenComparison, SplitScreenToggle } from './SplitScreenComparison';
 import { SwipeDivider } from './SwipeDivider';
 
-const RIGHT_PANES = ['comparison-ranges', 'comparison'];
+const RIGHT_PANES = ['comparison-ranges', 'comparison', 'comparison-labels'];
 /** Both sides share the base map, and a popup may cross the divider. */
 const SHARED_PANES = new Set(['mapPane', 'tilePane', 'tooltipPane', 'popupPane']);
 
@@ -25,10 +26,11 @@ interface MapComparisonProps {
   onFeatureClick: (id: string, type: 'civilization' | 'language-range') => void;
   fillType?: ComponentProps<typeof CivilizationLayer>['fillType'];
   selectedIn: (type: 'civilization' | 'language-range') => string | null | undefined;
+  enabledLabelLayers: Set<string>;
 }
 
 /** The right half of a swipe: the same layers as the left, drawn for the other year. */
-export function MapComparison({ state, civilizations, languageRanges, languageRangePolygons, prepare, opacityOf, onFeatureClick, fillType, selectedIn }: MapComparisonProps) {
+export function MapComparison({ state, civilizations, languageRanges, languageRangePolygons, prepare, opacityOf, onFeatureClick, fillType, selectedIn, enabledLabelLayers }: MapComparisonProps) {
   const map = useMap();
   const { rightYear, rightLayers, dividerPosition } = state;
 
@@ -62,6 +64,7 @@ export function MapComparison({ state, civilizations, languageRanges, languageRa
         <LanguageRangeLayer {...range} features={right.ranges} opacity={opacityOf('language-ranges')} onFeatureClick={openRange} />
         <CivilizationLayer fillType={fillType} selectedFeatureId={selectedIn('civilization')} features={right.civilizations} opacity={opacityOf('civilizations')} onFeatureClick={(id) => onFeatureClick(id, 'civilization')} />
       </Pane>
+      <MapLabelsLayer paneName={RIGHT_PANES[2]} languageRanges={right.ranges} civilizations={right.civilizations} enabledLabelLayers={enabledLabelLayers} />
     </>
   );
 }

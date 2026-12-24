@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T22:10:55+00:00",
+  "updated": "2026-12-24T22:20:06+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -613,9 +613,10 @@
       "wave": 4,
       "id": "replace-ts-acquisition",
       "title": "Route the TS scraping client through the Python HTTP client",
-      "status": "todo",
+      "status": "in-progress",
       "category": "replace",
-      "source": "rosetta DECISIONS"
+      "source": "rosetta DECISIONS",
+      "note": "Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org."
     },
     {
       "wave": 4,
@@ -629,9 +630,10 @@
       "wave": 4,
       "id": "replace-rdf-shacl",
       "title": "RDF/SHACL prototype → rdflib + pySHACL",
-      "status": "todo",
+      "status": "in-progress",
       "category": "replace",
-      "source": "rosetta DECISIONS"
+      "source": "rosetta DECISIONS",
+      "note": "Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them."
     },
     {
       "wave": 4,
@@ -1563,9 +1565,10 @@
       "wave": 2,
       "id": "fix-wordless-comparison",
       "title": "Word Comparison offers thousands of languages that have no words, such as Yue",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found while strengthening e2e, 24 Dec"
+      "source": "found while strengthening e2e, 24 Dec",
+      "note": "Done when: Word Comparison offers only languages that have a word list, and a browser test finds words for both it picks."
     }
   ],
   "loops": [

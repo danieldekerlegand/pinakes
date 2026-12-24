@@ -96,3 +96,26 @@ test("'What was here?' asks about the year of the side it is asked on", async ({
     expect(new URL((await asked).url()).searchParams.get("year")).toBe(year);
   }
 });
+
+test("on a phone the comparison panel opens folded, clear of the map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  const options = page.getByRole("button", { name: "Comparison options" });
+  await expect(options).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByLabel("Left year")).toHaveCount(0);
+  await options.click();
+  await expect(page.getByLabel("Left year")).toBeVisible();
+});
+
+test("the right side names its regions too", async ({ page }) => {
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
+  const named = page.locator(".leaflet-comparison-labels-pane textPath");
+  for (let zoom = 0; zoom < 4 && (await named.count()) === 0; zoom++) {
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.waitForTimeout(600);
+  }
+  expect(await named.count()).toBeGreaterThan(0);
+});

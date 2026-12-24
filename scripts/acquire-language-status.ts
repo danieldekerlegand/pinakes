@@ -38,15 +38,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { confidenceCellForClass } from "@contracts/confidence-rubric";
+import { queryWikidata } from "./lib/wdqs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
 const DATA_DIR = path.join(REPO_ROOT, "scripts", "data");
 const OUT_FILE = path.join(DATA_DIR, "language-enrichment.tsv");
-
-const WDQS_ENDPOINT = "https://query.wikidata.org/sparql";
-const USER_AGENT =
-  "pinakes/1.0 (+https://github.com/danieldekerlegand/pinakes; data-population)";
 
 /** Confidence for Wikidata-acquired enrichment, on the 0–1 scale (export leaves ≤1 as-is). */
 // `referenced-wikidata` (0.9) — P1999 endangerment cites UNESCO, a referenced statement;
@@ -74,34 +71,6 @@ interface Binding {
   statusLabel?: { value: string };
   geoshape?: { value: string };
   atlasId?: { value: string };
-}
-
-async function runQuery(query: string): Promise<Binding[]> {
-  const body = new URLSearchParams({ query });
-  let lastError = "";
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const res = await fetch(WDQS_ENDPOINT, {
-        method: "POST",
-        headers: {
-          Accept: "application/sparql-results+json",
-          "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": USER_AGENT,
-        },
-        body,
-      });
-      const text = await res.text();
-      if (res.ok) {
-        const json = JSON.parse(text) as { results: { bindings: Binding[] } };
-        return json.results.bindings;
-      }
-      lastError = `HTTP ${res.status}: ${text.slice(0, 120)}`;
-    } catch (err: unknown) {
-      lastError = err instanceof Error ? err.message : String(err);
-    }
-    if (attempt < 3) await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
-  }
-  throw new Error(`Wikidata query failed after 4 attempts: ${lastError}`);
 }
 
 /** QID from a Wikidata entity URI, or "" for a non-entity value. */
@@ -285,7 +254,7 @@ async function main(): Promise<void> {
 
   const allBindings: Binding[] = [];
   for (const codes of chunk(isoCodes, CHUNK)) {
-    const bindings = await runQuery(statusSparql(codes));
+    const bindings = queryWikidata<Binding>(statusSparql(codes));
     allBindings.push(...bindings);
   }
 

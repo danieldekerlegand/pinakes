@@ -1661,6 +1661,7 @@ export function EnhancedLanguageMapView({
             onFeatureClick={handleFeatureClick}
             fillType={territorialFillType}
             selectedIn={selectedIn}
+            enabledLabelLayers={enabledLabelLayers}
           />
         )}
 

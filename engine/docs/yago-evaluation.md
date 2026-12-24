@@ -72,8 +72,8 @@ Because CI is network-free and YAGO is 124 GB, the prototype runs over a small,
 hand-authored sample under
 [`src/pinakes_engine/experimental/yago_sample/`](../src/pinakes_engine/experimental/yago_sample/)
 that mimics YAGO 4.5's structure (it is **not** a redistribution of YAGO data — see the
-sample's `README.md`). A real ingestion would `rdflib`-parse the dumps; the prototype
-ships dependency-free mini-parsers for N-Triples and the Turtle/SHACL subset YAGO uses.
+sample's `README.md`). The prototype reads it with `rdflib`, a development
+dependency.
 
 ```
 uv run python -c "import json; from pinakes_engine.experimental.yago import evaluate; print(json.dumps(evaluate(), indent=2))"
@@ -161,7 +161,7 @@ constraints and (ii) the odd schema.org-merged taxonomy edge — narrow, not bro
 **If we adopted facts (skip):**
 
 - **One RDF-dump adapter** (roadmap source 4) — new code: streaming N-Triples/Turtle
-  parser (or `rdflib`, a heavy new dependency), IRI→corpus-node reconciliation via the
+  parser (or `rdflib`, today a development dependency only), IRI→corpus-node reconciliation via the
   preserved `owl:sameAs → wd:Q…` links (reuses our Wikidata QID reconciliation).
 - **Disk/bandwidth**: 124 GB (or ~43 GB English) — the same provisioning note as the
   `wikidata-dump-slice` PRD.
@@ -174,7 +174,7 @@ constraints and (ii) the odd schema.org-merged taxonomy edge — narrow, not bro
 **If we adopted shapes (adopt):**
 
 - **Small, self-contained**: `yago-schema` is one Turtle file; SHACL is regular RDF. The
-  prototype already parses the shape idiom dependency-free.
+  prototype already reads the shape idiom.
 - **Reuses existing machinery**: shapes → violation rules is exactly the US-002/US-003
   pattern; rules flow through the US-004 registry and QA gate unchanged.
 - **License-clean**: translated clauses are our own artifact, attributed, not a

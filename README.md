@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**20 of 83 items done** — 22 todo · 19 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 20 done. *Updated 2026-12-24 22:10.*
+**20 of 83 items done** — 19 todo · 22 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 20 done. *Updated 2026-12-24 22:20.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="20 of 83 items done">
 
@@ -93,7 +93,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-hidden-failures` | AI review, What was here? and Mesopotamia show a failed request as an empty result<br>*Done when: AI review, What was here? and Mesopotamia each say that a request failed.* | in-progress | fix | critic round, 24 Dec |
 | 2 | `fix-odd-families` | Standard Arabic is filed under Zaparoan and Siberian Yupik under Esselen<br>*Waits on op-wikibase-ops: the family is part of the record. arb and ess in languages.tsv.* | blocked | fix | critic round, 24 Dec |
 | 2 | `fix-distance-random` | A linguistic distance changed on every request<br>*Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page.* | in-progress | fix | found while strengthening e2e, 24 Dec |
-| 2 | `fix-wordless-comparison` | Word Comparison offers thousands of languages that have no words, such as Yue | todo | fix | found while strengthening e2e, 24 Dec |
+| 2 | `fix-wordless-comparison` | Word Comparison offers thousands of languages that have no words, such as Yue<br>*Done when: Word Comparison offers only languages that have a word list, and a browser test finds words for both it picks.* | in-progress | fix | found while strengthening e2e, 24 Dec |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested<br>*Done when: every surface listed as unit-tested only has a browser test that checks content the service served, and the coverage page says so.* · rounds 5 | in-progress | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv)<br>*Waits on op-wikibase-ops: a licence is part of the record, so it is written in Wikibase. 121,632 of the rows are words.tsv, which docs/archive/MIGRATION_SUMMARY.md says was the NorthEuraLex 0.9 forms file, so one check of that release's licence settles most of it.* | blocked | unblock | corpus-tier-report.json |
 | 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints<br>*Waits on op-wikibase-ops. 83 endpoints name proto-languages and states with no record, such as proto_germanic and shang_dynasty. They need records or an agreed match to existing families, both of which are corpus edits.* | blocked | unblock | cross-domain-lineage-coverage.json |
@@ -105,9 +105,9 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 3 | `fix-ocean-predictions` | Undiscovered-site predictions fall in open ocean on sea crossings<br>*Done when: no predicted site lies in open sea, judged by the published language ranges, and tests hold it.* | in-progress | fix | browser survey |
 | 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3<br>*Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan<br>*Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms.* | in-progress | replace | rosetta DECISIONS |
-| 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client | todo | replace | rosetta DECISIONS |
+| 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client<br>*Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals | todo | replace | rosetta DECISIONS |
-| 4 | `replace-rdf-shacl` | RDF/SHACL prototype → rdflib + pySHACL | todo | replace | rosetta DECISIONS |
+| 4 | `replace-rdf-shacl` | RDF/SHACL prototype → rdflib + pySHACL<br>*Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-workflow-dagster` | Evaluate Dagster for the STAGE_ORDER runner | parked | replace | rosetta DECISIONS |
 | 5 | `ui-design-system` | One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack<br>*1,489 hard-coded gray/white classes; 41 of 220 files respect dark mode.* | todo | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-home` | Atlas-first home: map plus time slider; consolidated navigation; lab screens separated | todo | feature | PRD (time slider is the most-used control) |
