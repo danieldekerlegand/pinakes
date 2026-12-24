@@ -6,7 +6,8 @@ import {
   fontSizeAtZoom,
   resolveCollisions,
   placeLabels,
-  curvedPathForRegion,
+  placeRegionLabels,
+  type RegionLabel,
   polygonCentroid,
   LABEL_PRIORITY,
   SETTLEMENT_RANK_BOOST,
@@ -192,32 +193,39 @@ describe('resolveCollisions', () => {
 // Curved path for region labels
 // ---------------------------------------------------------------------------
 
-describe('curvedPathForRegion', () => {
-  it('returns empty string for degenerate input', () => {
-    expect(curvedPathForRegion([])).toBe('');
-    expect(curvedPathForRegion([[0, 0]])).toBe('');
-    expect(curvedPathForRegion([[0, 0], [1, 1]])).toBe('');
+const box = (x: number, y: number, w: number, h: number) => [
+  { x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h },
+];
+const region = (id: string, over: Partial<RegionLabel> = {}): RegionLabel => ({
+  id, text: id, priority: 50, outline: box(0, 0, 200, 40), textWidth: 100, ...over,
+});
+
+describe('placeRegionLabels', () => {
+  it('gives a name a path longer than its text', () => {
+    const [{ path }] = placeRegionLabels([region('CREE')]);
+    const [x1, y1, , , x2, y2] = path.match(/-?[\d.]+/g)!.map(Number);
+    expect(Math.hypot(x2 - x1, y2 - y1)).toBeGreaterThan(100);
+    expect(x2).toBeGreaterThan(x1);
   });
 
-  it('returns a valid SVG path string', () => {
-    const ring: [number, number][] = [
-      [0, 0], [10, 0], [10, 10], [0, 10], [0, 0],
-    ];
-    const path = curvedPathForRegion(ring);
-    expect(path).toMatch(/^M\s/);
-    expect(path).toContain('Q');
+  it('leaves out a name longer than its region', () => {
+    expect(placeRegionLabels([region('PLAINS CREE', { outline: box(0, 0, 40, 20) })])).toEqual([]);
   });
 
-  it('ensures left-to-right text direction', () => {
-    const ring: [number, number][] = [
-      [0, 0], [10, 0], [10, 10], [0, 10], [0, 0],
-    ];
-    const path = curvedPathForRegion(ring);
-    // Extract M x1 and the final x2 - x1 should be < x2
-    const parts = path.split(/\s+/);
-    const mx = parseFloat(parts[1]);
-    const finalX = parseFloat(parts[parts.length - 2]);
-    expect(mx).toBeLessThanOrEqual(finalX);
+  it('keeps the more important of two names in one place', () => {
+    const placed = placeRegionLabels([region('LOW'), region('HIGH', { priority: 90 }), region('FAR', { outline: box(900, 0, 200, 40) })]);
+    expect(placed.map((l) => l.id)).toEqual(['HIGH', 'FAR']);
+  });
+
+  it('leaves out an outline with no area to name', () => {
+    expect(placeRegionLabels([region('POINT', { outline: [{ x: 0, y: 0 }] })])).toEqual([]);
+  });
+
+  it('reads left to right whichever corner is farthest', () => {
+    const outline = [{ x: 300, y: 0 }, { x: 0, y: 10 }, { x: 300, y: 20 }];
+    const [{ path }] = placeRegionLabels([region('CREE', { outline })]);
+    const numbers = path.match(/-?[\d.]+/g)!.map(Number);
+    expect(numbers[4]).toBeGreaterThan(numbers[0]);
   });
 });
 

@@ -14,7 +14,7 @@ import {
   placeLabels,
   computePriority,
   minZoomForLabel,
-  curvedPathForRegion,
+  placeRegionLabels,
   polygonCentroid,
 } from '../../../lib/visualization/map-label-engine';
 import { VIS_TEXT_COLORS } from '../../../lib/visualization/color-theme';
@@ -104,6 +104,16 @@ function extractRouteLabels(routes: HistoricalRouteFeature[]): MapLabel[] {
   });
 }
 
+const REGION_FONT = { size: 13, weight: 600, spacing: 1.5, family: 'system-ui, sans-serif' };
+
+let ruler: CanvasRenderingContext2D | null = null;
+function regionTextWidth(text: string): number {
+  ruler ??= document.createElement('canvas').getContext('2d');
+  if (!ruler) return text.length * REGION_FONT.size;
+  ruler.font = `${REGION_FONT.weight} ${REGION_FONT.size}px ${REGION_FONT.family}`;
+  return ruler.measureText(text).width + text.length * REGION_FONT.spacing;
+}
+
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
@@ -118,15 +128,17 @@ export function MapLabelsLayer({
   opacity = 1,
 }: MapLabelsLayerProps) {
   const map = useMap();
-  const svgOverlayRef = useRef<L.SVGOverlay | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [zoom, setZoom] = useState(map.getZoom());
 
-  // Listen for zoom/move changes
-  useMapEvents({
-    zoomend: () => setZoom(map.getZoom()),
-    moveend: () => setZoom(map.getZoom()), // triggers re-render on pan too
-  });
+  // Labels are placed from the map's pixel origin, so a pan carries them along. They are
+  // placed anew when that origin moves: after a zoom, or a jump elsewhere.
+  const [origin, setOrigin] = useState(0);
+  const replace = () => {
+    setZoom(map.getZoom());
+    setOrigin((count) => count + 1);
+  };
+  useMapEvents({ zoomend: replace, viewreset: replace });
 
   // Build all labels from input features
   const allLabels = useMemo((): MapLabel[] => {
@@ -160,22 +172,27 @@ export function MapLabelsLayer({
   // Run placement pipeline
   const visibleLabels = useMemo((): VisibleLabel[] => {
     const project = (lat: number, lng: number) => {
-      const pt = map.latLngToContainerPoint(L.latLng(lat, lng));
-      if (!pt) return null;
-      return { x: pt.x, y: pt.y };
+      const { x, y } = map.latLngToLayerPoint(L.latLng(lat, lng));
+      return { x, y };
     };
     return placeLabels(allLabels, zoom, enabledLabelLayers, project);
-  }, [allLabels, zoom, enabledLabelLayers, map]);
+  }, [allLabels, zoom, origin, enabledLabelLayers, map]);
 
-  // Find region labels that have curve paths for SVG textPath rendering
-  const regionLabelPaths = useMemo(() => {
-    return allLabels
-      .filter((l) => l.type === 'region' && l.curvePath && enabledLabelLayers.has(l.layerId))
-      .map((l) => ({
-        ...l,
-        svgPath: curvedPathForRegion(l.curvePath!),
-      }));
-  }, [allLabels, enabledLabelLayers]);
+  const regionLabels = useMemo(
+    () =>
+      placeRegionLabels(
+        allLabels
+          .filter((l) => l.curvePath && enabledLabelLayers.has(l.layerId))
+          .map((l) => ({
+            id: l.id,
+            text: l.text.toUpperCase(),
+            priority: l.priority,
+            outline: l.curvePath!.map(([lng, lat]) => map.latLngToLayerPoint(L.latLng(lat, lng))),
+            textWidth: regionTextWidth(l.text.toUpperCase()),
+          })),
+      ),
+    [allLabels, enabledLabelLayers, zoom, origin, map],
+  );
 
   // Render labels via a Leaflet pane with a custom SVG element
   useEffect(() => {
@@ -224,71 +241,27 @@ export function MapLabelsLayer({
     svg.appendChild(defs);
 
     // Render curved region labels as textPath elements
-    for (const rl of regionLabelPaths) {
-      if (!rl.svgPath) continue;
-      // Project path coordinates to screen
-      const pathCoords = rl.curvePath!;
-      const projectedPath = pathCoords
-        .map(([lng, lat]) => map.latLngToContainerPoint(L.latLng(lat, lng)))
-        .filter((pt) => pt != null);
-
-      if (projectedPath.length < 3) continue;
-
-      // Build projected SVG path
-      const cx = projectedPath.reduce((s, p) => s + p.x, 0) / projectedPath.length;
-      const cy = projectedPath.reduce((s, p) => s + p.y, 0) / projectedPath.length;
-
-      // Find principal axis from projected points
-      let maxDist = 0;
-      let farPt = projectedPath[0];
-      for (const pt of projectedPath) {
-        const dx = pt.x - cx;
-        const dy = pt.y - cy;
-        const d = dx * dx + dy * dy;
-        if (d > maxDist) {
-          maxDist = d;
-          farPt = pt;
-        }
-      }
-
-      const halfLen = Math.sqrt(maxDist) * 0.5;
-      const angle = Math.atan2(farPt.y - cy, farPt.x - cx);
-
-      let x1 = cx - halfLen * Math.cos(angle);
-      let y1 = cy - halfLen * Math.sin(angle);
-      let x2 = cx + halfLen * Math.cos(angle);
-      let y2 = cy + halfLen * Math.sin(angle);
-
-      // Ensure left-to-right
-      if (x1 > x2) {
-        [x1, x2] = [x2, x1];
-        [y1, y2] = [y2, y1];
-      }
-
-      const perpX = -Math.sin(angle) * halfLen * 0.12;
-      const perpY = Math.cos(angle) * halfLen * 0.12;
-      const pathD = `M ${x1} ${y1} Q ${cx + perpX} ${cy + perpY} ${x2} ${y2}`;
-
+    for (const rl of regionLabels) {
       const pathId = `label-path-${rl.id}`;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('id', pathId);
-      path.setAttribute('d', pathD);
+      path.setAttribute('d', rl.path);
       path.setAttribute('fill', 'none');
       defs.appendChild(path);
 
       const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       text.setAttribute('fill', VIS_TEXT_COLORS.darker);
       text.setAttribute('opacity', String(opacity * 0.85));
-      text.setAttribute('font-size', '13');
-      text.setAttribute('font-weight', '600');
-      text.setAttribute('font-family', 'system-ui, sans-serif');
-      text.setAttribute('letter-spacing', '1.5');
+      text.setAttribute('font-size', String(REGION_FONT.size));
+      text.setAttribute('font-weight', String(REGION_FONT.weight));
+      text.setAttribute('font-family', REGION_FONT.family);
+      text.setAttribute('letter-spacing', String(REGION_FONT.spacing));
       text.setAttribute('text-anchor', 'middle');
 
       const textPath = document.createElementNS('http://www.w3.org/2000/svg', 'textPath');
       textPath.setAttribute('href', `#${pathId}`);
       textPath.setAttribute('startOffset', '50%');
-      textPath.textContent = rl.text.toUpperCase();
+      textPath.textContent = rl.text;
       text.appendChild(textPath);
 
       // Text shadow for readability
@@ -344,7 +317,7 @@ export function MapLabelsLayer({
 
       svg.appendChild(group);
     }
-  }, [visibleLabels, regionLabelPaths, map, zoom, opacity]);
+  }, [visibleLabels, regionLabels, map, zoom, opacity]);
 
   return null; // rendering is handled imperatively via SVG
 }

@@ -41,6 +41,13 @@ def queue_draft(client: TestClient, **overrides: Any) -> dict[str, Any]:
     return contribution
 
 
+#: A decision on every field of `DRAFT`; approval takes nothing less.
+ACCEPT_ALL: dict[str, Any] = {
+    field: {"decision": "accept"}
+    for field in ("name", "description", "timePeriodStart")
+}
+
+
 def queue_plain(client: TestClient) -> dict[str, Any]:
     """A hand-written contribution — not an AI draft."""
     response = client.post(
@@ -119,7 +126,7 @@ def test_approving_promotes_the_accepted_draft_into_the_lexicon(
     draft = queue_draft(unbuilt_client)
     response = unbuilt_client.patch(
         f"/api/ai-review/{draft['id']}",
-        json={"decision": "approved", "reviewer": "curator"},
+        json={"decision": "approved", "reviewer": "curator", "fields": ACCEPT_ALL},
     )
     assert response.status_code == 200, response.text
     view = response.json()
@@ -146,7 +153,7 @@ def test_the_promotion_is_recorded_in_the_provenance_ledger(
     draft = queue_draft(unbuilt_client)
     unbuilt_client.patch(
         f"/api/ai-review/{draft['id']}",
-        json={"decision": "approved", "reviewer": "curator"},
+        json={"decision": "approved", "reviewer": "curator", "fields": ACCEPT_ALL},
     )
     ledger = isolated_data_trees["lexicons"] / ai_review.PROVENANCE_LEDGER
     header, row = ledger.read_text(encoding="utf-8").splitlines()
@@ -164,7 +171,7 @@ def test_a_repeated_name_gets_a_suffixed_id(
         draft = queue_draft(unbuilt_client)
         unbuilt_client.patch(
             f"/api/ai-review/{draft['id']}",
-            json={"decision": "approved", "reviewer": "curator"},
+            json={"decision": "approved", "reviewer": "curator", "fields": ACCEPT_ALL},
         )
     rows = (
         (isolated_data_trees["lexicons"] / "civilizations.tsv")
@@ -184,6 +191,7 @@ def test_a_field_edit_is_what_lands_in_the_corpus(
             "decision": "approved",
             "reviewer": "curator",
             "fields": {
+                **ACCEPT_ALL,
                 "name": {"decision": "edit", "value": "Atlantis"},
                 "description": {"decision": "reject"},
             },
@@ -209,7 +217,7 @@ def test_rejecting_a_required_field_is_a_400_that_wrote_nothing(
         json={
             "decision": "approved",
             "reviewer": "curator",
-            "fields": {"name": {"decision": "reject"}},
+            "fields": {**ACCEPT_ALL, "name": {"decision": "reject"}},
         },
     )
     assert response.status_code == 400
@@ -236,6 +244,26 @@ def test_a_decision_naming_an_unknown_field_is_a_400(
     assert "Unknown field 'nope'" in response.json()["message"]
 
 
+def test_approval_waits_for_a_decision_on_every_field(
+    unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
+) -> None:
+    draft = queue_draft(unbuilt_client)
+    response = unbuilt_client.patch(
+        f"/api/ai-review/{draft['id']}",
+        json={
+            "decision": "approved",
+            "reviewer": "curator",
+            "fields": {"name": {"decision": "accept"}, "description": {}},
+        },
+    )
+    assert response.status_code == 400
+    assert response.json()["errors"] == [
+        "'description' has no decision",
+        "'timePeriodStart' has no decision",
+    ]
+    assert list(isolated_data_trees["lexicons"].glob("*.tsv")) == []
+
+
 def test_a_non_promotable_type_cannot_be_approved(
     unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
 ) -> None:
@@ -248,7 +276,11 @@ def test_a_non_promotable_type_cannot_be_approved(
     )
     response = unbuilt_client.patch(
         f"/api/ai-review/{draft['id']}",
-        json={"decision": "approved", "reviewer": "curator"},
+        json={
+            "decision": "approved",
+            "reviewer": "curator",
+            "fields": {"name": {"decision": "accept"}},
+        },
     )
     assert response.status_code == 400
     assert "No TSV promotion target" in response.json()["message"]
@@ -292,7 +324,7 @@ def test_a_promotion_is_logged_into_the_changelog(
     draft = queue_draft(unbuilt_client)
     unbuilt_client.patch(
         f"/api/ai-review/{draft['id']}",
-        json={"decision": "approved", "reviewer": "curator"},
+        json={"decision": "approved", "reviewer": "curator", "fields": ACCEPT_ALL},
     )
     entries = [
         json.loads(file.read_text(encoding="utf-8"))
@@ -328,9 +360,7 @@ def test_a_coordinate_cell_is_the_corpus_json_shape(tmp_path: Path) -> None:
     )
     assert promotion["targetId"] == "dig"
     header, row = (
-        (tmp_path / "archaeological-sites.tsv")
-        .read_text(encoding="utf-8")
-        .splitlines()
+        (tmp_path / "archaeological-sites.tsv").read_text(encoding="utf-8").splitlines()
     )
     cells = dict(zip(header.split("\t"), row.split("\t"), strict=True))
     assert cells["coordinates"] == '{"lat":35.5,"lng":24.1}'

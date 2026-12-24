@@ -26,12 +26,12 @@ fallback — the counts and times below are that measurement, not an estimate):
 ```bash
 bun run check          # tsc -p web/tsconfig.json — web/ + contracts/; HARD gate, 0 errors
 bun run check:scripts  # tsc -p scripts/tsconfig.json — scripts/ has its OWN project
-bun run test           # full vitest suite (2903 passed / 10 skipped, 156 files, ~15s;
+bun run test           # full vitest suite (2905 passed / 10 skipped, 156 files, ~15s;
                        #   scope with: bun run test <path>)
 
 uv run --all-packages pytest -q engine/tests        # engine suite (2472 passed, 25 skipped, ~35s;
                        #   4 fewer skip where swi-prolog and souffle are installed)
-uv run --all-packages pytest -q services/api/tests  # service suite (2106 passed, ~150s)
+uv run --all-packages pytest -q services/api/tests  # service suite (2107 passed, ~150s)
 uv run --all-packages ruff check services/api       # lint (service half)
 uv run --directory services/api --all-packages mypy # NOTE --directory, not --project
 

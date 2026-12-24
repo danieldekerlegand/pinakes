@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**14 of 73 items done** — 28 todo · 17 in-progress · 2 review · 4 decision owed · 6 blocked · 2 parked · 14 done. *Updated 2026-12-24 21:09.*
+**14 of 73 items done** — 26 todo · 19 in-progress · 2 review · 4 decision owed · 6 blocked · 2 parked · 14 done. *Updated 2026-12-24 21:17.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="14 of 73 items done">
 
@@ -87,8 +87,8 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-miscoded-languages` | Eight records name a language by another language's ISO code (mro, xel, occ, msc, miz, tig)<br>*Blocked on op-wikibase-ops: the records must be corrected in Wikibase. Until then the resolver leaves these codes as written, so none points at a wrong language.* | blocked | fix | critic round 2026-12-24 |
 | 2 | `fix-timeline-tooltip` | The civilization timeline's tooltip calls an empire a family and its population its speakers<br>*Done when: the tooltip says civilization and population.* | in-progress | fix | critic round 2026-12-24 |
 | 2 | `fix-civilization-languages` | Civilizations list languages they did not speak, such as Turkish for the Mongol Empire and Yoruba for Mali<br>*Blocked on op-wikibase-ops: the rows must be corrected in Wikibase from a source. The suggested query built on them is withdrawn.* | blocked | fix | critic round 2026-12-24 |
-| 2 | `fix-ai-review-undecided` | Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included | todo | fix | critic round 2026-12-24 |
-| 2 | `fix-map-labels` | Map labels are cut to fragments at the edge of their shape, such as LAINS CRE for Plains Cree | todo | fix | critic round 2026-12-24 |
+| 2 | `fix-ai-review-undecided` | Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included<br>*Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both.* | in-progress | fix | critic round 2026-12-24 |
+| 2 | `fix-map-labels` | Map labels are cut to fragments at the edge of their shape, such as LAINS CRE for Plains Cree<br>*Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it.* | in-progress | fix | critic round 2026-12-24 |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |
 | 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints | todo | unblock | cross-domain-lineage-coverage.json |

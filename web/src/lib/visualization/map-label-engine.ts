@@ -186,51 +186,62 @@ export function resolveCollisions(labels: VisibleLabel[]): VisibleLabel[] {
 // Curved path generation for region labels
 // ---------------------------------------------------------------------------
 
+export interface RegionLabel {
+  id: string;
+  text: string;
+  priority: number;
+  /** The outline on screen, in pixels. */
+  outline: { x: number; y: number }[];
+  /** How long the text runs, in pixels. */
+  textWidth: number;
+}
+
+const REGION_TEXT_HEIGHT = 16;
+const PATH_SLACK = 4;
+
 /**
- * Given the exterior ring of a polygon (in [lng, lat] form),
- * produce a smooth arc through the centroid that follows the
- * general orientation of the region for use as a text path.
- *
- * Returns an SVG path `d` attribute string.
+ * Lays each region's name along its longest axis, on a path long enough for all of it. A
+ * name longer than its region, or on top of a more important one, waits for a closer zoom:
+ * SVG would otherwise drop the letters that run past the path.
  */
-export function curvedPathForRegion(ring: [number, number][]): string {
-  if (ring.length < 3) return '';
+export function placeRegionLabels(labels: RegionLabel[]): { id: string; text: string; path: string }[] {
+  const placed: { rect: ScreenRect; id: string; text: string; path: string }[] = [];
+  const measured = labels
+    .filter((label) => label.text && label.outline.length >= 3)
+    .map((label) => ({ label, ...longestAxis(label.outline) }))
+    .sort((a, b) => b.label.priority - a.label.priority || b.reach - a.reach);
 
-  // Compute centroid
-  const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length;
-  const cy = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-
-  // Find the principal axis by computing the point furthest from centroid
-  let maxDist = 0;
-  let farIdx = 0;
-  for (let i = 0; i < ring.length; i++) {
-    const dx = ring[i][0] - cx;
-    const dy = ring[i][1] - cy;
-    const d = dx * dx + dy * dy;
-    if (d > maxDist) {
-      maxDist = d;
-      farIdx = i;
-    }
+  for (const { label, center, angle, reach } of measured) {
+    if (label.textWidth > reach * 2) continue;
+    const half = label.textWidth / 2 + PATH_SLACK;
+    const [dx, dy] = [Math.cos(angle) * half, Math.sin(angle) * half];
+    const width = 2 * Math.abs(dx) + REGION_TEXT_HEIGHT;
+    const height = 2 * Math.abs(dy) + REGION_TEXT_HEIGHT;
+    const rect = { x: center.x - width / 2, y: center.y - height / 2, width, height };
+    if (placed.some((other) => rectsOverlap(rect, other.rect))) continue;
+    const bend = { x: center.x - Math.sin(angle) * half * 0.12, y: center.y + Math.cos(angle) * half * 0.12 };
+    placed.push({
+      rect,
+      id: label.id,
+      text: label.text,
+      path: `M ${center.x - dx} ${center.y - dy} Q ${bend.x} ${bend.y} ${center.x + dx} ${center.y + dy}`,
+    });
   }
+  return placed.map(({ id, text, path }) => ({ id, text, path }));
+}
 
-  const halfLen = Math.sqrt(maxDist) * 0.6;
-  const angle = Math.atan2(ring[farIdx][1] - cy, ring[farIdx][0] - cx);
-
-  // Build a 3-point quadratic curve along the principal axis
-  const x1 = cx - halfLen * Math.cos(angle);
-  const y1 = cy - halfLen * Math.sin(angle);
-  const x2 = cx + halfLen * Math.cos(angle);
-  const y2 = cy + halfLen * Math.sin(angle);
-
-  // Slight perpendicular offset for curvature
-  const perpX = -Math.sin(angle) * halfLen * 0.15;
-  const perpY = Math.cos(angle) * halfLen * 0.15;
-
-  // Ensure left-to-right text direction
-  if (x1 > x2) {
-    return `M ${x2} ${y2} Q ${cx + perpX} ${cy + perpY} ${x1} ${y1}`;
-  }
-  return `M ${x1} ${y1} Q ${cx + perpX} ${cy + perpY} ${x2} ${y2}`;
+/** The middle of an outline, the direction of its farthest corner, and how far that is. */
+function longestAxis(outline: { x: number; y: number }[]) {
+  const center = {
+    x: outline.reduce((sum, p) => sum + p.x, 0) / outline.length,
+    y: outline.reduce((sum, p) => sum + p.y, 0) / outline.length,
+  };
+  const distance = (p: { x: number; y: number }) => Math.hypot(p.x - center.x, p.y - center.y);
+  const far = outline.reduce((best, p) => (distance(p) > distance(best) ? p : best));
+  let angle = Math.atan2(far.y - center.y, far.x - center.x);
+  // Text reads from left to right.
+  if (Math.cos(angle) < 0) angle += Math.PI;
+  return { center, angle, reach: distance(far) };
 }
 
 /**

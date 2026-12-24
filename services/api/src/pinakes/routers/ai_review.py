@@ -111,6 +111,11 @@ def review_draft(
         return ai_review.project_draft(updated) if updated is not None else None
 
     entity_type = str(contribution.get("entityType"))
+    if undecided := ai_review.undecided_fields(contribution, fields):
+        return _bad_request(
+            "Decide on every field before approving",
+            errors=[f"'{field}' has no decision" for field in undecided],
+        )
     errors = ai_review.validate_accepted_draft(entity_type, applied.accepted_data)
     if errors:
         return _bad_request("Cannot approve draft", errors=errors)

@@ -310,3 +310,8 @@
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Below the map's own buttons, which otherwise cover "Zoom in". */
+.leaflet-top.leaflet-left {
+  top: 7.5rem;
+}

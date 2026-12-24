@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T21:09:29+00:00",
+  "updated": "2026-12-24T21:17:08+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1192,17 +1192,19 @@
       "wave": 2,
       "id": "fix-ai-review-undecided",
       "title": "Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic round 2026-12-24"
+      "source": "critic round 2026-12-24",
+      "note": "Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both."
     },
     {
       "wave": 2,
       "id": "fix-map-labels",
       "title": "Map labels are cut to fragments at the edge of their shape, such as LAINS CRE for Plains Cree",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic round 2026-12-24"
+      "source": "critic round 2026-12-24",
+      "note": "Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it."
     }
   ],
   "loops": [

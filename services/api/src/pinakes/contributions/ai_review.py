@@ -73,6 +73,10 @@ PROVENANCE_HEADER = (
 )
 
 
+#: What a reviewer can say about one field.
+FIELD_DECISIONS = ("accept", "edit", "reject")
+
+
 class AiReviewError(Exception):
     """A review that cannot be applied — a 400, never a 500."""
 
@@ -163,7 +167,7 @@ def project_draft(contribution: Contribution) -> dict[str, Any]:
 def apply_field_reviews(
     contribution: Contribution, decisions: dict[str, Any] | None = None
 ) -> AppliedReview:
-    """Apply accept/edit/reject decisions; an undecided field is accepted.
+    """Apply accept/edit/reject decisions; an undecided field stays undecided.
 
     Raises :class:`AiReviewError` if a decision names a field the draft does not
     have — a reviewer editing a field that is not there is a client bug worth
@@ -185,14 +189,18 @@ def apply_field_reviews(
 
     for entry in view["fields"]:
         field = entry["field"]
-        decision = decisions.get(field) or {"decision": "accept"}
-        kind = decision.get("decision") if isinstance(decision, dict) else "accept"
+        decision = decisions.get(field)
+        if not isinstance(decision, dict):
+            continue
+        kind = decision.get("decision")
+        if kind not in FIELD_DECISIONS:
+            continue
         if kind == "reject":
             reviews[field] = {"decision": "reject"}
             rejected.append(field)
             continue
         if kind == "edit":
-            value = decision.get("value") if isinstance(decision, dict) else None
+            value = decision.get("value")
             accepted[field] = value
             reviews[field] = {"decision": "edit", "value": value}
             continue
@@ -202,6 +210,17 @@ def apply_field_reviews(
     return AppliedReview(
         accepted_data=accepted, field_reviews=reviews, rejected_fields=rejected
     )
+
+
+def undecided_fields(contribution: Contribution, decisions: Any) -> list[str]:
+    """The fields a reviewer passed over. Nothing a model wrote is approved unseen."""
+    given = decisions if isinstance(decisions, dict) else {}
+    return [
+        entry["field"]
+        for entry in project_draft(contribution)["fields"]
+        if not isinstance(decision := given.get(entry["field"]), dict)
+        or decision.get("decision") not in FIELD_DECISIONS
+    ]
 
 
 def validate_accepted_draft(

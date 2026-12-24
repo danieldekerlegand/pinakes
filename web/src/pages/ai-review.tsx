@@ -62,16 +62,15 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
   const setState = (field: string, state: FieldState) =>
     setFieldStates((prev) => ({ ...prev, [field]: state }));
 
+  const undecided = draft.fields.filter((f) => !fieldStates[f.field]).length;
+  const named = reviewer.trim() !== "";
+
   const review = useMutation({
     mutationFn: async (decision: "approved" | "rejected") => {
-      const fields: Record<string, unknown> = {};
-      for (const [field, state] of Object.entries(fieldStates)) {
-        if (state.decision !== "accept") fields[field] = state;
-      }
       const res = await apiRequest("PATCH", `/api/ai-review/${draft.id}`, {
         decision,
-        reviewer: reviewer.trim() || "anonymous",
-        fields,
+        reviewer: reviewer.trim(),
+        fields: fieldStates,
       });
       return res.json();
     },
@@ -108,7 +107,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
       </CardHeader>
       <CardContent className="space-y-3">
         {draft.fields.map((f) => {
-          const state = fieldStates[f.field] ?? { decision: "accept" };
+          const state = fieldStates[f.field];
           return (
             <div
               key={f.field}
@@ -126,7 +125,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
                   {f.lowConfidence ? " · low" : ""}
                 </span>
               </div>
-              {state.decision === "edit" ? (
+              {state?.decision === "edit" ? (
                 <Input
                   className="mt-1"
                   value={state.value}
@@ -135,7 +134,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
               ) : (
                 <div
                   className={`mt-1 text-sm ${
-                    state.decision === "reject" ? "text-muted-foreground line-through" : ""
+                    state?.decision === "reject" ? "text-muted-foreground line-through" : ""
                   }`}
                 >
                   {displayValue(f.value) || <span className="italic">(empty)</span>}
@@ -145,7 +144,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
                 <Button
                   type="button"
                   size="sm"
-                  variant={state.decision === "accept" ? "default" : "outline"}
+                  variant={state?.decision === "accept" ? "default" : "outline"}
                   onClick={() => setState(f.field, { decision: "accept" })}
                 >
                   Accept
@@ -153,7 +152,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
                 <Button
                   type="button"
                   size="sm"
-                  variant={state.decision === "edit" ? "default" : "outline"}
+                  variant={state?.decision === "edit" ? "default" : "outline"}
                   onClick={() =>
                     setState(f.field, { decision: "edit", value: displayValue(f.value) })
                   }
@@ -163,7 +162,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
                 <Button
                   type="button"
                   size="sm"
-                  variant={state.decision === "reject" ? "destructive" : "outline"}
+                  variant={state?.decision === "reject" ? "destructive" : "outline"}
                   onClick={() => setState(f.field, { decision: "reject" })}
                 >
                   Reject
@@ -173,10 +172,18 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
           );
         })}
 
+        {(undecided > 0 || !named) && (
+          <p className="pt-2 text-sm text-muted-foreground" role="status">
+            {[
+              undecided > 0 && draft.promotable && `Decide on ${undecided} more ${undecided === 1 ? "field" : "fields"} to approve.`,
+              !named && "Enter your name as reviewer above.",
+            ].filter(Boolean).join(" ")}
+          </p>
+        )}
         <div className="flex gap-2 pt-2">
           <Button
             onClick={() => review.mutate("approved")}
-            disabled={review.isPending || !draft.promotable}
+            disabled={review.isPending || !draft.promotable || undecided > 0 || !named}
             data-testid="approve-draft"
           >
             {review.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Check className="mr-1 h-4 w-4" />}
@@ -185,7 +192,7 @@ function DraftCard({ draft, reviewer }: { draft: AiDraftView; reviewer: string }
           <Button
             variant="outline"
             onClick={() => review.mutate("rejected")}
-            disabled={review.isPending}
+            disabled={review.isPending || !named}
             data-testid="reject-draft"
           >
             <X className="mr-1 h-4 w-4" /> Reject
