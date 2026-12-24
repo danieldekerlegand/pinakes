@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T18:41:58+00:00",
+  "updated": "2026-12-24T18:42:16+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -206,10 +206,10 @@
       "wave": 2,
       "id": "fix-ci-e2e",
       "title": "e2e workflow installs uv/Python so the server boots",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": ".github/workflows/e2e.yml",
-      "note": "Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.",
+      "note": "Five rounds without two passes in a row (5, 9, 8, 9, 5). The last gap, a crash in the language contacts layer, was fixed in 084d2253 and the e2e workflow has been green since. Operator: accept as done?",
       "rounds": [
         {
           "at": "2026-12-24T09:37:05+00:00",
@@ -344,10 +344,10 @@
       "wave": 2,
       "id": "fix-fabricated-geography",
       "title": "Replace made-up elevation and water checks with real DEM data, or remove them",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "terrain-route-utils.ts",
-      "note": "Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.",
+      "note": "Five rounds without two passes in a row (6, 4, 9, 8, 9). The last round had no blockers or majors. Remaining gap: live elevation tiles were never reached, because the sandbox blocks their host. Operator: accept as done?",
       "rounds": [
         {
           "at": "2026-12-24T09:43:23+00:00",
