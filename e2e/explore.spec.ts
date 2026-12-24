@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import { DATASET_REGISTRY, getCompatibleVisualizations } from "../web/src/lib/data-explorer/registry";
-import { rowsOf } from "../web/src/lib/data-explorer/views";
+import { recordsOf, rowsOf } from "../web/src/lib/data-explorer/views";
 
 /**
  * /explore offers a dataset only the views it can draw. This walks every one of them
@@ -41,25 +41,29 @@ for (const category of new Set(DATASET_REGISTRY.map((d) => d.category))) {
   });
 }
 
-/** Datasets whose response is not one record per row of the file they name. */
-const NOT_ROW_FOR_ROW = {
-  "language-families": "nests its families",
-};
-
 test("each dataset serves every row of the file it names", async ({ request }) => {
   const different: string[] = [];
   for (const { id, endpoint, file } of DATASET_REGISTRY) {
-    if (id in NOT_ROW_FOR_ROW) continue;
     const [header, ...lines] = readFileSync(`data/source/lexicons/${file}`, "utf8").split(/\r?\n/).filter((l) => l.trim());
     const column = header.split("\t").indexOf("id");
     const ids = new Set(lines.map((l) => l.split("\t")[column]));
-    const served = rowsOf(await (await request.get(endpoint)).json());
+    const served = recordsOf(id, rowsOf(await (await request.get(endpoint)).json()));
     const strangers = served.filter((r) => !ids.has(r.id));
     if (strangers.length || served.length !== lines.length) {
       different.push(`${id}: ${served.length} of ${lines.length} rows, ${strangers.length} from elsewhere`);
     }
   }
   expect(different).toEqual([]);
+});
+
+test("the languages map places exactly the languages with a recorded place", async ({ page }) => {
+  const [header, ...lines] = readFileSync("data/source/lexicons/languages.tsv", "utf8").split(/\r?\n/).filter((l) => l.trim());
+  const [lat, lng] = ["latitude", "longitude"].map((name) => header.split("\t").indexOf(name));
+  const placed = lines.map((l) => l.split("\t")).filter((c) => c[lat] && c[lng] && (Number(c[lat]) || Number(c[lng]))).length;
+  await openExplorer(page);
+  await page.locator("aside").getByRole("button", { name: "Languages", exact: true }).click();
+  await page.getByRole("tab", { name: /^Map$/ }).click();
+  await expect(page.locator("main")).toContainText(placed.toLocaleString("en"), { timeout: 20_000 });
 });
 
 test("the etymology Sankey carries the corpus' own counts", async ({ page, request }) => {

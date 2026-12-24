@@ -13,7 +13,7 @@ import { compatibleVisualizations } from "./compatibility";
  */
 
 // A tiny FeatureCollection mirroring `/api/map/civilizations`: one curated civ
-// with a real boundary + sources, one Wikidata-acquired civ with a placeholder
+// with a real boundary + sources, one Wikidata-acquired civ with no
 // geometry + provenance columns.
 const RESPONSE = {
   type: "FeatureCollection",
@@ -39,11 +39,7 @@ const RESPONSE = {
     {
       type: "Feature" as const,
       id: "ancient-crete",
-      // Placeholder geometry stamped by the loader for a boundary-less civ.
-      geometry: {
-        type: "Polygon" as const,
-        coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]],
-      },
+      geometry: null,
       properties: {
         civilizationId: "ancient-crete",
         name: "Ancient Crete",
@@ -78,7 +74,7 @@ describe("civilizationsAdapter", () => {
     expect(acquired?.facets.sourced).toBe("Wikidata");
   });
 
-  it("excludes placeholder-geometry civs from the spatial projection", () => {
+  it("leaves civs with no boundary out of the spatial projection", () => {
     const p = civilizationsAdapter.project(rows(), {});
     // Only the boundary-bearing Minoan civ has a real centroid.
     expect(p.spatial).toHaveLength(1);

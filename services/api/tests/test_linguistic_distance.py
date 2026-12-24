@@ -407,15 +407,9 @@ def test_genealogy_distance(corpus: Path) -> None:
 
 
 def test_geographic_distance_is_none_without_both_coordinates(corpus: Path) -> None:
-    """A blank cell is the *origin*, not nothing — only an unreadable one is null.
-
-    `load_languages` reads a coordinate through `Number("")`, which is 0, so
-    `zz` (blank cells) really does sit at Null Island and really does have a
-    measurable distance. `bare` carries `n/a`, which is `NaN`, and that is what
-    a missing coordinate looks like in this corpus.
-    """
+    """`zz` leaves the cells blank and `bare` holds `n/a`; neither has a place."""
     by_id = {language["id"]: language for language in storage.load_languages(corpus)}
-    assert by_id["zz"]["coordinates"] == {"lat": 0, "lng": 0}
+    assert calculator.calculate_geographic_distance(by_id["aa"], by_id["zz"]) is None
     assert calculator.calculate_geographic_distance(by_id["aa"], by_id["bare"]) is None
     kilometres = calculator.calculate_geographic_distance(by_id["aa"], by_id["ab"])
     assert kilometres is not None

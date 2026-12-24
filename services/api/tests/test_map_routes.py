@@ -103,11 +103,11 @@ def test_a_range_carries_its_id_twice_as_both_id_and_display_name(
     assert properties["familyId"] == properties["familyName"] == "italic"
 
 
-def test_a_blank_confidence_cell_defaults_to_fifty(
+def test_a_blank_confidence_cell_stays_blank(
     unbuilt_client: TestClient, ranges: Path
 ) -> None:
     features = unbuilt_client.get("/api/map/language-ranges").json()["features"]
-    assert [f["properties"]["confidence"] for f in features] == [80, 50]
+    assert [f["properties"]["confidence"] for f in features] == [80, None]
 
 
 def test_an_open_ended_range_survives_a_start_bound(

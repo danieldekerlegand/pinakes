@@ -195,6 +195,26 @@ def js_number(raw: str) -> float:
     return float(trimmed)
 
 
+def coordinates(
+    row: list[str], lat_index: int, lng_index: int
+) -> dict[str, int | float] | None:
+    """The place two flat columns record, or ``None``.
+
+    A blank cell records none, and neither does 0,0: it is open sea, and the
+    corpus holds it where a source gave no place.
+    """
+    cells = (cell(row, lat_index).strip(), cell(row, lng_index).strip())
+    if not all(cells):
+        return None
+    lat, lng = (js_number(text) for text in cells)
+    if not (math.isfinite(lat) and math.isfinite(lng)) or lat == lng == 0:
+        return None
+    return {
+        "lat": int(lat) if lat.is_integer() else lat,
+        "lng": int(lng) if lng.is_integer() else lng,
+    }
+
+
 def number_or_none(row: list[str], index: int) -> float | None:
     """``idx >= 0 ? (Number(cell) || null) : null`` — ``0`` reads as absent too.
 

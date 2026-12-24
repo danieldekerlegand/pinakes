@@ -249,6 +249,7 @@ def compute_correlations(
                     "overlapScore": round_to(overlap, 2),
                     "sharedRegions": shared_regions,
                     "divergence": divergence,
+                    "geographicOrigin": haplogroup.geographic_origin,
                 }
             )
 

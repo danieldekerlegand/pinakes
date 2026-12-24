@@ -277,10 +277,8 @@ record shape. That changes what the discipline has to be.
   `paths.lexicons_dir()` re-reads its env override per call precisely so a test
   can point one request at a temp corpus; an index cached without that check
   would be an index of whatever the first caller asked for.
-- **A blank coordinate cell is the origin, not nothing.** Three loaders default
-  `coordinates` to `{0, 0}` and the correlation projection reads them through a
-  nullish coalesce, which does not replace an object — so such rows really do
-  score geographic proximity to each other at Null Island. Reproduced, not fixed.
+- **A record with no place has no place.** A blank cell and 0,0 both read as `None`
+  (`analytics/tsv.py:coordinates`), so nothing is drawn, measured or found there.
 - **The graph-backed correlation path came too**, including
   `engine/graph.nodes_by_label` (the one graph read not addressed by csid). It is
   off by default (`CORRELATION_GRAPH_ENABLED`), and `EngineUnavailable` — not any
@@ -893,12 +891,6 @@ culling is its, and no second one was written.
   `empire-phases.tsv` (named phases with borders) and `empires-timeline.tsv` (dated
   events). They were one file with two headers, which made the map layer a 500 and
   put a phase word where the event loader expects a year.
-- **`GET /api/trade-routes` is registered twice in `routes.ts` and the first wins.**
-  The live one is a GeoJSON view over `migration-routes.tsv` filtered to
-  `routeTypes: ["trade"]`; the dead one is a flat list over `trade-routes.tsv`. But
-  `GET /api/trade-routes/{id}` has only one registration — over the **dead** one's
-  loader. So the two halves of one client-visible resource read different files.
-  Grep for duplicate `app.get("<path>"` before porting anything out of that file.
 - **Three temporal filters, no two agreeing** (`lexicons/layers.py`'s docstring lists
   them). `filterByTime` tests `!== undefined` and is an *overlap* over
   `properties.timePeriod`; the archaeological-culture filter is the same overlap over

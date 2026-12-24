@@ -193,15 +193,23 @@
             ]
           },
           "coordinates": {
-            "kind": "object",
-            "properties": {
-              "lat": {
-                "kind": "number"
+            "kind": "union",
+            "of": [
+              {
+                "kind": "object",
+                "properties": {
+                  "lat": {
+                    "kind": "number"
+                  },
+                  "lng": {
+                    "kind": "number"
+                  }
+                }
               },
-              "lng": {
-                "kind": "number"
+              {
+                "kind": "null"
               }
-            }
+            ]
           },
           "source": {
             "kind": "string"

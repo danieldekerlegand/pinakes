@@ -34,6 +34,7 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from pinakes.analytics import tsv
 from pinakes.paths import lexicons_dir
 from pinakes.routers import _reads
 
@@ -123,8 +124,8 @@ def count_rows(lexicons: Path, filename: str) -> int:
 def language_coverage(lexicons: Path) -> dict[str, int]:
     """``languageCoverage`` — how many languages carry each optional field.
 
-    A language counts toward `coordinates` only when **both** latitude and
-    longitude are non-blank; `temporal` and `writingSystem` are single columns.
+    A language counts toward `coordinates` only when it records a place; `temporal`
+    and `writingSystem` are single columns.
     A file with fewer than two lines (header only, or absent) is all zeroes.
     """
     empty = {"coordinates": 0, "temporal": 0, "writingSystem": 0}
@@ -145,12 +146,7 @@ def language_coverage(lexicons: Path) -> dict[str, int]:
     counts = dict(empty)
     for line in lines[1:]:
         columns = line.split("\t")
-        if (
-            latitude >= 0
-            and longitude >= 0
-            and filled(columns, latitude)
-            and filled(columns, longitude)
-        ):
+        if tsv.coordinates(columns, latitude, longitude):
             counts["coordinates"] += 1
         if origin >= 0 and filled(columns, origin):
             counts["temporal"] += 1

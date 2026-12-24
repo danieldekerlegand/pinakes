@@ -131,7 +131,7 @@ def reference(relationship_type: str) -> dict[str, Any]:
 
 
 def test_co_occurrence_scores_jaccard_similarity_of_language_sets() -> None:
-    scored = correlation.compute_co_occurrence(LANGUAGES, CUISINES)
+    scored = list(correlation.compute_co_occurrence(LANGUAGES, CUISINES))
     by_pair = {
         (entry["entityA"]["id"], entry["entityB"]["id"]): entry for entry in scored
     }
@@ -155,11 +155,13 @@ def test_an_entity_with_no_languages_never_co_occurs() -> None:
         time_start=None,
         time_end=None,
     )
-    assert correlation.compute_co_occurrence(LANGUAGES, [orphan]) == []
+    assert list(correlation.compute_co_occurrence(LANGUAGES, [orphan])) == []
 
 
 def test_temporal_correlation_needs_a_start_and_scores_the_overlap() -> None:
-    scored = correlation.compute_temporal_correlation(LANGUAGES, CUISINES, NOW_YEAR)
+    scored = list(
+        correlation.compute_temporal_correlation(LANGUAGES, CUISINES, NOW_YEAR)
+    )
     latin_roman = next(
         entry
         for entry in scored
@@ -203,14 +205,14 @@ def test_an_open_ended_span_is_closed_at_now_year() -> None:
 
 def test_the_diagonal_is_dropped_on_id_and_domain_together() -> None:
     """Correlating a domain with itself is legal; only the self-pair goes."""
-    scored = correlation.compute_co_occurrence(LANGUAGES, LANGUAGES)
+    scored = list(correlation.compute_co_occurrence(LANGUAGES, LANGUAGES))
     assert all(
         entry["entityA"]["id"] != entry["entityB"]["id"] for entry in scored
     )
 
 
 def test_geographic_overlap_reads_distance_region_and_shared_languages() -> None:
-    scored = correlation.compute_geographic_overlap(LANGUAGES, CUISINES)
+    scored = list(correlation.compute_geographic_overlap(LANGUAGES, CUISINES))
     latin_roman = next(
         entry
         for entry in scored
@@ -236,7 +238,7 @@ def test_a_pair_with_no_evidence_is_not_a_correlation() -> None:
         time_start=None,
         time_end=None,
     )
-    assert correlation.compute_geographic_overlap(LANGUAGES, [far]) == []
+    assert list(correlation.compute_geographic_overlap(LANGUAGES, [far])) == []
 
 
 def test_ranking_sorts_descending_caps_at_fifty_and_summarizes() -> None:
@@ -529,6 +531,21 @@ def test_a_missing_field_is_a_400_naming_all_three(
     assert response.json() == {
         "message": "Missing required fields: domainA, domainB, relationshipType"
     }
+
+
+def test_ranking_stops_once_nothing_can_beat_what_it_holds() -> None:
+    """Languages against languages is 75 million pairs, and once ran out of memory."""
+    taken = 0
+
+    def endless() -> Any:
+        nonlocal taken
+        while True:
+            taken += 1
+            yield {"score": 1.0 if taken % 2 else 0.5, "n": taken}
+
+    ranked = correlation.rank_correlations("a", "b", "geographic-overlap", endless())
+    assert [entry["n"] for entry in ranked["correlations"]] == list(range(1, 100, 2))
+    assert taken == 99
 
 
 def test_the_live_corpus_answers_every_prebuilt_query(

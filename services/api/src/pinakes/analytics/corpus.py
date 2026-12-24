@@ -15,7 +15,6 @@ and neither of these is a head start on it.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -147,20 +146,13 @@ def load_languages(lexicons: Path) -> list[Language]:
         family_id = tsv.cell(row, family_index)
         if not identifier or not name:
             continue
-        lat = tsv.js_number(tsv.cell(row, lat_index)) if lat_index >= 0 else math.nan
-        lon = tsv.js_number(tsv.cell(row, lon_index)) if lon_index >= 0 else math.nan
-        coordinates = (
-            {"lat": lat, "lng": lon}
-            if math.isfinite(lat) and math.isfinite(lon)
-            else None
-        )
         languages.append(
             Language(
                 id=identifier,
                 name=name,
                 family_id=family_id,
                 region=tsv.optional_text(row, region_index),
-                coordinates=coordinates,
+                coordinates=tsv.coordinates(row, lat_index, lon_index),
             )
         )
     return languages

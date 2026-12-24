@@ -19,7 +19,7 @@ export interface TreeNode {
   id: string;
   label: string;
   detail?: string;
-  /** Leaves under this node, itself included when it is one. */
+  /** Records under this node, itself included when it is one. */
   size: number;
   children: TreeNode[];
 }

@@ -322,7 +322,7 @@ const familyTree = (kind: TreeModel['kind']): Build<View<TreeModel>> => (rows) =
     unit: 'languages',
     caption: `${n(sum(roots))} languages in ${n(roots.length)} top-level groups${
       roots.length < rows.length ? `; ${n(rows.length - roots.length)} groups with no language are left out` : ''
-    }. Glottolog's own holding groups, such as Bookkeeping, are included.`,
+    }. Languages with no recorded family are not shown. Glottolog's own holding groups, such as Bookkeeping, are included.`,
   };
 };
 
@@ -829,6 +829,15 @@ export function rowsOf(body: unknown): Row[] {
   if (!body) return [];
   if (Array.isArray(body)) return body;
   return Object.values(body).find(Array.isArray) ?? [body as Row];
+}
+
+/** One row per record of the file: a family response nests its families and languages. */
+export function recordsOf(datasetId: string, rows: Row[]): Row[] {
+  if (datasetId !== 'language-families') return rows;
+  return rows.flatMap(({ children, languages: _languages, ...family }) => [
+    family,
+    ...recordsOf(datasetId, (children as Row[]) ?? []),
+  ]);
 }
 
 /** Datasets that name another dataset's records by id only, and where the names are. */

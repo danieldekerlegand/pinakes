@@ -641,8 +641,7 @@ def load_known_sites(lexicons: Path) -> list[dict[str, float]]:
     Two files with two coordinate dialects: `archaeological-sites.tsv` stores a
     ``{lat, lng}`` JSON cell (and a row whose cell is blank or unparseable is not
     a site at all), while `settlements.tsv` stores flat `latitude`/`longitude`
-    columns where an unparseable cell reads as ``0`` — Null Island, faithfully,
-    because that is what the distance scan has always measured against.
+    columns. A row with no place is not a known site in either.
 
     Both loaders require columns they never read here (`name`, `site_type`),
     because their TypeScript originals did: a lexicon that has lost one is a
@@ -684,13 +683,8 @@ def load_known_sites(lexicons: Path) -> list[dict[str, float]]:
         lat_index = tsv.index_of(header, "latitude")
         lng_index = tsv.index_of(header, "longitude")
         for row in rows:
-            latitude = tsv.js_parse_float(tsv.cell(row, lat_index))
-            longitude = tsv.js_parse_float(tsv.cell(row, lng_index))
-            sites.append(
-                {
-                    "lat": 0.0 if math.isnan(latitude) else latitude,
-                    "lng": 0.0 if math.isnan(longitude) else longitude,
-                }
-            )
+            place = tsv.coordinates(row, lat_index, lng_index)
+            if place:
+                sites.append({"lat": float(place["lat"]), "lng": float(place["lng"])})
 
     return sites

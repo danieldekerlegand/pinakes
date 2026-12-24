@@ -314,13 +314,11 @@ def profiles_near(
     settlements are unrecorded is therefore never near anywhere, however well
     dated and placed the culture is.
     """
-    # `load_settlements` reads both degrees through `parseFloat(cell) || 0`, so
-    # they are always numbers — a settlement with a blank latitude sits on the
-    # equator and really can fall inside a radius. Reproduced, not guarded.
     nearby = {
         _lower(settlement.get("name"))
         for settlement in settlements
-        if haversine_km(
+        if settlement["latitude"] is not None
+        and haversine_km(
             lat,
             lng,
             float(settlement["latitude"]),

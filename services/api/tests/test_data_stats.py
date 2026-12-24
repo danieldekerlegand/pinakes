@@ -167,11 +167,9 @@ def test_the_live_corpus_row_counts(name: str, expected: int) -> None:
 
 
 def test_the_live_language_coverage() -> None:
-    # `coordinates` is no longer every row: Glottolog gives a point for a language
-    # it has located, and 312 of the appended languoids (families and unlocated
-    # languages) carry none. Blank is the honest cell — a 0,0 would be the Atlantic.
+    # 312 rows leave the place blank and 179 hold 0,0, which is open sea.
     assert data_stats.language_coverage(LIVE_LEXICONS) == {
-        "coordinates": 8386,
+        "coordinates": 8207,
         "temporal": 0,
         "writingSystem": 0,
     }

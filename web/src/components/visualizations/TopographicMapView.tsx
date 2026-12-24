@@ -661,12 +661,12 @@ export function TopographicMapView({
 
   // ---- Loading state ----
   const layerQueries = ([
-    ['language-ranges', loadingRanges, failedRanges, retryRanges, filteredLanguageRanges.length],
-    ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons, filteredLanguageRangePolygons.length],
-    ['archaeological-sites', loadingSites, failedSites, retrySites, filteredArchaeologicalSites.length],
-    ['archaeological-cultures', loadingCultures, failedCultures, retryCultures, filteredArchaeologicalCultures.length],
-    ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations, filteredCivilizations.length],
-    ['routes', loadingRoutes, failedRoutes, retryRoutes, filteredRoutes.length],
+    ['language-ranges', loadingRanges, failedRanges, retryRanges],
+    ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons],
+    ['archaeological-sites', loadingSites, failedSites, retrySites],
+    ['archaeological-cultures', loadingCultures, failedCultures, retryCultures],
+    ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations],
+    ['routes', loadingRoutes, failedRoutes, retryRoutes],
   ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
   const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
 
@@ -700,7 +700,12 @@ export function TopographicMapView({
         />
       </DeckGL>
 
-      <MapDataNotice layers={layerQueries} year={currentYear} />
+      <MapDataNotice
+        layers={layerQueries}
+        drawn={deckLayers.reduce((sum, layer) => sum + (Array.isArray(layer?.props.data) ? layer.props.data.length : 0), 0)}
+        undrawable={[...layerState.activeLayers].filter((id) => !layerQueries.some(([drawable]) => drawable === id))}
+        year={currentYear}
+      />
 
       {/* 3D Camera Controls */}
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">

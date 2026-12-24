@@ -16,9 +16,8 @@ import type {
  *
  * The endpoint returns a `FeatureCollection`; each feature carries the
  * civilization metadata in `properties`, and (for civs with a curated boundary)
- * a real polygon geometry. Civs without a boundary get a tiny placeholder
- * polygon near the origin — those are excluded from the SPATIAL projection so
- * they don't pile up at null island, but still appear in temporal/categorical.
+ * a real polygon geometry. Civs without a boundary have `geometry: null`: they are
+ * left out of the SPATIAL projection but still appear in temporal/categorical.
  */
 
 interface TimePeriod {
@@ -68,19 +67,6 @@ function exteriorRings(geometry: CivilizationFeatureRaw["geometry"]): Ring[] {
   return (geometry.coordinates as Ring[][])
     .map((poly) => poly[0])
     .filter((r): r is Ring => Array.isArray(r) && r.length > 0);
-}
-
-/**
- * The loader stamps `[[[0,0],[0,1],[1,1],[1,0],[0,0]]]` for a civilization with
- * no curated boundary. Detect it so those rows are dropped from the spatial
- * projection (every one would otherwise render at ~[0.5,0.5]).
- */
-function isPlaceholderGeometry(geometry: CivilizationFeatureRaw["geometry"]): boolean {
-  const rings = exteriorRings(geometry);
-  if (rings.length !== 1) return false;
-  const [ring] = rings;
-  if (ring.length !== 5) return false;
-  return ring.every(([lng, lat]) => lng >= 0 && lng <= 1 && lat >= 0 && lat <= 1);
 }
 
 /** Centroid (mean vertex) of a geometry's exterior rings, or null when empty. */
@@ -167,7 +153,6 @@ function project(
     }));
 
   const spatial: SpatialItem[] = filtered.flatMap((f) => {
-    if (isPlaceholderGeometry(f.geometry)) return [];
     const c = centroid(f.geometry);
     if (!c) return [];
     return [

@@ -217,7 +217,7 @@ function ArchaeologicalSiteDetail({ feature, onClose }: { feature: Archaeologica
         <InfoRow label="Site Type" value={<Badge variant="outline" className="capitalize">{p.siteType}</Badge>} />
         <InfoRow label="Time Period" value={formatTimePeriod(p.timePeriod.start, p.timePeriod.end)} />
         <InfoRow label="Excavation Status" value={<Badge variant="outline" className="capitalize">{p.excavationStatus}</Badge>} />
-        <InfoRow label="Importance" value={`${p.importance}/100`} />
+        <InfoRow label="Importance" value={p.importance !== null && `${p.importance}/100`} />
         <InfoRow label="Attribution Confidence" value={`${p.confidence}%`} />
         {p.findings.length > 0 && (
           <Section title="Major Findings">
@@ -248,7 +248,7 @@ function ArchaeologicalCultureDetail({ feature, onClose }: { feature: Archaeolog
       />
       <DetailDrawerContent>
         <InfoRow label="Time Period" value={formatTimePeriod(p.timePeriod.start, p.timePeriod.end)} />
-        <InfoRow label="Subsistence" value={<Badge variant="outline" className="capitalize">{p.subsistencePattern}</Badge>} />
+        <InfoRow label="Subsistence" value={p.subsistencePattern && <Badge variant="outline" className="capitalize">{p.subsistencePattern}</Badge>} />
         <InfoRow label="Probable Language Family" value={p.probableLanguageFamily} />
         <InfoRow label="Confidence" value={`${p.confidence}%`} />
         {p.potteryStyle && (

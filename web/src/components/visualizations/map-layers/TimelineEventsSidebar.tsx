@@ -85,7 +85,7 @@ export function TimelineEventsSidebar({
     // Archaeological sites being founded
     for (const site of archaeologicalSites) {
       const { start } = site.properties.timePeriod;
-      if (Math.abs(start - currentYear) <= windowSize) {
+      if (start !== null && Math.abs(start - currentYear) <= windowSize) {
         items.push({
           type: 'site',
           name: site.properties.name,

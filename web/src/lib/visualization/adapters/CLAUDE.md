@@ -57,10 +57,8 @@ feature's `.properties`. Reuse notes for any map-GeoJSON dataset:
   (Wikidata `wikidataQid`/`sourceUrl`/`retrievedAt`/`confidence`, else fall back
   to `sources[0]`); return `undefined` when nothing is attributable so the panel
   omits the block. This is what surfaces the US-003 write-back provenance in-app.
-- **Placeholder geometry**: the corpus loader (`pinakes.lexicons.storage`) stamps a tiny
-  `[[[0,0],[0,1],[1,1],[1,0],[0,0]]]` polygon for a civ with no curated boundary.
-  The adapter's `isPlaceholderGeometry` drops those from the **spatial** projection
-  only (they'd all pile at ~[0.5,0.5]); they still appear in temporal/categorical.
+- **No boundary**: such a civ has `geometry: null`, so it is absent from the **spatial**
+  projection and still appears in temporal/categorical.
 - **The map-layer type mirrors what the service emits**: `CivilizationProperties`
   (`geospatial-types.ts`) is the client's statement of the GeoJSON `properties` the
   Python layer loader builds. It used to be imported *by* the loader

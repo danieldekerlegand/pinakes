@@ -23,8 +23,8 @@ const getSiteColor = (siteType: string): string => {
 };
 
 // Calculate marker radius based on importance
-const getMarkerRadius = (importance: number): number => {
-  return 4 + (importance / 100) * 8;
+const getMarkerRadius = (importance: number | null): number => {
+  return 4 + ((importance ?? 0) / 100) * 8;
 };
 
 export function ArchaeologicalSitesLayer({
@@ -127,10 +127,12 @@ export function ArchaeologicalSitesLayer({
                     <span className="font-medium capitalize">{props.excavationStatus}</span>
                   </div>
 
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Importance:</span>
-                    <span className="font-medium">{props.importance}%</span>
-                  </div>
+                  {props.importance !== null && (
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Importance:</span>
+                      <span className="font-medium">{props.importance}%</span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between">
                     <span className="text-gray-600">Confidence:</span>

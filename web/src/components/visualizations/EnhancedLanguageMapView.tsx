@@ -123,7 +123,7 @@ import type { MapBookmark } from '../../lib/visualization/geospatial-types';
 import { MapComparisonController, MapComparisonOverlays } from './map-layers/MapComparisonController';
 import { DensityHeatmapLayer } from './map-layers/DensityHeatmapLayer';
 import type { DensityDataSources } from './map-layers/DensityHeatmapLayer';
-import { MapDataNotice, type LayerQuery } from './MapDataNotice';
+import { DrawnCount, MapDataNotice, type LayerQuery } from './MapDataNotice';
 import type {
   LanguageRangeFeature,
   LanguageRangeCollection,
@@ -711,7 +711,7 @@ export function EnhancedLanguageMapView({
   });
 
   // Fetch languages for coordinate resolution (needed by language contacts and kinship systems layers)
-  const { data: languagesForCoords } = useQuery<{ id: string; name: string; coordinates: { lat: number; lng: number } | null }[]>({
+  const { data: languagesForCoords, isLoading: loadingPlaces, isError: failedPlaces, refetch: retryPlaces } = useQuery<{ id: string; name: string; coordinates: { lat: number; lng: number } | null }[]>({
     queryKey: ['/api/languages'],
     staleTime: 10 * 60 * 1000,
     enabled: isLayerVisible('language-contacts') || isLayerVisible('kinship-systems'),
@@ -1232,35 +1232,37 @@ export function EnhancedLanguageMapView({
     return [20, 0]; // Default world view
   }, [filteredLanguageRanges]);
 
+  const [drawnCount, setDrawnCount] = useState<number | null>(null);
+
   // Every layer that fetches: its id, then its state, as MapDataNotice reads it.
   const layerQueries = ([
-    ['language-ranges', loadingRanges, failedRanges, retryRanges, filteredLanguageRanges.length],
-    ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons, filteredLanguageRangePolygons.length],
-    ['archaeological-sites', loadingSites, failedSites, retrySites, filteredArchaeologicalSites.length],
-    ['archaeological-cultures', loadingCultures, failedCultures, retryCultures, filteredArchaeologicalCultures.length],
-    ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations, filteredCivilizations.length],
-    ['routes', loadingRoutes, failedRoutes, retryRoutes, filteredRoutes.length],
-    ['material-culture-heatmap', loadingMaterialCultures, failedMaterialCultures, retryMaterialCultures, filteredMaterialCultures.length],
-    ['material-culture', loadingMaterialCultureItems, failedMaterialCultureItems, retryMaterialCultureItems, materialCultureItems.length],
-    ['cuisines', loadingCuisines, failedCuisines, retryCuisines, filteredCuisines.length],
-    ['music', loadingMusic, failedMusic, retryMusic, filteredMusicTraditions.length],
-    ['dance', loadingDance, failedDance, retryDance, filteredDanceTraditions.length],
-    ['religions', loadingReligions, failedReligions, retryReligions, filteredReligions.length],
-    ['mythology', loadingDeities, failedDeities, retryDeities, filteredDeities.length],
-    ['settlements', loadingSettlements, failedSettlements, retrySettlements, allSettlements.length],
-    ['rivers-and-waters', loadingRivers, failedRivers, retryRivers, allRiversAndWaters.length],
-    ['battles', loadingBattles, failedBattles, retryBattles, allBattles.length],
-    ['haplogroups', loadingHaplogroups, failedHaplogroups, retryHaplogroups, allHaplogroups.length],
-    ['language-contacts', loadingContacts, failedContacts, retryContacts, allLanguageContacts.length],
-    ['genetic-linguistic-correlation', loadingGlc, failedGlc, retryGlc, glcCorrelations.length + glcDivergences.length],
-    ['foodway-events', loadingFoodwayEvents, failedFoodwayEvents, retryFoodwayEvents, allFoodwayEvents.length],
-    ['kinship-systems', loadingKinshipSystems, failedKinshipSystems, retryKinshipSystems, allKinshipSystems.length],
-    ['architectural-styles', loadingArchitecturalStyles, failedArchitecturalStyles, retryArchitecturalStyles, allArchitecturalStyles.length],
-    ['ingredient-origins', loadingIngredientOrigins, failedIngredientOrigins, retryIngredientOrigins, allIngredientOrigins.length],
-    ['cooking-techniques', loadingCookingTechniques, failedCookingTechniques, retryCookingTechniques, allCookingTechniques.length],
-    ['urheimat-hypotheses', loadingUrheimat, failedUrheimat, retryUrheimat, allUrheimatHypotheses.length],
+    ['language-ranges', loadingRanges, failedRanges, retryRanges],
+    ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons],
+    ['archaeological-sites', loadingSites, failedSites, retrySites],
+    ['archaeological-cultures', loadingCultures, failedCultures, retryCultures],
+    ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations],
+    ['routes', loadingRoutes, failedRoutes, retryRoutes],
+    ['material-culture-heatmap', loadingMaterialCultures, failedMaterialCultures, retryMaterialCultures],
+    ['material-culture', loadingMaterialCultureItems, failedMaterialCultureItems, retryMaterialCultureItems],
+    ['cuisines', loadingCuisines, failedCuisines, retryCuisines],
+    ['music', loadingMusic, failedMusic, retryMusic],
+    ['dance', loadingDance, failedDance, retryDance],
+    ['religions', loadingReligions, failedReligions, retryReligions],
+    ['mythology', loadingDeities, failedDeities, retryDeities],
+    ['settlements', loadingSettlements, failedSettlements, retrySettlements],
+    ['rivers-and-waters', loadingRivers, failedRivers, retryRivers],
+    ['battles', loadingBattles, failedBattles, retryBattles],
+    ['haplogroups', loadingHaplogroups, failedHaplogroups, retryHaplogroups],
+    ['language-contacts', loadingContacts || loadingPlaces, failedContacts || failedPlaces, () => Promise.all([retryContacts(), retryPlaces()])],
+    ['genetic-linguistic-correlation', loadingGlc, failedGlc, retryGlc],
+    ['foodway-events', loadingFoodwayEvents, failedFoodwayEvents, retryFoodwayEvents],
+    ['kinship-systems', loadingKinshipSystems || loadingPlaces, failedKinshipSystems || failedPlaces, () => Promise.all([retryKinshipSystems(), retryPlaces()])],
+    ['architectural-styles', loadingArchitecturalStyles, failedArchitecturalStyles, retryArchitecturalStyles],
+    ['ingredient-origins', loadingIngredientOrigins, failedIngredientOrigins, retryIngredientOrigins],
+    ['cooking-techniques', loadingCookingTechniques, failedCookingTechniques, retryCookingTechniques],
+    ['urheimat-hypotheses', loadingUrheimat, failedUrheimat, retryUrheimat],
+    ['density-heatmap', false, false, () => undefined],
   ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
-  const totalVisibleFeatures = layerQueries.reduce((sum, [, , , , count]) => sum + count, 0);
   const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
 
   // Compute pattern specs for TerritorialShadingProvider
@@ -1301,7 +1303,7 @@ export function EnhancedLanguageMapView({
     >
       {/* Screen reader summary (visually hidden) */}
       <div className="sr-only" aria-live="polite">
-        {visibleLayerCount} layers active, {totalVisibleFeatures} features visible.
+        {visibleLayerCount} layers active, {drawnCount ?? 0} markers and shapes drawn.
         Current year: {currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}.
         Press question mark for keyboard shortcuts.
       </div>
@@ -1314,6 +1316,8 @@ export function EnhancedLanguageMapView({
         className="z-0"
         keyboard={true}
       >
+        <DrawnCount onChange={setDrawnCount} />
+
         {/* Performance: track viewport bounds and zoom for culling/LOD */}
         <MapPerformanceTracker
           onViewportChange={perf.setViewport}
@@ -1546,8 +1550,6 @@ export function EnhancedLanguageMapView({
             correlations={glcCorrelations}
             divergences={glcDivergences}
             opacity={getLayerConfig('genetic-linguistic-correlation')?.opacity || 0.7}
-            haplogroupTypeFilter={glcHaplogroupTypeFilter}
-            onFilterChange={setGlcHaplogroupTypeFilter}
           />
         )}
 
@@ -1998,7 +2000,7 @@ export function EnhancedLanguageMapView({
         onDismissNarration={dismissNarration}
       />
 
-      <MapDataNotice layers={layerQueries} year={displayYear} />
+      <MapDataNotice layers={layerQueries} drawn={drawnCount} year={displayYear} />
 
       {/* Loading indicator for time changes */}
       {isPlaying && (

@@ -136,13 +136,10 @@ def test_a_blank_status_stays_blank_but_a_short_row_is_living(
     assert short["status"] == "living"
 
 
-def test_coordinates_need_both_halves_to_be_numbers(tmp_path: Path) -> None:
+def test_a_language_without_a_recorded_place_has_none(tmp_path: Path) -> None:
     """A language is the one domain whose coordinate can be genuinely absent.
 
-    But "absent" means **not a number**, not "blank": `Number("")` is `0`, so a
-    row with a latitude and an empty longitude lands on the prime meridian
-    rather than dropping out. That is the TypeScript, and it is why the null
-    case has to be tested with a word rather than with a blank.
+    Blank, half-filled and 0,0 all record no place.
     """
     write(
         tmp_path,
@@ -152,12 +149,14 @@ def test_coordinates_need_both_halves_to_be_numbers(tmp_path: Path) -> None:
         "b\tB\tf\tliving\t51.5\t",
         "c\tC\tf\tliving\tnorth\t-0.1",
         "d\tD\tf\tliving\t\t",
+        "e\tE\tf\tliving\t0\t0",
     )
-    a, b, c, d = storage.load_languages(tmp_path)
+    a, b, c, d, e = storage.load_languages(tmp_path)
     assert a["coordinates"] == {"lat": 51.5, "lng": -0.1}
-    assert b["coordinates"] == {"lat": 51.5, "lng": 0.0}
+    assert b["coordinates"] is None
     assert c["coordinates"] is None
-    assert d["coordinates"] == {"lat": 0.0, "lng": 0.0}
+    assert d["coordinates"] is None
+    assert e["coordinates"] is None
 
 
 def test_an_integral_coordinate_is_an_int_not_a_float(tmp_path: Path) -> None:
@@ -175,7 +174,7 @@ def test_an_integral_coordinate_is_an_int_not_a_float(tmp_path: Path) -> None:
         "languages.tsv",
         "id\tname\tfamily_id\tstatus\tlatitude\tlongitude",
         "a\tA\tf\tliving\t61\t24.45",
-        "b\tB\tf\tliving\t\t",
+        "b\tB\tf\tliving\t0\t24.45",
     )
     a, b = storage.load_languages(tmp_path)
     assert isinstance(a["coordinates"]["lat"], int)
@@ -255,7 +254,7 @@ def test_a_site_without_parseable_coordinates_does_not_exist(tmp_path: Path) -> 
     assert sites[0]["geometry"]["coordinates"] == [2, 1]
 
 
-def test_a_site_defaults_importance_and_confidence_to_fifty(tmp_path: Path) -> None:
+def test_a_site_with_no_importance_or_confidence_has_none(tmp_path: Path) -> None:
     write(
         tmp_path,
         "archaeological-sites.tsv",
@@ -264,8 +263,8 @@ def test_a_site_defaults_importance_and_confidence_to_fifty(tmp_path: Path) -> N
         'b\tB\t{"lat": 1, "lng": 2}\tsettlement\t10\t',
     )
     a, b = storage.load_archaeological_sites(tmp_path)
-    assert (a["properties"]["importance"], a["properties"]["confidence"]) == (50, 80)
-    assert (b["properties"]["importance"], b["properties"]["confidence"]) == (10, 50)
+    assert (a["properties"]["importance"], a["properties"]["confidence"]) == (None, 80)
+    assert (b["properties"]["importance"], b["properties"]["confidence"]) == (10, None)
 
 
 def test_a_civilization_without_a_boundary_has_no_geometry(tmp_path: Path) -> None:
@@ -658,10 +657,10 @@ def test_unreadable_coordinates_are_no_place(tmp_path: Path) -> None:
     assert storage.load_art_traditions(tmp_path)[0]["originCoordinates"] is None
 
 
-def test_a_settlement_with_a_blank_coordinate_sits_at_the_origin(
+def test_a_settlement_with_no_recorded_place_has_none(
     tmp_path: Path,
 ) -> None:
-    """``parseFloat(cell) || 0`` — and a peak population of 0 is *unknown*."""
+    """And a peak population of 0 is *unknown*."""
     write(
         tmp_path,
         "settlements.tsv",
@@ -669,7 +668,7 @@ def test_a_settlement_with_a_blank_coordinate_sits_at_the_origin(
         "s1\tNowhere\t\tnot a number\t0\tnull",
     )
     settlement = storage.load_settlements(tmp_path)[0]
-    assert (settlement["latitude"], settlement["longitude"]) == (0, 0)
+    assert (settlement["latitude"], settlement["longitude"]) == (None, None)
     assert settlement["peakPopulation"] is None
     assert settlement["foundedYear"] is None
 

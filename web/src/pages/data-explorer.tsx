@@ -41,7 +41,7 @@ import {
   type VisualizationType,
   type VisualizationOption,
 } from "@/lib/data-explorer/registry";
-import { NAMES_FROM, rowsOf, type Row } from "@/lib/data-explorer/views";
+import { NAMES_FROM, recordsOf, rowsOf, type Row } from "@/lib/data-explorer/views";
 
 const DatasetChart = lazy(() => import("@/components/data-explorer/DatasetChart"));
 
@@ -60,14 +60,20 @@ function getIcon(option: VisualizationOption): LucideIcon {
 function cellText(value: unknown): string {
   if (value === null || value === undefined) return "";
   if (Array.isArray(value) && value.every((v) => typeof v !== "object")) return value.join(", ");
-  return typeof value === "object" ? JSON.stringify(value) : String(value);
+  if (Array.isArray(value)) return value.map(cellText).join("; ");
+  if (typeof value !== "object") return String(value);
+  return Object.entries(value)
+    .filter(([, v]) => v !== null && v !== "")
+    .map(([key, v]) => `${key}: ${cellText(v)}`)
+    .join(", ");
 }
 
 function TableRenderer({ data }: { data: Row[] }) {
   if (!data.length) return <p className="text-gray-500 p-4">No records found.</p>;
   // A map feature keeps its fields one level down.
   const rows = data.map((row) => (row.type === "Feature" ? { id: row.id, ...row.properties } : row));
-  const columns = Object.keys(rows[0]).slice(0, 8);
+  const fields = Object.keys(rows[0]);
+  const columns = fields.slice(0, 8);
   return (
     <div className="overflow-auto max-h-[600px]">
       <table className="w-full text-sm border-collapse">
@@ -92,8 +98,11 @@ function TableRenderer({ data }: { data: Row[] }) {
           ))}
         </tbody>
       </table>
-      {rows.length > 200 && (
-        <p className="text-xs text-gray-500 p-2">Showing first 200 of {rows.length} records</p>
+      {(rows.length > 200 || fields.length > columns.length) && (
+        <p className="text-xs text-gray-500 p-2">
+          Showing the first {Math.min(200, rows.length)} of {rows.length.toLocaleString()} records and{" "}
+          {columns.length} of {fields.length} fields
+        </p>
       )}
     </div>
   );
@@ -185,6 +194,7 @@ export default function DataExplorer() {
   }, [namesFrom, named]);
 
   const dataRows = useMemo(() => rowsOf(rawData), [rawData]);
+  const records = useMemo(() => recordsOf(selectedDataset?.id ?? "", dataRows), [selectedDataset, dataRows]);
 
   return (
     <div className="h-screen flex flex-col bg-gray-50">
@@ -276,7 +286,7 @@ export default function DataExplorer() {
                   </h2>
                   <p className="text-xs text-gray-500">
                     {selectedDataset.category} &middot; {selectedDataset.file}
-                    {dataRows.length > 0 && ` \u00B7 ${dataRows.length} records`}
+                    {records.length > 0 && ` \u00B7 ${records.length.toLocaleString()} records`}
                   </p>
                 </div>
 
@@ -321,7 +331,7 @@ export default function DataExplorer() {
                     {dataRows.length === 0 ? (
                       <p className="p-8 text-center text-sm text-gray-600">{selectedDataset.file} has no records.</p>
                     ) : activeViz === "table" ? (
-                      <TableRenderer data={dataRows} />
+                      <TableRenderer data={records} />
                     ) : (
                       <Suspense fallback={<Loading what="chart" />}>
                         <DatasetChart
@@ -408,7 +418,7 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
     { id: "civilizations", label: "Civilizations", desc: "When they rose and fell, and where" },
     { id: "deities", label: "Deities", desc: "Which gods of one pantheon match another's" },
     { id: "trade-routes", label: "Trade Routes", desc: "The paths, and the goods they carried" },
-    { id: "language-families", label: "Language Families", desc: "Every language under its family" },
+    { id: "language-families", label: "Language Families", desc: "How languages group into families" },
     { id: "battles", label: "Battles", desc: "Where and when they were fought" },
   ];
 

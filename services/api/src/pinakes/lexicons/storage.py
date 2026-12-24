@@ -37,7 +37,6 @@ from pathlib import Path
 from typing import Any
 
 from pinakes.analytics import tsv
-from pinakes.analytics.jsmath import js_number
 
 Record = dict[str, Any]
 Feature = dict[str, Any]
@@ -80,18 +79,6 @@ def _int_or(row: list[str], index: int, fallback: int | None) -> int | None:
     """The same read, with something other than ``null`` when it is absent."""
     parsed = tsv.nullable_int(row, index)
     return fallback if parsed is None else parsed
-
-
-def _int_default(row: list[str], index: int, fallback: int) -> int:
-    """``idx >= 0 ? parseInt(cell || "<fallback>", 10) : <fallback>``.
-
-    The site loader's importance/confidence read: a blank *cell* falls back
-    through the string, and an absent *column* falls back directly.
-    """
-    if index < 0 or not tsv.cell(row, index):
-        return fallback
-    parsed = tsv.js_parse_int(tsv.cell(row, index))
-    return fallback if math.isnan(parsed) else int(parsed)
 
 
 def _finite_number(row: list[str], index: int) -> float | int | None:
@@ -222,16 +209,6 @@ def load_languages(lexicons: Path) -> list[Record]:
         if not identifier or not name:
             continue
 
-        latitude = (
-            tsv.js_number(tsv.cell(row, latitude_index))
-            if latitude_index >= 0
-            else math.nan
-        )
-        longitude = (
-            tsv.js_number(tsv.cell(row, longitude_index))
-            if longitude_index >= 0
-            else math.nan
-        )
         countries = tsv.cell(row, countries_index)
         order = tsv.js_number(tsv.cell(row, order_index)) if order_index >= 0 else 0.0
 
@@ -266,14 +243,7 @@ def load_languages(lexicons: Path) -> list[Record]:
                     else (int(order) if order.is_integer() else order)
                 ),
                 "historicalContext": tsv.optional_text(row, context_index),
-                # `js_number` because `Number("61")` prints as `61` over there
-                # and a Python float prints as `61.0` — the same narrowing
-                # `_number` and `_finite_number` do for every other numeric cell.
-                "coordinates": (
-                    {"lat": js_number(latitude), "lng": js_number(longitude)}
-                    if math.isfinite(latitude) and math.isfinite(longitude)
-                    else None
-                ),
+                "coordinates": tsv.coordinates(row, latitude_index, longitude_index),
                 "source": "scraped",
             }
         )
@@ -473,7 +443,7 @@ def load_archaeological_sites(lexicons: Path) -> list[Feature]:
                     "name": tsv.cell(row, name_index),
                     "siteType": tsv.text_cell(row, type_index, "unknown"),
                     "timePeriod": _time_period(
-                        _int_or(row, start_index, 0),
+                        _int(row, start_index),
                         _int(row, end_index),
                         tsv.text_cell(row, label_index),
                     ),
@@ -481,8 +451,8 @@ def load_archaeological_sites(lexicons: Path) -> list[Feature]:
                     "associatedCultureIds": tsv.json_array(row, culture_index),
                     "excavationStatus": tsv.text_cell(row, excavation_index, "unknown"),
                     "findings": tsv.json_array(row, findings_index),
-                    "importance": _int_default(row, importance_index, 50),
-                    "confidence": _int_default(row, confidence_index, 50),
+                    "importance": _int(row, importance_index),
+                    "confidence": _int(row, confidence_index),
                     "sources": tsv.json_array(row, sources_index),
                     "description": tsv.text_cell(row, description_index),
                 },
@@ -1299,10 +1269,7 @@ def load_foodway_events(lexicons: Path) -> list[Record]:
 def load_settlements(lexicons: Path) -> list[Record]:
     """`settlements.tsv` → the settlement records (``loadSettlements``).
 
-    Coordinates are two flat columns read through ``parseFloat(cell) || 0``, so
-    a blank or unparseable latitude is the equator rather than a missing point —
-    the same "blank cell is the origin" rule the object-coordinate loaders have,
-    arrived at from the other direction.
+    A row with no recorded place has ``None`` for both degrees.
     """
     parsed = tsv.read_tsv(lexicons, "settlements.tsv")
     if parsed is None:
@@ -1324,14 +1291,6 @@ def load_settlements(lexicons: Path) -> list[Record]:
     modern_index = tsv.index_of(header, "modern_name")
     region_index = tsv.index_of(header, "region")
 
-    def _degrees(row: list[str], index: int) -> float | int:
-        if index < 0:
-            return 0
-        value = tsv.js_parse_float(tsv.cell(row, index))
-        if math.isnan(value) or value == 0:
-            return 0
-        return int(value) if value.is_integer() else value
-
     def _population(row: list[str], index: int) -> int | None:
         # `parseInt(cell, 10) || null` — a population of literally 0 is unknown.
         parsed_population = tsv.nullable_int(row, index)
@@ -1342,8 +1301,8 @@ def load_settlements(lexicons: Path) -> list[Record]:
             "id": tsv.cell(row, id_index),
             "name": tsv.cell(row, name_index),
             "alternateNames": tsv.json_array(row, alternate_index),
-            "latitude": _degrees(row, latitude_index),
-            "longitude": _degrees(row, longitude_index),
+            "latitude": place["lat"] if place else None,
+            "longitude": place["lng"] if place else None,
             "type": tsv.text_cell(row, type_index),
             "cultureId": tsv.text_cell(row, culture_index),
             "civilizationId": tsv.text_cell(row, civilization_index),
@@ -1356,6 +1315,7 @@ def load_settlements(lexicons: Path) -> list[Record]:
             "region": tsv.text_cell(row, region_index),
         }
         for row in rows
+        for place in [tsv.coordinates(row, latitude_index, longitude_index)]
     ]
 
 
@@ -1461,7 +1421,7 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
                         _int(row, end_index),
                         tsv.text_cell(row, label_index),
                     ),
-                    "confidence": _int_default(row, confidence_index, 50),
+                    "confidence": _int(row, confidence_index),
                     "sources": tsv.json_cell(row, sources_index, []),
                     **_defined(license=tsv.optional_text(row, license_index)),
                 },

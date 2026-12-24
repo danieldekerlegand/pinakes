@@ -25,9 +25,10 @@ What the port is careful about:
 from __future__ import annotations
 
 import datetime as _datetime
+import heapq
 import math
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -165,47 +166,43 @@ def _shared_languages(a: DomainEntity, b: DomainEntity) -> list[str]:
 
 def compute_co_occurrence(
     entities_a: Sequence[DomainEntity], entities_b: Sequence[DomainEntity]
-) -> list[dict[str, Any]]:
+) -> Iterator[dict[str, Any]]:
     """Jaccard similarity of the two entities' associated-language sets."""
-    correlations: list[dict[str, Any]] = []
+    speakers: dict[str, set[int]] = {}
+    for position, b in enumerate(entities_b):
+        for identifier in b.language_ids:
+            speakers.setdefault(identifier, set()).add(position)
     for a in entities_a:
-        if not a.language_ids:
-            continue
-        for b in entities_b:
-            if not b.language_ids:
-                continue
+        for position in sorted(
+            set().union(*(speakers.get(i, set()) for i in a.language_ids))
+        ):
+            b = entities_b[position]
             if _same_entity(a, b):
                 continue
             shared = _shared_languages(a, b)
-            if not shared:
-                continue
             union = set(a.language_ids) | set(b.language_ids)
             score = len(shared) / len(union)
-            correlations.append(
-                {
-                    "entityA": _entity_ref(a),
-                    "entityB": _entity_ref(b),
-                    "score": round_to(score, 2),
-                    "evidence": [
-                        f"Shared language IDs: {', '.join(shared)}",
-                        f"Jaccard similarity: {len(shared)}/{len(union)}",
-                    ],
-                }
-            )
-    return correlations
+            yield {
+                "entityA": _entity_ref(a),
+                "entityB": _entity_ref(b),
+                "score": round_to(score, 2),
+                "evidence": [
+                    f"Shared language IDs: {', '.join(shared)}",
+                    f"Jaccard similarity: {len(shared)}/{len(union)}",
+                ],
+            }
 
 
 def compute_temporal_correlation(
     entities_a: Sequence[DomainEntity],
     entities_b: Sequence[DomainEntity],
     now_year: int,
-) -> list[dict[str, Any]]:
+) -> Iterator[dict[str, Any]]:
     """Overlapping active spans, boosted when the pair also shares languages.
 
     ``now_year`` closes an open-ended span and is a parameter so the result is
     deterministic — the TypeScript defaulted it to the wall clock.
     """
-    correlations: list[dict[str, Any]] = []
     for a in entities_a:
         if a.time_start is None:
             continue
@@ -238,22 +235,18 @@ def compute_temporal_correlation(
             if shared:
                 evidence.append(f"Also share languages: {', '.join(shared)}")
 
-            correlations.append(
-                {
-                    "entityA": _entity_ref(a),
-                    "entityB": _entity_ref(b),
-                    "score": round_to(boosted, 2),
-                    "evidence": evidence,
-                }
-            )
-    return correlations
+            yield {
+                "entityA": _entity_ref(a),
+                "entityB": _entity_ref(b),
+                "score": round_to(boosted, 2),
+                "evidence": evidence,
+            }
 
 
 def compute_geographic_overlap(
     entities_a: Sequence[DomainEntity], entities_b: Sequence[DomainEntity]
-) -> list[dict[str, Any]]:
+) -> Iterator[dict[str, Any]]:
     """Coordinate proximity (< 2000 km) and/or overlapping region names."""
-    correlations: list[dict[str, Any]] = []
     for a in entities_a:
         for b in entities_b:
             if _same_entity(a, b):
@@ -283,15 +276,12 @@ def compute_geographic_overlap(
             if score < 0.1 or not evidence:
                 continue
 
-            correlations.append(
-                {
-                    "entityA": _entity_ref(a),
-                    "entityB": _entity_ref(b),
-                    "score": round_to(score, 2),
-                    "evidence": evidence,
-                }
-            )
-    return correlations
+            yield {
+                "entityA": _entity_ref(a),
+                "entityB": _entity_ref(b),
+                "score": round_to(score, 2),
+                "evidence": evidence,
+            }
 
 
 def score_correlations(
@@ -299,7 +289,7 @@ def score_correlations(
     entities_a: Sequence[DomainEntity],
     entities_b: Sequence[DomainEntity],
     now_year: int | None = None,
-) -> list[dict[str, Any]]:
+) -> Iterable[dict[str, Any]]:
     """Dispatch to the scorer for *relationship_type*. Unknown types score nothing."""
     if relationship_type == "co-occurrence":
         return compute_co_occurrence(entities_a, entities_b)
@@ -311,16 +301,32 @@ def score_correlations(
     return []
 
 
+def _until_unbeatable(
+    correlations: Iterable[dict[str, Any]],
+) -> Iterator[dict[str, Any]]:
+    """Stop once ``RESULT_LIMIT`` results hold the top score of 1.
+
+    Ties keep their order, so nothing later can enter the ranking. Languages against
+    languages is 75 million pairs, and keeping them all once exhausted the server.
+    """
+    perfect = 0
+    for entry in correlations:
+        yield entry
+        perfect += entry["score"] >= 1
+        if perfect == RESULT_LIMIT:
+            return
+
+
 def rank_correlations(
     domain_a: str,
     domain_b: str,
     relationship_type: str,
-    correlations: Sequence[dict[str, Any]],
+    correlations: Iterable[dict[str, Any]],
 ) -> dict[str, Any]:
     """Sort by score descending, keep the top 50, and build the summary line."""
-    ranked = sorted(correlations, key=lambda entry: -float(entry["score"]))[
-        :RESULT_LIMIT
-    ]
+    ranked = heapq.nlargest(
+        RESULT_LIMIT, _until_unbeatable(correlations), key=lambda e: float(e["score"])
+    )
     # Accumulated in a loop, NOT with `sum()`: since 3.12 the builtin uses
     # Neumaier compensated summation over floats, which is more accurate than
     # `Array.reduce` and therefore disagrees with it — on this fixture by one

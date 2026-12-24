@@ -49,16 +49,19 @@ export type SiteType =
   | 'ceremonial'
   | 'unknown';
 
+/** A period whose start may not be recorded. */
+export type MaybeDated = Omit<TimePeriod, 'start'> & { start: number | null };
+
 export interface ArchaeologicalSiteProperties extends NonNullable<GeoJsonProperties> {
   siteId: string;
   name: string;
   siteType: SiteType;
-  timePeriod: TimePeriod;
+  timePeriod: MaybeDated;
   associatedLanguageIds: string[]; // Languages spoken at this site
   associatedCultureIds: string[]; // Material cultures found
   excavationStatus: 'unexcavated' | 'partial' | 'extensive' | 'complete';
   findings: string[]; // Brief descriptions of major findings
-  importance: number; // 1-100, for marker sizing
+  importance: number | null; // 1-100, for marker sizing
   confidence: number; // 1-100, for attribution confidence
   sources: string[];
 }
@@ -173,7 +176,7 @@ export interface ArchaeologicalCultureProperties extends NonNullable<GeoJsonProp
   cultureId: string;
   name: string;
   region: string;
-  timePeriod: TimePeriod;
+  timePeriod: MaybeDated;
   subsistencePattern: SubsistencePattern;
   potteryStyle: string;
   burialPractices: string;

@@ -427,7 +427,7 @@ def write_hypothesis_corpus(lexicons: Path) -> None:
     (lexicons / "settlements.tsv").write_text(
         "id\tname\tlatitude\tlongitude\ttype\n"
         "samarkand\tSamarkand\t39.6\t66.9\tcity\n"
-        # An unparseable coordinate reads as the origin, as it always has.
+        # Nor is a settlement with no recorded place.
         "unplaced\tUnplaced\t\t\tcity\n",
         encoding="utf-8",
     )
@@ -451,7 +451,6 @@ def test_the_projection_reads_corridors_and_both_known_site_files(
     assert sites == [
         {"lat": 34.3, "lng": 108.9},
         {"lat": 39.6, "lng": 66.9},
-        {"lat": 0.0, "lng": 0.0},
     ]
 
 

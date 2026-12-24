@@ -93,3 +93,9 @@ them where only their dates matter.
 Express left out every language with no family, so the recording never saw a blank one.
 That hid 213 languages, Basque and Sumerian among them. They are served with
 `familyId: null`, and `Language` in `contracts/types.ts` says so.
+
+#### `get-languages`: `coordinates`
+
+Express read a blank cell as zero, so every language with no recorded place was served at
+0,0, in the Gulf of Guinea. 491 are: 312 blank and 179 written as `0`, `0`. They are served
+with `coordinates: null`, which `Language` in `contracts/types.ts` always allowed.

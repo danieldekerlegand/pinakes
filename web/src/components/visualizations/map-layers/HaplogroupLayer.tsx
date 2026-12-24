@@ -2,6 +2,7 @@ import React from 'react';
 import { CircleMarker, Popup } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { HAPLOGROUP_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { regionCoords } from './region-coords';
 
 export interface HaplogroupFeature {
   id: string;
@@ -26,50 +27,6 @@ const getHaplogroupColor = (type: string): string => {
   return HAPLOGROUP_COLORS[type] || INTERACTION_COLORS.defaultFallback;
 };
 
-// Geographic region to approximate coordinates
-const REGION_COORDS: Record<string, { lat: number; lng: number }> = {
-  'Africa': { lat: 5, lng: 20 },
-  'East Africa': { lat: 0, lng: 35 },
-  'West Africa': { lat: 10, lng: -5 },
-  'North Africa': { lat: 30, lng: 10 },
-  'South Africa': { lat: -25, lng: 28 },
-  'Central Africa': { lat: 0, lng: 20 },
-  'Europe': { lat: 48, lng: 10 },
-  'Western Europe': { lat: 46, lng: 2 },
-  'Eastern Europe': { lat: 50, lng: 30 },
-  'Northern Europe': { lat: 60, lng: 15 },
-  'Southern Europe': { lat: 40, lng: 15 },
-  'Central Europe': { lat: 48, lng: 15 },
-  'Middle East': { lat: 32, lng: 44 },
-  'Near East': { lat: 35, lng: 38 },
-  'Central Asia': { lat: 42, lng: 65 },
-  'South Asia': { lat: 22, lng: 78 },
-  'East Asia': { lat: 35, lng: 105 },
-  'Southeast Asia': { lat: 10, lng: 110 },
-  'Northeast Asia': { lat: 55, lng: 130 },
-  'Siberia': { lat: 60, lng: 100 },
-  'Oceania': { lat: -10, lng: 150 },
-  'Americas': { lat: 10, lng: -80 },
-  'North America': { lat: 45, lng: -100 },
-  'South America': { lat: -15, lng: -60 },
-  'Arctic': { lat: 70, lng: -40 },
-};
-
-function getCoordinatesForRegion(region: string): { lat: number; lng: number } | null {
-  // Try exact match first
-  if (REGION_COORDS[region]) return REGION_COORDS[region];
-
-  if (!region) return null;
-  // Try partial match
-  for (const [key, coords] of Object.entries(REGION_COORDS)) {
-    if (region.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(region.toLowerCase())) {
-      return coords;
-    }
-  }
-
-  return null;
-}
-
 const formatYear = (year: number | null): string => {
   if (year === null) return 'Unknown';
   if (year < 0) return `${Math.abs(year).toLocaleString()} BCE`;
@@ -89,7 +46,7 @@ export function HaplogroupLayer({
   return (
     <>
       {haplogroups.map((haplo) => {
-        const coords = getCoordinatesForRegion(haplo.geographicOrigin);
+        const coords = regionCoords(haplo.geographicOrigin);
         if (!coords) return null;
         const isSelected = selectedHaplogroupId === haplo.id;
         const color = getHaplogroupColor(haplo.haplogroupType);

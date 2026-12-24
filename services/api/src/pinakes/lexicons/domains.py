@@ -658,7 +658,8 @@ def filter_settlements(
         result = [
             row
             for row in result
-            if box["minLat"] <= float(row["latitude"]) <= box["maxLat"]
+            if row["latitude"] is not None
+            and box["minLat"] <= float(row["latitude"]) <= box["maxLat"]
             and box["minLng"] <= float(row["longitude"]) <= box["maxLng"]
         ]
     return result
@@ -691,7 +692,8 @@ def settlements_nearby(
     within = [
         row
         for row in settlements
-        if haversine_km(lat, lng, float(row["latitude"]), float(row["longitude"]))
+        if row["latitude"] is not None
+        and haversine_km(lat, lng, float(row["latitude"]), float(row["longitude"]))
         <= radius_km
     ]
     return sorted(

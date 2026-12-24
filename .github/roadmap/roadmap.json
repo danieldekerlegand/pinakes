@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T18:21:02+00:00",
+  "updated": "2026-12-24T18:41:58+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -238,6 +238,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "CI green on 0d9dae64; guide and workflow agree"
+        },
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "Red on 1fac901a: the language contacts layer crashed the map when two languages shared a point."
         }
       ]
     },
@@ -289,6 +296,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Done-when met; a dead pause button, a mock translator and two stale guide passages remained, now gone"
+        },
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No model output reaches the corpus without a named reviewer."
         }
       ]
     },
@@ -307,6 +321,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Data split verified lossless; the Mesopotamia panel read old field names and showed 0 empires"
+        },
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "47 and 67 rows match the file; two schema doc lines read alike."
         }
       ]
     },
@@ -355,6 +376,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "The Caspian rule was itself a coordinate box; it now comes from the coastline's own enclosed sea"
+        },
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Land mask right at 12 of 12 points; live tiles unreachable from the sandbox."
         }
       ]
     },
@@ -373,6 +401,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Tree counts showed leaves, not descendants; Trade Routes drew another file's rows"
+        },
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The Languages map drew 491 unplaced languages at 0,0 and claimed all were placed."
         }
       ]
     },
@@ -593,7 +628,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no invented record is left in the client; a layer that fails names itself and offers a retry; an empty view says so; a browser test covers both"
+      "note": "Done when: no invented record is left in the client; a layer that fails names itself and offers a retry; an empty view says so; a browser test covers both",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Layers filtered by year can be empty without saying so; contacts and kinship hide a failed languages request."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -659,6 +703,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "The archaeological-cultures layer blanked the page: its route sent records in the wrong shape. Fixed, and every layer now has a browser test"
+        },
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The panel of an undated culture prints 'null CE'."
         }
       ]
     },
@@ -669,7 +720,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no loader writes 0,0 or a stand-in polygon for a missing place; unplaced records stay in lists and off maps and out of distance scores; every map layer and every feature panel opens on real data in a browser test"
+      "note": "Done when: no loader writes 0,0 or a stand-in polygon for a missing place; unplaced records stay in lists and off maps and out of distance scores; every map layer and every feature panel opens on real data in a browser test",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 3,
+          "blockers": 1,
+          "majors": 2,
+          "note": "491 languages still at 0,0; the genetic layer invents places; two settlement readers default to 0."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -686,7 +746,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: /api/languages serves every row of languages.tsv, and two languages with no family never count as related"
+      "note": "Done when: /api/languages serves every row of languages.tsv, and two languages with no family never count as related",
+      "rounds": [
+        {
+          "at": "2026-12-24T18:32:36+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Charts merge languages with no family into one 'unknown' family."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -727,6 +796,15 @@
       "status": "todo",
       "category": "fix",
       "source": "found by pinakes-main"
+    },
+    {
+      "wave": 2,
+      "id": "fix-correlate-memory",
+      "title": "Correlating languages with languages by geography compares every pair and exhausts the server's memory",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "critic of 1fac901a",
+      "note": "Done when: any pair of domains the page offers answers without memory growing with the number of pairs, a test bounds how much is read, and rankings are unchanged."
     }
   ],
   "loops": [

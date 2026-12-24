@@ -204,9 +204,8 @@ def build_family_chord(
     """`GET /api/visualizations/chord` — mutual influence between families.
 
     Intra-family contacts are **skipped**, so a family only appears once one of
-    its languages was in contact with another family's. A language the corpus
-    does not carry counts as the family ``unknown``, which therefore shows up on
-    the diagram as a real participant.
+    its languages was in contact with another family's. A language with no recorded
+    family stands for itself; one the corpus does not carry is ``unknown``.
     """
     filtered = filter_contacts_by_year(
         contacts, year_start=year_start, year_end=year_end
@@ -219,8 +218,8 @@ def build_family_chord(
     for contact in filtered:
         source = language_by_id.get(contact.get("sourceLanguageId")) or {}
         target = language_by_id.get(contact.get("targetLanguageId")) or {}
-        source_family = source.get("familyId") or "unknown"
-        target_family = target.get("familyId") or "unknown"
+        source_family = source.get("familyId") or source.get("id") or "unknown"
+        target_family = target.get("familyId") or target.get("id") or "unknown"
         if source_family == target_family:
             continue
         family_ids.setdefault(source_family, None)
@@ -229,7 +228,12 @@ def build_family_chord(
         pairs[key] = pairs.get(key, 0) + _intensity_value(contact)
 
     id_list = list(family_ids)
-    names = [family_names.get(identifier) or identifier for identifier in id_list]
+    names = [
+        family_names.get(identifier)
+        or (language_by_id.get(identifier) or {}).get("name")
+        or identifier
+        for identifier in id_list
+    ]
     size = len(id_list)
     matrix = [[0 for _ in range(size)] for _ in range(size)]
     for (source_family, target_family), value in pairs.items():
