@@ -7,7 +7,8 @@ import {
   getSuggestedVisualization,
   filterDatasets,
   type DatasetDefinition,
-} from "./data-explorer-registry";
+} from "./registry";
+import { VIEWS } from "./views";
 
 describe("DATASET_REGISTRY", () => {
   it("contains all expected categories", () => {
@@ -25,16 +26,16 @@ describe("DATASET_REGISTRY", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("each dataset has at least one compatible visualization", () => {
+  it("opens each dataset on a view it has", () => {
     for (const ds of DATASET_REGISTRY) {
-      expect(ds.compatibleVisualizations.length).toBeGreaterThan(0);
+      const types = getCompatibleVisualizations(ds).map((v) => v.type);
+      expect(types, ds.id).toContain(ds.defaultVisualization);
     }
   });
 
-  it("each dataset's default visualization is in its compatible list", () => {
-    for (const ds of DATASET_REGISTRY) {
-      expect(ds.compatibleVisualizations).toContain(ds.defaultVisualization);
-    }
+  it("has no view for a dataset that is not listed", () => {
+    const ids = new Set(DATASET_REGISTRY.map((d) => d.id));
+    expect(Object.keys(VIEWS).filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it("each dataset has an endpoint starting with /api/", () => {
@@ -46,12 +47,6 @@ describe("DATASET_REGISTRY", () => {
   it("each dataset has a .tsv file reference", () => {
     for (const ds of DATASET_REGISTRY) {
       expect(ds.file).toMatch(/\.tsv$/);
-    }
-  });
-
-  it("each dataset has at least one data shape", () => {
-    for (const ds of DATASET_REGISTRY) {
-      expect(ds.dataShapes.length).toBeGreaterThan(0);
     }
   });
 });
@@ -69,8 +64,8 @@ describe("getDatasetCategories", () => {
 
   it("deduplicates categories", () => {
     const datasets: DatasetDefinition[] = [
-      { id: "a", name: "A", category: "Cat1", endpoint: "/api/a", file: "a.tsv", dataShapes: ["tabular"], defaultVisualization: "table", compatibleVisualizations: ["table"] },
-      { id: "b", name: "B", category: "Cat1", endpoint: "/api/b", file: "b.tsv", dataShapes: ["tabular"], defaultVisualization: "table", compatibleVisualizations: ["table"] },
+      { id: "a", name: "A", category: "Cat1", endpoint: "/api/a", file: "a.tsv", defaultVisualization: "table" },
+      { id: "b", name: "B", category: "Cat1", endpoint: "/api/b", file: "b.tsv", defaultVisualization: "table" },
     ];
     expect(getDatasetCategories(datasets)).toEqual(["Cat1"]);
   });
@@ -91,9 +86,8 @@ describe("getCompatibleVisualizations", () => {
       category: "Test",
       endpoint: "/api/test",
       file: "test.tsv",
-      dataShapes: ["tabular"],
+     
       defaultVisualization: "table",
-      compatibleVisualizations: ["table"],
     };
     const vizOptions = getCompatibleVisualizations(ds);
     expect(vizOptions).toHaveLength(1);
@@ -120,10 +114,10 @@ describe("getSuggestedVisualization", () => {
     expect(suggested.type).toBe("map");
   });
 
-  it("returns network for relational datasets", () => {
+  it("returns sankey for flows", () => {
     const ds = DATASET_REGISTRY.find((d) => d.id === "etymology-relations")!;
     const suggested = getSuggestedVisualization(ds);
-    expect(suggested.type).toBe("network");
+    expect(suggested.type).toBe("sankey");
   });
 });
 
@@ -181,6 +175,7 @@ describe("VISUALIZATION_OPTIONS", () => {
     expect(types).toContain("network");
     expect(types).toContain("map");
     expect(types).toContain("heatmap");
+    expect(types).toContain("treemap");
     expect(types).toContain("sankey");
     expect(types).toContain("chord");
   });
@@ -193,13 +188,10 @@ describe("VISUALIZATION_OPTIONS", () => {
     }
   });
 
-  it("covers all visualization types referenced in datasets", () => {
-    const optionTypes = new Set(VISUALIZATION_OPTIONS.map((v) => v.type));
-    for (const ds of DATASET_REGISTRY) {
-      expect(optionTypes.has(ds.defaultVisualization)).toBe(true);
-      for (const vt of ds.compatibleVisualizations) {
-        expect(optionTypes.has(vt)).toBe(true);
-      }
+  it("covers every chart a dataset has", () => {
+    const optionTypes = new Set<string>(VISUALIZATION_OPTIONS.map((v) => v.type));
+    for (const views of Object.values(VIEWS)) {
+      for (const type of Object.keys(views)) expect(optionTypes).toContain(type);
     }
   });
 });

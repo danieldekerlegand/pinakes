@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**7 of 53 items done** — 33 todo · 5 in-progress · 5 decision owed · 1 blocked · 2 parked · 7 done. *Updated 2026-12-24 09:48.*
+**7 of 53 items done** — 32 todo · 6 in-progress · 5 decision owed · 1 blocked · 2 parked · 7 done. *Updated 2026-12-24 09:54.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="7 of 53 items done">
 
@@ -26,7 +26,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ▶ active | `fix-explore-placeholders` · building | 1 | claude-code · cloud session | 2026-12-24 09:43 | CI: engine, image, Node 24 and convergence-qa fixed; confirming e2e. Geography now real. |
+| pinakes backlog and UI gauntlet | ⏸ paused | `fix-explore-placeholders` · paused by the operator | 1 | claude-code · cloud session | 2026-12-24 09:54 | Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two. Waiting on op-gemini-generators. |
 
 **Waiting on the operator:** `op-gemini-generators` Delete or fence the Gemini generators that overwrite the corpus · `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
 
@@ -70,7 +70,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing | todo | fix | found by pinakes-main |
 | 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns | todo | fix | found by pinakes-main |
 | 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate | todo | fix | found by pinakes-main |
-| 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has | todo | fix | found by pinakes-main |
+| 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Built in 86f6d2cd; needs critic rounds.* | in-progress | fix | found by pinakes-main |
 | 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic | todo | fix | found by pinakes-main |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |

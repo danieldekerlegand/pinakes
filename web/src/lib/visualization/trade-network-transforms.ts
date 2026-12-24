@@ -1,5 +1,18 @@
-import type { SankeyFlowNode, SankeyFlowLink } from '../../components/visualizations/shared/SankeyFlow';
 import type { NetworkGraphNode, NetworkGraphLink } from '../../components/visualizations/shared/NetworkGraph';
+
+export interface SankeyFlowNode {
+  id: string;
+  name: string;
+  group: string;
+}
+
+export interface SankeyFlowLink {
+  source: string;
+  target: string;
+  value: number;
+  label?: string;
+  category?: string;
+}
 
 export interface TradeGoodData {
   id: string;

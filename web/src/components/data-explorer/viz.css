@@ -1,0 +1,67 @@
+/* Chart colours for /explore. The categorical order and both ramps are the validated
+   reference palette of the chart guidelines; dark steps are chosen, not inverted. */
+.viz {
+  --viz-surface: var(--card);
+  --viz-ink: var(--foreground);
+  --viz-ink-2: #5c6370;
+  --viz-link: #1757ac;
+  --viz-grid: #e4e7ec;
+  --viz-neutral: #a3a9b4;
+  --viz-sea: #f1f5f9;
+  --viz-land: #dde2e8;
+  --viz-coast: #b9c1cc;
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-4: #f2a600;
+  --viz-5: #ee7fac;
+  --viz-6: #008a17;
+  --viz-7: #6a4ce2;
+  --viz-seq-0: #f3f5f8;
+  --viz-seq-1: #cce3fd;
+  --viz-seq-2: #9dc8f7;
+  --viz-seq-3: #6aabf1;
+  --viz-seq-4: #338ced;
+  --viz-seq-5: #2370cd;
+  --viz-seq-6: #1757ac;
+  --viz-seq-7: #0e3d7e;
+  --viz-on-seq-1: #10233d;
+  --viz-on-seq-2: #10233d;
+  --viz-on-seq-3: #10233d;
+  --viz-on-seq-4: #0b1a30;
+  --viz-on-seq-5: #ffffff;
+  --viz-on-seq-6: #ffffff;
+  --viz-on-seq-7: #ffffff;
+}
+
+.dark .viz {
+  --viz-ink-2: #a4abb8;
+  --viz-link: #84b9f3;
+  --viz-grid: #2a3242;
+  --viz-neutral: #6b7382;
+  --viz-sea: #131a26;
+  --viz-land: #2b3445;
+  --viz-coast: #465166;
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-4: #d28e05;
+  --viz-5: #e24d8b;
+  --viz-6: #0aac23;
+  --viz-7: #9887ef;
+  --viz-seq-0: #1b2230;
+  --viz-seq-1: #0e3d7e;
+  --viz-seq-2: #1757ac;
+  --viz-seq-3: #2370cd;
+  --viz-seq-4: #338ced;
+  --viz-seq-5: #6aabf1;
+  --viz-seq-6: #9dc8f7;
+  --viz-seq-7: #cce3fd;
+  --viz-on-seq-1: #ffffff;
+  --viz-on-seq-2: #ffffff;
+  --viz-on-seq-3: #ffffff;
+  --viz-on-seq-4: #0b1a30;
+  --viz-on-seq-5: #10233d;
+  --viz-on-seq-6: #10233d;
+  --viz-on-seq-7: #10233d;
+}

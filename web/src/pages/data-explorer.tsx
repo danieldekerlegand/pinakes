@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { lazy, Suspense, useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Database,
@@ -14,6 +14,8 @@ import {
   Loader2,
   AlertCircle,
   ArrowLeftRight,
+  Aperture,
+  LayoutGrid,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,27 +41,34 @@ import {
   type DatasetDefinition,
   type VisualizationType,
   type VisualizationOption,
-} from "@/lib/data-explorer-registry";
+} from "@/lib/data-explorer/registry";
+import { NEEDS_LANGUAGE_NAMES, type Row } from "@/lib/data-explorer/views";
+
+const DatasetChart = lazy(() => import("@/components/data-explorer/DatasetChart"));
 
 // ---------------------------------------------------------------------------
 // Icon mapping (registry stores icon names as strings for testability)
 // ---------------------------------------------------------------------------
 
 const ICON_MAP: Record<string, LucideIcon> = {
-  Table2, Clock, GitBranch, Network, Map, Layers, ArrowLeftRight, BarChart3,
+  Table2, Clock, GitBranch, Network, Map, Layers, ArrowLeftRight, Aperture, LayoutGrid,
 };
 
 function getIcon(option: VisualizationOption): LucideIcon {
   return ICON_MAP[option.iconName] ?? BarChart3;
 }
 
-// ---------------------------------------------------------------------------
-// Simple renderers for each visualization type
-// ---------------------------------------------------------------------------
+function cellText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value) && value.every((v) => typeof v !== "object")) return value.join(", ");
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
 
-function TableRenderer({ data }: { data: Record<string, unknown>[] }) {
+function TableRenderer({ data }: { data: Row[] }) {
   if (!data.length) return <p className="text-gray-500 p-4">No records found.</p>;
-  const columns = Object.keys(data[0]).slice(0, 8);
+  // A map feature keeps its fields one level down.
+  const rows = data.map((row) => (row.type === "Feature" ? { id: row.id, ...row.properties } : row));
+  const columns = Object.keys(rows[0]).slice(0, 8);
   return (
     <div className="overflow-auto max-h-[600px]">
       <table className="w-full text-sm border-collapse">
@@ -73,35 +82,37 @@ function TableRenderer({ data }: { data: Record<string, unknown>[] }) {
           </tr>
         </thead>
         <tbody>
-          {data.slice(0, 200).map((row, i) => (
-            <tr key={i} className="hover:bg-gray-50 border-b border-gray-100">
+          {rows.slice(0, 200).map((row, i) => (
+            <tr key={i} data-mark className="hover:bg-gray-50 border-b border-gray-100">
               {columns.map((col) => (
-                <td key={col} className="px-3 py-1.5 text-gray-600 max-w-[200px] truncate">
-                  {String(row[col] ?? "")}
+                <td key={col} className="px-3 py-1.5 text-gray-600 max-w-[200px] truncate" title={cellText(row[col])}>
+                  {cellText(row[col])}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      {data.length > 200 && (
-        <p className="text-xs text-gray-400 p-2">Showing first 200 of {data.length} records</p>
+      {rows.length > 200 && (
+        <p className="text-xs text-gray-500 p-2">Showing first 200 of {rows.length} records</p>
       )}
     </div>
   );
 }
 
-function PlaceholderRenderer({ vizType, dataset }: { vizType: VisualizationType; dataset: DatasetDefinition }) {
-  const option = VISUALIZATION_OPTIONS.find((v) => v.type === vizType);
-  const Icon = option ? getIcon(option) : BarChart3;
+function Loading({ what }: { what: string }) {
   return (
-    <div className="flex flex-col items-center justify-center h-64 text-gray-400 gap-3">
-      <Icon className="h-12 w-12" />
-      <p className="text-lg font-medium">{option?.label ?? vizType} View</p>
-      <p className="text-sm">{option?.description}</p>
-      <p className="text-xs">Dataset: {dataset.name} ({dataset.file})</p>
+    <div className="flex items-center justify-center h-64 gap-2 text-gray-500">
+      <Loader2 className="h-5 w-5 animate-spin" />
+      <span>Loading {what}...</span>
     </div>
   );
+}
+
+async function fetchJson(endpoint: string) {
+  const res = await fetch(endpoint);
+  if (!res.ok) throw new Error(`Failed to fetch: ${res.statusText}`);
+  return res.json();
 }
 
 // ---------------------------------------------------------------------------
@@ -113,7 +124,7 @@ export default function DataExplorer() {
   const [selectedViz, setSelectedViz] = useState<VisualizationType | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.innerWidth < 768);
 
   const categories = useMemo(() => getDatasetCategories(DATASET_REGISTRY), []);
 
@@ -156,21 +167,29 @@ export default function DataExplorer() {
     error,
   } = useQuery({
     queryKey: ["data-explorer", selectedDataset?.endpoint],
-    queryFn: async () => {
-      if (!selectedDataset) return null;
-      const res = await fetch(selectedDataset.endpoint);
-      if (!res.ok) throw new Error(`Failed to fetch: ${res.statusText}`);
-      return res.json();
-    },
+    queryFn: () => fetchJson(selectedDataset!.endpoint),
     enabled: !!selectedDataset,
   });
 
-  // Normalize API response to an array for the table renderer
-  const dataRows: Record<string, unknown>[] = useMemo(() => {
+  // A few datasets name languages by id only.
+  const needsNames =
+    !!selectedDataset && activeViz !== "table" && NEEDS_LANGUAGE_NAMES.has(selectedDataset.id);
+  const { data: languages, isPending: namesPending } = useQuery<Row[]>({
+    queryKey: ["data-explorer", "/api/languages"],
+    queryFn: () => fetchJson("/api/languages"),
+    enabled: needsNames,
+  });
+  const languageName = useMemo(() => {
+    const names = needsNames ? new globalThis.Map(languages?.map((l) => [l.id, l.name])) : null;
+    return (id: string): string => names?.get(id) ?? id;
+  }, [needsNames, languages]);
+
+  // Most endpoints wrap their records in an object
+  const dataRows: Row[] = useMemo(() => {
     if (!rawData) return [];
     if (Array.isArray(rawData)) return rawData;
     const first = Object.values(rawData).find(Array.isArray);
-    if (first) return first as Record<string, unknown>[];
+    if (first) return first as Row[];
     return [rawData];
   }, [rawData]);
 
@@ -257,7 +276,7 @@ export default function DataExplorer() {
           {selectedDataset ? (
             <>
               {/* Visualization picker toolbar */}
-              <div className="flex-shrink-0 border-b border-gray-200 bg-white px-4 py-2 flex items-center gap-4">
+              <div className="flex-shrink-0 border-b border-gray-200 bg-white px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div className="flex-1 min-w-0">
                   <h2 className="text-sm font-semibold text-gray-900 truncate">
                     {selectedDataset.name}
@@ -283,7 +302,7 @@ export default function DataExplorer() {
                             key={opt.type}
                             value={opt.type}
                             className="text-xs px-2 py-1 gap-1"
-                            title={`${opt.label}${isSuggested ? " (suggested)" : ""}`}
+                            title={`${opt.description}${isSuggested ? " (suggested)" : ""}`}
                           >
                             <Icon className="h-3.5 w-3.5" />
                             <span className="hidden sm:inline">{opt.label}</span>
@@ -302,24 +321,27 @@ export default function DataExplorer() {
 
               {/* Visualization content */}
               <div className="flex-1 overflow-auto p-4">
-                {isLoading && (
-                  <div className="flex items-center justify-center h-64 gap-2 text-gray-400">
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    <span>Loading {selectedDataset.name}...</span>
-                  </div>
-                )}
+                {(isLoading || (needsNames && namesPending)) && <Loading what={selectedDataset.name} />}
                 {error && (
-                  <div className="flex items-center justify-center h-64 gap-2 text-red-400">
+                  <div className="flex items-center justify-center h-64 gap-2 text-red-600">
                     <AlertCircle className="h-5 w-5" />
                     <span>Failed to load data: {(error as Error).message}</span>
                   </div>
                 )}
-                {!isLoading && !error && rawData && (
-                  <Card className="overflow-hidden">
+                {!error && rawData && !(needsNames && namesPending) && (
+                  <Card className="overflow-clip">
                     {activeViz === "table" ? (
                       <TableRenderer data={dataRows} />
                     ) : (
-                      <PlaceholderRenderer vizType={activeViz!} dataset={selectedDataset} />
+                      <Suspense fallback={<Loading what="chart" />}>
+                        <DatasetChart
+                          key={`${selectedDataset.id}/${activeViz}`}
+                          datasetId={selectedDataset.id}
+                          type={activeViz!}
+                          rows={dataRows}
+                          languageName={languageName}
+                        />
+                      </Suspense>
                     )}
                   </Card>
                 )}
