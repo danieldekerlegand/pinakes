@@ -177,20 +177,6 @@ export default function ScraperDashboard() {
     },
   });
 
-  const familyScrapeMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/scraping/families", {});
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/scraping-jobs"] });
-      toast({ title: "Scraping Started", description: "Language family scraping has been queued." });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to start family scraping.", variant: "destructive" });
-    },
-  });
-
   const engineMutation = useMutation({
     mutationFn: async ({ domain, limit }: { domain: string; limit?: number }) => {
       const res = await apiRequest("POST", "/api/scraping/engine", { domain, limit });
@@ -489,48 +475,6 @@ export default function ScraperDashboard() {
                       <>
                         <Play className="h-4 w-4 mr-2" />
                         Start Word Scraping
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Family Scraping */}
-              <Card data-testid="family-scraping-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Database className="h-5 w-5" />
-                    Scrape Language Families
-                  </CardTitle>
-                  <CardDescription>
-                    Discover and organize language family hierarchies using Gemini AI
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="bg-amber-50 p-3 rounded-lg text-sm text-amber-800">
-                    <p className="font-medium mb-1">What this does:</p>
-                    <ul className="text-xs space-y-1">
-                      <li>- Discovers language families and their hierarchies</li>
-                      <li>- Identifies languages within each family</li>
-                      <li>- Adds geographic and speaker data</li>
-                    </ul>
-                  </div>
-                  <Button
-                    onClick={() => familyScrapeMutation.mutate()}
-                    disabled={familyScrapeMutation.isPending}
-                    className="w-full"
-                    variant="secondary"
-                    data-testid="start-family-scraping"
-                  >
-                    {familyScrapeMutation.isPending ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Starting...
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Family Scraping
                       </>
                     )}
                   </Button>

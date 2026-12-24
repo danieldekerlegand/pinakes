@@ -10,14 +10,14 @@ Tracks the `ralph/security-hardening` work (US-001…US-008), cross-linked from 
 
 ### Gemini (US-001)
 
-All Gemini usage lives under `services/api/src/pinakes/` — `ingest/{text_extractor,generation,mythology_scraper,family_scraper}.py`, `narrative/llm.py`, `media/{images,map_image}.py` and `routers/media.py` — and reads the server-side **`GEMINI_API_KEY`** (model id from `GEMINI_MODEL`). The client triggers model work exclusively through service routes; the key stays on the server.
+All Gemini usage lives under `services/api/src/pinakes/` — `ingest/text_extractor.py`, `narrative/llm.py`, `media/{images,map_image}.py` and `routers/media.py` — and reads the server-side **`GEMINI_API_KEY`** (model id from `GEMINI_MODEL`). The client triggers model work exclusively through service routes; the key stays on the server.
 
 > **Corrected 2026-09-03.** This paragraph said Gemini usage lives under `server/services/*` and is reached through *Express* routes. The 80-cutover deleted `server/`; every call is now a Python REST call from the paths above, and the `@google/generative-ai` SDK is **no longer a dependency of this repo at all** (900-dead-code-paydown US-2 removed it). One consequence for the guard below: the "an import of the `@google/generative-ai` SDK from `web/` is not detected" caveat recorded on 2026-08-25 is now moot — there is no such package installed to import. The `VITE_`-prefix and direct-endpoint halves of the guard are unaffected and still run.
 
 Representative client-facing proxy endpoints (the client posts content, the server calls Gemini):
 
 - `POST /api/extract/text` — paste-a-paragraph → structured entity drafts (Gemini). **Served by the Python service** (`services/api/src/pinakes/routers/extract.py` over `pinakes.ingest.text_extractor`; the Express handler answers 501). The model is called over REST with the key in an `x-goog-api-key` **header** — never a query parameter, which every hop in between would log. The boundary is injectable (`TextExtractorDeps`) so it is tested against recorded fixtures with **no live model call and no key** — see `services/api/tests/test_text_extractor.py`.
-- `POST /api/scraping/*` and the enrichment routes — the client sends `dataSources: ["gemini"]`; the server-side scrapers (`pinakes.ingest.{mythology_scraper,family_scraper,generation}`, `pinakes.media.map_image`) each build their own Gemini call from `GEMINI_API_KEY`.
+- `POST /api/map/analyze-image` — `pinakes.media.map_image` builds its Gemini call from `GEMINI_API_KEY`. (The two Gemini corpus generators, `POST /api/scraping/{families,mythology}`, were deleted: they replaced corpus tables with model output. Both paths now answer 501 `retired`.)
 
 **Config:** `.env.example` declares `GEMINI_API_KEY` (server) and deliberately **does not** declare `VITE_GEMINI_API_KEY`. Never reintroduce a `VITE_`-prefixed Gemini var. The value that was exposed is on the permanently-compromised register (`gemini-api-key-2026-08`) and is never reused or re-pointed — see [Permanently compromised credentials](#permanently-compromised-credentials).
 

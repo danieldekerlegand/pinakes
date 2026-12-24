@@ -27,6 +27,10 @@ Two things follow from that, and both are easy to get wrong:
   (``GET /api/enrichment/jobs/:id``), not the OpenAPI one. It is prose naming
   the retired route, and it was recorded that way; the *registration* path is
   the ``{id}`` template, because that literal is what the parity diff matches.
+
+``/api/scraping/{families,mythology}`` joined the table later. They were ported,
+then deleted: each was a Gemini generator that replaced whole corpus tables with
+the model's answer, against the rule that Wikibase is canonical.
 """
 
 from __future__ import annotations
@@ -152,6 +156,12 @@ RETIRED_ROUTES: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
     ),
     (
         "POST",
+        "/api/scraping/families",
+        "POST /api/scraping/families",
+        ("glottolog", "language-families"),
+    ),
+    (
+        "POST",
         "/api/scraping/glottolog",
         "POST /api/scraping/glottolog",
         ("glottolog",),
@@ -173,6 +183,12 @@ RETIRED_ROUTES: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         "/api/scraping/music",
         "POST /api/scraping/music",
         ("music-traditions", "musical-instruments"),
+    ),
+    (
+        "POST",
+        "/api/scraping/mythology",
+        "POST /api/scraping/mythology",
+        ("mythologies", "deities"),
     ),
     (
         "POST",

@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**7 of 53 items done** — 32 todo · 6 in-progress · 5 decision owed · 1 blocked · 2 parked · 7 done. *Updated 2026-12-24 09:54.*
+**8 of 53 items done** — 31 todo · 7 in-progress · 4 decision owed · 1 blocked · 2 parked · 8 done. *Updated 2026-12-24 09:57.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="7 of 53 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="8 of 53 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -26,16 +26,16 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ⏸ paused | `fix-explore-placeholders` · paused by the operator | 1 | claude-code · cloud session | 2026-12-24 09:54 | Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two. Waiting on op-gemini-generators. |
+| pinakes backlog and UI gauntlet | ⏸ paused | `fix-explore-placeholders` · paused by the operator | 1 | claude-code · cloud session | 2026-12-24 09:54 | Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two.. |
 
-**Waiting on the operator:** `op-gemini-generators` Delete or fence the Gemini generators that overwrite the corpus · `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
+**Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
 
-**Recently done:** `fix-ci-convergence-qa` (2026-12-24) · `fix-ci-node24` (2026-12-24) · `wikibase-cutover` (2026-08-21)
+**Recently done:** `op-gemini-generators` (2026-12-24) · `fix-ci-convergence-qa` (2026-12-24) · `fix-ci-node24` (2026-12-24) · `wikibase-cutover` (2026-08-21)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
-| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 6"> 0 / 6 |
+| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 6"> 1 / 6 |
 | 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="2 of 15"> 2 / 15 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 4"> 0 / 4 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
@@ -51,7 +51,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 0 | `original-work-cc0` | 1,965 in-repo rows dedicated CC0-1.0 | done | fix | completed/140 |
 | 0 | `souffle-splink` | Soufflé replaces the Datalog evaluator; splink replaces difflib | done | replace | completed/130 |
 | 0 | `key-rotation` | Key rotation, .env purge, history rewrite | done | fix | completed/103, 141 |
-| 1 | `op-gemini-generators` | Delete or fence the Gemini generators that overwrite the corpus | decision | fix | rosetta DECISIONS (pinakes) |
+| 1 | `op-gemini-generators` | Delete or fence the Gemini generators that overwrite the corpus<br>*Operator decided 2026-12-24: delete.* | done | fix | rosetta DECISIONS (pinakes) |
 | 1 | `op-ui-scope` | Which experimental screens stay primary and which move to a lab area<br>*AR, ancestry/DNA, immersive, hypotheses, quiz, scraper, AI review* | decision | feature | backlog scan 2026-12-23 |
 | 1 | `op-public-hosting` | Host a public instance? (gates launch, SEO, community) | decision | feature | PRD §17 |
 | 1 | `op-wikibase-ops` | Where Wikibase runs and the MariaDB backup schedule | decision | unblock | D4B §6 |
@@ -61,7 +61,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 | in-progress | fix | CI |
 | 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Done when: the e2e workflow installs uv, the service boots and the Playwright smoke is green.* · rounds 5 → 9 | in-progress | fix | .github/workflows/e2e.yml |
 | 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* · rounds 9 → 9 | done | fix | CI annotations |
-| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Waits on op-gemini-generators for delete vs fence* | todo | fix | routers/scraping.py |
+| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button can write model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* | in-progress | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
 | 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
 | 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them<br>*Done when: no coordinate box or mountain table decides land, water or height; the route popup shows real coastline and DEM values with their sources, and says so when they cannot be read; the sample-data fallback is its own item.* · rounds 6 → 4 | in-progress | fix | terrain-route-utils.ts |

@@ -7,7 +7,6 @@ import {
   X,
   Sparkles,
   Database,
-  TreePine,
   Moon,
   Filter,
   ChevronDown,
@@ -211,33 +210,6 @@ export default function Dashboard() {
   });
 
   const activeJobs = scrapingJobs.filter(job => job.status === 'running' || job.status === 'pending');
-
-  const handleScrapeFamilies = async () => {
-    try {
-      const response = await fetch("/api/scraping/families", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clearExisting: false }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to start scraping");
-      }
-
-      toast({
-        title: "Scraping Started",
-        description: "Language family scraping has been started using Gemini AI. Check the console for progress.",
-      });
-
-      setScrapingMenuOpen(false);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to start language family scraping",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleEnrichment = async (endpoint: string, label: string) => {
     try {
@@ -592,27 +564,6 @@ export default function Dashboard() {
           </DialogHeader>
 
           <div className="space-y-3 mt-4">
-            <Card
-              className="p-4 cursor-pointer hover:bg-purple-50 border-2 hover:border-purple-300 transition-colors"
-              onClick={handleScrapeFamilies}
-            >
-              <div className="flex items-start space-x-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <TreePine className="h-5 w-5 text-purple-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium text-gray-900">Scrape Language Families</h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Use Gemini AI to generate comprehensive language family trees
-                  </p>
-                  <div className="flex items-center space-x-2 mt-2">
-                    <Sparkles className="h-3 w-3 text-purple-600" />
-                    <span className="text-xs text-purple-600 font-medium">Powered by Gemini AI</span>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
             <Card
               className="p-4 cursor-pointer hover:bg-blue-50 border-2 hover:border-blue-300 transition-colors"
               onClick={() => {

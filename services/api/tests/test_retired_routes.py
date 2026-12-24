@@ -1,6 +1,6 @@
 """The retired acquisition routes (pinakes:80 US-1).
 
-Thirty-one paths whose capability is `pinakes_engine fetch`, not an endpoint.
+Thirty-three paths whose capability is `pinakes_engine fetch`, not an endpoint.
 What these assert is that the *answer* survived the port: same status, same
 discriminator, same actionable command — and that the routes left the
 `not_ported` catalog, which is the only reason the coverage number moved.
@@ -37,10 +37,10 @@ def _url(path: str) -> str:
 
 
 def test_the_table_is_the_whole_retired_surface() -> None:
-    """Thirty-one routes, no duplicates. The count is the statement pinakes:70
-    made on the Express side; a row lost in a rebase would otherwise just look
-    like a route that was never claimed."""
-    assert len(RETIRED_ROUTES) == 31
+    """Thirty-three routes, no duplicates: the thirty-one pinakes:70 retired on
+    the Express side, plus the two deleted Gemini corpus generators. A row
+    lost in a rebase would otherwise just look like a route never claimed."""
+    assert len(RETIRED_ROUTES) == 33
     keys = [(method, path) for method, path, _, _ in RETIRED_ROUTES]
     assert len(set(keys)) == len(keys)
 

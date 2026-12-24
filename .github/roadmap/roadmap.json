@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T09:54:17+00:00",
+  "updated": "2026-12-24T09:57:32+00:00",
   "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
   "waves": [
     {
@@ -88,9 +88,11 @@
       "wave": 1,
       "id": "op-gemini-generators",
       "title": "Delete or fence the Gemini generators that overwrite the corpus",
-      "status": "decision",
+      "status": "done",
       "category": "fix",
-      "source": "rosetta DECISIONS (pinakes)"
+      "source": "rosetta DECISIONS (pinakes)",
+      "doneAt": "2026-12-24T09:57:32+00:00",
+      "note": "Operator decided 2026-12-24: delete."
     },
     {
       "wave": 1,
@@ -240,10 +242,10 @@
       "wave": 2,
       "id": "fix-gemini-overwrite",
       "title": "Stop /api/scraping/{families,mythology} overwriting the corpus TSVs",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
       "source": "routers/scraping.py",
-      "note": "Waits on op-gemini-generators for delete vs fence"
+      "note": "Done when: no route, module or button can write model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds."
     },
     {
       "wave": 2,
@@ -580,7 +582,7 @@
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
       "updatedAt": "2026-12-24T09:54:17+00:00",
-      "summary": "Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two. Waiting on op-gemini-generators.",
+      "summary": "Paused by the operator. Next: judge the Explore charts by eye (not yet looked at), add unit tests for lib/data-explorer/views.ts, update the stale notes in e2e/flows.spec.ts, then critics. Also check route-elevation.spec.ts: it failed once locally and passed in CI; the popup may close when the coastline arrives and the line is redrawn. fix-ci-e2e needs a recorded clean pass, fix-ci-engine-job two, fix-fabricated-geography two..",
       "stage": "paused by the operator"
     }
   ]
