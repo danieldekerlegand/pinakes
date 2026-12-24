@@ -10,6 +10,92 @@ interactive atlas of 8,600+ languages and 15+ cultural domains (cuisine, music, 
 writing systems, deities, myth, trade, genetics, …), each cross-linked through etymology
 chains, the cultural-lineage DAG, and cross-domain correlation.
 
+<!-- roadmap:start -->
+<!-- Rendered from .github/roadmap/roadmap.json by scripts/roadmap-tracker.mjs; do not edit by hand. -->
+## pinakes — roadmap and loop tracker
+
+The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.
+
+**5 of 45 items done** — 31 todo · 1 in-progress · 5 decision owed · 1 blocked · 2 parked · 5 done. *Updated 2026-12-23 23:30.*
+
+<img src=".github/roadmap/overall.svg" width="640" alt="5 of 45 items done">
+
+*One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
+
+### Where things stand
+
+*No loop is running on this repo.* Next up: fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.
+
+**Waiting on the operator:** `op-gemini-generators` Delete or fence the Gemini generators that overwrite the corpus · `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora
+
+**Recently done:** `wikibase-cutover` (2026-08-21)
+
+| Wave | Theme | Focus | Progress |
+|---|---|---|---|
+| 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
+| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="0 of 6"> 0 / 6 |
+| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="0 of 10"> 0 / 10 |
+| 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="0 of 4"> 0 / 4 |
+| 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 7"> 0 / 7 |
+| 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="0 of 7"> 0 / 7 |
+
+<details><summary><b>Every item, by wave</b></summary>
+
+| Wave | Item | What | Status | Category | Comes from |
+|---|---|---|---|---|---|
+| 0 | `wikibase-cutover` | Wikibase programme: assessment GO, ontology, import, read-index, cutover | done | replace | completed/120–124 |
+| 0 | `licence-tiering` | Licence tiering at ingest; publishing refuses share-alike and NC rows | done | fix | completed/117 |
+| 0 | `original-work-cc0` | 1,965 in-repo rows dedicated CC0-1.0 | done | fix | completed/140 |
+| 0 | `souffle-splink` | Soufflé replaces the Datalog evaluator; splink replaces difflib | done | replace | completed/130 |
+| 0 | `key-rotation` | Key rotation, .env purge, history rewrite | done | fix | completed/103, 141 |
+| 1 | `op-gemini-generators` | Delete or fence the Gemini generators that overwrite the corpus | decision | fix | rosetta DECISIONS (pinakes) |
+| 1 | `op-ui-scope` | Which experimental screens stay primary and which move to a lab area<br>*AR, ancestry/DNA, immersive, hypotheses, quiz, scraper, AI review* | decision | feature | backlog scan 2026-12-23 |
+| 1 | `op-public-hosting` | Host a public instance? (gates launch, SEO, community) | decision | feature | PRD §17 |
+| 1 | `op-wikibase-ops` | Where Wikibase runs and the MariaDB backup schedule | decision | unblock | D4B §6 |
+| 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora | decision | replace | routers/translate.py |
+| 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
+| 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve | todo | fix | CI run 34664323780 |
+| 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2) | todo | fix | CI |
+| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots | todo | fix | .github/workflows/e2e.yml |
+| 2 | `fix-ci-node24` | Move Actions off deprecated Node 20 | todo | fix | CI annotations |
+| 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Waits on op-gemini-generators for delete vs fence* | todo | fix | routers/scraping.py |
+| 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column | todo | fix | corpus-tier-report.json |
+| 2 | `fix-correlation-queries` | Re-curate the four 'Interesting Queries' that return nothing | todo | fix | browser-verification-coverage.md |
+| 2 | `fix-fabricated-geography` | Replace made-up elevation and water checks with real DEM data, or remove them | todo | fix | terrain-route-utils.ts |
+| 2 | `fix-explore-placeholders` | Build real Sankey, Chord and treemap views in /explore | todo | fix | data-explorer.tsx |
+| 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red | todo | fix | ROADMAP.md |
+| 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested | todo | unblock | browser-verification-coverage.md |
+| 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv) | todo | unblock | corpus-tier-report.json |
+| 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints | todo | unblock | cross-domain-lineage-coverage.json |
+| 3 | `dead-routes` | Decide on 98 uncalled API routes and 37 test-only modules | todo | unblock | dead-code-undecidable-us3.md |
+| 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3 | todo | replace | rosetta DECISIONS |
+| 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan | todo | replace | rosetta DECISIONS |
+| 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client | todo | replace | rosetta DECISIONS |
+| 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals | todo | replace | rosetta DECISIONS |
+| 4 | `replace-rdf-shacl` | RDF/SHACL prototype → rdflib + pySHACL | todo | replace | rosetta DECISIONS |
+| 4 | `replace-workflow-dagster` | Evaluate Dagster for the STAGE_ORDER runner | parked | replace | rosetta DECISIONS |
+| 5 | `ui-design-system` | One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack<br>*1,489 hard-coded gray/white classes; 41 of 220 files respect dark mode.* | todo | feature | backlog scan 2026-12-23 |
+| 5 | `ui-atlas-home` | Atlas-first home: map plus time slider; consolidated navigation; lab screens separated | todo | feature | PRD (time slider is the most-used control) |
+| 5 | `ui-entity-pages` | Entity and culture profiles as the centrepiece: sources, confidence, licence tier on every claim | todo | feature | backlog scan 2026-12-23 |
+| 5 | `ui-viz-states` | Working visualisations, temporal animation, real loading/empty/error states | todo | feature | backlog scan 2026-12-23 |
+| 5 | `ui-responsive-a11y` | Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle) | todo | feature | rosetta gauntlet-loops/pinakes.md |
+| 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging | todo | feature | backlog scan 2026-12-23 |
+| 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
+| 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
+| 6 | `living-dataset` | Scheduled ingestion and the annual DOI release | in-progress | feature | ROADMAP Ongoing |
+| 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |
+| 6 | `distance-depth` | Linguistic distance: LexStat cognates, alignment, borrowing filter, significance | todo | feature | LINGUISTIC_DISTANCE_FEATURE.md |
+| 6 | `public-launch` | Performance and SEO, onboarding, a full WCAG audit<br>*Waits on op-public-hosting* | todo | feature | PRD §17 |
+| 6 | `neurosymbolic-phases` | Eval harness, Wikidata scale, rules layer, GraphRAG, Scallop pilot | parked | feature | NEUROSYMBOLIC_ROADMAP |
+| 6 | `competitor-retriage` | Re-read Wikibase, FactGrid, Lingua Libre, enslaved.org (last read 2026-08-13) | todo | fix | rosetta COMPETITORS |
+
+</details>
+
+*Loops: update `.github/roadmap/roadmap.json` with `node scripts/roadmap-tracker.mjs set|round|loop …`, re-render, and commit the state, the SVGs and this README together. `--check` fails when this section is stale.*
+<!-- roadmap:end -->
+
+
 The same graph makes pinakes the ecosystem's **canonical knowledge authority**: the
 citable, provenance-carrying corpus that fabric peers ground against and that **lugh**
 trains on (shared `cs:` id-space), published as a koine **KCB provider** with MCP/A2A

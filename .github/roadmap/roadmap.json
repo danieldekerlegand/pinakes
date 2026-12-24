@@ -1,0 +1,421 @@
+{
+  "schemaVersion": "chief.readme-tracker/v0",
+  "project": "pinakes",
+  "title": "pinakes — roadmap and loop tracker",
+  "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done, but CI on main has been red since August, two dashboard buttons can overwrite the corpus, and the React app is feature-wide but visually a generic scaffold. Left: the hazards, green CI, data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
+  "updated": "2026-12-23T23:30:00-06:00",
+  "nextUp": "fence the Gemini corpus-overwrite generators (after the operator's call), then green CI.",
+  "waves": [
+    {
+      "id": 0,
+      "theme": "Shipped",
+      "focus": "The Wikibase programme and the licence work"
+    },
+    {
+      "id": 1,
+      "theme": "Decisions owed",
+      "focus": "Hazards, scope and hosting"
+    },
+    {
+      "id": 2,
+      "theme": "Truth and green",
+      "focus": "Red CI, the overwrite hazard, fabricated geography, placeholders"
+    },
+    {
+      "id": 3,
+      "theme": "Data truth",
+      "focus": "Browser-verify, licence unknowns, lineage, dead routes"
+    },
+    {
+      "id": 4,
+      "theme": "Replace hand-rolled parts",
+      "focus": "turf/d3, FTS5, one HTTP client, a palette"
+    },
+    {
+      "id": 5,
+      "theme": "UI gauntlet",
+      "focus": "The atlas, iterated until a blind judge is wowed"
+    },
+    {
+      "id": 6,
+      "theme": "Growth",
+      "focus": "Data, adapters, launch"
+    }
+  ],
+  "items": [
+    {
+      "wave": 0,
+      "id": "wikibase-cutover",
+      "title": "Wikibase programme: assessment GO, ontology, import, read-index, cutover",
+      "status": "done",
+      "category": "replace",
+      "source": "completed/120–124",
+      "doneAt": "2026-08-21"
+    },
+    {
+      "wave": 0,
+      "id": "licence-tiering",
+      "title": "Licence tiering at ingest; publishing refuses share-alike and NC rows",
+      "status": "done",
+      "category": "fix",
+      "source": "completed/117"
+    },
+    {
+      "wave": 0,
+      "id": "original-work-cc0",
+      "title": "1,965 in-repo rows dedicated CC0-1.0",
+      "status": "done",
+      "category": "fix",
+      "source": "completed/140"
+    },
+    {
+      "wave": 0,
+      "id": "souffle-splink",
+      "title": "Soufflé replaces the Datalog evaluator; splink replaces difflib",
+      "status": "done",
+      "category": "replace",
+      "source": "completed/130"
+    },
+    {
+      "wave": 0,
+      "id": "key-rotation",
+      "title": "Key rotation, .env purge, history rewrite",
+      "status": "done",
+      "category": "fix",
+      "source": "completed/103, 141"
+    },
+    {
+      "wave": 1,
+      "id": "op-gemini-generators",
+      "title": "Delete or fence the Gemini generators that overwrite the corpus",
+      "status": "decision",
+      "category": "fix",
+      "source": "rosetta DECISIONS (pinakes)"
+    },
+    {
+      "wave": 1,
+      "id": "op-ui-scope",
+      "title": "Which experimental screens stay primary and which move to a lab area",
+      "status": "decision",
+      "category": "feature",
+      "source": "backlog scan 2026-12-23",
+      "note": "AR, ancestry/DNA, immersive, hypotheses, quiz, scraper, AI review"
+    },
+    {
+      "wave": 1,
+      "id": "op-public-hosting",
+      "title": "Host a public instance? (gates launch, SEO, community)",
+      "status": "decision",
+      "category": "feature",
+      "source": "PRD §17"
+    },
+    {
+      "wave": 1,
+      "id": "op-wikibase-ops",
+      "title": "Where Wikibase runs and the MariaDB backup schedule",
+      "status": "decision",
+      "category": "unblock",
+      "source": "D4B §6"
+    },
+    {
+      "wave": 1,
+      "id": "op-translate-proxy",
+      "title": "Keep the Google Translate proxy or route text translation through agora",
+      "status": "decision",
+      "category": "replace",
+      "source": "routers/translate.py"
+    },
+    {
+      "wave": 1,
+      "id": "op-revoke-gemini-key",
+      "title": "The owner of the leaked Google key revokes it",
+      "status": "blocked",
+      "category": "unblock",
+      "source": "ROADMAP Phase A",
+      "note": "No contact address on record"
+    },
+    {
+      "wave": 2,
+      "id": "fix-ci-convergence-qa",
+      "title": "convergence-qa: run vitest with the web config so aliases resolve",
+      "status": "todo",
+      "category": "fix",
+      "source": "CI run 34664323780"
+    },
+    {
+      "wave": 2,
+      "id": "fix-ci-engine-job",
+      "title": "Fix the failing pinakes-engine CI job (exit 2)",
+      "status": "todo",
+      "category": "fix",
+      "source": "CI"
+    },
+    {
+      "wave": 2,
+      "id": "fix-ci-e2e",
+      "title": "e2e workflow installs uv/Python so the server boots",
+      "status": "todo",
+      "category": "fix",
+      "source": ".github/workflows/e2e.yml"
+    },
+    {
+      "wave": 2,
+      "id": "fix-ci-node24",
+      "title": "Move Actions off deprecated Node 20",
+      "status": "todo",
+      "category": "fix",
+      "source": "CI annotations"
+    },
+    {
+      "wave": 2,
+      "id": "fix-gemini-overwrite",
+      "title": "Stop /api/scraping/{families,mythology} overwriting the corpus TSVs",
+      "status": "todo",
+      "category": "fix",
+      "source": "routers/scraping.py",
+      "note": "Waits on op-gemini-generators for delete vs fence"
+    },
+    {
+      "wave": 2,
+      "id": "fix-empires-timeline-cols",
+      "title": "Repair 67 empires-timeline rows with language arrays in the licence column",
+      "status": "todo",
+      "category": "fix",
+      "source": "corpus-tier-report.json"
+    },
+    {
+      "wave": 2,
+      "id": "fix-correlation-queries",
+      "title": "Re-curate the four 'Interesting Queries' that return nothing",
+      "status": "todo",
+      "category": "fix",
+      "source": "browser-verification-coverage.md"
+    },
+    {
+      "wave": 2,
+      "id": "fix-fabricated-geography",
+      "title": "Replace made-up elevation and water checks with real DEM data, or remove them",
+      "status": "todo",
+      "category": "fix",
+      "source": "terrain-route-utils.ts"
+    },
+    {
+      "wave": 2,
+      "id": "fix-explore-placeholders",
+      "title": "Build real Sankey, Chord and treemap views in /explore",
+      "status": "todo",
+      "category": "fix",
+      "source": "data-explorer.tsx"
+    },
+    {
+      "wave": 2,
+      "id": "docs-truth",
+      "title": "ROADMAP 'nothing gates this file'; docs claim green while CI is red",
+      "status": "todo",
+      "category": "fix",
+      "source": "ROADMAP.md"
+    },
+    {
+      "wave": 3,
+      "id": "browser-verify-rest",
+      "title": "Browser-verify the 19 surfaces that are only unit-tested",
+      "status": "todo",
+      "category": "unblock",
+      "source": "browser-verification-coverage.md"
+    },
+    {
+      "wave": 3,
+      "id": "licence-unknown",
+      "title": "Curate the 131k unknown-licence rows (121k are words.tsv)",
+      "status": "todo",
+      "category": "unblock",
+      "source": "corpus-tier-report.json"
+    },
+    {
+      "wave": 3,
+      "id": "lineage-endpoints",
+      "title": "Resolve 83 of 95 unresolved lineage-DAG endpoints",
+      "status": "todo",
+      "category": "unblock",
+      "source": "cross-domain-lineage-coverage.json"
+    },
+    {
+      "wave": 3,
+      "id": "dead-routes",
+      "title": "Decide on 98 uncalled API routes and 37 test-only modules",
+      "status": "todo",
+      "category": "unblock",
+      "source": "dead-code-undecidable-us3.md"
+    },
+    {
+      "wave": 4,
+      "id": "replace-geo-turf",
+      "title": "Swap 2,209 lines of hand-rolled geometry for turf/d3",
+      "status": "todo",
+      "category": "replace",
+      "source": "rosetta DECISIONS"
+    },
+    {
+      "wave": 4,
+      "id": "replace-search-fts5",
+      "title": "Global search: SQLite FTS5 + rapidfuzz instead of a linear scan",
+      "status": "todo",
+      "category": "replace",
+      "source": "rosetta DECISIONS"
+    },
+    {
+      "wave": 4,
+      "id": "replace-ts-acquisition",
+      "title": "Route the TS scraping client through the Python HTTP client",
+      "status": "todo",
+      "category": "replace",
+      "source": "rosetta DECISIONS"
+    },
+    {
+      "wave": 4,
+      "id": "replace-viz-colors",
+      "title": "One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals",
+      "status": "todo",
+      "category": "replace",
+      "source": "rosetta DECISIONS"
+    },
+    {
+      "wave": 4,
+      "id": "replace-rdf-shacl",
+      "title": "RDF/SHACL prototype → rdflib + pySHACL",
+      "status": "todo",
+      "category": "replace",
+      "source": "rosetta DECISIONS"
+    },
+    {
+      "wave": 4,
+      "id": "replace-workflow-dagster",
+      "title": "Evaluate Dagster for the STAGE_ORDER runner",
+      "status": "parked",
+      "category": "replace",
+      "source": "rosetta DECISIONS"
+    },
+    {
+      "id": "ui-design-system",
+      "title": "One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack",
+      "status": "todo",
+      "category": "feature",
+      "source": "backlog scan 2026-12-23",
+      "note": "1,489 hard-coded gray/white classes; 41 of 220 files respect dark mode.",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "ui-atlas-home",
+      "title": "Atlas-first home: map plus time slider; consolidated navigation; lab screens separated",
+      "status": "todo",
+      "category": "feature",
+      "source": "PRD (time slider is the most-used control)",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "ui-entity-pages",
+      "title": "Entity and culture profiles as the centrepiece: sources, confidence, licence tier on every claim",
+      "status": "todo",
+      "category": "feature",
+      "source": "backlog scan 2026-12-23",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "ui-viz-states",
+      "title": "Working visualisations, temporal animation, real loading/empty/error states",
+      "status": "todo",
+      "category": "feature",
+      "source": "backlog scan 2026-12-23",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "ui-responsive-a11y",
+      "title": "Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle)",
+      "status": "todo",
+      "category": "feature",
+      "source": "rosetta gauntlet-loops/pinakes.md",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "ui-screenshot-baselines",
+      "title": "Playwright screenshot baselines for every route and view, for blind A/B judging",
+      "status": "todo",
+      "category": "feature",
+      "source": "backlog scan 2026-12-23",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "id": "ui-atlas-wow",
+      "title": "Whole-app blind critic pass until the judge is wowed",
+      "status": "todo",
+      "category": "feature",
+      "source": "owner request 2026-12-23",
+      "target": 9,
+      "wave": 5
+    },
+    {
+      "wave": 6,
+      "id": "lineage-dag-growth",
+      "title": "Reach 100 cross-domain lineage edges (0 today)",
+      "status": "todo",
+      "category": "feature",
+      "source": "ROADMAP 119"
+    },
+    {
+      "wave": 6,
+      "id": "living-dataset",
+      "title": "Scheduled ingestion and the annual DOI release",
+      "status": "in-progress",
+      "category": "feature",
+      "source": "ROADMAP Ongoing"
+    },
+    {
+      "wave": 6,
+      "id": "adapters-getty-lexibank",
+      "title": "Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters",
+      "status": "todo",
+      "category": "feature",
+      "source": "ROADMAP wishlist"
+    },
+    {
+      "wave": 6,
+      "id": "distance-depth",
+      "title": "Linguistic distance: LexStat cognates, alignment, borrowing filter, significance",
+      "status": "todo",
+      "category": "feature",
+      "source": "LINGUISTIC_DISTANCE_FEATURE.md"
+    },
+    {
+      "wave": 6,
+      "id": "public-launch",
+      "title": "Performance and SEO, onboarding, a full WCAG audit",
+      "status": "todo",
+      "category": "feature",
+      "source": "PRD §17",
+      "note": "Waits on op-public-hosting"
+    },
+    {
+      "wave": 6,
+      "id": "neurosymbolic-phases",
+      "title": "Eval harness, Wikidata scale, rules layer, GraphRAG, Scallop pilot",
+      "status": "parked",
+      "category": "feature",
+      "source": "NEUROSYMBOLIC_ROADMAP"
+    },
+    {
+      "wave": 6,
+      "id": "competitor-retriage",
+      "title": "Re-read Wikibase, FactGrid, Lingua Libre, enslaved.org (last read 2026-08-13)",
+      "status": "todo",
+      "category": "fix",
+      "source": "rosetta COMPETITORS"
+    }
+  ],
+  "loops": []
+}
