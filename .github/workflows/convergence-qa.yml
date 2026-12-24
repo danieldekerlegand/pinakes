@@ -21,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          # scripts/env-purge.test.ts sweeps the whole history, tags and main included.
+          fetch-depth: 0
+      - name: Have a local main
+        run: git show-ref --verify --quiet refs/heads/main || git branch main origin/main
       - uses: actions/setup-node@v6
         with:
           node-version: "24"

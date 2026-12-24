@@ -7,6 +7,8 @@ for (const { id, name } of DEFAULT_LAYER_CONFIGS) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`/?view=map&layers=${id}&year=1000`);
+    // A layer that joins two responses can break when the second one lands.
+    await page.waitForLoadState("networkidle");
     await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
     await expect(page.getByText(/^Could not load/)).toHaveCount(0);
@@ -53,6 +55,7 @@ for (const [type, layer, endpoint] of PANELS) {
     const title = record.properties?.name ?? record.properties?.languageName ?? record.hypothesisName ?? record.name ?? record.systemType;
     const panel = page.getByRole("dialog");
     await expect(panel).toContainText(title, { timeout: 20_000 });
+    await page.waitForLoadState("networkidle");
     await expect(panel).not.toContainText(/undefined|NaN|null|\[object/);
     expect(errors).toEqual([]);
   });

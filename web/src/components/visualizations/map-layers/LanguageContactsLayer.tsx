@@ -55,13 +55,11 @@ function getCurvedPositions(
 ): LatLngExpression[] {
   const midLat = (from[0] + to[0]) / 2;
   const midLng = (from[1] + to[1]) / 2;
-  // Offset perpendicular to the line for a curve effect
+  // Bow the line out sideways by 15% of its length.
   const dx = to[1] - from[1];
   const dy = to[0] - from[0];
-  const dist = Math.sqrt(dx * dx + dy * dy);
-  const offset = dist * 0.15;
-  const controlLat = midLat + (dx / dist) * offset;
-  const controlLng = midLng - (dy / dist) * offset;
+  const controlLat = midLat + dx * 0.15;
+  const controlLng = midLng - dy * 0.15;
 
   // Approximate curve with segments
   const points: LatLngExpression[] = [];
