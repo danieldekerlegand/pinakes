@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**20 of 83 items done** — 18 todo · 23 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 20 done. *Updated 2026-12-24 22:22.*
+**20 of 83 items done** — 18 todo · 23 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 20 done. *Updated 2026-12-24 22:23.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="20 of 83 items done">
 
@@ -102,7 +102,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 3 | `fix-data-overview-coverage` | Data Overview says no language has dates or a script<br>*Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it.* · rounds 9 | in-progress | fix | browser survey |
 | 3 | `fix-endangered-share` | Endangered dashboard: 58% leaves out 7,599 languages of unknown status<br>*Done when: the share says how many languages it covers and how many have no recorded status.* · rounds 9 | in-progress | fix | browser survey |
 | 3 | `fix-survey-displays` | Mesopotamia founding dates bunch up, hypotheses map opens on empty sea, profile report prints ids<br>*Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three.* · rounds 6 | in-progress | fix | browser survey |
-| 3 | `fix-ocean-predictions` | Undiscovered-site predictions fall in open ocean on sea crossings<br>*Done when: no predicted site lies in open sea, judged by the published language ranges, and tests hold it.* | in-progress | fix | browser survey |
+| 3 | `fix-ocean-predictions` | Undiscovered-site predictions fall in open ocean on sea crossings<br>*Done when: no predicted site lies in open sea, judged by a 1-degree land grid made from Natural Earth, and tests hold it.* | in-progress | fix | browser survey |
 | 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3<br>*Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan<br>*Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms.* | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client<br>*Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.* | in-progress | replace | rosetta DECISIONS |

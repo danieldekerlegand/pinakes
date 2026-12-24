@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T22:22:11+00:00",
+  "updated": "2026-12-24T22:23:47+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1524,7 +1524,7 @@
       "status": "in-progress",
       "category": "fix",
       "source": "browser survey",
-      "note": "Done when: no predicted site lies in open sea, judged by the published language ranges, and tests hold it."
+      "note": "Done when: no predicted site lies in open sea, judged by a 1-degree land grid made from Natural Earth, and tests hold it."
     },
     {
       "wave": 2,
