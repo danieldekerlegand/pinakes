@@ -140,6 +140,8 @@ REFERENCES: dict[str, str] = {
     "haplogroup_ids": "haplogroup",
     "probable_haplogroups": "haplogroup",
     "related_innovations": "innovation",
+    "diffusion_path": "culture-profile",
+    "competing_hypotheses": "urheimat-hypothesis",
 }
 
 #: `parent_id` names a record of the row's own kind.
@@ -157,6 +159,8 @@ RELATIONS = {
     "parent_language_id": "Parent language",
     "parent_system_id": "Derived from",
     "probable_haplogroups": "Probable haplogroups",
+    "diffusion_path": "Spread through",
+    "competing_hypotheses": "Other proposals",
 }
 #: The links back along those, where the way back means something else.
 WAYS_BACK = {
@@ -166,6 +170,7 @@ WAYS_BACK = {
     "syncretism_links": "Comparable deities",
     "related_traditions": "Related traditions",
     "related_innovations": "Related innovations",
+    "competing_hypotheses": "Other proposals",
     # Both ends of a succession are written down, each on its own side.
     "predecessor_culture_ids": "Followed by",
     "successor_culture_ids": "Came after",
@@ -177,6 +182,15 @@ HEADINGS = {
     "war_name": "War",
     "atu_index": "Aarne-Thompson-Uther index",
     "endangerment_status": "Endangerment",
+    "is_active": "Still in use",
+}
+#: What a cell's code stands for.
+CODES = {
+    "true": "yes",
+    "false": "no",
+    "LTR": "left to right",
+    "RTL": "right to left",
+    "TTB": "top to bottom",
 }
 
 YEARS = {
@@ -312,10 +326,15 @@ def _plain(item: Any) -> str:
     if isinstance(item, dict):
         if "name" in item:
             return str(item["name"])
-        return ", ".join(f"{key}: {_plain(value)}" for key, value in item.items())
+        return ", ".join(
+            f"{_plain(key)}: {_plain(value)}" for key, value in item.items()
+        )
     if isinstance(item, list):
         return ", ".join(_plain(part) for part in item)
-    return str(item)
+    text = str(item)
+    if re.fullmatch(r"[a-z]+(_[a-z]+)+", text):
+        return text.replace("_", " ")
+    return CODES.get(text, text)
 
 
 def _spoken(reference: str) -> str:

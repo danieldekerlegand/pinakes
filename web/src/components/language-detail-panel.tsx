@@ -2,12 +2,11 @@ import { useState, type CSSProperties, type ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { List as VirtualList } from "react-window";
 import { X, Eye, Download, ChevronUp, ChevronDown, BookOpen, FlaskConical } from "lucide-react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useLanguageName } from "@/components/language-names";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { SuggestEditButton } from "@/components/SuggestEditButton";
 import { ShowInGraphButton } from "@/components/graph/ShowInGraphButton";
 import { RelatedEntities } from "@/components/shared/RelatedEntities";
 import { AddToCollectionButton } from "@/components/collections/AddToCollectionButton";
@@ -215,13 +214,6 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                 <span className="text-sm text-muted-foreground">Family:</span>
                 <span className="text-sm text-foreground flex items-center gap-1" data-testid="text-classification">
                   {familyName || 'None recorded'}
-                  <SuggestEditButton
-                    entityType="language"
-                    entityId={languageId}
-                    fieldName="classification"
-                    fieldLabel="Language Family"
-                    currentValue={language.classification || ''}
-                  />
                 </span>
               </div>
               {language.iso639_1 && (
@@ -238,13 +230,6 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                   <Badge className={`${getStatusColor(language.status)} text-xs`} data-testid="badge-status">
                     {language.status}
                   </Badge>
-                  <SuggestEditButton
-                    entityType="language"
-                    entityId={languageId}
-                    fieldName="status"
-                    fieldLabel="Language Status"
-                    currentValue={language.status || ''}
-                  />
                 </span>
               </div>
             </div>
@@ -258,13 +243,6 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                 <span className="text-sm text-muted-foreground">Region:</span>
                 <span className="text-sm text-foreground flex items-center gap-1" data-testid="text-region">
                   {language.region || 'Unknown'}
-                  <SuggestEditButton
-                    entityType="language"
-                    entityId={languageId}
-                    fieldName="region"
-                    fieldLabel="Region"
-                    currentValue={language.region || ''}
-                  />
                 </span>
               </div>
               {language.countries && language.countries.length > 0 && (
@@ -508,7 +486,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
             }}
           />
 
-          {/* Contributor Attribution */}
+          <p className="text-sm text-muted-foreground">Something wrong here? <Link href={`/contribute?record=language:${encodeURIComponent(languageId)}`} className="text-primary underline underline-offset-2">Correct it</Link></p>
           <ContributorAttribution entityType="language" entityId={languageId} />
 
           <VisualizationRecommendations panelType="language-detail" onClose={onClose} />

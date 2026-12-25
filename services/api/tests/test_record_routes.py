@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -153,11 +154,18 @@ def test_every_search_result_has_a_page() -> None:
     assert lost == []
 
 
-def test_every_record_of_the_corpus_can_be_described() -> None:
+def test_every_record_of_the_corpus_can_be_described_in_words() -> None:
     lexicons = repo_root() / "data" / "source" / "lexicons"
     records = record.records(lexicons)
+    code = re.compile(r"true|false|null|LTR|RTL|TTB|cp-.+|[a-z]+(_[a-z]+)+")
+    raw = set()
     for domain, rows in records._rows.items():
         assert rows, f"{domain}: no records"
         for identifier in list(rows)[:300]:
             described = records.describe(domain, identifier)
             assert described and described["name"], (domain, identifier)
+            for fact in described["facts"]:
+                for value in fact["values"]:
+                    if code.fullmatch(value):
+                        raw.add((domain, fact["label"], value))
+    assert raw == set()
