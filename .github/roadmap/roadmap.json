@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T10:24:43+00:00",
+  "updated": "2026-12-25T10:43:21+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -856,6 +856,13 @@
           "blockers": 0,
           "majors": 4,
           "note": "Blind judges: map 7.5 against 2.5 and 3. Majors: overlapping dots without a colour key in view, floating controls cover much of the phone map, no names on territories and routes, the events panel covers East Asia."
+        },
+        {
+          "at": "2026-12-25T10:37:46+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Blind judge preferred the new map (7.5 against 2). See it on the atlas opens the whole map without finding the record; the key ignores the year."
         }
       ]
     },
@@ -867,7 +874,16 @@
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Done when: every kind of record that search, a link or an address can name has a page; it gives the name, years, place or areas, all recorded facts and the records on both ends of every link; each claim with its own source (record, area, lineage) shows source, confidence and licence tier, and says when one is missing; nothing is filled in; it fits 1440, 1100 and 390 wide in light and dark and passes axe, held by browser tests; blind judges give it at least 9."
+      "note": "Done when: every kind of record that search, a link or an address can name has a page; it gives the name, years, place or areas, all recorded facts and the records on both ends of every link; each claim with its own source (record, area, lineage) shows source, confidence and licence tier, and says when one is missing; nothing is filled in; it fits 1440, 1100 and 390 wide in light and dark and passes axe, held by browser tests; blind judges give it at least 9.",
+      "rounds": [
+        {
+          "at": "2026-12-25T10:37:46+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Blind judge preferred the new page (7 against 2). No search on record pages; the atlas link does not find the record; extinct things fade to today."
+        }
+      ]
     },
     {
       "id": "ui-viz-states",
@@ -2303,7 +2319,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "ui-atlas-home, 2026-12-25",
-      "note": "Done when: every search result opens a page of its own, held by a test over the whole corpus."
+      "note": "Done when: every search result opens a page of its own, held by a test over the whole corpus.",
+      "rounds": [
+        {
+          "at": "2026-12-25T10:37:46+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 1,
+          "note": "Results that come from the graph open no page, and show engine words such as Quarantine."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -2321,7 +2346,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Done when: a story opens on a map that follows it, with every place it names, at 390 and 1440. Built and pushed, not yet judged."
+      "note": "Done when: a story opens on a map that follows it, with every place it names, at 390 and 1440. Built and pushed, not yet judged.",
+      "rounds": [
+        {
+          "at": "2026-12-25T10:37:46+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Blind judge preferred the new stories (7.5 and 8 against 3 and 5). The Pacific route runs the wrong way round, Next is below the fold on a phone, the step is not in the address."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -2399,7 +2433,7 @@
       "wave": 4,
       "id": "fix-hypotheses-common-trait",
       "title": "Hypotheses call everyday traits rare: 'voice' shared by seven music traditions scores 75% as a sign of common ancestry",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found on /hypotheses",
       "note": "Done when: no lead rests on a record's own category, one shared trait never scores above a weak lead however many carry it, and the text claims no common ancestor.",
@@ -2438,8 +2472,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Both leads hold; minors: the wording test is narrow."
+        },
+        {
+          "at": "2026-12-25T10:43:20+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Independent critic, second consecutive pass, mutations run; minors only"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T10:43:20+00:00"
     },
     {
       "wave": 1,
@@ -2463,7 +2505,7 @@
       "wave": 1,
       "id": "fix-canonical-etymology-edges",
       "title": "The canonical export writes word origins backwards: 1,916 edges say Latin is derived from French",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic, 25 Dec",
       "note": "Done when: all four relationship tables export from the younger or taking side to the older or giving one (French is derived from Latin), in both the TypeScript exporter and the service's reader; calques, whose rows run both ways, export no direction; the Wikibase worked example matches; tests on the real corpus fail if any table is turned round. Found: all four tables were reversed, not only word origins. The lugh repository's copies need a re-export (outside this session's reach).",
@@ -2488,14 +2530,22 @@
           "blockers": 0,
           "majors": 0,
           "note": "Every edge checked on the real corpus, all 21 authored types survive; minors: three readers do not know the canonical names."
+        },
+        {
+          "at": "2026-12-25T10:43:20+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Independent critic, second consecutive pass, mutations run; minors only"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T10:43:20+00:00"
     },
     {
       "wave": 4,
       "id": "fix-anomalies-category",
       "title": "/api/anomalies rests 36 of its 50 leads on a record's own category, and still offers deep shared ancestry",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic, 25 Dec",
       "note": "Done when: no lead from the corpus rests on, or is scored up by, what a record is filed as; no text offers an ancestor as an explanation; both held by tests on the real corpus.",
@@ -2520,8 +2570,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Removing categories changes nothing; minor: wording test is narrow, and few is said of a trait 7 of 20 share."
+        },
+        {
+          "at": "2026-12-25T10:43:20+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Independent critic, second consecutive pass, mutations run; minors only"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T10:43:21+00:00"
     },
     {
       "wave": 1,
@@ -2565,6 +2623,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "East Asia matched inside Southeast Asia; a civilization with several boundaries stood at whichever came last; pairs that can never match still answer none."
+        },
+        {
+          "at": "2026-12-25T10:43:21+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "North and South America scored as regions (0.5) though the page says a continent is a quarter"
         }
       ]
     }
