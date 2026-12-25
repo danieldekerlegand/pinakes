@@ -141,6 +141,8 @@ test("a layer that is only on the left shows the left year", async ({ page, requ
   const alive = (year: number) => religions.filter((r: any) =>
     r.coordinates && (r.timeOrigin ?? -Infinity) <= year && year <= (r.timeEnd ?? Infinity)).length;
   expect(alive(-500)).not.toBe(alive(1000));
+  // With nothing on that has a right side, a comparison turns the civilizations on: they are not what is counted
+  await page.route("**/api/map/civilizations*", (route) => route.fulfill({ json: { type: "FeatureCollection", features: [] } }));
   await page.goto("/?view=map&layers=religions&year=1000");
   await expect(shapes(page, "overlay")).toHaveCount(alive(1000), { timeout: 20_000 });
   await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();

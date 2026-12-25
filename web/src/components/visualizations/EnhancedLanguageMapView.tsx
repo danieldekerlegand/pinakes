@@ -195,36 +195,47 @@ function PopupsGiveWay({ drawerOpen }: { drawerOpen: boolean }) {
   return null;
 }
 
-/** Leaflet only notices a window that changes size, not a sidebar that closes. */
-/** A popup that grows once its content has loaded is brought back into view, as it was when it opened. */
+/**
+ * A popup is brought into view when it opens, and again if what it holds makes it grow. Leaflet would do so on
+ * every redraw instead, and as each pan redraws the page, the map would never come to rest.
+ */
 function PopupsStayInView() {
   const map = useMap();
   useEffect(() => {
     let observer: ResizeObserver | undefined;
+    const forget = () => observer?.disconnect();
     const watch = ({ popup }: L.PopupEvent) => {
       const el = popup.getElement();
       if (!el) return;
-      const measure = () => `${el.offsetWidth} ${el.offsetHeight}`;
+      popup.options.autoPan = false;
+      const [left, top] = popup.options.autoPanPaddingTopLeft as [number, number];
+      const [right, bottom] = popup.options.autoPanPaddingBottomRight as [number, number];
       let size = '';
+      forget();
       observer = new ResizeObserver(() => {
-        if (!popup.isOpen() || measure() === size) return;
         popup.update();
-        size = measure();
-        // The pan that starts is cut short: its successor would be skipped, and one still running undoes the one below
+        const now = `${el.offsetWidth} ${el.offsetHeight}`;
+        if (!popup.isOpen() || now === size) return;
+        size = now;
         map.stop();
         const [box, frame] = [el.getBoundingClientRect(), map.getContainer().getBoundingClientRect()];
-        const over = (low: number, high: number) => (low < 0 ? low - 8 : high > 0 ? high + 8 : 0);
-        map.panBy([over(box.left - frame.left, box.right - frame.right), over(box.top - frame.top, 0)], { animate: false });
+        // Where it cannot have room on both sides, it has it on the left and at the top
+        const over = (before: number, after: number) => (before - Math.max(0, after) < 0 ? before : Math.max(0, after));
+        const by: [number, number] = [
+          Math.round(over(box.left - frame.left - left, box.right - frame.right + right)),
+          Math.round(over(box.top - frame.top - top, box.bottom - frame.bottom + bottom)),
+        ];
+        if (by[0] || by[1]) map.panBy(by);
       });
       observer.observe(el);
     };
-    const forget = () => observer?.disconnect();
     map.on('popupopen', watch).on('popupclose', forget);
     return () => { forget(); map.off('popupopen', watch).off('popupclose', forget); };
   }, [map]);
   return null;
 }
 
+/** Leaflet only notices a window that changes size, not a sidebar that closes. */
 function MapSizeTracker() {
   const map = useMap();
   useEffect(() => {

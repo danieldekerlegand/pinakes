@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T09:44:53+00:00",
+  "updated": "2026-12-25T10:01:19+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1193,6 +1193,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "The measuring panel hides the zoom buttons at 1440 and 1100; the shortcuts panel and some popovers cover other controls while open; the test never opens them."
+        },
+        {
+          "at": "2026-12-25T10:01:19+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Key lies under the top bar on a phone, and is pushed off the map by a measuring tool; the import panel covers others. Dismissable popovers are not a fault."
         }
       ]
     },
@@ -1232,6 +1239,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Drawer and popup never stay open together on 25 layers. At 390 the route popup runs off the right edge."
+        },
+        {
+          "at": "2026-12-25T10:01:19+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "27 popups at all widths, all inside the window, never beside the drawer. Minors: sea-crossing dots open nothing; small close button."
         }
       ]
     },
@@ -1629,6 +1643,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Nothing leaves its card or the window at any width; minor: the choice sentence wraps awkwardly at 390."
+        },
+        {
+          "at": "2026-12-25T10:01:19+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 90 questions fit at every width. Minors: the choice sentence breaks badly at 390; numbers without separators."
         }
       ]
     },
@@ -2085,6 +2106,13 @@
           "blockers": 1,
           "majors": 1,
           "note": "The timeline passes. In the network, branch names print over language names on opening a branch, and no browser test looks for it."
+        },
+        {
+          "at": "2026-12-25T10:01:19+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No overlap in the timeline or in 720 measurements of the network. Minors: branch names under the zoom buttons at 390; tiny rim names."
         }
       ]
     },
@@ -2492,6 +2520,14 @@
       "category": "fix",
       "source": "critic, round 2 of fix-canonical-etymology-edges",
       "note": "The rows live in Wikibase, so this waits on op-wikibase-ops. lc-037 describes influence both ways and may need two rows. Done when: each row's giver matches its own description, and aceite answers Arabic alone."
+    },
+    {
+      "wave": 2,
+      "id": "fix-correlation-false-none",
+      "title": "The correlation screen says no languages and civilizations overlap in time, because languages are never compared by date",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic, round 5 of ui-correlation-narrow"
     }
   ],
   "loops": [
