@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T06:35:09+00:00",
+  "updated": "2026-12-25T06:46:38+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -799,7 +799,24 @@
       "source": "backlog scan 2026-12-23",
       "note": "Done when: colours, type and spacing come from one set of tokens (web/src/index.css) that both themes define; no page names a grey or a dark variant of its own (web/src/tokens.test.ts); every text token is AA on every ground; every route follows the reader's theme (e2e/theme.spec.ts); headings in Source Serif 4 and text in Source Sans 3, both self-hosted; one header style; full gate and browser suite green; blind judges give every screen at least 9 with no blocker or major.",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "shots": [
+        {
+          "before": ".github/roadmap/shots/ui-design-system/timeline-before.jpg",
+          "after": ".github/roadmap/shots/ui-design-system/timeline-after.jpg",
+          "caption": "The timeline, 1440 wide, dark",
+          "at": "2026-12-25T06:46:38+00:00"
+        }
+      ],
+      "rounds": [
+        {
+          "at": "2026-12-25T06:46:38+00:00",
+          "score": 6,
+          "blockers": 10,
+          "majors": 60,
+          "note": "Two blind judges, 44 screens, neither told which was new: both chose the new one on every screen (5.8 against 3.7, best 7.5). Blockers: story chips unreadable in light, etymology words cut off and dark on dark, 404 text for programmers, legend wall in Explore panel, explorer, writing, civilization timeline and lineage at 390, blank analyzer results, entity page empty."
+        }
+      ]
     },
     {
       "id": "ui-atlas-home",
@@ -809,16 +826,34 @@
       "source": "PRD (time slider is the most-used control)",
       "target": 9,
       "wave": 5,
-      "note": "Done when: the site opens on the map with real records on it; the year, a play button and a bar of how much is recorded when are in view without a click at 1440, 1100 and 390 wide, and playing moves the map; the map shows at most seven controls until Tools is opened; the menu is five groups by subject; every control does something to the view it stands over (filters offer only values the data has); a search result opens its record or says it has no page. The lab split waits on op-ui-scope."
+      "note": "Done when: the site opens on the map with real records on it; the year, a play button and a bar of how much is recorded when are in view without a click at 1440, 1100 and 390 wide, and playing moves the map; the map shows at most seven controls until Tools is opened; the menu is five groups by subject; every control does something to the view it stands over (filters offer only values the data has); a search result opens its record or says it has no page. The lab split waits on op-ui-scope.",
+      "shots": [
+        {
+          "before": ".github/roadmap/shots/ui-atlas-home/map-before.jpg",
+          "after": ".github/roadmap/shots/ui-atlas-home/map-after.jpg",
+          "caption": "The atlas, 1440 wide",
+          "at": "2026-12-25T06:46:23+00:00"
+        }
+      ],
+      "rounds": [
+        {
+          "at": "2026-12-25T06:46:38+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 4,
+          "note": "Blind judges: map 7.5 against 2.5 and 3. Majors: overlapping dots without a colour key in view, floating controls cover much of the phone map, no names on territories and routes, the events panel covers East Asia."
+        }
+      ]
     },
     {
       "id": "ui-entity-pages",
       "title": "Entity and culture profiles as the centrepiece: sources, confidence, licence tier on every claim",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "note": "Done when: every kind of record that search, a link or an address can name has a page; it gives the name, years, place or areas, all recorded facts and the records on both ends of every link; each claim with its own source (record, area, lineage) shows source, confidence and licence tier, and says when one is missing; nothing is filled in; it fits 1440, 1100 and 390 wide in light and dark and passes axe, held by browser tests; blind judges give it at least 9."
     },
     {
       "id": "ui-viz-states",
@@ -2135,9 +2170,42 @@
       "wave": 5,
       "id": "home-search-pages",
       "title": "Give every kind of search result a page: music traditions, instruments, migration routes, dishes, architectural styles, kinship systems and foodway events have none",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "ui-atlas-home, 2026-12-25"
+      "source": "ui-atlas-home, 2026-12-25",
+      "note": "Done when: every search result opens a page of its own, held by a test over the whole corpus."
+    },
+    {
+      "wave": 5,
+      "id": "ui-one-shell",
+      "title": "One header and way home on every page; three pages called Explore get names that differ",
+      "status": "todo",
+      "category": "feature",
+      "source": "blind judges, 2026-12-25"
+    },
+    {
+      "wave": 5,
+      "id": "ui-story-maps",
+      "title": "Stories: each step beside its map, places and languages by name",
+      "status": "todo",
+      "category": "feature",
+      "source": "blind judges, 2026-12-25"
+    },
+    {
+      "wave": 5,
+      "id": "ui-plain-copy",
+      "title": "No file names, codes, field names or programmer's text on public pages",
+      "status": "todo",
+      "category": "feature",
+      "source": "blind judges, 2026-12-25"
+    },
+    {
+      "wave": 5,
+      "id": "ui-first-look",
+      "title": "Every tool opens with a result to look at: samples, readable defaults, results before settings",
+      "status": "todo",
+      "category": "feature",
+      "source": "blind judges, 2026-12-25"
     }
   ],
   "loops": [
