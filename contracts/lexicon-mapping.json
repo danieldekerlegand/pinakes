@@ -497,7 +497,7 @@
       "file": "etymology-relations.tsv",
       "kind": "edge",
       "node": null,
-      "note": "Rows run from the older or giving side to the younger or taking one, and the canonical types from the younger to the older, so the first endpoint column is the edge's end. Cross-language word relationships; relation_type maps to borrowed-from / cognate-with / derived-from. Edges connect the language nodes; the word forms ride along as properties.",
+      "note": "Rows run from the older or giving side to the younger or taking one, and the canonical types from the younger to the older, so the first endpoint column is the edge's end. Cognates have no older side, and calque rows run both ways and so give no edge. Cross-language word relationships; relation_type maps to borrowed-from / cognate-with / derived-from. Edges connect the language nodes; the word forms ride along as properties.",
       "columns": [
         { "column": "id", "target": "pinakes_id" },
         { "column": "source_word", "property": true },

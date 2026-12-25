@@ -36,6 +36,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  CANONICAL_SCHEMA,
   edgeTypeByName,
   type CanonicalEdgeType,
 } from "@contracts/canonical-schema";
@@ -75,6 +76,8 @@ export const EDGE_TYPE_VALUE_MAPS: Readonly<
   Record<string, Readonly<Record<string, string | null>>>
 > = {
   "cultural-lineages.tsv": {
+    // An edge authored in the app keeps its canonical name; the table's own words follow.
+    ...Object.fromEntries(CANONICAL_SCHEMA.edgeTypes.map(({ name }) => [name, name])),
     "split-from": "split-from",
     "evolved-into": "descended-from",
     "gave-rise-to": "descended-from",

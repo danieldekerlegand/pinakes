@@ -35,6 +35,7 @@ surviving lead a lead:
 from __future__ import annotations
 
 import math
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -46,6 +47,7 @@ from pinakes.analytics.anomaly import (
     CLASSIFYING_FEATURES,
     CultureNode,
     NodeFeature,
+    comparable_total,
     compute_feature_prevalence,
     feature_key,
     feature_rarity,
@@ -315,7 +317,7 @@ def generate_ancestor_hypotheses(
     corroborating co-occurring rare trait. Identical member sets are emitted once.
     """
     considered = list(nodes[:max_nodes])
-    total = len(considered)
+    domains = Counter(node.domain for node in considered)
     prevalence = compute_feature_prevalence(considered)
 
     # feature key -> the nodes carrying it, each counted once.
@@ -329,8 +331,12 @@ def generate_ancestor_hypotheses(
             carriers.setdefault(key, []).append(node)
 
     anchors = [
-        (key, prevalence.get(key, 0), feature_rarity(prevalence.get(key, 0), total))
-        for key in carriers
+        (
+            key,
+            prevalence.get(key, 0),
+            feature_rarity(prevalence.get(key, 0), comparable_total(domains, found)),
+        )
+        for key, found in carriers.items()
     ]
     anchors = [
         anchor
@@ -364,7 +370,9 @@ def generate_ancestor_hypotheses(
             continue
         emitted.add(member_key)
 
-        shared = _traits_shared_by_all(members, prevalence, total, min_rarity)
+        shared = _traits_shared_by_all(
+            members, prevalence, comparable_total(domains, members), min_rarity
+        )
         # The anchor should be among them; guard against an empty evidence set.
         if not shared:
             continue

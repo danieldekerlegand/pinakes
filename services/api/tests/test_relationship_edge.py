@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pinakes.authoring import relationship_edge
-from pinakes.lexicons import canonical_edges
+from pinakes.lexicons import canonical_edges, record
 
 VALID: dict[str, Any] = {
     "sourceId": "sumerian",
@@ -211,14 +211,33 @@ def test_the_vocabulary_is_the_canonical_schema_not_a_local_list() -> None:
     ] == [entry.name for entry in EDGE_TYPES]
 
 
-def test_an_authored_edge_reads_back_from_its_row_the_way_it_was_written() -> None:
-    body = {"sourceId": "french", "targetId": "latin", "relationshipType": "split-from"}
+@pytest.mark.parametrize("kind", sorted(relationship_edge.RELATIONSHIP_TYPE_NAMES))
+def test_an_authored_edge_reads_back_from_its_row_the_way_it_was_written(
+    kind: str, tmp_path: Path
+) -> None:
+    body = {
+        "sourceId": "spanish",
+        "sourceName": "Spanish",
+        "targetId": "latin",
+        "targetName": "Latin",
+        "relationshipType": kind,
+    }
     row = relationship_edge.serialize_relationship_edge(body)
+    assert (row["source_name"], row["target_name"]) == ("Latin", "Spanish")
     [edge] = canonical_edges.extract_edges_from_lexicon(
         "cultural-lineages.tsv", list(row), [[str(cell) for cell in row.values()]]
     ).edges
-    assert (edge.start_id, edge.edge_name, edge.end_id) == (
-        "french",
-        "split-from",
-        "latin",
-    )
+    assert (edge.start_id, edge.edge_name, edge.end_id) == ("spanish", kind, "latin")
+
+    # And so does the page of either record
+    for name, cells in {
+        "languages": [["id", "name"], ["latin", "Latin"], ["spanish", "Spanish"]],
+        "cultural-lineages": [list(row), [str(cell) for cell in row.values()]],
+    }.items():
+        (tmp_path / f"{name}.tsv").write_text(
+            "\n".join("\t".join(line) for line in cells) + "\n", encoding="utf-8"
+        )
+    described = record.records(tmp_path).describe("language", "latin")
+    assert described
+    [step] = described["lineage"]
+    assert (step["subject"]["name"], step["object"]["name"]) == ("Spanish", "Latin")

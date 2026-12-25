@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T09:30:25+00:00",
+  "updated": "2026-12-25T09:44:53+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2349,6 +2349,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Done-when met. Minors: words with only cognates said to originate in their own language; some calque pairs modelled on neither; repeated ancestors in the trace."
+        },
+        {
+          "at": "2026-12-25T09:43:52+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Done-when met; page and API agree on 2,493 of 2,494 words. Minors: an ancestor recorded under two relations shows twice; words with only cognates counted as traced by the API, not by the page."
         }
       ]
     },
@@ -2381,6 +2388,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Done-when met. Minors: 'few other records' when it is none; rarity counted over records whose only feature is a category."
+        },
+        {
+          "at": "2026-12-25T09:43:52+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Done-when met. Minors: no test holds the wording; art records count against traits they cannot list."
         }
       ]
     },
@@ -2417,6 +2431,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Export right in all four tables. Major: the authoring serializer still writes the old direction."
+        },
+        {
+          "at": "2026-12-25T09:43:52+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Export right. Majors: the DBpedia influence writer still writes the old direction; authored types other than split-from do not survive the table's vocabulary."
         }
       ]
     },
@@ -2435,6 +2456,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Category-only records still count in the total, so they raise every score."
+        },
+        {
+          "at": "2026-12-25T09:43:52+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Behaviour right. Major: the disclaimer's wording is not held by a test. Minor: art records count against music traits."
         }
       ]
     },
@@ -2455,6 +2483,15 @@
       "category": "fix",
       "source": "critic, round 1 of fix-canonical-etymology-edges",
       "note": "Rows art-004__art-009 and art-002__art-010 describe the Italian Renaissance but link Islamic Geometric Art and Chinese Landscape Painting. The rows live in Wikibase, so this waits on op-wikibase-ops. Done when: both rows end at a Renaissance tradition, or are withdrawn."
+    },
+    {
+      "wave": 2,
+      "id": "fix-contact-direction",
+      "title": "Three rows name the wrong giver: lc-058 (Russian words in Mongolian), lc-037 (Italian influence on French), er3460 (aceite from oleum, not Arabic)",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic, round 2 of fix-canonical-etymology-edges",
+      "note": "The rows live in Wikibase, so this waits on op-wikibase-ops. lc-037 describes influence both ways and may need two rows. Done when: each row's giver matches its own description, and aceite answers Arabic alone."
     }
   ],
   "loops": [

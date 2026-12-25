@@ -8,6 +8,7 @@ projection that turns three lexicon files into scannable nodes.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -152,15 +153,17 @@ def test_a_category_two_records_were_filed_under_is_no_trait() -> None:
 
 
 def test_no_lead_from_the_corpus_rests_on_a_category_or_claims_an_ancestor() -> None:
-    found = anomaly.detect_anomalies(
+    answer = anomaly.detect_anomalies(
         anomaly.load_nodes(repo_root() / LEXICONS_RELPATH), limit=1000
-    )["anomalies"]
+    )
+    found = answer["anomalies"]
     assert found
+    texts = [answer["disclaimer"], *(lead["hypothesis"] for lead in found)]
+    assert not [text for text in texts if re.search("ancest|descent", text)]
     for lead in found:
         assert not {each["type"] for each in lead["sharedFeatures"]} & (
             anomaly.CLASSIFYING_FEATURES
         )
-        assert "ancest" not in lead["hypothesis"]
 
 
 def test_what_a_record_is_filed_as_changes_nothing() -> None:
@@ -177,6 +180,20 @@ def test_what_a_record_is_filed_as_changes_nothing() -> None:
     assert found["anomalies"] == without["anomalies"]
 
 
+def test_a_trait_is_only_as_rare_as_among_records_of_its_kind() -> None:
+    traditions = [
+        node("a", domain="music", coordinates=IBERIA, features=[feat("scale", "x")]),
+        node("b", domain="music", coordinates=JAVA, features=[feat("scale", "x")]),
+        node("c", domain="music", features=[feat("scale", "y")]),
+    ]
+    paintings = [
+        node(f"p{i}", domain="art", features=[feat("style", str(i))]) for i in range(40)
+    ]
+    alone = anomaly.detect_anomalies(traditions, min_surprise=0)["anomalies"]
+    beside = anomaly.detect_anomalies([*traditions, *paintings], min_surprise=0)
+    assert alone and alone == beside["anomalies"]
+
+
 def test_it_says_no_other_record_only_when_there_is_none() -> None:
     leads = anomaly.detect_anomalies(
         anomaly.load_nodes(repo_root() / LEXICONS_RELPATH), limit=1000
@@ -184,7 +201,6 @@ def test_it_says_no_other_record_only_when_there_is_none() -> None:
     for lead in leads:
         alone = min(each["prevalence"] for each in lead["sharedFeatures"]) == 2
         assert ("No other record here does" in lead["hypothesis"]) is alone
-        assert "descent" not in lead["hypothesis"]
 
 
 def test_a_shared_lineage_group_is_an_expected_similarity() -> None:
@@ -348,7 +364,7 @@ def test_an_all_similar_co_located_corpus_has_no_anomalies() -> None:
 
 
 def write_anomaly_corpus(lexicons: Path) -> None:
-    """Three feature-bearing domains, each with one row that survives projection."""
+    """Two feature-bearing domains, each with a row that lists no trait."""
     (lexicons / "music-traditions.tsv").write_text(
         "id\tname\tregion\tcoordinates\tassociated_language_ids\tinstruments\t"
         "scales\trhythmic_patterns\tsources\n"
@@ -358,6 +374,7 @@ def write_anomaly_corpus(lexicons: Path) -> None:
         "flamenco\tFlamenco\tSouthern Europe\t"
         f"{json.dumps(IBERIA)}\t"
         '["spa"]\t["guitar"]\t["Slendro"]\t[]\t[]\n'
+        "raga\tRaga\tSouth Asia\t\t[]\t[]\t[\"Bhairav\"]\t[]\t[]\n"
         # No traits at all — dropped before it can be half of a pair.
         "silent\tSilent\tEurope\t"
         f"{json.dumps(IBERIA)}\t"
@@ -370,13 +387,9 @@ def write_anomaly_corpus(lexicons: Path) -> None:
         "associated_languages\tkey_features\tnotable_examples\n"
         "batik\tBatik\ttextile\tclassical\t700\t0\t"
         f"{json.dumps(JAVA)}\t\tMajapahit\t"
-        '["jav"]\t["wax resist"]\t["Parang"]\n',
-        encoding="utf-8",
-    )
-    (lexicons / "material-culture.tsv").write_text(
-        "id\tname\tcategory\torigin_date\torigin_coordinates\tspread_data\t"
-        "description\tassociated_languages\tsignificance\n"
-        "beaker\tBell Beaker\tpottery\t-2800\t[37, -5]\t[]\t\tcelt\t\n",
+        '["jav"]\t["wax resist"]\t["Parang"]\n'
+        # Filed under a category, and nothing else: it can share no trait
+        f"plain\tPlain\ttextile\tclassical\t700\t0\t{json.dumps(IBERIA)}\t\t\t[]\t[]\t[]\n",
         encoding="utf-8",
     )
 
@@ -393,6 +406,7 @@ def test_the_projection_drops_rows_that_list_no_trait(
     assert set(by_id) == {
         "music:gamelan",
         "music:flamenco",
+        "music:raga",
         "art:batik",
     }
     assert "music:silent" not in by_id
@@ -417,7 +431,7 @@ def test_the_route_returns_ranked_hypothesis_framed_anomalies(
     payload = unbuilt_client.get("/api/anomalies").json()
 
     assert payload["disclaimer"] == anomaly.DISCLAIMER
-    assert payload["stats"]["nodesConsidered"] == 3
+    assert payload["stats"]["nodesConsidered"] == 4
     top = payload["anomalies"][0]
     assert top["speculative"] is True
     assert top["hypothesis"]
@@ -429,7 +443,7 @@ def test_the_route_filters_by_domain(
 ) -> None:
     write_anomaly_corpus(isolated_data_trees["lexicons"])
     payload = unbuilt_client.get("/api/anomalies?domains=music-tradition").json()
-    assert payload["stats"]["nodesConsidered"] == 2
+    assert payload["stats"]["nodesConsidered"] == 3
     domains = {
         entity["domain"]
         for found in payload["anomalies"]

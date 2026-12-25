@@ -10,15 +10,17 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
 from pinakes_contracts import contracts_dir
 
-from pinakes.analytics import hypothesis
+from pinakes.analytics import anomaly, hypothesis
 from pinakes.analytics.anomaly import CultureNode, NodeFeature
 from pinakes.analytics.hypothesis import Corridor
+from pinakes.paths import LEXICONS_RELPATH, repo_root
 
 # Rough anchors, all more than 2000 km apart pairwise.
 IBERIA = {"lat": 37.0, "lng": -5.0}
@@ -638,3 +640,12 @@ def test_a_site_is_not_predicted_at_sea() -> None:
     assert all(
         hypothesis.is_land(p["center"]["lat"], p["center"]["lng"]) for p in found
     )
+
+
+def test_no_text_the_corpus_gives_rise_to_claims_an_ancestor() -> None:
+    lexicons = repo_root() / LEXICONS_RELPATH
+    leads = hypothesis.generate_ancestor_hypotheses(anomaly.load_nodes(lexicons))
+    assert leads
+    texts = [hypothesis.DISCLAIMER, *(lead["hypothesis"] for lead in leads)]
+    assert not [text for text in texts if re.search("ancest|descent", text)]
+    assert {lead["confidence"] for lead in leads} == {hypothesis.SINGLE_TRAIT_CEILING}

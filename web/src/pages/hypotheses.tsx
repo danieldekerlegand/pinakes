@@ -84,7 +84,7 @@ export default function HypothesesPage() {
 
           <section className="mt-14">
             <h2 className="text-2xl">Apart, and alike</h2>
-            <p className="mt-1 max-w-[65ch] text-muted-foreground">Traditions from different places that share something hardly any other record here lists. Each may have found it alone, or learned it from a neighbour: the records do not say.</p>
+            <p className="mt-1 max-w-[65ch] text-muted-foreground">Traditions from different places that share something no other record here lists. Each may have found it alone, or learned it from a neighbour: the records do not say.</p>
             <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
               {data.ancestorHypotheses.map(({ id, members, sharedTraits, spreadKm }) => (
                 <li key={id} className="border-t py-5" data-testid="shared-trait">

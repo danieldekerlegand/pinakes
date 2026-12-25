@@ -29,7 +29,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
-from pinakes_contracts.canonical_schema import CanonicalEdgeType, edge_type_by_name
+from pinakes_contracts.canonical_schema import (
+    EDGE_TYPES,
+    CanonicalEdgeType,
+    edge_type_by_name,
+)
 from pinakes_contracts.confidence_rubric import confidence_for
 from pinakes_contracts.lexicon_mapping import document as lexicon_mapping_document
 
@@ -50,6 +54,9 @@ UNKNOWN_RETRIEVED_AT: Final = ""
 #: (also skipped, reported as ``unmapped-type``).
 EDGE_TYPE_VALUE_MAPS: Final[dict[str, dict[str, str | None]]] = {
     "cultural-lineages.tsv": {
+        # An edge authored in the app keeps its canonical name; the table's own
+        # words follow.
+        **{each.name: each.name for each in EDGE_TYPES},
         "split-from": "split-from",
         "evolved-into": "descended-from",
         "gave-rise-to": "descended-from",

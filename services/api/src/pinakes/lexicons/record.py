@@ -227,7 +227,8 @@ PROVENANCE = {
     "wikidata_qid",
     "curation_status",
 }
-#: How a lineage reads, from its source to its target. A split is told the other way.
+#: How a lineage reads, from its source to its target. The canonical names, such as
+#: `split-from` and `influenced-by`, are told the other way.
 VERBS = {
     "evolved-into": "became",
     "gave-rise-to": "gave rise to",
@@ -562,7 +563,7 @@ class Records:
             if not any(end["self"] for end in ends):
                 continue
             relation = row["relationship_type"]
-            if relation == "split-from":
+            if relation not in VERBS:
                 ends.reverse()
             found.append(
                 {

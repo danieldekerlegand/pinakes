@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -121,6 +122,14 @@ def compute_feature_prevalence(nodes: Sequence[CultureNode]) -> dict[str, int]:
             seen.add(key)
             prevalence[key] = prevalence.get(key, 0) + 1
     return prevalence
+
+
+def comparable_total(domains: Mapping[str, int], members: Iterable[CultureNode]) -> int:
+    """How many records could list what these share: those of their own kinds.
+
+    A painting lists no scales, so it says nothing about how rare a scale is.
+    """
+    return sum(domains[domain] for domain in {member.domain for member in members})
 
 
 def feature_rarity(prevalence: int, total: int) -> float:
@@ -322,7 +331,7 @@ def detect_anomalies(
     """Scan every comparable pair and return the most surprising anomalies."""
     considered = list(nodes[:max_nodes])
     prevalence = compute_feature_prevalence(considered)
-    total = len(considered)
+    domains = Counter(node.domain for node in considered)
 
     anomalies: list[dict[str, Any]] = []
     pairs_evaluated = 0
@@ -333,7 +342,7 @@ def detect_anomalies(
                 a,
                 b,
                 prevalence,
-                total,
+                comparable_total(domains, (a, b)),
                 min_surprise=min_surprise,
                 near_km=near_km,
                 max_km=max_km,
@@ -353,7 +362,7 @@ def detect_anomalies(
     return {
         "anomalies": anomalies[:limit],
         "stats": {
-            "nodesConsidered": total,
+            "nodesConsidered": len(considered),
             "pairsEvaluated": pairs_evaluated,
             "featuresIndexed": len(prevalence),
         },

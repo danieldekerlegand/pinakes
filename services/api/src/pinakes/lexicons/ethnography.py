@@ -337,13 +337,18 @@ def _trace(
                 or _lower(row.get(near_language)) == current_language.lower()
             )
         ]
-        distinct: dict[tuple[Any, ...], Record] = {}
+        distinct: dict[tuple[str, str], Record] = {}
         for row in matches:
             far = (_lower(row.get(far_word)), _lower(row.get(far_language)))
-            distinct.setdefault((*far, row["relationType"]), row)
+            kept = distinct.setdefault(far, row)
+            if ANCESTOR_RELATIONS.index(
+                row["relationType"]
+            ) < ANCESTOR_RELATIONS.index(kept["relationType"]):
+                distinct[far] = row
         children = [
             walk(row[far_word], row[far_language], row["relationType"])
-            # The corpus repeats some rows; one ancestor is still one ancestor.
+            # The corpus repeats some rows, at times under another relation; one
+            # ancestor is still one ancestor, by the closest relation on record.
             for row in distinct.values()
         ]
         # `lang ?? …` — **nullish**, not truthy. `?language=` reaches here as

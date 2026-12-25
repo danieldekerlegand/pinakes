@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { extractEdgesFromLexicon } from "./lib/canonical-edges";
 import {
   buildInfluenceAdditions,
   pairKey,
@@ -56,8 +57,10 @@ describe("buildInfluenceAdditions", () => {
     );
     expect(built.rows).toHaveLength(1);
     const row = built.rows[0];
-    expect(row.source_id).toBe("buddhism");
-    expect(row.target_id).toBe("hinduism");
+    expect([row.source_id, row.source_name]).toEqual(["hinduism", "Hinduism"]);
+    expect([row.target_id, row.target_name]).toEqual(["buddhism", "Buddhism"]);
+    const [edge] = extractEdgesFromLexicon("cultural-lineages.tsv", Object.keys(row), [Object.values(row)]).edges;
+    expect([edge.startId, edge.edgeName, edge.endId]).toEqual(["buddhism", "influenced-by", "hinduism"]);
     expect(row.relationship_type).toBe("influenced");
     expect(built.report.bothEndpointsResolved).toBe(1);
   });
@@ -94,7 +97,7 @@ describe("buildInfluenceAdditions", () => {
       [record()],
       corpus(
         { Q9581: [BUDDHISM], Q9438: [HINDUISM] },
-        { relatedPairs: new Set([pairKey("buddhism", "hinduism")]) },
+        { relatedPairs: new Set([pairKey("hinduism", "buddhism")]) },
       ),
     );
     expect(built.rows).toEqual([]);
@@ -142,10 +145,10 @@ describe("buildInfluenceAdditions", () => {
       [record()],
       corpus(
         { Q9581: [BUDDHISM], Q9438: [HINDUISM] },
-        { usedIds: new Set(["cl-dbp-buddhism-hinduism"]) },
+        { usedIds: new Set(["cl-dbp-hinduism-buddhism"]) },
       ),
     );
-    expect(built.rows[0].id).toBe("cl-dbp-buddhism-hinduism-2");
+    expect(built.rows[0].id).toBe("cl-dbp-hinduism-buddhism-2");
   });
 });
 
