@@ -7,6 +7,7 @@ test("a draft is approved only once every field has a decision", async ({ page }
     fields: [
       { field: "name", value: "Example", confidence: 0.9, lowConfidence: false },
       { field: "description", value: "A draft", confidence: 0.3, lowConfidence: true },
+      { field: "timePeriodStart", value: -10500, confidence: 0.4, lowConfidence: true },
     ],
   };
   await page.route("**/api/ai-review*", (route) => route.fulfill({ json: { drafts: [draft], total: 1 } }));
@@ -18,14 +19,19 @@ test("a draft is approved only once every field has a decision", async ({ page }
   await page.goto("/ai-review");
   const approve = page.getByTestId("approve-draft");
   await expect(approve).toBeDisabled();
-  await expect(page.getByText("Decide on 2 more fields to approve. Enter your name as reviewer above.")).toBeVisible();
-  await page.getByLabel("Reviewer").fill("curator");
-  await page.getByTestId("field-name").getByRole("button", { name: "Accept" }).click();
+  await expect(page.getByText("Decide on 3 more parts. Give your name above.")).toBeVisible();
+  await page.getByLabel("Your name").fill("curator");
+  await page.getByTestId("field-name").getByText("Keep", { exact: true }).click();
   await expect(approve).toBeDisabled();
-  await page.getByTestId("field-description").getByRole("button", { name: "Reject" }).click();
+  await page.getByTestId("field-description").getByText("Leave out", { exact: true }).click();
+  const began = page.getByTestId("field-timePeriodStart");
+  await expect(began).toContainText("Began");
+  await began.getByText("Change", { exact: true }).click();
+  // Written so that the service reads it back as the same year
+  await expect(began.getByRole("textbox")).toHaveValue("10500 BCE");
   await approve.click();
   await expect.poll(() => sent).toEqual({
     decision: "approved", reviewer: "curator",
-    fields: { name: { decision: "accept" }, description: { decision: "reject" } },
+    fields: { name: { decision: "accept" }, description: { decision: "reject" }, timePeriodStart: { decision: "edit", value: "10500 BCE" } },
   });
 });

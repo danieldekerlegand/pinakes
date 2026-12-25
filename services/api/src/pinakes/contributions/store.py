@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
 from pinakes.collab import verification
+from pinakes.lexicons.record import KINDS
 from pinakes.paths import contributions_dir
 
 #: A contribution record, as it is stored and served. Deliberately a plain dict:
@@ -257,7 +258,9 @@ def validate_contribution(data: Contribution) -> ValidationResult:
 
     if not js_truthy(entity_type):
         errors.append("entityType is required")
-    elif entity_type not in REQUIRED_FIELDS:
+    elif entity_type not in REQUIRED_FIELDS and (
+        action == "add" or entity_type not in KINDS
+    ):
         errors.append(f"Invalid entityType: {entity_type}")
 
     if not js_truthy(action) or action not in ("add", "edit", "flag"):
@@ -277,9 +280,8 @@ def validate_contribution(data: Contribution) -> ValidationResult:
         errors.append("entityData is required and must be an object")
     elif isinstance(entity_type, str) and entity_type in REQUIRED_FIELDS:
         for field in REQUIRED_FIELDS[entity_type]:
-            if action == "flag":
-                continue
-            if not js_truthy(entity_data.get(field)):
+            # A correction carries the one field it is about, not the whole record
+            if action == "add" and not js_truthy(entity_data.get(field)):
                 errors.append(
                     f"entityData.{field} is required for {entity_type}"
                 )

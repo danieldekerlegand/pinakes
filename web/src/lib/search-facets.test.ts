@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toggleFacetValue, buildSearchUrl } from "./search-facets";
+import { toggleFacetValue, buildSearchUrl, describeHit } from "./search-facets";
 
 describe("toggleFacetValue", () => {
   it("adds a value when absent", () => {
@@ -31,5 +31,16 @@ describe("buildSearchUrl", () => {
 
   it("omits empty facet dimensions", () => {
     expect(buildSearchUrl("x", { entityTypes: [] })).toBe("/api/search?q=x");
+  });
+});
+
+describe("describeHit", () => {
+  const about = (id: string, entityType: string, description: string) => describeHit({ id, entityType, description });
+  it("leaves out ids and codes, and reads years and directions", () => {
+    expect(about("lat", "language", "lat")).toBe("");
+    expect(about("lat-classical", "language", "Lingua Latina — lat-classical")).toBe("Lingua Latina");
+    expect(about("ws_001", "writing-system", "alphabet — LTR — Italy")).toBe("Alphabet, written left to right, Italy");
+    expect(about("battle-cannae", "battle", "Second Punic War — -216")).toBe("Second Punic War, 216 BCE");
+    expect(about("cuneiform", "writing-system", " —  — ")).toBe("");
   });
 });

@@ -268,6 +268,9 @@ function RoutePopupContent({
           <span className="font-medium capitalize">{props.direction}</span>
         </div>
 
+        {/* Above the chart, which is loaded late and pushes what is below it out of view */}
+        <Button size="sm" className="w-full" onClick={() => onFeatureClick?.(props.routeId)}>View Details</Button>
+
         {segments && isLand && routeTerrain(segments) !== 'maritime' && (
           <div className="pt-2 border-t">
             <RouteElevationProfile
@@ -328,13 +331,6 @@ function RoutePopupContent({
         )}
       </div>
 
-      <Button
-        size="sm"
-        className="w-full mt-3"
-        onClick={() => onFeatureClick?.(props.routeId)}
-      >
-        View Details
-      </Button>
     </div>
   );
 }

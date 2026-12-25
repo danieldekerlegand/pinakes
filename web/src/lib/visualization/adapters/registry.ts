@@ -58,7 +58,7 @@ export const VISUALIZATIONS: VisualizationDescriptor[] = [
   },
   {
     id: "map-3d",
-    label: "3D Map",
+    label: "3D map",
     required: ["spatial"],
     optional: ["temporal"],
     Component: lazy(() => import("@/components/explorer/visualizations/GenericMap3D")),

@@ -48,3 +48,47 @@ export function buildSearchUrl(query: string, filters: SearchFilters = {}): stri
   if (filters.sources?.length) params.set("sources", filters.sources.join(","));
   return `/api/search?${params.toString()}`;
 }
+
+/** What each kind of record is called, many of them at a time. */
+export const KIND_NAMES: Record<string, string> = {
+  language: "Languages",
+  "language-family": "Language families",
+  word: "Words",
+  "writing-system": "Writing systems",
+  civilization: "Civilizations",
+  "archaeological-site": "Archaeological sites",
+  "archaeological-culture": "Archaeological cultures",
+  settlement: "Settlements",
+  battle: "Battles",
+  "migration-route": "Migrations",
+  "trade-route": "Trade routes",
+  "trade-good": "Trade goods",
+  religion: "Religions",
+  deity: "Deities",
+  cuisine: "Cuisines",
+  "cuisine-item": "Dishes",
+  "foodway-event": "Travels of a food",
+  "music-tradition": "Music",
+  "musical-instrument": "Instruments",
+  "dance-tradition": "Dances",
+  "art-tradition": "Art",
+  "architectural-style": "Architecture",
+  "kinship-system": "Kinship systems",
+  "culture-profile": "Cultures",
+  "urheimat-hypothesis": "Homeland theories",
+};
+export const kindName = (type: string) =>
+  KIND_NAMES[type] ?? type.replace(/[-_]/g, " ").replace(/^./, (first) => first.toUpperCase());
+
+const DIRECTIONS: Record<string, string> = { LTR: "written left to right", RTL: "written right to left", TTB: "written top to bottom" };
+
+/** The service's note on a hit, without the ids and codes in it. */
+export function describeHit({ id, description, entityType }: { id: string; description?: string | null; entityType: string }): string {
+  return (description ?? "")
+    .split(" — ")
+    .map((part) => part.trim())
+    .filter((part) => part && part !== id && part.toLowerCase() !== entityType.replace(/-/g, " "))
+    .map((part) => DIRECTIONS[part] ?? part.replace(/^-(\d+)$/, "$1 BCE"))
+    .join(", ")
+    .replace(/^./, (first) => first.toUpperCase());
+}

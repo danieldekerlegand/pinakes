@@ -7,7 +7,7 @@ const ROUTES = [
   "/", "/?view=map-3d&layers=civilizations&year=100", "/?view=tree", "/?view=network", "/?view=timeline",
   ...PANELS.map((panel) => `/?panel=${panel}`),
   "/explore", "/embed", "/stories", "/quiz", "/scraper", "/civilization-timeline", "/mesopotamia", "/culture-profile/cp-roman/report",
-  "/entity/language/eng", "/advanced-tools", "/collections", "/ai-review", "/ancestry", "/hypotheses", "/ar-history", "/immersive",
+  "/entity/language/eng", "/advanced-tools", "/collections", "/ai-review", "/ancestry", "/hypotheses", "/around", "/contribute", "/immersive",
   "/endangered-languages", "/living-dataset", "/no-such-page",
 ];
 

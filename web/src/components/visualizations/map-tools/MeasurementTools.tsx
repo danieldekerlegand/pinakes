@@ -140,7 +140,7 @@ interface MeasurementPanelProps {
 const MODE_BUTTONS: { mode: MeasurementMode; icon: React.ReactNode; label: string }[] = [
   { mode: 'distance', icon: <Ruler className="w-4 h-4" />, label: 'Distance' },
   { mode: 'area', icon: <PenTool className="w-4 h-4" />, label: 'Area' },
-  { mode: 'isochrone', icon: <Navigation className="w-4 h-4" />, label: 'Isochrone' },
+  { mode: 'isochrone', icon: <Navigation className="w-4 h-4" />, label: 'Travel time' },
 ];
 
 export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
@@ -251,22 +251,22 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
       )}
 
       {state.mode === 'area' && state.areaResult && state.areaResult.area > 0 && (
-        <div className="bg-purple-50 rounded p-2 mb-2">
-          <div className="text-sm font-semibold text-purple-900">
+        <div className="bg-accent rounded p-2 mb-2">
+          <div className="text-sm font-semibold text-foreground">
             Area: {formatArea(state.areaResult.area)}
           </div>
-          <div className="text-xs text-purple-700 mt-1">
+          <div className="text-xs text-muted-foreground mt-1">
             {state.areaResult.areaSqMiles.toFixed(1)} sq mi · Perimeter: {formatDistance(state.areaResult.perimeter, 'km')}
           </div>
         </div>
       )}
 
       {state.mode === 'isochrone' && state.isochroneResult && (
-        <div className="bg-amber-50 rounded p-2 mb-2">
-          <div className="text-sm font-semibold text-amber-900">
-            Travel Isochrones
+        <div className="bg-accent rounded p-2 mb-2">
+          <div className="text-sm font-semibold text-foreground">
+            How far in that time
           </div>
-          <div className="text-xs text-amber-700 mt-1 space-y-0.5">
+          <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
             {state.isochroneResult.rings.map((ring) => (
               <div key={ring.hours}>
                 {formatTravelTime(ring.hours)}: {formatDistance(ring.radiusKm, 'km')} radius

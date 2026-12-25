@@ -186,7 +186,7 @@ describe('TopographicMapView types and helpers', () => {
 
 describe('ViewMode integration', () => {
   it('map-3d is a valid view mode', () => {
-    const validModes = ['tree', 'network', 'timeline', 'map', 'map-3d', 'explorer', 'lineage', 'contribute'];
+    const validModes = ['tree', 'network', 'timeline', 'map', 'map-3d', 'explorer', 'lineage'];
     expect(validModes).toContain('map-3d');
   });
 });

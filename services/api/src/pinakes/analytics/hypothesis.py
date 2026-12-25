@@ -4,7 +4,7 @@ Two families of *generated, explicitly-speculative* research leads over the
 cross-domain corpus:
 
 * **shared-trait leads** — clusters of three-or-more distant, unrelated cultures
-  carrying a trait that no other record here has. Their ``kind`` and ids still say
+  carrying a trait that no other record here lists. Their ``kind`` and ids still say
   "ancestor", which clients read; no text claims one. This is the n-way generalization
   of the pairwise anomaly in :mod:`pinakes.analytics.anomaly`, and it reuses that
   module's rarity primitives rather than restating them: ``feature_key``,
@@ -43,6 +43,7 @@ from typing import Any
 
 from pinakes.analytics import tsv
 from pinakes.analytics.anomaly import (
+    CLASSIFYING_FEATURES,
     CultureNode,
     NodeFeature,
     compute_feature_prevalence,
@@ -81,9 +82,6 @@ DEFAULT_MAX_SITE_PREDICTIONS = 25
 #: dropped for having no distance to measure.
 NO_KNOWN_SITE_GAP_KM = 3000
 
-#: Features that say which kind of thing a record is. Two potteries are both
-#: pottery because they were filed as such, so sharing one is evidence of nothing.
-CLASSIFYING_FEATURES = frozenset({"art-category", "material-category"})
 #: The most support one shared trait can give, however many records carry it:
 #: more carriers make it a more ordinary trait, not a stronger lead.
 SINGLE_TRAIT_CEILING = 0.3
@@ -244,9 +242,9 @@ def _ancestor_prose(
         else ""
     )
     return (
-        f"{name_list} all have {traits}{more}{distance}. Few other records here "
-        "have it, which may only show how few records there are. Whether they have "
-        "it by contact, by descent or by chance is not known: a lead, not a finding."
+        f"{name_list} all list {traits}{more}{distance}. Few other records here "
+        "do, which may only show how few records there are. Whether they share it "
+        "by contact, by descent or by chance is not known: a lead, not a finding."
     )
 
 

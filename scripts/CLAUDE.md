@@ -14,7 +14,7 @@ them (`coverage-report.ts`, `corpus-tier-report.ts`, `export-for-engine.ts`).
 time.** `pinakes.analytics.quality` answers `/api/data-quality`;
 `pinakes.lexicons.canonical_edges` backs `/api/relationships/*`. What holds them together
 is the committed artifacts they both reproduce — `docs/reference/coverage-report.json`,
-`docs/reference/corpus-tier-report.json`, and the `17,532 canonical edges / 1,531 skips` counts —
+`docs/reference/corpus-tier-report.json`, and the `17,508 canonical edges / 1,555 skips` counts —
 asserted on this side by `lib/*.test.ts` and on that side by
 `services/api/tests/test_{data_quality,canonical_edges}.py`. **If you change a rule in one,
 change it in the other and re-run both**; a silent divergence here shows up as a report

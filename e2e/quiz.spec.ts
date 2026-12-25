@@ -44,11 +44,8 @@ async function realLanguageNames(request: APIRequestContext): Promise<Set<string
   return new Set(items.map((l) => String(l.name)));
 }
 
-/** Pick a value in one of the setup screen's three Radix comboboxes. */
-async function choose(page: Page, picker: string, option: string): Promise<void> {
-  await page.getByRole("combobox", { name: picker }).click();
-  await page.getByRole("option", { name: option, exact: true }).click();
-}
+const pick = (page: Page, option: string) => page.getByRole("radio", { name: option, exact: true }).check({ force: true });
+const start = (page: Page) => page.getByRole("button", { name: "Start the quiz" }).click();
 
 test.describe("quiz & learning mode", () => {
   test("a families quiz asks about real corpus languages and families", async ({
@@ -61,16 +58,16 @@ test.describe("quiz & learning mode", () => {
     ]);
 
     await page.goto("/quiz");
-    await expect(page.getByRole("heading", { name: "Quiz & Learning Mode" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Test yourself" })).toBeVisible();
 
-    await choose(page, "Category", "Language Families");
-    await choose(page, "Difficulty", "Easy");
-    await choose(page, "Number of Questions", `${QUESTION_COUNT} Questions`);
-    await page.getByRole("button", { name: "Start Quiz" }).click();
+    await pick(page, "Language families");
+    await pick(page, "Easy");
+    await pick(page, String(QUESTION_COUNT));
+    await start(page);
 
     await expect(page.getByText(`Question 1 of ${QUESTION_COUNT}`)).toBeVisible();
 
-    const heading = page.getByRole("heading", { level: 2 });
+    const heading = page.getByRole("heading", { level: 1 });
     const questionText = (await heading.textContent()) ?? "";
     // `language_family_question`'s template. The name in the slot has to be a
     // language the corpus actually serves — that is the "real data" claim.
@@ -86,10 +83,7 @@ test.describe("quiz & learning mode", () => {
     const count = await options.count();
     expect(count, "a multiple-choice question offers options").toBeGreaterThan(1);
     for (let i = 0; i < count; i += 1) {
-      // The button reads "<letter><family>"; the letter is a styled prefix span.
-      const name = ((await options.nth(i).textContent()) ?? "")
-        .replace(/^[A-Z]/, "")
-        .trim();
+      const name = ((await options.nth(i).textContent()) ?? "").trim();
       expect(familyNames.has(name), `"${name}" should be a real family`).toBeTruthy();
     }
   });
@@ -112,24 +106,27 @@ test.describe("quiz & learning mode", () => {
     });
 
     await page.goto("/quiz");
-    await choose(page, "Category", "Language Families");
-    await choose(page, "Number of Questions", `${QUESTION_COUNT} Questions`);
-    await page.getByRole("button", { name: "Start Quiz" }).click();
+    await pick(page, "Language families");
+    await pick(page, String(QUESTION_COUNT));
+    await start(page);
 
     for (let i = 1; i <= QUESTION_COUNT; i += 1) {
       await expect(page.getByText(`Question ${i} of ${QUESTION_COUNT}`)).toBeVisible();
       // Always answer "A": the score is whatever it is — the assertion below
       // reads it back off the results screen rather than assuming a value.
       await page.getByTestId("quiz-option-0").click();
-      await page.getByRole("button", { name: "Submit Answer" }).click();
+      await page.getByRole("button", { name: "Check my answer" }).click();
+      // The answer stays up until the visitor has read it
+      await expect(page.getByText(/ belongs to the .+ family\./)).toBeVisible();
+      await page.getByRole("button", { name: i === QUESTION_COUNT ? "See how you did" : "Next question" }).click();
     }
 
     // Results screen: "<correct> / <total>", where total is what we played.
-    const score = page.getByRole("heading", { level: 2 }).first();
+    const score = page.getByRole("heading", { level: 1 }).first();
     await expect(score).toHaveText(new RegExp(`^\\d+ / ${QUESTION_COUNT}$`));
     const scoreText = ((await score.textContent()) ?? "").trim();
 
-    await page.getByRole("button", { name: "Share result" }).click();
+    await page.getByRole("button", { name: "Share the score" }).click();
     await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
     const shared = await page.evaluate(
       () => (window as unknown as { __copied?: string }).__copied,
@@ -139,9 +136,9 @@ test.describe("quiz & learning mode", () => {
     // The read-only share view decodes the token — no server lookup — and must
     // report the same score under the same category label.
     await page.goto(shared!);
-    await expect(page.getByText("Shared quiz result")).toBeVisible();
+    await expect(page.getByText("Someone shared their score with you")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(scoreText);
-    await expect(page.getByText("Language Families", { exact: true })).toBeVisible();
+    await expect(page.getByText("Language families", { exact: true })).toBeVisible();
   });
 
   test("a mixed draw renders every question type the corpus generates", async ({
@@ -158,16 +155,35 @@ test.describe("quiz & learning mode", () => {
     expect(questions.length, "mixed should draw questions").toBeGreaterThan(0);
 
     await page.goto("/quiz");
-    await choose(page, "Number of Questions", "20 Questions");
-    await page.getByRole("button", { name: "Start Quiz" }).click();
+    await pick(page, "20");
+    await start(page);
 
-    // Whatever type came up first, its card renders with a non-empty prompt and
-    // the category/difficulty/type badges — the page must not blank out on the
-    // drag-sort or map-click branches.
-    await expect(page.getByText("Question 1 of 20")).toBeVisible();
-    const prompt = page.getByRole("heading", { level: 2 });
-    await expect(prompt).toBeVisible();
-    expect(((await prompt.textContent()) ?? "").trim().length).toBeGreaterThan(0);
+    // Answer all twenty, whatever kind each is: the three kinds share one way through
+    const kinds = new Set<string>();
+    for (let i = 1; i <= 20; i += 1) {
+      await expect(page.getByText(`Question ${i} of 20`)).toBeVisible();
+      const map = page.getByTestId("quiz-map");
+      const option = page.getByTestId("quiz-option-1");
+      if (await map.count()) {
+        kinds.add("map");
+        await map.press("ArrowRight");
+        await expect(page.getByTestId("quiz-guess")).toBeVisible();
+        await map.click({ position: { x: 100, y: 60 } });
+      } else if (await option.count()) {
+        kinds.add("options");
+        await option.click();
+      } else {
+        kinds.add("order");
+        const first = page.getByRole("listitem").first();
+        const name = await first.locator("span").nth(1).textContent();
+        await first.getByRole("button", { name: /down$/ }).click();
+        await expect(page.getByRole("listitem").nth(1)).toContainText(name!);
+      }
+      await page.getByRole("button", { name: "Check my answer" }).click();
+      await page.getByRole("button", { name: /^(Next question|See how you did)$/ }).click();
+    }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^\d+ \/ 20$/);
+    expect(kinds.size).toBeGreaterThan(1);
   });
 
   test("the category picker only offers categories the service admits", async ({
@@ -179,8 +195,7 @@ test.describe("quiz & learning mode", () => {
     // rejects with a 400 by design, so choosing either dead-ended the user on
     // "No questions could be generated for this category".
     await page.goto("/quiz");
-    await page.getByRole("combobox", { name: "Category" }).click();
-    const offered = await page.getByRole("option").allTextContents();
+    const offered = await page.getByRole("group", { name: "About" }).locator("label").allTextContents();
     expect(offered.length).toBeGreaterThan(1);
 
     for (const label of offered) {
@@ -195,12 +210,12 @@ test.describe("quiz & learning mode", () => {
   });
 });
 
-/** Picker label → the `category` value the page sends. Mirrors quiz.tsx. */
+/** Picker label → the `category` value the page sends. Mirrors `TOPICS`. */
 const CATEGORY_PARAM: Record<string, string> = {
-  "Mixed (All Categories)": "mixed",
-  "Language Families": "families",
-  Languages: "languages",
-  Grammar: "grammar",
-  "Writing Systems": "writing_systems",
-  Geography: "geography",
+  "A bit of everything": "mixed",
+  Places: "geography",
+  "Language families": "families",
+  Speakers: "languages",
+  "Word order": "grammar",
+  Scripts: "writing_systems",
 };

@@ -39,14 +39,13 @@ interface Recommendation {
 const ICON_CLASS = "h-3.5 w-3.5";
 
 const ALL_RECOMMENDATIONS: Record<ViewMode, Omit<Recommendation, "reason">> = {
-  tree: { view: "tree", label: "Family Tree", icon: <TreePine className={ICON_CLASS} /> },
+  tree: { view: "tree", label: "Family tree", icon: <TreePine className={ICON_CLASS} /> },
   network: { view: "network", label: "Network", icon: <Network className={ICON_CLASS} /> },
   timeline: { view: "timeline", label: "Timeline", icon: <Clock className={ICON_CLASS} /> },
   map: { view: "map", label: "Map", icon: <Map className={ICON_CLASS} /> },
-  "map-3d": { view: "map-3d", label: "3D Map", icon: <Mountain className={ICON_CLASS} /> },
+  "map-3d": { view: "map-3d", label: "3D map", icon: <Mountain className={ICON_CLASS} /> },
   explorer: { view: "explorer", label: "Connections", icon: <Combine className={ICON_CLASS} /> },
   lineage: { view: "lineage", label: "Lineage", icon: <GitBranch className={ICON_CLASS} /> },
-  contribute: { view: "contribute", label: "Contribute", icon: <BarChart3 className={ICON_CLASS} /> },
 };
 
 function buildRec(view: ViewMode, reason: string): Recommendation {

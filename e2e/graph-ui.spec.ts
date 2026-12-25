@@ -238,15 +238,15 @@ test.describe("graph UI degrades gracefully when the shared graph is down", () =
     await page.screenshot({ path: `${SHOTS}/down-showingraph-gate.png` });
   });
 
-  test("the research console gate is disabled with a tooltip", async ({
+  test("the research console says why a query cannot run", async ({
     page,
   }) => {
     await page.goto("/advanced-tools");
     await expect(page.getByTestId("advanced-tools-page")).toBeVisible();
-    const gate = page.getByTestId("graph-feature-gate-disabled").first();
-    await expect(gate).toBeVisible();
-    await gate.hover();
-    await expect(page.getByText(/offline|unavailable/i).first()).toBeVisible();
+    await page.route("**/api/graph/status", (route) => route.fulfill({ json: { available: false, neo4j: false, sidecar: false } }));
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Run it" })).toBeDisabled();
+    await expect(page.getByText(/offline/)).toBeVisible();
   });
 
   test("the explorer graph adapter shows its error state", async ({ page }) => {
@@ -266,7 +266,7 @@ test.describe("graph UI degrades gracefully when the shared graph is down", () =
     await input.fill("Mandarin");
     // The server merges graph hits only when the graph is up; with it down the
     // dialog resolves with no "Graph"-sourced results and no crash.
-    await expect(page.getByText(/Searching|No results|item/i).first())
+    await expect(page.getByRole("option").or(page.getByText(/Nothing on record/)).first())
       .toBeVisible()
       .catch(() => {});
     await expect(page.getByText("Graph", { exact: true })).toHaveCount(0);
@@ -325,7 +325,7 @@ test.describe("graph UI renders against a (mocked) live shared graph", () => {
     await page.goto("/");
     const input = await openSearch(page);
     await input.fill("mandarin");
-    // The graph-sourced hit is tagged with the purple "Graph" source badge and
+    // The graph-sourced hit is tagged with "Graph" and
     // carries its provenance (source id) inline.
     await expect(page.getByText("Graph", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("culture-scrape").first()).toBeVisible();
@@ -446,10 +446,10 @@ test.describe("graph UI renders REAL data from the populated graph", () => {
     const input = await openSearch(page);
     await input.fill(FEDERATED_QUERY);
 
-    // Both halves render: the purple "Graph" pill on the graph hit, the "Local"
-    // pill on the corpus rows, and the graph hit under its real display name.
+    // Both halves render: "Graph" on the graph hit, rows without it from
+    // the corpus, and the graph hit under its real display name.
     await expect(page.getByText("Graph", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("Local", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("option").filter({ hasNotText: "Graph" }).first()).toBeVisible();
     await expect(
       page.getByRole("option", { name: new RegExp(graphHit!.displayName) }).first(),
     ).toBeVisible();
@@ -460,9 +460,7 @@ test.describe("graph UI renders REAL data from the populated graph", () => {
   test("the research console's graph run control is live", async ({ page }) => {
     await page.goto("/advanced-tools");
     await expect(page.getByTestId("advanced-tools-page")).toBeVisible();
-    // With the graph up the gate passes its child through: the Run button is
-    // enabled rather than wrapped in the disabled affordance.
-    const runButton = page.getByTestId("console-run-datalog");
+    const runButton = page.getByRole("button", { name: "Run it" });
     await expect(runButton).toBeVisible();
     await expect(runButton).toBeEnabled();
   });

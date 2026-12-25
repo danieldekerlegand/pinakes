@@ -134,7 +134,7 @@
       "type": "borrowed-from",
       "token": "BORROWED_FROM",
       "file": "edges/borrowed-from.tsv",
-      "count": 660
+      "count": 636
     },
     {
       "type": "cognate-with",
@@ -157,7 +157,7 @@
   ],
   "totals": {
     "nodes": 19055,
-    "edges": 17532,
+    "edges": 17508,
     "nodeTypes": 17,
     "edgeTypes": 8
   },
@@ -186,12 +186,12 @@
         "sourceFile": "archaeological-cultures.tsv"
       },
       {
-        "pinakesId": "proto_indo_european",
+        "pinakesId": "proto_anatolian",
         "type": "language-family",
         "sourceFile": "cultural-lineages.tsv"
       },
       {
-        "pinakesId": "proto_anatolian",
+        "pinakesId": "proto_indo_european",
         "type": "language-family",
         "sourceFile": "cultural-lineages.tsv"
       },
@@ -266,12 +266,12 @@
         "sourceFile": "cultural-lineages.tsv"
       },
       {
-        "pinakesId": "proto_afroasiatic",
+        "pinakesId": "proto_semitic",
         "type": "language-family",
         "sourceFile": "cultural-lineages.tsv"
       },
       {
-        "pinakesId": "proto_semitic",
+        "pinakesId": "proto_afroasiatic",
         "type": "language-family",
         "sourceFile": "cultural-lineages.tsv"
       },
@@ -538,7 +538,7 @@
         "confidence",
         "license"
       ],
-      "total": 17532,
+      "total": 17508,
       "byType": [
         {
           "type": "descended-from",
@@ -590,14 +590,14 @@
         },
         {
           "type": "borrowed-from",
-          "count": 660,
+          "count": 636,
           "nonEmpty": {
-            "source": 660,
+            "source": 636,
             "source_url": 0,
             "source_query": 0,
             "retrieved_at": 0,
-            "confidence": 660,
-            "license": 660
+            "confidence": 636,
+            "license": 636
           }
         },
         {
@@ -638,21 +638,21 @@
         }
       ],
       "nonEmpty": {
-        "source": 17532,
+        "source": 17508,
         "source_url": 0,
         "source_query": 12846,
         "retrieved_at": 0,
-        "confidence": 17532,
-        "license": 17532
+        "confidence": 17508,
+        "license": 17508
       },
       "citationsWithoutCanonicalColumn": 0
     },
     "flags": [
       "node.source_query: 14768/19055 rows preserve the original pinakes citation.",
-      "edge.source_url: 0/17532 edges carry a URL; left blank, never fabricated.",
-      "edge.retrieved_at: 0/17532 edges carry a retrieval timestamp; left blank, never fabricated.",
-      "edge.source_query: 12846/17532 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
-      "license: 19055/19055 nodes and 17532/17532 edges carry a stored SPDX license."
+      "edge.source_url: 0/17508 edges carry a URL; left blank, never fabricated.",
+      "edge.retrieved_at: 0/17508 edges carry a retrieval timestamp; left blank, never fabricated.",
+      "edge.source_query: 12846/17508 edges preserve their original citation (canonical schema v1.1 — previously dropped).",
+      "license: 19055/19055 nodes and 17508/17508 edges carry a stored SPDX license."
     ]
   }
 }

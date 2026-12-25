@@ -13,6 +13,7 @@ takes it back out.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pinakes.learning import quiz
+from pinakes.lexicons import storage
 
 LANGUAGE_HEADER = (
     "id\tname\tnative_name\tiso639_1\tiso639_2\tfamily_id\tparent_language_id\t"
@@ -310,10 +312,57 @@ def test_an_incomplete_pair_of_points_is_a_400(
     assert response.json() == {"message": "answer and guess must have lat and lng"}
 
 
-def test_a_click_on_the_equator_is_refused(unbuilt_client: TestClient) -> None:
-    """`!answer.lat` is truthiness, so latitude 0 reads as a missing field."""
+def test_a_click_on_the_equator_counts(unbuilt_client: TestClient) -> None:
     response = unbuilt_client.post(
         "/api/quiz/score-map",
-        json={"answer": {"lat": 0, "lng": 10}, "guess": {"lat": 1, "lng": 2}},
+        json={"answer": {"lat": 0, "lng": 10}, "guess": {"lat": 1, "lng": 0}},
     )
-    assert response.status_code == 400
+    assert response.status_code == 200
+
+
+# ── What the real corpus is asked ────────────────────────────────────────────
+
+
+@pytest.fixture(scope="module")
+def real_corpus() -> quiz.Corpus:
+    lexicons = Path(__file__).parents[3] / "data/source/lexicons"
+    return quiz.Corpus(
+        languages=storage.load_languages(lexicons),
+        families=storage.load_language_families(lexicons),
+        cuisines=storage.load_cuisines(lexicons),
+        cuisine_items=storage.load_cuisine_items(lexicons),
+        grammar_features=storage.load_grammar_features(lexicons),
+        writing_systems=storage.load_writing_systems(lexicons),
+        civilizations=storage.load_civilizations(lexicons),
+    )
+
+
+@pytest.mark.parametrize("difficulty", ["easy", "medium", "hard"])
+@pytest.mark.parametrize("category", [*quiz.GENERATORS, "mixed"])
+def test_every_question_can_be_answered(
+    real_corpus: quiz.Corpus, category: str, difficulty: str
+) -> None:
+    quiz.configure(random.Random(7).random)
+    try:
+        questions = quiz.generate_quiz(real_corpus, 20, category, difficulty)[
+            "questions"
+        ]
+    finally:
+        quiz.configure(None)
+    assert len(questions) == 20
+    for question in questions:
+        if question["type"] == "map_click":
+            assert question["answer"] != {"lat": 0, "lng": 0}
+            continue
+        assert all(question["options"])
+        assert len(set(question["options"])) == len(question["options"])
+        if question["type"] == "multiple_choice":
+            assert len(question["options"]) == 4
+
+
+def test_an_easy_quiz_keeps_to_languages_people_have_heard_of(
+    real_corpus: quiz.Corpus,
+) -> None:
+    known = {row["name"] for row in quiz._well_known(real_corpus.languages, "easy")}
+    assert {"Mandarin Chinese", "English", "Swahili"} <= known
+    assert len(known) < 80

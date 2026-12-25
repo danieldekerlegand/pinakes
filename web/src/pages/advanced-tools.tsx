@@ -1,269 +1,86 @@
-import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, Play, FlaskConical, ShieldCheck, AlertTriangle } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { GraphFeatureGate } from "@/components/graph/GraphFeatureGate";
-import {
-  DATALOG_PRESETS,
-  CYPHER_PRESETS,
-  datalogToTable,
-  cypherToTable,
-  type ConsolePreset,
-  type ConsoleTable,
-  type DatalogResult,
-  type CypherResult,
-} from "@/lib/graph/research-console";
+import { useGraphAvailability } from "@/hooks/use-graph-availability";
+import { CYPHER_PRESETS, DATALOG_PRESETS, cypherToTable, datalogToTable, type ConsolePreset, type ConsoleTable, type CypherResult, type DatalogResult } from "@/lib/graph/research-console";
 
-/**
- * Advanced research console (US-011): a minimal editor for read-only Datalog and
- * Cypher queries against the shared culture-scrape graph, via the first-party
- * `POST /api/graph/datalog` and `POST /api/graph/cypher` proxy routes.
- *
- * This is an intentionally experimental, advanced surface — it is NOT linked from
- * the primary navigation (reachable only at `/advanced-tools`). The whole tool is
- * gated on sidecar availability (US-005) and every query is read-only: the server
- * rejects write clauses, and the UI states as much.
- */
-
-/** Issue a console POST and surface the server's structured error, not swallow it. */
-async function runConsoleQuery<T>(endpoint: string, body: unknown): Promise<T> {
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    credentials: "include",
-  });
-  let data: any = null;
-  try {
-    data = await res.json();
-  } catch {
-    /* non-JSON body — fall through to the status message */
-  }
-  if (!res.ok) {
-    const msg =
-      data?.detail || data?.error || `${res.status} ${res.statusText}`;
-    throw new Error(msg);
-  }
-  return data as T;
+async function ask<T>(address: string, body: object): Promise<T> {
+  const res = await fetch(address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const answer = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(answer?.detail || answer?.error || `The graph answered ${res.status}.`);
+  return answer as T;
 }
 
-function PresetBar({
-  presets,
-  onPick,
-}: {
-  presets: ConsolePreset[];
-  onPick: (query: string) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2" data-testid="console-presets">
-      {presets.map((preset) => (
-        <Button
-          key={preset.label}
-          size="sm"
-          variant="outline"
-          className="h-7 text-xs"
-          title={preset.description}
-          onClick={() => onPick(preset.query)}
-          data-testid={`preset-${preset.label}`}
-        >
-          {preset.label}
-        </Button>
-      ))}
-    </div>
-  );
-}
+/** Why a Datalog query that was accepted still has nothing to show, or what the graph warned of. */
+type Answer = { table: ConsoleTable; trouble: string | null; warnings: string[] };
+const LANGUAGES: { id: string; name: string; presets: ConsolePreset[]; run: (query: string) => Promise<Answer> }[] = [
+  {
+    id: "datalog", name: "Datalog", presets: DATALOG_PRESETS,
+    run: async (goal) => {
+      const answer = await ask<DatalogResult>("/api/graph/datalog", { goal });
+      return { table: datalogToTable(answer), trouble: answer.ran ? null : answer.error ?? answer.reason ?? "The query did not run.", warnings: answer.problems };
+    },
+  },
+  {
+    id: "cypher", name: "Cypher", presets: CYPHER_PRESETS,
+    run: async (query) => ({ table: cypherToTable(await ask<CypherResult>("/api/graph/cypher", { query })), trouble: null, warnings: [] }),
+  },
+];
 
-function ResultsTable({ table }: { table: ConsoleTable }) {
-  if (table.rows.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground py-4" data-testid="console-empty">
-        No rows returned.
-      </p>
-    );
-  }
-  return (
-    <div className="max-h-[360px] overflow-auto rounded-md border">
-      <Table data-testid="console-results">
-        <TableHeader>
-          <TableRow>
-            {table.columns.map((col, i) => (
-              <TableHead key={i}>{col}</TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {table.rows.map((row, r) => (
-            <TableRow key={r}>
-              {table.columns.map((_, c) => (
-                <TableCell key={c} className="font-mono text-xs">
-                  {row[c] ?? ""}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-function ErrorNotice({ message }: { message: string }) {
-  return (
-    <div
-      className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800"
-      data-testid="console-error"
-    >
-      <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-      <span className="font-mono text-xs break-all">{message}</span>
-    </div>
-  );
-}
-
-/** One query panel (Datalog or Cypher) with editor, presets, and results. */
-function ConsolePanel({
-  kind,
-  presets,
-  placeholder,
-}: {
-  kind: "datalog" | "cypher";
-  presets: ConsolePreset[];
-  placeholder: string;
-}) {
-  const [query, setQuery] = useState(presets[0]?.query ?? "");
-
-  const mutation = useMutation<DatalogResult | CypherResult, Error, string>({
-    mutationFn: (q: string) =>
-      kind === "datalog"
-        ? runConsoleQuery<DatalogResult>("/api/graph/datalog", { goal: q })
-        : runConsoleQuery<CypherResult>("/api/graph/cypher", { query: q }),
-  });
-
-  const data = mutation.data;
-  const table: ConsoleTable | null = data
-    ? kind === "datalog"
-      ? datalogToTable(data as DatalogResult)
-      : cypherToTable(data as CypherResult)
-    : null;
-  // A Datalog run can succeed at the HTTP level yet not actually run (e.g. swipl
-  // absent) — surface that reason/error/problems rather than a blank table.
-  const datalog = kind === "datalog" ? (data as DatalogResult | undefined) : undefined;
-
-  return (
-    <div className="space-y-3">
-      <PresetBar presets={presets} onPick={setQuery} />
-      <Textarea
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={placeholder}
-        rows={8}
-        className="font-mono text-xs"
-        data-testid={`console-editor-${kind}`}
-      />
-      <div className="flex items-center gap-3">
-        <GraphFeatureGate backend="sidecar">
-          <Button
-            onClick={() => mutation.mutate(query)}
-            disabled={mutation.isPending || !query.trim()}
-            data-testid={`console-run-${kind}`}
-          >
-            {mutation.isPending ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Play className="h-4 w-4 mr-2" />
-            )}
-            Run query
-          </Button>
-        </GraphFeatureGate>
-        <span className="text-xs text-muted-foreground">Read-only · {kind}</span>
-      </div>
-
-      {mutation.isError && (
-        <ErrorNotice message={(mutation.error as Error).message} />
-      )}
-
-      {datalog && !datalog.ran && (datalog.reason || datalog.error) && (
-        <ErrorNotice message={datalog.error ?? datalog.reason ?? "Query did not run."} />
-      )}
-      {datalog && datalog.problems.length > 0 && (
-        <div className="text-xs text-amber-700" data-testid="console-problems">
-          {datalog.problems.map((p, i) => (
-            <div key={i}>⚠ {p}</div>
-          ))}
-        </div>
-      )}
-
-      {table && <ResultsTable table={table} />}
-    </div>
-  );
-}
-
+/** For people who write queries: Datalog with the atlas's own rules of descent and time, or Cypher. Neither can change anything. */
 export default function AdvancedToolsPage() {
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6" data-testid="advanced-tools-page">
-      <header className="space-y-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <FlaskConical className="h-5 w-5 text-purple-600" />
-          <h1 className="text-xl font-semibold">Graph research console</h1>
-          <Badge variant="outline" className="text-amber-700 border-amber-400">
-            Experimental · Advanced
-          </Badge>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Run inference queries against the shared culture-scrape graph — for
-          example, which cultures are <code>contemporary_with</code> an event, or the
-          full <code>descends_from</code> ancestry of a language. Datalog runs over
-          culture-scrape's rule set; Cypher runs against Neo4j.
-        </p>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          All queries are <strong>read-only</strong>; write clauses are rejected by
-          the server.
-        </div>
-      </header>
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12" data-testid="advanced-tools-page">
+      <h1 className="text-4xl">Query the graph</h1>
+      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Ask the graph under the atlas your own questions. Datalog knows the rules of descent, time and place; Cypher reads the links as they are. A query can read everything and change nothing.</p>
+      <Tabs defaultValue="datalog" className="mt-8">
+        <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b bg-transparent p-0">
+          {LANGUAGES.map(({ id, name }) => <TabsTrigger key={id} value={id} className="rounded-none border-b-2 border-transparent px-0 pb-2.5 pt-2 text-base data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none">{name}</TabsTrigger>)}
+        </TabsList>
+        {LANGUAGES.map((language) => <TabsContent key={language.id} value={language.id} className="mt-6"><Console {...language} /></TabsContent>)}
+      </Tabs>
+    </div>
+  );
+}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Query editor</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="datalog">
-            <TabsList>
-              <TabsTrigger value="datalog" data-testid="tab-datalog">
-                Datalog
-              </TabsTrigger>
-              <TabsTrigger value="cypher" data-testid="tab-cypher">
-                Cypher
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="datalog" className="mt-4">
-              <ConsolePanel
-                kind="datalog"
-                presets={DATALOG_PRESETS}
-                placeholder="main :- ancestor('cs:language:gaulish', A), format(&quot;~w~n&quot;, [A])."
-              />
-            </TabsContent>
-            <TabsContent value="cypher" className="mt-4">
-              <ConsolePanel
-                kind="cypher"
-                presets={CYPHER_PRESETS}
-                placeholder="MATCH (n:Language) RETURN n.name LIMIT 25"
-              />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+function Console({ name, presets, run }: (typeof LANGUAGES)[number]) {
+  const [query, setQuery] = useState(presets[0].query);
+  const graph = useGraphAvailability();
+  const open = graph.isEnabled("sidecar");
+  const { mutate, data, error, isPending } = useMutation({ mutationFn: run });
+  const trouble = error?.message ?? data?.trouble;
+  return (
+    <div>
+      <p className="mb-2 font-medium" id={`${name}-examples`}>Start from an example</p>
+      <ul className="flex flex-wrap gap-2" aria-labelledby={`${name}-examples`}>
+        {presets.map((preset) => (
+          <li key={preset.label}><button type="button" onClick={() => setQuery(preset.query)} aria-pressed={query === preset.query} className="rounded-full border border-input px-4 py-2 text-left hover:border-primary aria-pressed:border-primary aria-pressed:bg-accent">{preset.label}</button></li>
+        ))}
+      </ul>
+      <label className="mt-6 block font-medium">Your query
+        <Textarea value={query} onChange={(event) => setQuery(event.target.value)} rows={8} spellCheck={false} className="mt-2 font-mono text-sm font-normal" />
+      </label>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <Button size="lg" onClick={() => mutate(query)} disabled={!open || isPending || !query.trim()}>{isPending ? "Running" : "Run it"}</Button>
+        {!open && <p role="status">{graph.unavailableReason("sidecar")}</p>}
+      </div>
+      {trouble ? (
+        <p role="alert" className="mt-6 break-words border-l-2 border-destructive pl-3 font-mono text-sm text-destructive">{trouble}</p>
+      ) : data && (
+        <section className="mt-8" aria-label="Answer">
+          {data.warnings.map((warning) => <p key={warning} className="mb-2 border-l-2 border-highlight pl-3 text-sm">{warning}</p>)}
+          {data.table.rows.length === 0 ? <p className="text-lg">Nothing in the graph fits.</p> : (
+            <div className="max-h-96 overflow-auto rounded-lg border" tabIndex={0} role="region" aria-label="Rows of the answer">
+              <table className="w-full text-sm">
+                <thead><tr>{data.table.columns.map((column) => <th key={column} className="border-b bg-card px-4 py-2 text-left font-medium">{column}</th>)}</tr></thead>
+                <tbody>{data.table.rows.map((row, i) => <tr key={i} className="border-b last:border-0">{data.table.columns.map((column, j) => <td key={column} className="px-4 py-2">{row[j]}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { keepPreviousData, useIsFetching, useQuery } from '@tanstack/react-query';
-import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Image as ImageIcon, Keyboard, Camera, Info, Wrench } from 'lucide-react';
+import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Image as ImageIcon, Keyboard, Camera, Info, Minus, Plus, Wrench } from 'lucide-react';
+import type L from 'leaflet';
 import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { exportMapPNG } from '../../lib/visualization/export-utils';
 import { useMapLayers } from './hooks/useMapLayers';
 import { timeKey, useTimeSlider } from './hooks/useTimeSlider';
@@ -146,7 +148,7 @@ import { Popup } from 'leaflet';
 
 // Popups stay clear of the bars of controls above and below, which lie over them, and
 // low enough that making room for one does not push what it describes out of view.
-Popup.mergeOptions({ maxHeight: 300, autoPanPaddingTopLeft: [60, 120], autoPanPaddingBottomRight: [16, 120] });
+Popup.mergeOptions({ maxHeight: 300, autoPanPaddingTopLeft: [16, 120], autoPanPaddingBottomRight: [16, 120] });
 
 /**
  * Extract a representative [lng, lat] point from any GeoJSON geometry, used to
@@ -194,6 +196,35 @@ function PopupsGiveWay({ drawerOpen }: { drawerOpen: boolean }) {
 }
 
 /** Leaflet only notices a window that changes size, not a sidebar that closes. */
+/** A popup that grows once its content has loaded is brought back into view, as it was when it opened. */
+function PopupsStayInView() {
+  const map = useMap();
+  useEffect(() => {
+    let observer: ResizeObserver | undefined;
+    const watch = ({ popup }: L.PopupEvent) => {
+      const el = popup.getElement();
+      if (!el) return;
+      const measure = () => `${el.offsetWidth} ${el.offsetHeight}`;
+      let size = '';
+      observer = new ResizeObserver(() => {
+        if (!popup.isOpen() || measure() === size) return;
+        popup.update();
+        size = measure();
+        // The pan that starts is cut short: its successor would be skipped, and one still running undoes the one below
+        map.stop();
+        const [box, frame] = [el.getBoundingClientRect(), map.getContainer().getBoundingClientRect()];
+        const over = (low: number, high: number) => (low < 0 ? low - 8 : high > 0 ? high + 8 : 0);
+        map.panBy([over(box.left - frame.left, box.right - frame.right), over(box.top - frame.top, 0)], { animate: false });
+      });
+      observer.observe(el);
+    };
+    const forget = () => observer?.disconnect();
+    map.on('popupopen', watch).on('popupclose', forget);
+    return () => { forget(); map.off('popupopen', watch).off('popupclose', forget); };
+  }, [map]);
+  return null;
+}
+
 function MapSizeTracker() {
   const map = useMap();
   useEffect(() => {
@@ -1257,6 +1288,7 @@ export function EnhancedLanguageMapView({
 
   const initialCenter: [number, number] = [20, 0];
 
+  const [leaflet, setLeaflet] = useState<L.Map | null>(null);
   const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
   const [drawnCount, setDrawnCount] = useState<number | null>(null);
 
@@ -1374,9 +1406,12 @@ export function EnhancedLanguageMapView({
         minZoom={1}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
+        zoomControl={false}
+        ref={setLeaflet}
         className="z-0"
         keyboard={true}
       >
+        <PopupsStayInView />
         <DrawnCount onChange={setDrawnCount} />
         <MapSizeTracker />
         <PopupsGiveWay drawerOpen={selectedFeatureData !== null} />
@@ -1933,7 +1968,7 @@ export function EnhancedLanguageMapView({
       <div ref={setBottomBar} className="map-controls inset-x-4 bottom-5 flex-col items-center">
         {keyShown && (
           <div className="h-0 w-full">
-            <div><div className="absolute bottom-0 left-0 sm:left-14">
+            <div><div className="absolute bottom-0 left-0">
               <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} onClose={() => setKeyOpen(false)} />
             </div></div>
           </div>
@@ -2061,6 +2096,9 @@ export function EnhancedLanguageMapView({
           </Button>
         )}
           <div className="ml-auto flex gap-2">
+        {/* Two fingers do this on a phone */}
+        <Button variant="outline" size="sm" className="bg-card shadow-lg max-sm:hidden" aria-label="Zoom in" title="Zoom in" onClick={() => leaflet?.zoomIn()}><Plus className="h-4 w-4" /></Button>
+        <Button variant="outline" size="sm" className="bg-card shadow-lg max-sm:hidden" aria-label="Zoom out" title="Zoom out" onClick={() => leaflet?.zoomOut()}><Minus className="h-4 w-4" /></Button>
         {/* Export Map Image */}
         <Button
           variant="outline"
@@ -2093,42 +2131,25 @@ export function EnhancedLanguageMapView({
       </div>
 
       {/* Keyboard Shortcuts Help Dialog */}
-      {a11y.showKeyboardHelp && (
-        <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[1002] bg-card rounded-lg shadow-xl border p-6 max-w-sm w-full"
-          role="dialog"
-          aria-label="Keyboard shortcuts"
-          aria-modal="true"
-        >
-          <h3 className="text-lg font-semibold mb-3">Keyboard Shortcuts</h3>
-          <ul className="space-y-1.5 text-sm">
-            {a11y.keyboardShortcuts.map((s) => (
-              <li key={s.key} className="flex justify-between">
-                <span className="text-muted-foreground">{s.description}</span>
-                <kbd className="ml-2 px-1.5 py-0.5 bg-muted border rounded text-xs font-mono">{s.key}</kbd>
-              </li>
-            ))}
-          </ul>
-          <h4 className="text-sm font-semibold mt-4 mb-2">Feature Navigation</h4>
-          <ul className="space-y-1.5 text-sm">
-            {MAP_FEATURE_NAV_SHORTCUTS.map((s) => (
-              <li key={s.key} className="flex justify-between">
-                <span className="text-muted-foreground">{s.description}</span>
-                <kbd className="ml-2 px-1.5 py-0.5 bg-muted border rounded text-xs font-mono">{s.key}</kbd>
-              </li>
-            ))}
-          </ul>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={a11y.toggleKeyboardHelp}
-            className="mt-4 w-full"
-            aria-label="Close keyboard shortcuts"
-          >
-            Close
-          </Button>
-        </div>
-      )}
+      <Dialog open={a11y.showKeyboardHelp} onOpenChange={a11y.toggleKeyboardHelp}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto">
+          <DialogTitle className="font-serif text-2xl">Keys for the map</DialogTitle>
+          <DialogDescription className="sr-only">What each key does while the map is open.</DialogDescription>
+          {[{ title: 'Time and view', keys: a11y.keyboardShortcuts }, { title: 'From place to place', keys: MAP_FEATURE_NAV_SHORTCUTS }].map(({ title, keys }) => (
+            <section key={title}>
+              <h3 className="mb-1 font-sans font-medium">{title}</h3>
+              <dl>
+                {keys.map((each) => (
+                  <div key={each.key} className="flex items-baseline justify-between gap-4 border-t py-1.5">
+                    <dt className="text-muted-foreground">{each.description}</dt>
+                    <dd><kbd className="whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 font-mono text-sm">{each.key}</kbd></dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </DialogContent>
+      </Dialog>
 
       {/* Feature Info Panel (Detail Drawer) */}
       <MapFeatureInfoPanel

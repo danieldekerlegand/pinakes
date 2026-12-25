@@ -41,7 +41,7 @@ describe("canonical edge extraction (US-003)", () => {
 
       expect(edges).toHaveLength(2);
 
-      const split = edge(edges, "proto_indo_european", "proto_anatolian");
+      const split = edge(edges, "proto_anatolian", "proto_indo_european");
       expect(split.type).toBe(edgeTypeByName("split-from")!.type);
       expect(split.edgeName).toBe("split-from");
       expect(split.timeStart).toBe(-4500);
@@ -51,7 +51,7 @@ describe("canonical edge extraction (US-003)", () => {
       expect(split.pinakesId).toBe("cl-001");
       expect(split.sourceFile).toBe("cultural-lineages.tsv");
 
-      const evolved = edge(edges, "latin", "french");
+      const evolved = edge(edges, "french", "latin");
       expect(evolved.type).toBe(edgeTypeByName("descended-from")!.type);
       expect(evolved.provenance.confidence).toBeCloseTo(0.9);
 
@@ -89,16 +89,16 @@ describe("canonical edge extraction (US-003)", () => {
         "target_language", "relation_type",
       ];
       const rows = [
-        ["e1", "table", "english", "tabula", "latin", "borrowed_from"],
+        ["e1", "tabula", "latin", "table", "english", "borrowed_from"],
         ["e2", "night", "english", "nacht", "german", "cognate"],
-        ["e3", "rascacielos", "spanish", "skyscraper", "english", "calque"],
+        ["e3", "rascacielos", "spanish", "skyscraper", "english", "calque"], // either way round in the table → skipped
         ["e4", "x", "a", "y", "b", "etymology"], // generic → skipped
       ];
       const { edges, skipped } = extractEdgesFromLexicon(
         "etymology-relations.tsv", headers, rows,
       );
       expect(edges.map((e) => e.edgeName).sort()).toEqual([
-        "borrowed-from", "borrowed-from", "cognate-with",
+        "borrowed-from", "cognate-with",
       ]);
       // No confidence column → default; no sources column → falls back to filename.
       const borrowed = edge(edges, "english", "latin");
@@ -273,6 +273,18 @@ describe("canonical edge extraction (US-003)", () => {
       );
 
       const { edges } = extractAllCanonicalEdges();
+      // The younger side comes first in every table: Latin is derived from no French
+      const has = (file: string, start: string, end: string) =>
+        edges.some((e) => e.sourceFile === file && e.startId === start && e.endId === end);
+      for (const [file, younger, older] of [
+        ["etymology-relations.tsv", "eng", "ang"],
+        ["cultural-lineages.tsv", "proto_anatolian", "proto_indo_european"],
+        ["language-contacts.tsv", "eng", "lat"],
+        ["art-style-evolutions.tsv", "art-003", "art-002"],
+      ]) {
+        expect(has(file, younger, older), file).toBe(true);
+        expect(has(file, older, younger), file).toBe(false);
+      }
       expect(edges.length).toBeGreaterThan(0);
       for (const e of edges) {
         // Every emitted edge resolves to a real canonical type and token.

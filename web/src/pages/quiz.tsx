@@ -1,1046 +1,254 @@
-import { useState, useCallback, useRef, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Check, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  ArrowLeft,
-  Brain,
-  CheckCircle2,
-  XCircle,
-  GripVertical,
-  MapPin,
-  Trophy,
-  RotateCcw,
-  ChevronRight,
-  Lightbulb,
-  Flame,
-  Sparkles,
-  Trash2,
-  Share2,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Choice } from "@/components/quiz/Choice";
+import { Options } from "@/components/quiz/Options";
+import { PlacePicker, type Spot } from "@/components/quiz/PlacePicker";
+import { SortOrder } from "@/components/quiz/SortOrder";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import {
-  addResult,
-  browserStorage,
-  categoryMastery,
-  clearHistory as clearQuizHistory,
-  loadAutoScale,
-  loadHistory,
-  newResultId,
-  overallStats,
-  saveAutoScale,
-  suggestDifficulty,
-  type QuizResult,
+  addResult, browserStorage, categoryMastery, clearHistory, loadAutoScale, loadHistory, newResultId, overallStats,
+  saveAutoScale, scorePct, suggestDifficulty, type Difficulty, type QuizResult,
 } from "@/lib/quiz-progress";
-import {
-  quizResultShareUrl,
-  resultShareText,
-  type ShareableQuizResult,
-} from "@/lib/quiz-share";
+import { quizResultShareUrl, resultMessage, resultShareText, TOPICS } from "@/lib/quiz-share";
 
-type Difficulty = "easy" | "medium" | "hard";
-type QuizCategory = "languages" | "families" | "grammar" | "writing_systems" | "geography" | "cuisine" | "civilizations" | "mixed";
+type Shared = { id: string; category: string; difficulty: Difficulty; question: string; hint?: string; explanation?: string };
+type Question = Shared & (
+  | { type: "multiple_choice"; options: string[]; answer: number }
+  | { type: "drag_sort"; options: string[]; answer: string[] }
+  | { type: "map_click"; answer: Spot }
+);
+type Session = { questions: Question[]; category: string; difficulty: Difficulty };
+type Setup = { category: string; difficulty: Difficulty; count: number };
+type Marked = { correct: boolean; distanceKm?: number };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  languages: "Languages",
-  families: "Language Families",
-  grammar: "Grammar",
-  writing_systems: "Writing Systems",
-  geography: "Geography",
-  cuisine: "Cuisine & Dishes",
-  civilizations: "Civilizations (Chronology)",
-  mixed: "Mixed (All Categories)",
-};
+const ASKED = ["mixed", "geography", "families", "languages", "grammar", "writing_systems"];
+const LEVELS: { value: Difficulty; label: string }[] = [{ value: "easy", label: "Easy" }, { value: "medium", label: "Medium" }, { value: "hard", label: "Hard" }];
+const LENGTHS = [5, 10, 15, 20].map((value) => ({ value, label: String(value) }));
+const plural = (n: number, word: string) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
 
-interface QuizQuestion {
-  id: string;
-  type: "multiple_choice" | "drag_sort" | "map_click";
-  category: string;
-  difficulty: Difficulty;
-  question: string;
-  options?: string[];
-  answer: number | string[] | { lat: number; lng: number };
-  hint?: string;
-  explanation?: string;
-}
-
-interface QuizSession {
-  questions: QuizQuestion[];
-  category: string;
-  difficulty: Difficulty;
-}
-
-interface AnswerResult {
-  correct: boolean;
-  selectedAnswer: unknown;
-}
-
-// --- Sub-components ---
-
-function MultipleChoiceQuestion({
-  question,
-  onAnswer,
-}: {
-  question: QuizQuestion;
-  onAnswer: (correct: boolean, selected: number) => void;
-}) {
-  const [selected, setSelected] = useState<number | null>(null);
-  const [showResult, setShowResult] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-
-  const handleSelect = (index: number) => {
-    if (showResult) return;
-    setSelected(index);
-  };
-
-  const handleSubmit = () => {
-    if (selected === null) return;
-    setShowResult(true);
-    const correct = selected === (question.answer as number);
-    setTimeout(() => onAnswer(correct, selected), 1200);
-  };
+export default function QuizPage() {
+  const [setup, setSetup] = useState<Setup>({ category: "mixed", difficulty: "medium", count: 10 });
+  const [round, setRound] = useState(0);
+  const [history, setHistory] = useState<QuizResult[]>(() => loadHistory(browserStorage()));
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        {question.options?.map((option, i) => (
-          <button
-            key={i}
-            onClick={() => handleSelect(i)}
-            className={`w-full text-left p-4 rounded-lg border transition-all ${
-              showResult && i === (question.answer as number)
-                ? "border-green-500 bg-green-500/10 text-green-300"
-                : showResult && i === selected && i !== (question.answer as number)
-                  ? "border-red-500 bg-red-500/10 text-red-300"
-                  : selected === i
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border hover:border-border text-foreground"
-            }`}
-            disabled={showResult}
-            data-testid={`quiz-option-${i}`}
-          >
-            <span className="font-mono text-sm mr-3 opacity-60">{String.fromCharCode(65 + i)}</span>
-            {option}
-            {showResult && i === (question.answer as number) && (
-              <CheckCircle2 className="inline w-4 h-4 ml-2 text-green-400" />
-            )}
-            {showResult && i === selected && i !== (question.answer as number) && (
-              <XCircle className="inline w-4 h-4 ml-2 text-red-400" />
-            )}
-          </button>
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+      {round === 0 ? (
+        <Start setup={setup} onChange={setSetup} onStart={() => setRound(Date.now())} history={history} onForget={() => {
+          clearHistory(browserStorage());
+          setHistory([]);
+        }} />
+      ) : (
+        <Round key={round} id={round} setup={setup} onLeave={() => setRound(0)} onAgain={() => setRound(Date.now())}
+          onDone={(result) => setHistory(addResult(browserStorage(), result))} />
+      )}
+    </div>
+  );
+}
+
+function Start({ setup, onChange, onStart, history, onForget }: {
+  setup: Setup; onChange: (setup: Setup) => void; onStart: () => void; history: QuizResult[]; onForget: () => void;
+}) {
+  const [adapt, setAdapt] = useState(() => loadAutoScale(browserStorage()));
+  const { category, difficulty } = setup;
+  const suggested = adapt ? suggestDifficulty([...history], difficulty, category === "mixed" ? undefined : category) : difficulty;
+  const stats = overallStats(history, Date.now());
+  return (
+    <>
+      <h1 className="text-4xl">Test yourself</h1>
+      <p className="mt-3 max-w-[55ch] text-lg text-muted-foreground">Where is it spoken, which came first, what kind of script is that? The questions are drawn from the atlas, so no two rounds are the same.</p>
+      <div className="mt-8 space-y-7">
+        <Choice title="About" options={ASKED.map((value) => ({ value, label: TOPICS[value] }))} value={category} onChange={(value) => onChange({ ...setup, category: value })} />
+        <div>
+          <Choice title="How hard" options={LEVELS} value={suggested} onChange={(value) => onChange({ ...setup, difficulty: value })} disabled={adapt} />
+          <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-3 text-muted-foreground">
+            <Switch checked={adapt} onCheckedChange={(on) => { setAdapt(on); saveAutoScale(browserStorage(), on); }} />
+            Set it by how I have been doing
+          </label>
+        </div>
+        <Choice title="How many questions" options={LENGTHS} value={setup.count} onChange={(count) => onChange({ ...setup, count })} />
+        <Button size="lg" className="w-full sm:w-auto sm:px-10" onClick={() => { onChange({ ...setup, difficulty: suggested }); onStart(); }}>Start the quiz</Button>
+      </div>
+
+      {history.length > 0 && (
+        <section className="mt-14 border-t pt-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-2xl">How you have done</h2>
+            <Button variant="ghost" size="sm" onClick={onForget}>Forget it all</Button>
+          </div>
+          <p className="mt-1 text-muted-foreground">
+            {plural(stats.attempts, "round")}, {stats.accuracyPct}% of answers right{stats.dayStreak > 1 ? `, ${stats.dayStreak} days in a row` : ""}. Kept in this browser only.
+          </p>
+          <ul className="mt-5 space-y-4">
+            {categoryMastery(history).map(({ category: topic, accuracyPct, totalCorrect, totalQuestions }) => (
+              <li key={topic}>
+                <div className="flex justify-between gap-4"><span>{TOPICS[topic] ?? topic}</span><span className="tabular-nums text-muted-foreground">{totalCorrect} of {totalQuestions}</span></div>
+                <div className="mt-1.5 h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${accuracyPct}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+function Round({ id, setup, onLeave, onAgain, onDone }: { id: number; setup: Setup; onLeave: () => void; onAgain: () => void; onDone: (result: QuizResult) => void }) {
+  const [marks, setMarks] = useState<Marked[]>([]);
+  const [at, setAt] = useState(0);
+  const [result, setResult] = useState<QuizResult | null>(null);
+  const { data, error, refetch } = useQuery<Session>({
+    queryKey: ["/api/quiz", id],
+    queryFn: async () => (await apiRequest("GET", `/api/quiz?${new URLSearchParams({ ...setup, count: String(setup.count) })}`)).json(),
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+  const leave = <Button variant="ghost" size="sm" className="-ml-3" onClick={onLeave}><ArrowLeft />Leave the quiz</Button>;
+
+  if (error || data?.questions.length === 0) {
+    return (
+      <div className="space-y-4">
+        {leave}
+        <p>{error ? "The questions could not be loaded." : "The atlas has no questions of this kind yet."}</p>
+        {error && <Button variant="outline" onClick={() => void refetch()}>Try again</Button>}
+      </div>
+    );
+  }
+  if (!data) {
+    return <div className="space-y-4" role="status" aria-label="Drawing the questions">{["h-6 w-40", "h-10", "h-14", "h-14", "h-14", "h-14"].map((size, i) => <div key={i} className={`${size} animate-pulse rounded-lg bg-muted`} />)}</div>;
+  }
+  const { questions } = data;
+  if (result) return <Score result={result} questions={questions} marks={marks} onLeave={onLeave} onAgain={onAgain} />;
+
+  const last = at === questions.length - 1;
+  const next = () => {
+    if (!last) return setAt(at + 1);
+    const done: QuizResult = {
+      id: newResultId(), category: data.category, difficulty: data.difficulty, timestamp: Date.now(),
+      correct: marks.filter(({ correct }) => correct).length, total: marks.length,
+    };
+    setResult(done);
+    onDone(done);
+  };
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        {leave}
+        <p className="text-muted-foreground">Question {at + 1} of {questions.length}</p>
+      </div>
+      <div className="mt-3 flex gap-1" aria-hidden="true">
+        {questions.map((question, i) => (
+          <span key={question.id + i} className={`h-1.5 flex-1 rounded-full ${marks[i] ? (marks[i].correct ? "bg-success" : "bg-destructive") : i === at ? "bg-foreground/50" : "bg-muted"}`} />
         ))}
       </div>
-
-      {!showResult && question.hint && (
-        <button
-          onClick={() => setShowHint(true)}
-          className="text-sm text-yellow-400 hover:text-yellow-300 flex items-center gap-1"
-        >
-          <Lightbulb className="w-3 h-3" />
-          {showHint ? question.hint : "Show hint"}
-        </button>
-      )}
-
-      {showResult && question.explanation && (
-        <p className="text-sm text-muted-foreground italic">{question.explanation}</p>
-      )}
-
-      {!showResult && (
-        <Button onClick={handleSubmit} disabled={selected === null} className="w-full">
-          Submit Answer
-        </Button>
-      )}
-    </div>
+      <Asked key={at} question={questions[at]} next={last ? "See how you did" : "Next question"} onMarked={(mark) => setMarks([...marks, mark])} onNext={next} />
+    </>
   );
 }
 
-function DragSortQuestion({
-  question,
-  onAnswer,
-}: {
-  question: QuizQuestion;
-  onAnswer: (correct: boolean, order: string[]) => void;
-}) {
-  const [items, setItems] = useState<string[]>(question.options || []);
-  const [showResult, setShowResult] = useState(false);
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const [showHint, setShowHint] = useState(false);
+function Asked({ question, next, onMarked, onNext }: { question: Question; next: string; onMarked: (mark: Marked) => void; onNext: () => void }) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [order, setOrder] = useState(question.type === "drag_sort" ? question.options : []);
+  const [guess, setGuess] = useState<Spot | null>(null);
+  const [hinted, setHinted] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
 
-  const handleDragStart = (index: number) => {
-    setDraggedIndex(index);
-  };
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === index) return;
-
-    const newItems = [...items];
-    const [removed] = newItems.splice(draggedIndex, 1);
-    newItems.splice(index, 0, removed);
-    setItems(newItems);
-    setDraggedIndex(index);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
-  };
-
-  const moveItem = (from: number, to: number) => {
-    if (showResult || to < 0 || to >= items.length) return;
-    const newItems = [...items];
-    const [removed] = newItems.splice(from, 1);
-    newItems.splice(to, 0, removed);
-    setItems(newItems);
-  };
-
-  const handleSubmit = () => {
-    setShowResult(true);
-    const correctOrder = question.answer as string[];
-    const correct = items.every((item, i) => item === correctOrder[i]);
-    setTimeout(() => onAnswer(correct, items), 1200);
-  };
-
-  const correctOrder = question.answer as string[];
+  const check = useMutation({
+    mutationFn: async (): Promise<Marked> => {
+      if (question.type === "multiple_choice") return { correct: chosen === question.answer };
+      if (question.type === "drag_sort") return { correct: order.every((item, i) => item === question.answer[i]) };
+      return (await apiRequest("POST", "/api/quiz/score-map", { answer: question.answer, guess, difficulty: question.difficulty })).json();
+    },
+    onSuccess: onMarked,
+  });
+  const mark = check.data;
+  const ready = question.type === "multiple_choice" ? chosen !== null : question.type === "map_click" ? guess !== null : true;
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        {items.map((item, i) => {
-          const isCorrectPosition = showResult && item === correctOrder[i];
-          const isWrongPosition = showResult && item !== correctOrder[i];
-          return (
-            <div
-              key={item}
-              draggable={!showResult}
-              onDragStart={() => handleDragStart(i)}
-              onDragOver={(e) => handleDragOver(e, i)}
-              onDragEnd={handleDragEnd}
-              className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
-                isCorrectPosition
-                  ? "border-green-500 bg-green-500/10"
-                  : isWrongPosition
-                    ? "border-red-500 bg-red-500/10"
-                    : draggedIndex === i
-                      ? "border-primary bg-primary/10 opacity-70"
-                      : "border-border hover:border-border"
-              } ${showResult ? "" : "cursor-grab active:cursor-grabbing"}`}
-            >
-              <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-              <span className="font-mono text-sm text-muted-foreground w-6">{i + 1}.</span>
-              <span className="text-foreground flex-1">{item}</span>
-              {!showResult && (
-                <div className="flex flex-col gap-0.5">
-                  <button
-                    onClick={() => moveItem(i, i - 1)}
-                    className="text-muted-foreground hover:text-foreground text-xs px-1"
-                    disabled={i === 0}
-                  >
-                    ▲
-                  </button>
-                  <button
-                    onClick={() => moveItem(i, i + 1)}
-                    className="text-muted-foreground hover:text-foreground text-xs px-1"
-                    disabled={i === items.length - 1}
-                  >
-                    ▼
-                  </button>
-                </div>
-              )}
-              {isCorrectPosition && <CheckCircle2 className="w-4 h-4 text-green-400" />}
-              {isWrongPosition && <XCircle className="w-4 h-4 text-red-400" />}
-            </div>
-          );
-        })}
+    <div className="mt-8">
+      <h1 ref={heading} tabIndex={-1} className="text-3xl leading-tight outline-none">{question.question}</h1>
+      <div className="mt-6">
+        {question.type === "multiple_choice" && <Options question={question.question} options={question.options} chosen={chosen} onChoose={setChosen} right={mark ? question.answer : null} />}
+        {question.type === "drag_sort" && <SortOrder items={order} onChange={setOrder} right={mark ? question.answer : null} />}
+        {question.type === "map_click" && <PlacePicker guess={guess} onGuess={setGuess} right={mark ? question.answer : null} />}
       </div>
 
-      {!showResult && question.hint && (
-        <button
-          onClick={() => setShowHint(true)}
-          className="text-sm text-yellow-400 hover:text-yellow-300 flex items-center gap-1"
-        >
-          <Lightbulb className="w-3 h-3" />
-          {showHint ? question.hint : "Show hint"}
-        </button>
-      )}
-
-      {showResult && question.explanation && (
-        <p className="text-sm text-muted-foreground italic">{question.explanation}</p>
-      )}
-
-      {!showResult && (
-        <Button onClick={handleSubmit} className="w-full">
-          Submit Order
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function MapClickQuestion({
-  question,
-  onAnswer,
-}: {
-  question: QuizQuestion;
-  onAnswer: (correct: boolean, guess: { lat: number; lng: number }) => void;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [guess, setGuess] = useState<{ lat: number; lng: number } | null>(null);
-  const [showResult, setShowResult] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const answer = question.answer as { lat: number; lng: number };
-
-  // Simple equirectangular map projection
-  const lngToX = (lng: number, width: number) => ((lng + 180) / 360) * width;
-  const latToY = (lat: number, height: number) => ((90 - lat) / 180) * height;
-  const xToLng = (x: number, width: number) => (x / width) * 360 - 180;
-  const yToLat = (y: number, height: number) => 90 - (y / height) * 180;
-
-  const drawMap = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const w = canvas.width;
-    const h = canvas.height;
-
-    // Background (ocean)
-    ctx.fillStyle = "#1a2332";
-    ctx.fillRect(0, 0, w, h);
-
-    // Grid lines
-    ctx.strokeStyle = "#2a3a4a";
-    ctx.lineWidth = 0.5;
-    for (let lng = -180; lng <= 180; lng += 30) {
-      const x = lngToX(lng, w);
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let lat = -90; lat <= 90; lat += 30) {
-      const y = latToY(lat, h);
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    // Simplified continent outlines (rough rectangles for major landmasses)
-    ctx.fillStyle = "#2d4a3e";
-    const continents = [
-      // North America
-      { x1: -170, y1: 72, x2: -50, y2: 15 },
-      // South America
-      { x1: -82, y1: 13, x2: -34, y2: -56 },
-      // Europe
-      { x1: -10, y1: 71, x2: 40, y2: 36 },
-      // Africa
-      { x1: -18, y1: 37, x2: 52, y2: -35 },
-      // Asia
-      { x1: 40, y1: 75, x2: 180, y2: 5 },
-      // Australia
-      { x1: 113, y1: -10, x2: 155, y2: -40 },
-    ];
-
-    for (const c of continents) {
-      const x = lngToX(c.x1, w);
-      const y = latToY(c.y1, h);
-      const cw = lngToX(c.x2, w) - x;
-      const ch = latToY(c.y2, h) - y;
-      ctx.fillRect(x, y, cw, ch);
-    }
-
-    // Equator label
-    ctx.fillStyle = "#4a5a6a";
-    ctx.font = "10px sans-serif";
-    ctx.fillText("Equator", 5, latToY(0, h) - 3);
-
-    // Draw guess marker
-    if (guess) {
-      const gx = lngToX(guess.lng, w);
-      const gy = latToY(guess.lat, h);
-      ctx.beginPath();
-      ctx.arc(gx, gy, 8, 0, Math.PI * 2);
-      ctx.fillStyle = showResult ? "#ef4444" : "#3b82f6";
-      ctx.fill();
-      ctx.strokeStyle = "white";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    // Draw answer marker (after reveal)
-    if (showResult) {
-      const ax = lngToX(answer.lng, w);
-      const ay = latToY(answer.lat, h);
-      ctx.beginPath();
-      ctx.arc(ax, ay, 8, 0, Math.PI * 2);
-      ctx.fillStyle = "#22c55e";
-      ctx.fill();
-      ctx.strokeStyle = "white";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Draw line between guess and answer
-      if (guess) {
-        const gx = lngToX(guess.lng, w);
-        const gy = latToY(guess.lat, h);
-        ctx.beginPath();
-        ctx.moveTo(gx, gy);
-        ctx.lineTo(ax, ay);
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 4]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-  }, [guess, showResult, answer]);
-
-  useEffect(() => {
-    drawMap();
-  }, [drawMap]);
-
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (showResult) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleY;
-    setGuess({ lat: yToLat(y, canvas.height), lng: xToLng(x, canvas.width) });
-  };
-
-  const handleSubmit = async () => {
-    if (!guess) return;
-    setShowResult(true);
-
-    try {
-      const res = await fetch("/api/quiz/score-map", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answer, guess, difficulty: question.difficulty }),
-      });
-      const result = await res.json();
-      setTimeout(() => onAnswer(result.correct, guess), 1500);
-    } catch {
-      // Fallback: simple distance check
-      const dist = Math.sqrt((guess.lat - answer.lat) ** 2 + (guess.lng - answer.lng) ** 2);
-      const threshold = question.difficulty === "easy" ? 15 : question.difficulty === "medium" ? 8 : 4;
-      setTimeout(() => onAnswer(dist <= threshold, guess), 1500);
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="relative">
-        <canvas
-          ref={canvasRef}
-          width={720}
-          height={400}
-          onClick={handleCanvasClick}
-          className="w-full rounded-lg border border-border cursor-crosshair"
-          style={{ maxHeight: "400px" }}
-        />
-        {!guess && !showResult && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <span className="text-muted-foreground bg-card/80 px-3 py-1 rounded text-sm">
-              <MapPin className="inline w-4 h-4 mr-1" />
-              Click to place your guess
-            </span>
+      <div aria-live="polite">
+        {mark && (
+          <div className="mt-6">
+            <p className={`flex items-center gap-2 text-xl font-medium ${mark.correct ? "text-success" : "text-destructive"}`}>
+              {mark.correct ? <Check className="h-5 w-5" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
+              {mark.correct ? "Right" : question.type === "map_click" ? "Too far off" : "Not this time"}
+              {mark.distanceKm !== undefined && <span className="text-base font-normal text-muted-foreground">{Math.round(mark.distanceKm).toLocaleString("en")} km away</span>}
+            </p>
+            {question.explanation && <p className="mt-1 text-muted-foreground">{question.explanation}</p>}
           </div>
         )}
+        {check.isError && <p className="mt-6 text-destructive">The answer could not be checked. Try again.</p>}
+        {hinted && !mark && <p className="mt-6 text-muted-foreground">{question.hint}</p>}
       </div>
 
-      {!showResult && question.hint && (
-        <button
-          onClick={() => setShowHint(true)}
-          className="text-sm text-yellow-400 hover:text-yellow-300 flex items-center gap-1"
-        >
-          <Lightbulb className="w-3 h-3" />
-          {showHint ? question.hint : "Show hint"}
-        </button>
-      )}
-
-      {showResult && question.explanation && (
-        <p className="text-sm text-muted-foreground italic">
-          <span className="text-green-400">●</span> Correct location &nbsp;
-          <span className="text-red-400">●</span> Your guess &nbsp;— {question.explanation}
-        </p>
-      )}
-
-      {!showResult && (
-        <Button onClick={handleSubmit} disabled={!guess} className="w-full">
-          Submit Location
-        </Button>
-      )}
+      <div className="mt-6 flex flex-wrap gap-3">
+        {mark
+          ? <Button key="next" size="lg" autoFocus onClick={onNext}>{next}</Button>
+          : <Button key="check" size="lg" disabled={!ready || check.isPending} onClick={() => check.mutate()}>Check my answer</Button>}
+        {!mark && question.hint && !hinted && <Button size="lg" variant="ghost" onClick={() => setHinted(true)}>Give me a hint</Button>}
+      </div>
     </div>
   );
 }
 
-// --- Results screen ---
+/** The answer in words; a place on the map has its explanation instead. */
+const answerOf = (question: Question) =>
+  question.type === "multiple_choice" ? question.options[question.answer] : question.type === "drag_sort" ? question.answer.join(", ") : question.explanation;
 
-function QuizResults({
-  results,
-  questions,
-  shareResult,
-  onRestart,
-}: {
-  results: AnswerResult[];
-  questions: QuizQuestion[];
-  shareResult: ShareableQuizResult | null;
-  onRestart: () => void;
-}) {
+function Score({ result, questions, marks, onLeave, onAgain }: { result: QuizResult; questions: Question[]; marks: Marked[]; onLeave: () => void; onAgain: () => void }) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-  const correct = results.filter(r => r.correct).length;
-  const total = results.length;
-  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
-
-  const getMessage = () => {
-    if (pct === 100) return "Perfect score! You're a linguistics expert!";
-    if (pct >= 80) return "Excellent! You really know your languages.";
-    if (pct >= 60) return "Good job! Keep learning.";
-    if (pct >= 40) return "Not bad! There's more to discover.";
-    return "Keep practicing — the world of languages awaits!";
-  };
-
-  const handleShare = async () => {
-    if (!shareResult) return;
-    const url = quizResultShareUrl(shareResult, window.location.origin);
-    const label = CATEGORY_LABELS[shareResult.category] || shareResult.category;
-    const text = resultShareText(shareResult, label);
-    // Prefer the native share sheet (mobile), fall back to clipboard.
-    try {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: "pinakes Quiz", text, url });
-        return;
-      }
-    } catch {
-      // user dismissed the share sheet — fall through to clipboard
+  const share = async () => {
+    const [url, text] = [quizResultShareUrl(result, window.location.origin), resultShareText(result)];
+    if (navigator.share) {
+      // Closing the sheet rejects too, and wants nothing more done
+      await navigator.share({ title: "Pinakes quiz", text, url }).catch(() => {});
+      return;
     }
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-      toast({ title: "Share link copied", description: text });
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast({ title: "Couldn't copy link", description: url });
+      toast({ title: "The link could not be copied", description: url });
     }
   };
-
   return (
-    <Card className="bg-card border-border p-8 text-center space-y-6">
-      <Trophy className={`w-16 h-16 mx-auto ${pct >= 80 ? "text-yellow-400" : pct >= 50 ? "text-blue-400" : "text-muted-foreground"}`} />
-      <div>
-        <h2 className="text-3xl font-bold text-foreground">{correct} / {total}</h2>
-        <p className="text-muted-foreground mt-1">{getMessage()}</p>
+    <>
+      <p className="text-muted-foreground">{TOPICS[result.category] ?? result.category}, {result.difficulty}</p>
+      <h1 className="mt-1 text-6xl tabular-nums">{result.correct} / {result.total}</h1>
+      <p className="mt-2 text-xl text-muted-foreground">{resultMessage(scorePct(result))}</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button size="lg" onClick={onAgain}>Another round</Button>
+        <Button size="lg" variant="outline" onClick={() => void share()}>{copied ? <Check /> : <Share2 />}{copied ? "Link copied" : "Share the score"}</Button>
+        <Button size="lg" variant="ghost" onClick={onLeave}>Change the questions</Button>
       </div>
-      <Progress value={pct} className="h-3" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left max-w-md mx-auto">
-        {questions.map((q, i) => (
-          <div
-            key={q.id}
-            className={`flex items-center gap-2 text-sm p-2 rounded ${
-              results[i]?.correct ? "text-green-400" : "text-red-400"
-            }`}
-          >
-            {results[i]?.correct ? (
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-            ) : (
-              <XCircle className="w-4 h-4 flex-shrink-0" />
-            )}
-            <span className="truncate">{q.question}</span>
-          </div>
+      <h2 className="mt-12 text-2xl">The answers</h2>
+      <ol className="mt-3 border-t">
+        {questions.map((question, i) => (
+          <li key={question.id + i} className="flex gap-3 border-b py-4">
+            {marks[i].correct
+              ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-label="Right" />
+              : <X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-label="Wrong" />}
+            <div>
+              <p className="font-medium">{question.question}</p>
+              <p className="mt-0.5 text-muted-foreground">{answerOf(question)}</p>
+            </div>
+          </li>
         ))}
-      </div>
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button onClick={onRestart} size="lg" className="gap-2">
-          <RotateCcw className="w-4 h-4" />
-          Try Again
-        </Button>
-        {shareResult && (
-          <Button onClick={handleShare} size="lg" variant="outline" className="gap-2">
-            {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-            {copied ? "Link copied" : "Share result"}
-          </Button>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-// --- Progress / streaks view ---
-
-function StatTile({ label, value, accent }: { label: string; value: string; accent?: string }) {
-  return (
-    <div className="bg-muted/60 rounded-lg p-3 text-center">
-      <div className={`text-2xl font-bold ${accent ?? "text-foreground"}`}>{value}</div>
-      <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
-    </div>
-  );
-}
-
-function ProgressPanel({
-  history,
-  onClear,
-}: {
-  history: QuizResult[];
-  onClear: () => void;
-}) {
-  if (history.length === 0) return null;
-
-  const stats = overallStats(history, Date.now());
-  const mastery = categoryMastery(history);
-  const recent = history.slice(0, 5);
-
-  const formatDate = (ts: number) =>
-    new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-
-  return (
-    <Card className="bg-card border-border p-6 space-y-6 mt-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-yellow-400" />
-          <h2 className="text-lg font-semibold text-foreground">Your Progress</h2>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onClear}
-          className="text-muted-foreground hover:text-red-400"
-        >
-          <Trash2 className="w-3.5 h-3.5 mr-1" />
-          Clear
-        </Button>
-      </div>
-
-      {/* Streaks + headline stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatTile
-          label="Day streak"
-          value={`${stats.dayStreak}🔥`}
-          accent="text-orange-400"
-        />
-        <StatTile label="Win streak" value={`${stats.winStreak}`} accent="text-green-400" />
-        <StatTile label="Accuracy" value={`${stats.accuracyPct}%`} accent="text-primary" />
-        <StatTile label="Quizzes" value={`${stats.attempts}`} />
-      </div>
-
-      {/* Per-category mastery */}
-      <div>
-        <h3 className="text-sm font-medium text-foreground mb-2">Category Mastery</h3>
-        <div className="space-y-2">
-          {mastery.map((m) => (
-            <div key={m.category} className="flex items-center gap-3">
-              <span className="text-sm text-foreground w-40 truncate">
-                {CATEGORY_LABELS[m.category] || m.category}
-              </span>
-              <div className="flex-1">
-                <Progress value={m.accuracyPct} className="h-2" />
-              </div>
-              <span className="text-xs text-muted-foreground w-24 text-right">
-                {m.accuracyPct}% · {m.attempts} play{m.attempts === 1 ? "" : "s"}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Recent history */}
-      <div>
-        <h3 className="text-sm font-medium text-foreground mb-2">Recent Quizzes</h3>
-        <div className="space-y-1">
-          {recent.map((r) => {
-            const pct = r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0;
-            return (
-              <div
-                key={r.id}
-                className="flex items-center justify-between text-sm py-1.5 px-2 rounded bg-muted/40"
-              >
-                <span className="text-foreground truncate">
-                  {CATEGORY_LABELS[r.category] || r.category}
-                </span>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-xs text-muted-foreground capitalize">{r.difficulty}</span>
-                  <span className="text-xs text-muted-foreground">{formatDate(r.timestamp)}</span>
-                  <Badge
-                    variant="outline"
-                    className={
-                      pct >= 60
-                        ? "border-green-600 text-green-400"
-                        : "border-red-600 text-red-400"
-                    }
-                  >
-                    {r.correct}/{r.total}
-                  </Badge>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-// --- Main page ---
-
-export default function QuizPage() {
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [category, setCategory] = useState<QuizCategory>("mixed");
-  const [questionCount, setQuestionCount] = useState(10);
-  const [started, setStarted] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [results, setResults] = useState<AnswerResult[]>([]);
-  const [finished, setFinished] = useState(false);
-  const [history, setHistory] = useState<QuizResult[]>(() => loadHistory(browserStorage()));
-  const [autoScale, setAutoScale] = useState<boolean>(() => loadAutoScale(browserStorage()));
-
-  // Adaptive difficulty: when enabled, recompute the suggested difficulty from
-  // recent performance whenever the category, history, or toggle changes.
-  useEffect(() => {
-    if (!autoScale) return;
-    setDifficulty((cur) =>
-      suggestDifficulty(history, cur, category === "mixed" ? undefined : category),
-    );
-  }, [autoScale, category, history]);
-
-  const handleToggleAutoScale = (enabled: boolean) => {
-    setAutoScale(enabled);
-    saveAutoScale(browserStorage(), enabled);
-  };
-
-  const handleClearHistory = () => {
-    clearQuizHistory(browserStorage());
-    setHistory([]);
-  };
-
-  const { data: session, isLoading, refetch } = useQuery<QuizSession>({
-    queryKey: ["/api/quiz", { count: questionCount, category, difficulty }],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        count: questionCount.toString(),
-        category,
-        difficulty,
-      });
-      const res = await fetch(`/api/quiz?${params}`);
-      if (!res.ok) throw new Error("Failed to load quiz");
-      return res.json();
-    },
-    enabled: started,
-  });
-
-  const questions = session?.questions || [];
-  const currentQuestion = questions[currentIndex];
-
-  const persistResult = (finalResults: AnswerResult[]) => {
-    const total = finalResults.length;
-    if (total === 0) return;
-    const correctCount = finalResults.filter((r) => r.correct).length;
-    const result: QuizResult = {
-      id: newResultId(),
-      category: session?.category ?? category,
-      difficulty: (session?.difficulty ?? difficulty) as Difficulty,
-      correct: correctCount,
-      total,
-      timestamp: Date.now(),
-    };
-    setHistory(addResult(browserStorage(), result));
-  };
-
-  const handleAnswer = (correct: boolean, selected: unknown) => {
-    const newResults = [...results, { correct, selectedAnswer: selected }];
-    setResults(newResults);
-
-    if (currentIndex + 1 >= questions.length) {
-      setFinished(true);
-      persistResult(newResults);
-    } else {
-      setCurrentIndex(currentIndex + 1);
-    }
-  };
-
-  const handleRestart = () => {
-    setStarted(false);
-    setCurrentIndex(0);
-    setResults([]);
-    setFinished(false);
-  };
-
-  const handleStart = () => {
-    setStarted(true);
-    setCurrentIndex(0);
-    setResults([]);
-    setFinished(false);
-    refetch();
-  };
-
-  // Setup screen
-  if (!started) {
-    return (
-      <div className="min-h-[80dvh] bg-background text-foreground">
-        <div className="max-w-2xl mx-auto px-6 py-12">
-          <div className="flex items-center gap-3 mb-2">
-            <Brain className="w-8 h-8 text-purple-400" />
-            <h1 className="text-3xl font-bold">Quiz & Learning Mode</h1>
-          </div>
-          <p className="text-muted-foreground mb-10 max-w-xl">
-            Test your knowledge of languages, writing systems, grammar, and geography.
-            Questions are dynamically generated from the pinakes database.
-          </p>
-
-          <Card className="bg-card border-border p-6 space-y-6">
-            <div>
-              <label className="text-sm text-muted-foreground mb-2 block">Category</label>
-              <Select value={category} onValueChange={(v) => setCategory(v as QuizCategory)}>
-                {/* The three setup pickers carry an `aria-label`: their visible
-                    labels are bare <label>s with no `htmlFor`, so without one the
-                    combobox has no accessible name (for a screen reader or a test). */}
-                <SelectTrigger aria-label="Category" className="bg-muted border-border">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="mixed">Mixed (All Categories)</SelectItem>
-                  <SelectItem value="families">Language Families</SelectItem>
-                  <SelectItem value="languages">Languages</SelectItem>
-                  <SelectItem value="grammar">Grammar</SelectItem>
-                  <SelectItem value="writing_systems">Writing Systems</SelectItem>
-                  <SelectItem value="geography">Geography</SelectItem>
-                  {/* `cuisine` and `civilizations` are deliberately NOT offered:
-                      each has a generator, but `/api/quiz`'s `validCategories`
-                      admits neither by name (the ported Express behaviour, pinned
-                      by services/api/tests/test_quiz_routes.py), so asking for one
-                      is a 400 and the picker's own option dead-ends on "No
-                      questions could be generated". They still appear inside a
-                      `mixed` draw — which is why CATEGORY_LABELS keeps labelling
-                      them. Found by driving the picker against the real service
-                      (pinakes:100 US-3). */}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="text-sm text-muted-foreground mb-2 block">Difficulty</label>
-              <Select
-                value={difficulty}
-                onValueChange={(v) => setDifficulty(v as Difficulty)}
-                disabled={autoScale}
-              >
-                <SelectTrigger aria-label="Difficulty" className="bg-muted border-border">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="easy">Easy</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="hard">Hard</SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="flex items-center justify-between mt-3">
-                <label
-                  htmlFor="adaptive-difficulty"
-                  className="text-sm text-muted-foreground flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                  Adaptive difficulty
-                  {autoScale && (
-                    <span className="text-xs text-purple-300 capitalize">
-                      (→ {difficulty})
-                    </span>
-                  )}
-                </label>
-                <Switch
-                  id="adaptive-difficulty"
-                  checked={autoScale}
-                  onCheckedChange={handleToggleAutoScale}
-                />
-              </div>
-              {autoScale && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Difficulty adjusts automatically based on your recent scores.
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="text-sm text-muted-foreground mb-2 block">Number of Questions</label>
-              <Select value={questionCount.toString()} onValueChange={(v) => setQuestionCount(parseInt(v))}>
-                <SelectTrigger aria-label="Number of Questions" className="bg-muted border-border">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="5">5 Questions</SelectItem>
-                  <SelectItem value="10">10 Questions</SelectItem>
-                  <SelectItem value="15">15 Questions</SelectItem>
-                  <SelectItem value="20">20 Questions</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button onClick={handleStart} size="lg" className="w-full gap-2">
-              <Brain className="w-5 h-5" />
-              Start Quiz
-            </Button>
-          </Card>
-
-          <ProgressPanel history={history} onClear={handleClearHistory} />
-        </div>
-      </div>
-    );
-  }
-
-  // Loading
-  if (isLoading) {
-    return (
-      <div className="min-h-[80dvh] bg-background text-foreground flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto" />
-          <p className="text-muted-foreground">Generating questions...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // No questions generated
-  if (started && !isLoading && questions.length === 0) {
-    return (
-      <div className="min-h-[80dvh] bg-background text-foreground flex items-center justify-center">
-        <Card className="bg-card border-border p-8 text-center space-y-4 max-w-md">
-          <p className="text-muted-foreground">No questions could be generated for this category. Try a different category or difficulty.</p>
-          <Button onClick={handleRestart} variant="outline">
-            Go Back
-          </Button>
-        </Card>
-      </div>
-    );
-  }
-
-  // Results screen
-  if (finished) {
-    return (
-      <div className="min-h-[80dvh] bg-background text-foreground">
-        <div className="max-w-2xl mx-auto px-6 py-12">
-          <QuizResults
-            results={results}
-            questions={questions}
-            shareResult={
-              results.length > 0
-                ? {
-                    category: session?.category ?? category,
-                    difficulty: (session?.difficulty ?? difficulty) as Difficulty,
-                    correct: results.filter((r) => r.correct).length,
-                    total: results.length,
-                    timestamp: Date.now(),
-                  }
-                : null
-            }
-            onRestart={handleRestart}
-          />
-          {history.length > 0 && (
-            <div className="flex items-center justify-center gap-4 mt-6 text-sm">
-              <span className="flex items-center gap-1.5 text-orange-400">
-                <Flame className="w-4 h-4" />
-                {overallStats(history, Date.now()).dayStreak}-day streak
-              </span>
-              <span className="text-muted-foreground">·</span>
-              <span className="text-muted-foreground">
-                {history.length} quiz{history.length === 1 ? "" : "zes"} completed
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // Active question
-  const progressPct = ((currentIndex) / questions.length) * 100;
-
-  return (
-    <div className="min-h-[80dvh] bg-background text-foreground">
-      <div className="max-w-2xl mx-auto px-6 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <Button variant="ghost" size="sm" onClick={handleRestart} className="text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Quit
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            Question {currentIndex + 1} of {questions.length}
-          </span>
-        </div>
-
-        {/* Progress bar */}
-        <Progress value={progressPct} className="h-2 mb-8" />
-
-        {/* Question card */}
-        {currentQuestion && (
-          <Card className="bg-card border-border p-6 space-y-6">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="px-2 py-0.5 rounded bg-muted">
-                {CATEGORY_LABELS[currentQuestion.category] || currentQuestion.category}
-              </span>
-              <span className="px-2 py-0.5 rounded bg-muted capitalize">
-                {currentQuestion.difficulty}
-              </span>
-              <span className="px-2 py-0.5 rounded bg-muted capitalize">
-                {currentQuestion.type.replace("_", " ")}
-              </span>
-            </div>
-
-            <h2 className="text-xl font-semibold text-foreground">{currentQuestion.question}</h2>
-
-            {currentQuestion.type === "multiple_choice" && (
-              <MultipleChoiceQuestion
-                key={currentQuestion.id}
-                question={currentQuestion}
-                onAnswer={handleAnswer}
-              />
-            )}
-            {currentQuestion.type === "drag_sort" && (
-              <DragSortQuestion
-                key={currentQuestion.id}
-                question={currentQuestion}
-                onAnswer={handleAnswer}
-              />
-            )}
-            {currentQuestion.type === "map_click" && (
-              <MapClickQuestion
-                key={currentQuestion.id}
-                question={currentQuestion}
-                onAnswer={handleAnswer}
-              />
-            )}
-          </Card>
-        )}
-
-        {/* Score tracker */}
-        <div className="flex justify-center gap-2 mt-6">
-          {results.map((r, i) => (
-            <div
-              key={i}
-              className={`w-3 h-3 rounded-full ${r.correct ? "bg-green-500" : "bg-red-500"}`}
-            />
-          ))}
-          {Array.from({ length: questions.length - results.length }).map((_, i) => (
-            <div key={`pending-${i}`} className="w-3 h-3 rounded-full bg-muted" />
-          ))}
-        </div>
-      </div>
-    </div>
+      </ol>
+    </>
   );
 }

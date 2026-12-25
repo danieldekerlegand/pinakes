@@ -14,6 +14,7 @@ const words = new Etymologies([
   relation("wæter/ang", "water/eng", "etymology"),
   relation("water/eng", "water/nld", "cognate"),
   relation("water/nld", "water/eng", "cognate"),
+  relation("petit déjeuner/fra", "breakfast/eng", "calque"),
   relation("a/x", "b/x"),
   relation("b/x", "a/x"),
 ]);
@@ -30,6 +31,12 @@ describe("a word's family", () => {
   it("is found from the younger word as from the older", () => {
     expect(words.trace("water", "eng")!.origins[0][0].word).toBe("wæter");
     expect(words.trace("wæter")!.descendants).toEqual([{ word: "water", language: "eng" }]);
+  });
+
+  it("gives a calque no direction, since some are recorded backwards", () => {
+    const { calques, origins } = words.trace("breakfast")!;
+    expect(calques).toEqual([{ word: "petit déjeuner", language: "fra" }]);
+    expect(origins).toEqual([]);
   });
 
   it("gives a relation once, however often it is recorded", () => {

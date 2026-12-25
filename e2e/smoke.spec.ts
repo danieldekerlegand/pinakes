@@ -30,7 +30,7 @@ test.describe("core flows smoke", () => {
 
   test("map view mounts a Leaflet canvas", async ({ page }) => {
     await page.goto("/");
-    // Sidebar "Map" view button (exact, so it doesn't match "3D Map").
+    // Sidebar "Map" view button (exact, so it doesn't match "3D map").
     // The site opens on the atlas
     // The Leaflet container is added to the DOM even when tile requests fail
     // (e.g. no network in CI) — we assert the map mounted, not that tiles drew.
@@ -55,18 +55,11 @@ test.describe("core flows smoke", () => {
   }) => {
     await page.goto("/advanced-tools");
     await expect(page.getByTestId("advanced-tools-page")).toBeVisible();
-    // The console's query editors always render.
-    await expect(page.getByTestId("console-editor-datalog")).toBeVisible();
-
-    // The "Run" trigger is wrapped in a GraphFeatureGate(backend="sidecar").
-    // With the graph up the button is live; with it down the gate renders a
-    // disabled, tooltip-explained affordance. Either is a valid SMOKE outcome —
-    // what matters here is only that the page opened without crashing and the
-    // affordance is present in one of its two states. Which state it *should*
-    // be in, and that the live control really answers, is asserted properly in
-    // graph-ui.spec.ts, which branches on the probe in support/graph-state.ts.
-    const runButton = page.getByTestId("console-run-datalog");
-    const disabledGate = page.getByTestId("graph-feature-gate-disabled");
-    await expect(runButton.or(disabledGate).first()).toBeVisible();
+    await expect(page.getByLabel("Your query")).toBeVisible();
+    // Up, the button is live; down, the page says so. Which it should be is
+    // asserted in graph-ui.spec.ts, which knows the state of the graph.
+    const run = page.getByRole("button", { name: "Run it" });
+    await expect(run).toBeVisible();
+    await expect.poll(async () => (await run.isEnabled()) || (await page.getByText(/offline/).isVisible())).toBe(true);
   });
 });

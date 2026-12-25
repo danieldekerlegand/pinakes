@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from pinakes.analytics import anomaly
 from pinakes.analytics.anomaly import CultureNode, NodeFeature
+from pinakes.paths import LEXICONS_RELPATH, repo_root
 
 # Rough anchors: Iberia (Bell Beaker origin) vs. central Java.
 IBERIA = {"lat": 37.0, "lng": -5.0}
@@ -101,7 +102,7 @@ TOTAL = 100
 PREVALENCE = {
     "music-scale::slendro": 2,  # rare
     "music-scale::pentatonic": 90,  # common
-    "material-category::pottery": 100,  # universal
+    "music-instrument::voice": 100,  # universal
 }
 
 
@@ -129,6 +130,36 @@ def test_a_rare_trait_across_great_distance_is_high_surprise() -> None:
     assert found["speculative"] is True
     assert "Iberian" in found["hypothesis"]
     assert "Javanese" in found["hypothesis"]
+
+
+def test_a_category_two_records_were_filed_under_is_no_trait() -> None:
+    """Bell Beaker and Lapita are both pottery because someone filed them so."""
+    pottery = feat("material-category", "pottery", "pottery")
+    slendro = feat("music-scale", "slendro", "slendro scale")
+    prevalence = {**PREVALENCE, "material-category::pottery": 2}
+
+    def pair(*features: anomaly.NodeFeature) -> dict[str, Any] | None:
+        return anomaly.pair_anomaly(
+            node("a", coordinates=IBERIA, features=list(features)),
+            node("b", coordinates=JAVA, features=list(features)),
+            prevalence,
+            TOTAL,
+        )
+
+    assert pair(pottery) is None
+    assert pair(pottery, slendro) == pair(slendro)
+
+
+def test_no_lead_from_the_corpus_rests_on_a_category_or_claims_an_ancestor() -> None:
+    found = anomaly.detect_anomalies(
+        anomaly.load_nodes(repo_root() / LEXICONS_RELPATH), limit=1000
+    )["anomalies"]
+    assert found
+    for lead in found:
+        assert not {each["type"] for each in lead["sharedFeatures"]} & (
+            anomaly.CLASSIFYING_FEATURES
+        )
+        assert "ancest" not in lead["hypothesis"]
 
 
 def test_a_shared_lineage_group_is_an_expected_similarity() -> None:
@@ -173,10 +204,10 @@ def test_a_universal_feature_carries_no_surprise() -> None:
             node(
                 "a",
                 coordinates=IBERIA,
-                features=[feat("material-category", "pottery")],
+                features=[feat("music-instrument", "voice")],
             ),
             node(
-                "b", coordinates=JAVA, features=[feat("material-category", "pottery")]
+                "b", coordinates=JAVA, features=[feat("music-instrument", "voice")]
             ),
             PREVALENCE,
             TOTAL,

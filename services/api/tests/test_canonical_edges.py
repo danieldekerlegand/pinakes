@@ -4,7 +4,7 @@
 `scripts/export-for-engine.ts` still reads it to write the canonical
 `build/corpus/` TSVs. This module is the *dedup* reader only, and the two are
 pinned to each other by :func:`test_the_live_corpus_yields_the_recorded_totals`
-— 17,532 edges and 1,531 skips, which is what the TypeScript extracts from the
+— 17,508 edges and 1,555 skips, which is what the TypeScript extracts from the
 same directory. (It was 5,836 edges until the Glottolog 5.3 substrate ingest;
 the 11,769 new ones are the `descended-from` genealogy the 12,206 appended
 language + family rows carry. Skips did not move: every appended foreign key is
@@ -26,8 +26,8 @@ from pinakes.paths import LEXICONS_RELPATH, repo_root
 #: What `extractAllCanonicalEdges("data/source/lexicons")` returns today. A
 #: change here is a change to the corpus or to the mapping, never to this file
 #: alone — regenerate on the TypeScript side and move both together.
-LIVE_EDGE_COUNT = 17532
-LIVE_SKIPPED_COUNT = 1531
+LIVE_EDGE_COUNT = 17508
+LIVE_SKIPPED_COUNT = 1555
 
 
 def _live_corpus() -> Path:
@@ -79,8 +79,9 @@ def test_a_free_text_relationship_is_aligned_to_a_canonical_type() -> None:
     edge = extraction.edges[0]
     assert edge.edge_name == "descended-from"
     assert edge.type == "DESCENDS_FROM"
-    assert edge.start_id == "a"
-    assert edge.end_id == "b"
+    # The row says a evolved into b, so b descends from a
+    assert edge.start_id == "b"
+    assert edge.end_id == "a"
     assert edge.time_start == -500
     assert edge.time_end == -100
 

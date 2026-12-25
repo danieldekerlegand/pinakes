@@ -23,17 +23,11 @@ const LanguageNetworkView = lazy(() =>
 const LanguageTimelineView = lazy(() =>
   import('./visualizations/LanguageTimelineView').then((m) => ({ default: m.LanguageTimelineView }))
 );
-const LanguageMapView = lazy(() =>
-  import('./visualizations/LanguageMapView').then((m) => ({ default: m.LanguageMapView }))
-);
 const EnhancedLanguageMapView = lazy(() =>
   import('./visualizations/EnhancedLanguageMapView').then((m) => ({ default: m.EnhancedLanguageMapView }))
 );
 const CrossDomainExplorer = lazy(() =>
   import('./visualizations/CrossDomainExplorer').then((m) => ({ default: m.CrossDomainExplorer }))
-);
-const ContributionPanel = lazy(() =>
-  import('./visualizations/ContributionPanel').then((m) => ({ default: m.ContributionPanel }))
 );
 const CulturalLineageExplorer = lazy(() =>
   import('./visualizations/CulturalLineageExplorer').then((m) => ({ default: m.CulturalLineageExplorer }))
@@ -48,14 +42,13 @@ interface LanguageFamilyVisualizationProps {
 }
 
 const VIEW_LABELS: Record<string, string> = {
-  tree: 'Family Tree',
-  network: 'Network Graph',
+  tree: 'Family tree',
+  network: 'Family network',
   timeline: 'Timeline',
   map: 'Map',
-  'map-3d': '3D Topographic Map',
+  'map-3d': '3D map',
   explorer: 'Connections',
-  lineage: 'Cultural Lineage',
-  contribute: 'Contribute Data',
+  lineage: 'Lineage',
 };
 
 function LoadingFallback({ label }: { label: string }) {
@@ -146,7 +139,7 @@ function LanguageFamilyVisualizationContent({
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-center p-8">
-          <p role="alert" className="mb-3 text-red-600">Could not load the language families.</p>
+          <p role="alert" className="mb-3 text-destructive">Could not load the language families.</p>
           <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
         </div>
       </div>
@@ -171,7 +164,7 @@ function LanguageFamilyVisualizationContent({
     : currentView === 'timeline' ? timelineViewSvgRef
     : undefined;
 
-  const ofLanguages = !['explorer', 'lineage', 'contribute'].includes(currentView);
+  const ofLanguages = !['explorer', 'lineage'].includes(currentView);
   const exportData = currentView === 'tree' ? treeData
     : currentView === 'network' ? networkData
     : currentView === 'timeline' ? timelineData
@@ -262,13 +255,6 @@ function LanguageFamilyVisualizationContent({
           </Suspense>
         )}
 
-        {currentView === 'contribute' && (
-          <Suspense fallback={<LoadingFallback label="contribute" />}>
-            <div className="w-full h-full">
-              <ContributionPanel />
-            </div>
-          </Suspense>
-        )}
       </div>
     </div>
   );

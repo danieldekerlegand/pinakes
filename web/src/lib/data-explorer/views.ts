@@ -326,7 +326,7 @@ const familyTree = (kind: TreeModel['kind']): Build<View<TreeModel>> => (rows) =
   };
 };
 
-const directedEtymology = (rows: Row[]) => rows.filter((r) => r.relationType !== 'cognate');
+const directedEtymology = (rows: Row[]) => rows.filter((r) => r.relationType !== 'cognate' && r.relationType !== 'calque');
 
 function pantheons(rows: Row[]) {
   const byId = new Map(rows.map((r) => [r.id as string, r]));
@@ -398,7 +398,7 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
           20,
         ),
         unit: 'words',
-        caption: `${n(directed.length)} words traced from one language into another, by inheritance, borrowing or calque. ${n(rows.length - directed.length)} cognate pairs are left out because they have no direction.`,
+        caption: `${n(directed.length)} words traced from one language into another, by inheritance or borrowing. ${n(rows.length - directed.length)} cognate and calque pairs are left out because they have no sure direction.`,
       };
     },
     network: (rows, name) => ({

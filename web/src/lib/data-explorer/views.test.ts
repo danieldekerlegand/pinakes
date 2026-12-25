@@ -79,13 +79,14 @@ describe("nest and group", () => {
 });
 
 describe("what each view says it left out", () => {
-  it("leaves cognates out of the etymology Sankey, and says how many", () => {
+  it("leaves cognates and calques out of the etymology Sankey, and says how many", () => {
     const view = draw<FlowModel>("etymology-relations", "sankey", [
       { sourceLanguage: "lat", targetLanguage: "fra", relationType: "inherited" },
       { sourceLanguage: "deu", targetLanguage: "eng", relationType: "cognate" },
+      { sourceLanguage: "fra", targetLanguage: "eng", relationType: "calque" },
     ]);
     expect(view.model.links).toHaveLength(1);
-    expect(view.caption).toContain("1 cognate pairs are left out");
+    expect(view.caption).toContain("2 cognate and calque pairs are left out");
   });
 
   it("counts a deity pair once although both records name it", () => {

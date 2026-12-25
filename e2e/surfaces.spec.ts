@@ -47,10 +47,44 @@ test("the timeline puts each dated language under the family served", async ({ p
   expect(headings.filter((name) => !names.has(name))).toEqual([]);
 });
 
-test("contribute offers the form", async ({ page }) => {
-  await page.goto("/?view=contribute");
-  await expect(page.getByRole("heading", { name: "Contribute Data" }).last()).toBeVisible();
-  await expect(page.getByPlaceholder("Entity name")).toBeEditable();
+test("a visitor corrects a record from its page, and the correction waits to be checked", async ({ page, request }) => {
+  await page.goto("/entity/deity/zeus");
+  await page.getByRole("link", { name: "Correct it" }).click();
+  await expect(page.getByText("Zeus", { exact: true })).toBeVisible();
+  await page.getByLabel("What is wrong with it?").click();
+  await page.getByRole("option", { name: "Name: Zeus" }).click();
+  const value = `Zeus Olympios ${Date.now()}`;
+  await page.getByLabel("What should it say?").fill(value);
+  await page.getByLabel("Title of the source").fill("Pausanias, Description of Greece");
+  await page.getByRole("button", { name: "Send it in" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
+  await page.getByRole("tab", { name: /^Check others/ }).click();
+  const mine = page.getByRole("listitem").filter({ hasText: value });
+  await expect(mine).toContainText("Pausanias");
+  await mine.getByRole("button", { name: "Turn it down" }).click();
+  await expect(mine).toHaveCount(0);
+  const { contributions } = await json(request, "/api/contributions?status=rejected");
+  expect(contributions.some((each: any) => each.suggestedValue === value)).toBe(true);
+});
+
+test("every kind of new record the form offers can be sent", async ({ page }) => {
+  await page.route("**/api/contributions", (route) => route.request().method() === "POST" ? route.continue({ postData: { ...route.request().postDataJSON(), sources: [] } }) : route.continue());
+  await page.goto("/contribute");
+  const kind = page.getByLabel("What is it?");
+  await kind.click();
+  const kinds = await page.getByRole("option").allTextContents();
+  await page.keyboard.press("Escape");
+  for (const name of kinds) {
+    await kind.click();
+    await page.getByRole("option", { name, exact: true }).click();
+    for (const field of await page.locator("input[required]").all()) {
+      const example = await field.getAttribute("placeholder");
+      await field.fill(example || "A name");
+    }
+    // Without its source it is turned down, and for that alone: the form asked for all the rest
+    const [answer] = await Promise.all([page.waitForResponse("**/api/contributions"), page.getByRole("button", { name: "Send it in" }).click()]);
+    expect((await answer.json()).errors, name).toEqual(["At least one source citation is required"]);
+  }
 });
 
 test("data overview gives the served counts and coverage", async ({ page, request }) => {
@@ -231,16 +265,43 @@ test("a collection can be made, shared and opened by its link", async ({ page, c
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/collections");
   const title = `Rivers ${Date.now()}`;
-  await page.getByPlaceholder(/New collection title/).fill(title);
-  await page.getByRole("button", { name: "Create" }).click();
-  await page.getByRole("link", { name: new RegExp(title) }).click();
+  await page.getByLabel("Name of the new collection").fill(title);
+  await page.getByRole("button", { name: "Start it" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await page.getByRole("button", { name: "Private" }).click();
-  await page.getByRole("button", { name: "Copy share link" }).click();
+  await page.getByLabel("Find something to add").fill("Sumerian");
+  await page.getByRole("button", { name: /^Sumerian Languages/ }).first().click();
+  await page.getByLabel("Note on Sumerian").fill("The oldest language we can read");
+  await page.getByLabel("Note on Sumerian").press("Enter");
+  await page.getByRole("switch", { name: "Only you can see it" }).click();
+  await page.getByRole("button", { name: "Copy the link" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const mine = page.url();
   await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
-  await expect(page.getByText("Shared collection")).toBeVisible();
+  await expect(page.getByText("A collection shared with you")).toBeVisible();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByText("The oldest language we can read")).toBeVisible();
+  await page.getByRole("link", { name: "Sumerian" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sumerian" })).toBeVisible();
+  // Taken away again, so that a run leaves nothing behind
+  await page.goto(mine);
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete it" }).click();
+  await expect(page).toHaveURL(/\/collections$/);
+  await expect(page.getByRole("link", { name: new RegExp(title) })).toHaveCount(0);
+});
+
+test("the search finds a record by name and a place by a question", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("input-search").first().click();
+  const input = page.getByPlaceholder(/Search or ask/);
+  await input.fill("petra");
+  await expect(page.getByRole("option", { name: /^Petra/ }).first()).toBeVisible();
+  await expect(page.getByRole("dialog")).not.toContainText(/LTR| — |curated/i);
+  await input.fill("Battles near Rome");
+  await expect(page.getByRole("option", { name: /km away/ }).first()).toBeVisible();
+  await input.fill("petra");
+  await page.getByRole("option", { name: /^Petra/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Petra" })).toBeVisible();
 });
 
 test("a culture report prints names, not ids", async ({ page }) => {
@@ -292,7 +353,10 @@ test("the embed shows the families served, and a language opens on its own page"
 
 test("the research console opens with a query", async ({ page }) => {
   await page.goto("/advanced-tools");
-  await expect(page.getByText("Query editor")).toBeVisible();
+  const query = page.getByLabel("Your query");
+  await expect(query).toHaveValue(/inca-expansion/);
+  await page.getByRole("button", { name: "Where Gaulish comes from" }).click();
+  await expect(query).toHaveValue(/cs:language:gaulish/);
 });
 
 test("hypotheses are all on the map when it opens", async ({ page, request }) => {
@@ -410,6 +474,41 @@ test("a language with no family is in the tree", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Basque", exact: true })).toBeAttached();
 });
 
+
+for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
+  test(`no branch name in the network lies over a language's, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?view=network");
+    const network = page.getByTestId("family-network");
+    // Where the letters of the names on the rim are, looked for inside each branch name's box
+    const covered = () => network.locator("svg[role=img]").evaluate((svg) => {
+      const shown = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el.parentElement!).display !== "none" && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden";
+      const spots = [...svg.querySelectorAll<SVGTextElement>("g > g text")].filter((el) => shown(el)).flatMap((el) => {
+        const [from, to] = [el.getStartPositionOfChar(0), el.getEndPositionOfChar(el.getNumberOfChars() - 1)];
+        return [0, 0.25, 0.5, 0.75, 1].map((part) => {
+          const at = new DOMPoint(from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part - 3).matrixTransform(el.getScreenCTM()!);
+          return { name: el.textContent, x: at.x, y: at.y };
+        });
+      });
+      return [...svg.querySelectorAll<SVGTextElement>("[data-branch]")].filter((el) => shown(el)).flatMap((el) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return spots.filter(({ x, y }) => x > left && x < right && y > top && y < bottom).map(({ name }) => `${el.textContent} over ${name}`);
+      });
+    });
+    for (const branch of ["Germanic", "Italic", "Celtic"]) {
+      await network.getByRole("button", { name: new RegExp(`^${branch}\\b`) }).first().click();
+      for (let closer = 0; closer < 4; closer++) {
+        expect(await covered(), `${branch}, ${closer} times closer`).toEqual([]);
+        await network.getByRole("button", { name: "Closer" }).click();
+      }
+      expect(await network.locator("svg[role=img] g > g text").evaluateAll((names) => names.filter((el) => {
+        const { x, y } = el.getBoundingClientRect();
+        return getComputedStyle(el.parentElement!).display !== "none" && x > 0 && y > 0 && x < innerWidth && y < innerHeight;
+      }).length), `${branch}: names in view`).toBeGreaterThan(2);
+      await network.getByRole("navigation").getByRole("button", { name: "Indo-European", exact: true }).click();
+    }
+  });
+}
 
 test("a dot in the network opens its language, and the view stays", async ({ page }) => {
   await page.goto("/?view=network");

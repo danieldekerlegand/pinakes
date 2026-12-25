@@ -15,7 +15,7 @@ interface WordEtymologyProps {
 }
 
 const EXAMPLES = ["sugar", "democracy", "alcohol", "night", "orange", "chocolate", "algebra", "volunteer"];
-const RELATIONS: Record<string, string> = { borrowed_from: "borrowed", calque: "translated", derived_from: "became", etymology: "became" };
+const RELATIONS: Record<string, string> = { borrowed_from: "borrowed", derived_from: "became", etymology: "became" };
 
 export default function WordEtymology({ embedded, initialWord, initialLanguage }: WordEtymologyProps) {
   const [asked, setAsked] = useState<{ word: string; language?: string }>(() => {
@@ -96,6 +96,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
             ))}
             {family.descendants.length > 0 && <Words title="What came of it">{family.descendants.map((word) => card(word))}</Words>}
             {family.cognates.length > 0 && <Words title="Its cousins" note="Words that go back to one common ancestor with it.">{family.cognates.map((word) => card(word))}</Words>}
+            {family.calques.length > 0 && <Words title="Made the same way" note="One of these was modelled on the other. The records do not say which came first.">{family.calques.map((word) => card(word))}</Words>}
             <p className="text-sm text-muted-foreground">The corpus records no source or licence for these links, so check one before you rely on it.</p>
           </article>
         )}

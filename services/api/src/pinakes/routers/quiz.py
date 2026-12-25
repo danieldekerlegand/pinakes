@@ -11,8 +11,6 @@ vocabularies.
 * **`count` is `parseInt(...) || 10` then clamped to 1..30**, so `?count=abc`,
   `?count=0` and `?count=-0.5` are all ten, `?count=99` is thirty, and
   `?count=-4` is one. A declared `int` would have answered 422 to the first.
-* **The score body is validated with `!answer.lat`**, so a click at latitude
-  **0** is a 400 — the equator is unclickable. Reproduced.
 """
 
 from __future__ import annotations
@@ -111,20 +109,12 @@ def quiz(request: Request) -> Any:
 
 
 def _coordinate(value: Any) -> bool:
-    """``!point || !point.lat || !point.lng`` — truthiness, so `0` is missing."""
-    if not isinstance(value, dict):
-        return False
-    lat = value.get("lat")
-    lng = value.get("lng")
-    return _truthy_number(lat) and _truthy_number(lng)
-
-
-def _truthy_number(value: Any) -> bool:
-    if isinstance(value, bool) or value is None:
-        return False
-    if isinstance(value, (int, float)):
-        return value != 0 and value == value
-    return bool(value)
+    """A point needs both numbers; 0 is one, or nobody could pick the equator."""
+    return isinstance(value, dict) and all(
+        isinstance(value.get(axis), (int, float))
+        and not isinstance(value.get(axis), bool)
+        for axis in ("lat", "lng")
+    )
 
 
 @router.post("/api/quiz/score-map")

@@ -469,6 +469,16 @@ def test_being_filed_as_the_same_kind_of_thing_is_no_lead() -> None:
     assert hypothesis.generate_ancestor_hypotheses([*nodes, *fillers(20)]) == []
 
 
+def test_a_shared_category_does_not_count_beside_a_shared_trait() -> None:
+    both = [feat("material-category", "flute"), feat("music-instrument", "ney")]
+    nodes = [
+        node(name, coordinates=at, group_ids=[name], features=both, sources=["s"])
+        for name, at in [("a", IBERIA), ("b", JAVA), ("c", ANDES)]
+    ]
+    [lead] = hypothesis.generate_ancestor_hypotheses([*nodes, *fillers(20)])
+    assert lead["confidence"] == hypothesis.SINGLE_TRAIT_CEILING
+
+
 def test_more_carriers_of_one_trait_do_not_make_a_stronger_lead() -> None:
     places = [IBERIA, JAVA, ANDES, JAPAN, IBERIA]
     nodes = [

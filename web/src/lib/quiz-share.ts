@@ -120,20 +120,31 @@ export function quizResultShareUrl(result: ShareableQuizResult, origin = ""): st
 
 // --- Presentation helpers (shared by the results screen + shared page) ---------
 
-/** Encouraging one-liner keyed off the percentage score. */
+/** What each category is called. The service asks about dishes and civilizations only in a mixed quiz. */
+export const TOPICS: Record<string, string> = {
+  mixed: "A bit of everything",
+  geography: "Places",
+  families: "Language families",
+  languages: "Speakers",
+  grammar: "Word order",
+  writing_systems: "Scripts",
+  cuisine: "Dishes",
+  civilizations: "Civilizations",
+};
+
+/** A line on the score, by its percentage. */
 export function resultMessage(pct: number): string {
-  if (pct >= 100) return "Perfect score! You're a linguistics expert!";
-  if (pct >= 80) return "Excellent! You really know your languages.";
-  if (pct >= 60) return "Good job! Keep learning.";
-  if (pct >= 40) return "Not bad! There's more to discover.";
-  return "Keep practicing — the world of languages awaits!";
+  if (pct >= 100) return "Every one of them right.";
+  if (pct >= 80) return "Nearly all of them right.";
+  if (pct >= 60) return "More right than wrong.";
+  if (pct >= 40) return "About half of them right.";
+  return "These were hard. Another round will ask others.";
 }
 
 /** Short plain-text summary suitable for clipboard / social sharing. */
 export function resultShareText(
   result: ShareableQuizResult,
-  categoryLabel = result.category,
+  categoryLabel = TOPICS[result.category] ?? result.category,
 ): string {
-  const pct = scorePct(result);
-  return `I scored ${result.correct}/${result.total} (${pct}%) on the ${categoryLabel} quiz in pinakes!`;
+  return `I got ${result.correct} of ${result.total} right in the Pinakes quiz (${categoryLabel}).`;
 }

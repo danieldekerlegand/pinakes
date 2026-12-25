@@ -751,7 +751,7 @@
         "qualifier"
       ],
       "role": "identity",
-      "rationale": "The originating lexicon row id (canonical-schema `aliasColumn`). In statement position it preserves the canonical->lexicon mapping for write-back; in QUALIFIER position on an edge statement it is the statement's own identity, which is what keeps two lexicon rows asserting the same relation from collapsing into one claim (DECISION-D4B-STORE-OUTCOME.md §3: `cultural-lineages.tsv` holds `lc-001` and `lc-077` for the same French INFLUENCED_BY English pair, and the Neo4j load discards the second row's provenance)."
+      "rationale": "The originating lexicon row id (canonical-schema `aliasColumn`). In statement position it preserves the canonical->lexicon mapping for write-back; in QUALIFIER position on an edge statement it is the statement's own identity, which is what keeps two lexicon rows asserting the same relation from collapsing into one claim (DECISION-D4B-STORE-OUTCOME.md §3: `cultural-lineages.tsv` holds `lc-001` and `lc-077` for the same English INFLUENCED_BY French pair, and the Neo4j load discards the second row's provenance)."
     },
     {
       "key": "wikidata-qid",
@@ -1920,13 +1920,13 @@
         "csid": "cs:archaeological-culture:Q35355",
         "origin": "corpus",
         "nodeType": "archaeological-culture",
-        "note": "Sumer. The source endpoint of the cross-domain lineage edge."
+        "note": "Sumer. The target endpoint of the cross-domain lineage edge: Elam was influenced by it."
       },
       {
         "csid": "cs:culture:Q128904",
         "origin": "corpus",
         "nodeType": "culture",
-        "note": "Elam. The target endpoint — a DIFFERENT canonical node type, which is what makes the edge cross-domain."
+        "note": "Elam. The source endpoint — a DIFFERENT canonical node type, which is what makes the edge cross-domain."
       }
     ],
     "corpusEdges": [
@@ -1947,8 +1947,8 @@
       {
         "id": "sumer-elam-lineage",
         "origin": "corpus",
-        "start": "cs:archaeological-culture:Q35355",
-        "end": "cs:culture:Q128904",
+        "start": "cs:culture:Q128904",
+        "end": "cs:archaeological-culture:Q35355",
         "edgeToken": "INFLUENCED_BY",
         "property": "influenced-by",
         "pinakesId": "cl-072",
@@ -2133,11 +2133,11 @@
               "contains": [
                 {
                   "var": "sourceCsid",
-                  "value": "cs:archaeological-culture:Q35355"
+                  "value": "cs:culture:Q128904"
                 },
                 {
                   "var": "targetCsid",
-                  "value": "cs:culture:Q128904"
+                  "value": "cs:archaeological-culture:Q35355"
                 },
                 {
                   "var": "start",

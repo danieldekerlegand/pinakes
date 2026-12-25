@@ -1,6 +1,6 @@
 import { entityColor } from "./chart-color";
 
-/** What `/api/etymology-relations` lists. The source is the older word, but for cognates, which are equals. */
+/** What `/api/etymology-relations` lists. The source is the older word, but for cognates, which are equals, and calques, where the corpus has some of them the wrong way round. */
 export type Relation = { sourceWord: string; sourceLanguage: string; targetWord: string; targetLanguage: string; relationType: string };
 export type Word = { word: string; language: string };
 export type Step = Word & { relation: string | null };
@@ -14,6 +14,8 @@ export type Family = {
   sisters: { from: Word; words: Word[] }[];
   descendants: Word[];
   cognates: Word[];
+  /** Words put together from the same parts, one after the other's example */
+  calques: Word[];
 };
 
 /** The languages that most recorded words go back to, each with a chart colour of its own; the rest share one. */
@@ -29,6 +31,7 @@ export class Etymologies {
   private parents = new Map<string, Step[]>();
   private children = new Map<string, Word[]>();
   private cognates = new Map<string, Word[]>();
+  private calques = new Map<string, Word[]>();
   private bySpelling = new Map<string, Word[]>();
 
   constructor(relations: Relation[]) {
@@ -37,13 +40,13 @@ export class Etymologies {
       const older = this.known({ word: sourceWord, language: sourceLanguage });
       const younger = this.known({ word: targetWord, language: targetLanguage });
       const pair = [key(older), key(younger)];
-      const cognate = relationType === "cognate";
-      const once = `${cognate} ${(cognate ? pair.sort() : pair).join(" ")}`;
+      const equals = { cognate: this.cognates, calque: this.calques }[relationType];
+      const once = `${equals ? relationType : ""} ${(equals ? pair.sort() : pair).join(" ")}`;
       if (older === younger || seen.has(once)) continue;
       seen.add(once);
-      if (cognate) {
-        push(this.cognates, key(older), younger);
-        push(this.cognates, key(younger), older);
+      if (equals) {
+        push(equals, key(older), younger);
+        push(equals, key(younger), older);
       } else {
         push(this.parents, key(younger), { ...older, relation: relationType });
         push(this.children, key(older), younger);
@@ -60,7 +63,7 @@ export class Etymologies {
   }
 
   private size(word: Word) {
-    return [this.parents, this.children, this.cognates].reduce((sum, map) => sum + (map.get(key(word))?.length ?? 0), 0);
+    return [this.parents, this.children, this.cognates, this.calques].reduce((sum, map) => sum + (map.get(key(word))?.length ?? 0), 0);
   }
 
   private above(word: Word, seen = new Set<string>()): Set<string> {
@@ -110,6 +113,7 @@ export class Etymologies {
       sisters,
       descendants: this.children.get(key(word)) ?? [],
       cognates: this.cognates.get(key(word)) ?? [],
+      calques: this.calques.get(key(word)) ?? [],
     };
   }
 }

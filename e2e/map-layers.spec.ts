@@ -64,7 +64,9 @@ for (const [type, layer, endpoint] of PANELS) {
   });
 }
 
-test("a route opens its popup, and its details in place of the popup", async ({ page }) => {
+for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
+test(`a route opens its popup, and its details in place of the popup, at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
   await page.goto("/?view=map&layers=routes&year=1000");
   const line = page.locator(".leaflet-overlay-pane path.leaflet-interactive").first();
   await expect(line).toBeAttached({ timeout: 30_000 });
@@ -78,18 +80,34 @@ test("a route opens its popup, and its details in place of the popup", async ({ 
   await page.mouse.click(at!.x, at!.y);
   const popup = page.locator(".leaflet-popup");
   await expect(popup).toContainText("Route Type:");
+  // Its chart comes late and makes it larger; it still ends up inside the window
+  await expect(popup.getByRole("status")).toHaveCount(0, { timeout: 30_000 });
+  await expect.poll(() => popup.evaluate((el) => {
+    const { left, right } = el.getBoundingClientRect();
+    return left >= 0 && right <= innerWidth;
+  })).toBe(true);
+  await expect(popup.getByRole("button", { name: "View Details" })).toBeInViewport({ ratio: 1 });
+  // Making room for it moves the map once, not for ever
+  const rest = () => page.locator(".leaflet-map-pane").evaluate((el) => el.style.transform);
+  await page.waitForTimeout(500);
+  const settled = await rest();
+  for (let i = 0; i < 10; i++) {
+    await page.waitForTimeout(100);
+    expect(await rest()).toBe(settled);
+  }
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await popup.getByRole("button", { name: "View Details" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(popup).toHaveCount(0);
 });
+}
 
 for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
   test(`no map control covers another at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/?view=map&layers=civilizations,routes,urheimat-hypotheses&year=1000");
     await expect(page.locator(".leaflet-overlay-pane path").first()).toBeAttached({ timeout: 30_000 });
-    const covered = () => page.locator(".map-controls, .leaflet-control-zoom").evaluateAll((bars) =>
+    const covered = () => page.locator(".map-controls").evaluateAll((bars) =>
       bars.flatMap((bar) => [...bar.querySelectorAll<HTMLElement>("button, input, a")]).filter((el) => {
         const { x, y, width: w, height: h } = el.getBoundingClientRect();
         if (!el.checkVisibility({ visibilityProperty: true })) return false;
@@ -118,6 +136,16 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
       await expect(panel).toHaveCount(0);
       await expect.poll(covered).toEqual([]);
     }
+    for (const tool of ["Distance", "Area", "Travel time"]) {
+      await page.locator(".map-controls").getByRole("button", { name: tool }).click();
+      await expect(page.getByText(/^Click (on the map|to place)/)).toBeInViewport({ ratio: 1 });
+      await expect.poll(covered, tool).toEqual([]);
+      await page.locator(".map-controls").getByRole("button", { name: "Close", exact: true }).click();
+    }
+    await page.getByRole("button", { name: "Show keyboard shortcuts" }).click();
+    await expect(page.getByRole("dialog", { name: "Keys for the map" })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     // The key stands open where there is room, and is a click away where there is not
     const key = page.getByRole("region", { name: "Key", exact: true });
     const toggle = page.getByRole("button", { name: "Key", exact: true });

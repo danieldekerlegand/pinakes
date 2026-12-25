@@ -103,17 +103,16 @@ describe("share URL helpers", () => {
 
 describe("presentation helpers", () => {
   it("resultMessage tiers by percentage", () => {
-    expect(resultMessage(100)).toMatch(/Perfect/);
-    expect(resultMessage(85)).toMatch(/Excellent/);
-    expect(resultMessage(70)).toMatch(/Good job/);
-    expect(resultMessage(45)).toMatch(/Not bad/);
-    expect(resultMessage(10)).toMatch(/Keep practicing/);
+    expect(resultMessage(100)).toMatch(/Every one/);
+    expect(resultMessage(85)).toMatch(/Nearly all/);
+    expect(resultMessage(70)).toMatch(/More right/);
+    expect(resultMessage(45)).toMatch(/About half/);
+    expect(resultMessage(10)).toMatch(/These were hard/);
   });
 
-  it("resultShareText includes score, percentage, and label", () => {
+  it("resultShareText says the score and the topic", () => {
     const text = resultShareText(sample, "Languages");
-    expect(text).toContain("7/10");
-    expect(text).toContain("70%");
+    expect(text).toContain("7 of 10");
     expect(text).toContain("Languages");
   });
 });

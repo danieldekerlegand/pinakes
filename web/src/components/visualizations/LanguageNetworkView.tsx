@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cluster, hierarchy, linkRadial, pointer, select, zoom, zoomIdentity, type HierarchyPointLink, type HierarchyPointNode, type ZoomBehavior } from 'd3';
+import { cluster, hierarchy, linkRadial, pointer, select, zoom, zoomIdentity, zoomTransform, type HierarchyPointLink, type HierarchyPointNode, type ZoomBehavior } from 'd3';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { LanguagePicker } from '@/components/shared/LanguagePicker';
 import { Button } from '@/components/ui/button';
@@ -56,9 +56,13 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
   const { width, height } = useVisualizationResize(boxRef);
   const [near, setNear] = useState<{ point: Point; x: number; y: number } | null>(null);
 
+  // From the middle to the nearest edge
+  const room = Math.min(width, height) / 2 - 12;
+
   const drawn = useMemo(() => {
     if (!root) return null;
-    const radius = Math.max(170, (root.languages * ROOM) / (2 * Math.PI));
+    // Small families keep within what the screen has room for, names and all
+    const radius = Math.max((root.languages * ROOM) / (2 * Math.PI), Math.min(170, Math.max(40, room - BEYOND)));
     const datum = (branch: Branch): Datum => ({ id: branch.node.id, name: called(branch), branch });
     const tree = cluster<Datum>().size([2 * Math.PI, radius]).separation(() => 1)(
       hierarchy<Datum>(datum(root), ({ branch }) => branch && [...branch.branches.filter(({ languages }) => languages > 0).map(datum), ...branch.leaves.map(({ id, name }) => ({ id, name }))]),
@@ -68,42 +72,43 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
     tree.each((point) => color.set(point, colors.get(point.data.id) ?? (point.parent ? color.get(point.parent)! : OTHER)));
     const points = tree.descendants();
     return { radius, points, color, links: tree.links(), names: points.filter(({ data, parent }) => data.branch && parent).sort((a, b) => b.data.branch!.languages - a.data.branch!.languages) };
-  }, [root, main]);
+  }, [root, main, room]);
 
-  // The names of branches keep one size on the screen, and the larger branch keeps its own where two would meet
+  // The names of branches keep one size on the screen. The larger branch keeps its own where two would meet, and none reaches the names on the rim
   useEffect(() => {
     if (!drawn || !svgRef.current || !groupRef.current || width === 0 || height === 0) return;
     const svg = select(svgRef.current);
     const group = groupRef.current;
     const labels = Array.from(group.querySelectorAll<SVGTextElement>('[data-branch]'), (el) => ({ el, at: place(drawn.names[Number(el.dataset.branch)]), half: 0 }));
     for (const label of labels) label.half = (label.el.textContent!.length * 7.4) / 2 + 4;
+    const named = room / (drawn.radius + BEYOND);
+    const fits = named * ROOM > 9;
+    const start = Math.min(1.4, fits ? named : room / (drawn.radius + 6));
     const show = ({ k, x, y }: { k: number; x: number; y: number }) => {
+      const languagesNamed = k * ROOM > 9 && (fits || k > start * 1.2);
       group.setAttribute('transform', `translate(${x},${y}) scale(${k})`);
       group.style.setProperty('--dot', String(Math.min(4, 2.5 / k)));
-      group.toggleAttribute('data-named', k * ROOM > 9);
+      group.toggleAttribute('data-named', languagesNamed);
       const kept: { x: number; y: number; half: number }[] = [];
       for (const { el, at, half } of labels) {
         const [sx, sy] = [at[0] * k + x, at[1] * k + y];
         const inside = sx > half && sx < width - half && sy > 14 && sy < height - 6;
-        const free = inside && kept.every((other) => Math.abs(other.x - sx) > other.half + half || Math.abs(other.y - sy) > 19);
+        const reach = Math.hypot(Math.abs(at[0]) * k + half, Math.max(Math.abs(at[1] * k - 21), Math.abs(at[1] * k)));
+        const free = inside && !(languagesNamed && reach > (drawn.radius + 6) * k) && kept.every((other) => Math.abs(other.x - sx) > other.half + half || Math.abs(other.y - sy) > 19);
         el.style.display = free ? '' : 'none';
         if (!free) continue;
         el.setAttribute('transform', `translate(${at[0]},${at[1]}) scale(${1 / k})`);
         kept.push({ x: sx, y: sy, half });
       }
     };
-    // Names on the rim are drawn once there is room to read them, and then need room beyond it
-    const room = Math.min(width, height) / 2 - 12;
-    const named = room / (drawn.radius + BEYOND);
-    const k = Math.min(1.4, named * ROOM > 9 ? named : room / (drawn.radius + 6));
-    const home = zoomIdentity.translate(width / 2, height / 2).scale(k);
-    const behavior = zoom<SVGSVGElement, unknown>().scaleExtent([k * 0.8, 4]).on('zoom', ({ transform }) => { show(transform); setNear(null); });
+    const home = zoomIdentity.translate(width / 2, height / 2).scale(start);
+    const behavior = zoom<SVGSVGElement, unknown>().scaleExtent([start * 0.8, 4]).on('zoom', ({ transform }) => { show(transform); setNear(null); });
     zoomRef.current = behavior;
     svg.call(behavior).on('dblclick.zoom', null);
     svg.property('home', home);
     svg.call(behavior.transform, home);
     return () => { svg.on('.zoom', null); };
-  }, [drawn, width, height]);
+  }, [drawn, width, height, room]);
 
   if (!root || !drawn) return <p className="p-10 text-center text-muted-foreground">No family fits your choices.</p>;
 
@@ -123,7 +128,15 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
     setNear(null);
     if (point.data.branch) { if (point.parent) setChosen(point.data.id); } else onNodeClick?.(point.data.id, 'language');
   };
-  const by = (factor: number) => { if (svgRef.current && zoomRef.current) zoomRef.current.scaleBy(select(svgRef.current), factor); };
+  const by = (factor: number) => {
+    if (!svgRef.current || !zoomRef.current) return;
+    const svg = select(svgRef.current);
+    const { k, x, y } = zoomTransform(svgRef.current);
+    // The middle of the ring is empty, so going closer from there goes to its right side, where names lie level
+    if (factor > 1 && Math.hypot(width / 2 - x, height / 2 - y) < (drawn.radius * k) / 2) {
+      zoomRef.current.transform(svg, zoomIdentity.translate(width / 2, height / 2).scale(Math.min(4, k * factor)).translate(-drawn.radius, 0));
+    } else zoomRef.current.scaleBy(svg, factor);
+  };
   const path = linkRadial<HierarchyPointLink<Datum>, Point>().angle(({ x }) => x).radius(({ y }) => y);
 
   return (
@@ -152,7 +165,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
       <div ref={boxRef} className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
         <svg
           ref={svgRef} width={width} height={height} role="img" className="block cursor-grab touch-none active:cursor-grabbing"
-          aria-label={`${called(root)} as a tree, from its root to its ${root.languages.toLocaleString('en')} languages. The Family Tree lists the same as text.`}
+          aria-label={`${called(root)} as a tree, from its root to its ${root.languages.toLocaleString('en')} languages. The Family tree lists the same as text.`}
           onPointerMove={(e) => { const point = e.buttons ? null : nearest(e); const box = boxRef.current!.getBoundingClientRect(); setNear(point && { point, x: e.clientX - box.left, y: e.clientY - box.top }); }}
           onPointerLeave={() => setNear(null)}
           onClick={(e) => { const point = nearest(e); if (point) choose(point); }}

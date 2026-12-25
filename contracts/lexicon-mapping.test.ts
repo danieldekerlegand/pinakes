@@ -63,13 +63,14 @@ describe("lexicon → canonical mapping (US-002)", () => {
 
   it("maps the required edge-bearing files and columns", () => {
     // cultural-lineages: source_id/target_id/relationship_type -> edge structure.
+    // A row goes from ancestor to descendant, and "descended from" the other way.
     const lineages = lexiconMappingByFile("cultural-lineages.tsv")!;
     expect(lineages.kind).toBe("edge");
     const lineageTargets = Object.fromEntries(
       lineages.columns.filter((c) => c.target).map((c) => [c.column, c.target]),
     );
-    expect(lineageTargets.source_id).toBe(":START_ID");
-    expect(lineageTargets.target_id).toBe(":END_ID");
+    expect(lineageTargets.source_id).toBe(":END_ID");
+    expect(lineageTargets.target_id).toBe(":START_ID");
     expect(lineageTargets.relationship_type).toBe(":TYPE");
 
     // families.parent_id -> descended-from edge.

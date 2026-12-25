@@ -61,7 +61,7 @@ EDGE_TYPE_VALUE_MAPS: Final[dict[str, dict[str, str | None]]] = {
     },
     "etymology-relations.tsv": {
         "borrowed_from": "borrowed-from",
-        "calque": "borrowed-from",  # a loan translation — a form of borrowing
+        "calque": None,  # the rows run both ways, so who borrowed is unknown
         "cognate": "cognate-with",
         "derived_from": "derived-from",
         "etymology": None,  # generic marker, no specific relation

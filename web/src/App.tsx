@@ -1,4 +1,4 @@
-import { Route, Switch, useLocation } from "wouter";
+import { Route, Redirect, Switch, useLocation } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -12,6 +12,7 @@ import TextAnalyzer from "@/pages/text-analyzer";
 import WordEtymology from "@/pages/word-etymology";
 import StoriesPage from "@/pages/stories";
 import EmbedPage from "@/pages/embed";
+import ContributePage from "@/pages/contribute";
 import QuizPage from "@/pages/quiz";
 import SharedQuizResultPage from "@/pages/shared-quiz-result";
 import ScraperDashboard from "@/pages/scraper-dashboard";
@@ -27,7 +28,7 @@ import CollectionsPage, { SharedCollectionPage } from "@/pages/collections";
 import AiReviewPage from "@/pages/ai-review";
 import AncestryPage from "@/pages/ancestry";
 import HypothesesPage from "@/pages/hypotheses";
-import ArHistoryPage from "@/pages/ar-history";
+import AroundPage from "@/pages/around";
 import ImmersivePage from "@/pages/immersive";
 import EndangeredLanguagesPage from "@/pages/endangered-languages";
 import LivingDatasetPage from "@/pages/living-dataset";
@@ -61,6 +62,7 @@ function Pages() {
       <Route path="/stories" component={StoriesPage} />
       <Route path="/stories/:id" component={StoriesPage} />
       <Route path="/quiz" component={QuizPage} />
+      <Route path="/contribute" component={ContributePage} />
       {/* Read-only shared quiz result (US-007) — score summary embedded in the token. */}
       <Route path="/shared/quiz/:token" component={SharedQuizResultPage} />
       <Route path="/scraper" component={ScraperDashboard} />
@@ -84,9 +86,8 @@ function Pages() {
           speculative leads: shared-ancestry clusters + predicted undiscovered-site
           regions rendered as map overlays with uncertainty. */}
       <Route path="/hypotheses" component={HypothesesPage} />
-      {/* AR historical-layer overlay (US-008) — WebXR/geolocation feature-detected;
-          overlays nearby temporal-map layers on the camera view, radar fallback. */}
-      <Route path="/ar-history" component={ArHistoryPage} />
+      <Route path="/around" component={AroundPage} />
+      <Route path="/ar-history"><Redirect to="/around" replace /></Route>
       {/* Immersive globe & virtual museum (US-009) — WebGL2/WebXR feature-detected
           three-way toggle (flat map / 3D globe fly-through / artifact gallery);
           degrades to the flat map without WebGL2. */}

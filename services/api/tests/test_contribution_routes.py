@@ -80,6 +80,27 @@ def test_a_missing_required_field_is_a_400_listing_every_error(
     assert list(isolated_data_trees["contributions"].glob("*.json")) == []
 
 
+def test_a_correction_needs_only_the_field_it_corrects(
+    unbuilt_client: TestClient,
+) -> None:
+    """Deities have no form to add one, and can still be put right."""
+    for kind in ("cuisine", "deity"):
+        response = unbuilt_client.post(
+            "/api/contributions",
+            json={
+                "entityType": kind,
+                "action": "edit",
+                "entityId": "x",
+                "fieldName": "Name",
+                "suggestedValue": "Y",
+                "entityData": {"Name": "Y"},
+                "sources": [{"title": "A book"}],
+                "confidence": 70,
+            },
+        )
+        assert response.status_code == 201, response.json()
+
+
 def test_an_unspecified_confidence_warns_and_defaults(
     unbuilt_client: TestClient,
 ) -> None:

@@ -11,9 +11,9 @@ describe("research-console presets", () => {
     const labels = DATALOG_PRESETS.map((p) => p.label);
     expect(labels).toEqual(
       expect.arrayContaining([
-        "contemporary_with/2",
-        "same_region/2",
-        "descends_from (transitive)",
+        "What was there with the Inca expansion",
+        "Everything in Peru",
+        "Where Gaulish comes from",
       ]),
     );
   });

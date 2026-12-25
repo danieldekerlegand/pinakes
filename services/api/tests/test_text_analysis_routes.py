@@ -8,14 +8,13 @@ ancestor. The rest pins the two 400s and the two percentage rules.
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from pinakes.lexicons import ethnography, etymology
+from pinakes.lexicons import ethnography, etymology, storage
 
 RELATION_HEADER = (
     "id\tsource_word\tsource_language\ttarget_word\ttarget_language\trelation_type"
@@ -162,21 +161,18 @@ def test_a_word_with_only_cognates_is_known_in_its_own_language(
     assert [word["origin"] for word in body["wordDetails"]] == ["eng", None]
 
 
+def test_a_calque_settles_no_origin(unbuilt_client: TestClient, corpus: Path) -> None:
+    row = "petit déjeuner\tfra\tbreakfast\teng"
+    write(corpus, "etymology-relations.tsv", RELATION_HEADER, f"er1\t{row}\tcalque")
+    body = origins(unbuilt_client, "breakfast").json()
+    assert body["wordDetails"][0]["origin"] is None
+
+
 def test_the_real_corpus_reads_older_word_to_newer() -> None:
     """The trace went the wrong way for as long as the test rows did: every one
     was written newer → older, and the corpus is written older → newer."""
     lexicons = Path(__file__).parents[3] / "data/source/lexicons"
-    with (lexicons / "etymology-relations.tsv").open(encoding="utf-8") as table:
-        relations = [
-            {
-                "sourceWord": row["source_word"],
-                "sourceLanguage": row["source_language"],
-                "targetWord": row["target_word"],
-                "targetLanguage": row["target_language"],
-                "relationType": row["relation_type"],
-            }
-            for row in csv.DictReader(table, delimiter="\t")
-        ]
+    relations = storage.load_etymology_relations(lexicons)
     body = etymology.analyze_text_origins("coffee mother milk", "eng", relations, [])
     assert [word["origin"] for word in body["wordDetails"]] == ["arb", "ang", "eng"]
     tree = ethnography.trace_etymology(relations, "coffee", "eng")

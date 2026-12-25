@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import CiteButton from "@/components/culture-profile/cite-button";
 import { SourceNote, SourcePanel } from "@/components/shared/SourceNote";
+import { AddToCollectionButton } from "@/components/collections/AddToCollectionButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatYear } from "@/lib/data-explorer/format-year";
@@ -93,6 +94,7 @@ function Record({ record }: { record: CorpusRecord }) {
         <div className="flex flex-wrap gap-2">
           {domain === "language" && <Button asChild variant="outline" size="sm"><Link href={`/?langDetail=${encodeURIComponent(id)}`}>Words and grammar</Link></Button>}
           {domain === "culture-profile" && <Button asChild variant="outline" size="sm"><Link href={`/culture-profile/${encodeURIComponent(id)}/report`}>Full report</Link></Button>}
+          <AddToCollectionButton entity={{ type: domain, id, name: record.name }} label="Collect" />
           {CITED[domain] && <CiteButton domain={CITED[domain]} entityId={id} filename={record.name} label="Cite" />}
         </div>
       </div>
@@ -180,6 +182,7 @@ function Record({ record }: { record: CorpusRecord }) {
             <SourcePanel provenance={provenance} />
           </section>
           <Permalink stableId={record.stableId} />
+          <p className="text-sm text-muted-foreground">Something wrong here? <Link href={`/contribute?record=${domain}:${encodeURIComponent(id)}`} className="text-primary underline underline-offset-2">Correct it</Link></p>
         </div>
       </div>
     </article>

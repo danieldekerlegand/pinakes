@@ -167,7 +167,7 @@ Empires on the timeline.
 
 ### `etymology-relations.tsv`
 
-Links between word forms. A row reads older to newer: the source word is the one the target word came from (`modor` ang → `mother` eng). `cognate` rows have no older side.
+Links between word forms. A row reads older to newer: the source word is the one the target word came from (`modor` ang → `mother` eng). `cognate` rows have no older side, and some `calque` rows are the wrong way round (`petit déjeuner` fra → `breakfast` eng), so nothing reads a direction from those.
 
 `id`, `source_word`, `source_language`, `target_word`, `target_language`, `relation_type`, `license`
 

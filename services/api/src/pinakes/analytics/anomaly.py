@@ -50,11 +50,14 @@ DEFAULT_MAX_NODES = 4000
 EARTH_RADIUS_KM = 6371
 
 DISCLAIMER = (
-    "Hypotheses only. A statistically surprising similarity does not establish "
-    "historical contact — independent invention, shared deep ancestry, and "
-    "data-sampling artifacts are all alternative explanations. Treat these as "
-    "leads for further research, not conclusions."
+    "Leads only. That two records list the same uncommon trait does not show that "
+    "their people ever met. Each may have come to it alone, and with this few "
+    "records a trait can look rare when it is not."
 )
+
+#: What a record *is*, not what its people did: two records are not alike for both
+#: being filed under "pottery".
+CLASSIFYING_FEATURES = frozenset({"art-category", "material-category"})
 
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 
@@ -185,14 +188,14 @@ def separation(
 def _shared_features(
     a: CultureNode, b: CultureNode, prevalence: Mapping[str, int], total: int
 ) -> list[dict[str, Any]]:
-    """Non-universal features present in BOTH nodes, rarest first."""
+    """Non-universal traits present in BOTH nodes, rarest first."""
     b_keys = {feature_key(feature) for feature in b.features}
 
     shared: list[dict[str, Any]] = []
     seen: set[str] = set()
     for feature in a.features:
         key = feature_key(feature)
-        if key in seen or key not in b_keys:
+        if key in seen or key not in b_keys or feature.type in CLASSIFYING_FEATURES:
             continue
         seen.add(key)
         count = prevalence.get(key, 0)
@@ -232,10 +235,10 @@ def _hypothesis(
     labels = ", ".join(f'"{entry["label"]}"' for entry in shared[:3])
     more = f" (+{len(shared) - 3} more)" if len(shared) > 3 else ""
     return (
-        f"{a.name} and {b.name} both exhibit {labels}{more}, yet are {basis}. "
-        "This unexpected shared trait may hint at undocumented contact, deep "
-        "shared ancestry, or independent innovation — a lead worth "
-        "investigating, not a conclusion."
+        f"{a.name} and {b.name} both list {labels}{more}, yet are {basis}. Few "
+        "other records here do, which may only show how few records there are. "
+        "Whether they share it by contact, by descent or by chance is not known: "
+        "a lead, not a finding."
     )
 
 

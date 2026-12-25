@@ -9,7 +9,7 @@ export const SCREENS: Record<string, string> = {
   "map-civilizations": "/?view=map&layers=civilizations,routes&year=1000",
   "map-3d": "/?view=map-3d&layers=civilizations&year=1000",
   lineage: "/?view=lineage",
-  contribute: "/?view=contribute",
+  contribute: "/contribute",
   explorer: "/?view=explorer",
   discover: "/?panel=discover",
   "explore-panel": "/?panel=explore",
@@ -42,7 +42,7 @@ export const SCREENS: Record<string, string> = {
   "ai-review": "/ai-review",
   ancestry: "/ancestry",
   hypotheses: "/hypotheses",
-  "ar-history": "/ar-history",
+  around: "/around",
   immersive: "/immersive",
   "endangered-languages": "/endangered-languages",
   "living-dataset": "/living-dataset",
@@ -83,16 +83,18 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
     await page.route("**/api/ai-review*", (route) => route.fulfill({ json: { drafts: [DRAFT], total: 1 } }));
     await page.reload();
   },
-  quiz: (page) => page.getByRole("button", { name: "Start Quiz" }).click(),
+  quiz: (page) => page.getByRole("button", { name: "Start the quiz" }).click(),
   collections: async (page) => {
-    if (await page.getByText("Bronze Age trade").count()) return;
-    await page.getByPlaceholder(/New collection title/).fill("Bronze Age trade");
-    await page.getByRole("button", { name: "Create" }).click();
+    const made = page.getByRole("link", { name: /^The first scripts/ });
+    const start = page.getByRole("button", { name: /^The first scripts/ });
+    await made.or(start).first().click();
+    await page.getByLabel(/^Note on Cuneiform/).waitFor();
   },
 };
 
 /** Routes with no screen of their own here, and why. */
 export const LEFT_OUT: Record<string, string> = {
+  "/ar-history": "goes to /around",
   "/collections/:id": "needs a collection someone has made",
   "/shared/collection/:token": "needs a shared collection",
   "/shared/quiz/:token": "needs a played quiz",

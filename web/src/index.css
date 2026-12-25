@@ -299,10 +299,6 @@
 
 /* On a phone an open panel takes the width of the map, in place of the controls at the top. */
 @media (max-width: 639px) {
-  /* Two fingers zoom there, and the buttons would lie under the controls. */
-  :has(> .map-controls) .leaflet-control-zoom {
-    display: none;
-  }
   .map-controls .map-panel {
     position: absolute !important;
     inset: 0 0 auto auto !important;

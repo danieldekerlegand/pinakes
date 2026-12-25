@@ -740,7 +740,7 @@ propose the third, DNA→culture ancestry, and `POST /api/graph/explain`. Covera
   the throwaway-script method the US-1 notes describe: both 400 bodies, all three
   contribution mappings, the relationship summary + the 21 canonical type options, the
   path evidence + aggregate confidence + the **full LLM prompt**, the ranked
-  suggestions, the live-corpus ancestry map, and all **17,532 canonical edges / 1,531
+  suggestions, the live-corpus ancestry map, and all **17,508 canonical edges / 1,555
   skips**. Those last two numbers are pinned in `tests/test_canonical_edges.py`.
 - **`lexicons/canonical_edges.py` is the *dedup* reader, and merging it with the
   TypeScript would break the exporter.** `server/services/canonical-edges.ts` is still

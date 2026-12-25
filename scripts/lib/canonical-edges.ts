@@ -19,7 +19,8 @@
  * types — a translation the declarative mapping cannot express.
  *
  * Edge *direction* follows the source table's declared START/END columns
- * (US-002); the canonical `:TYPE` is a best-effort vocabulary alignment. Rows
+ * (US-002), which run from the younger or taking side to the older or giving one:
+ * French is derived from Latin; the canonical `:TYPE` is a best-effort vocabulary alignment. Rows
  * whose relationship token has no canonical home are skipped (not mis-typed) and
  * surfaced in {@link FileExtraction.skipped} for review.
  *
@@ -85,7 +86,7 @@ export const EDGE_TYPE_VALUE_MAPS: Readonly<
   },
   "etymology-relations.tsv": {
     borrowed_from: "borrowed-from",
-    calque: "borrowed-from", // a loan translation — a form of borrowing
+    calque: null, // the rows run both ways, so who borrowed is not known
     cognate: "cognate-with",
     derived_from: "derived-from",
     etymology: null, // generic marker, no specific relation

@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
  */
 
 // Replicate the types and config from the component for pure unit testing
-type ViewMode = "tree" | "network" | "timeline" | "map" | "map-3d" | "explorer" | "lineage" | "contribute";
+type ViewMode = "tree" | "network" | "timeline" | "map" | "map-3d" | "explorer" | "lineage";
 
 type PanelType =
   | "language-detail"
@@ -34,13 +34,12 @@ interface Recommendation {
 
 function buildRec(view: ViewMode, reason: string): Recommendation {
   const labels: Record<ViewMode, string> = {
-    tree: "Family Tree",
+    tree: "Family tree",
     network: "Network",
     timeline: "Timeline",
     map: "Map",
     explorer: "Explorer",
     lineage: "Lineage",
-    contribute: "Contribute",
   };
   return { view, label: labels[view], reason };
 }
@@ -125,7 +124,7 @@ const PANEL_RECOMMENDATIONS: Record<PanelType, Recommendation[]> = {
 };
 
 const VALID_VIEW_MODES: ViewMode[] = [
-  "tree", "network", "timeline", "map", "explorer", "lineage", "contribute",
+  "tree", "network", "timeline", "map", "explorer", "lineage",
 ];
 
 const ALL_PANEL_TYPES: PanelType[] = [

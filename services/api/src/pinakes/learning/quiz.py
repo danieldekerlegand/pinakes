@@ -1,16 +1,16 @@
-"""The quiz generator — `server/services/quiz-generator.ts`.
+"""The quiz generator, for `GET /api/quiz` and `POST /api/quiz/score-map`.
 
-Ported for `GET /api/quiz` and `POST /api/quiz/score-map` (pinakes:80 US-1, the
-tenth slice). Seven question generators over the corpus, a sampler that draws
-from them at random, and the haversine that scores a map click.
+Seven question generators over the corpus, a sampler that draws from them at
+random, and the haversine that scores a place picked on the map. It draws from
+`random.random` unless :func:`configure` gives it another source.
 
-**This surface is nondeterministic on both backends**, the same standing as LDND
-in :mod:`pinakes.distance.calculator`: `Math.random()` picks the generator, the
-subject and the option order on every call. :func:`configure` is the seam that
-replaces monkeypatching `Math.random` over there — drive both sides from one
-generator and the two answer identically, which is how this port was graded.
+Rules to keep:
 
-Four rules are contract rather than implementation:
+* **It asks about languages people may have heard of.** :func:`_well_known` keeps
+  to those with many speakers, fewer the harder the quiz; only a corpus without
+  enough of them falls back on the rest.
+* **One option is right.** Regions come from Glottolog's six macro-areas, since
+  "Africa" beside "West Africa" would make two; families are the topmost ones.
 
 * **`generators` has no `mixed` key**, so `mixed` flattens all seven lists in
   declaration order (`geography` contributes two) and every *other* category
@@ -49,20 +49,6 @@ def configure(random_source: Callable[[], float] | None = None) -> None:
     global _random
     _random = _stdlib_random.random if random_source is None else random_source
 
-
-#: The word orders the grammar question draws its distractors from.
-WORD_ORDERS: Final[tuple[str, ...]] = ("SOV", "SVO", "VSO", "VOS", "OVS", "OSV", "Free")
-
-#: The writing-system types the question pads with when the corpus cannot supply
-#: four distinct ones.
-WRITING_SYSTEM_TYPES: Final[tuple[str, ...]] = (
-    "alphabet",
-    "abjad",
-    "abugida",
-    "syllabary",
-    "logographic",
-    "featural",
-)
 
 #: `difficulty === "easy" ? 1500 : difficulty === "medium" ? 800 : 400` — note
 #: that an unknown difficulty scores as *hard*, the tightest threshold.
@@ -125,6 +111,26 @@ def _speakable(language: Record) -> bool:
     )
 
 
+#: Total speakers, or countries for the few large languages without a count.
+_KNOWN_FROM: Final[dict[str, tuple[int, int]]] = {
+    "easy": (10_000_000, 15),
+    "medium": (3_000_000, 10),
+    "hard": (100_000, 5),
+}
+
+
+def _well_known(languages: Sequence[Record], difficulty: str) -> list[Record]:
+    """The languages with enough speakers, or all of them if under four have."""
+    speakers, countries = _KNOWN_FROM.get(difficulty, _KNOWN_FROM["hard"])
+    known = [
+        row
+        for row in languages
+        if float(row.get("totalSpeakers") or 0) >= speakers
+        or len(row.get("countries") or []) >= countries
+    ]
+    return known if len({row.get("name") for row in known}) >= 4 else list(languages)
+
+
 def _has_valid_coords(coords: Any) -> bool:
     """`hasValidCoords` — and `{0, 0}` is the missing-data sentinel, not a place."""
     if not isinstance(coords, dict):
@@ -142,12 +148,6 @@ def _has_valid_coords(coords: Any) -> bool:
     return not (lat == 0 and lng == 0)
 
 
-def _origin_of(cuisine: Record) -> Any:
-    """``cuisine.region || cuisine.name`` — the dish explanation's place name."""
-    region = cuisine.get("region")
-    return region if _truthy(region) else cuisine.get("name")
-
-
 def _question(**fields: Any) -> Record:
     """A question with its `undefined` keys dropped, as `JSON.stringify` writes it."""
     return {key: value for key, value in fields.items() if value is not None}
@@ -156,26 +156,66 @@ def _question(**fields: Any) -> Record:
 # ── The seven generators ─────────────────────────────────────────────────────
 
 
+#: What Glottolog files languages under for some other reason than descent.
+_NOT_FAMILIES: Final[frozenset[str]] = frozenset(
+    {
+        "Artificial Language",
+        "Bookkeeping",
+        "Mixed Language",
+        "Pidgin",
+        "Sign Language",
+        "Speech Register",
+        "Unattested",
+        "Unclassifiable",
+    }
+)
+
+
+def _topmost(family_id: Any, family_by_id: dict[Any, Record]) -> Record | None:
+    family = family_by_id.get(family_id)
+    passed = set()
+    while family is not None and family.get("id") not in passed:
+        passed.add(family.get("id"))
+        above = family_by_id.get(family.get("parentId"))
+        if above is None:
+            return family
+        family = above
+    return family
+
+
+def _in_one_place(language: Record) -> bool:
+    """Not Spanish, on record in thirty countries and yet in one macro-area:
+    whoever answers South America is right and would be told otherwise."""
+    return len(language.get("countries") or []) <= 6
+
+
 def language_family_question(corpus: Corpus, difficulty: str) -> Record | None:
-    """Which family does <language> belong to? — needs four candidate languages."""
+    """Which family does <language> belong to? The wrong answers are families of
+    other languages that could have been asked about."""
     family_by_id = {row.get("id"): row for row in corpus.families}
-    candidates = [
-        row
-        for row in corpus.languages
-        if row.get("familyId") in family_by_id and _speakable(row)
+    placed = [
+        (row, family)
+        for row in _well_known(
+            [row for row in corpus.languages if _speakable(row)], difficulty
+        )
+        if (family := _topmost(row.get("familyId"), family_by_id)) is not None
+        and family.get("name") not in _NOT_FAMILIES
     ]
-    if len(candidates) < 4:
+    if len(placed) < 4:
         return None
 
-    target = pick_random(candidates, 1)[0]
-    correct = family_by_id.get(target.get("familyId"))
-    if correct is None:
-        return None
-
-    wrong = pick_random(
-        [row for row in corpus.families if row.get("id") != target.get("familyId")], 3
+    target, correct = pick_random(placed, 1)[0]
+    others = list(
+        dict.fromkeys(
+            family.get("name")
+            for family in [*(family for _, family in placed), *corpus.families]
+            if family.get("name") not in {correct.get("name"), *_NOT_FAMILIES}
+            and not family.get("parentId")
+        )
     )
-    options = shuffle([row.get("name") for row in [correct, *wrong]])
+    likely = {family.get("name") for _, family in placed} - {correct.get("name")}
+    pool = [name for name in others if name in likely] if len(likely) >= 3 else others
+    options = shuffle([correct.get("name"), *pick_random(pool, 3)])
     return _question(
         id=make_id(),
         type="multiple_choice",
@@ -185,7 +225,7 @@ def language_family_question(corpus: Corpus, difficulty: str) -> Record | None:
         options=options,
         answer=options.index(correct.get("name")),
         hint=(
-            f"It is spoken in {target.get('region')}."
+            f"It is spoken in {_places(target.get('region'))}."
             if _truthy(target.get("region"))
             else None
         ),
@@ -200,14 +240,19 @@ def speaker_count_question(corpus: Corpus, difficulty: str) -> Record | None:
     with_speakers = [
         row
         for row in corpus.languages
-        if _truthy(row.get("totalSpeakers"))
-        and float(row.get("totalSpeakers") or 0) > 0
-        and _speakable(row)
+        if float(row.get("totalSpeakers") or 0) > 0 and _speakable(row)
     ]
-    if len(with_speakers) < 4:
+    # One language to a name and to a count, so that there is one right order
+    by_count = {
+        row.get("totalSpeakers"): row
+        for row in {
+            row.get("name"): row for row in _well_known(with_speakers, difficulty)
+        }.values()
+    }
+    if len(by_count) < 4:
         return None
 
-    selected = pick_random(with_speakers, 4)
+    selected = pick_random(list(by_count.values()), 4)
     selected.sort(key=lambda row: -(row.get("totalSpeakers") or 0))
     correct_order = [row.get("name") for row in selected]
     return _question(
@@ -215,7 +260,7 @@ def speaker_count_question(corpus: Corpus, difficulty: str) -> Record | None:
         type="drag_sort",
         category="languages",
         difficulty=difficulty,
-        question="Sort these languages by number of total speakers (most to fewest):",
+        question="Which has the most speakers? Put the largest first.",
         options=shuffle(correct_order),
         answer=correct_order,
         explanation=", ".join(
@@ -227,48 +272,38 @@ def speaker_count_question(corpus: Corpus, difficulty: str) -> Record | None:
 
 
 def map_click_question(corpus: Corpus, difficulty: str) -> Record | None:
-    """Click where <language> is spoken.
-
-    Note the asymmetry with the dish question below: this one accepts **any**
-    truthy `coordinates`, including the `{0, 0}` sentinel, so a language with no
-    recorded location really can be asked about. Kept as found.
-    """
-    with_coords = [
+    """Where is <language> spoken? Asked of those one point can stand for."""
+    placed = [
         row
         for row in corpus.languages
-        if _truthy(row.get("coordinates")) and _speakable(row)
+        if _has_valid_coords(row.get("coordinates"))
+        and _speakable(row)
+        and _in_one_place(row)
+        and ";" not in str(row.get("region") or "")
     ]
-    if not with_coords:
+    if not placed:
         return None
 
-    target = pick_random(with_coords, 1)[0]
-    coords = target.get("coordinates") or {}
-    countries = target.get("countries")
-    where = (
-        ", ".join(str(item) for item in countries)
-        if isinstance(countries, list) and countries
-        else (target.get("region") if _truthy(target.get("region")) else "its region")
-    )
+    target = pick_random(_well_known(placed, difficulty), 1)[0]
+    coords = target["coordinates"]
+    region = _places(target.get("region"))
     return _question(
         id=make_id(),
         type="map_click",
         category="geography",
         difficulty=difficulty,
-        question=(
-            f"Click on the map where {target.get('name')} is primarily spoken."
+        question=f"Where is {target.get('name')} spoken?",
+        answer={"lat": coords["lat"], "lng": coords["lng"]},
+        hint=f"Look in {region}." if region else None,
+        explanation=(
+            f"The atlas places {target.get('name')} here. "
+            "A single point stands for the whole area where it is spoken."
         ),
-        answer=_question(lat=coords.get("lat"), lng=coords.get("lng")),
-        hint=(
-            f"It is spoken in the {target.get('region')} region."
-            if _truthy(target.get("region"))
-            else None
-        ),
-        explanation=f"{target.get('name')} is spoken in {where}.",
     )
 
 
 def dish_origin_question(corpus: Corpus, difficulty: str) -> Record | None:
-    """Click where a dish originated — anchored on its cuisine's coordinates."""
+    """Where is a dish from? The answer is its cuisine's place on the map."""
     cuisine_by_id = {
         row.get("id"): row
         for row in corpus.cuisines
@@ -284,117 +319,113 @@ def dish_origin_question(corpus: Corpus, difficulty: str) -> Record | None:
 
     dish = pick_random(candidates, 1)[0]
     cuisine = cuisine_by_id[dish.get("cuisineId")]
-    coords = cuisine.get("coordinates") or {}
+    coords = cuisine["coordinates"]
+    region = cuisine.get("region")
+    name = cuisine.get("name")
+    where = f" ({region})" if _truthy(region) else ""
     return _question(
         id=make_id(),
         type="map_click",
         category="cuisine",
         difficulty=difficulty,
-        question=(
-            f'Click on the map where the dish "{dish.get("name")}" '
-            f"({cuisine.get('name')} cuisine) originated."
-        ),
-        answer=_question(lat=coords.get("lat"), lng=coords.get("lng")),
-        hint=(
-            f"It comes from the {cuisine.get('region')} culinary tradition."
-            if _truthy(cuisine.get("region"))
-            else None
-        ),
+        question=f"Where does the dish {dish.get('name')} come from?",
+        answer={"lat": coords["lat"], "lng": coords["lng"]},
+        hint=f"The region is {region}." if _truthy(region) else None,
         explanation=(
-            f"{dish.get('name')} originated in {_origin_of(cuisine)} "
-            f"({cuisine.get('name')} cuisine)."
+            f"{dish.get('name')} is a dish of {name} cooking{where}. "
+            "The mark is the middle of that cuisine's area."
         ),
     )
 
 
-#: The expansions the word-order explanation spells out. An order outside the
-#: three named ones is printed as itself — `Free` explains as `Free (Free)`.
-_WORD_ORDER_NAMES: Final[dict[str, str]] = {
-    "SVO": "Subject-Verb-Object",
-    "SOV": "Subject-Object-Verb",
-    "VSO": "Verb-Subject-Object",
+#: How each order would put "the cat eats fish".
+_WORD_ORDERS: Final[dict[str, tuple[str, str]]] = {
+    "SVO": ("The cat eats fish", "subject, verb, object"),
+    "SOV": ("The cat fish eats", "subject, object, verb"),
+    "VSO": ("Eats the cat fish", "verb, subject, object"),
+    "VOS": ("Eats fish the cat", "verb, object, subject"),
+    "OVS": ("Fish eats the cat", "object, verb, subject"),
+    "OSV": ("Fish the cat eats", "object, subject, verb"),
 }
 
 
 def word_order_question(corpus: Corpus, difficulty: str) -> Record | None:
-    """What is <language>'s basic word order?
-
-    Two thresholds, and the first one is about the *whole* table: fewer than four
-    grammar rows in the corpus and there is no question at all, even if all four
-    of them carry a word order.
-    """
-    if len(corpus.grammar_features) < 4:
-        return None
-    language_by_id = {row.get("id"): row for row in corpus.languages}
-    with_word_order = [
-        row
+    """In what order does <language> put a sentence? Not asked of a language with
+    a free or a mixed order, for which more than one answer is right."""
+    order_of = {
+        row.get("languageId"): row.get("wordOrder")
         for row in corpus.grammar_features
-        if _truthy(row.get("wordOrder")) and row.get("languageId") in language_by_id
-    ]
-    if len(with_word_order) < 4:
+        if row.get("wordOrder") in _WORD_ORDERS
+    }
+    described = [row for row in corpus.languages if row.get("id") in order_of]
+    if len(described) < 4:
         return None
 
-    target = pick_random(with_word_order, 1)[0]
-    language = language_by_id.get(target.get("languageId"))
-    if language is None:
-        return None
-
-    order = target.get("wordOrder")
-    wrong = pick_random([item for item in WORD_ORDERS if item != order], 3)
-    options = shuffle([order, *wrong])
+    language = pick_random(_well_known(described, difficulty), 1)[0]
+    example, order = _WORD_ORDERS[str(order_of[language.get("id")])]
+    wrong = [each for each, _ in _WORD_ORDERS.values() if each != example]
+    # The two commonest orders are always there: without them it gives itself away
+    usual = (_WORD_ORDERS["SVO"][0], _WORD_ORDERS["SOV"][0])
+    common = [each for each in wrong if each in usual]
+    rest = [each for each in wrong if each not in common]
+    options = shuffle([example, *common, *pick_random(rest, 3 - len(common))])
     return _question(
         id=make_id(),
         type="multiple_choice",
         category="grammar",
         difficulty=difficulty,
-        question=f"What is the basic word order of {language.get('name')}?",
-        options=options,
-        answer=options.index(order),
-        explanation=(
-            f"{language.get('name')} uses {order} "
-            f"({_WORD_ORDER_NAMES.get(order, order)}) word order."
+        question=(
+            f"If English words went in the order of {language.get('name')}, "
+            "what would “The cat eats fish” become?"
         ),
+        options=options,
+        answer=options.index(example),
+        explanation=f"{language.get('name')} usually goes {order}.",
     )
 
 
+#: What each kind of script writes down.
+_SCRIPT_KINDS: Final[dict[str, str]] = {
+    "alphabet": "An alphabet: a letter for each consonant and vowel",
+    "abjad": "An abjad: letters for consonants, and vowels mostly left out",
+    "abugida": "An abugida: consonants, each marked with its vowel",
+    "syllabary": "A syllabary: a sign for each syllable",
+    "logographic": "A logographic script: a sign for each word or part of one",
+    "featural": "A featural script: letters drawn after how sounds are made",
+}
+
+
 def writing_system_question(corpus: Corpus, difficulty: str) -> Record | None:
-    """What type of writing system is <name>? — over the *active* systems only."""
-    if len(corpus.writing_systems) < 4:
-        return None
-    active = [row for row in corpus.writing_systems if _truthy(row.get("isActive"))]
+    """What kind of script is <name>? Over those in use whose kind is on record."""
+    active = [
+        row
+        for row in corpus.writing_systems
+        if _truthy(row.get("isActive")) and row.get("type") in _SCRIPT_KINDS
+    ]
     if len(active) < 4:
         return None
 
     target = pick_random(active, 1)[0]
-    wrong = pick_random(
-        [row.get("type") for row in active if row.get("id") != target.get("id")], 3
-    )
-    unique = list(dict.fromkeys([target.get("type"), *wrong]))
-    if len(unique) < 4:
-        for extra in WRITING_SYSTEM_TYPES:
-            if len(unique) >= 4:
-                break
-            if extra not in unique:
-                unique.append(extra)
-
-    options = shuffle(unique[:4])
+    kind = str(target["type"])
+    wrong = pick_random([each for each in _SCRIPT_KINDS if each != kind], 3)
+    options = shuffle([_SCRIPT_KINDS[each] for each in [kind, *wrong]])
     return _question(
         id=make_id(),
         type="multiple_choice",
         category="writing_systems",
         difficulty=difficulty,
-        question=f"What type of writing system is {target.get('name')}?",
+        question=f"What kind of script is {target.get('name')}?",
         options=options,
-        answer=options.index(target.get("type")),
+        answer=options.index(_SCRIPT_KINDS[kind]),
         hint=(
-            f"Sample characters: {target.get('sampleCharacters')}"
+            f"It looks like this: {target.get('sampleCharacters')}"
             if _truthy(target.get("sampleCharacters"))
             else None
         ),
         explanation=(
-            f"{target.get('name')} is a {target.get('type')} writing system"
+            f"{target.get('name')} is {_article(kind)}"
             + (
-                f", originating from {target.get('originRegion')}"
+                f", first used in {target.get('originRegion')}"
                 if _truthy(target.get("originRegion"))
                 else ""
             )
@@ -403,39 +434,53 @@ def writing_system_question(corpus: Corpus, difficulty: str) -> Record | None:
     )
 
 
+def _article(kind: str) -> str:
+    noun = f"{kind} script" if kind in ("logographic", "featural") else kind
+    return f"{'an' if noun[0] == 'a' else 'a'} {noun}"
+
+
+#: Glottolog's macro-areas, and what a reader would call them.
+_MACRO_AREAS: Final[dict[str, str]] = {
+    "Africa": "Africa",
+    "Eurasia": "Europe or mainland Asia",
+    "Papunesia": "Southeast Asia's islands, New Guinea or the Pacific",
+    "Australia": "Australia",
+    "North America": "North or Central America",
+    "South America": "South America",
+}
+
+
+def _places(region: Any) -> str:
+    """A region as it is recorded, with the macro-areas in plain words."""
+    each = [part.strip() for part in str(region or "").split(";")]
+    return " and ".join(_MACRO_AREAS.get(part, part) for part in each if part)
+
+
 def region_question(corpus: Corpus, difficulty: str) -> Record | None:
-    """In which region is <language> spoken? — distractors are real regions."""
-    with_region = [
+    """In which part of the world is <language> spoken?"""
+    placed = [
         row
         for row in corpus.languages
-        if _truthy(row.get("region")) and _speakable(row)
+        if row.get("region") in _MACRO_AREAS
+        and _speakable(row)
+        and _in_one_place(row)
     ]
-    if len(with_region) < 4:
+    if len(placed) < 4:
         return None
 
-    target = pick_random(with_region, 1)[0]
-    regions = list(dict.fromkeys(row.get("region") for row in with_region))
-    wrong = pick_random(
-        [region for region in regions if region != target.get("region")], 3
-    )
-    options = shuffle([target.get("region"), *wrong])
-    countries = target.get("countries")
-    suffix = (
-        f" ({', '.join(str(item) for item in countries)})"
-        if isinstance(countries, list) and countries
-        else ""
-    )
+    target = pick_random(_well_known(placed, difficulty), 1)[0]
+    right = _MACRO_AREAS[target["region"]]
+    wrong = pick_random([each for each in _MACRO_AREAS.values() if each != right], 3)
+    options = shuffle([right, *wrong])
     return _question(
         id=make_id(),
         type="multiple_choice",
         category="geography",
         difficulty=difficulty,
-        question=f"In which region is {target.get('name')} primarily spoken?",
+        question=f"In which part of the world is {target.get('name')} spoken?",
         options=options,
-        answer=options.index(target.get("region")),
-        explanation=(
-            f"{target.get('name')} is spoken in {target.get('region')}{suffix}."
-        ),
+        answer=options.index(right),
+        explanation=f"{target.get('name')} is spoken in {right}.",
     )
 
 
@@ -514,14 +559,11 @@ def civilization_chronology_question(
         type="drag_sort",
         category="civilizations",
         difficulty=difficulty,
-        question=(
-            "Arrange these civilizations in chronological order "
-            "(earliest founding first):"
-        ),
+        question="Which came first? Put the earliest at the top.",
         options=shuffle(correct_order),
         answer=correct_order,
         explanation=", ".join(
-            f"{item['name']}: founded {_format_founding_year(int(item['year']))}"
+            f"{item['name']}: {_format_founding_year(int(item['year']))}"
             for item in selected
         ),
     )
@@ -584,7 +626,9 @@ GENERATORS: Final[dict[str, tuple[Generator, ...]]] = {
 def generate_quiz(
     corpus: Corpus, count: int, category: str, difficulty: str
 ) -> Record:
-    """Draw up to `count` questions, giving up after `count * 3` attempts."""
+    """Draw up to `count` questions, giving up after `count * 3` attempts.
+
+    A question already asked comes back only when there are too few others."""
     active: list[Generator] = (
         [generator for group in GENERATORS.values() for generator in group]
         if category == "mixed"
@@ -594,15 +638,21 @@ def generate_quiz(
         return {"questions": [], "category": category, "difficulty": difficulty}
 
     questions: list[Record] = []
+    repeats: list[Record] = []
+    asked = set()
     attempts = 0
     max_attempts = count * 3
     while len(questions) < count and attempts < max_attempts:
         attempts += 1
         generator = active[math.floor(_random() * len(active))]
         question = generator(corpus, difficulty)
-        if question is not None:
-            questions.append(question)
+        if question is None:
+            continue
+        once = f"{question['question']} {sorted(map(str, question.get('options', [])))}"
+        (repeats if once in asked else questions).append(question)
+        asked.add(once)
 
+    questions += repeats[: count - len(questions)]
     return {"questions": questions, "category": category, "difficulty": difficulty}
 
 

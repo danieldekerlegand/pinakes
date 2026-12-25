@@ -27,7 +27,7 @@ export interface ConsolePreset {
  */
 export const DATALOG_PRESETS: ConsolePreset[] = [
   {
-    label: "contemporary_with/2",
+    label: "What was there with the Inca expansion",
     description:
       "Everything contemporary with an event — derived on demand by the " +
       "contemporary/2 rule from the time_start/time_end bounds (the pairwise " +
@@ -41,7 +41,7 @@ export const DATALOG_PRESETS: ConsolePreset[] = [
     ).`,
   },
   {
-    label: "precedes/2",
+    label: "What came after the Inca expansion",
     description:
       "Everything an event strictly precedes — derived on demand by the " +
       "precedes/2 rule (time_end(X) < time_start(Y)); no stored PRECEDES edge.",
@@ -52,7 +52,7 @@ export const DATALOG_PRESETS: ConsolePreset[] = [
     ).`,
   },
   {
-    label: "same_region/2",
+    label: "Everything in Peru",
     description: "All entities within a region, transitively (within_region/2).",
     query: `main :-
     forall(
@@ -61,7 +61,7 @@ export const DATALOG_PRESETS: ConsolePreset[] = [
     ).`,
   },
   {
-    label: "descends_from (transitive)",
+    label: "Where Gaulish comes from",
     description: "Full ancestry of a language via ancestor/2 over descends_from.",
     query: `main :-
     forall(
@@ -74,14 +74,14 @@ export const DATALOG_PRESETS: ConsolePreset[] = [
 /** Cypher presets — read-only `MATCH … RETURN … LIMIT` reads over the graph. */
 export const CYPHER_PRESETS: ConsolePreset[] = [
   {
-    label: "descends_from edges",
+    label: "What descends from what",
     description: "Descendant → ancestor pairs across the shared graph.",
     query: `MATCH (n)-[:DESCENDS_FROM]->(m)
 RETURN n.name AS descendant, m.name AS ancestor
 LIMIT 25`,
   },
   {
-    label: "languages",
+    label: "Some languages",
     description: "Sample of language nodes with their csid.",
     query: `MATCH (n:Language)
 RETURN n.csid AS csid, n.name AS name

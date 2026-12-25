@@ -104,8 +104,8 @@ def test_a_duplicate_of_a_corpus_edge_is_409(
     response = unbuilt_client.post(
         "/api/relationships/edge",
         json={
-            "sourceId": "hittite",
-            "targetId": "luwian",
+            "sourceId": "luwian",
+            "targetId": "hittite",
             "relationshipType": "split-from",
         },
     )
@@ -114,7 +114,7 @@ def test_a_duplicate_of_a_corpus_edge_is_409(
     assert body["duplicate"] is True
     assert body["message"] == "Duplicate relationship"
     assert body["errors"] == [
-        'a "split-from" relationship from hittite to luwian already exists'
+        'a "split-from" relationship from luwian to hittite already exists'
     ]
 
 
@@ -125,8 +125,8 @@ def test_the_reverse_of_a_corpus_edge_is_not_a_duplicate(
     response = unbuilt_client.post(
         "/api/relationships/edge",
         json={
-            "sourceId": "luwian",
-            "targetId": "hittite",
+            "sourceId": "hittite",
+            "targetId": "luwian",
             "relationshipType": "split-from",
         },
     )
@@ -195,8 +195,8 @@ def test_the_options_route_publishes_the_vocabulary_and_the_existing_edges(
         ),
     }
     assert {
-        "sourceId": "hittite",
-        "targetId": "luwian",
+        "sourceId": "luwian",
+        "targetId": "hittite",
         "relationshipType": "split-from",
     } in body["existingEdges"]
 

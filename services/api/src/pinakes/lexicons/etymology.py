@@ -97,12 +97,15 @@ def _trace_to_origin(
     ]
 
     if not ancestors:
-        # On record at either end of any relation: a cognate or a calque has no
-        # older side, but it does show the word is known in its language.
+        # On record at either end of any relation: a cognate has no older side,
+        # but it does show the word is known in its language. A calque says a word
+        # was modelled on a foreign one, and the corpus has some of those the wrong
+        # way round (`petit déjeuner` → `breakfast`), so it settles no origin.
         known = any(
             str(relation.get(f"{end}Word", "")).lower() == normalised
             and str(relation.get(f"{end}Language", "")).lower() == language.lower()
             for relation in relations
+            if relation.get("relationType") != "calque"
             for end in ("source", "target")
         )
         if known:

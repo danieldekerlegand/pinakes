@@ -34,5 +34,5 @@ test("every page but the atlas has the same way home", async ({ page }) => {
   }
   await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Languages" }).click();
   await expect(page).toHaveURL(/view=tree/);
-  await expect(page.getByRole("button", { name: "Family Tree" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Family tree" })).toBeVisible();
 });
