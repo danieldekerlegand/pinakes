@@ -32,6 +32,7 @@ real corpus content rather than "the route mounted":
 | `map-layers.spec.ts` | `/?view=map` — every layer it offers, and a panel for every feature type | each layer opens over the live corpus with no page error; each panel names a real record |
 | `map-data-notice.spec.ts` | `/?view=map` when a layer fails or is empty | the notice names the layer, nothing is drawn in its place, and Try again loads it |
 | `surfaces.spec.ts` | the timeline, network, panels and pages that no other spec opens | each page is compared with what its endpoint returned; `docs/explanation/browser-verification-coverage.md` says what is left out |
+| `home.spec.ts` | the address `/`: the atlas, its year and Play, the header's filters, and a search result's page | the year is read from its slider, the counts from the page |
 | `theme.spec.ts` | light and dark on eight routes, and the family tree staying put | the ground's own brightness, read from the page |
 | `route-elevation.spec.ts` | a migration route's popup | land and sea shares from the real coastline; the profile, or why there is none |
 | `mesopotamia.spec.ts` | `/mesopotamia` | nine empires drawn, and a city card with the corpus' own date, name and features |
@@ -115,6 +116,7 @@ All TSV-backed, so it needs no graph.
   `getByPlaceholder`) over CSS, so the smoke tracks behavior not styling. Scope
   sidebar clicks to `getByRole("navigation", { name: "Primary" })` and use
   `{ exact: true }` for `"Map"` (else it also matches `"3D Map"`).
+  Only the first two groups are open at first; click a group's name to open another.
 - **Heavy lazy views need a healthy main thread.** The Leaflet map
   (`EnhancedLanguageMapView`) is `React.lazy`; if any always-mounted component is
   stuck in a render loop, React never commits the Suspense resolution and the map

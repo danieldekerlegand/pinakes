@@ -114,7 +114,7 @@ export function TimelineEventsSidebar({
     return items.slice(0, 8); // Max 8 events
   }, [currentYear, civilizations, battles, archaeologicalSites, routes]);
 
-  if (!isVisible) return null;
+  if (!isVisible || events.length === 0) return null;
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -127,18 +127,13 @@ export function TimelineEventsSidebar({
   };
 
   return (
-    <div className="map-events hidden md:block bg-card/95 backdrop-blur-sm rounded-lg shadow-lg border w-[240px] max-h-[400px] overflow-hidden">
+    <div className="map-events hidden md:block bg-card/95 backdrop-blur-sm rounded-lg shadow-lg border w-[240px] overflow-hidden">
       <div className="p-3 border-b bg-surface-variant">
-        <div className="text-sm font-semibold text-foreground">{formatYear(currentYear)}</div>
+        <div className="text-sm font-semibold text-foreground">Around {formatYear(currentYear)}</div>
         <div className="text-xs text-muted-foreground">{getEraLabel(currentYear)}</div>
       </div>
 
-      {events.length === 0 ? (
-        <div className="p-3 text-xs text-muted-foreground text-center">
-          No notable events nearby
-        </div>
-      ) : (
-        <div className="overflow-y-auto max-h-[340px]">
+        <div className="overflow-y-auto max-h-[min(340px,calc(var(--map-panel-height)-7rem))]">
           {events.map((event, idx) => (
             <div
               key={`${event.type}-${event.name}-${idx}`}
@@ -154,7 +149,6 @@ export function TimelineEventsSidebar({
             </div>
           ))}
         </div>
-      )}
     </div>
   );
 }

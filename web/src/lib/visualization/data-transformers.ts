@@ -26,6 +26,14 @@ export function withFamilyless(
   return [...families, group as unknown as LanguageFamilyWithChildren];
 }
 
+/** The published wordings ("Severely endangered", "Moribund", "Extinct") as living, endangered or extinct. */
+export function broadStatus(status: string | null | undefined): string {
+  const said = (status ?? '').toLowerCase();
+  if (/extinct|dormant|reviv|reawaken|revitali/.test(said)) return 'extinct';
+  if (/endanger|vulnerable|moribund|threaten/.test(said)) return 'endangered';
+  return said === 'living' ? 'living' : '';
+}
+
 /**
  * Apply filters to language families and their languages
  */
@@ -59,12 +67,12 @@ export function applyFilters(
     }
 
     // Status filter
-    if (status.length > 0 && !status.includes(lang.status)) {
+    if (status.length > 0 && !status.includes(broadStatus(lang.status))) {
       return false;
     }
 
     // Region filter
-    if (region && lang.region !== region) {
+    if (region && !lang.region?.split(';').includes(region)) {
       return false;
     }
 

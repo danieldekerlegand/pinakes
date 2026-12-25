@@ -275,7 +275,7 @@ export function MapLabelsLayer({
 
       // Text shadow for readability
       const shadow = text.cloneNode(true) as SVGTextElement;
-      shadow.setAttribute('stroke', 'white');
+      shadow.setAttribute('stroke', MAP_TEXT_COLORS.halo);
       shadow.setAttribute('stroke-width', '3');
       shadow.setAttribute('stroke-linejoin', 'round');
       shadow.setAttribute('fill', 'none');
@@ -299,7 +299,7 @@ export function MapLabelsLayer({
       halo.setAttribute('font-family', 'system-ui, sans-serif');
       halo.setAttribute('font-weight', label.type === 'settlement' ? '500' : '400');
       halo.setAttribute('fill', 'none');
-      halo.setAttribute('stroke', 'white');
+      halo.setAttribute('stroke', MAP_TEXT_COLORS.halo);
       halo.setAttribute('stroke-width', '3');
       halo.setAttribute('stroke-linejoin', 'round');
       halo.setAttribute('opacity', String(opacity * 0.7));

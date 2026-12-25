@@ -3,13 +3,6 @@
  * Extracted for testability and reuse.
  */
 
-import { CORE_PALETTE } from '@/lib/visualization/color-theme';
-
-/** Default color assignment by index, cycling through a palette */
-export function defaultColorFn(index: number): string {
-  return CORE_PALETTE[index % CORE_PALETTE.length];
-}
-
 /** Default group (arc) tooltip text */
 export function defaultGroupTooltip(name: string, value: number): string {
   return `${name}\nTotal: ${value}`;

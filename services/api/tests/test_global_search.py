@@ -441,3 +441,15 @@ def test_the_index_follows_the_files(tmp_path: Path) -> None:
 def _results(query: str) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = gs.local_search(query, LIVE_LEXICONS)["results"]
     return results
+
+
+@pytest.mark.parametrize(
+    ("query", "name"),
+    [
+        ("baltoslavic", "Balto-Slavic"),
+        ("karachaybalkar", "Karachay-Balkar"),
+        ("xian", "Xi'an City Wall"),
+    ],
+)
+def test_a_left_out_hyphen_or_apostrophe_is_forgiven(query: str, name: str) -> None:
+    assert name in [r["displayName"] for r in _results(query)][:10]

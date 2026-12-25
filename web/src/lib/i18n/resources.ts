@@ -11,7 +11,7 @@ import { DEFAULT_LOCALE } from "./locales";
 export type TranslationKey = keyof typeof en;
 
 const en = {
-  "app.title": "Linguistic Family Tree",
+  "app.title": "Pinakes",
   "action.search": "Search...",
   "action.searchEverything": "Search everything",
   "action.close": "Close",
@@ -40,7 +40,7 @@ const en = {
 } as const;
 
 const ar: Record<TranslationKey, string> = {
-  "app.title": "شجرة العائلة اللغوية",
+  "app.title": "Pinakes",
   "action.search": "بحث...",
   "action.searchEverything": "ابحث في كل شيء",
   "action.close": "إغلاق",
@@ -69,7 +69,7 @@ const ar: Record<TranslationKey, string> = {
 };
 
 const es: Record<TranslationKey, string> = {
-  "app.title": "Árbol genealógico lingüístico",
+  "app.title": "Pinakes",
   "action.search": "Buscar...",
   "action.searchEverything": "Buscar en todo",
   "action.close": "Cerrar",

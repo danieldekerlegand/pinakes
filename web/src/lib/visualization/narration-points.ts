@@ -174,15 +174,3 @@ export function findPreviousNarrationPoint(
   const sorted = [...points].sort((a, b) => b.year - a.year);
   return sorted.find((p) => p.year < currentYear);
 }
-
-/**
- * Calculate the position of a narration point on the timeline as a percentage (0-100).
- */
-export function narrationPointPosition(
-  year: number,
-  minYear: number,
-  maxYear: number,
-): number {
-  if (maxYear === minYear) return 0;
-  return ((year - minYear) / (maxYear - minYear)) * 100;
-}

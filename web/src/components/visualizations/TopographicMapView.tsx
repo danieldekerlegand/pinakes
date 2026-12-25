@@ -20,7 +20,7 @@ import {
 import { Button } from '../ui/button';
 import { useMapLayers } from './hooks/useMapLayers';
 import { pointsIn, useLanguagePoints } from './hooks/useLanguagePoints';
-import { useTimeSlider } from './hooks/useTimeSlider';
+import { timeKey, useTimeSlider } from './hooks/useTimeSlider';
 import { DEFAULT_NARRATION_POINTS } from '../../lib/visualization/narration-points';
 import { TimeSlider } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
@@ -30,6 +30,7 @@ import { boundsOverlap, featureBounds } from '../../lib/visualization/map-perfor
 import { escapeHtml } from '../../lib/culture-profile-report';
 import { MapDataNotice, type LayerQuery } from './MapDataNotice';
 import {
+  ARCHAEOLOGICAL_CULTURE_PALETTE,
   CIVILIZATION_PALETTE,
   paletteColor,
   CORE_PALETTE,
@@ -181,21 +182,9 @@ export function TopographicMapView({
     activePresetId,
   } = useMapLayers();
 
-  const {
-    state: timeState,
-    currentYear,
-    isPlaying,
-    activeNarration,
-    toggle,
-    setCurrentYear,
-    setPlaybackSpeed,
-    setStepSize,
-    stepForward,
-    stepBackward,
-    jumpToStart,
-    jumpToEnd,
-    dismissNarration,
-  } = useTimeSlider({}, true, DEFAULT_NARRATION_POINTS);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const time = useTimeSlider(DEFAULT_NARRATION_POINTS);
+  const { currentYear } = time;
 
   // ---- Data fetching (same as EnhancedLanguageMapView) ----
   const { data: languageRangesData, isLoading: loadingRanges, isError: failedRanges, refetch: retryRanges } = useQuery<LanguageRangeCollection>({
@@ -356,34 +345,10 @@ export function TopographicMapView({
 
   // Keyboard shortcuts
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      switch (e.key) {
-        case ' ':
-          e.preventDefault();
-          toggle();
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          stepBackward();
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          stepForward();
-          break;
-        case 'Home':
-          e.preventDefault();
-          jumpToStart();
-          break;
-        case 'End':
-          e.preventDefault();
-          jumpToEnd();
-          break;
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggle, stepBackward, stepForward, jumpToStart, jumpToEnd]);
+    const onKey = (event: KeyboardEvent) => void timeKey(time, event);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [time]);
 
   // ---- Feature click handler ----
   const handleClick = useCallback(
@@ -530,7 +495,7 @@ export function TopographicMapView({
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const color = paletteColor(f.properties.cultureId || f.properties.name || '', CORE_PALETTE);
+            const color = paletteColor(f.properties.cultureId || f.properties.name || '', ARCHAEOLOGICAL_CULTURE_PALETTE);
             return hexToRgba(color, Math.round(160 * opacity));
           },
           getPointRadius: 7,
@@ -703,6 +668,20 @@ export function TopographicMapView({
     };
   }, []);
 
+  const periods = useMemo(
+    () =>
+      ([
+        ['language-ranges', allLanguageRanges],
+        ['language-range-polygons', allLanguageRangePolygons],
+        ['language-points', languagePlaces.points],
+        ['archaeological-sites', allArchaeologicalSites],
+        ['archaeological-cultures', allArchaeologicalCultures],
+        ['civilizations', allCivilizations],
+        ['routes', allRoutes],
+      ] as const).flatMap(([layer, features]) => (isLayerVisible(layer) ? features.map((f) => f.properties.timePeriod) : [])),
+    [isLayerVisible, allLanguageRanges, allLanguageRangePolygons, languagePlaces.points, allArchaeologicalSites, allArchaeologicalCultures, allCivilizations, allRoutes],
+  );
+
   // ---- Loading state ----
   const layerQueries = ([
     ['language-ranges', loadingRanges, failedRanges, retryRanges],
@@ -862,6 +841,8 @@ export function TopographicMapView({
 
       {/* Layer Controls Panel */}
       <LayerPanel
+        open={layersOpen}
+        onOpenChange={setLayersOpen}
         layerConfigs={layerState.layerConfigs}
         activeLayers={layerState.activeLayers}
         onToggleLayer={toggleLayer}
@@ -889,33 +870,7 @@ export function TopographicMapView({
         )}
       </Button>
 
-      {/* Time Slider */}
-      <TimeSlider
-        currentYear={currentYear}
-        minYear={timeState.minYear}
-        maxYear={timeState.maxYear}
-        isPlaying={isPlaying}
-        playbackSpeed={timeState.playbackSpeed}
-        stepSize={timeState.stepSize}
-        narrationPoints={DEFAULT_NARRATION_POINTS}
-        activeNarration={activeNarration}
-        onYearChange={setCurrentYear}
-        onPlayPause={toggle}
-        onStepForward={stepForward}
-        onStepBackward={stepBackward}
-        onSpeedChange={setPlaybackSpeed}
-        onStepSizeChange={setStepSize}
-        onJumpToStart={jumpToStart}
-        onJumpToEnd={jumpToEnd}
-        onDismissNarration={dismissNarration}
-      />
-
-      {/* Playing indicator */}
-      {isPlaying && (
-        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[1001] bg-primary text-primary-foreground px-4 py-2 rounded-full shadow-lg text-sm font-medium">
-          Playing: {currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}
-        </div>
-      )}
+      <TimeSlider time={time} periods={periods} />
     </div>
   );
 }

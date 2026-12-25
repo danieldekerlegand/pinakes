@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import type { ViewMode } from "@/lib/visualization/types";
 import {
+  ChevronDown,
+  Landmark,
   TreePine,
   Network,
   Clock,
@@ -39,79 +42,82 @@ interface AppSidebarProps {
   onNavigate: (path: string) => void;
 }
 
-type ViewItem = {
-  id: ViewMode;
-  label: string;
-  icon: typeof TreePine;
-};
+type Item = { label: string; icon: typeof TreePine } & ({ view: ViewMode } | { section: string } | { path: string });
 
-type SectionItem = {
-  id: string;
-  label: string;
-  icon: typeof TreePine;
-};
-
-type RouteItem = {
-  path: string;
-  label: string;
-  icon: typeof TreePine;
-};
-
-const VIEW_ITEMS: ViewItem[] = [
-  { id: "tree", label: "Family Tree", icon: TreePine },
-  { id: "network", label: "Network", icon: Network },
-  { id: "timeline", label: "Timeline", icon: Clock },
-  { id: "map", label: "Map", icon: Map },
-  { id: "map-3d", label: "3D Map", icon: Box },
-  { id: "explorer", label: "Explorer", icon: Compass },
-  { id: "lineage", label: "Lineage", icon: GitBranch },
-  { id: "contribute", label: "Contribute", icon: Plus },
+const GROUPS: { label: string; items: Item[] }[] = [
+  {
+    label: "Atlas",
+    items: [
+      { view: "map", label: "Map", icon: Map },
+      { view: "map-3d", label: "3D Map", icon: Box },
+      { path: "/civilization-timeline", label: "Civilizations", icon: Building2 },
+      { path: "/stories", label: "Stories", icon: Library },
+    ],
+  },
+  {
+    label: "Languages",
+    items: [
+      { view: "tree", label: "Family Tree", icon: TreePine },
+      { view: "network", label: "Network", icon: Network },
+      { view: "timeline", label: "Timeline", icon: Clock },
+      { path: "/endangered-languages", label: "Endangered Languages", icon: ShieldAlert },
+      { section: "phonology", label: "Phonology (IPA)", icon: Volume2 },
+      { section: "grammar", label: "Grammar Features", icon: Languages },
+      { section: "writing", label: "Writing Systems", icon: PenTool },
+      { section: "verbs", label: "Verb Paradigms", icon: ListOrdered },
+    ],
+  },
+  {
+    label: "Words",
+    items: [
+      { section: "word-etymology", label: "Word Etymology", icon: BookOpen },
+      { section: "comparison", label: "Word Comparison", icon: Scale },
+      { section: "distance", label: "Linguistic Distance", icon: Ruler },
+      { section: "text-analyzer", label: "Text Analyzer", icon: FileText },
+    ],
+  },
+  {
+    label: "Cultures",
+    items: [
+      { view: "explorer", label: "Explorer", icon: Compass },
+      { view: "lineage", label: "Lineage", icon: GitBranch },
+      { section: "correlation", label: "Correlation Explorer", icon: BarChart3 },
+      { section: "mesopotamia", label: "Mesopotamia", icon: Landmark },
+      { path: "/hypotheses", label: "Hypotheses", icon: FlaskConical },
+      { path: "/ancestry", label: "Ancestry (DNA)", icon: Dna },
+      { path: "/immersive", label: "Immersive (3D)", icon: Globe },
+      { path: "/quiz", label: "Quiz", icon: Brain },
+    ],
+  },
+  {
+    label: "Data",
+    items: [
+      { section: "explore", label: "Explore", icon: Database },
+      { section: "data-overview", label: "Data Overview", icon: BarChart3 },
+      { path: "/living-dataset", label: "Living Dataset", icon: Library },
+      { view: "contribute", label: "Contribute", icon: Plus },
+      { path: "/ai-review", label: "AI Review", icon: ClipboardCheck },
+      { path: "/scraper", label: "Scraper", icon: Hammer },
+    ],
+  },
 ];
 
-const DATA_SECTIONS: SectionItem[] = [
-  { id: "explore", label: "Explore", icon: Compass },
-  { id: "data-overview", label: "Data Overview", icon: Database },
-];
+const OPEN_AT_FIRST = 2;
 
-const TOOLS_SECTIONS: SectionItem[] = [
-  { id: "text-analyzer", label: "Text Analyzer", icon: FileText },
-  { id: "word-etymology", label: "Word Etymology", icon: BookOpen },
-  { id: "comparison", label: "Word Comparison", icon: Scale },
-  { id: "distance", label: "Linguistic Distance", icon: Ruler },
-  { id: "correlation", label: "Correlation Explorer", icon: BarChart3 },
-];
-
-const SPECIALIST_SECTIONS: SectionItem[] = [
-  { id: "phonology", label: "Phonology (IPA)", icon: Volume2 },
-  { id: "grammar", label: "Grammar Features", icon: Languages },
-  { id: "writing", label: "Writing Systems", icon: PenTool },
-  { id: "verbs", label: "Verb Paradigms", icon: ListOrdered },
-  { id: "mesopotamia", label: "Mesopotamia", icon: Building2 },
-];
-
-const ROUTE_ITEMS: RouteItem[] = [
-  { path: "/stories", label: "Stories", icon: Library },
-  { path: "/quiz", label: "Quiz", icon: Brain },
-  { path: "/civilization-timeline", label: "Civilizations", icon: Clock },
-  { path: "/scraper", label: "Scraper", icon: Hammer },
-  { path: "/ai-review", label: "AI Review", icon: ClipboardCheck },
-  { path: "/ancestry", label: "Ancestry (DNA)", icon: Dna },
-  { path: "/hypotheses", label: "Hypotheses", icon: FlaskConical },
-  { path: "/immersive", label: "Immersive (3D)", icon: Globe },
-  { path: "/endangered-languages", label: "Endangered Langs", icon: ShieldAlert },
-  { path: "/living-dataset", label: "Living Dataset", icon: Library },
-];
-
-export function AppSidebar({
-  activeView,
-  activeSection,
-  onViewChange,
-  onSectionChange,
-  onNavigate,
-}: AppSidebarProps) {
-  const handleSectionClick = (id: string) => {
-    onSectionChange(activeSection === id ? null : id);
+export function AppSidebar({ activeView, activeSection, onViewChange, onSectionChange, onNavigate }: AppSidebarProps) {
+  const isActive = (item: Item) =>
+    "view" in item ? !activeSection && activeView === item.view : "section" in item && activeSection === item.section;
+  const choose = (item: Item) => {
+    if ("path" in item) onNavigate(item.path);
+    else if ("section" in item) onSectionChange(activeSection === item.section ? null : item.section);
+    else onViewChange(item.view);
   };
+  // A group opens for the page inside it, and otherwise stays as the reader left it
+  const [open, setOpen] = useState(() => new Set(GROUPS.slice(0, OPEN_AT_FIRST).map((group) => group.label)));
+  const active = GROUPS.find((group) => group.items.some(isActive))?.label;
+  useEffect(() => {
+    if (active) setOpen((labels) => new Set(labels).add(active));
+  }, [active]);
 
   return (
     <aside
@@ -121,87 +127,35 @@ export function AppSidebar({
     >
       <ScrollArea className="flex-1">
         <div className="py-3">
-          <SidebarGroup label="Visualizations">
-            {VIEW_ITEMS.map((item) => (
-              <SidebarButton
-                key={item.id}
-                icon={item.icon}
-                label={item.label}
-                active={!activeSection && activeView === item.id}
-                onClick={() => {
-                  onSectionChange(null);
-                  onViewChange(item.id);
-                }}
-              />
-            ))}
-          </SidebarGroup>
-
-          <SidebarGroup label="Data">
-            {DATA_SECTIONS.map((item) => (
-              <SidebarButton
-                key={item.id}
-                icon={item.icon}
-                label={item.label}
-                active={activeSection === item.id}
-                onClick={() => handleSectionClick(item.id)}
-              />
-            ))}
-          </SidebarGroup>
-
-          <SidebarGroup label="Tools">
-            {TOOLS_SECTIONS.map((item) => (
-              <SidebarButton
-                key={item.id}
-                icon={item.icon}
-                label={item.label}
-                active={activeSection === item.id}
-                onClick={() => handleSectionClick(item.id)}
-              />
-            ))}
-          </SidebarGroup>
-
-          <SidebarGroup label="Specialist Views">
-            {SPECIALIST_SECTIONS.map((item) => (
-              <SidebarButton
-                key={item.id}
-                icon={item.icon}
-                label={item.label}
-                active={activeSection === item.id}
-                onClick={() => handleSectionClick(item.id)}
-              />
-            ))}
-          </SidebarGroup>
-
-          <SidebarGroup label="Pages">
-            {ROUTE_ITEMS.map((item) => (
-              <SidebarButton
-                key={item.path}
-                icon={item.icon}
-                label={item.label}
-                active={false}
-                onClick={() => onNavigate(item.path)}
-              />
-            ))}
-          </SidebarGroup>
+          {GROUPS.map(({ label, items }) => (
+            <div key={label} className="px-2 pb-2">
+              <button
+                type="button"
+                className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs font-semibold text-muted-foreground hover:bg-accent"
+                aria-expanded={open.has(label)}
+                onClick={() =>
+                  setOpen((labels) => {
+                    const next = new Set(labels);
+                    if (!next.delete(label)) next.add(label);
+                    return next;
+                  })
+                }
+              >
+                {label}
+                <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !open.has(label) && "-rotate-90")} aria-hidden="true" />
+              </button>
+              {open.has(label) && (
+                <div className="flex flex-col gap-0.5">
+                  {items.map((item) => (
+                    <SidebarButton key={item.label} icon={item.icon} label={item.label} active={isActive(item)} onClick={() => choose(item)} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </ScrollArea>
     </aside>
-  );
-}
-
-interface SidebarGroupProps {
-  label: string;
-  children: React.ReactNode;
-}
-
-function SidebarGroup({ label, children }: SidebarGroupProps) {
-  return (
-    <div className="px-2 pb-3">
-      <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </div>
-      <div className="flex flex-col gap-0.5">{children}</div>
-    </div>
   );
 }
 
@@ -219,7 +173,7 @@ function SidebarButton({ icon: Icon, label, active, onClick }: SidebarButtonProp
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-left text-xs transition-colors",
+        "flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-left text-sm transition-colors",
         active
           ? "bg-primary/10 text-primary font-medium"
           : "text-foreground hover:bg-accent"

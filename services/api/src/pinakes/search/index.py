@@ -51,6 +51,10 @@ class Document:
     details: tuple[str, ...]
 
 
+#: The letters that Unicode does not write as a plain one with a mark.
+_PLAIN = str.maketrans({"đ": "d", "ð": "d", "ł": "l", "ø": "o", "ħ": "h", "ı": "i"})
+
+
 def fold(text: str) -> str:
     """Lower case, without accents, with single spaces."""
     plain = "".join(
@@ -58,7 +62,17 @@ def fold(text: str) -> str:
         for char in unicodedata.normalize("NFKD", text)
         if not unicodedata.combining(char)
     )
-    return " ".join(plain.lower().split())
+    return " ".join(plain.lower().translate(_PLAIN).split())
+
+
+def _spellings(name: str) -> Iterator[str]:
+    """The name, and what someone types who leaves out its accents or its hyphens."""
+    yield name
+    folded = fold(name)
+    yield folded
+    for word in folded.split():
+        if len(re.findall(r"\w+", word)) > 1:
+            yield re.sub(r"[^\w]", "", word)
 
 
 def score(words: float, query: str, names: tuple[str, ...]) -> float:
@@ -94,7 +108,11 @@ class SearchIndex:
         self._db.executemany(
             "INSERT INTO records(rowid, names, details) VALUES (?, ?, ?)",
             (
-                (row, "\n".join(document.names), "\n".join(document.details))
+                (
+                    row,
+                    "\n".join(s for name in document.names for s in _spellings(name)),
+                    "\n".join(document.details),
+                )
                 for row, document in enumerate(documents)
             ),
         )

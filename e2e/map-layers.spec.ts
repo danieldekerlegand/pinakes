@@ -92,10 +92,16 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     const covered = () => page.locator(".map-controls, .leaflet-control-zoom").evaluateAll((bars) =>
       bars.flatMap((bar) => [...bar.querySelectorAll<HTMLElement>("button, input, a")]).filter((el) => {
         const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        if (!el.checkVisibility({ visibilityProperty: true })) return false;
+        for (let box = el.closest(".overflow-y-auto"); box; box = box.parentElement!.closest(".overflow-y-auto")) {
+          const { top, bottom } = box.getBoundingClientRect();
+          if (y + h / 2 < top || y + h / 2 > bottom) return false; // scrolled past
+        }
         const top = document.elementFromPoint(x + w / 2, y + h / 2);
         return w > 0 && !(top && (el.contains(top) || top.contains(el)));
       }).map((el) => el.title || el.textContent || el.tagName));
     await expect.poll(covered).toEqual([]);
+    // The Urheimat layer is one of the tools, so they are all in view.
     // Each panel opens inside the window with every control of its own in reach
     for (const name of ["Bookmarks", "Base Map", "Legend", "What-If", "Urheimat", "What-If Trade"]) {
       await page.locator(".map-controls").getByRole("button", { name, exact: true }).click();
@@ -112,7 +118,23 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
       await expect(panel).toHaveCount(0);
       await expect.poll(covered).toEqual([]);
     }
-    await page.getByRole("button", { name: /1000 CE/ }).click();
+    // The two that open down the side take turns there
+    const inWindow = (name: string) => expect(page.locator(".map-panel").filter({ hasText: name })).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    await inWindow("Map Layers");
+    await expect.poll(covered).toEqual([]);
+    await page.getByRole("button", { name: "Tours", exact: true }).click();
+    await inWindow("Historical Tours");
+    await expect(page.locator(".map-panel")).toHaveCount(1);
     await expect.poll(covered).toEqual([]);
   });
 }
+
+test("a clicked settlement keeps its popup", async ({ page }) => {
+  await page.goto("/?view=map&layers=settlements&year=100");
+  const dots = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
+  await expect(dots.first()).toBeAttached({ timeout: 30_000 });
+  await dots.first().dispatchEvent("click");
+  await page.waitForTimeout(1_000);
+  await expect(page.locator(".leaflet-popup, [role=dialog]").first()).toBeVisible();
+});

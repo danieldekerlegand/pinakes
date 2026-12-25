@@ -30,7 +30,6 @@
   --error: #b3261e;
   --surface: #faf8f4;
   --surface-variant: #f6f3ed;
-  /* The basemap is light in both themes, so the water under it is too. */
   --map-water: #dfe8ea;
   --map-land: #f8f6f1;
   --map-coast: #a9b8ba;
@@ -67,6 +66,9 @@
   --error: #f2908a;
   --surface: #12161a;
   --surface-variant: #161b20;
+  --map-water: #10181c;
+  --map-land: #222b31;
+  --map-coast: #42525a;
 }
 
 /* For people whose system asks for more contrast. */
@@ -107,6 +109,11 @@
   h3 {
     @apply font-serif font-semibold tracking-tight;
   }
+}
+
+/* Street maps are published light only. */
+.dark .map-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
 }
 
 /* Map controls: touch-friendly sizing */
@@ -216,6 +223,57 @@
   top: 50%;
   transform: translateY(-50%);
 }
+@media (max-width: 639px) {
+  .leaflet-top.leaflet-left {
+    top: 8rem;
+    transform: none;
+  }
+}
+
+/* The year under a bar of records: a thin line and a thumb large enough for a finger. */
+.time-range {
+  appearance: none;
+  width: 100%;
+  height: 1.25rem;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.time-range:active {
+  cursor: grabbing;
+}
+.time-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--input);
+}
+.time-range::-moz-range-track {
+  height: 2px;
+  background: var(--input);
+}
+.time-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.5rem;
+  border: 3px solid var(--card);
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.time-range::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 3px solid var(--card);
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.time-range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
 /* Bars of map controls. Each control may place itself when it stands alone; in a bar it
    takes its turn in the row, and the map under the gaps stays usable. */
@@ -238,11 +296,18 @@
   display: none;
 }
 
-/* On a phone an open panel lies over the other controls: there is no room beside them. */
+/* On a phone an open panel takes the width of the map, in place of the controls at the top. */
 @media (max-width: 639px) {
   .map-controls .map-panel {
     position: absolute !important;
     inset: 0 0 auto auto !important;
+    width: calc(100vw - 2rem);
+  }
+  .map-controls:has(.map-panel) > :first-child,
+  .map-controls:has(.map-panel) .map-panel ~ *,
+  .map-controls:has(.map-panel) > :last-child > :not(.map-panel),
+  :has(> .map-controls .map-panel) .leaflet-control-zoom {
+    visibility: hidden;
   }
 }
 .map-controls > * > *,

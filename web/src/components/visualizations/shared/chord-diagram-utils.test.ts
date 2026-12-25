@@ -1,30 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
-  defaultColorFn,
   defaultGroupTooltip,
   defaultRibbonTooltip,
   validateChordData,
   computeGroupTotal,
   buildChordDataFromRelationships,
 } from './chord-diagram-utils';
-
-describe('defaultColorFn', () => {
-  it('returns a hex color for any index', () => {
-    for (let i = 0; i < 15; i++) {
-      expect(defaultColorFn(i)).toMatch(/^#[0-9a-f]{6}$/);
-    }
-  });
-
-  it('cycles through colors consistently', () => {
-    expect(defaultColorFn(0)).toBe(defaultColorFn(10));
-    expect(defaultColorFn(1)).toBe(defaultColorFn(11));
-  });
-
-  it('returns different colors for different indices within palette size', () => {
-    expect(defaultColorFn(0)).not.toBe(defaultColorFn(1));
-    expect(defaultColorFn(2)).not.toBe(defaultColorFn(3));
-  });
-});
 
 describe('defaultGroupTooltip', () => {
   it('formats name and total', () => {

@@ -1,4 +1,4 @@
-import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
+import { languageColor } from '@/lib/visualization/color-theme';
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { useVisualizationResize } from './hooks/useVisualizationResize';
@@ -19,16 +19,6 @@ export interface EtymologyNode {
 interface EtymologyTreeVisualizationProps {
   treeData: EtymologyNode;
   onNodeClick?: (word: string, language: string) => void;
-}
-
-// Color palette for language codes - uses consistent hashing
-const LANGUAGE_COLORS = [
-  ...CORE_PALETTE,
-  '#0ea5e9', '#d946ef', '#e11d48', '#a855f7', '#059669',
-];
-
-function getLanguageColor(language: string): string {
-  return paletteColor(language, LANGUAGE_COLORS);
 }
 
 function formatRelation(relation: string): string {
@@ -121,7 +111,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
     // Node circles colored by language
     node.append('circle')
       .attr('r', function(d) { return d.depth === 0 ? 10 : 7; })
-      .attr('fill', function(d) { return getLanguageColor(d.data.language); })
+      .attr('fill', function(d) { return languageColor(d.data.language); })
       .attr('stroke', 'var(--card)')
       .attr('stroke-width', 2)
       .attr('filter', function(d) { return d.depth === 0 ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' : 'none'; });
@@ -200,7 +190,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
   function collectLanguages(node: EtymologyNode) {
     if (!seen.has(node.language)) {
       seen.add(node.language);
-      languages.push({ code: node.language, color: getLanguageColor(node.language) });
+      languages.push({ code: node.language, color: languageColor(node.language) });
     }
     node.children.forEach(function(child) { collectLanguages(child); });
   }

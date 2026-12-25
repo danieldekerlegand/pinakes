@@ -1,11 +1,11 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { keepPreviousData, useIsFetching, useQuery } from '@tanstack/react-query';
-import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Keyboard, Camera } from 'lucide-react';
+import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Image as ImageIcon, Keyboard, Camera, Wrench } from 'lucide-react';
 import { Button } from '../ui/button';
 import { exportMapPNG } from '../../lib/visualization/export-utils';
 import { useMapLayers } from './hooks/useMapLayers';
-import { useTimeSlider } from './hooks/useTimeSlider';
+import { timeKey, useTimeSlider } from './hooks/useTimeSlider';
 import { DEFAULT_NARRATION_POINTS } from '../../lib/visualization/narration-points';
 import { LanguageRangeLayer } from './map-layers/LanguageRangeLayer';
 import { ArchaeologicalSitesLayer } from './map-layers/ArchaeologicalSitesLayer';
@@ -23,7 +23,7 @@ import { DanceTraditionLayer } from './map-layers/DanceTraditionLayer';
 import type { DanceTraditionFeature } from './map-layers/DanceTraditionLayer';
 import { ReligionLayer } from './map-layers/ReligionLayer';
 import type { ReligionFeature } from './map-layers/ReligionLayer';
-import { TimeSlider } from './map-layers/TimeSlider';
+import { TimeSlider, type Period } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
 import { MapLegend } from './map-layers/MapLegend';
 import { BattlesLayer } from './map-layers/BattlesLayer';
@@ -103,9 +103,9 @@ import { findCultureProfileIdForFeature } from '../../lib/visualization/culture-
 import type { CultureProfile } from '@contracts/types';
 import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureSelection';
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
-import { filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
+import { aliveIn, filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
 import { getFamilyColor } from '../../lib/visualization/d3-helpers';
-import { CIVILIZATION_PALETTE, hashIndex } from '../../lib/visualization/color-theme';
+import { CIVILIZATION_PALETTE, paletteColor } from '../../lib/visualization/color-theme';
 import { useMapPerformance, MapPerformanceTracker } from './hooks/useMapPerformance';
 import { viewportParams } from '../../lib/visualization/map-performance';
 import { useMapAccessibility } from './hooks/useMapAccessibility';
@@ -305,23 +305,8 @@ export function EnhancedLanguageMapView({
     activePresetId,
   } = useMapLayers();
 
-  const {
-    state: timeState,
-    currentYear,
-    isPlaying,
-    activeNarration,
-    play,
-    pause,
-    toggle,
-    setCurrentYear,
-    setPlaybackSpeed,
-    setStepSize,
-    stepForward,
-    stepBackward,
-    jumpToStart,
-    jumpToEnd,
-    dismissNarration,
-  } = useTimeSlider({}, true, DEFAULT_NARRATION_POINTS);
+  const time = useTimeSlider(DEFAULT_NARRATION_POINTS);
+  const { state: timeState, currentYear, isPlaying, setCurrentYear } = time;
 
   // Performance: viewport culling and level-of-detail
   const perf = useMapPerformance();
@@ -360,8 +345,26 @@ export function EnhancedLanguageMapView({
   const isLayerNeeded = (id: ComparisonLayerType) =>
     isLayerVisible(id) || Boolean(comparison?.leftLayers.has(id) || comparison?.rightLayers.has(id));
 
+  // The tools stay in view while one of them is changing the map
+  const [toolsOpen, setToolsOpen] = useState(false);
   // Story mode state
-  const [showStoryMode, setShowStoryMode] = useState(false);
+  // One panel at a time down the right side
+  const [panel, setPanel] = useState<'layers' | 'story' | null>(null);
+  const showStoryMode = panel === 'story';
+  const setShowStoryMode = useCallback((show: boolean | ((shown: boolean) => boolean)) => {
+    setPanel((now) => ((typeof show === 'function' ? show(now === 'story') : show) ? 'story' : null));
+  }, []);
+  // The room a panel has is what the controls along the bottom leave it
+  const [bottomBar, setBottomBar] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const map = bottomBar?.parentElement;
+    if (!bottomBar || !map) return;
+    const measure = () => map.style.setProperty('--map-panel-height', `${bottomBar.offsetTop - 32}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(bottomBar);
+    observer.observe(map);
+    return () => observer.disconnect();
+  }, [bottomBar]);
   const [flyTarget, setFlyTarget] = useState<{ center: [number, number]; zoom: number } | null>(null);
 
   // What-If scenario overlays (US-001) — data-driven speculative overlays.
@@ -603,37 +606,37 @@ export function EnhancedLanguageMapView({
     enabled: isLayerVisible('material-culture'),
   });
 
-  // Fetch cuisines data with temporal filtering
+  // Fetch cuisines data
   const { data: cuisinesData, isLoading: loadingCuisines, isError: failedCuisines, refetch: retryCuisines } = useQuery<{ cuisines: CuisineFeature[]; count: number }>({
-    queryKey: ['/api/cuisines', { year: displayYear }],
+    queryKey: ['/api/cuisines'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cuisines'),
   });
 
-  // Fetch music traditions data with temporal filtering
+  // Fetch music traditions data
   const { data: musicData, isLoading: loadingMusic, isError: failedMusic, refetch: retryMusic } = useQuery<{ traditions: MusicTraditionFeature[]; count: number }>({
-    queryKey: ['/api/music-traditions', { year: displayYear }],
+    queryKey: ['/api/music-traditions'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('music'),
   });
 
-  // Fetch dance traditions data with temporal filtering
+  // Fetch dance traditions data
   const { data: danceData, isLoading: loadingDance, isError: failedDance, refetch: retryDance } = useQuery<{ traditions: DanceTraditionFeature[]; count: number }>({
-    queryKey: ['/api/dance-traditions', { year: displayYear }],
+    queryKey: ['/api/dance-traditions'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('dance'),
   });
 
-  // Fetch religions data with temporal filtering
+  // Fetch religions data
   const { data: religionsData, isLoading: loadingReligions, isError: failedReligions, refetch: retryReligions } = useQuery<{ religions: ReligionFeature[]; count: number }>({
-    queryKey: ['/api/religions', { year: displayYear }],
+    queryKey: ['/api/religions'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('religions'),
   });
 
   // Fetch deities data
   const { data: deitiesData, isLoading: loadingDeities, isError: failedDeities, refetch: retryDeities } = useQuery<{ deities: DeityFeature[]; count: number }>({
-    queryKey: ['/api/deities', { year: displayYear }],
+    queryKey: ['/api/deities'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('mythology'),
   });
@@ -760,7 +763,7 @@ export function EnhancedLanguageMapView({
 
   // Fetch cooking techniques data
   const { data: cookingTechniquesData, isLoading: loadingCookingTechniques, isError: failedCookingTechniques, refetch: retryCookingTechniques } = useQuery<{ cookingTechniques: CookingTechniqueFeature[]; count: number }>({
-    queryKey: ['/api/cooking-techniques', { year: displayYear }],
+    queryKey: ['/api/cooking-techniques'],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cooking-techniques'),
   });
@@ -817,30 +820,30 @@ export function EnhancedLanguageMapView({
     return materialCultureItemsData?.items ?? [];
   }, [materialCultureItemsData]);
 
-  // Cuisine data (already filtered by year on server)
+  // Cuisine data
   const filteredCuisines = useMemo(() => {
-    return (cuisinesData?.cuisines ?? []).filter((r) => r.coordinates);
-  }, [cuisinesData]);
+    return (cuisinesData?.cuisines ?? []).filter((r) => r.coordinates && aliveIn(r, displayYear));
+  }, [cuisinesData, displayYear]);
 
-  // Music tradition data (already filtered by year on server)
+  // Music tradition data
   const filteredMusicTraditions = useMemo(() => {
-    return (musicData?.traditions ?? []).filter((r) => r.coordinates);
-  }, [musicData]);
+    return (musicData?.traditions ?? []).filter((r) => r.coordinates && aliveIn(r, displayYear));
+  }, [musicData, displayYear]);
 
-  // Dance tradition data (already filtered by year on server)
+  // Dance tradition data
   const filteredDanceTraditions = useMemo(() => {
-    return (danceData?.traditions ?? []).filter((r) => r.coordinates);
-  }, [danceData]);
+    return (danceData?.traditions ?? []).filter((r) => r.coordinates && aliveIn(r, displayYear));
+  }, [danceData, displayYear]);
 
-  // Religion data (already filtered by year on server)
+  // Religion data
   const filteredReligions = useMemo(() => {
-    return (religionsData?.religions ?? []).filter((r) => r.coordinates);
-  }, [religionsData]);
+    return (religionsData?.religions ?? []).filter((r) => r.coordinates && aliveIn(r, displayYear));
+  }, [religionsData, displayYear]);
 
   // Deities data
   const filteredDeities = useMemo(() => {
-    return (deitiesData?.deities ?? []).filter((r) => r.coordinates);
-  }, [deitiesData]);
+    return (deitiesData?.deities ?? []).filter((r) => r.coordinates && aliveIn(r, displayYear));
+  }, [deitiesData, displayYear]);
 
   // Settlements data
   const allSettlements = useMemo(() => {
@@ -907,7 +910,7 @@ export function EnhancedLanguageMapView({
 
   const allCookingTechniques = useMemo(() => {
     return (cookingTechniquesData?.cookingTechniques ?? []).filter(
-      (t) => t.coordinates && (t.timeOrigin === null || t.timeOrigin <= displayYear),
+      (t) => t.coordinates && aliveIn(t, displayYear),
     );
   }, [cookingTechniquesData, displayYear]);
 
@@ -1113,11 +1116,10 @@ export function EnhancedLanguageMapView({
     if (isLayerVisible('civilizations')) {
       for (const f of filteredCivilizations) {
         const civId = f.properties.civilizationId;
-        const colorIdx = hashIndex(civId, CIVILIZATION_PALETTE.length);
         territories.push({
           id: `civ-${f.id ?? civId}`,
           layerId: 'civilizations',
-          color: CIVILIZATION_PALETTE[colorIdx],
+          color: paletteColor(civId, CIVILIZATION_PALETTE),
           feature: f,
         });
       }
@@ -1240,33 +1242,12 @@ export function EnhancedLanguageMapView({
         return;
       }
 
-      switch (e.key) {
-        case ' ':
-          e.preventDefault();
-          toggle();
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          stepBackward();
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          stepForward();
-          break;
-        case 'Home':
-          e.preventDefault();
-          jumpToStart();
-          break;
-        case 'End':
-          e.preventDefault();
-          jumpToEnd();
-          break;
-      }
+      timeKey(time, e);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggle, stepBackward, stepForward, jumpToStart, jumpToEnd, a11y.handleAccessibilityKey, featureNav.handleFeatureNavKey]);
+  }, [time, a11y.handleAccessibilityKey, featureNav.handleFeatureNavKey]);
 
   const initialCenter: [number, number] = [20, 0];
 
@@ -1316,6 +1297,32 @@ export function EnhancedLanguageMapView({
     if ([...layers].some((id) => id !== 'language-points' && filterGeoJSONByTime<CivilizationFeature | LanguageRangeFeature>(recorded[id], year).length > 0)) return null;
     return `No ${[...layers].map((id) => COMPARISON_LAYER_LABELS[id].toLowerCase()).join(' or ')} recorded for ${formatYear(year)}.`;
   };
+  const toolInUse =
+    measurementTool.state.mode !== 'none' || activeScenarioId !== null || activeCounterfactualIds.size > 0 || isLayerVisible('urheimat-hypotheses');
+
+  // What the time bar counts: the years of everything the visible layers hold, wherever it is
+  const periods = useMemo<Period[]>(() => {
+    const of = (features: { properties: { timePeriod?: Period } }[]) => features.flatMap((f) => f.properties.timePeriod ?? []);
+    const records = (items: { timeOrigin?: number | null; timeEnd?: number | null }[] = []) =>
+      items.map((r) => ({ start: r.timeOrigin ?? null, end: r.timeEnd ?? null }));
+    const held: [Parameters<typeof isLayerOn>[0], () => Period[]][] = [
+      ['language-range-polygons', () => of(allLanguageRangePolygons)],
+      ['language-points', () => of(languagePlaces.points)],
+      ['language-ranges', () => of(allLanguageRanges)],
+      ['archaeological-sites', () => of(allArchaeologicalSites)],
+      ['archaeological-cultures', () => of(allArchaeologicalCultures)],
+      ['civilizations', () => of(allCivilizations)],
+      ['routes', () => of(allRoutes)],
+      ['cuisines', () => records(cuisinesData?.cuisines)],
+      ['music', () => records(musicData?.traditions)],
+      ['dance', () => records(danceData?.traditions)],
+      ['religions', () => records(religionsData?.religions)],
+      ['mythology', () => records(deitiesData?.deities)],
+      ['cooking-techniques', () => records(cookingTechniquesData?.cookingTechniques)],
+    ];
+    return held.flatMap(([layer, read]) => (isLayerOn(layer) ? read() : []));
+  }, [isLayerOn, allLanguageRangePolygons, languagePlaces.points, allLanguageRanges, allArchaeologicalSites, allArchaeologicalCultures, allCivilizations, allRoutes, cuisinesData, musicData, danceData, religionsData, deitiesData, cookingTechniquesData]);
+
   // A refetch after a pan or zoom counts too: the new area is blank until it lands.
   const isLoadingAnyLayer =
     useIsFetching({ predicate: ({ queryKey }) => String(queryKey[0]).startsWith('/api/map/') }) > 0 ||
@@ -1358,6 +1365,7 @@ export function EnhancedLanguageMapView({
       <MapContainer
         center={initialCenter}
         zoom={2}
+        minZoom={1}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
         className="z-0"
@@ -1378,7 +1386,9 @@ export function EnhancedLanguageMapView({
           key={baseMap.id}
           attribution={baseMap.attribution}
           url={baseMap.url}
+          minZoom={baseMap.minZoom}
           maxZoom={baseMap.maxZoom}
+          className={baseMap.followsTheme ? 'map-tiles' : undefined}
         />
 
         {/* Story mode fly-to controller */}
@@ -1776,7 +1786,7 @@ export function EnhancedLanguageMapView({
 
         <SplitScreenToggle isActive={splitScreen.state.isActive} onToggle={toggleComparison} />
 
-        {/* Image Georeferencing Panel */}
+        {georefTool.state.isActive && (
         <ImageGeoreferencePanel
           georef={georefTool}
           mapCenter={initialCenter}
@@ -1800,24 +1810,9 @@ export function EnhancedLanguageMapView({
           }}
           onDismissFeatures={featureExtraction.dismiss}
         />
+        )}
 
         <div ref={setSearchSlot} className="w-80 max-w-full" />
-
-        {/* Territorial Fill Type Selector */}
-        {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges')) && (
-          <div className="bg-card rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
-            <span className="font-medium text-foreground mr-1">Fill:</span>
-            {(['solid', 'gradient', 'hatched', 'striped'] as const).map((ft) => (
-              <button
-                key={ft}
-                onClick={() => setTerritorialFillType(ft)}
-                className={`px-2 py-1 rounded capitalize ${territorialFillType === ft ? 'bg-blue-100 text-blue-700 font-medium' : 'text-muted-foreground hover:bg-accent'}`}
-              >
-                {ft}
-              </button>
-            ))}
-          </div>
-        )}
 
         {/* Genetic-Linguistic Haplogroup Type Toggle */}
         {isLayerVisible('genetic-linguistic-correlation') && (
@@ -1825,7 +1820,7 @@ export function EnhancedLanguageMapView({
             <span className="font-medium text-foreground mr-1">Filter:</span>
             <button
               onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === null ? null : null)}
-              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-blue-100 text-blue-700 font-medium' : 'text-muted-foreground hover:bg-accent'}`}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent'}`}
             >
               All
             </button>
@@ -1864,6 +1859,8 @@ export function EnhancedLanguageMapView({
         <div className="flex max-w-full flex-col items-end gap-2">
         {/* Layer Controls Panel */}
         <LayerPanel
+          open={panel === 'layers'}
+          onOpenChange={(open) => setPanel(open ? 'layers' : null)}
           layerConfigs={layerState.layerConfigs}
           activeLayers={layerState.activeLayers}
           onToggleLayer={toggleLayer}
@@ -1925,7 +1922,7 @@ export function EnhancedLanguageMapView({
         </div>
       </div>
 
-      <div className="map-controls inset-x-4 bottom-5 flex-col items-center">
+      <div ref={setBottomBar} className="map-controls inset-x-4 bottom-5 flex-col items-center">
         {isLoadingAnyLayer && (
           <div
             role="status"
@@ -1940,41 +1937,8 @@ export function EnhancedLanguageMapView({
           <BlinkIndicator leftYear={splitScreen.state.leftYear} rightYear={splitScreen.state.rightYear} showingLeft={splitScreen.state.blinkShowingLeft} />
         )}
 
-        {/* Time Slider: a comparison has two years and its own controls for them */}
-        {!comparison && <TimeSlider
-          currentYear={currentYear}
-          minYear={timeState.minYear}
-          maxYear={timeState.maxYear}
-          isPlaying={isPlaying}
-          playbackSpeed={timeState.playbackSpeed}
-          stepSize={timeState.stepSize}
-          narrationPoints={DEFAULT_NARRATION_POINTS}
-          activeNarration={activeNarration}
-          onYearChange={setCurrentYear}
-          onPlayPause={toggle}
-          onStepForward={stepForward}
-          onStepBackward={stepBackward}
-          onSpeedChange={setPlaybackSpeed}
-          onStepSizeChange={setStepSize}
-          onJumpToStart={jumpToStart}
-          onJumpToEnd={jumpToEnd}
-          onDismissNarration={dismissNarration}
-        />}
-
-        <div className="flex w-full flex-wrap items-end gap-2">
-        {/* Base Map Selector */}
-        <BaseMapSelector
-          currentBaseMapId={baseMapId}
-          availableMaps={availableMaps}
-          onSelect={setBaseMap}
-        />
-
-        {/* Map Legend */}
-        <MapLegend
-          layerConfigs={layerState.layerConfigs}
-          activeLayers={layerState.activeLayers}
-        />
-
+        {(toolsOpen || toolInUse) && (
+          <div className="flex w-full flex-wrap items-end gap-2">
         {/* Measurement Panel */}
         <MeasurementPanel measurement={measurementTool} />
 
@@ -2002,7 +1966,6 @@ export function EnhancedLanguageMapView({
           onSelectAll={handleSelectAllCounterfactual}
           onClear={handleClearCounterfactual}
         />
-          <div className="ml-auto flex gap-2">
         {/* Story Mode Toggle */}
         <Button
           variant="outline"
@@ -2011,22 +1974,31 @@ export function EnhancedLanguageMapView({
           className="bg-card shadow-lg"
           title="Historical Tours"
         >
-          <BookOpen className="h-4 w-4" />
+          <BookOpen className="mr-2 h-4 w-4" />
+          Tours
         </Button>
 
-        {/* Export Map Image */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={exportMapImage}
-          disabled={isExportingImage}
-          className="bg-card shadow-lg"
-          title="Export map as PNG image"
-          aria-label="Export map as PNG image"
-        >
-          {isExportingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-        </Button>
-
+        {/* Territorial Fill Type Selector */}
+        {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges')) && (
+          <div className="bg-card rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-foreground mr-1">Fill</span>
+            {(['solid', 'gradient', 'hatched', 'striped'] as const).map((ft) => (
+              <button
+                key={ft}
+                onClick={() => setTerritorialFillType(ft)}
+                className={`px-2 py-1 rounded capitalize ${territorialFillType === ft ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent'}`}
+              >
+                {ft}
+              </button>
+            ))}
+          </div>
+        )}
+        {!georefTool.state.isActive && (
+          <Button variant="outline" size="sm" onClick={georefTool.activate} className="bg-card shadow-lg" title="Lay a picture of a map over this one">
+            <ImageIcon className="mr-2 h-4 w-4" />
+            Import a map
+          </Button>
+        )}
         {/* High-Contrast Toggle */}
         <Button
           variant="outline"
@@ -2052,6 +2024,42 @@ export function EnhancedLanguageMapView({
           <Keyboard className="h-4 w-4" />
         </Button>
 
+          </div>
+        )}
+        <div className="flex w-full flex-wrap items-end gap-2">
+        {/* Base Map Selector */}
+        <BaseMapSelector
+          currentBaseMapId={baseMapId}
+          availableMaps={availableMaps}
+          onSelect={setBaseMap}
+        />
+
+        {/* Map Legend */}
+        <MapLegend
+          layerConfigs={layerState.layerConfigs}
+          activeLayers={layerState.activeLayers}
+        />
+
+        {!toolInUse && (
+          <Button variant="outline" size="sm" onClick={() => setToolsOpen((open) => !open)} className="bg-card shadow-lg" aria-expanded={toolsOpen} title="Measure, tours, what-if maps and more">
+            <Wrench className="mr-2 h-4 w-4" />
+            Tools
+          </Button>
+        )}
+          <div className="ml-auto flex gap-2">
+        {/* Export Map Image */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={exportMapImage}
+          disabled={isExportingImage}
+          className="bg-card shadow-lg"
+          title="Export map as PNG image"
+          aria-label="Export map as PNG image"
+        >
+          {isExportingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+        </Button>
+
         {/* Fullscreen Toggle */}
         <Button
           variant="outline"
@@ -2065,6 +2073,9 @@ export function EnhancedLanguageMapView({
         </Button>
           </div>
         </div>
+
+        {/* A comparison has two years, and its own controls for them */}
+        {!comparison && <TimeSlider time={time} periods={periods} />}
       </div>
 
       {/* Keyboard Shortcuts Help Dialog */}

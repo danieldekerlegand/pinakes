@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**38 of 83 items done** — 9 todo · 13 in-progress · 7 review · 5 decision owed · 9 blocked · 2 parked · 38 done. *Updated 2026-12-25 06:11.*
+**38 of 84 items done** — 10 todo · 13 in-progress · 7 review · 5 decision owed · 9 blocked · 2 parked · 38 done. *Updated 2026-12-25 06:35.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="38 of 83 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="38 of 84 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -39,7 +39,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="23 of 37"> 23 / 37 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="5 of 9"> 5 / 9 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="3 of 6"> 3 / 6 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 13"> 0 / 13 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 14"> 0 / 14 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="1 of 7"> 1 / 7 |
 
 <details><summary><b>Every item, by wave</b></summary>
@@ -122,6 +122,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family<br>*Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them.* · rounds 6 → 9 | in-progress | feature | found by pinakes-main |
 | 5 | `ui-correlation-narrow` | On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide<br>*Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it.* · rounds 9 → 8 | in-progress | fix | critic round 2026-12-24 |
 | 5 | `ui-timeline-labels` | Timeline and network: labels print over each other<br>*Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.* · rounds 6 → 8 | in-progress | ui | browser survey |
+| 5 | `home-search-pages` | Give every kind of search result a page: music traditions, instruments, migration routes, dishes, architectural styles, kinship systems and foodway events have none | todo | fix | ui-atlas-home, 2026-12-25 |
 | 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
 | 6 | `living-dataset` | Scheduled ingestion and the annual DOI release<br>*Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released.* · rounds 4 → 9 → 9 | done | feature | ROADMAP Ongoing |
 | 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |

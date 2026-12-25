@@ -418,6 +418,40 @@ test("no two names in the network print over each other", async ({ page }) => {
   expect(await names.evaluateAll((els) => els.filter((el) => getComputedStyle(el).visibility === "visible").length)).toBeGreaterThan(5);
 });
 
+test("no two names in the whole network print over each other", async ({ page }) => {
+  // Thousands of dots are painted on a canvas, so the names are read as they are painted
+  await page.addInitScript(() => {
+    const names: DOMRect[] = [];
+    Object.assign(window, { paintedNames: names });
+    const proto = CanvasRenderingContext2D.prototype;
+    const { clearRect, fillText } = proto;
+    proto.clearRect = function (...box) { names.length = 0; clearRect.apply(this, box); };
+    proto.fillText = function (text, x, y, max) {
+      const { a, d, e, f } = this.getTransform();
+      const { width } = this.measureText(text);
+      const left = this.textAlign === "center" ? x - width / 2 : x;
+      names.push(new DOMRect(left * a + e, (y - 9) * d + f, width * a, 9 * d));
+      fillText.call(this, text, x, y, ...(max === undefined ? [] : [max]) as [number]);
+    };
+  });
+  await page.goto("/?view=network");
+  const painted = () => page.evaluate(() => {
+    const boxes = [...(window as unknown as { paintedNames: DOMRect[] }).paintedNames];
+    const crossing = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2));
+    return { names: boxes.length, crossing: crossing.length };
+  });
+  await expect.poll(async () => (await painted()).names, { timeout: 40_000 }).toBeGreaterThan(5);
+  expect((await painted()).crossing).toBe(0);
+  const box = (await page.locator("canvas").first().boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.wheel(0, -400);
+    await page.waitForTimeout(400);
+    expect((await painted()).crossing).toBe(0);
+  }
+});
+
 test("the timeline reaches back before year 1", async ({ page }) => {
   await page.goto("/?view=timeline");
   await expect(page.locator(".x-axis text").filter({ hasText: "BCE" }).first()).toBeAttached({ timeout: 20_000 });

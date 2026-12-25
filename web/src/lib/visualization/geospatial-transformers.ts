@@ -2,6 +2,10 @@
 // Time-Based Filtering
 // ============================================================================
 
+/** Whether a record's own years take in this one: what is not recorded does not rule it out. */
+export const aliveIn = (record: { timeOrigin?: number | null; timeEnd?: number | null }, year: number) =>
+  (record.timeOrigin ?? -Infinity) <= year && year <= (record.timeEnd ?? Infinity);
+
 /**
  * Filter GeoJSON features by time period
  */

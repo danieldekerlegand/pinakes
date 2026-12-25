@@ -15,7 +15,7 @@ const urlState = parseShareableState();
 const initialTemporalState: TemporalState = {
   currentYear: urlState.year ?? new Date().getFullYear(),
   isPlaying: false,
-  playbackSpeed: 100, // years per second
+  playbackSpeed: 250, // years per second
   stepSize: 100,
   minYear: -10000,
   maxYear: new Date().getFullYear(),
@@ -24,7 +24,7 @@ const initialTemporalState: TemporalState = {
 
 // Initial state
 const initialState: VisualizationState = {
-  currentView: urlState.view ?? 'tree',
+  currentView: urlState.view ?? 'map',
   selectedLanguageIds: new Set(urlState.selectedLanguages ?? []),
   selectedFamilyIds: new Set(urlState.selectedFamilies ?? []),
   highlightedNodeId: null,

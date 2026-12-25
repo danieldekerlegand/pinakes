@@ -7,7 +7,7 @@ export const useWorldOutline = () =>
   useQuery({
     queryKey: ['world-outline'],
     queryFn: async () => {
-      const topology = (await import('world-atlas/land-110m.json')).default as unknown as Topology;
+      const topology = (await import('world-atlas/land-50m.json')).default as unknown as Topology;
       return feature(topology, topology.objects.land as GeometryCollection);
     },
     staleTime: Infinity,

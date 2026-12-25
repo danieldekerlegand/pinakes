@@ -1,263 +1,154 @@
-import React from 'react';
-import Slider from 'rc-slider';
-import { Play, Pause, SkipBack, SkipForward, ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, Clock, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ticks } from 'd3';
+import { ChevronLeft, ChevronRight, Pause, Play, Settings2, X } from 'lucide-react';
+import { formatYear } from '@/lib/data-explorer/format-year';
 import { Button } from '../../ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
-import { SLIDER_COLORS } from '../../../lib/visualization/color-theme';
-import type { NarrationPoint } from '../../../lib/visualization/geospatial-types';
-import { narrationPointPosition } from '../../../lib/visualization/narration-points';
-import 'rc-slider/assets/index.css';
+import type { useTimeSlider } from '../hooks/useTimeSlider';
+import { MapPopover } from './MapPopover';
 
-const CATEGORY_COLORS: Record<string, string> = {
-  political: '#ef4444',
-  cultural: '#8b5cf6',
-  linguistic: '#3b82f6',
-  scientific: '#10b981',
-  military: '#f59e0b',
-};
+export type Period = { start: number | null; end: number | null };
 
-interface TimeSliderProps {
-  currentYear: number;
-  minYear: number;
-  maxYear: number;
-  isPlaying: boolean;
-  playbackSpeed: number;
-  stepSize: number;
-  narrationPoints?: NarrationPoint[];
-  activeNarration?: NarrationPoint | null;
-  onYearChange: (year: number) => void;
-  onPlayPause: () => void;
-  onStepForward: () => void;
-  onStepBackward: () => void;
-  onSpeedChange: (speed: number) => void;
-  onStepSizeChange: (size: number) => void;
-  onJumpToStart: () => void;
-  onJumpToEnd: () => void;
-  onDismissNarration?: () => void;
+const BINS = 120;
+const SPEEDS = [50, 100, 250, 500];
+const STEPS = [10, 25, 50, 100, 500];
+
+const epoch = (year: number) =>
+  year < -3300 ? 'Prehistory' : year < -1200 ? 'Bronze Age' : year < -500 ? 'Iron Age' : year < 500 ? 'Classical'
+    : year < 1500 ? 'Medieval' : year < 1800 ? 'Early modern' : 'Modern';
+
+/** The first year anything on the map begins, to the thousand below, and never after the year on show. */
+export function firstYear(periods: Period[], currentYear: number, minYear: number): number {
+  const starts = periods.flatMap(({ start }) => (start === null ? [] : [start]));
+  const first = starts.reduce((a, b) => Math.min(a, b), starts.length > 0 ? Infinity : -3000);
+  return Math.max(minYear, Math.min(Math.floor(first / 1000) * 1000, currentYear));
 }
 
-export function TimeSlider({
-  currentYear,
-  minYear,
-  maxYear,
-  isPlaying,
-  playbackSpeed,
-  stepSize,
-  narrationPoints = [],
-  activeNarration = null,
-  onYearChange,
-  onPlayPause,
-  onStepForward,
-  onStepBackward,
-  onSpeedChange,
-  onStepSizeChange,
-  onJumpToStart,
-  onJumpToEnd,
-  onDismissNarration,
-}: TimeSliderProps) {
-  const [isOpen, setIsOpen] = React.useState(false);
-
-  const formatYear = (year: number): string => {
-    if (year < 0) {
-      return `${Math.abs(year)} BCE`;
-    }
-    return `${year} CE`;
-  };
-
-  const getEpochLabel = (year: number): string => {
-    if (year < -3000) return 'Prehistoric';
-    if (year < -1200) return 'Bronze Age';
-    if (year < -500) return 'Iron Age';
-    if (year < 500) return 'Classical';
-    if (year < 1500) return 'Medieval';
-    if (year < 1800) return 'Early Modern';
-    return 'Modern';
-  };
-
-  if (!isOpen) {
-    return (
-      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-[1000]">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsOpen(true)}
-          className="bg-card shadow-lg"
-        >
-          <Clock className="h-4 w-4 mr-2" />
-          {formatYear(currentYear)} &middot; {getEpochLabel(currentYear)}
-          <ChevronUp className="h-4 w-4 ml-2" />
-        </Button>
-      </div>
-    );
+/** How many records are on the map in each stretch of time. */
+export function recordsOver(periods: Period[], first: number, last: number, bins = BINS): number[] {
+  const count = new Array<number>(bins + 1).fill(0);
+  const bin = (year: number) => Math.max(0, Math.min(bins - 1, Math.floor(((year - first) / (last - first)) * bins)));
+  for (const { start, end } of periods) {
+    if ((start === null && end === null) || (end !== null && end < first)) continue;
+    count[start === null ? 0 : bin(start)] += 1;
+    count[bin(end ?? last) + 1] -= 1;
   }
+  let sum = 0;
+  return count.slice(0, bins).map((change) => (sum += change));
+}
+
+interface TimeSliderProps {
+  time: ReturnType<typeof useTimeSlider>;
+  /** The years of everything the visible layers hold. */
+  periods: Period[];
+}
+
+/** The year the map shows: play it, drag it or step it. The bars say how much is recorded when. */
+export function TimeSlider({ time, periods }: TimeSliderProps) {
+  const { currentYear, isPlaying, activeNarration, state: { minYear, maxYear, playbackSpeed, stepSize } } = time;
+  const [open, setOpen] = useState(false);
+  const earliest = useMemo(() => firstYear(periods, maxYear, minYear), [periods, minYear, maxYear]);
+  const first = Math.min(earliest, currentYear);
+  const bars = useMemo(() => recordsOver(periods, first, maxYear), [periods, first, maxYear]);
+  // The thousands of languages recorded only for today would flatten every earlier century, so the last bar is cut
+  const most = Math.sqrt(Math.max(1, ...bars.slice(0, -1)));
+  const height = (n: number) => Math.min(1, Math.sqrt(n) / most);
+  const at = (year: number) => ((year - first) / (maxYear - first)) * 100;
+  // Far enough apart for their names on a phone
+  const marks = ticks(first, maxYear, 5).reduce<number[]>((kept, year) => (kept.length > 0 && at(year) - at(kept[kept.length - 1]) < 19 ? kept : [...kept, year]), []);
 
   return (
-    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-card rounded-lg shadow-lg border p-2 w-[calc(100%-2rem)] md:min-w-[400px] md:max-w-[560px] md:w-auto" role="region" aria-label="Time navigation controls">
-      <div className="space-y-1.5">
-        {/* Header with year and collapse */}
-        <div className="flex items-center justify-between">
-          <div className="text-sm font-bold text-foreground">
-            {formatYear(currentYear)}
-            <span className="ml-1.5 text-xs font-normal text-muted-foreground">{getEpochLabel(currentYear)}</span>
-          </div>
-          <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setIsOpen(false)}>
-            <ChevronDown className="h-4 w-4" />
+    <div
+      role="region"
+      aria-label="Time navigation controls"
+      className="absolute bottom-4 left-1/2 z-[1000] w-full max-w-4xl -translate-x-1/2 rounded-lg border bg-card px-3 py-2 shadow-lg"
+    >
+      {activeNarration && (
+        <div role="status" data-testid="narration-card" className="mb-2 flex items-start gap-2 border-b pb-2 text-sm">
+          <p className="flex-1">
+            <span className="font-semibold">{formatYear(activeNarration.year)}: {activeNarration.title}.</span>{' '}
+            <span className="text-muted-foreground">{activeNarration.description}</span>
+          </p>
+          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={time.dismissNarration} aria-label="Dismiss caption">
+            <X className="h-3.5 w-3.5" />
           </Button>
         </div>
-
-        {/* Slider with narration markers */}
-        <div className="px-1 relative">
-          <Slider
-            min={minYear}
-            max={maxYear}
-            value={currentYear}
-            onChange={(value) => {
-              if (typeof value === 'number') {
-                onYearChange(value);
-              }
-            }}
-            trackStyle={{ backgroundColor: SLIDER_COLORS.track, height: 4 }}
-            railStyle={{ backgroundColor: SLIDER_COLORS.rail, height: 4 }}
-            handleStyle={{
-              borderColor: SLIDER_COLORS.track,
-              height: 20,
-              width: 20,
-              marginTop: -8,
-              backgroundColor: '#fff',
-              touchAction: 'none',
-            }}
-          />
-          {/* Narration point markers */}
-          {narrationPoints.length > 0 && (
-            <div className="absolute top-0 left-0 right-0 h-[4px] pointer-events-none" aria-hidden="true">
-              {narrationPoints.map((point) => {
-                const pct = narrationPointPosition(point.year, minYear, maxYear);
-                const color = CATEGORY_COLORS[point.category || ''] || '#6b7280';
-                return (
-                  <div
-                    key={point.id}
-                    className="absolute top-[-2px] w-2 h-2 rounded-full border border-white"
-                    style={{
-                      left: `${pct}%`,
-                      backgroundColor: color,
-                      transform: 'translateX(-50%)',
-                    }}
-                    title={`${point.title} (${formatYear(point.year)})`}
-                  />
-                );
-              })}
-            </div>
-          )}
-          <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
-            <span>{formatYear(minYear)}</span>
-            <span>{formatYear(maxYear)}</span>
+      )}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+        <Button className="h-10 w-10 shrink-0 rounded-full p-0" onClick={() => time.toggle(earliest)} aria-label={isPlaying ? 'Pause' : 'Play'} title={isPlaying ? 'Pause' : 'Play'}>
+          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
+        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button variant="ghost" size="sm" className="h-8 w-6 p-0" onClick={time.stepBackward} disabled={currentYear <= minYear} aria-label={`Back ${stepSize} years`} title={`Back ${stepSize} years`}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <div className="w-24 text-center">
+            <div className="whitespace-nowrap font-serif text-xl font-semibold leading-tight tabular-nums">{formatYear(currentYear)}</div>
+            <div className="text-xs leading-tight text-muted-foreground">{epoch(currentYear)}</div>
+          </div>
+          <Button variant="ghost" size="sm" className="h-8 w-6 p-0" onClick={time.stepForward} disabled={currentYear >= maxYear} aria-label={`Forward ${stepSize} years`} title={`Forward ${stepSize} years`}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
+          <div className="relative h-9">
+            <svg viewBox={`0 0 ${BINS} 1`} preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-7 w-full" aria-hidden="true">
+              {bars.map((n, i) => (
+                <rect
+                  key={i}
+                  x={i + 0.1}
+                  width={0.8}
+                  y={1 - height(n)}
+                  height={height(n)}
+                  className={(i / BINS) * 100 <= at(currentYear) ? 'fill-primary/60' : 'fill-muted-foreground/25'}
+                />
+              ))}
+            </svg>
+            <input
+              type="range"
+              className="time-range absolute inset-x-0 bottom-0"
+              aria-label="Year"
+              aria-valuetext={`${formatYear(currentYear)}, ${epoch(currentYear)}`}
+              min={first}
+              max={maxYear}
+              step={1}
+              value={currentYear}
+              onChange={(event) => time.setCurrentYear(Number(event.target.value))}
+            />
+          </div>
+          <div className="relative h-4 text-[11px] text-muted-foreground" aria-hidden="true">
+            {marks.map((year) => (
+              <span
+                key={year}
+                className="absolute whitespace-nowrap"
+                style={{ left: `${at(year)}%`, transform: `translateX(-${at(year) < 4 ? 0 : at(year) > 96 ? 100 : 50}%)` }}
+              >
+                {formatYear(year === 0 ? 1 : year)}
+              </span>
+            ))}
           </div>
         </div>
-
-        {/* Narration info card */}
-        {activeNarration && (
-          <NarrationCard
-            narration={activeNarration}
-            onDismiss={onDismissNarration}
-            formatYear={formatYear}
-          />
-        )}
-
-        {/* Controls - compact row */}
-        <div className="flex items-center justify-center gap-1">
-          <Button variant="outline" size="sm" onClick={onJumpToStart} title="Jump to start" aria-label="Jump to earliest time period" className="h-7 w-7 p-0">
-            <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={onStepBackward} disabled={currentYear <= minYear} title={`Step back ${stepSize} years`} className="h-7 w-7 p-0">
-            <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
-          <Button size="sm" onClick={onPlayPause} className="h-7 w-16" aria-label={isPlaying ? "Pause" : "Play"}>
-            {isPlaying ? (
-              <><Pause className="h-3.5 w-3.5 mr-1" />Pause</>
-            ) : (
-              <><Play className="h-3.5 w-3.5 mr-1" />Play</>
-            )}
-          </Button>
-          <Button variant="outline" size="sm" onClick={onStepForward} disabled={currentYear >= maxYear} title={`Step forward ${stepSize} years`} className="h-7 w-7 p-0">
-            <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={onJumpToEnd} title="Jump to end" className="h-7 w-7 p-0">
-            <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
-
-          {/* Speed & Step inline */}
-          <div className="border-l pl-1 ml-1 flex items-center gap-1">
-            <Select value={playbackSpeed.toString()} onValueChange={(v) => onSpeedChange(parseInt(v))}>
-              <SelectTrigger className="w-[60px] h-7 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="1">1x</SelectItem>
-                <SelectItem value="5">5x</SelectItem>
-                <SelectItem value="10">10x</SelectItem>
-                <SelectItem value="50">50x</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={stepSize.toString()} onValueChange={(v) => onStepSizeChange(parseInt(v))}>
-              <SelectTrigger className="w-[72px] h-7 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10yr</SelectItem>
-                <SelectItem value="25">25yr</SelectItem>
-                <SelectItem value="50">50yr</SelectItem>
-                <SelectItem value="100">100yr</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="ml-auto sm:ml-0">
+          <MapPopover open={open} onOpenChange={setOpen} title="Playback" buttonClassName="h-8 w-8 border-0 p-0 shadow-none" button={<Settings2 className="h-4 w-4" />}>
+            <Choice name="Years a second" options={SPEEDS} value={playbackSpeed} onChange={time.setPlaybackSpeed} />
+            <Choice name="Years a step" options={STEPS} value={stepSize} onChange={time.setStepSize} />
+          </MapPopover>
         </div>
       </div>
     </div>
   );
 }
 
-function NarrationCard({
-  narration,
-  onDismiss,
-  formatYear,
-}: {
-  narration: NarrationPoint;
-  onDismiss?: () => void;
-  formatYear: (year: number) => string;
-}) {
-  const color = CATEGORY_COLORS[narration.category || ''] || '#6b7280';
-
+function Choice({ name, options, value, onChange }: { name: string; options: number[]; value: number; onChange: (value: number) => void }) {
   return (
-    <div
-      className="bg-surface-variant border rounded-md p-2 relative"
-      role="alert"
-      aria-live="assertive"
-      data-testid="narration-card"
-    >
-      <div className="flex items-start gap-2">
-        <div
-          className="w-1 self-stretch rounded-full flex-shrink-0"
-          style={{ backgroundColor: color }}
-        />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-foreground">{narration.title}</span>
-            <span className="text-[10px] text-muted-foreground">{formatYear(narration.year)}</span>
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{narration.description}</p>
-        </div>
-        {onDismiss && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-5 w-5 p-0 flex-shrink-0"
-            onClick={onDismiss}
-            aria-label="Dismiss narration and continue playback"
-          >
-            <X className="h-3 w-3" />
+    <fieldset className="p-1">
+      <legend className="mb-1 text-xs font-medium text-muted-foreground">{name}</legend>
+      <div className="flex gap-1">
+        {options.map((option) => (
+          <Button key={option} size="sm" variant={option === value ? 'default' : 'outline'} className="h-8 flex-1 px-2" aria-pressed={option === value} onClick={() => onChange(option)}>
+            {option}
           </Button>
-        )}
+        ))}
       </div>
-    </div>
+    </fieldset>
   );
 }

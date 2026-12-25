@@ -5,7 +5,6 @@ import {
   findNarrationPointsInRange,
   findNextNarrationPoint,
   findPreviousNarrationPoint,
-  narrationPointPosition,
 } from './narration-points';
 
 const SAMPLE_POINTS: NarrationPoint[] = [
@@ -103,29 +102,6 @@ describe('narration-points', () => {
     it('returns undefined when no point exists before the year', () => {
       const result = findPreviousNarrationPoint(SAMPLE_POINTS, -4000);
       expect(result).toBeUndefined();
-    });
-  });
-
-  describe('narrationPointPosition', () => {
-    it('returns 0 for the minimum year', () => {
-      expect(narrationPointPosition(-3000, -3000, 2024)).toBe(0);
-    });
-
-    it('returns 100 for the maximum year', () => {
-      expect(narrationPointPosition(2024, -3000, 2024)).toBe(100);
-    });
-
-    it('returns 50 for the midpoint', () => {
-      expect(narrationPointPosition(0, -100, 100)).toBe(50);
-    });
-
-    it('returns 0 when min equals max', () => {
-      expect(narrationPointPosition(100, 100, 100)).toBe(0);
-    });
-
-    it('handles negative year ranges', () => {
-      const pct = narrationPointPosition(-2000, -3000, -1000);
-      expect(pct).toBe(50);
     });
   });
 });

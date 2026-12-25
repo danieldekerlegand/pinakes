@@ -31,7 +31,7 @@ test.describe("core flows smoke", () => {
   test("map view mounts a Leaflet canvas", async ({ page }) => {
     await page.goto("/");
     // Sidebar "Map" view button (exact, so it doesn't match "3D Map").
-    await primaryNav(page).getByRole("button", { name: "Map", exact: true }).click();
+    // The site opens on the atlas
     // The Leaflet container is added to the DOM even when tile requests fail
     // (e.g. no network in CI) — we assert the map mounted, not that tiles drew.
     await expect(page.locator(".leaflet-container")).toBeVisible();
@@ -39,7 +39,7 @@ test.describe("core flows smoke", () => {
 
   test("UnifiedExplorer loads a dataset", async ({ page }) => {
     await page.goto("/");
-    // "Explore" lives under the sidebar "Data" group and mounts UnifiedExplorer.
+    await primaryNav(page).getByRole("button", { name: "Data", exact: true }).click();
     await primaryNav(page).getByRole("button", { name: "Explore", exact: true }).click();
     // The explorer's free-text search input is always present once mounted.
     const search = page.getByPlaceholder(/^Search .*…$/);

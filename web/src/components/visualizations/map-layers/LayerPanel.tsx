@@ -27,6 +27,8 @@ const BLEND_MODE_OPTIONS: { value: BlendMode; label: string; description: string
 ];
 
 interface LayerPanelProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   layerConfigs: Map<string, LayerConfig>;
   activeLayers: Set<string>;
   onToggleLayer: (layerId: string) => void;
@@ -44,6 +46,8 @@ interface LayerPanelProps {
 }
 
 export function LayerPanel({
+  open,
+  onOpenChange,
   layerConfigs,
   activeLayers,
   onToggleLayer,
@@ -59,7 +63,6 @@ export function LayerPanel({
   blendMode = 'multiply',
   onBlendModeChange,
 }: LayerPanelProps) {
-  const [isOpen, setIsOpen] = React.useState(false);
   const [openCategories, setOpenCategories] = React.useState<Set<string>>(
     new Set(['languages']) // Language layers open by default
   );
@@ -116,13 +119,13 @@ export function LayerPanel({
     return categoryLayers.filter((layer) => activeLayers.has(layer.id)).length;
   };
 
-  if (!isOpen) {
+  if (!open) {
     return (
       <div className="absolute top-4 right-4 z-[1000]">
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setIsOpen(true)}
+          onClick={() => onOpenChange(true)}
           className="bg-card shadow-lg"
         >
           <Layers className="h-4 w-4 mr-2" />
@@ -134,7 +137,7 @@ export function LayerPanel({
 
   return (
     <div className="map-panel absolute top-4 right-4 z-[1000] w-72">
-      <Card className="max-h-[calc(100dvh-16.5rem)] overflow-y-auto bg-card shadow-lg">
+      <Card className="max-h-[var(--map-panel-height,calc(100dvh-16.5rem))] overflow-y-auto bg-card shadow-lg">
         <div className="p-3">
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
@@ -145,7 +148,7 @@ export function LayerPanel({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setIsOpen(false)}
+              onClick={() => onOpenChange(false)}
             >
               <ChevronUp className="h-4 w-4" />
             </Button>

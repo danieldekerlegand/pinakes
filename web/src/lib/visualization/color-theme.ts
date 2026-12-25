@@ -42,7 +42,7 @@ export const INTERACTION_COLORS = {
 // Text colors used within D3/Canvas visualizations
 // ---------------------------------------------------------------------------
 /** Names printed on the map, whose basemap is light in both themes. */
-export const MAP_TEXT_COLORS = { name: '#1f2937', route: '#374151', muted: '#9ca3af' } as const;
+export const MAP_TEXT_COLORS = { name: 'var(--foreground)', route: 'var(--foreground)', muted: 'var(--muted-foreground)', halo: 'var(--map-land)' } as const;
 
 export const VIS_TEXT_COLORS = {
   dark: 'var(--foreground)',
@@ -404,6 +404,10 @@ export function hashIndex(key: string, paletteLength: number): number {
 export function paletteColor(key: string, palette: readonly string[]): string {
   return palette[hashIndex(key, palette.length)];
 }
+
+/** A language's colour, the same wherever words are traced to their languages. */
+const LANGUAGE_PALETTE = [...CORE_PALETTE, '#0ea5e9', '#d946ef', '#e11d48', '#a855f7', '#059669'] as const;
+export const languageColor = (language: string) => paletteColor(language, LANGUAGE_PALETTE);
 
 /**
  * Colours for the groups of a whole dataset, given one name per record. The largest groups

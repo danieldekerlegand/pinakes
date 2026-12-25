@@ -39,7 +39,7 @@ test("the reader's own choice holds on other pages and over the system's", async
 });
 
 test("a family opened in the tree stays where it was clicked", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=tree");
   const family = page.locator("svg .node").filter({ hasText: /Algic/ }).first();
   await expect(family).toBeVisible({ timeout: 20_000 });
   const place = async () => (await family.locator("circle").boundingBox({ timeout: 1_000 }).catch(() => null)) ?? { x: NaN, y: NaN };

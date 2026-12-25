@@ -22,7 +22,7 @@ describe('BASE_MAP_TILES', () => {
     expect(ids).toContain('esri-world-topo');
   });
 
-  it('includes the default OSM standard tile', () => {
+  it('includes the OSM standard tile', () => {
     const ids = BASE_MAP_TILES.map((t) => t.id);
     expect(ids).toContain('osm-standard');
   });
@@ -56,8 +56,9 @@ describe('BASE_MAP_TILES', () => {
 });
 
 describe('DEFAULT_BASE_MAP_ID', () => {
-  it('is osm-standard', () => {
-    expect(DEFAULT_BASE_MAP_ID).toBe('osm-standard');
+  it('asks no other site for a picture of the world', () => {
+    expect(DEFAULT_BASE_MAP_ID).toBe('plain');
+    expect(BASE_MAP_TILES.find((t) => t.id === 'plain')?.minZoom).toBeGreaterThan(5);
   });
 
   it('references a valid tile in BASE_MAP_TILES', () => {

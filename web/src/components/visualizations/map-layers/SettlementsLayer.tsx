@@ -1,11 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
+import { escapeHtml } from '@/lib/culture-profile-report';
 import { CircleMarker, Popup } from 'react-leaflet';
 import type { Path } from 'leaflet';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import {
   CIVILIZATION_PALETTE,
   INTERACTION_COLORS,
-  hashIndex,
+  paletteColor,
 } from '../../../lib/visualization/color-theme';
 import {
   getLifecycleState,
@@ -70,7 +71,7 @@ const SETTLEMENT_TYPE_COLORS: Record<string, string> = {
 
 function getSettlementColor(type: string, civilizationId: string): string {
   if (civilizationId) {
-    return CIVILIZATION_PALETTE[hashIndex(civilizationId, CIVILIZATION_PALETTE.length)];
+    return paletteColor(civilizationId, CIVILIZATION_PALETTE);
   }
   return SETTLEMENT_TYPE_COLORS[type] ?? SETTLEMENT_TYPE_COLORS['city-state'];
 }
@@ -124,18 +125,26 @@ export function SettlementsLayer({
   // For large datasets use marker clustering
   const useCluster = visibleSettlements.length >= CLUSTER_THRESHOLD;
 
+  // The same array until the settlements change: a new one builds every marker again, and shuts an open popup
+  const clicked = useRef(onSettlementClick);
+  clicked.current = onSettlementClick;
+  const markers = useMemo(
+    () =>
+      useCluster
+        ? visibleSettlements.map(({ settlement: s }) => ({
+            position: [s.latitude, s.longitude] as [number, number],
+            color: getSettlementColor(s.type, s.civilizationId),
+            radius: getBaseRadius(s.peakPopulation),
+            popupContent: `<strong>${escapeHtml(s.name)}</strong><br/>${escapeHtml(s.type)}${s.foundedYear != null ? `, ${formatTimePeriod(s.foundedYear, s.abandonedYear)}` : ''}`,
+            onClick: () => clicked.current?.(s.id),
+          }))
+        : [],
+    [useCluster, visibleSettlements],
+  );
+
   if (visibleSettlements.length === 0) return null;
 
-  if (useCluster) {
-    const markers = visibleSettlements.map(({ settlement: s, visibility }) => ({
-      position: [s.latitude, s.longitude] as [number, number],
-      color: getSettlementColor(s.type, s.civilizationId),
-      radius: getBaseRadius(s.peakPopulation),
-      popupContent: `<div class="p-2"><strong>${s.name}</strong><br/>${s.type}${s.foundedYear != null ? ` — founded ${formatTimePeriod(s.foundedYear, s.abandonedYear)}` : ''}</div>`,
-      onClick: () => onSettlementClick?.(s.id),
-    }));
-    return <MarkerClusterGroup markers={markers} maxClusterRadius={60} />;
-  }
+  if (useCluster) return <MarkerClusterGroup markers={markers} maxClusterRadius={60} />;
 
   return (
     <>

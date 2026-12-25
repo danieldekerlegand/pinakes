@@ -1,6 +1,7 @@
 import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { LandBackdrop } from '../map-layers/LandBackdrop';
 import { BaseMapSelector } from '../map-layers/BaseMapSelector';
 import { useBaseMap } from '../hooks/useBaseMap';
 import 'leaflet/dist/leaflet.css';
@@ -78,11 +79,14 @@ export function GeoDistributionMap({
         style={{ height: '100%', width: '100%', borderRadius: '0.5rem' }}
         scrollWheelZoom={true}
       >
+        <LandBackdrop />
         <TileLayer
           key={baseMap.id}
           attribution={baseMap.attribution}
           url={baseMap.url}
+          minZoom={baseMap.minZoom}
           maxZoom={baseMap.maxZoom}
+          className={baseMap.followsTheme ? 'map-tiles' : undefined}
         />
         <AutoBounds points={points} />
         {points.map((point, idx) => {

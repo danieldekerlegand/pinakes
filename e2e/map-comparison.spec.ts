@@ -136,12 +136,16 @@ test("the cut stays under the divider when the sidebar closes", async ({ page })
   }).toBeLessThan(3);
 });
 
-test("a layer that is only on the left shows the left year", async ({ page }) => {
+test("a layer that is only on the left shows the left year", async ({ page, request }) => {
+  const { religions } = await (await request.get("/api/religions")).json();
+  const alive = (year: number) => religions.filter((r: any) =>
+    r.coordinates && (r.timeOrigin ?? -Infinity) <= year && year <= (r.timeEnd ?? Infinity)).length;
+  expect(alive(-500)).not.toBe(alive(1000));
   await page.goto("/?view=map&layers=religions&year=1000");
-  await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
-  const asked = page.waitForRequest((r) => /\/api\/religions\?.*year=-/.test(r.url()));
+  await expect(shapes(page, "overlay")).toHaveCount(alive(1000), { timeout: 20_000 });
   await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
-  await asked;
+  await expect(page.getByText("500 BCE").first()).toBeVisible();
+  await expect(shapes(page, "overlay")).toHaveCount(alive(-500));
 });
 
 test("the Layers panel turns a layer on and off for both sides", async ({ page }) => {

@@ -61,7 +61,7 @@ export default function GenericMap3D({ projections, colorOf, onSelect }: Visuali
     () => [
       new TileLayer({
         id: "osm-tiles",
-        data: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        data: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         minZoom: 0,
         maxZoom: 18,
         tileSize: 256,

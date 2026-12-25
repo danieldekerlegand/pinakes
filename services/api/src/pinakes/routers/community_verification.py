@@ -37,7 +37,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
 from pinakes.collab import stewardship, verification
-from pinakes.contributions import store
+from pinakes.contributions import ai_review, store
 from pinakes.routers._owner import json_body
 
 router = APIRouter(tags=["contributions"])
@@ -83,6 +83,12 @@ def confirm(id: str, body: Body) -> Any:  # noqa: A002 - the baseline path param
     contribution = queue.get(id)
     if contribution is None:
         return _not_found(id)
+    if ai_review.is_ai_draft(contribution):
+        # Enough confirmations approve a record, and a draft needs a reader.
+        return JSONResponse(
+            status_code=409,
+            content={"message": "An AI draft is reviewed at /ai-review"},
+        )
 
     domain = stewardship.resolve_contribution_domain(contribution)
     is_steward = stewardship.store().is_steward(reviewer, domain)

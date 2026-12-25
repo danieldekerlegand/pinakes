@@ -570,3 +570,12 @@ def _review(
         f"/api/ai-review/{draft}",
         json={"decision": decision, "reviewer": "curator", "fields": fields},
     )
+
+
+def test_confirmations_do_not_approve_a_draft(unbuilt_client: TestClient) -> None:
+    draft = queue_draft(unbuilt_client)
+    url = f"/api/contributions/{draft['id']}"
+    for reviewer in ("one", "two", "three"):
+        refused = unbuilt_client.post(f"{url}/confirm", json={"reviewer": reviewer})
+        assert refused.status_code == 409
+    assert unbuilt_client.get(url).json()["status"] == "pending"

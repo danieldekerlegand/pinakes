@@ -177,7 +177,7 @@ function isNaturalLanguageQuery(q: string): boolean {
 interface GlobalSearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onNavigate: (entityType: string, id: string, linkPath: string) => void;
+  onNavigate: (entityType: string, id: string, name: string) => void;
 }
 
 export default function GlobalSearchDialog({
@@ -322,13 +322,13 @@ export default function GlobalSearchDialog({
 
   const handleSelect = (result: SearchResult) => {
     saveRecentSearch(query);
-    onNavigate(result.entityType, result.id, result.linkPath);
+    onNavigate(result.entityType, result.id, result.displayName);
     onOpenChange(false);
   };
 
   const handleSpatialSelect = (result: SpatialResult) => {
     saveRecentSearch(query);
-    onNavigate(result.entityType, result.id, `/${result.entityType}s/${result.id}`);
+    onNavigate(result.entityType, result.id, result.displayName);
     onOpenChange(false);
   };
 

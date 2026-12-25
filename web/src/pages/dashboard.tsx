@@ -45,11 +45,18 @@ import { ADAPTERS, getVisualization } from "@/lib/visualization/adapters/registr
 import { compatibleAdapters } from "@/lib/visualization/adapters/compatibility";
 import GlobalSearchDialog from "@/components/global-search-dialog";
 import RealTimeProgress from "@/components/real-time-progress";
-import ScrapingStatusBar from "@/components/scraping-status-bar";
+import ScrapingStatusBar, { pollJobs } from "@/components/scraping-status-bar";
 import TextAnalyzer from "@/pages/text-analyzer";
 import WordEtymology from "@/pages/word-etymology";
 import type { ScrapingJob } from "@contracts/types";
 import type { ViewMode } from "@/lib/visualization/types";
+
+/** The kinds of record that `/entity/:domain/:id` can show. */
+const ENTITY_PAGES = new Set([
+  "language-family", "civilization", "archaeological-site", "religion", "cuisine", "trade-good", "writing-system", "battle",
+]);
+/** The views that the status and region filters act on. */
+const FILTERED_VIEWS = new Set<ViewMode>(["tree", "network", "timeline"]);
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -162,40 +169,25 @@ export default function Dashboard() {
     return () => document.removeEventListener("keydown", handler);
   }, [selectedLanguageId, selectedCultureId, activeSection]);
 
-  // Handle navigation from global search results
-  const handleSearchNavigate = (entityType: string, id: string, _linkPath: string) => {
+  const handleSearchNavigate = (entityType: string, id: string, name: string) => {
     if (entityType === "language") {
       setSelectedLanguageId(id);
-    } else if (entityType === "writing-system") {
-      setActiveSection('writing');
+    } else if (entityType === "word") {
+      handleNavigateToEtymology(name, "");
+    } else if (ENTITY_PAGES.has(entityType)) {
+      navigate(`/entity/${entityType}/${encodeURIComponent(id)}`);
     } else if (entityType === "art-tradition") {
-      setExploreInitialAdapterId('art-traditions');
-      setActiveSection('explore');
-    } else if (entityType === "trade-good") {
-      setExploreInitialAdapterId('trade-goods');
-      setActiveSection('explore');
-    } else if (entityType === "literary-tradition" || entityType === "literary-work") {
-      setExploreInitialAdapterId('literary-traditions');
-      setActiveSection('explore');
-    } else if (entityType === "archaeological-culture") {
-      setExploreInitialAdapterId('archaeological-cultures');
-      setActiveSection('explore');
-    } else if (entityType === "battle") {
-      setExploreInitialAdapterId('battles');
-      setActiveSection('explore');
-    } else if (entityType === "music-tradition" || entityType === "musical-instrument") {
-      toast({ title: `${entityType}: ${id}`, description: `Navigate to ${_linkPath}` });
-    } else if (entityType === "language-family") {
-      toast({ title: "Language Family", description: id });
+      setExploreInitialAdapterId("art-traditions");
+      setActiveSection("explore");
     } else {
-      toast({ title: entityType.replace(/-/g, " "), description: id });
+      toast({ title: name, description: `There is no page for this ${entityType.replace(/-/g, " ")} yet.` });
     }
   };
 
   // Fetch scraping jobs for progress tracking
   const { data: scrapingJobs = [] } = useQuery<ScrapingJob[]>({
     queryKey: ['/api/scraping-jobs'],
-    refetchInterval: 2000,
+    refetchInterval: pollJobs,
   });
 
   const activeJobs = scrapingJobs.filter(job => job.status === 'running' || job.status === 'pending');
@@ -300,7 +292,7 @@ export default function Dashboard() {
             </SelectContent>
           </Select>
 
-          {topLevelAdapterId === "language-families" && (
+          {topLevelAdapterId === "language-families" && FILTERED_VIEWS.has(vizState.currentView) && !activeSection && (
             <>
           <div className="h-3 w-px bg-muted" aria-hidden="true" />
           <Filter className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
@@ -324,9 +316,7 @@ export default function Dashboard() {
                   { id: "living", label: "Living" },
                   { id: "endangered", label: "Endangered" },
                   { id: "extinct", label: "Extinct" },
-                  { id: "proto", label: "Proto-language" },
-                  { id: "historical", label: "Historical" },
-                ].map((option) => (
+                                  ].map((option) => (
                   <div key={option.id} className="flex items-center space-x-2">
                     <Checkbox
                       id={`filter-status-${option.id}`}
@@ -357,7 +347,7 @@ export default function Dashboard() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all-regions">All Regions</SelectItem>
-              {["Europe", "Asia", "Africa", "North America", "South America", "Oceania", "Middle East"].map((region) => (
+              {["Africa", "Australia", "Eurasia", "North America", "Papunesia", "South America"].map((region) => (
                 <SelectItem key={region} value={region}>{region}</SelectItem>
               ))}
             </SelectContent>
@@ -383,11 +373,11 @@ export default function Dashboard() {
                 </span>
               ))}
               {vizState.filters.region && (
-                <span className="inline-flex items-center gap-1 bg-green-50 text-green-700 text-[10px] px-1.5 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded-full">
                   {vizState.filters.region}
                   <button
                     onClick={() => updateFilters({ region: "" })}
-                    className="hover:text-green-900"
+                    className="hover:text-foreground"
                     aria-label="Remove region filter"
                   >
                     <X className="h-2.5 w-2.5" />

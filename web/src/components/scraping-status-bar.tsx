@@ -4,10 +4,14 @@ import { Progress } from "@/components/ui/progress";
 import { Loader2 } from "lucide-react";
 import type { ScrapingJob } from "@contracts/types";
 
+/** Every two seconds while a job runs, and otherwise often enough to notice one that starts. */
+export const pollJobs = ({ state }: { state: { data?: ScrapingJob[] } }) =>
+  state.data?.some((job) => job.status === "running" || job.status === "pending") ? 2_000 : 30_000;
+
 export default function ScrapingStatusBar() {
   const { data: jobs = [] } = useQuery<ScrapingJob[]>({
     queryKey: ['/api/scraping-jobs'],
-    refetchInterval: 2000, // Poll every 2 seconds
+    refetchInterval: pollJobs,
   });
 
   const activeJob = jobs.find(job => job.status === 'running');

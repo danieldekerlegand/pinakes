@@ -67,8 +67,8 @@ test("a view with every mark off screen says so", async ({ page }) => {
   await expect(page.locator(".leaflet-marker-icon, " + marks).first()).toBeAttached({ timeout: 20_000 });
   const map = page.locator(".leaflet-container");
   const box = (await map.boundingBox())!;
-  for (let i = 0; i < 4; i++) {
-    await page.mouse.move(box.x + 150, box.y + 480);
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.move(box.x + 150, box.y + 380);
     await page.mouse.down();
     await page.mouse.move(box.x + 150, box.y + 140, { steps: 5 });
     await page.mouse.up();

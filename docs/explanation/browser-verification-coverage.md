@@ -110,9 +110,13 @@ returned, apart from these:
 | 3D map | which shapes are drawn; the names, dates and populations in its tooltips are compared |
 | Grammar | how many profiles are listed; none is opened |
 | Family tree | the families named in its tests; not every branch against its record |
+| Writing systems | the count, the first name and one filter option |
+| Embed | the first five family names |
+| Word comparison | the number of rows and the first five |
 | Contribute, advanced tools | that the form opens; nothing is submitted, and a query needs the graph |
 | Scraper | counts only; no job is started |
-| AI review | the draft is made up by the test, because the queue is normally empty |
+| AI review | the draft is made up by the test, because the queue is normally empty, and so is the answer to its approval |
+| AR history | nothing opens it but the screenshots |
 | Culture reports | named examples and the absence of ids; not every name against its record |
 | A language's own address | one language, by fixed text |
 

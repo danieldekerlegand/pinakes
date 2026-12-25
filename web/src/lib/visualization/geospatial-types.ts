@@ -466,6 +466,7 @@ export interface GeoPoint {
 // ============================================================================
 
 export type BaseMapId =
+  | 'plain'
   | 'osm-standard'
   | 'osm-topo'
   | 'stamen-terrain'
@@ -481,9 +482,23 @@ export interface BaseMapTile {
   url: string;
   attribution: string;
   maxZoom?: number;
+  /** Under this zoom the map draws its own land instead of asking for tiles. */
+  minZoom?: number;
+  /** A drawn map that can be turned dark with the page; a photograph cannot. */
+  followsTheme?: boolean;
 }
 
 export const BASE_MAP_TILES: BaseMapTile[] = [
+  {
+    id: 'plain',
+    name: 'Plain',
+    description: 'Land and water, with streets once you are close',
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: 'Land: <a href="https://www.naturalearthdata.com">Natural Earth</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    minZoom: 6,
+    maxZoom: 19,
+    followsTheme: true,
+  },
   {
     id: 'osm-standard',
     name: 'Standard',
@@ -491,6 +506,7 @@ export const BASE_MAP_TILES: BaseMapTile[] = [
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
+    followsTheme: true,
   },
   {
     id: 'opentopomap',
@@ -542,20 +558,11 @@ export const BASE_MAP_TILES: BaseMapTile[] = [
   },
 ];
 
-export const DEFAULT_BASE_MAP_ID: BaseMapId = 'osm-standard';
+export const DEFAULT_BASE_MAP_ID: BaseMapId = 'plain';
 
 // ============================================================================
 // Default Configurations
 // ============================================================================
-
-export const DEFAULT_TIME_SLIDER_STATE: TimeSliderState = {
-  currentYear: 2024,
-  minYear: -3000,
-  maxYear: 2024,
-  isPlaying: false,
-  playbackSpeed: 50,
-  stepSize: 50,
-};
 
 export const DEFAULT_LAYER_CONFIGS: LayerConfig[] = [
   {
@@ -642,7 +649,7 @@ export const DEFAULT_LAYER_CONFIGS: LayerConfig[] = [
     type: 'civilizations',
     category: 'civilizations',
     name: 'Civilizations',
-    visible: false,
+    visible: true,
     opacity: 0.5,
     zIndex: 50,
     renderStyle: {
@@ -726,7 +733,7 @@ export const DEFAULT_LAYER_CONFIGS: LayerConfig[] = [
     type: 'cuisines',
     category: 'cuisines',
     name: 'World Cuisines',
-    visible: true,
+    visible: false,
     opacity: 0.8,
     zIndex: 250,
     renderStyle: {

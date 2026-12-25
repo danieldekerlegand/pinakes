@@ -1,4 +1,4 @@
-import { hashIndex } from '@/lib/visualization/color-theme';
+import { getFamilyColor } from '@/lib/visualization/d3-helpers';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { PathOptions } from 'leaflet';
@@ -30,40 +30,6 @@ interface UrheimatHypothesisLayerProps {
   currentYear?: number;
   onHypothesisClick?: (id: string) => void;
   selectedHypothesisId?: string | null;
-}
-
-// Colors keyed by language family prefix for consistent coloring
-const FAMILY_COLORS: Record<string, string> = {
-  indo_european: '#e74c3c',
-  afro_asiatic: '#f39c12',
-  austronesian: '#2ecc71',
-  niger_congo: '#9b59b6',
-  uralic: '#3498db',
-  sino_tibetan: '#e67e22',
-  dravidian: '#1abc9c',
-  turkic: '#c0392b',
-  kartvelian: '#8e44ad',
-  kra_dai: '#27ae60',
-  austroasiatic: '#2980b9',
-  eskimo_aleut: '#7f8c8d',
-  na_dene: '#16a085',
-  hmong_mien: '#d35400',
-  nilo_saharan: '#f1c40f',
-  japonic: '#e84393',
-  quechuan: '#6c5ce7',
-  mayan: '#00b894',
-  uto_aztecan: '#fd79a8',
-  tupian: '#a29bfe',
-  algic: '#74b9ff',
-};
-
-function getFamilyColor(familyId: string): string {
-  // Extract the top-level family prefix
-  const prefix = familyId.split('__')[0];
-  if (FAMILY_COLORS[prefix]) return FAMILY_COLORS[prefix];
-
-  // Fallback: hash-based color
-  return `hsl(${hashIndex(familyId, 360)}, 65%, 50%)`;
 }
 
 function formatYear(year: number): string {
@@ -134,7 +100,7 @@ export function UrheimatHypothesisLayer({
   const style = (feature: any): PathOptions => {
     const props = feature.properties;
     const isSelected = selectedHypothesisId === feature.id;
-    const familyColor = getFamilyColor(props.languageFamilyId);
+    const familyColor = getFamilyColor(props.languageFamilyId.replace(/-/g, '_'));
     const consensus = props.scholarlyConsensusLevel || 50;
     // Higher consensus = more opaque fill
     const consensusOpacity = 0.2 + (consensus / 100) * 0.4;

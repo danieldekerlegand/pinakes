@@ -20,15 +20,8 @@ import {
 } from "@/components/ui/tooltip";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
-import { paletteColor } from "@/lib/visualization/color-theme";
+import { languageColor } from "@/lib/visualization/color-theme";
 import type { Language } from "@contracts/types";
-
-const ORIGIN_COLORS = [
-  "#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6",
-  "#ec4899", "#06b6d4", "#f97316", "#84cc16", "#6366f1",
-  "#14b8a6", "#e11d48", "#a855f7", "#0ea5e9", "#d946ef",
-  "#64748b", "#78716c", "#059669", "#dc2626", "#7c3aed",
-];
 
 interface OriginEntry {
   language: string;
@@ -78,7 +71,7 @@ interface CompareResult {
 
 /** A language keeps its colour whatever its share, so two texts can be compared. */
 function buildOriginColorMap(origins: OriginEntry[]): Record<string, string> {
-  return Object.fromEntries(origins.map(({ language }) => [language, paletteColor(language, ORIGIN_COLORS)]));
+  return Object.fromEntries(origins.map(({ language }) => [language, languageColor(language)]));
 }
 
 /**
@@ -485,7 +478,7 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
                           {analysisMutation.data.origins.map(({ language }) => (
                             <Cell
                               key={language}
-                              fill={paletteColor(language, ORIGIN_COLORS)}
+                              fill={languageColor(language)}
                             />
                           ))}
                         </Pie>
@@ -522,7 +515,7 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
                           <div className="flex items-center gap-2">
                             <div
                               className="w-3 h-3 rounded-sm shrink-0"
-                              style={{ backgroundColor: paletteColor(origin.language, ORIGIN_COLORS) }}
+                              style={{ backgroundColor: languageColor(origin.language) }}
                             />
                             <span className="font-medium">{origin.languageName}</span>
                             <span className="text-sm text-muted-foreground">
