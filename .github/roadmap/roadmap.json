@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T02:01:13+00:00",
+  "updated": "2026-12-25T02:06:52+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -576,6 +576,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The 3D map has no test against served content, and the coverage page says it does."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The 3D test does not compare dates though the coverage page says so."
         }
       ]
     },
@@ -610,7 +617,7 @@
       "wave": 4,
       "id": "replace-geo-turf",
       "title": "Swap 2,209 lines of hand-rolled geometry for turf/d3",
-      "status": "in-progress",
+      "status": "done",
       "category": "replace",
       "source": "rosetta DECISIONS",
       "note": "Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.",
@@ -628,8 +635,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "4,003 shapes simplified at three tolerances without a fault."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No hand-rolled geometry left in the 2D map path. Second pass in a row."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T02:06:52+00:00"
     },
     {
       "wave": 4,
@@ -711,6 +726,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Phonology and verb panels still colour languages by position."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "A language keeps its colour when another is removed."
         }
       ]
     },
@@ -1038,6 +1060,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "Every page asks Google for a font."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The 3D basemap style still fetches its lettering from another site."
         }
       ]
     },
@@ -1048,7 +1077,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test."
+      "note": "Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Open Base Map and What-If Trade panels overlap other controls."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -1057,7 +1095,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes."
+      "note": "Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Seven layers clicked: a popup or the drawer, never both."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1319,7 +1366,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "found by pinakes-main",
-      "note": "Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them."
+      "note": "Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:06:52+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "The timeline drops languages dated before year 1; half the familyless languages are not on the map."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1400,7 +1456,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it."
+      "note": "Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:06:52+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All three queries read at 390."
+        }
+      ]
     },
     {
       "wave": 2,
@@ -1547,10 +1612,10 @@
       "wave": 2,
       "id": "fix-map-comparison",
       "title": "The map's year comparison clips panes that have no size and reads layers the default map does not load, so its two sides do not show their own years",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: swiping shows the left year only on the left and the right year only on the right, at any map position, with each side's own layers, and a browser test holds it.",
+      "note": "Five rounds: 7, 8, 7, 6, 7. The comparison itself holds (clipping, years, labels, clicks). Open in round 5: while comparing, the Layers panel does nothing to the three compared layers and does not say so. Decide: accept once that is fixed, or give it more rounds.",
       "rounds": [
         {
           "at": "2026-12-24T21:29:29+00:00",
@@ -1579,6 +1644,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Left side takes six layers from the right side's year; a layer switched off keeps its names."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "While comparing, the Layers panel does nothing to the three compared layers."
         }
       ]
     },
@@ -1695,6 +1767,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Names stay after their layer is switched off."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No overlapping, cut or repeated names at zoom 2 to 7."
         }
       ]
     },
@@ -1779,6 +1858,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Two of 170 culture reports print a raw or wrong language: Iu, and Mongolian for Mon."
+        },
+        {
+          "at": "2026-12-25T02:06:51+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 170 reports read: no ids, raw codes or wrong languages."
         }
       ]
     },
@@ -1789,7 +1875,16 @@
       "status": "in-progress",
       "category": "ui",
       "source": "browser survey",
-      "note": "Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll."
+      "note": "Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:06:52+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Names overlap once the network is filtered to 500 nodes or fewer."
+        }
+      ]
     },
     {
       "wave": 3,
