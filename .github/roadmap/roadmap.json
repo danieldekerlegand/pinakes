@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T08:16:26+00:00",
+  "updated": "2026-12-25T08:33:14+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2307,6 +2307,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Direction is right on all 3,417 rows, but 175 words with only cognates on record (milk, dog, green) became unknown."
+        },
+        {
+          "at": "2026-12-25T08:32:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Swap proven a pure swap over 5,793 words; calques still read as English in origin"
         }
       ]
     },
@@ -2325,6 +2332,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Done-when met. 'Few other records have it' is wrong: none do; stale comments; the page says 'a world away' of traditions 2,000 km apart."
+        },
+        {
+          "at": "2026-12-25T08:32:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Category gone, ceiling holds; page said no other record has the trait where it only knows none lists it"
         }
       ]
     },
@@ -2362,6 +2376,15 @@
       "status": "todo",
       "category": "fix",
       "source": "critic, 25 Dec"
+    },
+    {
+      "wave": 1,
+      "id": "fix-calque-direction",
+      "title": "Calque rows run the wrong way for words first made in English (breakfast from petit déjeuner)",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic, fix-etymology-direction round 2",
+      "note": "Data fix in Wikibase, so it waits on op-wikibase-ops. er1983-85 and er1988-94 have the English word as the copy; nothing reads a direction from calques meanwhile."
     }
   ],
   "loops": [
