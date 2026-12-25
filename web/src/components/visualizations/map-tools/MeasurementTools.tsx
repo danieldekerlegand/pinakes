@@ -156,7 +156,7 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
   if (state.mode === 'none') {
     // Collapsed: show just the mode buttons
     return (
-      <div className="absolute bottom-4 left-4 z-[1000] flex gap-1">
+      <div className="flex gap-1">
         {MODE_BUTTONS.map(({ mode, icon, label }) => (
           <Button
             key={mode}
@@ -174,7 +174,7 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
   }
 
   return (
-    <Card className="absolute bottom-4 left-4 z-[1000] w-72 p-3 bg-card/95 backdrop-blur shadow-lg">
+    <Card className="w-72 p-3 bg-card/95 backdrop-blur shadow-lg">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex gap-1">

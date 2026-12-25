@@ -273,12 +273,16 @@ def compute_geographic_overlap(
                     score = max(score, 0.5)
                     evidence.append(f"Shared region: {a.region}")
 
+            # A language in common says nothing of where either one was
+            if not evidence:
+                continue
+
             shared = _shared_languages(a, b)
             if shared:
                 score = min(score + len(shared) * 0.05, 1)
                 evidence.append(_shared_text(shared, names))
 
-            if score < 0.1 or not evidence:
+            if score < 0.1:
                 continue
 
             yield {
@@ -382,8 +386,8 @@ def load_domain(domain: str, lexicons: Path) -> list[DomainEntity]:
                 language_ids=[row.id],
                 region=row.region,
                 coordinates=row.coordinates,
-                time_start=None,
-                time_end=None,
+                time_start=row.time_origin,
+                time_end=row.time_end,
             )
             for row in corpus.load_languages(lexicons)
         ]
@@ -454,7 +458,7 @@ def load_domain(domain: str, lexicons: Path) -> list[DomainEntity]:
                 domain="civilization",
                 language_ids=row.associated_language_ids,
                 region=None,
-                coordinates=None,
+                coordinates=row.coordinates,
                 time_start=row.time_start,
                 time_end=row.time_end,
             )

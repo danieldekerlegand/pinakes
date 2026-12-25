@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from pinakes.analytics.jsmath import to_fixed
+from pinakes.analytics.tsv import ring_centroid
 from pinakes.lexicons import storage
 
 Record = dict[str, Any]
@@ -429,7 +430,7 @@ def spatial_search(query: Record, lexicons: Path) -> dict[str, Any]:
         for civilization in storage.load_civilizations(lexicons):
             properties = civilization.get("properties") or {}
             name = properties.get("name")
-            coordinates = _ring_centroid(civilization.get("geometry"))
+            coordinates = ring_centroid(civilization.get("geometry"))
             if name:
                 add_if_nearby(
                     "civilization",
@@ -565,28 +566,6 @@ def _distance_sort_key(result: Record) -> tuple[int, float, str]:
     if distance is None:
         return (1, 0.0, str(result.get("displayName") or ""))
     return (0, float(distance), "")
-
-
-def _ring_centroid(geometry: Any) -> dict[str, float] | None:
-    """A polygon's outer-ring average point — the civilization projection's centroid.
-
-    The *average of the ring's vertices*, not a true centroid; a closed ring
-    repeats its first vertex, so it is weighted twice. Kept as found.
-    """
-    if not isinstance(geometry, dict) or geometry.get("type") != "Polygon":
-        return None
-    rings = geometry.get("coordinates")
-    if not isinstance(rings, list) or not rings:
-        return None
-    ring = rings[0]
-    if not isinstance(ring, list) or not ring:
-        return None
-    if any(not isinstance(point, list) or len(point) < 2 for point in ring):
-        return None
-    return {
-        "lat": sum(float(point[1]) for point in ring) / len(ring),
-        "lng": sum(float(point[0]) for point in ring) / len(ring),
-    }
 
 
 def what_was_here(

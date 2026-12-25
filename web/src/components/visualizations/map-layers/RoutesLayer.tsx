@@ -151,6 +151,19 @@ export function RoutesLayer({
               const weight = isSelected ? 5 : style.weight + weightBonus;
               const lineOpacity = isSelected ? 1 : opacity * style.opacity * dimFactor;
 
+              const popup = (
+                <Popup>
+                  <RoutePopupContent
+                    feature={feature}
+                    segments={segments}
+                    isLand={isLand}
+                    coastlineFailed={coastlineFailed}
+                    baseColor={baseColor}
+                    onFeatureClick={onFeatureClick}
+                  />
+                </Popup>
+              );
+
               return (
                 <React.Fragment key={index}>
                   <Polyline
@@ -174,16 +187,7 @@ export function RoutesLayer({
                       },
                     }}
                   >
-                    <Popup>
-                      <RoutePopupContent
-                        feature={feature}
-                        segments={segments}
-                        isLand={isLand}
-                        coastlineFailed={coastlineFailed}
-                        baseColor={baseColor}
-                        onFeatureClick={onFeatureClick}
-                      />
-                    </Popup>
+                    {popup}
                   </Polyline>
 
                   {piece.terrainType === 'maritime' && piece.lengthKm >= MIN_MARKED_CROSSING_KM && (
@@ -203,6 +207,7 @@ export function RoutesLayer({
                           Crosses about {Math.round(piece.lengthKm / 50) * 50} km of sea
                         </span>
                       </Tooltip>
+                      {popup}
                     </CircleMarker>
                   )}
                 </React.Fragment>

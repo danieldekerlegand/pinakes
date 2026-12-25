@@ -9,6 +9,7 @@ results. That is the guarantee the ``source`` field rests on.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -618,3 +619,55 @@ def test_a_label_that_is_not_an_identifier_never_reaches_cypher(
     with pytest.raises(EngineFailure):
         engine_graph.nodes_by_label("Language` ) DETACH DELETE n //")
     assert driver.queries == []
+
+
+def test_dated_languages_and_placed_civilizations_can_be_compared(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "languages.tsv").write_text(
+        "id\tname\tfamily_id\tregion\tlatitude\tlongitude\ttime_origin\ttime_end\n"
+        "lat\tLatin\tital\tEurope\t41.9\t12.5\t-700\t600\n"
+        "new\tUndated\tital\tEurope\t41.9\t12.5\t\t\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "civilizations.tsv").write_text(
+        "id\tname\ttime_period_start\ttime_period_end\tassociated_language_ids\n"
+        'rome\tRome\t-27\t476\t["lat"]\n'
+        "nowhere\tNowhere\t\t\t[]\n",
+        encoding="utf-8",
+    )
+    ring = [[12, 41], [13, 41], [13, 42], [12, 42]]
+    (tmp_path / "civilization-boundaries.tsv").write_text(
+        "id\tcivilization_id\tgeometry\ttime_period_start\ttime_period_end\n"
+        f"b\trome\t{json.dumps({'type': 'Polygon', 'coordinates': [ring]})}\t\t\n",
+        encoding="utf-8",
+    )
+
+    def found(tie: str) -> list[tuple[str, str]]:
+        result = correlation.query_correlation(
+            "language", "civilization", tie, tmp_path
+        )
+        return [
+            (match["entityA"]["id"], match["entityB"]["id"])
+            for match in result["correlations"]
+        ]
+
+    assert found("temporal-correlation") == [("lat", "rome")]
+    assert sorted(found("geographic-overlap")) == [("lat", "rome"), ("new", "rome")]
+
+
+def test_a_shared_language_alone_places_nothing_near_anything() -> None:
+    def record(identifier: str) -> correlation.DomainEntity:
+        return correlation.DomainEntity(
+            id=identifier,
+            name=identifier,
+            domain="religion",
+            language_ids=["gle", "cym"],
+            region=None,
+            coordinates=None,
+            time_start=None,
+            time_end=None,
+        )
+
+    a, b = record("a"), record("b")
+    assert list(correlation.compute_geographic_overlap([a], [b])) == []

@@ -28,6 +28,8 @@ class Language:
     family_id: str
     region: str | None
     coordinates: dict[str, float] | None
+    time_origin: int | None = None
+    time_end: int | None = None
 
 
 @dataclass(frozen=True)
@@ -92,6 +94,7 @@ class Civilization:
     associated_language_ids: list[str]
     time_start: int | None
     time_end: int | None
+    coordinates: dict[str, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +132,8 @@ def load_languages(lexicons: Path) -> list[Language]:
     region_index = tsv.index_of(header, "region")
     lat_index = tsv.index_of(header, "latitude")
     lon_index = tsv.index_of(header, "longitude")
+    origin_index = tsv.index_of(header, "time_origin")
+    end_index = tsv.index_of(header, "time_end")
 
     languages: list[Language] = []
     for row in rows:
@@ -144,6 +149,8 @@ def load_languages(lexicons: Path) -> list[Language]:
                 family_id=family_id,
                 region=tsv.optional_text(row, region_index),
                 coordinates=tsv.coordinates(row, lat_index, lon_index),
+                time_origin=tsv.nullable_int(row, origin_index),
+                time_end=tsv.nullable_int(row, end_index),
             )
         )
     return languages
@@ -303,8 +310,8 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
     The boundary row is consulted only when the civilization's own
     `time_period_start` / `_end` is blank, and a boundary with no parseable
     `geometry` is not a boundary — the same precedence
-    :mod:`pinakes.collab.citable` reproduces for citations. An undated
-    civilization starts at year **0**.
+    :mod:`pinakes.collab.citable` reproduces for citations. A civilization dated
+    in neither table has no dates. Its place is the middle of its boundary.
     """
     parsed = tsv.read_tsv(lexicons, "civilizations.tsv")
     boundaries_parsed = tsv.read_tsv(lexicons, "civilization-boundaries.tsv")
@@ -313,6 +320,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
 
     starts: dict[str, int | None] = {}
     ends: dict[str, int | None] = {}
+    middles: dict[str, dict[str, float]] = {}
     if boundaries_parsed is not None:
         header, rows = boundaries_parsed
         civ_index = tsv.required_index(header, "civilization_id")
@@ -322,11 +330,14 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
         for row in rows:
             if not tsv.cell(row, geometry_index):
                 continue
-            if tsv.json_cell(row, geometry_index, None) is None:
+            geometry = tsv.json_cell(row, geometry_index, None)
+            if geometry is None:
                 continue
             civilization_id = tsv.cell(row, civ_index)
             starts[civilization_id] = tsv.nullable_int(row, start_index)
             ends[civilization_id] = tsv.nullable_int(row, end_index)
+            if (middle := tsv.ring_centroid(geometry)) is not None:
+                middles[civilization_id] = middle
 
     header, rows = parsed
     id_index = tsv.required_index(header, "id")
@@ -351,6 +362,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
                     start if start is not None else starts.get(civilization_id)
                 ),
                 time_end=end if end is not None else ends.get(civilization_id),
+                coordinates=middles.get(civilization_id),
             )
         )
     return civilizations

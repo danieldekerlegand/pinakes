@@ -21,18 +21,21 @@ const KINDS: Record<string, [string, string]> = {
 const TIES: Record<string, [string, string]> = {
   'co-occurrence': ['share languages', 'Each bar is the part of their languages that both have in common.'],
   'temporal-correlation': ['overlap in time', 'Each bar is how much of the longer span the two share, with a little more for each language in common.'],
-  'geographic-overlap': ['began near each other', 'A full bar is the same spot, and an empty one 2,000 km away. A region or a language in common adds to it.'],
+  'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. A region or a language in common adds to it.'],
 };
 
-/** "Temporal overlap: 337 years (1235 to 1572)" as a reader would put it. */
+/** "Temporal overlap: 1337 years (235 to 1572)" as a reader would put it: "1,337 years (235 CE to 1572 CE)". */
 const plain = (evidence: string) =>
   evidence
     .replace(/^(Shared languages?|Temporal overlap): /, '')
+    .replace(/^Geographic distance: (.*)$/, '$1 apart')
+    .replace(/^Shared region: /, 'both in ')
+    .replace(/^\d+/, (count) => Number(count).toLocaleString('en'))
     .replace(/\((-?\d+) to (-?\d+)\)/, (_, from, to) => `(${formatYear(+from)} to ${formatYear(+to)})`);
 
-function Choice({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (value: string) => void }) {
+function Choice({ label, value, options, onChange, className }: { className?: string; label: string; value: string; options: [string, string][]; onChange: (value: string) => void }) {
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-11 max-w-full rounded-md border border-input bg-background px-3 text-base font-medium">
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`h-11 min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-base font-medium ${className ?? ''}`}>
       {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
     </select>
   );
@@ -73,12 +76,12 @@ export default function WhatGoesTogether() {
       <h1 className="text-3xl sm:text-4xl">What goes together</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">Match two parts of culture and see what the records have in common. It shows where to look, and proves nothing on its own.</p>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-lg border bg-card p-4">
+      <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-2 sm:flex sm:flex-wrap rounded-lg border bg-card p-4">
         <span>Which</span>
         <Choice label="First kind" value={asked.domainA} options={kinds} onChange={(domainA) => choose({ domainA })} />
         <span>and</span>
         <Choice label="Second kind" value={asked.domainB} options={kinds} onChange={(domainB) => choose({ domainB })} />
-        <Choice label="What they share" value={asked.relationshipType} options={Object.entries(TIES).map(([id, [name]]) => [id, name])} onChange={(relationshipType) => choose({ relationshipType })} />
+        <Choice className="max-sm:col-span-2" label="What they share" value={asked.relationshipType} options={Object.entries(TIES).map(([id, [name]]) => [id, name])} onChange={(relationshipType) => choose({ relationshipType })} />
       </div>
       {suggested && (
         <ul className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="Questions to start from">
@@ -99,7 +102,7 @@ export default function WhatGoesTogether() {
         ) : !data ? (
           <div className="h-80 animate-pulse rounded-lg bg-muted" role="status" aria-label="Looking for matches" />
         ) : found === 0 ? (
-          <p className="text-lg">No {KINDS[asked.domainA][0]} and {KINDS[asked.domainB][0]} on record {tie}. Try another pair, or another tie between them.</p>
+          <p className="text-lg">Nothing on record shows that any {KINDS[asked.domainA][0]} and {KINDS[asked.domainB][0]} {tie}. Try another pair, or another tie between them.</p>
         ) : (
           <>
             <h2 className="text-xl">

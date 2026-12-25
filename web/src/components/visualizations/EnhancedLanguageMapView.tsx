@@ -405,10 +405,17 @@ export function EnhancedLanguageMapView({
   useEffect(() => {
     const map = bottomBar?.parentElement;
     if (!bottomBar || !map) return;
-    const measure = () => map.style.setProperty('--map-panel-height', `${bottomBar.offsetTop - 32}px`);
+    const topBar = map.querySelector<HTMLElement>('[data-map-top]');
+    const measure = () => {
+      map.style.setProperty('--map-panel-height', `${bottomBar.offsetTop - 32}px`);
+      const search = topBar?.querySelector<HTMLElement>('[data-map-search]');
+      const under = search ? search.getBoundingClientRect().bottom - map.getBoundingClientRect().top : 0;
+      map.style.setProperty('--map-work-height', `${bottomBar.offsetTop - under - 8}px`);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(bottomBar);
     observer.observe(map);
+    if (topBar) observer.observe(topBar);
     return () => observer.disconnect();
   }, [bottomBar]);
   const [flyTarget, setFlyTarget] = useState<{ center: [number, number]; zoom: number } | null>(null);
@@ -1145,6 +1152,14 @@ export function EnhancedLanguageMapView({
     selectedFeatureData && selectedFeatureData.featureType !== type ? null : activeSelectedFeatureId;
 
   const keyShown = keyOpen && panel === null && !selectedFeatureData && !comparison;
+  // The key, a measurement and an imported map share one place. What gives way keeps its work, and is back when the other closes.
+  const measuring = measurementTool.state.mode !== 'none';
+  const importing = georefTool.state.isActive;
+  const measureShown = measuring && !keyShown;
+  const importShown = importing && !keyShown && !measuring;
+  useEffect(() => {
+    if (measuring || importing) setKeyOpen(false);
+  }, [measuring, importing]);
   const { colorOf } = useFamilyColors();
   // Collect active polygon territories for overlap detection
   const overlapTerritories = useMemo((): TerritoryFeature[] => {
@@ -1823,7 +1838,7 @@ export function EnhancedLanguageMapView({
       />
 
       {/* Controls sit in flow and wrap, so none can cover another. */}
-      <div className="map-controls inset-x-4 top-4 !z-[1001] flex-wrap items-start justify-between">
+      <div data-map-top className="map-controls inset-x-4 top-4 !z-[1001] flex-wrap items-start justify-between">
         <div className="flex min-w-[12rem] flex-1 flex-wrap items-start gap-2">
         {/* Map Bookmarks & View Presets */}
         <BookmarkPanel
@@ -1838,33 +1853,7 @@ export function EnhancedLanguageMapView({
 
         <SplitScreenToggle isActive={splitScreen.state.isActive} onToggle={toggleComparison} />
 
-        {georefTool.state.isActive && (
-        <ImageGeoreferencePanel
-          georef={georefTool}
-          mapCenter={initialCenter}
-          mapZoom={2}
-          extractionState={featureExtraction.state}
-          onExtractFeatures={() => {
-            const bounds = georefTool.georeferencedBounds || georefTool.state.bounds;
-            if (georefTool.state.imageUrl && bounds) {
-              featureExtraction.extractFeatures(georefTool.state.imageUrl, bounds);
-            }
-          }}
-          onToggleFeatureAccepted={featureExtraction.toggleAccepted}
-          onToggleFeatureVisible={featureExtraction.toggleVisible}
-          onRemoveFeature={featureExtraction.removeFeature}
-          onAcceptAllFeatures={featureExtraction.acceptAll}
-          onRejectAllFeatures={featureExtraction.rejectAll}
-          onConfirmFeatures={() => {
-            // Features are already displayed on the map; confirming is acknowledgment
-            // In the future this could save to TSV storage
-            featureExtraction.dismiss();
-          }}
-          onDismissFeatures={featureExtraction.dismiss}
-        />
-        )}
-
-        <div ref={setSearchSlot} className="w-80 max-w-full" />
+        <div ref={setSearchSlot} data-map-search className="w-80 max-w-full" />
 
         {/* Genetic-Linguistic Haplogroup Type Toggle */}
         {isLayerVisible('genetic-linguistic-correlation') && (
@@ -1977,13 +1966,40 @@ export function EnhancedLanguageMapView({
       </div>
 
       <div ref={setBottomBar} className="map-controls inset-x-4 bottom-5 flex-col items-center">
-        {keyShown && (
-          <div className="h-0 w-full">
-            <div><div className="absolute bottom-0 left-0">
+        <div className="h-0 w-full">
+          <div className="w-fit"><div className="absolute bottom-0 left-0">
+            {keyShown && (
               <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} onClose={() => setKeyOpen(false)} />
-            </div></div>
-          </div>
-        )}
+            )}
+            {georefTool.state.isActive && (
+              <div className={!importShown ? 'hidden' : panel !== null || comparison ? 'max-sm:hidden' : undefined}>
+        <ImageGeoreferencePanel
+          georef={georefTool}
+          mapCenter={initialCenter}
+          mapZoom={2}
+          extractionState={featureExtraction.state}
+          onExtractFeatures={() => {
+            const bounds = georefTool.georeferencedBounds || georefTool.state.bounds;
+            if (georefTool.state.imageUrl && bounds) {
+              featureExtraction.extractFeatures(georefTool.state.imageUrl, bounds);
+            }
+          }}
+          onToggleFeatureAccepted={featureExtraction.toggleAccepted}
+          onToggleFeatureVisible={featureExtraction.toggleVisible}
+          onRemoveFeature={featureExtraction.removeFeature}
+          onAcceptAllFeatures={featureExtraction.acceptAll}
+          onRejectAllFeatures={featureExtraction.rejectAll}
+          onConfirmFeatures={() => {
+            // Features are already displayed on the map; confirming is acknowledgment
+            // In the future this could save to TSV storage
+            featureExtraction.dismiss();
+          }}
+          onDismissFeatures={featureExtraction.dismiss}
+        />
+              </div>
+            )}
+          </div></div>
+        </div>
         {isLoadingAnyLayer && (
           <div
             role="status"
@@ -2001,7 +2017,9 @@ export function EnhancedLanguageMapView({
         {(toolsOpen || toolInUse) && (
           <div className="flex w-full flex-wrap items-end gap-2">
         {/* Measurement Panel */}
-        <MeasurementPanel measurement={measurementTool} />
+        <div className={measuring && !measureShown ? 'hidden' : undefined}>
+          <MeasurementPanel measurement={measurementTool} />
+        </div>
 
         {/* What-If Scenario Control + persistent speculative banner (US-001) */}
         <WhatIfScenarioControl

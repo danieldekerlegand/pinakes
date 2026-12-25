@@ -208,3 +208,61 @@ test("the key names the families in the colors the map draws them in", async ({ 
   }, color);
   await expect.poll(painted, { timeout: 30_000 }).toBe(true);
 });
+
+for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
+  test(`the panels of the map take turns, each with its title and its close button in reach, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?view=map&layers=civilizations,routes,urheimat-hypotheses&year=1000");
+    await expect(page.locator(".leaflet-overlay-pane path").first()).toBeAttached({ timeout: 30_000 });
+    const key = page.getByRole("region", { name: "Key", exact: true });
+    const toggle = page.getByRole("button", { name: "Key", exact: true });
+    const measure = page.getByText("Click on the map to set center point.");
+    const picture = page.getByText("Drop a map image here");
+    const closeKey = page.getByRole("button", { name: "Close Key" });
+    /** The words and buttons of an open panel that something else is drawn over, scrolled ones aside. */
+    const inReach = async (panel: typeof key) => {
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => panel.evaluate((el) => [...el.querySelectorAll<HTMLElement>("button, h2, h3, p, span")].filter((item) => {
+        const { x, y, width: w, height: h } = item.getBoundingClientRect();
+        const scroller = item.closest(".overflow-y-auto")?.getBoundingClientRect();
+        if (!w || !item.checkVisibility() || (scroller && (y < scroller.top || y + h > scroller.bottom))) return false;
+        return !el.contains(document.elementFromPoint(x + w / 2, y + h / 2));
+      }).map((item) => item.textContent || item.title))).toEqual([]);
+    };
+    const card = (inside: typeof key) => page.locator(".map-controls .shadow-lg").filter({ has: inside });
+
+    if (await key.count() === 0) await toggle.click();
+    await inReach(key);
+    // Each new one takes the place, and what it covered is back when it closes
+    await page.getByRole("button", { name: "Import a map" }).click();
+    await expect(key).toHaveCount(0);
+    await inReach(card(picture));
+    await page.locator(".map-controls").getByRole("button", { name: "Travel time" }).click();
+    await expect(picture).toBeHidden();
+    await inReach(card(measure));
+    await toggle.click();
+    await expect(measure).toBeHidden();
+    await inReach(key);
+    await closeKey.click();
+    await inReach(card(measure));
+    await page.locator(".map-controls").getByRole("button", { name: "Close", exact: true }).click();
+    await inReach(card(picture));
+    await page.getByRole("button", { name: "Close the import panel" }).click();
+    await expect(picture).toHaveCount(0);
+  });
+}
+
+test("a dot on a sea crossing opens its route", async ({ page }) => {
+  await page.goto("/?view=map&layers=routes&year=1000");
+  const dot = page.locator(".leaflet-overlay-pane path.leaflet-interactive[fill='#ffffff']");
+  await expect(dot.first()).toBeAttached({ timeout: 30_000 });
+  await expect(async () => {
+    const at = await dot.evaluateAll((all) => all.map((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const [cx, cy] = [x + width / 2, y + height / 2];
+      return document.elementFromPoint(cx, cy) === el ? [cx, cy] : null;
+    }).find(Boolean));
+    await page.mouse.click(at![0], at![1]);
+    await expect(page.locator(".leaflet-popup").getByRole("button", { name: /View Details/ })).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+});

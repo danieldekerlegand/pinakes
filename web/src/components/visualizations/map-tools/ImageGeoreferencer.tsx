@@ -227,31 +227,16 @@ export function ImageGeoreferencePanel({
     { label: 'Right-Center', pos: [0.9, 0.5] },
   ];
 
-  if (!state.isActive) {
-    return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={georef.activate}
-        className="absolute top-4 left-14 z-[1000] bg-card shadow-lg"
-        title="Import & Georeference Image"
-      >
-        <ImageIcon className="h-4 w-4 mr-1" />
-        Import Map Image
-      </Button>
-    );
-  }
-
   if (isMinimized) {
     return (
-      <Card className="absolute top-4 left-14 z-[1000] p-2 bg-card shadow-lg">
+      <Card className="w-fit p-2 bg-card shadow-lg">
         <div className="flex items-center gap-2">
           <ImageIcon className="h-4 w-4 text-primary" />
-          <span className="text-xs font-medium">Georeferencer</span>
-          <Button variant="ghost" size="sm" onClick={() => setIsMinimized(false)} className="h-6 w-6 p-0">
+          <span className="text-xs font-medium">Import a map</span>
+          <Button variant="ghost" size="sm" aria-label="Open the import panel" onClick={() => setIsMinimized(false)} className="h-6 w-6 p-0">
             <Plus className="h-3 w-3" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={georef.deactivate} className="h-6 w-6 p-0">
+          <Button variant="ghost" size="sm" aria-label="Close the import panel" onClick={georef.deactivate} className="h-6 w-6 p-0">
             <X className="h-3 w-3" />
           </Button>
         </div>
@@ -260,24 +245,24 @@ export function ImageGeoreferencePanel({
   }
 
   return (
-    <Card className="absolute top-4 left-14 z-[1000] w-72 bg-card shadow-lg overflow-hidden">
+    <Card className="flex max-h-[var(--map-work-height)] w-72 flex-col bg-card shadow-lg overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b bg-surface-variant">
         <div className="flex items-center gap-2">
           <ImageIcon className="h-4 w-4 text-primary" />
-          <span className="text-sm font-semibold">Image Georeferencer</span>
+          <span className="text-sm font-semibold">Import a map</span>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={() => setIsMinimized(true)} className="h-6 w-6 p-0">
+          <Button variant="ghost" size="sm" aria-label="Make the import panel small" onClick={() => setIsMinimized(true)} className="h-6 w-6 p-0">
             <Minus className="h-3 w-3" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={georef.deactivate} className="h-6 w-6 p-0">
+          <Button variant="ghost" size="sm" aria-label="Close the import panel" onClick={georef.deactivate} className="h-6 w-6 p-0">
             <X className="h-3 w-3" />
           </Button>
         </div>
       </div>
 
-      <div className="p-3 space-y-3 max-h-[70vh] overflow-y-auto">
+      <div className="min-h-0 p-3 space-y-3 overflow-y-auto">
         {/* Image Import */}
         {!state.imageUrl ? (
           <div

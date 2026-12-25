@@ -74,7 +74,7 @@ export function MapLegend({ layerConfigs, activeLayers, onClose }: { layerConfig
   const layers = Array.from(layerConfigs.values()).filter(({ id }) => activeLayers.has(id));
   if (layers.length === 0) return null;
   return (
-    <section aria-label="Key" id="map-key" className="pointer-events-auto flex max-h-[min(20rem,45vh)] w-60 max-w-[calc(100vw-2rem)] flex-col rounded-lg border bg-card text-sm text-card-foreground shadow-lg">
+    <section aria-label="Key" id="map-key" className="pointer-events-auto flex max-h-[min(20rem,var(--map-work-height,45vh))] w-60 max-w-[calc(100vw-2rem)] flex-col rounded-lg border bg-card text-sm text-card-foreground shadow-lg">
       <div className="flex items-center justify-between py-1 pl-3 pr-1">
         <h2 className="text-base">Key</h2>
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="Close Key" onClick={onClose}><X className="h-4 w-4" aria-hidden="true" /></Button>

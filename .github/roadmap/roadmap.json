@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T10:01:19+00:00",
+  "updated": "2026-12-25T10:07:52+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1164,7 +1164,7 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test.",
+      "note": "Round 5 is reached without a pass; one last round judges the panels that now take turns. If it falls short this goes to review.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:51+00:00",
@@ -2525,9 +2525,10 @@
       "wave": 2,
       "id": "fix-correlation-false-none",
       "title": "The correlation screen says no languages and civilizations overlap in time, because languages are never compared by date",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic, round 5 of ui-correlation-narrow"
+      "source": "critic, round 5 of ui-correlation-narrow",
+      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place always names a place, and an empty answer never claims more than the records show. Languages now keep their dates, civilizations the middle of their boundary."
     }
   ],
   "loops": [
