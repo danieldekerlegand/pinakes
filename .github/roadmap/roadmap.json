@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T10:43:21+00:00",
+  "updated": "2026-12-25T11:19:47+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1177,10 +1177,10 @@
       "wave": 5,
       "id": "fix-map-overlaps",
       "title": "Map controls overlap each other at 1440 wide",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Round 5 is reached without a pass; one last round judges the panels that now take turns. If it falls short this goes to review.",
+      "note": "Done when: no control, panel or popup of the map covers another at 1440, 1100 or 390. Six rounds did not pass. The four faults of the last round (measuring panel growing past the map, filter bar over panel titles, Import and Key doing nothing while another panel is open) are fixed and held by browser tests, but no critic has judged the fix. Left: at 390 the open tools take five rows.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:51+00:00",
@@ -1216,6 +1216,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Key lies under the top bar on a phone, and is pushed off the map by a measuring tool; the import panel covers others. Dismissable popovers are not a fault."
+        },
+        {
+          "at": "2026-12-25T11:15:11+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 3,
+          "note": "Travel time with a point placed grows past the map; filter bar over panel titles; Import and Key do nothing while another panel is open"
         }
       ]
     },
@@ -1223,10 +1230,10 @@
       "wave": 5,
       "id": "fix-route-drawer-over-popup",
       "title": "Clicking a route opens a drawer on top of its own popup",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.",
+      "note": "Done when: a route's popup and its details never lie over one another or under anything else. Six rounds, best 9, never twice running. The last round's faults (popup under the events list and under the Key) are fixed and held by browser tests at 1440 and 1100, but no critic has judged the fix.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:51+00:00",
@@ -1262,6 +1269,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "27 popups at all widths, all inside the window, never beside the drawer. Minors: sea-crossing dots open nothing; small close button."
+        },
+        {
+          "at": "2026-12-25T11:15:11+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 1,
+          "note": "Popup opens under the events list at 1100 and 1440, and under the Key at 1440"
         }
       ]
     },
@@ -1627,10 +1641,10 @@
       "wave": 5,
       "id": "ui-correlation-narrow",
       "title": "On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it.",
+      "note": "Done when: the page fits at 390, 1100 and 1440 with nothing overlapping. Six rounds: 9, 8, 8, 9, 8, 9. The last was clean over 270 pages, with one minor point (a suggested question wraps alone at 1440), but it is not two passes running.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:52+00:00",
@@ -1666,6 +1680,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 90 questions fit at every width. Minors: the choice sentence breaks badly at 390; numbers without separators."
+        },
+        {
+          "at": "2026-12-25T11:15:11+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "270 pages, nothing outside its card"
         }
       ]
     },
@@ -2090,7 +2111,7 @@
       "wave": 5,
       "id": "ui-timeline-labels",
       "title": "Timeline and network: labels print over each other",
-      "status": "in-progress",
+      "status": "done",
       "category": "ui",
       "source": "browser survey",
       "note": "Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.",
@@ -2129,8 +2150,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "No overlap in the timeline or in 720 measurements of the network. Minors: branch names under the zoom buttons at 390; tiny rim names."
+        },
+        {
+          "at": "2026-12-25T11:15:10+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second consecutive pass: 57 scroll positions, 510 network states, no overlap"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T11:15:11+00:00"
     },
     {
       "wave": 3,

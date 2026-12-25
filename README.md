@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**45 of 99 items done** — 8 todo · 14 in-progress · 10 review · 6 decision owed · 14 blocked · 2 parked · 45 done. *Updated 2026-12-25 10:43.*
+**46 of 99 items done** — 8 todo · 10 in-progress · 13 review · 6 decision owed · 14 blocked · 2 parked · 46 done. *Updated 2026-12-25 11:19.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="45 of 99 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="46 of 99 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -30,7 +30,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules · `op-draft-review-key` Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?
 
-**Recently done:** `fix-anomalies-category` (2026-12-25) · `fix-hypotheses-common-trait` (2026-12-25) · `fix-canonical-etymology-edges` (2026-12-25) · `fix-etymology-direction` (2026-12-25) · `ui-familyless-tree` (2026-12-25)
+**Recently done:** `ui-timeline-labels` (2026-12-25) · `fix-anomalies-category` (2026-12-25) · `fix-hypotheses-common-trait` (2026-12-25) · `fix-canonical-etymology-edges` (2026-12-25) · `fix-etymology-direction` (2026-12-25)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
@@ -39,7 +39,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="24 of 40"> 24 / 40 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="5 of 9"> 5 / 9 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="5 of 8"> 5 / 8 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="2 of 18"> 2 / 18 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="3 of 18"> 3 / 18 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="1 of 7"> 1 / 7 |
 
 ### Before / after
@@ -142,11 +142,11 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging<br>*Done when: one command photographs every route and dashboard view with real data at 1440x900, 1100x720 and 390x844, light and dark, from any build; a test fails when a route is missing from its list; contact sheets of today's app are committed as the before.* · rounds 5 (target 9) | in-progress | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
 | 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs a script or fetches a font from another site, held by a browser test. Two critics running gave 9.* · rounds 3 → 6 → 9 → 9 | done | fix | found by pinakes-main |
-| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide<br>*Round 5 is reached without a pass; one last round judges the panels that now take turns. If it falls short this goes to review.* · rounds 5 → 4 → 5 → 4 → 4 | in-progress | fix | found by pinakes-main |
-| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup<br>*Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.* · rounds 9 → 8 → 9 → 7 → 9 | in-progress | fix | found by pinakes-main |
+| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide<br>*Done when: no control, panel or popup of the map covers another at 1440, 1100 or 390. Six rounds did not pass. The four faults of the last round (measuring panel growing past the map, filter bar over panel titles, Import and Key doing nothing while another panel is open) are fixed and held by browser tests, but no critic has judged the fix. Left: at 390 the open tools take five rows.* · rounds 5 → 4 → 5 → 4 → 4 → 4 | review | fix | found by pinakes-main |
+| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup<br>*Done when: a route's popup and its details never lie over one another or under anything else. Six rounds, best 9, never twice running. The last round's faults (popup under the events list and under the Key) are fixed and held by browser tests at 1440 and 1100, but no critic has judged the fix.* · rounds 9 → 8 → 9 → 7 → 9 → 5 | review | fix | found by pinakes-main |
 | 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family<br>*Passed twice in a row* · rounds 6 → 9 → 9 | done | feature | found by pinakes-main |
-| 5 | `ui-correlation-narrow` | On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide<br>*Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it.* · rounds 9 → 8 → 8 → 9 → 8 | in-progress | fix | critic round 2026-12-24 |
-| 5 | `ui-timeline-labels` | Timeline and network: labels print over each other<br>*Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.* · rounds 6 → 8 → 6 → 4 → 9 | in-progress | ui | browser survey |
+| 5 | `ui-correlation-narrow` | On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide<br>*Done when: the page fits at 390, 1100 and 1440 with nothing overlapping. Six rounds: 9, 8, 8, 9, 8, 9. The last was clean over 270 pages, with one minor point (a suggested question wraps alone at 1440), but it is not two passes running.* · rounds 9 → 8 → 8 → 9 → 8 → 9 | review | fix | critic round 2026-12-24 |
+| 5 | `ui-timeline-labels` | Timeline and network: labels print over each other<br>*Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.* · rounds 6 → 8 → 6 → 4 → 9 → 9 | done | ui | browser survey |
 | 5 | `home-search-pages` | Give every kind of search result a page: music traditions, instruments, migration routes, dishes, architectural styles, kinship systems and foodway events have none<br>*Done when: every search result opens a page of its own, held by a test over the whole corpus.* · rounds 4 | in-progress | fix | ui-atlas-home, 2026-12-25 |
 | 5 | `ui-one-shell` | One header and way home on every page; three pages called Explore get names that differ<br>*Done when: every public route has the same header and one h1, and passes axe with nothing serious at 390 and 1440 in both themes. Header built and pushed.* | in-progress | feature | blind judges, 2026-12-25 |
 | 5 | `ui-story-maps` | Stories: each step beside its map, places and languages by name<br>*Done when: a story opens on a map that follows it, with every place it names, at 390 and 1440. Built and pushed, not yet judged.* · rounds 6 | in-progress | feature | blind judges, 2026-12-25 |
