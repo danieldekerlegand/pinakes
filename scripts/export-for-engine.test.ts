@@ -280,8 +280,9 @@ describe("export-for-engine (US-004)", () => {
         // The edge is now emitted (recovered), not dropped.
         const split = edgeGroups.get("split-from")!;
         expect(split).toHaveLength(1);
-        expect(split[0][edgeCol(":START_ID")]).toBe("cs:language-family:proto_x");
-        expect(split[0][edgeCol(":END_ID")]).toBe("cs:language-family:proto_y");
+        // The row reads older → younger; the edge says the younger split from the older.
+        expect(split[0][edgeCol(":START_ID")]).toBe("cs:language-family:proto_y");
+        expect(split[0][edgeCol(":END_ID")]).toBe("cs:language-family:proto_x");
 
         // Both endpoints were minted as flagged needs-curation stub nodes.
         const fams = nodeGroups.get("language-family")!;
