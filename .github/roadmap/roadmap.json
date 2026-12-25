@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T08:01:15+00:00",
+  "updated": "2026-12-25T08:16:26+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2299,7 +2299,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found while rebuilding the text analyzer, 2026-12-25",
-      "note": "Done when: the trace and text-analysis routes walk from a word to what it came from (coffee to Arabic, mother to Old English), a test reads the real corpus, and the whole service suite is green."
+      "note": "Done when: the trace and text-analysis routes walk from a word to what it came from (coffee to Arabic, mother to Old English), a test reads the real corpus, and the whole service suite is green.",
+      "rounds": [
+        {
+          "at": "2026-12-25T08:15:40+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Direction is right on all 3,417 rows, but 175 words with only cognates on record (milk, dog, green) became unknown."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -2308,7 +2317,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found on /hypotheses",
-      "note": "Done when: no lead rests on a record's own category, one shared trait never scores above a weak lead however many carry it, and the text claims no common ancestor."
+      "note": "Done when: no lead rests on a record's own category, one shared trait never scores above a weak lead however many carry it, and the text claims no common ancestor.",
+      "rounds": [
+        {
+          "at": "2026-12-25T08:15:40+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Done-when met. 'Few other records have it' is wrong: none do; stale comments; the page says 'a world away' of traditions 2,000 km apart."
+        }
+      ]
     },
     {
       "wave": 1,
@@ -2327,6 +2345,23 @@
       "category": "fix",
       "source": "found on /ancestry",
       "note": "Waits on op-wikibase-ops: a correction to the canonical rows. The page does not draw the chain of parents until then."
+    },
+    {
+      "wave": 1,
+      "id": "fix-canonical-etymology-edges",
+      "title": "The canonical export writes word origins backwards: 1,916 edges say Latin is derived from French",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic, 25 Dec",
+      "note": "The rows are older to newer; :START_ID/:END_ID in contracts/lexicon-mapping.json turn them into 'Latin derived from French'. Check the same question for art-style-evolutions, language-contacts and cultural-lineages, the Wikibase statements and the lugh manifests before turning any round."
+    },
+    {
+      "wave": 4,
+      "id": "fix-anomalies-category",
+      "title": "/api/anomalies rests 36 of its 50 leads on a record's own category, and still offers deep shared ancestry",
+      "status": "todo",
+      "category": "fix",
+      "source": "critic, 25 Dec"
     }
   ],
   "loops": [
