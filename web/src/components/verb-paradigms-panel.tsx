@@ -1,3 +1,4 @@
+import { useSlots } from "@/hooks/use-slots";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,8 @@ const LANGUAGE_COLORS = [
 export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbParadigmsPanelProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const slotOf = useSlots(selectedLanguages);
+  const colorOf = (languageId: string) => LANGUAGE_COLORS[slotOf(languageId)];
   const [selectedVerbConcept, setSelectedVerbConcept] = useState<string>("to be");
 
   // Fetch all languages for the selector
@@ -255,7 +258,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                 {selectedLanguages.map((langId, idx) => (
                   <Badge
                     key={langId}
-                    className={`${LANGUAGE_COLORS[idx].bg} ${LANGUAGE_COLORS[idx].text} ${LANGUAGE_COLORS[idx].border} border px-3 py-1`}
+                    className={`${colorOf(langId).bg} ${colorOf(langId).text} ${colorOf(langId).border} border px-3 py-1`}
                   >
                     {getLanguageName(langId)}
                     <button
@@ -319,7 +322,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                 <ParadigmCard
                   paradigm={selectedParadigms[0]}
                   languageName={getLanguageName(selectedParadigms[0].languageId)}
-                  color={LANGUAGE_COLORS[0]}
+                  color={colorOf(selectedParadigms[0].languageId)}
                   formatTenseName={formatTenseName}
                   formatPersonLabel={formatPersonLabel}
                 />
@@ -332,9 +335,9 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                 {/* Summary Stats */}
                 <div className="grid grid-cols-3 gap-4">
                   {selectedParadigms.map((p, idx) => (
-                    <div key={p.id} className={`rounded-lg border p-4 ${LANGUAGE_COLORS[idx].border} ${LANGUAGE_COLORS[idx].cell}`}>
+                    <div key={p.id} className={`rounded-lg border p-4 ${colorOf(p.languageId).border} ${colorOf(p.languageId).cell}`}>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className={`font-semibold ${LANGUAGE_COLORS[idx].text}`}>
+                        <h3 className={`font-semibold ${colorOf(p.languageId).text}`}>
                           {getLanguageName(p.languageId)}
                         </h3>
                         {p.irregular ? (
@@ -401,7 +404,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                           {selectedParadigms.map((p, idx) => (
                             <th
                               key={p.id}
-                              className={`px-3 py-2 text-left text-white ${LANGUAGE_COLORS[idx].header}`}
+                              className={`px-3 py-2 text-left text-white ${colorOf(p.languageId).header}`}
                             >
                               {getLanguageName(p.languageId)}
                             </th>
@@ -429,7 +432,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                                 return (
                                   <td
                                     key={p.id}
-                                    className={`px-3 py-2 font-mono ${isShared ? "bg-yellow-50 font-semibold" : LANGUAGE_COLORS[idx].cell}`}
+                                    className={`px-3 py-2 font-mono ${isShared ? "bg-yellow-50 font-semibold" : colorOf(p.languageId).cell}`}
                                   >
                                     {form}
                                     {isShared && (
@@ -455,12 +458,12 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                       const pct = (p.complexityScore / maxScore) * 100;
                       return (
                         <div key={p.id} className="flex items-center gap-3">
-                          <span className={`text-sm w-28 ${LANGUAGE_COLORS[idx].text} font-medium`}>
+                          <span className={`text-sm w-28 ${colorOf(p.languageId).text} font-medium`}>
                             {getLanguageName(p.languageId)}
                           </span>
                           <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
                             <div
-                              className={`h-full rounded-full ${LANGUAGE_COLORS[idx].header} transition-all`}
+                              className={`h-full rounded-full ${colorOf(p.languageId).header} transition-all`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>

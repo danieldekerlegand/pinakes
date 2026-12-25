@@ -57,7 +57,7 @@ describe("route()", () => {
 
   it("uses stale-while-revalidate for allow-listed cross-origin hosts", () => {
     for (const url of [
-      "https://fonts.gstatic.com/s/inter/x.woff2",
+      "https://a.tile.openstreetmap.org/1/1/1.png",
       "https://a.tile.openstreetmap.org/3/4/5.png",
       "https://basemaps.cartocdn.com/light/3/4/5.png",
     ]) {

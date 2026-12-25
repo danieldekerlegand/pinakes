@@ -582,35 +582,35 @@ export function EnhancedLanguageMapView({
 
   // Fetch cuisines data with temporal filtering
   const { data: cuisinesData, isLoading: loadingCuisines, isError: failedCuisines, refetch: retryCuisines } = useQuery<{ cuisines: CuisineFeature[]; count: number }>({
-    queryKey: ['/api/cuisines', { year: currentYear }],
+    queryKey: ['/api/cuisines', { year: displayYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cuisines'),
   });
 
   // Fetch music traditions data with temporal filtering
   const { data: musicData, isLoading: loadingMusic, isError: failedMusic, refetch: retryMusic } = useQuery<{ traditions: MusicTraditionFeature[]; count: number }>({
-    queryKey: ['/api/music-traditions', { year: currentYear }],
+    queryKey: ['/api/music-traditions', { year: displayYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('music'),
   });
 
   // Fetch dance traditions data with temporal filtering
   const { data: danceData, isLoading: loadingDance, isError: failedDance, refetch: retryDance } = useQuery<{ traditions: DanceTraditionFeature[]; count: number }>({
-    queryKey: ['/api/dance-traditions', { year: currentYear }],
+    queryKey: ['/api/dance-traditions', { year: displayYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('dance'),
   });
 
   // Fetch religions data with temporal filtering
   const { data: religionsData, isLoading: loadingReligions, isError: failedReligions, refetch: retryReligions } = useQuery<{ religions: ReligionFeature[]; count: number }>({
-    queryKey: ['/api/religions', { year: currentYear }],
+    queryKey: ['/api/religions', { year: displayYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('religions'),
   });
 
   // Fetch deities data
   const { data: deitiesData, isLoading: loadingDeities, isError: failedDeities, refetch: retryDeities } = useQuery<{ deities: DeityFeature[]; count: number }>({
-    queryKey: ['/api/deities', { year: currentYear }],
+    queryKey: ['/api/deities', { year: displayYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('mythology'),
   });
@@ -737,7 +737,7 @@ export function EnhancedLanguageMapView({
 
   // Fetch cooking techniques data
   const { data: cookingTechniquesData, isLoading: loadingCookingTechniques, isError: failedCookingTechniques, refetch: retryCookingTechniques } = useQuery<{ cookingTechniques: CookingTechniqueFeature[]; count: number }>({
-    queryKey: ['/api/cooking-techniques', { year: currentYear }],
+    queryKey: ['/api/cooking-techniques', { year: displayYear }],
     staleTime: 5 * 60 * 1000,
     enabled: isLayerVisible('cooking-techniques'),
   });
@@ -878,15 +878,15 @@ export function EnhancedLanguageMapView({
   // Ingredients with a known origin that had been domesticated by the current year
   const allIngredientOrigins = useMemo(() => {
     return (ingredientOriginsData?.ingredientOrigins ?? []).filter(
-      (i) => i.coordinates && (i.timeOrigin === null || i.timeOrigin <= currentYear),
+      (i) => i.coordinates && (i.timeOrigin === null || i.timeOrigin <= displayYear),
     );
-  }, [ingredientOriginsData, currentYear]);
+  }, [ingredientOriginsData, displayYear]);
 
   const allCookingTechniques = useMemo(() => {
     return (cookingTechniquesData?.cookingTechniques ?? []).filter(
-      (t) => t.coordinates && (t.timeOrigin === null || t.timeOrigin <= currentYear),
+      (t) => t.coordinates && (t.timeOrigin === null || t.timeOrigin <= displayYear),
     );
-  }, [cookingTechniquesData, currentYear]);
+  }, [cookingTechniquesData, displayYear]);
 
   // Urheimat hypotheses data
   const allUrheimatHypotheses = useMemo(() => {
@@ -1634,7 +1634,7 @@ export function EnhancedLanguageMapView({
         )}
 
         {/* What-If Scenario Overlay (US-001) — speculative, rendered over real layers */}
-        {activeScenario && scenarioAppliesAtYear(activeScenario, currentYear) && (
+        {activeScenario && scenarioAppliesAtYear(activeScenario, displayYear) && (
           <WhatIfScenarioLayer scenario={activeScenario} opacity={0.5} />
         )}
 
@@ -1642,7 +1642,7 @@ export function EnhancedLanguageMapView({
         {activeCounterfactualIds.size > 0 && (
           <CounterfactualTradeRoutesLayer
             routes={activeCounterfactualRoutes(counterfactualRoutes, activeCounterfactualIds).filter(
-              (r) => routeAppliesAtYear(r, currentYear),
+              (r) => routeAppliesAtYear(r, displayYear),
             )}
             opacity={0.85}
           />
@@ -1661,11 +1661,11 @@ export function EnhancedLanguageMapView({
 
         {/* Map Labels Layer */}
         <MapLabelsLayer
-          languageRanges={filteredLanguageRanges}
-          civilizations={filteredCivilizations}
-          archaeologicalCultures={filteredArchaeologicalCultures}
-          archaeologicalSites={filteredArchaeologicalSites}
-          routes={filteredRoutes}
+          languageRanges={isLayerVisible('language-ranges') ? filteredLanguageRanges : undefined}
+          civilizations={isLayerVisible('civilizations') ? filteredCivilizations : undefined}
+          archaeologicalCultures={isLayerVisible('archaeological-cultures') ? filteredArchaeologicalCultures : undefined}
+          archaeologicalSites={isLayerVisible('archaeological-sites') ? filteredArchaeologicalSites : undefined}
+          routes={isLayerVisible('routes') ? filteredRoutes : undefined}
           enabledLabelLayers={enabledLabelLayers}
         />
 

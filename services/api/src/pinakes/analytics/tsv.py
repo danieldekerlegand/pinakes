@@ -136,6 +136,7 @@ MISCODED_RECORDS: dict[str, frozenset[str]] = {
     "arr": frozenset({"art-015"}),
     "sek": frozenset({"kin-021"}),
     "srb": frozenset({"ws_002", "gram_020"}),
+    "mon": frozenset({"cp-dvaravati"}),
     "aka": frozenset({"pygmy-polyphony"}),
 }
 
@@ -149,6 +150,7 @@ GROUP_CODES = {
     **dict.fromkeys(("aym", "ay"), "aymara"),
     **dict.fromkeys(("cre", "cr"), "cree"),
     **dict.fromkeys(("grn", "gn"), "guarani"),
+    **dict.fromkeys(("iku", "iu"), "inuktitut"),
     **dict.fromkeys(("que", "qu"), "quechua"),
     **dict.fromkeys(("per", "fas", "fa"), "persian"),
     **dict.fromkeys(("ara", "ar"), "arabic"),

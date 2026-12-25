@@ -165,3 +165,29 @@ test("the 3D map stays while a layer loads", async ({ page }) => {
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
   await expect(canvas).toHaveAttribute("data-kept", "yes");
 });
+
+test("the 3D map's labels give the records served", async ({ page, request }) => {
+  const { features } = await (await request.get("/api/map/civilizations")).json();
+  const names = new Map<string, any[]>();
+  for (const { properties } of features) names.set(properties.name, [...(names.get(properties.name) ?? []), properties]);
+  await page.goto("/?view=map-3d&layers=civilizations&year=1000");
+  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  const box = (await page.locator("canvas").first().boundingBox())!;
+  const tip = page.locator(".deck-tooltip");
+  const read = new Set<string>();
+  for (let x = 0.3; x < 0.85 && read.size < 5; x += 0.02) {
+    for (let y = 0.3; y < 0.6 && read.size < 5; y += 0.03) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      if (!(await tip.isVisible())) continue;
+      const [name, ...rest] = (await tip.innerText()).split("\n").map((line) => line.trim()).filter(Boolean);
+      expect(names.has(name), name).toBe(true);
+      const alive = names.get(name)!.filter((r) => r.timePeriod.start <= 1000 && (r.timePeriod.end ?? 1000) >= 1000);
+      expect(alive.length, `${name} in 1000`).toBeGreaterThan(0);
+      const pop = rest.find((line) => line.startsWith("Pop: "));
+      if (pop) expect(alive.map((r) => `Pop: ${r.population?.toLocaleString("en-US")}`)).toContain(pop);
+      read.add(name);
+    }
+  }
+  expect(read.size).toBeGreaterThan(1);
+});

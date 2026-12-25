@@ -29,8 +29,6 @@ const APP_SHELL_URLS = [
 ];
 
 const CACHEABLE_CROSS_ORIGIN_HOSTS = [
-  "fonts.googleapis.com",
-  "fonts.gstatic.com",
   "tile.openstreetmap.org",
   "basemaps.cartocdn.com",
   "tiles.stadiamaps.com",

@@ -30,12 +30,10 @@ export const APP_SHELL_URLS = [
 ] as const;
 
 /**
- * Cross-origin hosts whose GETs we cache opportunistically (fonts + basemap tiles)
+ * Cross-origin hosts whose GETs we cache opportunistically (basemap tiles)
  * so a previously-viewed map/typography survives offline. Matched by hostname suffix.
  */
 export const CACHEABLE_CROSS_ORIGIN_HOSTS = [
-  "fonts.googleapis.com",
-  "fonts.gstatic.com",
   "tile.openstreetmap.org",
   "basemaps.cartocdn.com",
   "tiles.stadiamaps.com",
@@ -95,7 +93,7 @@ function isCacheableCrossOrigin(hostname: string): boolean {
  * - same-origin `/api/*` (data)       → network-first (fresh online, cached offline)
  * - same-origin navigation (HTML)     → network-first, fall back to precached shell
  * - same-origin static asset          → cache-first (hashed/immutable at runtime)
- * - allow-listed cross-origin GET     → stale-while-revalidate (fonts + tiles)
+ * - allow-listed cross-origin GET     → stale-while-revalidate (tiles)
  * - anything else cross-origin        → network-only
  */
 export function route(req: RequestLike, ctx: RouteContext): RoutePlan {

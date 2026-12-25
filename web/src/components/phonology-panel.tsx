@@ -1,3 +1,4 @@
+import { useSlots } from "@/hooks/use-slots";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -172,6 +173,8 @@ const MAX_LANGUAGES = 4;
 
 export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyPanelProps) {
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const slotOf = useSlots(selectedLanguages);
+  const colorOf = (languageId: string) => LANG_COLORS[slotOf(languageId)];
   const [searchTerm, setSearchTerm] = useState("");
   const speech = useSpeechController();
 
@@ -321,7 +324,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                   {selectedLanguages.map((langId, idx) => (
                     <Badge
                       key={langId}
-                      className={`${LANG_COLORS[idx].bg} text-white cursor-pointer`}
+                      className={`${colorOf(langId).bg} text-white cursor-pointer`}
                       onClick={() => toggleLanguage(langId)}
                     >
                       {getLangName(langId)} <X className="h-3 w-3 ml-1" />
@@ -351,7 +354,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                           key={language.id}
                           className={`flex items-center space-x-2 p-1.5 rounded cursor-pointer text-sm ${
                             isSelected
-                              ? LANG_COLORS[langIndex]?.light || "bg-gray-100"
+                              ? colorOf(language.id).light
                               : "hover:bg-gray-50"
                           }`}
                           onClick={() => toggleLanguage(language.id)}
@@ -383,7 +386,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                           {selectedInventories.map((inv, idx) => (
                             <th
                               key={inv.languageId}
-                              className={`text-left py-2 px-2 ${LANG_COLORS[idx].text}`}
+                              className={`text-left py-2 px-2 ${colorOf(inv.languageId).text}`}
                             >
                               {getLangName(inv.languageId)}
                             </th>
@@ -496,7 +499,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                                             playPhoneme(p.phoneme, selectedLanguages[p.langIndex])
                                           }
                                           disabled={!speech.supported}
-                                          className={`inline-block rounded px-0.5 text-white text-[11px] font-mono ${LANG_COLORS[p.langIndex].bg} ${speech.supported ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
+                                          className={`inline-block rounded px-0.5 text-white text-[11px] font-mono ${colorOf(selectedLanguages[p.langIndex]).bg} ${speech.supported ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
                                           title={
                                             speech.supported
                                               ? `Play ${p.phoneme} — ${getLangName(selectedLanguages[p.langIndex])}`
@@ -520,7 +523,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                   <div className="flex items-center gap-4 mt-3 text-xs text-gray-600">
                     {selectedLanguages.map((langId, idx) => (
                       <div key={langId} className="flex items-center gap-1">
-                        <span className={`inline-block w-3 h-3 rounded ${LANG_COLORS[idx].bg}`} />
+                        <span className={`inline-block w-3 h-3 rounded ${colorOf(langId).bg}`} />
                         {getLangName(langId)}
                       </div>
                     ))}
@@ -651,7 +654,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                               cx={xPos}
                               cy={yPos}
                               r={8}
-                              fill={LANG_COLORS[v.langIndex].fill}
+                              fill={colorOf(selectedLanguages[v.langIndex]).fill}
                               fillOpacity={0.85}
                               stroke="white"
                               strokeWidth="1"
@@ -675,7 +678,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                   <div className="flex items-center gap-4 mt-2 text-xs text-gray-600 justify-center">
                     {selectedLanguages.map((langId, idx) => (
                       <div key={langId} className="flex items-center gap-1">
-                        <span className={`inline-block w-3 h-3 rounded-full ${LANG_COLORS[idx].bg}`} />
+                        <span className={`inline-block w-3 h-3 rounded-full ${colorOf(langId).bg}`} />
                         {getLangName(langId)}
                       </div>
                     ))}

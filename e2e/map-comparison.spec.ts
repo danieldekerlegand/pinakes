@@ -135,3 +135,11 @@ test("the cut stays under the divider when the sidebar closes", async ({ page })
     return Math.max(Math.abs(from - width / 2), Math.abs(to - width));
   }).toBeLessThan(3);
 });
+
+test("a layer that is only on the left shows the left year", async ({ page }) => {
+  await page.goto("/?view=map&layers=religions&year=1000");
+  await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+  const asked = page.waitForRequest((r) => /\/api\/religions\?.*year=-/.test(r.url()));
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await asked;
+});

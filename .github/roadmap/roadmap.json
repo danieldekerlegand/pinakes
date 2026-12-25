@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T01:33:54+00:00",
+  "updated": "2026-12-25T01:43:41+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -569,6 +569,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Two tests pass with wrong content, and the coverage page overstates."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The 3D map has no test against served content, and the coverage page says it does."
         }
       ]
     },
@@ -614,6 +621,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The Explorer's civilization centres are still averaged by hand."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "4,003 shapes simplified at three tolerances without a fault."
         }
       ]
     },
@@ -683,6 +697,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Explorer charts colour by order of appearance."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Phonology and verb panels still colour languages by position."
         }
       ]
     },
@@ -985,7 +1006,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no page runs a script or fetches a font from another site, held by a browser test. Built: the terrain worker ships with the app."
+      "note": "Done when: no page runs a script or fetches a font from another site, held by a browser test. Built: the terrain worker ships with the app.",
+      "rounds": [
+        {
+          "at": "2026-12-25T01:34:53+00:00",
+          "score": 3,
+          "blockers": 1,
+          "majors": 0,
+          "note": "Every page asks Google for a font."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -1518,6 +1548,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The cut leaves the divider when the sidebar or fullscreen changes the map's size."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Left side takes six layers from the right side's year; a layer switched off keeps its names."
         }
       ]
     },
@@ -1534,7 +1571,7 @@
       "wave": 2,
       "id": "fix-timeline-tooltip",
       "title": "The civilization timeline's tooltip calls an empire a family and its population its speakers",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
       "note": "Done when: the tooltip says civilization and population.",
@@ -1559,8 +1596,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "68 bars hovered at two widths. No test checks the words Civilization or Population."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "56 tooltips read, all true and on screen."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:34:53+00:00"
     },
     {
       "wave": 2,
@@ -1619,6 +1664,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "No overlaps or cut names. No test pans the map."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Names stay after their layer is switched off."
         }
       ]
     },
@@ -1696,6 +1748,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Culture reports print unresolved codes as names, such as Ja and Hy."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Two of 170 culture reports print a raw or wrong language: Iu, and Mongolian for Mon."
         }
       ]
     },
@@ -1763,7 +1822,7 @@
       "wave": 2,
       "id": "fix-hidden-failures",
       "title": "AI review, What was here? and Mesopotamia show a failed request as an empty result",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "critic round, 24 Dec",
       "note": "Done when: AI review, What was here? and Mesopotamia each say that a request failed.",
@@ -1774,8 +1833,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Every forced failure is reported. No browser test covers the messages."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every forced failure showed a message on all three surfaces."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:34:53+00:00"
     },
     {
       "wave": 2,
@@ -1815,7 +1882,7 @@
       "wave": 2,
       "id": "fix-wordless-comparison",
       "title": "Word Comparison offers thousands of languages that have no words, such as Yue",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found while strengthening e2e, 24 Dec",
       "note": "Done when: Word Comparison offers only languages that have a word list, and a browser test finds words for both it picks.",
@@ -1826,21 +1893,29 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 108 offered languages have words."
+        },
+        {
+          "at": "2026-12-25T01:34:52+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 108 offered languages have words."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:34:53+00:00"
     }
   ],
   "loops": [
     {
       "id": "pinakes-main",
       "status": "active",
-      "item": "ui-screenshot-baselines",
+      "item": "ui-design-system",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-25T01:19:32+00:00",
-      "summary": "CI accepted by the operator, so the UI track is open. Two critics are judging c3c62a9b; screenshot baselines are being built.",
+      "updatedAt": "2026-12-25T01:43:41+00:00",
+      "summary": "CI is accepted and the UI track is open. 264 baseline pictures taken of 44 screens. Critics' findings on search, distance and maps are fixed and await a fresh round; the design system is being built.",
       "stage": "critic round"
     }
   ]

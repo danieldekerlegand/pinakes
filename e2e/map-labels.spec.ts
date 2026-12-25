@@ -84,3 +84,18 @@ test("a name stays on its region when the map is dragged", async ({ page }) => {
   expect(Math.abs(during.x - before.x)).toBeLessThan(2);
   expect(Math.abs(during.y - before.y)).toBeLessThan(2);
 });
+
+test("a layer's names go when it is switched off", async ({ page }) => {
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  const names = page.locator(".map-labels-svg text");
+  await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.waitForTimeout(500);
+  }
+  await expect(names.first()).toBeAttached({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Layers" }).click();
+  await page.getByText("Civilizations", { exact: true }).last().click(); // the group
+  await page.getByRole("checkbox", { name: "Civilizations" }).click();
+  await expect(names).toHaveCount(0);
+});

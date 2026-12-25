@@ -106,7 +106,8 @@ returned, apart from these:
 
 | Surface | What its test leaves out |
 |---|---|
-| Timeline, network | which marks are drawn beyond the ones it names; their labels print over each other (`ui-timeline-labels`) |
+| Timeline, network | which marks are drawn beyond the ones it names |
+| 3D map | which shapes are drawn; the names, dates and populations in its tooltips are compared |
 | Contribute, advanced tools | that the form opens; nothing is submitted, and a query needs the graph |
 | Scraper | counts only; no job is started |
 | AI review | the draft is made up by the test, because the queue is normally empty |

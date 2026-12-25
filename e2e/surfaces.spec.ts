@@ -227,7 +227,7 @@ test("a culture report prints names, not ids", async ({ page }) => {
 
 test("no culture report prints an id", async ({ page }) => {
   test.slow();
-  const profiles = ["ancient-egypt", "ancient-greek", "sumerian", "indus-valley", "byzantine", "tiwanaku", "edo-japan", "gaul", "lapita", "nubian"];
+  const profiles = ["ancient-egypt", "ancient-greek", "sumerian", "indus-valley", "byzantine", "tiwanaku", "edo-japan", "gaul", "lapita", "nubian", "inuit", "dvaravati"];
   for (const id of profiles) {
     await page.goto(`/culture-profile/cp-${id}/report`);
     const pills = page.getByTestId("culture-profile-report").locator(".pill-list li");
@@ -316,22 +316,21 @@ test("the nearest languages are at the distance the pair view gives", async ({ p
   await expect(page.getByText("Insufficient Data")).toHaveCount(0);
 });
 
-test("no page runs code from another site", async ({ page, baseURL }) => {
-  const foreign: string[] = [];
+test("no page asks another site for anything but map tiles", async ({ page, baseURL }) => {
+  const foreign = new Set<string>();
   page.context().on("request", (request) => {
-    const { origin } = new URL(request.url());
-    if (request.resourceType() === "script" && origin !== baseURL) foreign.push(request.url());
+    const url = new URL(request.url());
+    if (!url.protocol.startsWith("http") || url.origin === baseURL) return;
+    if (/(^|\.)(tile\.openstreetmap\.org|cartocdn\.com)$/.test(url.hostname)) return;
+    if (url.pathname.startsWith("/elevation-tiles-prod/")) return;
+    foreign.add(url.href);
   });
-  // A worker fetches its code itself, which is not a "script" request.
-  page.on("request", (request) => {
-    if (/unpkg\.com|jsdelivr/.test(request.url())) foreign.push(request.url());
-  });
-  for (const path of ["/", "/?view=map&layers=civilizations", "/?view=map-3d&layers=civilizations", "/explore"]) {
+  for (const path of ["/", "/?view=map&layers=civilizations", "/?view=map-3d&layers=civilizations", "/explore", "/stories", "/quiz", "/immersive", "/culture-profile/cp-roman/report"]) {
     await page.goto(path);
     await expect(page.locator("#root")).not.toBeEmpty();
-    await page.waitForTimeout(2_000);
+    await page.waitForTimeout(1_500);
   }
-  expect(foreign).toEqual([]);
+  expect([...foreign]).toEqual([]);
 });
 
 test("a group keeps its colour in the Explorer when others are filtered out", async ({ page }) => {
@@ -387,4 +386,19 @@ test("a language with no family is in the tree", async ({ page }) => {
   await expect(group).toBeAttached({ timeout: 20_000 });
   await group.dispatchEvent("click");
   await expect(page.locator("svg text").filter({ hasText: /^Basque$/ })).toBeAttached();
+});
+
+test("a language keeps its colour when another is taken away", async ({ page }) => {
+  await page.goto("/?panel=phonology");
+  const boxes = page.getByRole("checkbox");
+  await expect(boxes.nth(1)).toBeVisible({ timeout: 20_000 });
+  await boxes.nth(0).click();
+  await boxes.nth(1).click();
+  const pills = page.locator("div.mb-3 > .text-white.cursor-pointer");
+  await expect(pills).toHaveCount(2);
+  const look = (el: Element) => [el.textContent, getComputedStyle(el).backgroundColor];
+  const before = await pills.nth(1).evaluate(look);
+  await boxes.nth(0).click();
+  await expect(pills).toHaveCount(1);
+  expect(await pills.evaluate(look)).toEqual(before);
 });
