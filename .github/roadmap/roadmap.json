@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T06:46:38+00:00",
+  "updated": "2026-12-25T06:50:26+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -657,10 +657,10 @@
       "wave": 4,
       "id": "replace-search-fts5",
       "title": "Global search: SQLite FTS5 + rapidfuzz instead of a linear scan",
-      "status": "in-progress",
+      "status": "review",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms.",
+      "note": "Five rounds: 9, 4, 7, 8, 7. The last major (letters such as ł and đ) is fixed since, with a test; not judged again. Operator: accept?",
       "rounds": [
         {
           "at": "2026-12-24T22:38:14+00:00",
@@ -689,6 +689,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Finds 500 of 500 records by name; a left-out hyphen or apostrophe finds nothing."
+        },
+        {
+          "at": "2026-12-25T06:50:26+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "A word whose plain spelling is itself in the corpus finds nothing when typed with đ, ł, ø, ı, ħ or ð."
         }
       ]
     },
@@ -1106,10 +1113,10 @@
       "wave": 5,
       "id": "fix-third-party-script",
       "title": "The client loads a script from replit.com on every page",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no page runs a script or fetches a font from another site, held by a browser test. Built: the terrain worker ships with the app.",
+      "note": "Done when: no page runs a script or fetches a font from another site, held by a browser test. Two critics running gave 9.",
       "rounds": [
         {
           "at": "2026-12-25T01:34:53+00:00",
@@ -1131,8 +1138,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "31 addresses opened; only map tiles come from elsewhere."
+        },
+        {
+          "at": "2026-12-25T06:50:26+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second 9 running. 32 addresses opened: only map tiles come from elsewhere."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T06:50:26+00:00"
     },
     {
       "wave": 5,
@@ -2031,10 +2046,10 @@
       "wave": 2,
       "id": "fix-ai-draft-rows",
       "title": "Approving an AI draft writes a short row that breaks analytics, can repeat, and drops edited coordinates",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "critic round, 24 Dec",
-      "note": "Done when: an approved draft fits the file's own columns, is reviewed once, and keeps edited coordinates or refuses them.",
+      "note": "Five rounds: 5, 7, 7, 7, 9. No blocker or major is left; one more 9 would have closed it, but the limit is five rounds. Operator: accept?",
       "rounds": [
         {
           "at": "2026-12-24T22:38:14+00:00",
@@ -2063,6 +2078,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Three community confirmations over the API still approve an AI draft without review, and lose it."
+        },
+        {
+          "at": "2026-12-25T06:50:26+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every row fits its file, a second review is refused, edited coordinates are kept or refused."
         }
       ]
     },
@@ -2105,10 +2127,10 @@
       "wave": 2,
       "id": "fix-distance-random",
       "title": "A linguistic distance changed on every request",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found while strengthening e2e, 24 Dec",
-      "note": "Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page.",
+      "note": "Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page. Two critics running gave 9.",
       "rounds": [
         {
           "at": "2026-12-24T22:38:14+00:00",
@@ -2137,8 +2159,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "4,000 pairs and four encodings agree both ways round; needs a second passing round."
+        },
+        {
+          "at": "2026-12-25T06:50:26+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second 9 running. 1,000 pairs both ways agree to the digits shown."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T06:50:26+00:00"
     },
     {
       "wave": 2,

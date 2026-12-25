@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**38 of 88 items done** — 12 todo · 15 in-progress · 7 review · 5 decision owed · 9 blocked · 2 parked · 38 done. *Updated 2026-12-25 06:46.*
+**40 of 88 items done** — 12 todo · 11 in-progress · 9 review · 5 decision owed · 9 blocked · 2 parked · 40 done. *Updated 2026-12-25 06:50.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="38 of 88 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="40 of 88 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -30,16 +30,16 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules
 
-**Recently done:** `fix-map-labels` (2026-12-25) · `fix-survey-displays` (2026-12-25) · `replace-geo-turf` (2026-12-25) · `living-dataset` (2026-12-25) · `fix-timeline-tooltip` (2026-12-25)
+**Recently done:** `fix-third-party-script` (2026-12-25) · `fix-distance-random` (2026-12-25) · `fix-map-labels` (2026-12-25) · `fix-survey-displays` (2026-12-25) · `replace-geo-turf` (2026-12-25)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 6"> 1 / 6 |
-| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="23 of 37"> 23 / 37 |
+| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="24 of 37"> 24 / 37 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="5 of 9"> 5 / 9 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="3 of 6"> 3 / 6 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 18"> 0 / 18 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="1 of 18"> 1 / 18 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="1 of 7"> 1 / 7 |
 
 ### Before / after
@@ -103,10 +103,10 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `fix-civilization-languages` | Civilizations list languages they did not speak, such as Turkish for the Mongol Empire and Yoruba for Mali<br>*Blocked on op-wikibase-ops: the rows must be corrected in Wikibase from a source. The suggested query built on them is withdrawn.* | blocked | fix | critic round 2026-12-24 |
 | 2 | `fix-ai-review-undecided` | Approving an AI draft accepts fields the reviewer never looked at, low-confidence ones included<br>*Done when: approval needs a decision on every field and a named reviewer, on the page and in the API, and tests hold both.* · rounds 9 → 9 | done | fix | critic round 2026-12-24 |
 | 2 | `fix-map-labels` | Map labels are cut to fragments at the edge of their shape, such as LAINS CRE for Plains Cree<br>*Done when: a region's name shows whole or not at all at every zoom, never overlaps another region's name, stays on its region after a pan, and a browser test holds it.* · rounds 6 → 9 → 7 → 9 → 9 | done | fix | critic round 2026-12-24 |
-| 2 | `fix-ai-draft-rows` | Approving an AI draft writes a short row that breaks analytics, can repeat, and drops edited coordinates<br>*Done when: an approved draft fits the file's own columns, is reviewed once, and keeps edited coordinates or refuses them.* · rounds 5 → 7 → 7 → 7 | in-progress | fix | critic round, 24 Dec |
+| 2 | `fix-ai-draft-rows` | Approving an AI draft writes a short row that breaks analytics, can repeat, and drops edited coordinates<br>*Five rounds: 5, 7, 7, 7, 9. No blocker or major is left; one more 9 would have closed it, but the limit is five rounds. Operator: accept?* · rounds 5 → 7 → 7 → 7 → 9 | review | fix | critic round, 24 Dec |
 | 2 | `fix-hidden-failures` | AI review, What was here? and Mesopotamia show a failed request as an empty result<br>*Done when: AI review, What was here? and Mesopotamia each say that a request failed.* · rounds 9 → 9 | done | fix | critic round, 24 Dec |
 | 2 | `fix-odd-families` | Standard Arabic is filed under Zaparoan and Siberian Yupik under Esselen<br>*Waits on op-wikibase-ops: the family is part of the record. arb and ess in languages.tsv.* | blocked | fix | critic round, 24 Dec |
-| 2 | `fix-distance-random` | A linguistic distance changed on every request<br>*Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page.* · rounds 5 → 5 → 6 → 9 | in-progress | fix | found while strengthening e2e, 24 Dec |
+| 2 | `fix-distance-random` | A linguistic distance changed on every request<br>*Done when: one pair of languages has one distance, whichever comes first, and a browser test compares it with the page. Two critics running gave 9.* · rounds 5 → 5 → 6 → 9 → 9 | done | fix | found while strengthening e2e, 24 Dec |
 | 2 | `fix-wordless-comparison` | Word Comparison offers thousands of languages that have no words, such as Yue<br>*Done when: Word Comparison offers only languages that have a word list, and a browser test finds words for both it picks.* · rounds 9 → 9 | done | fix | found while strengthening e2e, 24 Dec |
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested<br>*Five rounds: 5, 6, 7, 7, 8. No blockers or majors are left. Remaining: the coverage page should list the weaker checks (writing systems, embed, word comparison), /ar-history has no functional test, and no browser test sends a real AI approval.* · rounds 5 → 6 → 7 → 7 → 8 | review | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv)<br>*Waits on op-wikibase-ops: a licence is part of the record, so it is written in Wikibase. 121,632 of the rows are words.tsv, which docs/archive/MIGRATION_SUMMARY.md says was the NorthEuraLex 0.9 forms file, so one check of that release's licence settles most of it.* | blocked | unblock | corpus-tier-report.json |
@@ -118,7 +118,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 3 | `fix-survey-displays` | Mesopotamia founding dates bunch up, hypotheses map opens on empty sea, profile report prints ids<br>*Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three.* · rounds 6 → 6 → 6 → 9 → 9 | done | fix | browser survey |
 | 3 | `fix-ocean-predictions` | Undiscovered-site predictions fall in open ocean on sea crossings<br>*Done when: no predicted site lies in open sea, judged by a 1-degree land grid made from Natural Earth, and tests hold it.* · rounds 9 → 9 | done | fix | browser survey |
 | 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3<br>*Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.* · rounds 8 → 9 → 9 | done | replace | rosetta DECISIONS |
-| 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan<br>*Done when: global search runs on an SQLite FTS5 index, exact and close names come first, misspelt words still find their match, accents do not matter, and a warm search is well under the old 330 ms.* · rounds 9 → 4 → 7 → 8 | in-progress | replace | rosetta DECISIONS |
+| 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan<br>*Five rounds: 9, 4, 7, 8, 7. The last major (letters such as ł and đ) is fixed since, with a test; not judged again. Operator: accept?* · rounds 9 → 4 → 7 → 8 → 7 | review | replace | rosetta DECISIONS |
 | 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client<br>*Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.* · rounds 9 → 9 | done | replace | rosetta DECISIONS |
 | 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals<br>*Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines.* · rounds 6 → 7 → 9 → 7 | in-progress | replace | rosetta DECISIONS |
 | 4 | `replace-rdf-shacl` | RDF/SHACL prototype → rdflib + pySHACL<br>*Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them.* · rounds 9 → 9 | done | replace | rosetta DECISIONS |
@@ -130,7 +130,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-responsive-a11y` | Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle) | todo | feature | rosetta gauntlet-loops/pinakes.md |
 | 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging<br>*Done when: one command photographs every route and dashboard view with real data at 1440x900, 1100x720 and 390x844, light and dark, from any build; a test fails when a route is missing from its list; contact sheets of today's app are committed as the before.* · rounds 5 (target 9) | in-progress | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
-| 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs a script or fetches a font from another site, held by a browser test. Built: the terrain worker ships with the app.* · rounds 3 → 6 → 9 | in-progress | fix | found by pinakes-main |
+| 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs a script or fetches a font from another site, held by a browser test. Two critics running gave 9.* · rounds 3 → 6 → 9 → 9 | done | fix | found by pinakes-main |
 | 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide<br>*Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test.* · rounds 5 → 4 | in-progress | fix | found by pinakes-main |
 | 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup<br>*Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.* · rounds 9 → 8 | in-progress | fix | found by pinakes-main |
 | 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family<br>*Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them.* · rounds 6 → 9 | in-progress | feature | found by pinakes-main |
