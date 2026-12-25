@@ -73,6 +73,13 @@ PROVENANCE_HEADER = (
 )
 
 
+#: Fields whose columns hold a year.
+YEAR_FIELDS = ("timePeriodStart", "timePeriodEnd")
+_YEAR = re.compile(r"(?P<sign>-?)(?P<year>\d{1,7})\s*(?P<era>BCE?|CE|AD)?", re.I)
+
+#: An id is made from the name, and has to fit a file name.
+MAX_NAME_LENGTH = 200
+
 #: What a reviewer can say about one field.
 FIELD_DECISIONS = ("accept", "edit", "reject")
 
@@ -201,15 +208,12 @@ def apply_field_reviews(
             continue
         if kind == "edit":
             value = decision.get("value")
-            if field == "coordinates":
-                value = _coordinates(value)
-            elif isinstance(value, str):
-                value = value.strip()
+            value = _checked(field, value.strip() if isinstance(value, str) else value)
             accepted[field] = value
             reviews[field] = {"decision": "edit", "value": value}
             continue
         value = entry["value"]
-        accepted[field] = _coordinates(value) if field == "coordinates" else value
+        accepted[field] = _checked(field, value)
         reviews[field] = {"decision": "accept"}
 
     return AppliedReview(
@@ -264,6 +268,35 @@ def _str(value: Any) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
+
+
+def _checked(field: str, value: Any) -> Any:
+    """The value in the form its column holds, or a refusal the reviewer can act on."""
+    if field == "coordinates":
+        return _coordinates(value)
+    if field in YEAR_FIELDS:
+        return _year(value)
+    if field == "name" and value is not None:
+        if not isinstance(value, str) or len(value) > MAX_NAME_LENGTH:
+            raise AiReviewError(
+                f"A name must be text of at most {MAX_NAME_LENGTH} characters"
+            )
+    return value
+
+
+def _year(value: Any) -> int | None:
+    """A year, negative before the common era, or None. "500 BC" is -500."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, (int, str)) and not isinstance(value, bool):
+        found = _YEAR.fullmatch(str(value).strip())
+        if found and (found["sign"] == "" or not found["era"]):
+            year = int(found["year"])
+            before = found["sign"] or (found["era"] or "").upper().startswith("B")
+            return -year if before else year
+    raise AiReviewError(f"'{value}' is not a year: write 1200, -500 or 500 BC")
 
 
 def _coordinates(value: Any) -> Any:

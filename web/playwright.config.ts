@@ -40,6 +40,7 @@ export default defineConfig({
   // `*.spec.ts` here; vitest owns `*.test.ts` (vitest.config.ts include), so the
   // two runners never pick up each other's files.
   testMatch: /.*\.spec\.ts$/,
+  testIgnore: "**/screens/**", // pictures, not tests: `npm run shots`
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

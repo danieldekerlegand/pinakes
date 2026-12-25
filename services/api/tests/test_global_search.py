@@ -11,6 +11,7 @@ that is the statement that the two backends answer the same about the same rows.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -388,6 +389,21 @@ def test_a_misspelt_word_still_finds_its_match() -> None:
     names = [r["displayName"] for r in _results("sumerain")]
     assert "Sumerian" in names
     assert _results("zzzqq") == []
+
+
+@pytest.mark.parametrize(
+    ("query", "name"),
+    [("sino-tibetn", "Sino-Tibetan"), ("Proto-Indo-Europaen", "Proto-Indo-European")],
+)
+def test_a_misspelt_hyphenated_name_is_found(query: str, name: str) -> None:
+    assert name in [r["displayName"] for r in _results(query)][:10]
+
+
+def test_searches_at_once_answer_as_they_do_alone() -> None:
+    queries = ["latin", "sumerain", "egypt", "war", "bread", "yoruba"]
+    alone = [_results(query) for query in queries]
+    with ThreadPoolExecutor(8) as pool:
+        assert list(pool.map(_results, queries * 8)) == alone * 8
 
 
 def test_accents_and_punctuation_do_not_matter() -> None:

@@ -392,6 +392,51 @@ def test_a_promoted_row_fits_the_files_own_columns(
     assert "reviewed by curator" in sources
 
 
+@pytest.mark.parametrize(
+    ("written", "held"), [("500 BC", "-500"), (" -500 ", "-500"), ("1200", "1200")]
+)
+def test_a_year_is_written_as_the_corpus_counts_it(
+    unbuilt_client: TestClient,
+    isolated_data_trees: dict[str, Path],
+    written: str,
+    held: str,
+) -> None:
+    draft = queue_draft(
+        unbuilt_client,
+        entityData={"name": "X", "timePeriodStart": 1, "aiGenerated": True},
+    )
+    fields = {
+        "name": {"decision": "accept"},
+        "timePeriodStart": {"decision": "edit", "value": written},
+    }
+    assert _review(unbuilt_client, draft["id"], fields).status_code == 200
+    path = isolated_data_trees["lexicons"] / "civilizations.tsv"
+    header, row = (line.split("\t") for line in path.read_text("utf-8").splitlines())
+    assert row[header.index("time_period_start")] == held
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("timePeriodStart", "abc"),
+        ("timePeriodStart", "nan"),
+        ("timePeriodStart", [1]),
+        ("timePeriodStart", 1e999),
+        ("timePeriodStart", True),
+        ("timePeriodStart", "-500 CE"),
+        ("name", ["a"]),
+        ("name", 0),
+        ("name", "x" * 400),
+    ],
+)
+def test_no_other_year_or_name_reaches_the_corpus(field: str, value: Any) -> None:
+    draft = {"id": "c", "entityData": {"name": "X", "timePeriodStart": 1}}
+    with pytest.raises(ai_review.AiReviewError):
+        ai_review.apply_field_reviews(
+            draft, {field: {"decision": "edit", "value": value}}
+        )
+
+
 def test_a_draft_is_reviewed_once(
     unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
 ) -> None:

@@ -154,6 +154,7 @@ GROUP_CODES = {
     **dict.fromkeys(("ara", "ar"), "arabic"),
     "ber": "berber",
     "cel": "celtic",
+    "sem": "semitic",
     "map": "austronesian",
     "nub": "nubian",
     "aus": "aboriginal-australian",

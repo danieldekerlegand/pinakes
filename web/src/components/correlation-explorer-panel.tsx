@@ -455,7 +455,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
   if (!isOpen && !embedded) return null;
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[950px] bg-white shadow-xl z-50 flex flex-col"}>
+    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[950px] max-w-full bg-white shadow-xl z-50 flex flex-col"}>
       {/* Header */}
       <div className="px-6 py-4 border-b bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
         <div className="flex items-center justify-between">
@@ -492,7 +492,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
             <h3 className="text-sm font-medium text-gray-700 mb-3">
               Query Builder
             </h3>
-            <div className="flex items-end gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <label className="block text-xs text-gray-500 mb-1">
                   Domain A
@@ -567,7 +567,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
             <h3 className="text-sm font-medium text-gray-700 mb-3">
               Interesting Queries
             </h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {prebuiltQueries.map((q) => (
                 <Card
                   key={q.id}
@@ -674,17 +674,17 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                       <div className="border rounded-lg p-2 bg-white overflow-x-auto">
                         <svg
                           ref={sankeyRef}
-                          className="w-full"
+                          className="w-full min-w-[640px]"
                           style={{ minHeight: 400 }}
                           data-testid="correlation-sankey-svg"
                         />
                       </div>
                     )}
                     {viewMode === "scatter" && (
-                      <div className="border rounded-lg p-2 bg-white">
+                      <div className="border rounded-lg p-2 bg-white overflow-x-auto">
                         <svg
                           ref={scatterRef}
-                          className="w-full"
+                          className="w-full min-w-[640px]"
                           style={{ minHeight: 400 }}
                           data-testid="correlation-scatter-svg"
                         />

@@ -76,6 +76,11 @@ def _k(request: Request) -> float:
     return 10.0 if math.isnan(parsed) or parsed == 0 else parsed
 
 
+def _phonetic_mode(value: Any) -> str:
+    """The encoding asked for, so that every view of a pair can use the same one."""
+    return value if value in calculator.PHONETIC_MODES else "ipa"
+
+
 def _find(languages: list[dict[str, Any]], identifier: Any) -> dict[str, Any] | None:
     """``languages.find(l => l.id === id)`` — the FIRST match, and `===`.
 
@@ -169,10 +174,9 @@ def pairwise(body: Annotated[Any, Body()] = None) -> Any:
 def matrix(body: Annotated[Any, Body()] = None) -> Any:
     """A symmetric distance matrix over 2–50 languages.
 
-    The **only** route that can ask for a phonetic mode, and therefore the only
-    one that reaches the feature-weighted edit distance
-    (:mod:`pinakes.distance.phonetic`). An unrecognised mode silently becomes
-    `ipa`, as does an unrecognised metric `ldnd`.
+    `phoneticMode` picks the encoding words are compared in, here and on the enhanced
+    routes. An unrecognised mode silently becomes `ipa`, and an unrecognised metric
+    `ldnd`.
     """
     language_ids = _field(body, "languageIds")
     if not isinstance(language_ids, list):
@@ -202,13 +206,12 @@ def matrix(body: Annotated[Any, Body()] = None) -> Any:
         if len(languages) != len(language_ids):
             return _reads.missing("One or more languages not found")
 
-        phonetic_mode = _field(body, "phoneticMode")
         metric = _field(body, "metric")
         result = calculator.calculate_distance_matrix(
             calculator.Lexicon(lexicons),
             languages,
             "levenshtein" if metric == "levenshtein" else "ldnd",
-            phonetic_mode if phonetic_mode in calculator.PHONETIC_MODES else "ipa",
+            _phonetic_mode(_field(body, "phoneticMode")),
         )
         return {
             "languages": result["languages"],
@@ -323,7 +326,10 @@ def enhanced_pairwise(body: Annotated[Any, Body()] = None) -> Any:
         if selected in ("vocabulary", "combined"):
             try:
                 lexical = calculator.calculate_pairwise_distance(
-                    calculator.Lexicon(lexicons), lang1, lang2
+                    calculator.Lexicon(lexicons),
+                    lang1,
+                    lang2,
+                    _phonetic_mode(_field(body, "phoneticMode")),
                 )["lexical"]
                 if lexical["ldnd"] >= 0:
                     vocabulary = lexical["ldnd"]
@@ -379,11 +385,14 @@ def enhanced_pairwise(body: Annotated[Any, Body()] = None) -> Any:
 
 
 def _vocabulary_distances(
-    lexicons: Path, target: dict[str, Any], languages: list[dict[str, Any]]
+    lexicons: Path,
+    target: dict[str, Any],
+    languages: list[dict[str, Any]],
+    phonetic_mode: str,
 ) -> dict[str, float]:
     """The word distance to each language that has one, as the pairwise route has it."""
     nearest = calculator.find_nearest_languages(
-        calculator.Lexicon(lexicons), target, languages, len(languages)
+        calculator.Lexicon(lexicons), target, languages, len(languages), phonetic_mode
     )
     return {row["language2"]["id"]: row["lexical"]["ldnd"] for row in nearest}
 
@@ -410,6 +419,7 @@ def enhanced_nearest(languageId: str, request: Request) -> Any:  # noqa: N803
             status_code=400, content={"message": "k must be between 1 and 100"}
         )
 
+    phonetic_mode = _phonetic_mode(request.query_params.get("phoneticMode"))
     try:
         lexicons = lexicons_dir()
         languages = storage.load_languages(lexicons)
@@ -419,7 +429,7 @@ def enhanced_nearest(languageId: str, request: Request) -> Any:  # noqa: N803
 
         if mode == "vocabulary":
             results = calculator.find_nearest_languages(
-                calculator.Lexicon(lexicons), target, languages, int(k)
+                calculator.Lexicon(lexicons), target, languages, int(k), phonetic_mode
             )
             return {
                 "targetLanguage": target,
@@ -439,7 +449,7 @@ def enhanced_nearest(languageId: str, request: Request) -> Any:  # noqa: N803
             languageId,
             mode,
             int(k),
-            _vocabulary_distances(lexicons, target, languages)
+            _vocabulary_distances(lexicons, target, languages, phonetic_mode)
             if mode == "combined"
             else None,
         )

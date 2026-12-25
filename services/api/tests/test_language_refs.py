@@ -35,6 +35,8 @@ def lexicons(tmp_path: Path) -> Path:
     ("raw", "expected"),
     [
         ("san", "san"),
+        # Arabic is filed under the family's code, which is also Proto-Semitic's.
+        ("sem", "semitic"),
         ("sanskrit", "san"),
         ("urd", "urdu1"),
         ("ur", "urdu1"),

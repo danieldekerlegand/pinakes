@@ -1,4 +1,4 @@
-import type { LanguageFamilyWithChildren, LanguageWithVariants } from "../../../../contracts/types";
+import type { Language, LanguageFamilyWithChildren, LanguageWithVariants } from "../../../../contracts/types";
 import type {
   VisualizationFilters,
   TreeNode,
@@ -8,6 +8,23 @@ import type {
   TimelineEvent,
   MapPoint,
 } from "./types";
+
+/** The group that holds languages recorded without a family. It is not a family, and its languages are not related. */
+export const NO_FAMILY = "no-family-recorded";
+
+/** The families, with the languages that have none gathered at the end so that every view shows them. */
+export function withFamilyless(
+  families: LanguageFamilyWithChildren[],
+  languages: Language[]
+): LanguageFamilyWithChildren[] {
+  const alone = languages
+    .filter((lang) => !lang.familyId && !lang.parentLanguageId)
+    .map((lang) => ({ ...lang, historicalVariants: [] }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (alone.length === 0) return families;
+  const group = { id: NO_FAMILY, name: "No family recorded", parentId: null, children: [], languages: alone };
+  return [...families, group as unknown as LanguageFamilyWithChildren];
+}
 
 /**
  * Apply filters to language families and their languages
@@ -180,7 +197,9 @@ export function transformToNetworkData(
       totalSpeakers: family.totalSpeakers || undefined,
       region: family.region || undefined,
     };
-    nodes.push(familyNode);
+    // Languages without a family stand alone: a shared node would say they are related.
+    const related = family.id !== NO_FAMILY;
+    if (related) nodes.push(familyNode);
 
     // Add link to parent if exists
     if (parentId) {
@@ -203,7 +222,7 @@ export function transformToNetworkData(
         id: lang.id,
         name: lang.name,
         type: 'language',
-        group: family.id,
+        group: related ? family.id : lang.id,
         level: level + 1,
         size: Math.max(8, Math.log10((lang.totalSpeakers || 1000) + 1) * 5),
         totalSpeakers: lang.totalSpeakers || undefined,
@@ -213,7 +232,7 @@ export function transformToNetworkData(
       nodes.push(langNode);
 
       // Link language to its family
-      links.push({
+      if (related) links.push({
         source: family.id,
         target: lang.id,
         type: 'language-family',

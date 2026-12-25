@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T01:14:51+00:00",
+  "updated": "2026-12-25T01:33:54+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -632,6 +632,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "NUL gives a 500; a typo that begins another word is not corrected."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 1,
+          "note": "Overlapping searches share one connection and fail or answer wrongly; a misspelt hyphenated name finds nothing."
         }
       ]
     },
@@ -639,7 +646,7 @@
       "wave": 4,
       "id": "replace-ts-acquisition",
       "title": "Route the TS scraping client through the Python HTTP client",
-      "status": "in-progress",
+      "status": "done",
       "category": "replace",
       "source": "rosetta DECISIONS",
       "note": "Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.",
@@ -650,8 +657,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "A cut-off answer is no longer retried; not tried on live Wikidata."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All seven scripts query through the engine client."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:29:09+00:00"
     },
     {
       "wave": 4,
@@ -675,7 +690,7 @@
       "wave": 4,
       "id": "replace-rdf-shacl",
       "title": "RDF/SHACL prototype → rdflib + pySHACL",
-      "status": "in-progress",
+      "status": "done",
       "category": "replace",
       "source": "rosetta DECISIONS",
       "note": "Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them.",
@@ -686,8 +701,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Clean."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "No defects found."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:29:09+00:00"
     },
     {
       "wave": 4,
@@ -746,11 +769,12 @@
     {
       "id": "ui-screenshot-baselines",
       "title": "Playwright screenshot baselines for every route and view, for blind A/B judging",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "note": "Done when: one command photographs every route and dashboard view with real data at 1440x900, 1100x720 and 390x844, light and dark, from any build; a test fails when a route is missing from its list; contact sheets of today's app are committed as the before."
     },
     {
       "id": "ui-atlas-wow",
@@ -783,6 +807,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Ages are checkout times, the licence is wrong, and an unreleased version is called current."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 58 files recomputed and matched."
         }
       ],
       "note": "Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released."
@@ -1184,7 +1215,7 @@
       "wave": 3,
       "id": "fix-map-unmount",
       "title": "The map disappears behind a spinner each time a layer loads",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
       "note": "Done when: a layer that loads or refetches never takes the map off the page, the view keeps its place, and a browser test holds it.",
@@ -1224,24 +1255,26 @@
           "majors": 0,
           "note": "Same map elements survive a layer load with requests delayed 1.5 s."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:33:54+00:00"
     },
     {
       "wave": 5,
       "id": "ui-familyless-tree",
       "title": "The language tree has no place for the 213 languages with no known family",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them."
     },
     {
       "wave": 2,
       "id": "fix-language-refs",
       "title": "About 850 language references in 20 files match no language, because they are names or macrolanguage codes; exact name and ISO matches would settle 386",
-      "status": "in-progress",
+      "status": "review",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. A code for a group of languages names the group and never one member.",
+      "note": "Five rounds: 5, 6, 7, 6, 7 of 10. Every ISO code or exact name with a certain record now resolves, and codes for a group name the group. The last major (sem, three Arabic ranges named Proto-Semitic) is fixed after the fifth round and not judged again. Left: sqi shows as Standard Albanian. Accept, or ask for another round.",
       "rounds": [
         {
           "at": "2026-12-24T20:57:17+00:00",
@@ -1270,6 +1303,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "aym, cre and grn still show one member of the group; per and que print as codes."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Family code sem is not treated as a group, so three Arabic ranges are named Proto-Semitic."
         }
       ]
     },
@@ -1303,9 +1343,10 @@
       "wave": 5,
       "id": "ui-correlation-narrow",
       "title": "On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic round 2026-12-24"
+      "source": "critic round 2026-12-24",
+      "note": "Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it."
     },
     {
       "wave": 2,
@@ -1662,15 +1703,16 @@
       "wave": 5,
       "id": "ui-timeline-labels",
       "title": "Timeline and network: labels print over each other",
-      "status": "todo",
+      "status": "in-progress",
       "category": "ui",
-      "source": "browser survey"
+      "source": "browser survey",
+      "note": "Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll."
     },
     {
       "wave": 3,
       "id": "fix-ocean-predictions",
       "title": "Undiscovered-site predictions fall in open ocean on sea crossings",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "browser survey",
       "note": "Done when: no predicted site lies in open sea, judged by a 1-degree land grid made from Natural Earth, and tests hold it.",
@@ -1681,8 +1723,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Lake Superior counts as land."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 367 predictions lie on land cells."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:29:09+00:00"
     },
     {
       "wave": 2,
@@ -1699,6 +1749,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "NaN, blank and non-text coordinates get through; a civilization's coordinates are dropped silently; two approvals at once both write."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Years are not checked, so 500 BC is written and served as 500 CE."
         }
       ]
     },
@@ -1744,6 +1801,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "LDND is stable, but Combined differs between two views, and Nearest ranks languages without words first."
+        },
+        {
+          "at": "2026-12-25T01:29:09+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "The matrix and the pair view give one pair two vocabulary distances."
         }
       ]
     },
@@ -1770,13 +1834,13 @@
     {
       "id": "pinakes-main",
       "status": "active",
-      "item": "fix-null-island",
+      "item": "ui-screenshot-baselines",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-24T18:16:51+00:00",
-      "summary": "Critics' findings fixed: map layers, trade routes, missing languages, Mesopotamia page",
+      "updatedAt": "2026-12-25T01:19:32+00:00",
+      "summary": "CI accepted by the operator, so the UI track is open. Two critics are judging c3c62a9b; screenshot baselines are being built.",
       "stage": "critic round"
     }
   ]

@@ -355,3 +355,36 @@ for (const [name, path, api] of [
     await expect(page.getByText(/could not|couldn't|failed|unable/i).first()).toBeVisible({ timeout: 30_000 });
   });
 }
+
+test("each timeline row has room for its name, and the years stay in sight", async ({ page }) => {
+  await page.goto("/?view=timeline");
+  const names = page.locator(".y-axis text");
+  await expect(names.nth(20)).toBeAttached({ timeout: 20_000 });
+  const tops = await names.evaluateAll((els) => els.slice(0, 200).map((el) => el.getBoundingClientRect().top).sort((a, b) => a - b));
+  expect(Math.min(...tops.slice(1).map((top, i) => top - tops[i]))).toBeGreaterThan(11);
+  await page.getByLabel("Timeline rows").evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(page.locator(".x-axis text").first()).toBeInViewport();
+});
+
+test("the correlation explorer fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?panel=correlation");
+  await page.getByRole("button", { name: "Hide sidebar" }).click();
+  const card = page.getByText("Faiths and the music that shares their languages");
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const spill = await page.locator("[class*=cursor-pointer] p, [class*=cursor-pointer] span").evaluateAll((els) =>
+    els.filter((el) => el.getBoundingClientRect().right > el.closest("[class*=cursor-pointer]")!.getBoundingClientRect().right).length);
+  expect(spill).toBe(0);
+  await card.click();
+  const diagram = page.getByTestId("correlation-sankey-svg");
+  await expect(diagram).toBeVisible({ timeout: 20_000 });
+  expect((await diagram.boundingBox())!.width).toBeGreaterThanOrEqual(640);
+});
+
+test("a language with no family is in the tree", async ({ page }) => {
+  await page.goto("/?view=tree");
+  const group = page.locator("svg text").filter({ hasText: /^No family recorded$/ });
+  await expect(group).toBeAttached({ timeout: 20_000 });
+  await group.dispatchEvent("click");
+  await expect(page.locator("svg text").filter({ hasText: /^Basque$/ })).toBeAttached();
+});

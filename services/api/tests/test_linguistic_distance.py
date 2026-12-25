@@ -572,6 +572,25 @@ def test_two_views_give_one_pair_one_combined_distance(client: TestClient) -> No
         assert entry["distance"] == pytest.approx(pair["distances"]["combined"])
 
 
+@pytest.mark.parametrize("mode", calculator.PHONETIC_MODES)
+def test_every_view_gives_one_pair_one_word_distance(
+    client: TestClient, mode: str
+) -> None:
+    base = "/api/linguistic-distance"
+    grid = client.post(
+        f"{base}/matrix", json={"languageIds": ["aa", "ab"], "phoneticMode": mode}
+    ).json()
+    pair = client.post(
+        f"{base}/enhanced/pairwise",
+        json={"language1Id": "aa", "language2Id": "ab", "phoneticMode": mode},
+    ).json()
+    ranked = client.get(
+        f"{base}/enhanced/nearest/aa?mode=vocabulary&phoneticMode={mode}"
+    ).json()
+    near = {r["language"]["id"]: r["distance"] for r in ranked["nearestLanguages"]}
+    assert grid["matrix"][0][1] == pair["distances"]["vocabulary"] == near["ab"]
+
+
 def test_an_unknown_language_is_a_404_on_both_nearest_routes(
     client: TestClient,
 ) -> None:

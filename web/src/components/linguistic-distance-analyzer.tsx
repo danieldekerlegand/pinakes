@@ -150,12 +150,12 @@ export default function LinguisticDistanceAnalyzer({
     data: enhancedResult,
     mutate: calculateEnhanced,
     isPending: isCalculatingEnhanced,
-  } = useMutation<EnhancedPairwiseResult, Error, { language1Id: string; language2Id: string; mode: ComparisonMode }>({
-    mutationFn: async ({ language1Id, language2Id, mode }) => {
+  } = useMutation<EnhancedPairwiseResult, Error, { language1Id: string; language2Id: string; mode: ComparisonMode; phoneticMode: string }>({
+    mutationFn: async (comparison) => {
       const response = await fetch('/api/linguistic-distance/enhanced/pairwise', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language1Id, language2Id, mode }),
+        body: JSON.stringify(comparison),
       });
       if (!response.ok) {
         const error = await response.json();
@@ -170,9 +170,9 @@ export default function LinguisticDistanceAnalyzer({
     data: nearestResult,
     mutate: findNearest,
     isPending: isFindingNearest,
-  } = useMutation<NearestResult, Error, { languageId: string; mode: ComparisonMode; k: number }>({
-    mutationFn: async ({ languageId, mode, k }) => {
-      const response = await fetch(`/api/linguistic-distance/enhanced/nearest/${languageId}?mode=${mode}&k=${k}`);
+  } = useMutation<NearestResult, Error, { languageId: string; mode: ComparisonMode; phoneticMode: string; k: number }>({
+    mutationFn: async ({ languageId, mode, phoneticMode: pm, k }) => {
+      const response = await fetch(`/api/linguistic-distance/enhanced/nearest/${languageId}?mode=${mode}&phoneticMode=${pm}&k=${k}`);
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || 'Failed to find nearest languages');
@@ -199,11 +199,13 @@ export default function LinguisticDistanceAnalyzer({
         language1Id: selectedLanguages[0],
         language2Id: selectedLanguages[1],
         mode: comparisonMode,
+        phoneticMode,
       });
     } else if (viewMode === 'nearest' && selectedLanguages.length >= 1) {
       findNearest({
         languageId: selectedLanguages[0],
         mode: nearestDimension,
+        phoneticMode,
         k: 15,
       });
     } else {
@@ -434,7 +436,7 @@ export default function LinguisticDistanceAnalyzer({
             )}
 
             {/* Phonetic Mode Selection - only for vocabulary/combined modes */}
-            {selectedLanguages.length >= 2 && (comparisonMode === 'vocabulary' || comparisonMode === 'combined') && (
+            {selectedLanguages.length >= 2 && (
               <div>
                 <Label className="text-sm font-medium mb-2 block">Phonetic Encoding (for vocabulary)</Label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">

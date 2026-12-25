@@ -10,7 +10,9 @@ The index is rebuilt when a lexicon file changes.
 
 from __future__ import annotations
 
+import re
 import sqlite3
+import threading
 import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -77,7 +79,8 @@ def name_score(query: str, name: str) -> float:
 class SearchIndex:
     def __init__(self, documents: list[Document]) -> None:
         self.documents = documents
-        # Read only once built, so the request threads can share it.
+        # The request threads share one connection, and take turns with it.
+        self._turn = threading.Lock()
         self._db = sqlite3.connect(":memory:", check_same_thread=False)
         self._db.executescript(
             """
@@ -117,6 +120,9 @@ class SearchIndex:
     def _matches(self, token: str) -> dict[int, float]:
         found = self._rows(_starting_with(token))
         folded = fold(token)
+        parts = re.findall(r"\w+", folded)
+        if len(parts) > 1:
+            return found or self._matches_every(parts)
         if folded in self._vocabulary or len(folded) < MIN_MISSPELT_LENGTH:
             return found
         for word, similarity, _ in process.extract(
@@ -130,10 +136,17 @@ class SearchIndex:
                 found[row] = max(found.get(row, 0.0), weight * similarity)
         return found
 
+    def _matches_every(self, parts: list[str]) -> dict[int, float]:
+        """The records with every part of a hyphenated word, each spelt as it may be."""
+        each = [self._matches(part) for part in parts]
+        shared = set(each[0]).intersection(*each[1:])
+        return {row: sum(m[row] for m in each) / len(each) for row in shared}
+
     def _rows(self, expression: str) -> dict[int, float]:
-        def rows(match: str) -> Iterator[int]:
+        def rows(match: str) -> list[int]:
             sql = "SELECT rowid FROM records WHERE records MATCH ?"
-            return (row for (row,) in self._db.execute(sql, (match,)))
+            with self._turn:
+                return [row for (row,) in self._db.execute(sql, (match,)).fetchall()]
 
         found = dict.fromkeys(rows(expression), DETAIL_WEIGHT)
         found.update(dict.fromkeys(rows(f"names : {expression}"), 1.0))

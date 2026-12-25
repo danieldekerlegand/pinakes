@@ -22,9 +22,8 @@ re-read all 121,633 rows of `words.tsv` for every language it was asked about, a
 `findNearestLanguages` asks about all 1,099 of them. :class:`Lexicon` is that read,
 hoisted — same rows, same order, same per-language maps.
 
-**A language with no word data scores -1, and -1 sorts first.** `findNearest`
-ranks ascending on `ldnd`, so the languages a query knows *nothing* about lead
-the answer. Reproduced; it is the client's job to read `comparedWords`.
+**A language with no word data scores -1, which is not a distance.** The
+rankings leave such languages out; elsewhere the reader has to look at `comparedWords`.
 """
 
 from __future__ import annotations
@@ -413,14 +412,11 @@ def find_nearest_languages(
     target: Record,
     all_languages: list[Record],
     k: int = 10,
+    phonetic_mode: str = "ipa",
 ) -> list[Record]:
-    """``findNearestLanguages`` — every other language, ranked ascending on LDND.
-
-    Always the default `ipa` mode: the TypeScript takes no phonetic-mode
-    argument here, so neither route that reaches it can ask for another.
-    """
+    """``findNearestLanguages`` — every other language, ranked ascending on LDND."""
     results = [
-        calculate_pairwise_distance(lexicon, target, language)
+        calculate_pairwise_distance(lexicon, target, language, phonetic_mode)
         for language in all_languages
         if language["id"] != target["id"]
     ]

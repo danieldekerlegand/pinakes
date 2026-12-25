@@ -9,8 +9,9 @@ import {
   transformToNetworkData,
   transformToTimelineData,
   transformToMapData,
+  withFamilyless,
 } from '../lib/visualization/data-transformers';
-import type { LanguageFamilyWithChildren } from '@contracts/types';
+import type { Language, LanguageFamilyWithChildren } from '@contracts/types';
 
 // Lazy load visualization components for better performance
 const LanguageTreeView = lazy(() =>
@@ -77,9 +78,11 @@ function LanguageFamilyVisualizationContent({
   const timelineViewSvgRef = useRef<SVGSVGElement>(null);
 
   // Fetch language families data
-  const { data: familyTree, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
+  const { data: families, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
   });
+  const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  const familyTree = useMemo(() => families && withFamilyless(families, languages ?? []), [families, languages]);
 
   // Prefetch cultural lineages so data is ready when the Lineage tab is opened
   const queryClient = useQueryClient();
@@ -184,7 +187,7 @@ function LanguageFamilyVisualizationContent({
           </h2>
           <div className="flex items-center gap-3 text-xs text-gray-400">
             <span>{networkData.nodes.filter((n) => n.type === 'family').length} families</span>
-            <span>{networkData.nodes.filter((n) => n.type === 'language').length} languages in families</span>
+            <span>{networkData.nodes.filter((n) => n.type === 'language').length} languages</span>
             {timelineData.length > 0 && <span>{timelineData.length} with temporal data</span>}
             {mapData.length > 0 && <span>{mapData.length} with geographic data</span>}
             {state.selectedLanguageIds.size > 0 && (

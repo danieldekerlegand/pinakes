@@ -166,6 +166,11 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
     [data.nodes, getRadius],
   );
 
+  const bySize = useMemo(
+    () => data.nodes.filter(shouldShowLabel).sort((a, b) => getRadius(b) - getRadius(a)),
+    [data.nodes, shouldShowLabel, getRadius],
+  );
+
   // Canvas tick handler
   const canvasTick = useCallback(() => {
     if (!canvasRef.current || !useCanvas) return;
@@ -207,19 +212,30 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
       ctx.stroke();
     }
 
-    // Draw labels
-    ctx.fillStyle = labelColor;
-    ctx.textAlign = 'center';
-    for (const node of data.nodes) {
-      if (!shouldShowLabel(node)) continue;
-      const x = node.x ?? 0;
-      const y = node.y ?? 0;
-      ctx.font = getLabelFont(node);
-      ctx.fillText(labelText(node), x, y + getRadius(node) + 12);
-    }
-
     ctx.restore();
-  }, [data, width, height, useCanvas, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, shouldShowLabel, labelText, labelColor, getLabelFont]);
+
+    // Names stay one size on the screen, and the larger node keeps its own where two would meet.
+    ctx.fillStyle = labelColor;
+    ctx.strokeStyle = '#ffffffd9';
+    ctx.lineWidth = 3;
+    ctx.textAlign = 'center';
+    const taken = new Set<string>();
+    for (const node of bySize) {
+      const [x, top] = transform.apply([node.x ?? 0, (node.y ?? 0) + getRadius(node)]);
+      if (x < 0 || x > width || top < 0 || top > height) continue;
+      const text = labelText(node);
+      ctx.font = getLabelFont(node);
+      const half = ctx.measureText(text).width / 2 + 2;
+      const cells: string[] = [];
+      for (let cx = Math.floor((x - half) / 8); cx <= Math.floor((x + half) / 8); cx++) {
+        for (let cy = Math.floor((top + 2) / 8); cy <= Math.floor((top + 15) / 8); cy++) cells.push(`${cx},${cy}`);
+      }
+      if (cells.some((cell) => taken.has(cell))) continue;
+      cells.forEach((cell) => taken.add(cell));
+      ctx.strokeText(text, x, top + 12);
+      ctx.fillText(text, x, top + 12);
+    }
+  }, [data, bySize, width, height, useCanvas, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, labelText, labelColor, getLabelFont]);
 
   // SVG tick handler
   const svgTick = useCallback(() => {

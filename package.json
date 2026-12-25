@@ -26,6 +26,7 @@
     "gen:contracts": "tsx scripts/gen-contract-bindings.ts",
     "check:contracts": "tsx scripts/gen-contract-bindings.ts --check",
     "test": "vitest run --config web/vitest.config.ts",
+    "shots": "playwright test --config web/playwright.shots.config.ts && node scripts/shots-sheets.mjs",
     "test:e2e": "playwright test --config web/playwright.config.ts",
     "test:e2e:graph": "./scripts/e2e-graph.sh",
     "secret-scan": "tsx scripts/secret-scan.ts",
