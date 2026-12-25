@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T10:07:52+00:00",
+  "updated": "2026-12-25T10:24:43+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2352,10 +2352,10 @@
       "wave": 1,
       "id": "fix-etymology-direction",
       "title": "The etymology trace and text-analysis routes follow links from the older word to the newer and call the result its origin, so coffee and democracy come out English",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "found while rebuilding the text analyzer, 2026-12-25",
-      "note": "Done when: the trace and text-analysis routes walk from a word to what it came from (coffee to Arabic, mother to Old English), a test reads the real corpus, and the whole service suite is green.",
+      "note": "Passed twice in a row (9, 9) with the full gate green.",
       "rounds": [
         {
           "at": "2026-12-25T08:15:40+00:00",
@@ -2384,8 +2384,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "Done-when met; page and API agree on 2,493 of 2,494 words. Minors: an ancestor recorded under two relations shows twice; words with only cognates counted as traced by the API, not by the page."
+        },
+        {
+          "at": "2026-12-25T10:24:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Traced live and over 800 words; turning the table fails 10 tests."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T10:24:43+00:00"
     },
     {
       "wave": 4,
@@ -2423,6 +2431,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Done-when met. Minors: no test holds the wording; art records count against traits they cannot list."
+        },
+        {
+          "at": "2026-12-25T10:24:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Both leads hold; minors: the wording test is narrow."
         }
       ]
     },
@@ -2466,6 +2481,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Export right. Majors: the DBpedia influence writer still writes the old direction; authored types other than split-from do not survive the table's vocabulary."
+        },
+        {
+          "at": "2026-12-25T10:24:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every edge checked on the real corpus, all 21 authored types survive; minors: three readers do not know the canonical names."
         }
       ]
     },
@@ -2491,6 +2513,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Behaviour right. Major: the disclaimer's wording is not held by a test. Minor: art records count against music traits."
+        },
+        {
+          "at": "2026-12-25T10:24:43+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Removing categories changes nothing; minor: wording test is narrow, and few is said of a trait 7 of 20 share."
         }
       ]
     },
@@ -2528,7 +2557,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic, round 5 of ui-correlation-narrow",
-      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place always names a place, and an empty answer never claims more than the records show. Languages now keep their dates, civilizations the middle of their boundary."
+      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place always names a place, and an empty answer never claims more than the records show. Languages now keep their dates, civilizations the middle of their boundary.",
+      "rounds": [
+        {
+          "at": "2026-12-25T10:24:43+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 3,
+          "note": "East Asia matched inside Southeast Asia; a civilization with several boundaries stood at whichever came last; pairs that can never match still answer none."
+        }
+      ]
     }
   ],
   "loops": [

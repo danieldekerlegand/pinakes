@@ -66,6 +66,8 @@ const RELATIONSHIP_TYPES: Readonly<Record<string, string>> = {
   "split-from": "DESCENDS_FROM", "evolved-into": "DESCENDS_FROM", "gave-rise-to": "DESCENDS_FROM",
   "preceded-by": "DESCENDS_FROM", "associated-with": "DERIVED_FROM", "possibly-associated": "DERIVED_FROM",
   influenced: "INFLUENCED_BY", "derived-from": "DERIVED_FROM",
+  // What an edge authored in the app is called
+  "descended-from": "DESCENDS_FROM", "influenced-by": "INFLUENCED_BY",
 };
 
 export function buildLineageCoverage(lineageFile: string = LINEAGE_FILE): LineageCoverageReport {

@@ -15,6 +15,7 @@ and neither of these is a head start on it.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -311,7 +312,8 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
     `time_period_start` / `_end` is blank, and a boundary with no parseable
     `geometry` is not a boundary — the same precedence
     :mod:`pinakes.collab.citable` reproduces for citations. A civilization dated
-    in neither table has no dates. Its place is the middle of its boundary.
+    in neither table has no dates. Its place is the middle of its earliest
+    boundary: where it was before it grew.
     """
     parsed = tsv.read_tsv(lexicons, "civilizations.tsv")
     boundaries_parsed = tsv.read_tsv(lexicons, "civilization-boundaries.tsv")
@@ -320,7 +322,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
 
     starts: dict[str, int | None] = {}
     ends: dict[str, int | None] = {}
-    middles: dict[str, dict[str, float]] = {}
+    middles: dict[str, tuple[float, dict[str, float]]] = {}
     if boundaries_parsed is not None:
         header, rows = boundaries_parsed
         civ_index = tsv.required_index(header, "civilization_id")
@@ -337,7 +339,11 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
             starts[civilization_id] = tsv.nullable_int(row, start_index)
             ends[civilization_id] = tsv.nullable_int(row, end_index)
             if (middle := tsv.ring_centroid(geometry)) is not None:
-                middles[civilization_id] = middle
+                start = starts[civilization_id]
+                since = math.inf if start is None else start
+                known = middles.get(civilization_id)
+                if known is None or since < known[0]:
+                    middles[civilization_id] = (since, middle)
 
     header, rows = parsed
     id_index = tsv.required_index(header, "id")
@@ -362,7 +368,9 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
                     start if start is not None else starts.get(civilization_id)
                 ),
                 time_end=end if end is not None else ends.get(civilization_id),
-                coordinates=middles.get(civilization_id),
+                coordinates=(
+                    middles[civilization_id][1] if civilization_id in middles else None
+                ),
             )
         )
     return civilizations

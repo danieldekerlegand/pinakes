@@ -239,10 +239,13 @@ def _merge_provenance(*groups: Iterable[str]) -> list[str]:
 
 
 def rarity_words(carriers: int, members: int) -> str:
-    """How many records besides these list the rarest of what they share."""
+    """How many others of their kind list the rarest of what these share."""
     if carriers <= members:
         return "No other record here does"
-    return "Few other records here do"
+    others = carriers - members
+    if others == 1:
+        return "One other record here does too"
+    return f"{others} other records here do too"
 
 
 def _hypothesis(

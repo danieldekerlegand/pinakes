@@ -28,6 +28,7 @@ import datetime as _datetime
 import heapq
 import math
 import os
+import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -246,12 +247,55 @@ def compute_temporal_correlation(
             }
 
 
+#: The regions so broad that another region's name may end in theirs.
+_CONTINENTS = ("africa", "asia", "europe")
+
+
+def shared_region(a: str | None, b: str | None) -> tuple[str, bool] | None:
+    """The region both places are in, and whether it is only a continent.
+
+    A cell may name several ("Caucasus/Anatolia", "Veracruz, Mexico"). East Africa is
+    in Africa; East Asia is not in Southeast Asia, for all that its letters are.
+    """
+    theirs = [
+        [part.strip() for part in re.split(r"[;,/]", cell or "") if part.strip()]
+        for cell in (a, b)
+    ]
+    pairs = [(x, y) for x in theirs[0] for y in theirs[1]]
+    for x, y in pairs:
+        if x.lower() == y.lower():
+            return x, x.lower() in _CONTINENTS
+    for pair in pairs:
+        for broad, narrow in (pair, pair[::-1]):
+            continent = broad.lower()
+            if continent in _CONTINENTS and narrow.lower().endswith(f" {continent}"):
+                return broad, True
+    return None
+
+
+def can_be_compared(
+    relationship_type: str,
+    entities_a: Sequence[DomainEntity],
+    entities_b: Sequence[DomainEntity],
+) -> bool:
+    """Whether the two kinds record what the tie asks about, and in the same way."""
+    sides = (entities_a, entities_b)
+    if relationship_type == "temporal-correlation":
+        return all(any(e.time_start is not None for e in side) for side in sides)
+    if relationship_type == "geographic-overlap":
+        return all(any(e.coordinates for e in side) for side in sides) or all(
+            any(e.region for e in side) for side in sides
+        )
+    # A genetic lineage names language families, and every other kind languages
+    return len({e.domain == "haplogroup" for side in sides for e in side}) == 1
+
+
 def compute_geographic_overlap(
     entities_a: Sequence[DomainEntity],
     entities_b: Sequence[DomainEntity],
     names: Mapping[str, str] = _NO_NAMES,
 ) -> Iterator[dict[str, Any]]:
-    """Coordinate proximity (< 2000 km) and/or overlapping region names."""
+    """Coordinate proximity (< 2000 km) and/or a region both are recorded in."""
     for a in entities_a:
         for b in entities_b:
             if _same_entity(a, b):
@@ -266,12 +310,10 @@ def compute_geographic_overlap(
                     score = max(score, 1 - distance / 2000)
                     evidence.append(f"Geographic distance: {js_round(distance)} km")
 
-            if a.region and b.region:
-                region_a = a.region.lower()
-                region_b = b.region.lower()
-                if region_a == region_b or region_a in region_b or region_b in region_a:
-                    score = max(score, 0.5)
-                    evidence.append(f"Shared region: {a.region}")
+            if (region := shared_region(a.region, b.region)) is not None:
+                name, continent = region
+                score = max(score, 0.25 if continent else 0.5)
+                evidence.append(f"Shared region: {name}")
 
             # A language in common says nothing of where either one was
             if not evidence:
@@ -484,7 +526,12 @@ def query_correlation(
         now_year,
         tsv.language_names(lexicons),
     )
-    return rank_correlations(domain_a, domain_b, relationship_type, scored)
+    ranked = rank_correlations(domain_a, domain_b, relationship_type, scored)
+    return {
+        **ranked,
+        "comparable": bool(ranked["correlations"])
+        or can_be_compared(relationship_type, entities_a, entities_b),
+    }
 
 
 # ── The graph-backed path ────────────────────────────────────────────────────

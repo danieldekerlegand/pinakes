@@ -9,6 +9,7 @@ results. That is the guarantee the ``source`` field rests on.
 
 from __future__ import annotations
 
+import itertools
 import json
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,7 @@ from pinakes.analytics import correlation
 from pinakes.analytics.correlation import DomainEntity
 from pinakes.engine import graph as engine_graph
 from pinakes.engine.errors import EngineFailure, EngineUnavailable
+from pinakes.paths import LEXICONS_RELPATH, repo_root
 
 LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
 
@@ -671,3 +673,60 @@ def test_a_shared_language_alone_places_nothing_near_anything() -> None:
 
     a, b = record("a"), record("b")
     assert list(correlation.compute_geographic_overlap([a], [b])) == []
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "both"),
+    [
+        ("East Asia", "East Asia", ("East Asia", False)),
+        ("East Asia", "Southeast Asia", None),
+        ("East Africa", "Africa", ("Africa", True)),
+        ("Africa;Eurasia", "West Africa / Sahel", ("Africa", True)),
+        ("Veracruz, Mexico", "Puebla, Mexico", ("Mexico", False)),
+        ("Guinea", "Papua New Guinea", None),
+        (None, "Africa", None),
+        ("", "Africa", None),
+    ],
+)
+def test_a_region_is_shared_only_when_both_places_are_in_it(
+    a: str | None, b: str | None, both: tuple[str, bool] | None
+) -> None:
+    assert correlation.shared_region(a, b) == both
+    assert correlation.shared_region(b, a) == both
+
+
+def test_a_civilization_stands_where_it_first_was(tmp_path: Path) -> None:
+    (tmp_path / "civilizations.tsv").write_text(
+        "id\tname\nsafavid\tSafavid Empire\n", encoding="utf-8"
+    )
+    rows = [("late", 60, 1722), ("early", 48, 1501), ("later", 70, 1800)]
+    (tmp_path / "civilization-boundaries.tsv").write_text(
+        "id\tcivilization_id\tgeometry\ttime_period_start\n"
+        + "".join(
+            f"{name}\tsafavid\t"
+            f"{json.dumps({'type': 'Polygon', 'coordinates': [[[lng, 38]]]})}\t{year}\n"
+            for name, lng, year in rows
+        ),
+        encoding="utf-8",
+    )
+    [safavid] = correlation.load_domain("civilization", tmp_path)
+    assert safavid.coordinates == {"lat": 38, "lng": 48}
+
+
+def test_every_pair_in_the_corpus_is_answered_or_said_not_to_compare() -> None:
+    lexicons = repo_root() / LEXICONS_RELPATH
+    regions = {
+        (entity.domain, entity.id): entity.region or ""
+        for kind in correlation.DOMAIN_TYPES
+        for entity in correlation.load_domain(kind, lexicons)
+    }
+    for a, b in itertools.combinations(correlation.DOMAIN_TYPES, 2):
+        for tie in correlation.RELATIONSHIP_TYPES:
+            answer = correlation.query_correlation(a, b, tie, lexicons)
+            assert bool(answer["correlations"]) is answer["comparable"], (a, b, tie)
+            for match in answer["correlations"]:
+                ends = (match["entityA"], match["entityB"])
+                for line in match["evidence"]:
+                    if line.startswith("Shared region: "):
+                        name = line.removeprefix("Shared region: ")
+                        assert all(name in regions[e["domain"], e["id"]] for e in ends)

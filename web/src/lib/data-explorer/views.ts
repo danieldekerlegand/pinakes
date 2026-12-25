@@ -375,7 +375,7 @@ const mostCommonFirst = (values: string[]) =>
   Array.from(countBy(values, (v) => v)).sort((a, b) => b[1] - a[1]).map(([value]) => value);
 
 // Lineage records that say one thing descends from another; the rest record influence.
-const DESCENT = new Set(['split-from', 'evolved-into', 'gave-rise-to']);
+const DESCENT = new Set(['split-from', 'evolved-into', 'gave-rise-to', 'descended-from']);
 
 // ---------------------------------------------------------------------------
 // The views

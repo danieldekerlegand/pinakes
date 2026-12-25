@@ -647,5 +647,7 @@ def test_no_text_the_corpus_gives_rise_to_claims_an_ancestor() -> None:
     leads = hypothesis.generate_ancestor_hypotheses(anomaly.load_nodes(lexicons))
     assert leads
     texts = [hypothesis.DISCLAIMER, *(lead["hypothesis"] for lead in leads)]
-    assert not [text for text in texts if re.search("ancest|descent", text)]
+    assert not [text for text in texts if re.search(
+        "ancest|desc?ent|descend|common origin|shared origin", text, re.IGNORECASE
+    )]
     assert {lead["confidence"] for lead in leads} == {hypothesis.SINGLE_TRAIT_CEILING}

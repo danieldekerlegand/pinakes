@@ -159,7 +159,9 @@ def test_no_lead_from_the_corpus_rests_on_a_category_or_claims_an_ancestor() -> 
     found = answer["anomalies"]
     assert found
     texts = [answer["disclaimer"], *(lead["hypothesis"] for lead in found)]
-    assert not [text for text in texts if re.search("ancest|descent", text)]
+    assert not [text for text in texts if re.search(
+        "ancest|desc?ent|descend|common origin|shared origin", text, re.IGNORECASE
+    )]
     for lead in found:
         assert not {each["type"] for each in lead["sharedFeatures"]} & (
             anomaly.CLASSIFYING_FEATURES

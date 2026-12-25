@@ -21,7 +21,7 @@ const KINDS: Record<string, [string, string]> = {
 const TIES: Record<string, [string, string]> = {
   'co-occurrence': ['share languages', 'Each bar is the part of their languages that both have in common.'],
   'temporal-correlation': ['overlap in time', 'Each bar is how much of the longer span the two share, with a little more for each language in common.'],
-  'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. A region or a language in common adds to it.'],
+  'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. With only a region in common the bar is half full, and with only a continent a quarter. Languages in common add a little.'],
 };
 
 /** "Temporal overlap: 1337 years (235 to 1572)" as a reader would put it: "1,337 years (235 CE to 1572 CE)". */
@@ -45,7 +45,7 @@ function Choice({ label, value, options, onChange, className }: { className?: st
 export default function WhatGoesTogether() {
   const [asked, setAsked] = useState<Question>({ domainA: 'religion', domainB: 'music', relationshipType: 'co-occurrence' });
   const { data: suggested } = useQuery<{ queries: { id: string; name: string; request: Question }[] }>({ queryKey: ['/api/cross-domain/prebuilt-queries'] });
-  const { data, error, refetch } = useQuery<{ correlations: Match[]; summary: string }>({
+  const { data, error, refetch } = useQuery<{ correlations: Match[]; summary: string; comparable?: boolean }>({
     queryKey: ['correlate', asked],
     queryFn: async () => {
       const response = await fetch('/api/cross-domain/correlate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asked) });
@@ -65,7 +65,7 @@ export default function WhatGoesTogether() {
   const groups = useMemo(() => [...Map.groupBy(data?.correlations ?? [], ({ entityA }) => entityA.id).values()], [data]);
   const kinds = Object.entries(KINDS).map(([id, [name]]): [string, string] => [id, name]);
   const found = data?.correlations.length ?? 0;
-  const whole = Number(/^Showing the top \d+ of ([\d,]+)/.exec(data?.summary ?? '')?.[1].replace(/,/g, '') ?? found);
+  const whole = Number(/^Showing the top \d+ of (?:at least )?([\d,]+)/.exec(data?.summary ?? '')?.[1].replace(/,/g, '') ?? found);
   const [tie, meaning] = TIES[asked.relationshipType];
   const link = ({ id, domain, name }: Entity, className: string) => (
     <Link href={recordPath(KINDS[domain]?.[1] ?? domain, id)} className={`${className} underline-offset-4 hover:underline`}>{name}</Link>
@@ -102,7 +102,9 @@ export default function WhatGoesTogether() {
         ) : !data ? (
           <div className="h-80 animate-pulse rounded-lg bg-muted" role="status" aria-label="Looking for matches" />
         ) : found === 0 ? (
-          <p className="text-lg">Nothing on record shows that any {KINDS[asked.domainA][0]} and {KINDS[asked.domainB][0]} {tie}. Try another pair, or another tie between them.</p>
+          <p className="text-lg">{data.comparable === false
+            ? `The atlas cannot tell whether ${KINDS[asked.domainA][0]} and ${KINDS[asked.domainB][0]} ${tie}: the two are not recorded in the same way.`
+            : `Nothing on record shows that any ${KINDS[asked.domainA][0]} and ${KINDS[asked.domainB][0]} ${tie}.`} Try another pair, or another tie between them.</p>
         ) : (
           <>
             <h2 className="text-xl">

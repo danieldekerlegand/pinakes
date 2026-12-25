@@ -38,5 +38,5 @@ test("a pair with nothing in common says so", async ({ page }) => {
   await page.getByLabel("First kind").selectOption("civilization");
   await page.getByLabel("Second kind").selectOption("haplogroup");
   await page.getByLabel("What they share").selectOption("geographic-overlap");
-  await expect(page.getByText("Nothing on record shows that any civilizations and genetic lineages are near each other.")).toBeVisible();
+  await expect(page.getByText("The atlas cannot tell whether civilizations and genetic lineages are near each other: the two are not recorded in the same way.")).toBeVisible();
 });
