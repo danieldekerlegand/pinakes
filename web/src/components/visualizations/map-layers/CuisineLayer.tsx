@@ -78,13 +78,6 @@ export function CuisineLayer({
               color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
               weight: isSelected ? 3 : 2,
             }}
-            eventHandlers={{
-              click: () => {
-                if (onCuisineClick) {
-                  onCuisineClick(cuisine.id);
-                }
-              },
-            }}
           >
             <Popup>
               <div className="min-w-[220px] p-2">

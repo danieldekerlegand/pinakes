@@ -127,7 +127,7 @@ export function TimelineEventsSidebar({
   };
 
   return (
-    <div className="absolute top-4 right-[320px] z-[999] bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border w-[240px] max-h-[400px] overflow-hidden">
+    <div className="map-events hidden md:block bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border w-[240px] max-h-[400px] overflow-hidden">
       <div className="p-3 border-b bg-gray-50">
         <div className="text-sm font-semibold text-gray-900">{formatYear(currentYear)}</div>
         <div className="text-xs text-gray-500">{getEraLabel(currentYear)}</div>

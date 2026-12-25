@@ -7,7 +7,6 @@ import { formatYear, type ComparisonLayerType, type SplitScreenState } from '../
 import { CivilizationLayer } from './CivilizationLayer';
 import { LanguageRangeLayer } from './LanguageRangeLayer';
 import { MapLabelsLayer } from './MapLabelsLayer';
-import { SplitScreenComparison, SplitScreenToggle } from './SplitScreenComparison';
 import { SwipeDivider } from './SwipeDivider';
 
 const RIGHT_PANES = ['comparison-ranges', 'comparison', 'comparison-labels'];
@@ -85,67 +84,20 @@ function clipSides(map: LeafletMap, dividerPosition: number) {
   }
 }
 
-/**
- * The HTML overlay parts that render OUTSIDE of MapContainer.
- * Import and use this in the parent component.
- */
-export function MapComparisonOverlays({
-  isActive,
-  mode,
-  leftYear,
-  rightYear,
-  dividerPosition,
-  blinkInterval,
-  blinkShowingLeft,
-  emptyLeft,
-  emptyRight,
-  minYear,
-  maxYear,
-  onToggle,
-  onClose,
-  onModeChange,
-  onLeftYearChange,
-  onRightYearChange,
-  onDividerPositionChange,
-  onBlinkIntervalChange,
-  onSwapYears,
-  leftLayers,
-  rightLayers,
-  onToggleLeftLayer,
-  onToggleRightLayer,
-}: {
+/** What a comparison lays over the map: the divider, and why a side shows nothing. */
+export function MapComparisonOverlays({ isActive, mode, leftYear, rightYear, dividerPosition, blinkShowingLeft, emptyLeft, emptyRight, onDividerPositionChange }: {
   isActive: boolean;
   mode: 'swipe' | 'blink';
   leftYear: number;
   rightYear: number;
   dividerPosition: number;
-  blinkInterval: number;
   blinkShowingLeft: boolean;
-  /** Why a side shows nothing, if it does. */
   emptyLeft: string | null;
   emptyRight: string | null;
-  minYear: number;
-  maxYear: number;
-  onToggle: () => void;
-  onClose: () => void;
-  onModeChange: (mode: 'swipe' | 'blink') => void;
-  onLeftYearChange: (year: number) => void;
-  onRightYearChange: (year: number) => void;
   onDividerPositionChange: (position: number) => void;
-  onBlinkIntervalChange: (interval: number) => void;
-  onSwapYears: () => void;
-  leftLayers: Set<ComparisonLayerType>;
-  rightLayers: Set<ComparisonLayerType>;
-  onToggleLeftLayer: (layer: ComparisonLayerType) => void;
-  onToggleRightLayer: (layer: ComparisonLayerType) => void;
 }) {
   return (
     <>
-      {/* Toggle button */}
-      <div className="absolute top-20 left-4 z-[1000]">
-        <SplitScreenToggle isActive={isActive} onToggle={onToggle} />
-      </div>
-
       {/* Swipe divider */}
       {isActive && mode === 'swipe' && (
         <SwipeDivider
@@ -171,47 +123,15 @@ export function MapComparisonOverlays({
           </span>
         </div>
       ))}
-
-      {/* Blink mode indicator */}
-      {isActive && mode === 'blink' && (
-        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1001]">
-          <div
-            className={`px-4 py-2 rounded-full shadow-lg text-sm font-medium transition-colors ${
-              blinkShowingLeft
-                ? 'bg-blue-500 text-white'
-                : 'bg-orange-500 text-white'
-            }`}
-          >
-            {blinkShowingLeft
-              ? `Period A: ${formatYear(leftYear)}`
-              : `Period B: ${formatYear(rightYear)}`}
-          </div>
-        </div>
-      )}
-
-      {/* Control panel */}
-      <SplitScreenComparison
-        isOpen={isActive}
-        mode={mode}
-        leftYear={leftYear}
-        rightYear={rightYear}
-        minYear={minYear}
-        maxYear={maxYear}
-        dividerPosition={dividerPosition}
-        blinkInterval={blinkInterval}
-        blinkShowingLeft={blinkShowingLeft}
-        onClose={onClose}
-        onModeChange={onModeChange}
-        onLeftYearChange={onLeftYearChange}
-        onRightYearChange={onRightYearChange}
-        onDividerPositionChange={onDividerPositionChange}
-        onBlinkIntervalChange={onBlinkIntervalChange}
-        onSwapYears={onSwapYears}
-        leftLayers={leftLayers}
-        rightLayers={rightLayers}
-        onToggleLeftLayer={onToggleLeftLayer}
-        onToggleRightLayer={onToggleRightLayer}
-      />
     </>
+  );
+}
+
+/** Which of the two years a blinking map shows now. */
+export function BlinkIndicator({ leftYear, rightYear, showingLeft }: { leftYear: number; rightYear: number; showingLeft: boolean }) {
+  return (
+    <div className={`rounded-full px-4 py-2 text-sm font-medium text-white shadow-lg transition-colors ${showingLeft ? 'bg-blue-500' : 'bg-orange-500'}`}>
+      {showingLeft ? `Period A: ${formatYear(leftYear)}` : `Period B: ${formatYear(rightYear)}`}
+    </div>
   );
 }

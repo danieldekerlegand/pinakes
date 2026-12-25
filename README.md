@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**25 of 83 items done** — 17 todo · 19 in-progress · 6 review · 5 decision owed · 9 blocked · 2 parked · 25 done. *Updated 2026-12-24 23:10.*
+**27 of 83 items done** — 15 todo · 21 in-progress · 4 review · 5 decision owed · 9 blocked · 2 parked · 27 done. *Updated 2026-12-25 01:14.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="25 of 83 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="27 of 83 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -30,13 +30,13 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules
 
-**Recently done:** `fix-family-refs` (2026-12-24) · `fix-ingredient-provenance` (2026-12-24) · `fix-ai-review-undecided` (2026-12-24) · `fix-data-overview-coverage` (2026-12-24) · `fix-endangered-share` (2026-12-24)
+**Recently done:** `fix-ci-e2e` (2026-12-25) · `ci-full-gate` (2026-12-25) · `fix-family-refs` (2026-12-24) · `fix-ingredient-provenance` (2026-12-24) · `fix-ai-review-undecided` (2026-12-24)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
 | 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 6"> 1 / 6 |
-| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="17 of 37"> 17 / 37 |
+| 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="19 of 37"> 19 / 37 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="2 of 9"> 2 / 9 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="0 of 6"> 0 / 6 |
 | 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="0 of 13"> 0 / 13 |
@@ -59,7 +59,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
 | 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* · rounds 9 → 9 | done | fix | CI run 34664323780 |
 | 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 → 9 → 9 | done | fix | CI |
-| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Five rounds without two passes in a row (5, 9, 8, 9, 5). The last gap, a crash in the language contacts layer, was fixed in 084d2253 and the e2e workflow has been green since. Operator: accept as done?* · rounds 5 → 9 → 8 → 9 → 5 | review | fix | .github/workflows/e2e.yml |
+| 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Accepted by the operator on 2026-12-25.* · rounds 5 → 9 → 8 → 9 → 5 | done | fix | .github/workflows/e2e.yml |
 | 2 | `fix-ci-node24` | Move Actions off deprecated Node 20<br>*Done when: no workflow pins Node 20 or a Node-20 action, and runs carry no deprecation annotation.* · rounds 9 → 9 | done | fix | CI annotations |
 | 2 | `fix-gemini-overwrite` | Stop /api/scraping/{families,mythology} overwriting the corpus TSVs<br>*Done when: no route, module or button writes unreviewed model output into the corpus, both paths answer 501 retired and name the published-source commands, and the gate is green. Built; awaits critic rounds.* · rounds 6 → 8 → 9 → 8 → 9 → 9 | done | fix | routers/scraping.py |
 | 2 | `fix-empires-timeline-cols` | Repair 67 empires-timeline rows with language arrays in the licence column<br>*Done when: no lexicon holds a second table under the first, /api/empires-timeline and /api/map/empires-timeline both serve real rows, and the licence column holds licences only.* · rounds 7 → 9 → 9 → 9 | done | fix | corpus-tier-report.json |
@@ -69,14 +69,14 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 2 | `docs-truth` | ROADMAP 'nothing gates this file'; docs claim green while CI is red<br>*Five rounds used, none passing. All four majors and three minors of the last round are fixed; that has not been judged.* · rounds 5 → 7 → 6 → 6 → 5 | review | fix | ROADMAP.md |
 | 2 | `fix-map-sample-fallback` | Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing<br>*Five rounds used; the last one passed (9). Gap: a layer that is empty beside a full one says nothing.* · rounds 6 → 6 → 7 → 7 → 9 | review | fix | found by pinakes-main |
 | 2 | `fix-orphan-gitlinks` | sources/glottolog and sources/url-nlp are gitlinks with no .gitmodules entry; every CI job warns<br>*Done when: the repo tracks no gitlink without a .gitmodules entry, nothing reads the two paths as submodules, and CI runs without the warning* · rounds 9 → 9 | done | fix | found by pinakes-main |
-| 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate<br>*Five rounds used; the last one passed (9) with no findings. One more pass would close it.* · rounds 7 → 9 → 5 → 5 → 9 | review | fix | found by pinakes-main |
+| 2 | `ci-full-gate` | CI runs one vitest file and no service tests; run the whole gate<br>*Accepted by the operator on 2026-12-25.* · rounds 7 → 9 → 5 → 5 → 9 | done | fix | found by pinakes-main |
 | 2 | `fix-ingredient-origins` | /api/ingredient-origins is a 500: the loader asks for columns the TSV no longer has<br>*Two passes in a row.* · rounds 7 → 5 → 6 → 9 → 7 → 9 → 9 | done | fix | found by pinakes-main |
 | 2 | `fix-null-island` | Loaders turn missing coordinates into 0,0, so hundreds of records claim a spot in the Atlantic<br>*Two passes in a row.* · rounds 3 → 8 → 8 → 9 → 9 | done | fix | found by pinakes-main |
 | 2 | `fix-tsv-direct-writes` | Send accepted AI drafts and bulk imports through Wikibase, not straight into the TSVs<br>*Needs a running Wikibase to write to: waits on op-wikibase-ops (where it runs).* | blocked | fix | contributions/ai_review.py, dataset/bulk_import.py |
 | 2 | `fix-familyless-languages` | 213 languages with no family, Basque and Sumerian included, are missing from the whole site<br>*Two passes in a row.* · rounds 8 → 8 → 8 → 9 → 9 | done | fix | found by pinakes-main |
 | 2 | `fix-hand-drawn-ranges` | The default map shows 8 hand-drawn language boxes while 3,880 published Glottography ranges sit unused<br>*Done when: the default map opens on the published Glottography ranges with their source and licence, hand-drawn outlines are a separate layer that says they are approximate, and a browser test holds both.* · rounds 7 → 9 → 9 | done | fix | found by pinakes-main |
 | 2 | `fix-empire-identity` | Persian Empire and Achaemenid Empire are one empire under two ids, and founding phases have predecessor and successor swapped<br>*A corpus correction, so it must be a Wikibase edit: waits on op-wikibase-ops (where it runs).* | blocked | fix | found by pinakes-main |
-| 2 | `fix-language-refs` | About 850 language references in 20 files match no language, because they are names or macrolanguage codes; exact name and ISO matches would settle 386<br>*Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. Macrolanguage codes stay as written.* · rounds 5 → 6 → 7 → 6 | in-progress | fix | found by pinakes-main |
+| 2 | `fix-language-refs` | About 850 language references in 20 files match no language, because they are names or macrolanguage codes; exact name and ISO matches would settle 386<br>*Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. A code for a group of languages names the group and never one member.* · rounds 5 → 6 → 7 → 6 | in-progress | fix | found by pinakes-main |
 | 2 | `fix-correlate-memory` | Correlating languages with languages by geography compares every pair and exhausts the server's memory<br>*Done when: any pair of domains the page offers answers without memory growing with the number of pairs, a test bounds how much is read, and rankings are unchanged.* · rounds 9 → 9 | done | fix | critic of 1fac901a |
 | 2 | `fix-civilization-dates` | 81 civilizations with no recorded start are dated to 0 CE and drawn as bars to today<br>*Done when: an undated civilization is served and drawn as undated on the map, the timeline and in correlations, and a browser test holds the timeline.* · rounds 9 → 9 | done | fix | critic round 2026-12-24 |
 | 2 | `fix-enhanced-distance` | Comparing some language pairs (eus with sux, swa with jav) answers 500 because their tense-aspect-mood cells are not lists<br>*Done when: every pair and every nearest-language query with grammar data answers 200, and a live-corpus test holds it.* · rounds 9 → 9 | done | fix | critic round 2026-12-24 |
@@ -117,8 +117,8 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging | todo | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
 | 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs a script or fetches a font from another site, held by a browser test. Built: the terrain worker ships with the app.* | in-progress | fix | found by pinakes-main |
-| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide | todo | fix | found by pinakes-main |
-| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup | todo | fix | found by pinakes-main |
+| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide<br>*Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test.* | in-progress | fix | found by pinakes-main |
+| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup<br>*Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.* | in-progress | fix | found by pinakes-main |
 | 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family | todo | feature | found by pinakes-main |
 | 5 | `ui-correlation-narrow` | On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide | todo | fix | critic round 2026-12-24 |
 | 5 | `ui-timeline-labels` | Timeline and network: labels print over each other | todo | ui | browser survey |

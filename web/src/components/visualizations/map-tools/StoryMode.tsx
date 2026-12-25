@@ -260,7 +260,7 @@ export function StoryMode({ onNavigate, onTimeChange, onLayersChange, onClose }:
   }, []);
 
   return (
-    <div className="absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg border border-gray-200 p-4 w-80 max-h-[calc(100vh-6rem)] overflow-y-auto">
+    <div className="map-panel absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg border border-gray-200 p-4 w-80 max-h-[calc(100vh-6rem)] overflow-y-auto">
       {activeTour ? (
         <TourPlayer
           tour={activeTour}

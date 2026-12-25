@@ -80,11 +80,6 @@ export function ArchaeologicalSitesLayer({
               weight: isSelected ? 3 : 2,
             }}
             eventHandlers={{
-              click: () => {
-                if (onFeatureClick) {
-                  onFeatureClick(props.siteId);
-                }
-              },
               mouseover: function (this: Path) {
                 if (!isSelected) {
                   this.setStyle({

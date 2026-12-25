@@ -166,7 +166,6 @@ export function RoutesLayer({
                         : undefined,
                     }}
                     eventHandlers={{
-                      click: () => onFeatureClick?.(props.routeId),
                       mouseover: function (this: Path) {
                         if (!isSelected) this.setStyle({ weight: 5, opacity: opacity * 1.2 });
                       },

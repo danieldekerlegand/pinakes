@@ -311,7 +311,42 @@
   scroll-behavior: auto !important;
 }
 
-/* Below the map's own buttons, which otherwise cover "Zoom in". */
+/* Between the map's own controls, which otherwise cover "Zoom in". */
 .leaflet-top.leaflet-left {
-  top: 7.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Bars of map controls. Each control may place itself when it stands alone; in a bar it
+   takes its turn in the row, and the map under the gaps stays usable. */
+.map-controls {
+  position: absolute;
+  z-index: 1000;
+  display: flex;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.map-controls > *,
+.map-controls > * > *,
+.map-controls > * > .ml-auto > * {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+}
+/* An open panel needs the height the list of events took. */
+.map-panel ~ .map-events {
+  display: none;
+}
+
+/* On a phone an open panel lies over the other controls: there is no room beside them. */
+@media (max-width: 639px) {
+  .map-controls .map-panel {
+    position: absolute !important;
+    inset: 0 0 auto auto !important;
+  }
+}
+.map-controls > * > *,
+.map-controls > * > .ml-auto > *,
+.map-controls > [role] {
+  pointer-events: auto;
 }

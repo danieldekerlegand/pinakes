@@ -73,9 +73,6 @@ export function ArchitecturalStylesLayer({
               color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
               weight: isSelected ? 3 : 2,
             }}
-            eventHandlers={{
-              click: () => onStyleClick?.(style.id),
-            }}
           >
             <Popup>
               <div className="p-2 max-w-xs">

@@ -120,7 +120,8 @@ import { useMapBookmarks } from './hooks/useMapBookmarks';
 import type { MapViewState } from './hooks/useMapBookmarks';
 import { BookmarkPanel } from './map-layers/BookmarkPanel';
 import type { MapBookmark } from '../../lib/visualization/geospatial-types';
-import { MapComparison, MapComparisonOverlays } from './map-layers/MapComparisonController';
+import { MapComparison, BlinkIndicator, MapComparisonOverlays } from './map-layers/MapComparisonController';
+import { SplitScreenComparison, SplitScreenToggle } from './map-layers/SplitScreenComparison';
 import { DensityHeatmapLayer } from './map-layers/DensityHeatmapLayer';
 import type { DensityDataSources } from './map-layers/DensityHeatmapLayer';
 import { PageLayer } from '../ui/page-layer';
@@ -169,6 +170,19 @@ function MapFlyTo({ target }: { target: { center: [number, number]; zoom: number
       map.flyTo(target.center, target.zoom, { duration: 1.5 });
     }
   }, [map, target]);
+  return null;
+}
+
+/** The drawer tells all that a popup does, and would open on top of it. */
+function PopupsGiveWay({ drawerOpen }: { drawerOpen: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const close = () => { map.closePopup(); };
+    close();
+    map.on('popupopen', close);
+    return () => { map.off('popupopen', close); };
+  }, [map, drawerOpen]);
   return null;
 }
 
@@ -1226,6 +1240,7 @@ export function EnhancedLanguageMapView({
 
   const initialCenter: [number, number] = [20, 0];
 
+  const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
   const [drawnCount, setDrawnCount] = useState<number | null>(null);
 
   // Every layer that fetches: its id, then its state, as MapDataNotice reads it.
@@ -1318,6 +1333,7 @@ export function EnhancedLanguageMapView({
       >
         <DrawnCount onChange={setDrawnCount} />
         <MapSizeTracker />
+        <PopupsGiveWay drawerOpen={selectedFeatureData !== null} />
 
         {/* Performance: track viewport bounds and zoom for culling/LOD */}
         <MapPerformanceTracker
@@ -1339,7 +1355,7 @@ export function EnhancedLanguageMapView({
         <MapViewTracker onViewChange={handleViewChange} flyToTarget={flyToTarget} />
 
         {/* Geographic Search Bar */}
-        <MapSearchBar />
+        <MapSearchBar container={searchSlot} />
 
         {/* SVG pattern definitions for hatched/striped fills */}
         {territorialPatterns.length > 0 && (
@@ -1687,254 +1703,325 @@ export function EnhancedLanguageMapView({
         />
       </MapContainer>
 
-      {/* Measurement Panel */}
-      <MeasurementPanel measurement={measurementTool} />
-
-      {/* Image Georeferencing Panel */}
-      <ImageGeoreferencePanel
-        georef={georefTool}
-        mapCenter={initialCenter}
-        mapZoom={2}
-        extractionState={featureExtraction.state}
-        onExtractFeatures={() => {
-          const bounds = georefTool.georeferencedBounds || georefTool.state.bounds;
-          if (georefTool.state.imageUrl && bounds) {
-            featureExtraction.extractFeatures(georefTool.state.imageUrl, bounds);
-          }
-        }}
-        onToggleFeatureAccepted={featureExtraction.toggleAccepted}
-        onToggleFeatureVisible={featureExtraction.toggleVisible}
-        onRemoveFeature={featureExtraction.removeFeature}
-        onAcceptAllFeatures={featureExtraction.acceptAll}
-        onRejectAllFeatures={featureExtraction.rejectAll}
-        onConfirmFeatures={() => {
-          // Features are already displayed on the map; confirming is acknowledgment
-          // In the future this could save to TSV storage
-          featureExtraction.dismiss();
-        }}
-        onDismissFeatures={featureExtraction.dismiss}
-      />
-
-      {/* Map Comparison Overlays (toggle, divider, control panel) */}
+      {/* Map Comparison Overlays (divider, notices) */}
       <MapComparisonOverlays
         isActive={splitScreen.state.isActive}
         mode={splitScreen.state.mode}
         leftYear={splitScreen.state.leftYear}
         rightYear={splitScreen.state.rightYear}
         dividerPosition={splitScreen.state.dividerPosition}
-        blinkInterval={splitScreen.state.blinkInterval}
         blinkShowingLeft={splitScreen.state.blinkShowingLeft}
         emptyLeft={comparison && emptySide(comparison.leftLayers, comparison.leftYear)}
         emptyRight={comparison && emptySide(comparison.rightLayers, comparison.rightYear)}
-        minYear={timeState.minYear}
-        maxYear={timeState.maxYear}
-        onToggle={splitScreen.toggle}
-        onClose={splitScreen.deactivate}
-        onModeChange={splitScreen.setMode}
-        onLeftYearChange={splitScreen.setLeftYear}
-        onRightYearChange={splitScreen.setRightYear}
         onDividerPositionChange={splitScreen.setDividerPosition}
-        onBlinkIntervalChange={splitScreen.setBlinkInterval}
-        onSwapYears={splitScreen.swapYears}
-        leftLayers={splitScreen.state.leftLayers}
-        rightLayers={splitScreen.state.rightLayers}
-        onToggleLeftLayer={splitScreen.toggleLeftLayer}
-        onToggleRightLayer={splitScreen.toggleRightLayer}
       />
 
-      {/* Map Bookmarks & View Presets */}
-      <BookmarkPanel
-        builtInPresets={builtInPresets}
-        userBookmarks={userBookmarks}
-        onApplyBookmark={handleApplyBookmark}
-        onSaveBookmark={saveBookmark}
-        onDeleteBookmark={deleteBookmark}
-        onGetShareableURL={getShareableURL}
-        currentViewState={currentViewState}
-      />
-
-      {/* Layer Controls Panel */}
-      <LayerPanel
-        layerConfigs={layerState.layerConfigs}
-        activeLayers={layerState.activeLayers}
-        onToggleLayer={toggleLayer}
-        onOpacityChange={setLayerOpacity}
-        onShowAll={showAll}
-        onHideAll={hideAll}
-        onShowCategory={showCategory}
-        onHideCategory={hideCategory}
-        onApplyPreset={applyPreset}
-        activePresetId={activePresetId}
-        enabledLabelLayers={enabledLabelLayers}
-        onToggleLabelLayer={toggleLabelLayer}
-        blendMode={blendMode}
-        onBlendModeChange={setBlendMode}
-      />
-
-      {/* Territorial Fill Type Selector */}
-      {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges')) && (
-        <div className="absolute top-4 left-[280px] z-[1000] bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
-          <span className="font-medium text-gray-700 mr-1">Fill:</span>
-          {(['solid', 'gradient', 'hatched', 'striped'] as const).map((ft) => (
-            <button
-              key={ft}
-              onClick={() => setTerritorialFillType(ft)}
-              className={`px-2 py-1 rounded capitalize ${territorialFillType === ft ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
-            >
-              {ft}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Genetic-Linguistic Haplogroup Type Toggle */}
-      {isLayerVisible('genetic-linguistic-correlation') && (
-        <div className="absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
-          <span className="font-medium text-gray-700 mr-1">Filter:</span>
-          <button
-            onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === null ? null : null)}
-            className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            All
-          </button>
-          <button
-            onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === 'Y-chromosome' ? null : 'Y-chromosome')}
-            className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'Y-chromosome' ? 'bg-green-100 text-green-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            Y-DNA
-          </button>
-          <button
-            onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === 'mtDNA' ? null : 'mtDNA')}
-            className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'mtDNA' ? 'bg-purple-100 text-purple-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            mtDNA
-          </button>
-        </div>
-      )}
-
-      {/* Map Legend */}
-      <MapLegend
-        layerConfigs={layerState.layerConfigs}
-        activeLayers={layerState.activeLayers}
-      />
-
-      {/* Base Map Selector */}
-      <BaseMapSelector
-        currentBaseMapId={baseMapId}
-        availableMaps={availableMaps}
-        onSelect={setBaseMap}
-      />
-
-      {/* Timeline Events Sidebar */}
-      <TimelineEventsSidebar
-        currentYear={currentYear}
-        civilizations={filteredCivilizations}
-        routes={filteredRoutes}
-        archaeologicalSites={filteredArchaeologicalSites}
-        battles={allBattles}
-        isVisible={!comparison && (isPlaying || filteredCivilizations.length > 0 || allBattles.length > 0)}
-      />
-
-      {/* Story Mode Toggle */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setShowStoryMode((prev) => !prev)}
-        className="absolute bottom-4 right-[13.5rem] z-[1000] bg-white shadow-lg"
-        title="Historical Tours"
-      >
-        <BookOpen className="h-4 w-4" />
-      </Button>
-
-      {/* Story Mode Panel */}
-      {showStoryMode && (
-        <StoryMode
-          onNavigate={handleStoryNavigate}
-          onTimeChange={handleStoryTimeChange}
-          onLayersChange={handleStoryLayersChange}
-          onClose={() => setShowStoryMode(false)}
+      {/* Controls sit in flow and wrap, so none can cover another. */}
+      <div className="map-controls inset-x-4 top-4 !z-[1001] flex-wrap items-start justify-between">
+        <div className="flex min-w-[12rem] flex-1 flex-wrap items-start gap-2">
+        {/* Map Bookmarks & View Presets */}
+        <BookmarkPanel
+          builtInPresets={builtInPresets}
+          userBookmarks={userBookmarks}
+          onApplyBookmark={handleApplyBookmark}
+          onSaveBookmark={saveBookmark}
+          onDeleteBookmark={deleteBookmark}
+          onGetShareableURL={getShareableURL}
+          currentViewState={currentViewState}
         />
-      )}
 
-      {/* What-If Scenario Control + persistent speculative banner (US-001) */}
-      <WhatIfScenarioControl
-        scenarios={whatIfScenarios}
-        activeScenarioId={activeScenarioId}
-        onSelectScenario={handleSelectScenario}
-        onClear={handleClearScenario}
-      />
+        <SplitScreenToggle isActive={splitScreen.state.isActive} onToggle={splitScreen.toggle} />
 
-      {/* Alternative-Urheimat migration toggle (US-002) */}
-      <UrheimatHypothesisControl
-        hypotheses={allUrheimatHypotheses}
-        activeHypothesisId={activeHypothesisId}
-        onSelectHypothesis={handleSelectHypothesis}
-        onClear={handleClearHypothesis}
-      />
+        {/* Image Georeferencing Panel */}
+        <ImageGeoreferencePanel
+          georef={georefTool}
+          mapCenter={initialCenter}
+          mapZoom={2}
+          extractionState={featureExtraction.state}
+          onExtractFeatures={() => {
+            const bounds = georefTool.georeferencedBounds || georefTool.state.bounds;
+            if (georefTool.state.imageUrl && bounds) {
+              featureExtraction.extractFeatures(georefTool.state.imageUrl, bounds);
+            }
+          }}
+          onToggleFeatureAccepted={featureExtraction.toggleAccepted}
+          onToggleFeatureVisible={featureExtraction.toggleVisible}
+          onRemoveFeature={featureExtraction.removeFeature}
+          onAcceptAllFeatures={featureExtraction.acceptAll}
+          onRejectAllFeatures={featureExtraction.rejectAll}
+          onConfirmFeatures={() => {
+            // Features are already displayed on the map; confirming is acknowledgment
+            // In the future this could save to TSV storage
+            featureExtraction.dismiss();
+          }}
+          onDismissFeatures={featureExtraction.dismiss}
+        />
 
-      {/* Counterfactual trade-route overlays (US-003) */}
-      <CounterfactualTradeRoutesControl
-        routes={counterfactualRoutes}
-        activeRouteIds={activeCounterfactualIds}
-        onToggleRoute={handleToggleCounterfactual}
-        onSelectAll={handleSelectAllCounterfactual}
-        onClear={handleClearCounterfactual}
-      />
+        <div ref={setSearchSlot} className="w-80 max-w-full" />
 
-      {/* Export Map Image */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={exportMapImage}
-        disabled={isExportingImage}
-        className="absolute bottom-4 right-[10.5rem] z-[1000] bg-white shadow-lg"
-        title="Export map as PNG image"
-        aria-label="Export map as PNG image"
-      >
-        {isExportingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-      </Button>
+        {/* Territorial Fill Type Selector */}
+        {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges')) && (
+          <div className="bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-gray-700 mr-1">Fill:</span>
+            {(['solid', 'gradient', 'hatched', 'striped'] as const).map((ft) => (
+              <button
+                key={ft}
+                onClick={() => setTerritorialFillType(ft)}
+                className={`px-2 py-1 rounded capitalize ${territorialFillType === ft ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+              >
+                {ft}
+              </button>
+            ))}
+          </div>
+        )}
 
-      {/* High-Contrast Toggle */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={a11y.toggleHighContrast}
-        className="absolute bottom-4 right-[7.5rem] z-[1000] bg-white shadow-lg"
-        title={a11y.highContrast ? 'Disable high-contrast mode (H)' : 'Enable high-contrast mode (H)'}
-        aria-pressed={a11y.highContrast}
-        aria-label="Toggle high-contrast mode"
-      >
-        <Eye className={`h-4 w-4 ${a11y.highContrast ? 'text-yellow-600' : ''}`} />
-      </Button>
+        {/* Genetic-Linguistic Haplogroup Type Toggle */}
+        {isLayerVisible('genetic-linguistic-correlation') && (
+          <div className="bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-gray-700 mr-1">Filter:</span>
+            <button
+              onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === null ? null : null)}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+            >
+              All
+            </button>
+            <button
+              onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === 'Y-chromosome' ? null : 'Y-chromosome')}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'Y-chromosome' ? 'bg-green-100 text-green-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+            >
+              Y-DNA
+            </button>
+            <button
+              onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === 'mtDNA' ? null : 'mtDNA')}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'mtDNA' ? 'bg-purple-100 text-purple-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+            >
+              mtDNA
+            </button>
+          </div>
+        )}
 
-      {/* Keyboard Help Toggle */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={a11y.toggleKeyboardHelp}
-        className="absolute bottom-4 right-[4.5rem] z-[1000] bg-white shadow-lg"
-        title="Keyboard shortcuts (?)"
-        aria-label="Show keyboard shortcuts"
-      >
-        <Keyboard className="h-4 w-4" />
-      </Button>
-
-      {/* Feature-navigation focus indicator (visible + SR status) */}
-      {featureNav.navActive && (
-        <div
-          className="absolute top-4 left-1/2 -translate-x-1/2 z-[1001] bg-blue-600 text-white text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none"
-          role="status"
-        >
-          <span className="font-medium">Feature nav</span>
-          <span className="opacity-90">
-            {focusedNavFeature
-              ? `${focusedNavFeature.name}`
-              : navigableFeatures.length === 0
-                ? 'no features'
-                : 'use arrow keys'}
-          </span>
+        {/* Feature-navigation focus indicator (visible + SR status) */}
+        {featureNav.navActive && (
+          <div
+            className="bg-blue-600 text-white text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none"
+            role="status"
+          >
+            <span className="font-medium">Feature nav</span>
+            <span className="opacity-90">
+              {focusedNavFeature
+                ? `${focusedNavFeature.name}`
+                : navigableFeatures.length === 0
+                  ? 'no features'
+                  : 'use arrow keys'}
+            </span>
+          </div>
+        )}
         </div>
-      )}
+        <div className="flex max-w-full flex-col items-end gap-2">
+        {/* Layer Controls Panel */}
+        <LayerPanel
+          layerConfigs={layerState.layerConfigs}
+          activeLayers={layerState.activeLayers}
+          onToggleLayer={toggleLayer}
+          onOpacityChange={setLayerOpacity}
+          onShowAll={showAll}
+          onHideAll={hideAll}
+          onShowCategory={showCategory}
+          onHideCategory={hideCategory}
+          onApplyPreset={applyPreset}
+          activePresetId={activePresetId}
+          enabledLabelLayers={enabledLabelLayers}
+          onToggleLabelLayer={toggleLabelLayer}
+          blendMode={blendMode}
+          onBlendModeChange={setBlendMode}
+        />
+
+        {/* Story Mode Panel */}
+        {showStoryMode && (
+          <StoryMode
+            onNavigate={handleStoryNavigate}
+            onTimeChange={handleStoryTimeChange}
+            onLayersChange={handleStoryLayersChange}
+            onClose={() => setShowStoryMode(false)}
+          />
+        )}
+
+        <SplitScreenComparison
+          isOpen={splitScreen.state.isActive}
+          mode={splitScreen.state.mode}
+          leftYear={splitScreen.state.leftYear}
+          rightYear={splitScreen.state.rightYear}
+          dividerPosition={splitScreen.state.dividerPosition}
+          blinkInterval={splitScreen.state.blinkInterval}
+          blinkShowingLeft={splitScreen.state.blinkShowingLeft}
+          minYear={timeState.minYear}
+          maxYear={timeState.maxYear}
+          onClose={splitScreen.deactivate}
+          onModeChange={splitScreen.setMode}
+          onLeftYearChange={splitScreen.setLeftYear}
+          onRightYearChange={splitScreen.setRightYear}
+          onDividerPositionChange={splitScreen.setDividerPosition}
+          onBlinkIntervalChange={splitScreen.setBlinkInterval}
+          onSwapYears={splitScreen.swapYears}
+          leftLayers={splitScreen.state.leftLayers}
+          rightLayers={splitScreen.state.rightLayers}
+          onToggleLeftLayer={splitScreen.toggleLeftLayer}
+          onToggleRightLayer={splitScreen.toggleRightLayer}
+        />
+
+        {/* Timeline Events Sidebar */}
+        <TimelineEventsSidebar
+          currentYear={currentYear}
+          civilizations={filteredCivilizations}
+          routes={filteredRoutes}
+          archaeologicalSites={filteredArchaeologicalSites}
+          battles={allBattles}
+          isVisible={!comparison && (isPlaying || filteredCivilizations.length > 0 || allBattles.length > 0)}
+        />
+        </div>
+      </div>
+
+      <div className="map-controls inset-x-4 bottom-5 flex-col items-center">
+        {isLoadingAnyLayer && (
+          <div
+            role="status"
+            className="flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+          >
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Loading map data...
+          </div>
+        )}
+        <MapDataNotice layers={layerQueries} drawn={comparison ? null : drawnCount} year={displayYear} />
+        {splitScreen.state.isActive && splitScreen.state.mode === 'blink' && (
+          <BlinkIndicator leftYear={splitScreen.state.leftYear} rightYear={splitScreen.state.rightYear} showingLeft={splitScreen.state.blinkShowingLeft} />
+        )}
+
+        {/* Time Slider: a comparison has two years and its own controls for them */}
+        {!comparison && <TimeSlider
+          currentYear={currentYear}
+          minYear={timeState.minYear}
+          maxYear={timeState.maxYear}
+          isPlaying={isPlaying}
+          playbackSpeed={timeState.playbackSpeed}
+          stepSize={timeState.stepSize}
+          narrationPoints={DEFAULT_NARRATION_POINTS}
+          activeNarration={activeNarration}
+          onYearChange={setCurrentYear}
+          onPlayPause={toggle}
+          onStepForward={stepForward}
+          onStepBackward={stepBackward}
+          onSpeedChange={setPlaybackSpeed}
+          onStepSizeChange={setStepSize}
+          onJumpToStart={jumpToStart}
+          onJumpToEnd={jumpToEnd}
+          onDismissNarration={dismissNarration}
+        />}
+
+        <div className="flex w-full flex-wrap items-end gap-2">
+        {/* Base Map Selector */}
+        <BaseMapSelector
+          currentBaseMapId={baseMapId}
+          availableMaps={availableMaps}
+          onSelect={setBaseMap}
+        />
+
+        {/* Map Legend */}
+        <MapLegend
+          layerConfigs={layerState.layerConfigs}
+          activeLayers={layerState.activeLayers}
+        />
+
+        {/* Measurement Panel */}
+        <MeasurementPanel measurement={measurementTool} />
+
+        {/* What-If Scenario Control + persistent speculative banner (US-001) */}
+        <WhatIfScenarioControl
+          scenarios={whatIfScenarios}
+          activeScenarioId={activeScenarioId}
+          onSelectScenario={handleSelectScenario}
+          onClear={handleClearScenario}
+        />
+
+        {/* Alternative-Urheimat migration toggle (US-002) */}
+        <UrheimatHypothesisControl
+          hypotheses={allUrheimatHypotheses}
+          activeHypothesisId={activeHypothesisId}
+          onSelectHypothesis={handleSelectHypothesis}
+          onClear={handleClearHypothesis}
+        />
+
+        {/* Counterfactual trade-route overlays (US-003) */}
+        <CounterfactualTradeRoutesControl
+          routes={counterfactualRoutes}
+          activeRouteIds={activeCounterfactualIds}
+          onToggleRoute={handleToggleCounterfactual}
+          onSelectAll={handleSelectAllCounterfactual}
+          onClear={handleClearCounterfactual}
+        />
+          <div className="ml-auto flex gap-2">
+        {/* Story Mode Toggle */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowStoryMode((prev) => !prev)}
+          className="bg-white shadow-lg"
+          title="Historical Tours"
+        >
+          <BookOpen className="h-4 w-4" />
+        </Button>
+
+        {/* Export Map Image */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={exportMapImage}
+          disabled={isExportingImage}
+          className="bg-white shadow-lg"
+          title="Export map as PNG image"
+          aria-label="Export map as PNG image"
+        >
+          {isExportingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+        </Button>
+
+        {/* High-Contrast Toggle */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={a11y.toggleHighContrast}
+          className="bg-white shadow-lg"
+          title={a11y.highContrast ? 'Disable high-contrast mode (H)' : 'Enable high-contrast mode (H)'}
+          aria-pressed={a11y.highContrast}
+          aria-label="Toggle high-contrast mode"
+        >
+          <Eye className={`h-4 w-4 ${a11y.highContrast ? 'text-yellow-600' : ''}`} />
+        </Button>
+
+        {/* Keyboard Help Toggle */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={a11y.toggleKeyboardHelp}
+          className="bg-white shadow-lg"
+          title="Keyboard shortcuts (?)"
+          aria-label="Show keyboard shortcuts"
+        >
+          <Keyboard className="h-4 w-4" />
+        </Button>
+
+        {/* Fullscreen Toggle */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={toggleFullscreen}
+          className="bg-white shadow-lg"
+          title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        >
+          {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </Button>
+          </div>
+        </div>
+      </div>
 
       {/* Keyboard Shortcuts Help Dialog */}
       {a11y.showKeyboardHelp && (
@@ -1971,57 +2058,6 @@ export function EnhancedLanguageMapView({
           >
             Close
           </Button>
-        </div>
-      )}
-
-      {/* Fullscreen Toggle */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={toggleFullscreen}
-        className="absolute bottom-4 right-4 z-[1000] bg-white shadow-lg"
-        title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-        aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-      >
-        {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-      </Button>
-
-      {/* Time Slider: a comparison has two years and its own controls for them */}
-      {!comparison && <TimeSlider
-        currentYear={currentYear}
-        minYear={timeState.minYear}
-        maxYear={timeState.maxYear}
-        isPlaying={isPlaying}
-        playbackSpeed={timeState.playbackSpeed}
-        stepSize={timeState.stepSize}
-        narrationPoints={DEFAULT_NARRATION_POINTS}
-        activeNarration={activeNarration}
-        onYearChange={setCurrentYear}
-        onPlayPause={toggle}
-        onStepForward={stepForward}
-        onStepBackward={stepBackward}
-        onSpeedChange={setPlaybackSpeed}
-        onStepSizeChange={setStepSize}
-        onJumpToStart={jumpToStart}
-        onJumpToEnd={jumpToEnd}
-        onDismissNarration={dismissNarration}
-      />}
-
-      {isLoadingAnyLayer && (
-        <div
-          role="status"
-          className="absolute bottom-24 left-1/2 z-[1001] flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-        >
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Loading map data...
-        </div>
-      )}
-      <MapDataNotice layers={layerQueries} drawn={comparison ? null : drawnCount} year={displayYear} />
-
-      {/* Loading indicator for time changes */}
-      {isPlaying && (
-        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1001] bg-blue-500 text-white px-4 py-2 rounded-full shadow-lg text-sm font-medium">
-          Playing: {currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}
         </div>
       )}
 

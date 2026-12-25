@@ -63,3 +63,41 @@ for (const [type, layer, endpoint] of PANELS) {
     expect(errors).toEqual([]);
   });
 }
+
+test("a route opens its popup, and its details in place of the popup", async ({ page }) => {
+  await page.goto("/?view=map&layers=routes&year=1000");
+  const line = page.locator(".leaflet-overlay-pane path.leaflet-interactive").first();
+  await expect(line).toBeAttached({ timeout: 30_000 });
+  await page.waitForTimeout(1_000); // the layers settle
+  const at = await page.locator(".leaflet-overlay-pane path.leaflet-interactive").evaluateAll((lines) => {
+    for (const el of lines as SVGPathElement[]) {
+      const { x, y } = el.getPointAtLength(el.getTotalLength() / 2).matrixTransform(el.getScreenCTM()!);
+      if (document.elementFromPoint(x, y) === el) return { x, y };
+    }
+  });
+  await page.mouse.click(at!.x, at!.y);
+  const popup = page.locator(".leaflet-popup");
+  await expect(popup).toContainText("Route Type:");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await popup.getByRole("button", { name: "View Details" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(popup).toHaveCount(0);
+});
+
+for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
+  test(`no map control covers another at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?view=map&layers=civilizations,routes&year=1000");
+    await expect(page.locator(".leaflet-overlay-pane path").first()).toBeAttached({ timeout: 30_000 });
+    if (width < 640) await page.getByRole("button", { name: "Hide sidebar" }).click();
+    const covered = () => page.locator(".map-controls, .leaflet-control-zoom").evaluateAll((bars) =>
+      bars.flatMap((bar) => [...bar.querySelectorAll<HTMLElement>("button, input, a")]).filter((el) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        const top = document.elementFromPoint(x + w / 2, y + h / 2);
+        return w > 0 && !(top && (el.contains(top) || top.contains(el)));
+      }).map((el) => el.title || el.textContent || el.tagName));
+    await expect.poll(covered).toEqual([]);
+    await page.getByRole("button", { name: /1000 CE/ }).click();
+    await expect.poll(covered).toEqual([]);
+  });
+}

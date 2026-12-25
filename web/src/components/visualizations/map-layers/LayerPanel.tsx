@@ -133,8 +133,8 @@ export function LayerPanel({
   }
 
   return (
-    <div className="absolute top-4 right-4 z-[1000] w-72">
-      <Card className="bg-white shadow-lg">
+    <div className="map-panel absolute top-4 right-4 z-[1000] w-72">
+      <Card className="max-h-[calc(100dvh-16.5rem)] overflow-y-auto bg-white shadow-lg">
         <div className="p-3">
           {/* Header */}
           <div className="flex items-center justify-between mb-3">

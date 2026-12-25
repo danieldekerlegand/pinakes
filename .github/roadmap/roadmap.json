@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-24T23:10:18+00:00",
+  "updated": "2026-12-25T01:14:51+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -206,10 +206,10 @@
       "wave": 2,
       "id": "fix-ci-e2e",
       "title": "e2e workflow installs uv/Python so the server boots",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": ".github/workflows/e2e.yml",
-      "note": "Five rounds without two passes in a row (5, 9, 8, 9, 5). The last gap, a crash in the language contacts layer, was fixed in 084d2253 and the e2e workflow has been green since. Operator: accept as done?",
+      "note": "Accepted by the operator on 2026-12-25.",
       "rounds": [
         {
           "at": "2026-12-24T09:37:05+00:00",
@@ -246,7 +246,8 @@
           "majors": 0,
           "note": "Red on 1fac901a: the language contacts layer crashed the map when two languages shared a point."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:12:14+00:00"
     },
     {
       "wave": 2,
@@ -903,10 +904,10 @@
       "wave": 2,
       "id": "ci-full-gate",
       "title": "CI runs one vitest file and no service tests; run the whole gate",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Five rounds used; the last one passed (9) with no findings. One more pass would close it.",
+      "note": "Accepted by the operator on 2026-12-25.",
       "rounds": [
         {
           "at": "2026-12-24T18:51:44+00:00",
@@ -943,7 +944,8 @@
           "majors": 0,
           "note": "Every local check has a CI step except the koine mirror."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T01:12:14+00:00"
     },
     {
       "wave": 5,
@@ -958,17 +960,19 @@
       "wave": 5,
       "id": "fix-map-overlaps",
       "title": "Map controls overlap each other at 1440 wide",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test."
     },
     {
       "wave": 5,
       "id": "fix-route-drawer-over-popup",
       "title": "Clicking a route opens a drawer on top of its own popup",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found by pinakes-main"
+      "source": "found by pinakes-main",
+      "note": "Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes."
     },
     {
       "wave": 2,
@@ -1237,7 +1241,7 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. Macrolanguage codes stay as written.",
+      "note": "Done when: every loader the service serves resolves a language named by ISO code or exact English name to its record, only when one language can be meant, and a test on the live corpus holds it. A code for a group of languages names the group and never one member.",
       "rounds": [
         {
           "at": "2026-12-24T20:57:17+00:00",

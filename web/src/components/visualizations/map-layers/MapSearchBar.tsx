@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useMap } from 'react-leaflet';
 import { Search, X, MapPin, Landmark, Swords, Globe, Loader2 } from 'lucide-react';
 import { useMapSearch } from '../hooks/useMapSearch';
@@ -17,7 +18,7 @@ function PlaceInfoCard({ place, onClose }: { place: PlaceResult; onClose: () => 
   const Icon = cfg.icon;
 
   return (
-    <div className="absolute top-16 left-1/2 -translate-x-1/2 z-[1002] bg-white rounded-lg shadow-lg border border-gray-200 p-3 max-w-xs w-72">
+    <div className="mt-1 bg-white rounded-lg shadow-lg border border-gray-200 p-3 ">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Icon className={`h-4 w-4 flex-shrink-0 ${cfg.color}`} />
@@ -109,7 +110,7 @@ function MapSearchBarInner() {
   return (
     <div
       ref={containerRef}
-      className="absolute top-4 left-1/2 -translate-x-1/2 z-[1001] w-80"
+      className="relative"
       onMouseDown={stopPropagation}
       onDoubleClick={stopPropagation}
       onWheel={stopPropagation}
@@ -142,7 +143,7 @@ function MapSearchBarInner() {
 
       {/* Autocomplete dropdown */}
       {isOpen && suggestions.length > 0 && (
-        <ul className="mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+        <ul className="absolute inset-x-0 z-10 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
           {suggestions.map((place) => {
             const cfg = CATEGORY_CONFIG[place.category];
             const Icon = cfg.icon;
@@ -180,6 +181,7 @@ function MapSearchBarInner() {
   );
 }
 
-export function MapSearchBar() {
-  return <MapSearchBarInner />;
+/** Drawn among the map's other controls, though it needs the map it is a child of. */
+export function MapSearchBar({ container }: { container: HTMLElement | null }) {
+  return container && createPortal(<MapSearchBarInner />, container);
 }

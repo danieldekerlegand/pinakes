@@ -73,13 +73,6 @@ export function DanceTraditionLayer({
               color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
               weight: isSelected ? 3 : 2,
             }}
-            eventHandlers={{
-              click: () => {
-                if (onTraditionClick) {
-                  onTraditionClick(tradition.id);
-                }
-              },
-            }}
           >
             <Popup>
               <div className="min-w-[240px] p-2">
