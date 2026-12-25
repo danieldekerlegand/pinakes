@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T01:43:41+00:00",
+  "updated": "2026-12-25T02:01:13+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -653,6 +653,13 @@
           "blockers": 1,
           "majors": 1,
           "note": "Overlapping searches share one connection and fail or answer wrongly; a misspelt hyphenated name finds nothing."
+        },
+        {
+          "at": "2026-12-25T02:01:13+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "A misspelt hyphenated name often finds nothing (Porto-Indo-European, Austro-Asiatic)."
         }
       ]
     },
@@ -744,10 +751,10 @@
     {
       "id": "ui-design-system",
       "title": "One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
-      "note": "1,489 hard-coded gray/white classes; 41 of 220 files respect dark mode.",
+      "note": "Done when: colours, type and spacing come from one set of tokens (web/src/index.css) that both themes define; no page names a grey or a dark variant of its own (web/src/tokens.test.ts); every text token is AA on every ground; every route follows the reader's theme (e2e/theme.spec.ts); headings in Source Serif 4 and text in Source Sans 3, both self-hosted; one header style; full gate and browser suite green; blind judges give every screen at least 9 with no blocker or major.",
       "target": 9,
       "wave": 5
     },
@@ -795,7 +802,16 @@
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Done when: one command photographs every route and dashboard view with real data at 1440x900, 1100x720 and 390x844, light and dark, from any build; a test fails when a route is missing from its list; contact sheets of today's app are committed as the before."
+      "note": "Done when: one command photographs every route and dashboard view with real data at 1440x900, 1100x720 and 390x844, light and dark, from any build; a test fails when a route is missing from its list; contact sheets of today's app are committed as the before.",
+      "rounds": [
+        {
+          "at": "2026-12-25T02:01:13+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "explore, explorer-timeline, word-etymology and ai-review pictures show no data; the discover view is missing."
+        }
+      ]
     },
     {
       "id": "ui-atlas-wow",
@@ -818,7 +834,7 @@
       "wave": 6,
       "id": "living-dataset",
       "title": "Scheduled ingestion and the annual DOI release",
-      "status": "in-progress",
+      "status": "done",
       "category": "feature",
       "source": "ROADMAP Ongoing",
       "rounds": [
@@ -835,9 +851,17 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 58 files recomputed and matched."
+        },
+        {
+          "at": "2026-12-25T02:01:13+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 59 files recomputed from raw rows and matched. Second pass in a row."
         }
       ],
-      "note": "Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released."
+      "note": "Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released.",
+      "doneAt": "2026-12-25T02:01:13+00:00"
     },
     {
       "wave": 6,
@@ -1815,6 +1839,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Years are not checked, so 500 BC is written and served as 500 CE."
+        },
+        {
+          "at": "2026-12-25T02:01:13+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The contributions review queue approves an AI draft without writing it."
         }
       ]
     },
@@ -1875,6 +1906,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "The matrix and the pair view give one pair two vocabulary distances."
+        },
+        {
+          "at": "2026-12-25T02:01:13+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Combined has two values for one pair; old results stay under a newly chosen encoding."
         }
       ]
     },
