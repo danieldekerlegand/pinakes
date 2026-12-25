@@ -17,6 +17,8 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-react';
+import { canvasColors, useTheme } from '@/hooks/use-theme';
+import { useLandLayers } from '@/hooks/use-land-layers';
 import { Button } from '../ui/button';
 import { useMapLayers } from './hooks/useMapLayers';
 import { pointsIn, useLanguagePoints } from './hooks/useLanguagePoints';
@@ -30,9 +32,7 @@ import { boundsOverlap, featureBounds } from '../../lib/visualization/map-perfor
 import { escapeHtml } from '../../lib/culture-profile-report';
 import { MapDataNotice, type LayerQuery } from './MapDataNotice';
 import {
-  ARCHAEOLOGICAL_CULTURE_PALETTE,
-  CIVILIZATION_PALETTE,
-  paletteColor,
+  idColor,
   CORE_PALETTE,
   ROUTE_TYPE_COLORS,
 } from '../../lib/visualization/color-theme';
@@ -85,16 +85,25 @@ const INITIAL_VIEW_STATE: ViewState = {
 const STREETS = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
 
 /** Pictures only: CARTO's own style would fetch its lettering and icons as well. */
-const rasterStyle = (tiles: string) => ({
+const rasterStyle = (tiles: string, ground: string) => ({
   version: 8 as const,
   sources: { base: { type: 'raster' as const, tiles: [tiles], tileSize: 256 } },
   layers: [
-    { id: 'ground', type: 'background' as const, paint: { 'background-color': '#e8edf0' } },
+    { id: 'ground', type: 'background' as const, paint: { 'background-color': ground } },
     { id: 'base', type: 'raster' as const, source: 'base' },
   ],
 });
-const BASEMAP_STYLE = rasterStyle('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png');
-const TERRAIN_BASEMAP_STYLE = rasterStyle(STREETS);
+const plainTiles = (dark: boolean) => `https://basemaps.cartocdn.com/${dark ? 'dark' : 'light'}_all/{z}/{x}/{y}.png`;
+
+/** The relief is drawn over everything below it, so without its pictures it would be a blank grey sheet. */
+const reachable = (tiles: string) =>
+  new Promise<boolean>((resolve) => {
+    const picture = new Image();
+    picture.crossOrigin = 'anonymous';
+    picture.onload = () => resolve(true);
+    picture.onerror = () => resolve(false);
+    picture.src = tiles.replace(/\{\w\}/g, '0');
+  });
 
 const MAX_EXTRUSION_HEIGHT = 500000; // meters
 
@@ -110,11 +119,11 @@ function hexToRgba(hex: string, alpha = 255): [number, number, number, number] {
 }
 
 function getLanguageFamilyColor(familyId: string): [number, number, number, number] {
-  return hexToRgba(paletteColor(familyId, CORE_PALETTE), 180);
+  return hexToRgba(idColor(familyId), 180);
 }
 
 function getCivilizationColor(civId: string): [number, number, number, number] {
-  return hexToRgba(paletteColor(civId, CIVILIZATION_PALETTE), 160);
+  return hexToRgba(idColor(civId), 160);
 }
 
 function getRouteColor(routeType: string): [number, number, number, number] {
@@ -161,7 +170,15 @@ export function TopographicMapView({
   selectedFeatureId,
 }: TopographicMapViewProps) {
   const [viewState, setViewState] = useState<ViewState>(INITIAL_VIEW_STATE);
-  const [showTerrain, setShowTerrain] = useState(true);
+  const [terrainWanted, setShowTerrain] = useState(true);
+  const { data: hasPictures } = useQuery({ queryKey: ['map-pictures'], queryFn: () => reachable(STREETS), staleTime: Infinity });
+  const showTerrain = terrainWanted && hasPictures === true;
+  const theme = useTheme();
+  const land = useLandLayers();
+  const mapStyle = useMemo(
+    () => rasterStyle(showTerrain ? STREETS : plainTiles(theme.includes('dark')), canvasColors()('var(--map-water)')),
+    [showTerrain, theme],
+  );
   const [extrusionMetric, setExtrusionMetric] = useState<ExtrusionMetric>('population');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [hoveredFeatureId, setHoveredFeatureId] = useState<string | null>(null);
@@ -495,7 +512,7 @@ export function TopographicMapView({
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const color = paletteColor(f.properties.cultureId || f.properties.name || '', ARCHAEOLOGICAL_CULTURE_PALETTE);
+            const color = idColor(f.properties.cultureId || f.properties.name || '');
             return hexToRgba(color, Math.round(160 * opacity));
           },
           getPointRadius: 7,
@@ -710,12 +727,12 @@ export function TopographicMapView({
         viewState={viewState}
         onViewStateChange={({ viewState: vs }: any) => setViewState(vs)}
         controller={true}
-        layers={deckLayers}
+        layers={hasPictures === false ? [...land, ...deckLayers] : deckLayers}
         getTooltip={getTooltip}
         style={{ position: 'absolute', top: '0', left: '0', right: '0', bottom: '0' }}
       >
         <MapLibreMap
-          mapStyle={showTerrain ? TERRAIN_BASEMAP_STYLE : BASEMAP_STYLE}
+          mapStyle={mapStyle}
           attributionControl={false}
         />
       </DeckGL>
@@ -798,6 +815,7 @@ export function TopographicMapView({
             <input
               type="checkbox"
               checked={showTerrain}
+              disabled={!hasPictures}
               onChange={(e) => setShowTerrain(e.target.checked)}
               className="rounded"
             />

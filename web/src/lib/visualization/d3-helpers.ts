@@ -1,13 +1,12 @@
 import * as d3 from 'd3';
 import type { NetworkNode } from './types';
 import {
-  CORE_PALETTE,
+  idColor, NO_FAMILY,
   LEVEL_BG_COLORS,
   LEVEL_BORDER_COLORS,
   STATUS_COLORS,
   INTERACTION_COLORS,
   hexToRgba,
-  hashIndex,
 } from './color-theme';
 
 /**
@@ -30,11 +29,10 @@ export function formatNumber(num: number | null | undefined): string {
 
 /**
  * Get color for a specific language family
- * Uses a consistent color scale based on family ID
+ * by its id, so that it is the same in every view. Languages without a family share a grey.
  */
 export function getFamilyColor(familyId: string, opacity: number = 1): string {
-  const index = hashIndex(familyId, CORE_PALETTE.length);
-  const hex = CORE_PALETTE[index];
+  const hex = familyId && familyId !== NO_FAMILY ? idColor(familyId) : INTERACTION_COLORS.defaultFallback;
   if (opacity < 1) {
     return hexToRgba(hex, opacity);
   }

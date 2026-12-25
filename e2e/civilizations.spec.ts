@@ -34,7 +34,7 @@ async function openCivilizationsExplorer(page: Page) {
   await page.goto("/?panel=explore&ds=civilizations&viz=explorer");
   // The dataset resolved once a non-zero item count renders (client → Express →
   // TSV path worked end to end).
-  await expect(page.getByText(/\d+ items/)).toBeVisible();
+  await expect(page.getByText(/\d+ records/)).toBeVisible();
 }
 
 test.describe("expanded civilizations render in the running app", () => {
@@ -74,7 +74,7 @@ test.describe("expanded civilizations render in the running app", () => {
     // Narrow to the acquired civ via the dataset search box so it's on screen
     // regardless of default sort order.
     await page.getByPlaceholder(/^Search civilizations…$/).fill(ACQUIRED_CIV);
-    await expect(page.getByText("1 items")).toBeVisible();
+    await expect(page.getByText("1 record")).toBeVisible();
     await expect(page.getByText(ACQUIRED_CIV, { exact: true })).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/explorer-civilizations.png` });
   });
@@ -118,7 +118,7 @@ test.describe("expanded civilizations render in the running app", () => {
     await page
       .getByPlaceholder(/^Search civilizations…$/)
       .fill("zzz-no-such-civilization");
-    await expect(page.getByText("0 items")).toBeVisible();
+    await expect(page.getByText("0 records")).toBeVisible();
     // The Table visualization renders its empty affordance (present in the DOM)
     // rather than erroring — the search box stays usable, no crash.
     await expect(page.getByText(/no rows to render/i)).toBeAttached();

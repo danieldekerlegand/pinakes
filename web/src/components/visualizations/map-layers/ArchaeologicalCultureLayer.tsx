@@ -1,10 +1,10 @@
-import { paletteColor } from '@/lib/visualization/color-theme';
+import { idColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import { CircleMarker, type PathOptions, type Path } from 'leaflet';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { ArchaeologicalCultureFeature } from '../../../lib/visualization/geospatial-types';
-import { ARCHAEOLOGICAL_CULTURE_PALETTE, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
 import {
   type TerritorialFillType,
@@ -22,7 +22,7 @@ interface ArchaeologicalCultureLayerProps {
   fillType?: TerritorialFillType;
 }
 
-const getCultureColor = (cultureId: string) => paletteColor(cultureId, ARCHAEOLOGICAL_CULTURE_PALETTE);
+const getCultureColor = (cultureId: string) => idColor(cultureId);
 
 export function ArchaeologicalCultureLayer({
   features,

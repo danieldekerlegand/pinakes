@@ -39,7 +39,7 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
   }
 
   return (
-    <MapPopover open={isOpen} onOpenChange={setIsOpen} stays title="Legend" button={<><Info className="h-4 w-4 mr-2" />Legend</>}>
+    <MapPopover open={isOpen} onOpenChange={setIsOpen} title="Legend" button={<><Info className="h-4 w-4 mr-2" />Legend</>}>
           <div className="space-y-3 p-1">
             {visibleLayers.map((layer) => (
               <div key={layer.id} className="space-y-1">

@@ -127,6 +127,19 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await inWindow("Historical Tours");
     await expect(page.locator(".map-panel")).toHaveCount(1);
     await expect.poll(covered).toEqual([]);
+    await page.locator(".map-panel").getByRole("button", { name: /close/i }).first().click();
+    // Folded, open, and giving way to the layers
+    const compare = page.getByRole("button", { name: "Toggle split-screen time comparison" });
+    await compare.click();
+    await expect.poll(covered).toEqual([]);
+    const options = page.getByRole("button", { name: "Comparison options" });
+    if (await options.getAttribute("aria-expanded") === "false") await options.click();
+    await inWindow("Map Comparison");
+    await expect.poll(covered).toEqual([]);
+    await options.click();
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    await inWindow("Map Layers");
+    await expect.poll(covered).toEqual([]);
   });
 }
 

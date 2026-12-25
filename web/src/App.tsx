@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,7 +17,7 @@ import SharedQuizResultPage from "@/pages/shared-quiz-result";
 import ScraperDashboard from "@/pages/scraper-dashboard";
 import DataExplorer from "@/pages/data-explorer";
 import CivilizationTimeline from "@/pages/civilization-timeline";
-import MesopotamiaShowcasePage from "@/pages/mesopotamia-showcase";
+import MesopotamiaPage from "@/pages/mesopotamia";
 import CultureProfileReportPage from "@/pages/culture-profile-report";
 import EntityPage from "@/pages/entity";
 // Advanced/experimental graph research console — intentionally NOT linked from the
@@ -32,14 +33,31 @@ import EndangeredLanguagesPage from "@/pages/endangered-languages";
 import LivingDatasetPage from "@/pages/living-dataset";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 
+/** The atlas has a bar of its own, and an embed sits in someone else's page. */
+const BARE = new Set(["/", "/embed"]);
+
 function Router() {
+  const [path] = useLocation();
+  return (
+    <VisualizationProvider key={path}>
+      {BARE.has(path) ? <Pages /> : (
+        <>
+          <SiteHeader />
+          <main id="page" className="min-h-[calc(100dvh-3.0625rem)] bg-background text-foreground"><Pages /></main>
+        </>
+      )}
+    </VisualizationProvider>
+  );
+}
+
+function Pages() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/explore" component={DataExplorer} />
       <Route path="/embed" component={EmbedPage} />
-      <Route path="/text-analyzer" component={TextAnalyzer} />
-      <Route path="/word-etymology" component={WordEtymology} />
+      <Route path="/text-analyzer"><TextAnalyzer /></Route>
+      <Route path="/word-etymology"><WordEtymology /></Route>
       <Route path="/stories" component={StoriesPage} />
       <Route path="/stories/:id" component={StoriesPage} />
       <Route path="/quiz" component={QuizPage} />
@@ -47,7 +65,7 @@ function Router() {
       <Route path="/shared/quiz/:token" component={SharedQuizResultPage} />
       <Route path="/scraper" component={ScraperDashboard} />
       <Route path="/civilization-timeline" component={CivilizationTimeline} />
-      <Route path="/mesopotamia" component={MesopotamiaShowcasePage} />
+      <Route path="/mesopotamia" component={MesopotamiaPage} />
       <Route path="/culture-profile/:id/report" component={CultureProfileReportPage} />
       {/* Canonical, citable per-entity URLs (US-009) — one permanent route for every
           major entity type; resolves via /api/entity/:domain/:id, 404s gracefully. */}
@@ -91,11 +109,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <TooltipProvider>
-          <VisualizationProvider>
-            <Toaster />
-            <OfflineIndicator />
-            <Router />
-          </VisualizationProvider>
+          <Toaster />
+          <OfflineIndicator />
+          <Router />
         </TooltipProvider>
       </I18nProvider>
     </QueryClientProvider>

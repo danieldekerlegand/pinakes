@@ -44,7 +44,7 @@ const ALL_RECOMMENDATIONS: Record<ViewMode, Omit<Recommendation, "reason">> = {
   timeline: { view: "timeline", label: "Timeline", icon: <Clock className={ICON_CLASS} /> },
   map: { view: "map", label: "Map", icon: <Map className={ICON_CLASS} /> },
   "map-3d": { view: "map-3d", label: "3D Map", icon: <Mountain className={ICON_CLASS} /> },
-  explorer: { view: "explorer", label: "Explorer", icon: <Combine className={ICON_CLASS} /> },
+  explorer: { view: "explorer", label: "Connections", icon: <Combine className={ICON_CLASS} /> },
   lineage: { view: "lineage", label: "Lineage", icon: <GitBranch className={ICON_CLASS} /> },
   contribute: { view: "contribute", label: "Contribute", icon: <BarChart3 className={ICON_CLASS} /> },
 };

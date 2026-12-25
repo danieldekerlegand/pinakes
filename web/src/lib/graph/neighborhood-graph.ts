@@ -12,7 +12,7 @@
  * following the existing transform-test convention (see
  * `musical-tradition-explorer.test.ts`).
  */
-import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
+import { CORE_PALETTE, idColor } from '@/lib/visualization/color-theme';
 import type {
   NetworkGraphNode,
   NetworkGraphEdge,
@@ -80,7 +80,7 @@ export function primaryLabel(node: GraphNodePayload): string {
 
 /** Deterministic colour for a label, so the graph and its legend agree. */
 export function labelColor(label: string): string {
-  return paletteColor(label, CORE_PALETTE);
+  return idColor(label);
 }
 
 // ── Projections into the NetworkGraph renderer ───────────────────────────────

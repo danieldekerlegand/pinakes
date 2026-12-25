@@ -10,12 +10,10 @@ import {
   ChevronDown,
   PanelLeftClose,
   PanelLeft,
-  Landmark,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useToast } from "@/hooks/use-toast";
 import { parseShareableState, useShareableState } from "@/hooks/useShareableState";
 import { useVisualization } from "@/contexts/VisualizationContext";
 import { useDarkMode } from "@/hooks/use-dark-mode";
@@ -30,9 +28,9 @@ import PhonologyPanel from "@/components/phonology-panel";
 import GrammarPanel from "@/components/grammar-panel";
 import WritingSystemsPanel from "@/components/writing-systems-panel";
 import VerbParadigmsPanel from "@/components/verb-paradigms-panel";
-import CorrelationExplorerPanel from "@/components/correlation-explorer-panel";
+import WhatGoesTogether from "@/components/what-goes-together";
 import DataOverview from "@/pages/data-overview";
-import MesopotamiaCityStatesShowcase from "@/components/mesopotamia-city-states-showcase";
+import MesopotamiaPage from "@/pages/mesopotamia";
 import CultureDiscoveryFeed from "@/components/culture-discovery-feed";
 import CultureProfilePanel from "@/components/culture-profile-panel";
 import {
@@ -45,16 +43,13 @@ import { ADAPTERS, getVisualization } from "@/lib/visualization/adapters/registr
 import { compatibleAdapters } from "@/lib/visualization/adapters/compatibility";
 import GlobalSearchDialog from "@/components/global-search-dialog";
 import RealTimeProgress from "@/components/real-time-progress";
+import { recordPath } from "@/lib/record";
 import ScrapingStatusBar, { pollJobs } from "@/components/scraping-status-bar";
 import TextAnalyzer from "@/pages/text-analyzer";
 import WordEtymology from "@/pages/word-etymology";
 import type { ScrapingJob } from "@contracts/types";
 import type { ViewMode } from "@/lib/visualization/types";
 
-/** The kinds of record that `/entity/:domain/:id` can show. */
-const ENTITY_PAGES = new Set([
-  "language-family", "civilization", "archaeological-site", "religion", "cuisine", "trade-good", "writing-system", "battle",
-]);
 /** The views that the status and region filters act on. */
 const FILTERED_VIEWS = new Set<ViewMode>(["tree", "network", "timeline"]);
 
@@ -97,7 +92,6 @@ export default function Dashboard() {
     });
   }, []);
 
-  const { toast } = useToast();
   const { state: vizState, updateFilters, setView } = useVisualization();
   const { darkMode, toggleDarkMode } = useDarkMode();
   const { t } = useI18n();
@@ -174,13 +168,8 @@ export default function Dashboard() {
       setSelectedLanguageId(id);
     } else if (entityType === "word") {
       handleNavigateToEtymology(name, "");
-    } else if (ENTITY_PAGES.has(entityType)) {
-      navigate(`/entity/${entityType}/${encodeURIComponent(id)}`);
-    } else if (entityType === "art-tradition") {
-      setExploreInitialAdapterId("art-traditions");
-      setActiveSection("explore");
     } else {
-      toast({ title: name, description: `There is no page for this ${entityType.replace(/-/g, " ")} yet.` });
+      navigate(recordPath(entityType, id));
     }
   };
 
@@ -190,6 +179,7 @@ export default function Dashboard() {
     refetchInterval: pollJobs,
   });
 
+  const ofDataset = !activeSection && FILTERED_VIEWS.has(vizState.currentView);
   const activeJobs = scrapingJobs.filter(job => job.status === 'running' || job.status === 'pending');
 
   return (
@@ -259,23 +249,11 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* Filter Bar */}
-      <div className="bg-card border-b border-border flex-shrink-0 z-40">
+      {/* Dataset and filters, for the views that heed them */}
+      {ofDataset && <div className="bg-card border-b border-border flex-shrink-0 z-40">
         <div className="flex items-center gap-3 h-9 px-4 text-sm overflow-x-auto whitespace-nowrap [&>*]:flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveSection((prev) => (prev === 'discover' ? null : 'discover'))}
-            className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs transition-colors ${activeSection === 'discover' ? 'bg-primary/10 text-primary' : 'hover:bg-accent text-foreground'}`}
-            data-testid="button-discover-cultures"
-            aria-pressed={activeSection === 'discover'}
-          >
-            <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Discover Cultures</span>
-          </button>
-          <div className="h-3 w-px bg-muted" aria-hidden="true" />
-
           {/* Dataset selector — filtered to adapters compatible with the current view */}
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground flex-shrink-0">Data</span>
+          <span className="text-xs text-muted-foreground">Data</span>
           <Select
             value={topLevelAdapterId}
             onValueChange={(value) => setTopLevelAdapterId(value)}
@@ -292,7 +270,7 @@ export default function Dashboard() {
             </SelectContent>
           </Select>
 
-          {topLevelAdapterId === "language-families" && FILTERED_VIEWS.has(vizState.currentView) && !activeSection && (
+          {topLevelAdapterId === "language-families" && (
             <>
           <div className="h-3 w-px bg-muted" aria-hidden="true" />
           <Filter className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
@@ -395,7 +373,7 @@ export default function Dashboard() {
             </>
           )}
         </div>
-      </div>
+      </div>}
 
       {/* Main layout: sidebar + content */}
       <div className="relative flex-1 flex min-h-0">
@@ -441,9 +419,9 @@ export default function Dashboard() {
             ) : activeSection === 'verbs' ? (
               <VerbParadigmsPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
             ) : activeSection === 'correlation' ? (
-              <CorrelationExplorerPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><WhatGoesTogether /></div>
             ) : activeSection === 'mesopotamia' ? (
-              <MesopotamiaCityStatesShowcase isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><MesopotamiaPage /></div>
             ) : activeSection === 'explore' ? (
               <UnifiedExplorer initialAdapterId={exploreInitialAdapterId} />
             ) : activeSection === 'data-overview' ? (
@@ -453,7 +431,7 @@ export default function Dashboard() {
                 onSelectCulture={handleSelectCulture}
                 recentlyViewedIds={recentlyViewedCultures}
               />
-            ) : topLevelAdapterId === 'language-families' ? (
+            ) : !ofDataset || topLevelAdapterId === 'language-families' ? (
               <LanguageFamilyVisualization
                 selectedLanguageId={selectedLanguageId}
                 onLanguageSelect={setSelectedLanguageId}

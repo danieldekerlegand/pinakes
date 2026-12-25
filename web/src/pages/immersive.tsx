@@ -16,10 +16,10 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { rgb, useLandLayers } from "@/hooks/use-land-layers";
 import { DeckGL } from "@deck.gl/react";
 import { MapView, _GlobeView as GlobeView, FlyToInterpolator } from "@deck.gl/core";
-import { PathLayer, ScatterplotLayer, ColumnLayer, BitmapLayer } from "@deck.gl/layers";
-import { TileLayer } from "@deck.gl/geo-layers";
+import { PathLayer, ScatterplotLayer, ColumnLayer } from "@deck.gl/layers";
 import { ScenegraphLayer } from "@deck.gl/mesh-layers";
 import { Box, Globe, Landmark, Map as MapIcon, Info, Pause, Play, Headset } from "lucide-react";
 
@@ -238,27 +238,10 @@ export default function ImmersivePage() {
     });
   }, [playing, mode, frameIndex, flyThrough]);
 
+  const land = useLandLayers(mode !== "flat");
+
   // --- Layers ---------------------------------------------------------------
   const layers = useMemo(() => {
-    const base = new TileLayer({
-      id: "basemap",
-      data: "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      minZoom: 0,
-      maxZoom: 12,
-      tileSize: 256,
-      renderSubLayers: (props) => {
-        const { boundingBox } = props.tile as unknown as {
-          boundingBox: [[number, number], [number, number]];
-        };
-        const [[west, south], [east, north]] = boundingBox;
-        return new BitmapLayer(props, {
-          data: undefined,
-          image: props.data,
-          bounds: [west, south, east, north],
-        });
-      },
-    });
-
     if (mode === "museum") {
       const modelArtifacts = artifacts.filter((a) => a.hasModel && a.coordinates);
       const placeholderArtifacts = artifacts.filter((a) => !a.hasModel && a.coordinates);
@@ -280,7 +263,7 @@ export default function ImmersivePage() {
           }),
       );
       return [
-        base,
+        ...land,
         // Placeholder pedestals for artifacts without a public-domain 3D model.
         new ColumnLayer<MuseumArtifact>({
           id: "artifact-pedestals",
@@ -292,7 +275,7 @@ export default function ImmersivePage() {
           elevationScale: 1,
           getPosition: (d) => [d.coordinates!.lng, d.coordinates!.lat],
           getElevation: (d) => (d.id === selectedArtifact ? 500_000 : 250_000),
-          getFillColor: (d) => (d.id === selectedArtifact ? [124, 58, 237, 230] : [148, 163, 184, 200]),
+          getFillColor: (d) => (d.id === selectedArtifact ? rgb("var(--highlight)", 240) : rgb("var(--primary)", 200)),
           onClick: (info) => info.object && setSelectedArtifact(info.object.id),
           updateTriggers: { getElevation: selectedArtifact, getFillColor: selectedArtifact },
         }),
@@ -302,14 +285,14 @@ export default function ImmersivePage() {
 
     // flat + globe: migration routes + civilization markers.
     return [
-      base,
+      ...land,
       new PathLayer<{ name: string; path: [number, number][] }>({
         id: "migration-routes",
         data: routePaths,
         widthUnits: "pixels",
         getWidth: 2.5,
         getPath: (d) => d.path,
-        getColor: [124, 58, 237, 200],
+        getColor: rgb("var(--primary)", 190),
         pickable: true,
         capRounded: true,
         jointRounded: true,
@@ -321,11 +304,11 @@ export default function ImmersivePage() {
         getRadius: 4,
         radiusMinPixels: 2,
         getPosition: (d) => d.position,
-        getFillColor: [37, 99, 235, 200],
+        getFillColor: rgb("var(--highlight)", 230),
         pickable: true,
       }),
     ];
-  }, [mode, artifacts, routePaths, civPoints, selectedArtifact]);
+  }, [mode, artifacts, routePaths, civPoints, selectedArtifact, land]);
 
   const deckView = mode === "flat" ? new MapView({ repeat: true }) : new GlobeView();
 
@@ -426,7 +409,7 @@ export default function ImmersivePage() {
       {/* Scene */}
       <Card>
         <CardContent className="p-0">
-          <div className="relative h-[520px] w-full overflow-hidden rounded-md bg-[#0b1220]">
+          <div className="relative h-[520px] w-full overflow-hidden rounded-md bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
             <DeckGL
               views={deckView}
               viewState={mode === "globe" && playing ? (viewState as never) : undefined}
@@ -441,7 +424,7 @@ export default function ImmersivePage() {
               }
             />
             {loading && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-white/70">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
                 Loading scene…
               </div>
             )}

@@ -1,0 +1,611 @@
+"""Everything the corpus says about one record, for its own page.
+
+Every lexicon row carries the same kinds of cell: text, years, lists, a place, the ids
+of other records, and where it all came from. So one reading serves every kind of
+record, and a new column shows up without a change here. The ids are followed in both
+directions: a record also lists the ones that name it.
+
+Nothing is filled in. A cell with no value is left out, an id that no record has is
+given as the text it is, and a record with no source says so by having none.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+from collections import defaultdict
+from collections.abc import Iterator
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from pinakes.analytics.quality import license_tier_of
+from pinakes.analytics.tsv import cell, read_tsv
+from pinakes.lexicons.entity import ENTITY_DOMAINS, stable_entity_id
+
+Row = dict[str, str]
+
+
+@dataclass(frozen=True, slots=True)
+class Kind:
+    label: str
+    plural: str
+    file: str
+    name: str = "name"
+
+
+KINDS: dict[str, Kind] = {
+    "language": Kind("Language", "Languages", "languages.tsv"),
+    "language-family": Kind("Language family", "Language families", "families.tsv"),
+    "civilization": Kind("Civilization", "Civilizations", "civilizations.tsv"),
+    "culture-profile": Kind("Culture", "Cultures", "culture-profiles.tsv"),
+    "archaeological-culture": Kind(
+        "Archaeological culture",
+        "Archaeological cultures",
+        "archaeological-cultures.tsv",
+    ),
+    "archaeological-site": Kind(
+        "Archaeological site", "Archaeological sites", "archaeological-sites.tsv"
+    ),
+    "settlement": Kind("Settlement", "Settlements", "settlements.tsv"),
+    "deity": Kind("Deity", "Deities", "deities.tsv"),
+    "religion": Kind("Religion", "Religions", "religions.tsv"),
+    "myth-motif": Kind("Myth motif", "Myth motifs", "myth-motifs.tsv"),
+    "cuisine": Kind("Cuisine", "Cuisines", "cuisines.tsv"),
+    "cuisine-item": Kind("Dish", "Dishes", "cuisine-items.tsv"),
+    "cooking-technique": Kind(
+        "Cooking technique", "Cooking techniques", "cooking-techniques.tsv"
+    ),
+    "foodway-event": Kind("Foodway", "Foodways", "foodway-events.tsv"),
+    "trade-good": Kind("Trade good", "Trade goods", "trade-goods.tsv"),
+    "trade-route": Kind("Trade route", "Trade routes", "trade-routes.tsv"),
+    "migration-route": Kind("Migration", "Migrations", "migration-routes.tsv"),
+    "writing-system": Kind("Writing system", "Writing systems", "writing-systems.tsv"),
+    "literary-tradition": Kind(
+        "Literary tradition", "Literary traditions", "literary-traditions.tsv"
+    ),
+    "literary-work": Kind(
+        "Literary work", "Literary works", "literary-works.tsv", "title"
+    ),
+    "music-tradition": Kind(
+        "Music tradition", "Music traditions", "music-traditions.tsv"
+    ),
+    "musical-instrument": Kind(
+        "Musical instrument", "Musical instruments", "musical-instruments.tsv"
+    ),
+    "dance-tradition": Kind(
+        "Dance tradition", "Dance traditions", "dance-traditions.tsv"
+    ),
+    "art-tradition": Kind("Art tradition", "Art traditions", "art-traditions.tsv"),
+    "architectural-style": Kind(
+        "Architectural style", "Architectural styles", "architectural-styles.tsv"
+    ),
+    "kinship-system": Kind(
+        "Kinship system", "Kinship systems", "kinship-systems.tsv", "system_type"
+    ),
+    "innovation": Kind("Innovation", "Innovations", "innovations.tsv"),
+    "haplogroup": Kind("Haplogroup", "Haplogroups", "haplogroups.tsv"),
+    "battle": Kind("Battle", "Battles", "battles.tsv"),
+    "urheimat-hypothesis": Kind(
+        "Homeland hypothesis",
+        "Homeland hypotheses",
+        "urheimat-hypotheses.tsv",
+        "hypothesis_name",
+    ),
+}
+
+#: The columns whose cells are ids of another kind of record.
+REFERENCES: dict[str, str] = {
+    "language_id": "language",
+    "language_ids": "language",
+    "associated_language_ids": "language",
+    "associated_languages": "language",
+    "parent_language_id": "language",
+    "family_id": "language-family",
+    "language_family_id": "language-family",
+    "associated_language_family_ids": "language-family",
+    "civilization_id": "civilization",
+    "associated_civilization_ids": "civilization",
+    "associated_civilizations": "civilization",
+    "culture_id": "archaeological-culture",
+    "associated_culture_ids": "archaeological-culture",
+    "archaeological_culture_id": "archaeological-culture",
+    "predecessor_culture_ids": "archaeological-culture",
+    "successor_culture_ids": "archaeological-culture",
+    "culture_profile_ids": "culture-profile",
+    "notable_settlements": "settlement",
+    "associated_religion_ids": "religion",
+    "syncretism_links": "deity",
+    "associated_deity_ids": "deity",
+    "deity_pantheon": "deity",
+    "cuisine_id": "cuisine",
+    "associated_cuisine_id": "cuisine",
+    "trade_routes": "trade-route",
+    "traded_goods": "trade-good",
+    "associated_route_id": "migration-route",
+    "writing_system": "writing-system",
+    "writing_systems": "writing-system",
+    "parent_system_id": "writing-system",
+    "associated_writing_system_ids": "writing-system",
+    "tradition_id": "literary-tradition",
+    "associated_literary_tradition_ids": "literary-tradition",
+    "associated_tradition_ids": "music-tradition",
+    "related_traditions": "music-tradition",
+    "associated_music_tradition_ids": "music-tradition",
+    "instruments": "musical-instrument",
+    "associated_art_tradition_ids": "art-tradition",
+    "associated_architectural_style_ids": "architectural-style",
+    "haplogroup_ids": "haplogroup",
+    "probable_haplogroups": "haplogroup",
+    "related_innovations": "innovation",
+}
+
+#: `parent_id` names a record of the row's own kind.
+OWN_PARENT = "parent_id"
+
+#: What a link is called where the kind of record it leads to does not say it.
+RELATIONS = {
+    "predecessor_culture_ids": "Came after",
+    "successor_culture_ids": "Followed by",
+    "syncretism_links": "Comparable deities",
+    "deity_pantheon": "Pantheon",
+    "related_traditions": "Related traditions",
+    "related_innovations": "Related innovations",
+    "notable_settlements": "Notable settlements",
+    "parent_language_id": "Parent language",
+    "parent_system_id": "Derived from",
+    "probable_haplogroups": "Probable haplogroups",
+}
+#: The links back along those, where the way back means something else.
+WAYS_BACK = {
+    "parent_id": "Branches",
+    "parent_language_id": "Daughter languages",
+    "parent_system_id": "Scripts derived from it",
+    "syncretism_links": "Comparable deities",
+    "related_traditions": "Related traditions",
+    "related_innovations": "Related innovations",
+    # Both ends of a succession are written down, each on its own side.
+    "predecessor_culture_ids": "Followed by",
+    "successor_culture_ids": "Came after",
+}
+HEADINGS = {
+    "iso639_1": "ISO 639-1 code",
+    "iso639_2": "ISO 639 code",
+    "casualties_estimate": "Casualties",
+    "war_name": "War",
+    "atu_index": "Aarne-Thompson-Uther index",
+    "endangerment_status": "Endangerment",
+}
+
+YEARS = {
+    "time_origin": "start",
+    "time_period_start": "start",
+    "time_range_start": "start",
+    "start_date": "start",
+    "origin_date": "start",
+    "founded_year": "start",
+    "year_invented": "start",
+    "date_composed": "start",
+    "date": "start",
+    "time_end": "end",
+    "time_period_end": "end",
+    "time_range_end": "end",
+    "end_date": "end",
+    "abandoned_year": "end",
+}
+
+PLACES = (
+    "coordinates",
+    "origin_coordinates",
+    "proposed_coordinates",
+    "destination_coordinates",
+)
+SHAPES = ("boundary_geometry", "proposed_boundary", "waypoints")
+SUMMARIES = ("description", "summary_description")
+PROVENANCE = {
+    "sources",
+    "source_url",
+    "retrieved_at",
+    "confidence",
+    "license",
+    "wikidata_qid",
+    "curation_status",
+}
+#: How a lineage reads, from its source to its target. A split is told the other way.
+VERBS = {
+    "evolved-into": "became",
+    "gave-rise-to": "gave rise to",
+    "influenced": "influenced",
+    "associated-with": "is associated with",
+    "possibly-associated": "may be associated with",
+    "preceded-by": "came before",
+}
+
+#: Cells that arrange the corpus and say nothing about the record.
+PLUMBING = {
+    "id",
+    "chronological_order",
+    "image_gallery_tags",
+    "latitude",
+    "longitude",
+    "classification",
+    "is_dialect",
+    "is_historical_variant",
+    "time_period_label",
+}
+
+MAX_LINKS = 200
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[\W_]+", "-", text.lower()).strip("-")
+
+
+def _bare(text: str) -> str:
+    """The lineages say "Yamnaya Culture" where the record itself says "Yamnaya"."""
+    return re.sub(r"-(culture|civilization)$", "", _slug(text))
+
+
+def _value(text: str) -> Any:
+    """A cell read as JSON where it is JSON, else its text; ``None`` when blank."""
+    text = text.strip()
+    if text in {"", "null", "[]", "{}"}:
+        return None
+    if text[0] in "[{":
+        try:
+            return json.loads(text)
+        except ValueError:
+            return text
+    return text
+
+
+def _items(text: str) -> list[Any]:
+    value = _value(text)
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def _number(text: Any) -> float | None:
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _year(text: str) -> int | None:
+    number = _number(text)
+    return None if number is None else int(number)
+
+
+def _place(row: Row) -> dict[str, float] | None:
+    lat, lng = _number(row.get("latitude")), _number(row.get("longitude"))
+    for column in PLACES:
+        if lat is not None and lng is not None:
+            break
+        value = _value(row.get(column, ""))
+        if isinstance(value, dict):
+            lat, lng = _number(value.get("lat")), _number(value.get("lng"))
+        elif isinstance(value, list) and len(value) == 2:
+            # The foodways are written the way GeoJSON is, longitude first.
+            first, second = _number(value[0]), _number(value[1])
+            lat, lng = (
+                (second, first) if "destination_coordinates" in row else (first, second)
+            )
+    # 0, 0 is how the corpus writes a place nobody recorded.
+    if lat is None or lng is None or (lat == 0 and lng == 0):
+        return None
+    return {"lat": lat, "lng": lng}
+
+
+def _shape(row: Row) -> Any:
+    for column in SHAPES:
+        value = _value(row.get(column, ""))
+        if isinstance(value, dict) and value.get("coordinates"):
+            return value
+    return None
+
+
+def _plain(item: Any) -> str:
+    if isinstance(item, dict):
+        if "name" in item:
+            return str(item["name"])
+        return ", ".join(f"{key}: {_plain(value)}" for key, value in item.items())
+    if isinstance(item, list):
+        return ", ".join(_plain(part) for part in item)
+    return str(item)
+
+
+def _spoken(reference: str) -> str:
+    """An id nothing answers to, as words: ``ancient-greek`` is Ancient Greek."""
+    if not re.fullmatch(r"[a-z0-9_-]*[a-z]{4}[a-z0-9_-]*", reference):
+        return reference
+    return re.sub(r"[-_]+", " ", reference).title()
+
+
+def _heading(column: str) -> str:
+    if column in HEADINGS:
+        return HEADINGS[column]
+    words = re.sub(r"^associated_|_ids?$", "", column).replace("_", " ")
+    return words[:1].upper() + words[1:]
+
+
+def _confidence(text: str) -> float | None:
+    """On a scale of 0 to 1. The older tables write it out of a hundred."""
+    number = _number(text)
+    if number is None:
+        return None
+    return round(number / 100 if number > 1 else number, 4)
+
+
+def provenance(row: Row) -> dict[str, Any]:
+    url = row.get("source_url", "").strip()
+    licence = row.get("license", "").strip()
+    return {
+        "sources": [_plain(item) for item in _items(row.get("sources", ""))],
+        "sourceUrl": url if url.startswith(("https://", "http://")) else None,
+        "retrievedAt": row.get("retrieved_at", "").strip()[:10] or None,
+        "confidence": _confidence(row.get("confidence", "")),
+        "license": licence or None,
+        "licenseTier": license_tier_of(licence),
+        "wikidataQid": row.get("wikidata_qid", "").strip() or None,
+    }
+
+
+class Records:
+    """Every record of every kind, by id, with the links between them."""
+
+    def __init__(self, lexicons: Path) -> None:
+        self._rows: dict[str, dict[str, Row]] = {}
+        self._by_name: dict[str, dict[str, str | None]] = {}
+        for domain, kind in KINDS.items():
+            rows = {row["id"]: row for row in _table(lexicons, kind.file)}
+            self._rows[domain] = rows
+            named: dict[str, list[str]] = defaultdict(list)
+            for identifier, row in rows.items():
+                named[_slug(row.get(kind.name, ""))].append(identifier)
+            self._by_name[domain] = {
+                name: _the_one(identifiers) for name, identifiers in named.items()
+            }
+        self._incoming: dict[tuple[str, str], list[tuple[str, str, str]]] = (
+            defaultdict(list)
+        )
+        for domain, rows in self._rows.items():
+            for identifier, row in rows.items():
+                for column, target, found, _ in self._references(domain, row):
+                    if found and (target, found) != (domain, identifier):
+                        self._incoming[target, found].append(
+                            (domain, identifier, column)
+                        )
+        self._lineages = _table(lexicons, "cultural-lineages.tsv")
+        self._boundaries: dict[tuple[str, str], list[Row]] = defaultdict(list)
+        for row in _table(lexicons, "civilization-boundaries.tsv"):
+            self._boundaries["civilization", row["civilization_id"]].append(row)
+        for row in _table(lexicons, "language-range-polygons.tsv"):
+            self._boundaries["language", row["language_id"]].append(row)
+
+    def _references(
+        self, domain: str, row: Row
+    ) -> Iterator[tuple[str, str, str | None, str]]:
+        """``(column, kind, id or None, the cell's own text)`` for each id in a row."""
+        for column, text in row.items():
+            target = domain if column == OWN_PARENT else REFERENCES.get(column)
+            if target is None:
+                continue
+            for item in _items(text):
+                if isinstance(item, str):
+                    yield column, target, self.find(target, item), item
+
+    def find(self, domain: str, reference: str) -> str | None:
+        """The id a reference means: itself, or that of the one record so named."""
+        if reference in self._rows[domain]:
+            return reference
+        return self._by_name[domain].get(_slug(reference))
+
+    def name(self, domain: str, identifier: str) -> str:
+        return (
+            self._rows[domain][identifier].get(KINDS[domain].name, "").strip()
+            or identifier
+        )
+
+    def _link(self, domain: str, identifier: str) -> dict[str, Any]:
+        return {
+            "domain": domain,
+            "id": identifier,
+            "name": self.name(domain, identifier),
+        }
+
+    def describe(self, domain: str, identifier: str) -> dict[str, Any] | None:
+        row = self._rows[domain].get(identifier)
+        if row is None:
+            return None
+        kind = KINDS[domain]
+        years: dict[str, int | None] = {"start": None, "end": None}
+        for column, side in YEARS.items():
+            if years[side] is None:
+                years[side] = _year(row.get(column, ""))
+        summary = next((row[c] for c in SUMMARIES if row.get(c, "").strip()), None)
+        facts = []
+        shown = {
+            "name",
+            "title",
+            "native_name",
+            kind.name,
+            OWN_PARENT,
+            *PLACES,
+            *SHAPES,
+            *SUMMARIES,
+        }
+        for column, text in row.items():
+            if column in shown | PROVENANCE | PLUMBING or column in REFERENCES:
+                continue
+            if column in YEARS and _year(text) is not None:
+                continue
+            values = [_plain(item) for item in _items(text)]
+            if len(values) == 1 and column in {"region", "countries"}:
+                values = [part.strip() for part in values[0].split(";")]
+            if values:
+                facts.append({"label": _heading(column), "values": values})
+
+        links: dict[str, dict[tuple[str | None, str], dict[str, Any]]] = {}
+
+        def add(label: str, item: dict[str, Any]) -> None:
+            key = (item["domain"], item["id"] or item["name"])
+            links.setdefault(label, {}).setdefault(key, item)
+
+        for column, target, found, text in self._references(domain, row):
+            parent = f"Parent {kind.label.lower()}"
+            label = parent if column == OWN_PARENT else RELATIONS.get(column)
+            add(
+                label or KINDS[target].plural,
+                self._link(target, found)
+                if found
+                else {"domain": None, "id": None, "name": _spoken(text)},
+            )
+        for source, source_id, column in self._incoming[domain, identifier]:
+            # A kind named after two of its columns would say which only by chance.
+            label = WAYS_BACK.get(column) if source == domain else None
+            add(label or KINDS[source].plural, self._link(source, source_id))
+        singular = {each.plural: each.label for each in KINDS.values()}
+        groups = [
+            {
+                "label": singular.get(label, label) if len(items) == 1 else label,
+                "items": sorted(items.values(), key=lambda item: str(item["name"]))[
+                    :MAX_LINKS
+                ],
+                "total": len(items),
+            }
+            for label, items in links.items()
+        ]
+
+        shape = _shape(row)
+        areas = []
+        for area in self._boundaries.get((domain, identifier), []):
+            geometry = _value(area.get("geometry", ""))
+            if isinstance(geometry, dict):
+                areas.append(
+                    {
+                        "label": area.get("time_period_label") or None,
+                        "start": _year(area.get("time_period_start", "")),
+                        "end": _year(area.get("time_period_end", "")),
+                        "geometry": geometry,
+                        "provenance": provenance(area),
+                    }
+                )
+        if shape:
+            areas.append(
+                {
+                    "label": None,
+                    "start": years["start"],
+                    "end": years["end"],
+                    "geometry": shape,
+                    "provenance": provenance(row),
+                }
+            )
+        return {
+            "domain": domain,
+            "kind": kind.label,
+            "id": identifier,
+            "stableId": stable_entity_id(domain, identifier)
+            if domain in ENTITY_DOMAINS
+            else None,
+            "name": self.name(domain, identifier),
+            "nativeName": row.get("native_name", "").strip() or None,
+            "summary": summary,
+            "years": years,
+            "place": _place(row),
+            "areas": areas,
+            "facts": facts,
+            "links": groups,
+            "lineage": self._lineage(identifier, self.name(domain, identifier)),
+            "provenance": provenance(row),
+        }
+
+    def _lineage(self, identifier: str, name: str) -> list[dict[str, Any]]:
+        """The descents and influences that name this record, by id or by its name."""
+        own = {_bare(identifier), _bare(name)}
+        found = []
+        for row in self._lineages:
+            ends = [
+                {
+                    "name": row[f"{end}_name"],
+                    "link": None
+                    if own & {_bare(row[f"{end}_name"]), _bare(row[f"{end}_id"])}
+                    else self._anywhere(row[f"{end}_id"], row[f"{end}_name"]),
+                    "self": bool(
+                        own & {_bare(row[f"{end}_name"]), _bare(row[f"{end}_id"])}
+                    ),
+                }
+                for end in ("source", "target")
+            ]
+            if not any(end["self"] for end in ends):
+                continue
+            relation = row["relationship_type"]
+            if relation == "split-from":
+                ends.reverse()
+            found.append(
+                {
+                    "subject": ends[0],
+                    "verb": VERBS.get(relation, relation.replace("-", " ")),
+                    "object": ends[1],
+                    "start": _year(row.get("time_start", "")),
+                    "end": _year(row.get("time_end", "")),
+                    "description": row.get("description", "").strip() or None,
+                    "provenance": provenance(row),
+                }
+            )
+        return found
+
+    def _anywhere(self, reference: str, name: str) -> dict[str, Any] | None:
+        """The one record of any kind that a lineage's end means."""
+        for text in (reference, name):
+            hits = [
+                (d, found)
+                for d in ("civilization", "archaeological-culture", "language")
+                if (found := self.find(d, text) or self.find(d, _bare(text)))
+            ]
+            if len(hits) == 1:
+                return self._link(*hits[0])
+        return None
+
+
+def _the_one(identifiers: list[str]) -> str | None:
+    """The record a shared name means: ``lat`` over its variant ``lat-classical``.
+
+    Any other two records of one name are not told apart by it, so it means neither.
+    """
+    first = min(identifiers, key=len)
+    rest = (each for each in identifiers if each != first)
+    return first if all(each.startswith(f"{first}-") for each in rest) else None
+
+
+def _table(lexicons: Path, file: str) -> list[Row]:
+    parsed = read_tsv(lexicons, file)
+    if parsed is None:
+        return []
+    header, rows = parsed
+    return [
+        {column: cell(row, i) for i, column in enumerate(header)}
+        for row in rows
+        if cell(row, 0)
+    ]
+
+
+_building = threading.Lock()
+
+
+def records(lexicons: Path) -> Records:
+    """The records as the files now stand."""
+    stamp = tuple(
+        (file.name, file.stat().st_mtime_ns, file.stat().st_size)
+        for file in sorted(Path(lexicons).glob("*.tsv"))
+    )
+    with _building:
+        return _build(Path(lexicons), stamp)
+
+
+@lru_cache(maxsize=2)
+def _build(lexicons: Path, _stamp: tuple[tuple[str, int, int], ...]) -> Records:
+    return Records(lexicons)

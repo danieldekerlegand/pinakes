@@ -1,417 +1,169 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Search, Loader2, ArrowRight, Globe, Clock, Languages, Link2 } from 'lucide-react';
-import { Input } from '../ui/input';
-import { Badge } from '../ui/badge';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { ScrollArea } from '../ui/scroll-area';
-import { LanguageName, LanguageNames } from '../language-names';
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { ArrowLeft, ChevronRight, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { recordPath } from "@/lib/record";
+import { cn } from "@/lib/utils";
+import { LanguageNames } from "../language-names";
 
-// Types matching the server's UnifiedEntity and EntityRelationship
-interface UnifiedEntity {
+type Entity = {
   id: string;
   name: string;
   nativeName?: string;
   entityType: string;
   region?: string;
-  coordinates?: { lat: number; lng: number };
   timeOrigin: number | null;
   timeEnd: number | null;
   associatedLanguageIds: string[];
   description?: string;
-}
-
-interface EntityRelationship {
-  source: UnifiedEntity;
-  target: UnifiedEntity;
-  relationshipType: string;
-  strength: number;
-  sharedAttributes: string[];
-}
-
-interface SummaryData {
-  totalEntities: number;
-  byType: Record<string, number>;
-  languageCoverage: number;
-  temporalRange: { min: number; max: number };
-}
-
-// Color palette for entity types
-const ENTITY_COLORS: Record<string, string> = {
-  'cuisine': '#f59e0b',
-  'music-tradition': '#c026d3',
-  'religion': '#2563eb',
-  'haplogroup': '#16a34a',
-  'civilization': '#dc2626',
-  'archaeological-site': '#ea580c',
-  'language-range': '#0891b2',
-  'musical-instrument': '#7c3aed',
-  'cuisine-item': '#d97706',
 };
+type Relationship = { target: Entity; strength: number; sharedAttributes: string[] };
 
-const ENTITY_LABELS: Record<string, string> = {
-  'cuisine': 'Cuisine',
-  'music-tradition': 'Music',
-  'religion': 'Religion',
-  'haplogroup': 'Haplogroup',
-  'civilization': 'Civilization',
-  'archaeological-site': 'Archaeology',
-  'language-range': 'Language Range',
-  'musical-instrument': 'Instrument',
-  'cuisine-item': 'Food',
+const KINDS: Record<string, [one: string, many: string]> = {
+  religion: ["Religion", "Religions"],
+  civilization: ["Civilization", "Civilizations"],
+  cuisine: ["Cuisine", "Cuisines"],
+  "music-tradition": ["Music tradition", "Music"],
+  "archaeological-site": ["Archaeological site", "Archaeological sites"],
+  haplogroup: ["Haplogroup", "Haplogroups"],
 };
+const order = ({ entityType }: Entity) => Object.keys(KINDS).indexOf(entityType);
+const kindOf = ({ entityType }: Entity) => KINDS[entityType]?.[0] ?? entityType;
+const same = (a: Entity | null, b: Entity) => a?.id === b.id && a.entityType === b.entityType;
+const plain = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
-const formatYear = (year: number | null): string => {
-  if (year === null) return '—';
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
-};
+const year = (value: number) => (value < 0 ? `${Math.abs(value).toLocaleString("en", { useGrouping: value <= -10000 })} BCE` : `${value} CE`);
+const years = ({ timeOrigin, timeEnd }: Entity) =>
+  timeOrigin === null ? null : timeEnd === null ? `from ${year(timeOrigin)}` : `${year(timeOrigin)} to ${year(timeEnd)}`;
+const about = (entity: Entity) => [kindOf(entity), entity.region, years(entity)].filter(Boolean).join(" · ");
+// "temporal overlap: 2526 years" and its like, as a reader would say them
+const shared = (attribute: string) =>
+  attribute
+    .replace(/^shared languages?: /, "")
+    .replace(/^shared region: /, "")
+    .replace(/^temporal overlap: (\d+) years$/, (_, n) => `${Number(n).toLocaleString("en")} years side by side`);
 
-// Entity Card Component
-function EntityCard({
-  entity,
-  onSelect,
-  isSelected,
-  compact = false,
-}: {
-  entity: UnifiedEntity;
-  onSelect: (entity: UnifiedEntity) => void;
-  isSelected: boolean;
-  compact?: boolean;
-}) {
-  const color = ENTITY_COLORS[entity.entityType] || '#6b7280';
-  const label = ENTITY_LABELS[entity.entityType] || entity.entityType;
-
-  return (
-    <div
-      className={`p-3 rounded-lg border cursor-pointer transition-all hover:shadow-md ${
-        isSelected ? 'ring-2 ring-blue-500 bg-blue-50 border-blue-200' : 'bg-card hover:bg-accent border-border'
-      }`}
-      onClick={() => onSelect(entity)}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <h4 className="font-semibold text-sm truncate">{entity.name}</h4>
-            <Badge
-              variant="outline"
-              className="text-xs shrink-0"
-              style={{ borderColor: color, color }}
-            >
-              {label}
-            </Badge>
-          </div>
-          {entity.nativeName && entity.nativeName !== entity.name && (
-            <p className="text-xs text-muted-foreground mb-1">{entity.nativeName}</p>
-          )}
-          {!compact && (
-            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-              {entity.region && (
-                <span className="flex items-center gap-1">
-                  <Globe className="h-3 w-3" />
-                  {entity.region}
-                </span>
-              )}
-              {entity.timeOrigin !== null && (
-                <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
-                  {formatYear(entity.timeOrigin)}
-                  {entity.timeEnd !== null && ` – ${formatYear(entity.timeEnd)}`}
-                </span>
-              )}
-              {entity.associatedLanguageIds.length > 0 && (
-                <span className="flex items-center gap-1">
-                  <Languages className="h-3 w-3" />
-                  <LanguageNames refs={entity.associatedLanguageIds} />
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-        <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />
-      </div>
-    </div>
-  );
-}
-
-// Relationship Card Component
-function RelationshipCard({ relationship }: { relationship: EntityRelationship }) {
-  const targetColor = ENTITY_COLORS[relationship.target.entityType] || '#6b7280';
-  const targetLabel = ENTITY_LABELS[relationship.target.entityType] || relationship.target.entityType;
-  const strengthPercent = Math.round(relationship.strength * 100);
-
-  return (
-    <div className="p-3 rounded-lg border bg-card border-border">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <Link2 className="h-4 w-4 text-muted-foreground" />
-          <span className="font-medium text-sm">{relationship.target.name}</span>
-          <Badge variant="outline" className="text-xs" style={{ borderColor: targetColor, color: targetColor }}>
-            {targetLabel}
-          </Badge>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all"
-              style={{
-                width: `${strengthPercent}%`,
-                backgroundColor: strengthPercent > 70 ? '#16a34a' : strengthPercent > 40 ? '#f59e0b' : '#94a3b8',
-              }}
-            />
-          </div>
-          <span className="text-xs text-muted-foreground w-8 text-right">{strengthPercent}%</span>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-1">
-        {relationship.sharedAttributes.map((attr, i) => (
-          <Badge key={i} variant="secondary" className="text-xs">
-            {attr}
-          </Badge>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Main CrossDomainExplorer Component
+/** Every culture record, and what else shares its languages, its region and its years. */
 export function CrossDomainExplorer() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedEntity, setSelectedEntity] = useState<UnifiedEntity | null>(null);
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [search, setSearch] = useState("");
+  const [kind, setKind] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<Entity | null>(null);
+  // Below lg one side shows at a time
+  const [reading, setReading] = useState(false);
+  const { data, error, refetch } = useQuery<{ entities: Entity[] }>({ queryKey: ["/api/cross-domain/entities"], staleTime: Infinity });
+  const entities = data?.entities;
 
-  // Debounce search input
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value);
-    const timeout = setTimeout(() => setDebouncedQuery(value), 300);
-    return () => clearTimeout(timeout);
-  }, []);
+  useEffect(() => {
+    if (entities) setChosen((now) => now ?? entities.find((entity) => entity.id === "buddhism") ?? entities[0]);
+  }, [entities]);
 
-  // Fetch summary
-  const { data: summary } = useQuery<SummaryData>({
-    queryKey: ['/api/cross-domain/summary'],
-    staleTime: 60 * 1000,
+  const sought = useDeferredValue(plain(search.trim()));
+  const kinds = useMemo(() => Object.keys(KINDS).filter((each) => entities?.some((entity) => entity.entityType === each)), [entities]);
+  const found = useMemo(
+    () =>
+      (entities ?? [])
+        .filter((entity) => (!kind || entity.entityType === kind)
+          && (!sought || [entity.name, entity.nativeName, entity.region, entity.description].some((text) => text && plain(text).includes(sought))))
+        .sort((a, b) => Number(plain(b.name).startsWith(sought)) - Number(plain(a.name).startsWith(sought)) || order(a) - order(b) || a.name.localeCompare(b.name)),
+    [entities, kind, sought],
+  );
+  const choose = (entity: Entity) => { setChosen(entity); setReading(true); };
+
+  if (error) {
+    return <div className="flex h-full flex-col items-center justify-center gap-3" role="alert"><p>The records could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+  }
+  return (
+    <div className="flex h-full min-h-0 w-full bg-background">
+      <div className={cn("w-full min-w-0 flex-col border-r lg:flex lg:w-80 lg:shrink-0 xl:w-96", reading ? "hidden" : "flex")}>
+        <div className="space-y-3 border-b p-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input aria-label="Find a record" placeholder="Find a religion, cuisine, site…" value={search} onChange={(event) => setSearch(event.target.value)} className="pl-10" />
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of record">
+            {[null, ...kinds].map((each) => (
+              <button key={each ?? "all"} type="button" aria-pressed={kind === each} onClick={() => setKind(each)}
+                className={cn("rounded-full border px-3 py-1 text-sm", kind === each ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary")}>
+                {each ? KINDS[each]?.[1] ?? each : "All"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <ul className="min-h-0 flex-1 divide-y overflow-y-auto" aria-label="Records" tabIndex={0}>
+          {!entities && Array.from({ length: 10 }, (_, i) => <li key={i} className="m-4 h-10 animate-pulse rounded bg-muted" />)}
+          {found.map((entity) => (
+            <li key={`${entity.entityType}/${entity.id}`}>
+              <button type="button" onClick={() => choose(entity)} aria-current={same(chosen, entity) || undefined}
+                className={cn("flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-accent", same(chosen, entity) && "lg:bg-accent")}>
+                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{entity.name}</span><span className="block truncate text-sm text-muted-foreground">{about(entity)}</span></span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+          {entities && found.length === 0 && <li className="p-6 text-muted-foreground">No record matches “{search}”.</li>}
+        </ul>
+      </div>
+      <div className={cn("min-w-0 flex-1 overflow-y-auto lg:block", !reading && "hidden")} data-testid="connections" tabIndex={0} role="region" aria-label="Connections">
+        {chosen && <Connections entity={chosen} onChoose={choose} onBack={() => setReading(false)} />}
+      </div>
+    </div>
+  );
+}
+
+function Connections({ entity, onChoose, onBack }: { entity: Entity; onChoose: (entity: Entity) => void; onBack: () => void }) {
+  const { data, error, refetch } = useQuery<{ relationships: Relationship[] }>({
+    queryKey: [`/api/cross-domain/connections/${entity.entityType}/${encodeURIComponent(entity.id)}`],
+    staleTime: Infinity,
   });
-
-  // Fetch search results
-  const { data: searchResults, isLoading: searchLoading } = useQuery<{
-    entities: UnifiedEntity[];
-    count: number;
-  }>({
-    queryKey: ['/api/cross-domain/search', { q: debouncedQuery }],
-    enabled: debouncedQuery.length >= 2,
-    staleTime: 30 * 1000,
-  });
-
-  // Fetch connections for selected entity
-  const { data: connections, isLoading: connectionsLoading } = useQuery<{
-    relationships: EntityRelationship[];
-    count: number;
-  }>({
-    queryKey: [
-      `/api/cross-domain/connections/${selectedEntity?.entityType}/${selectedEntity?.id}`,
-    ],
-    enabled: !!selectedEntity,
-    staleTime: 30 * 1000,
-  });
-
-  // Fetch all entities for browsing when no search
-  const { data: allEntities } = useQuery<{
-    entities: UnifiedEntity[];
-    count: number;
-  }>({
-    queryKey: ['/api/cross-domain/entities'],
-    staleTime: 60 * 1000,
-    enabled: debouncedQuery.length < 2,
-  });
-
-  const displayEntities = useMemo(() => {
-    if (debouncedQuery.length >= 2 && searchResults) {
-      return searchResults.entities;
+  const groups = useMemo(() => {
+    const by = new Map<string, Relationship[]>();
+    for (const relationship of data?.relationships ?? []) {
+      const kind = relationship.target.entityType;
+      by.set(kind, [...(by.get(kind) ?? []), relationship]);
     }
-    return allEntities?.entities ?? [];
-  }, [debouncedQuery, searchResults, allEntities]);
-
-  const handleEntitySelect = useCallback((entity: UnifiedEntity) => {
-    setSelectedEntity((prev) =>
-      prev?.id === entity.id && prev?.entityType === entity.entityType ? null : entity
-    );
-  }, []);
+    return Array.from(by);
+  }, [data]);
 
   return (
-    <div className="w-full h-full flex flex-col">
-      {/* Summary Bar */}
-      {summary && (
-        <div className="flex flex-wrap items-center gap-4 px-4 py-3 bg-surface-variant border-b text-sm">
-          <span className="font-semibold text-foreground">
-            {summary.totalEntities} entities
-          </span>
-          <span className="text-muted-foreground">|</span>
-          {Object.entries(summary.byType).map(([type, count]) => (
-            <span key={type} className="flex items-center gap-1">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: ENTITY_COLORS[type] || '#6b7280' }}
-              />
-              <span className="text-muted-foreground">
-                {ENTITY_LABELS[type] || type}: {count}
-              </span>
-            </span>
+    <div className="mx-auto max-w-3xl p-4 sm:p-8">
+      <button type="button" onClick={onBack} className="mb-4 flex items-center gap-1 text-primary hover:underline lg:hidden"><ArrowLeft className="h-4 w-4" aria-hidden="true" />All records</button>
+      <p className="text-sm text-muted-foreground">{about(entity)}</p>
+      <h2 className="mt-1 text-3xl">{entity.name}</h2>
+      {entity.nativeName && entity.nativeName !== entity.name && <p className="mt-1 text-lg text-muted-foreground">{entity.nativeName}</p>}
+      {entity.description && <p className="mt-3 max-w-prose">{entity.description}</p>}
+      {entity.associatedLanguageIds.length > 0 && <p className="mt-2 text-sm text-muted-foreground">Languages: <LanguageNames refs={entity.associatedLanguageIds} /></p>}
+      <Link href={recordPath(entity.entityType, entity.id)} className="mt-3 inline-block text-primary hover:underline">Read the full record</Link>
+
+      <h3 className="mt-8 text-xl">What it has most in common with</h3>
+      {error ? (
+        <div className="mt-4 space-y-3" role="alert"><p>Its connections could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
+      ) : !data ? (
+        <div className="mt-4 h-40 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading its connections" />
+      ) : groups.length === 0 ? (
+        <p className="mt-2 text-muted-foreground">Nothing else on record shares its languages, region or years.</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-muted-foreground">Worked out from shared languages, region and years. It does not show that one influenced the other.</p>
+          {groups.map(([kind, relationships]) => (
+            <section key={kind} className="mt-6">
+              <h4 className="font-sans text-sm font-semibold">{KINDS[kind]?.[1] ?? kind}</h4>
+              <ul className="mt-2 divide-y rounded-lg border bg-card">
+                {relationships.map(({ target, strength, sharedAttributes }) => (
+                  <li key={target.id}>
+                    <button type="button" onClick={() => onChoose(target)} className="grid w-full grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-4 px-4 py-3 text-left hover:bg-accent">
+                      <span className="font-medium">{target.name}</span>
+                      <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(strength * 100)}%` }} /></span>
+                      <span className="col-span-2 text-sm text-muted-foreground">{sharedAttributes.map(shared).join(" · ")}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-          <span className="text-muted-foreground">|</span>
-          <span className="text-muted-foreground">
-            {summary.languageCoverage} languages
-          </span>
-        </div>
+        </>
       )}
-
-      <div className="flex-1 flex min-h-0">
-        {/* Left Panel: Search & Browse */}
-        <div className="w-1/2 border-r flex flex-col">
-          <div className="p-4 border-b">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search across all domains (e.g., 'latin', 'india', 'percussion')"
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {debouncedQuery.length >= 2
-                ? `${searchResults?.count ?? '...'} results for "${debouncedQuery}"`
-                : `Showing all ${displayEntities.length} entities — type to search`}
-            </p>
-          </div>
-
-          <ScrollArea className="flex-1">
-            <div className="p-4 space-y-2">
-              {searchLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
-              ) : displayEntities.length === 0 ? (
-                <p className="text-center text-muted-foreground py-12">
-                  {debouncedQuery.length >= 2
-                    ? 'No results found'
-                    : 'Loading entities...'}
-                </p>
-              ) : (
-                displayEntities.map((entity) => (
-                  <EntityCard
-                    key={`${entity.entityType}-${entity.id}`}
-                    entity={entity}
-                    onSelect={handleEntitySelect}
-                    isSelected={
-                      selectedEntity?.id === entity.id &&
-                      selectedEntity?.entityType === entity.entityType
-                    }
-                  />
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        </div>
-
-        {/* Right Panel: Connections */}
-        <div className="w-1/2 flex flex-col bg-surface-variant">
-          {selectedEntity ? (
-            <>
-              <div className="p-4 border-b bg-card">
-                <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-bold text-lg">{selectedEntity.name}</h3>
-                  <Badge
-                    style={{
-                      backgroundColor: ENTITY_COLORS[selectedEntity.entityType] || '#6b7280',
-                      color: 'white',
-                    }}
-                  >
-                    {ENTITY_LABELS[selectedEntity.entityType] || selectedEntity.entityType}
-                  </Badge>
-                </div>
-                {selectedEntity.nativeName && selectedEntity.nativeName !== selectedEntity.name && (
-                  <p className="text-sm text-muted-foreground mb-2">{selectedEntity.nativeName}</p>
-                )}
-                <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-                  {selectedEntity.region && (
-                    <span className="flex items-center gap-1">
-                      <Globe className="h-3.5 w-3.5" />
-                      {selectedEntity.region}
-                    </span>
-                  )}
-                  {selectedEntity.timeOrigin !== null && (
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {formatYear(selectedEntity.timeOrigin)}
-                      {selectedEntity.timeEnd !== null && ` – ${formatYear(selectedEntity.timeEnd)}`}
-                    </span>
-                  )}
-                </div>
-                {selectedEntity.description && (
-                  <p className="text-sm text-muted-foreground mt-2">{selectedEntity.description}</p>
-                )}
-                {selectedEntity.associatedLanguageIds.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {selectedEntity.associatedLanguageIds.map((lang) => (
-                      <Badge key={lang} variant="outline" className="text-xs">
-                        <LanguageName id={lang} />
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="p-4 border-b bg-card">
-                <h4 className="font-semibold text-sm text-foreground mb-1">
-                  Cross-Domain Connections
-                  {connections && (
-                    <span className="font-normal text-muted-foreground ml-1">
-                      ({connections.count} found)
-                    </span>
-                  )}
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  Entities connected through shared languages, regions, or time periods
-                </p>
-              </div>
-
-              <ScrollArea className="flex-1">
-                <div className="p-4 space-y-2">
-                  {connectionsLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                    </div>
-                  ) : connections?.relationships.length === 0 ? (
-                    <p className="text-center text-muted-foreground py-12">
-                      No connections found
-                    </p>
-                  ) : (
-                    connections?.relationships.map((rel, i) => (
-                      <RelationshipCard key={i} relationship={rel} />
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center p-8">
-              <div className="text-center max-w-sm">
-                <Link2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="font-semibold text-muted-foreground mb-2">
-                  Cross-Domain Explorer
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Select an entity from the left panel to discover its connections
-                  across cuisines, music, religions, haplogroups, civilizations,
-                  and more.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

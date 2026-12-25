@@ -54,10 +54,6 @@ const pickTwo = (button?: string) => async (page: Page) => {
   await page.getByRole("checkbox").nth(1).click();
   if (button) await page.getByRole("button", { name: button }).click();
 };
-const analyze = async (page: Page) => {
-  await page.getByPlaceholder("Paste your text here...").fill("The night was cold and the water dark; my mother gave me bread and salt.");
-  await page.getByRole("button", { name: "Analyze", exact: true }).last().click();
-};
 
 const field = (name: string, value: unknown, confidence: number) =>
   ({ field: name, value, confidence, lowConfidence: confidence < 0.5, decision: null });
@@ -81,13 +77,6 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
   verbs: async (page) => {
     await page.getByPlaceholder("Search languages...").fill("English");
     await page.getByText("(eng)").click();
-  },
-  correlation: (page) => page.getByText("Faiths and the music that shares their languages").click(),
-  "text-analyzer": analyze,
-  "text-analyzer-panel": analyze,
-  "word-etymology-panel": async (page) => {
-    await page.getByPlaceholder("Enter a word to trace...").fill("modor");
-    await page.getByRole("button", { name: "Trace" }).click();
   },
   // A draft is answered here, not saved: these pictures leave no data behind.
   "ai-review": async (page) => {

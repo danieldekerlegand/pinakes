@@ -1,4 +1,3 @@
-import './viz.css';
 import { useMemo, type ReactNode } from 'react';
 import type { View } from '@/lib/data-explorer/models';
 import { VIEWS, type ChartType, type LanguageName, type Row } from '@/lib/data-explorer/views';

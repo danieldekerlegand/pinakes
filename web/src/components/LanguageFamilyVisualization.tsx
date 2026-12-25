@@ -53,7 +53,7 @@ const VIEW_LABELS: Record<string, string> = {
   timeline: 'Timeline',
   map: 'Map',
   'map-3d': '3D Topographic Map',
-  explorer: 'Cross-Domain Explorer',
+  explorer: 'Connections',
   lineage: 'Cultural Lineage',
   contribute: 'Contribute Data',
 };
@@ -171,6 +171,7 @@ function LanguageFamilyVisualizationContent({
     : currentView === 'timeline' ? timelineViewSvgRef
     : undefined;
 
+  const ofLanguages = !['explorer', 'lineage', 'contribute'].includes(currentView);
   const exportData = currentView === 'tree' ? treeData
     : currentView === 'network' ? networkData
     : currentView === 'timeline' ? timelineData
@@ -185,7 +186,7 @@ function LanguageFamilyVisualizationContent({
           <h2 className="text-base text-foreground">
             {VIEW_LABELS[currentView] || currentView}
           </h2>
-          <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
+          {ofLanguages && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>{networkData.nodes.filter((n) => n.type === 'family').length.toLocaleString()} families</span>
             <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
             {timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
@@ -193,9 +194,9 @@ function LanguageFamilyVisualizationContent({
             {state.selectedLanguageIds.size > 0 && (
               <span className="text-primary font-medium">{state.selectedLanguageIds.size} selected</span>
             )}
-          </div>
+          </div>}
         </div>
-        <ExportMenu svgRef={svgRef} data={exportData} currentView={currentView} />
+        {ofLanguages && <ExportMenu svgRef={svgRef} data={exportData} currentView={currentView} />}
       </div>
 
       {/* Visualization content — fills remaining space */}

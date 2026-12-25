@@ -1,4 +1,4 @@
-import { CORE_PALETTE, paletteColor } from '@/lib/visualization/color-theme';
+import { CORE_PALETTE, idColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
 import { LandBackdrop } from '../map-layers/LandBackdrop';
@@ -28,7 +28,7 @@ export interface GeoDistributionMapProps {
 }
 
 function defaultColorScale(category: string): string {
-  return paletteColor(category, CORE_PALETTE);
+  return idColor(category);
 }
 
 function AutoBounds({ points }: { points: GeoPoint[] }) {

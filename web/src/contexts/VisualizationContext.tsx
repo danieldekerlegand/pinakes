@@ -8,66 +8,65 @@ import type {
 } from '../lib/visualization/types';
 import { parseShareableState } from '../hooks/useShareableState';
 
-// Read URL state once at module load
-const urlState = parseShareableState();
+/** The state that the address asks for. */
+function initialState(): VisualizationState {
+  const urlState = parseShareableState();
+  const initialTemporalState: TemporalState = {
+    currentYear: urlState.year ?? new Date().getFullYear(),
+    isPlaying: false,
+    playbackSpeed: 250, // years per second
+    stepSize: 100,
+    minYear: -10000,
+    maxYear: new Date().getFullYear(),
+    temporalFilterEnabled: false,
+  };
 
-// Initial temporal state
-const initialTemporalState: TemporalState = {
-  currentYear: urlState.year ?? new Date().getFullYear(),
-  isPlaying: false,
-  playbackSpeed: 250, // years per second
-  stepSize: 100,
-  minYear: -10000,
-  maxYear: new Date().getFullYear(),
-  temporalFilterEnabled: false,
-};
-
-// Initial state
-const initialState: VisualizationState = {
-  currentView: urlState.view ?? 'map',
-  selectedLanguageIds: new Set(urlState.selectedLanguages ?? []),
-  selectedFamilyIds: new Set(urlState.selectedFamilies ?? []),
-  highlightedNodeId: null,
-  filters: {
-    searchQuery: urlState.searchQuery ?? '',
-    status: urlState.filterStatus ?? [],
-    region: urlState.filterRegion ?? '',
-    dataSource: [],
-    timeRange: [null, null],
-    speakerRange: [null, null],
-  },
-  viewSettings: {
-    tree: {
-      expandAll: false,
-      colorByLevel: true,
-      orientation: 'horizontal',
+  return {
+    currentView: urlState.view ?? 'map',
+    selectedLanguageIds: new Set(urlState.selectedLanguages ?? []),
+    selectedFamilyIds: new Set(urlState.selectedFamilies ?? []),
+    highlightedNodeId: null,
+    filters: {
+      searchQuery: urlState.searchQuery ?? '',
+      status: urlState.filterStatus ?? [],
+      region: urlState.filterRegion ?? '',
+      dataSource: [],
+      timeRange: [null, null],
+      speakerRange: [null, null],
     },
-    network: {
-      linkDistance: 100,
-      chargeStrength: -300,
-      showLabels: true,
+    viewSettings: {
+      tree: {
+        expandAll: false,
+        colorByLevel: true,
+        orientation: 'horizontal',
+      },
+      network: {
+        linkDistance: 100,
+        chargeStrength: -300,
+        showLabels: true,
+      },
+      timeline: {
+        scale: 'linear',
+        groupBy: 'family',
+        showExtinct: true,
+      },
+      map: {
+        clusterRadius: 50,
+        showHeatmap: false,
+        markerSize: 'byPopulation',
+      },
+      'map-3d': {
+        showTerrain: true,
+        extrusionMetric: 'population',
+        pitch: 45,
+      },
+      explorer: {},
+      lineage: {},
+      contribute: {},
     },
-    timeline: {
-      scale: 'linear',
-      groupBy: 'family',
-      showExtinct: true,
-    },
-    map: {
-      clusterRadius: 50,
-      showHeatmap: false,
-      markerSize: 'byPopulation',
-    },
-    'map-3d': {
-      showTerrain: true,
-      extrusionMetric: 'population',
-      pitch: 45,
-    },
-    explorer: {},
-    lineage: {},
-    contribute: {},
-  },
-  temporal: initialTemporalState,
-};
+    temporal: initialTemporalState,
+  };
+}
 
 // Reducer
 function visualizationReducer(
@@ -138,7 +137,7 @@ function visualizationReducer(
     case 'RESET_FILTERS':
       return {
         ...state,
-        filters: initialState.filters,
+        filters: { searchQuery: '', status: [], region: '', dataSource: [], timeRange: [null, null], speakerRange: [null, null] },
       };
 
     case 'SET_CURRENT_YEAR':
@@ -215,9 +214,9 @@ interface VisualizationContextType {
 // Create context
 const VisualizationContext = createContext<VisualizationContextType | undefined>(undefined);
 
-// Provider component
+/** Holds the atlas's state for as long as its page is open; opened again, it reads the address again. */
 export function VisualizationProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(visualizationReducer, initialState);
+  const [state, dispatch] = useReducer(visualizationReducer, undefined, initialState);
 
   // Convenience methods
   const setView = useCallback((view: ViewMode) => {

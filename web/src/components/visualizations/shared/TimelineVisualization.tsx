@@ -30,6 +30,8 @@ export interface TimelineVisualizationProps<T extends TimelineItem = TimelineIte
 /** The least a row can be tall and still have a name beside it. */
 const ROW_HEIGHT = 18;
 
+const MARGIN = { top: 12, right: 50, bottom: 50, left: 150 };
+
 export function TimelineVisualization<T extends TimelineItem = TimelineItem>({
   data,
   onItemClick,
@@ -39,7 +41,7 @@ export function TimelineVisualization<T extends TimelineItem = TimelineItem>({
   selectedColor = '#3b82f6',
   selectedStrokeColor = '#1d4ed8',
   buildTooltip,
-  margin = { top: 50, right: 50, bottom: 50, left: 150 },
+  margin = MARGIN,
   helpText = 'Click bars to select \u2022 Hover for details',
 }: TimelineVisualizationProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -192,16 +194,14 @@ export function TimelineVisualization<T extends TimelineItem = TimelineItem>({
       <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden" tabIndex={0} aria-label="Timeline rows">
         <svg ref={svgRef} width={width} height={chartHeight} className="block" />
       </div>
-      <svg ref={axisRef} width="100%" height={margin.bottom + 10} className="shrink-0 border-t" />
+      <p className="shrink-0 border-t px-4 py-1 text-xs text-muted-foreground max-sm:hidden">{helpText}</p>
+      <svg ref={axisRef} width="100%" height={margin.bottom + 10} className="shrink-0" />
       <VisualizationTooltip
         data={tooltip.data}
         x={tooltip.x}
         y={tooltip.y}
         visible={tooltip.visible}
       />
-      <div className="absolute top-3 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
-        {helpText}
-      </div>
     </div>
   );
 }

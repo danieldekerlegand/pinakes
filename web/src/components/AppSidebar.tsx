@@ -79,9 +79,10 @@ const GROUPS: { label: string; items: Item[] }[] = [
   {
     label: "Cultures",
     items: [
-      { view: "explorer", label: "Explorer", icon: Compass },
+      { section: "discover", label: "Discover", icon: BookOpen },
+      { view: "explorer", label: "Connections", icon: Compass },
       { view: "lineage", label: "Lineage", icon: GitBranch },
-      { section: "correlation", label: "Correlation Explorer", icon: BarChart3 },
+      { section: "correlation", label: "What goes together", icon: BarChart3 },
       { section: "mesopotamia", label: "Mesopotamia", icon: Landmark },
       { path: "/hypotheses", label: "Hypotheses", icon: FlaskConical },
       { path: "/ancestry", label: "Ancestry (DNA)", icon: Dna },
@@ -92,7 +93,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
   {
     label: "Data",
     items: [
-      { section: "explore", label: "Explore", icon: Database },
+      { section: "explore", label: "Datasets", icon: Database },
       { section: "data-overview", label: "Data Overview", icon: BarChart3 },
       { path: "/living-dataset", label: "Living Dataset", icon: Library },
       { view: "contribute", label: "Contribute", icon: Plus },

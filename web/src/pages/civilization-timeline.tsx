@@ -1,26 +1,14 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'wouter';
-import { ArrowLeft } from 'lucide-react';
+import { LaneTimeline, NOT_RECORDED, groupSpans, type Span } from '@/components/visualizations/LaneTimeline';
 import { Button } from '@/components/ui/button';
-import {
-  TimelineVisualization,
-  type TimelineItem,
-} from '@/components/visualizations/shared/TimelineVisualization';
-import { getFamilyColor } from '@/lib/visualization/d3-helpers';
-import { formatNumber } from '@/lib/visualization/d3-helpers';
-import type { TooltipData } from '@/lib/visualization/types';
+import { recordPath } from '@/lib/record';
 import type { CivilizationFeature } from '@/lib/visualization/geospatial-types';
 
-type GroupByOption = 'political-structure' | 'region' | 'writing-system';
+type Civilization = CivilizationFeature['properties'];
 
-function formatYear(year: number | null): string {
-  if (year === null) return 'Present';
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
-}
-
-function inferRegion(civ: CivilizationFeature['properties']): string {
+/** Where the lands of a civilization lay, going by its name and its languages. */
+function inferRegion(civ: CivilizationFeature['properties']): string | null {
   const langIds = civ.associatedLanguageIds ?? [];
   const id = civ.civilizationId ?? '';
   const name = civ.name ?? '';
@@ -54,146 +42,62 @@ function inferRegion(civ: CivilizationFeature['properties']): string {
   if (langIds.some((l: string) => ['arb', 'fas', 'tur'].includes(l))) return 'Middle East';
   if (langIds.some((l: string) => ['lat', 'fra', 'deu', 'eng', 'spa', 'por'].includes(l))) return 'Europe';
 
-  return 'Other';
+  return null;
 }
 
+const GROUPINGS = {
+  region: { label: 'Region', of: inferRegion },
+  politics: { label: 'Kind of rule', of: (civ: Civilization) => civ.politicalStructure },
+  script: { label: 'Script', of: (civ: Civilization) => civ.writingSystems?.[0] },
+};
+
 export default function CivilizationTimeline() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [groupBy, setGroupBy] = useState<GroupByOption>('political-structure');
+  const [grouping, setGrouping] = useState<keyof typeof GROUPINGS>('region');
+  const { data, error, refetch } = useQuery<{ features: CivilizationFeature[] }>({ queryKey: ['/api/map/civilizations'] });
 
-  const { data, isLoading, error } = useQuery<{ features: CivilizationFeature[] }>({
-    queryKey: ['/api/map/civilizations'],
-  });
-
-  const timelineItems: TimelineItem[] = useMemo(() => {
-    if (!data?.features) return [];
-
-    return data.features.filter((feature) => feature.properties.timePeriod.start !== null).map((feature) => {
-      const props = feature.properties;
-      let group: string;
-
-      switch (groupBy) {
-        case 'political-structure':
-          group = props.politicalStructure || 'Unknown';
-          break;
-        case 'region':
-          group = inferRegion(props);
-          break;
-        case 'writing-system':
-          group = props.writingSystems?.[0] || 'Unknown';
-          break;
-        default:
-          group = 'Unknown';
-      }
-
-      return {
-        id: props.civilizationId,
-        name: props.name,
-        groupName: group,
-        startYear: props.timePeriod.start,
-        endYear: props.timePeriod.end,
-        metadata: {
-          nativeName: props.nativeName,
-          region: inferRegion(props),
-          politicalStructure: props.politicalStructure,
-          capital: props.capital,
-          population: props.population,
-          writingSystems: props.writingSystems,
-          associatedLanguageIds: props.associatedLanguageIds,
-        },
-      };
-    });
-  }, [data, groupBy]);
-
-  const colorFn = useCallback((item: TimelineItem) => {
-    return getFamilyColor(item.groupName, 0.7);
-  }, []);
-
-  const buildTooltip = useCallback((item: TimelineItem): TooltipData => {
-    const meta = item.metadata ?? {};
-    return {
-      id: item.id,
-      name: item.name,
-      nativeName: meta.nativeName as string | undefined,
-      type: 'civilization',
-      region: meta.region === 'Other' ? undefined : (meta.region as string),
-      timeOrigin: formatYear(item.startYear),
-      timeEnd: formatYear(item.endYear),
-      politicalStructure: meta.politicalStructure as string | undefined,
-      capital: meta.capital as string | undefined,
-      population: meta.population as number | undefined,
-      writingSystems: meta.writingSystems as string[] | undefined,
-    };
-  }, []);
-
-  const handleItemClick = useCallback((id: string) => {
-    setSelectedId((prev) => (prev === id ? null : id));
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-surface-variant">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
-          <p className="text-muted-foreground">Loading civilizations...</p>
-        </div>
-      </div>
-    );
-  }
+  const all = data?.features.map(({ properties }) => properties) ?? [];
+  const dated = useMemo(
+    () => (data?.features ?? []).flatMap(({ properties: civ }) => (civ.timePeriod.start === null ? [] : [{ civ, start: civ.timePeriod.start, end: civ.timePeriod.end }])),
+    [data],
+  );
+  const groups = useMemo(() => {
+    const { of } = GROUPINGS[grouping];
+    return groupSpans(dated.map(({ civ, start, end }): Span => ({
+      id: civ.civilizationId, name: civ.name, start, end, group: of(civ) || NOT_RECORDED,
+      lines: [civ.capital ? `Capital: ${civ.capital}` : undefined], href: recordPath('civilization', civ.civilizationId),
+    })));
+  }, [dated, grouping]);
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen bg-surface-variant">
-        <div className="text-center space-y-4">
-          <p className="text-red-500">Failed to load civilization data</p>
-          <Link href="/">
-            <Button variant="outline">Back to Dashboard</Button>
-          </Link>
-        </div>
+      <div className="mx-auto max-w-6xl space-y-4 px-4 py-16">
+        <p>The civilizations could not be loaded.</p>
+        <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col bg-surface-variant">
-      <header className="flex items-center justify-between px-4 py-3 border-b bg-card">
-        <div className="flex items-center gap-3">
-          <Link href="/">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Back
-            </Button>
-          </Link>
-          <h1 className="text-lg font-semibold">Civilization Timeline</h1>
-          <span className="text-sm text-muted-foreground">
-            {timelineItems.length} civilizations
-            {data && data.features.length > timelineItems.length &&
-              `, ${data.features.length - timelineItems.length} more have no recorded date`}
-          </span>
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <h1 className="text-3xl sm:text-4xl">Civilizations through time</h1>
+          <p className="mt-2 text-muted-foreground">
+            {data
+              ? <>{dated.length} civilizations{all.length > dated.length && `, ${all.length - dated.length} more have no recorded date`}</>
+              : 'Loading the civilizations…'}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Group by:</span>
-          <select
-            value={groupBy}
-            onChange={(e) => setGroupBy(e.target.value as GroupByOption)}
-            className="text-sm border rounded px-2 py-1 bg-card"
-          >
-            <option value="political-structure">Political Structure</option>
-            <option value="region">Region</option>
-            <option value="writing-system">Writing System</option>
-          </select>
+        <div role="group" aria-label="Group by" className="flex rounded-md border bg-card p-0.5 text-sm">
+          {Object.entries(GROUPINGS).map(([key, { label }]) => (
+            <button key={key} type="button" aria-pressed={grouping === key} onClick={() => setGrouping(key as keyof typeof GROUPINGS)} className={`rounded px-3 py-1.5 ${grouping === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{label}</button>
+          ))}
         </div>
-      </header>
-      <main className="flex-1 min-h-0 p-4">
-        <TimelineVisualization
-          data={timelineItems}
-          colorFn={colorFn}
-          buildTooltip={buildTooltip}
-          onItemClick={handleItemClick}
-          isSelected={(item) => item.id === selectedId}
-          helpText="Click bars to select • Hover for details • Group by political structure, region, or writing system"
-        />
-      </main>
+      </div>
+
+      <div className="mt-6" data-testid="civilization-chart">
+        {data ? <LaneTimeline groups={groups} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" />}
+      </div>
     </div>
   );
 }

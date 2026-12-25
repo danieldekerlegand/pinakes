@@ -241,9 +241,10 @@ export default function UnifiedExplorer({
         <input
           type="text"
           placeholder={`Search ${adapter.name.toLowerCase()}…`}
+          aria-label={`Search ${adapter.name.toLowerCase()}`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="flex-1 min-w-[160px] max-w-sm px-2 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+          className="flex-1 min-w-[160px] max-w-sm px-3 py-1.5 text-sm border bg-card border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
         />
         {(adapter.filterableFacets ?? []).map((facet) => {
           const options = facetOptions[facet.key] ?? [];
@@ -253,7 +254,8 @@ export default function UnifiedExplorer({
               key={facet.key}
               value={facetFilters[facet.key] ?? ""}
               onChange={(e) => handleFacetChange(facet.key, e.target.value)}
-              className="px-2 py-1 text-xs border border-border rounded-md bg-card focus:outline-none focus:ring-1 focus:ring-primary"
+              aria-label={facet.label}
+              className="max-w-full px-2 py-1.5 text-sm border border-border rounded-md bg-card focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="">All {facet.label.toLowerCase()}</option>
               {options.map((opt) => (
@@ -268,19 +270,19 @@ export default function UnifiedExplorer({
           <button
             type="button"
             onClick={() => setFacetFilters({})}
-            className="text-[10px] text-muted-foreground hover:text-foreground"
+            className="text-sm text-primary hover:underline"
           >
             Clear filters
           </button>
         )}
         {projections && (
-          <span className="ml-auto text-[10px] text-muted-foreground">
-            {(projections.categorical?.length ?? 0)} items
+          <span className="ml-auto text-sm text-muted-foreground">
+            {(projections.categorical?.length ?? 0).toLocaleString("en")} {projections.categorical?.length === 1 ? "record" : "records"}
           </span>
         )}
       </div>
 
-      <div className="flex-1 min-h-0 flex">
+      <div className="relative flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0">
           {isLoading && (
             <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground">
@@ -289,7 +291,7 @@ export default function UnifiedExplorer({
           )}
           {error && (
             <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-red-600">
-              Failed to load: {(error as Error).message}
+              This dataset could not be loaded.
             </div>
           )}
           {!isLoading && !error && projections && Component && (
@@ -312,22 +314,22 @@ export default function UnifiedExplorer({
         </div>
 
         {selected && (
-          <aside className="w-80 flex-shrink-0 border-l border-border bg-card overflow-auto">
+          <aside className="absolute inset-0 z-20 overflow-auto bg-card sm:static sm:w-80 sm:flex-shrink-0 sm:border-l sm:border-border">
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">
+                  <h3 className="text-xl">
                     {selected.descriptor.title}
                   </h3>
                   {selected.descriptor.subtitle && (
-                    <div className="text-xs text-muted-foreground mt-0.5">
+                    <div className="text-sm text-muted-foreground mt-0.5">
                       {selected.descriptor.subtitle}
                     </div>
                   )}
                 </div>
                 <button
                   onClick={() => setSelected(null)}
-                  className="text-muted-foreground hover:text-muted-foreground text-xs"
+                  className="-m-2 p-3 text-muted-foreground hover:text-foreground"
                   aria-label="Close detail"
                 >
                   ✕
@@ -336,10 +338,10 @@ export default function UnifiedExplorer({
               <dl className="mt-4 space-y-3">
                 {selected.descriptor.fields.map((f, i) => (
                   <div key={i}>
-                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <dt className="text-sm text-muted-foreground">
                       {f.label}
                     </dt>
-                    <dd className="text-xs text-foreground mt-0.5">
+                    <dd className="text-sm text-foreground mt-0.5">
                       {Array.isArray(f.value)
                         ? f.value.join(", ")
                         : f.value === null || f.value === ""

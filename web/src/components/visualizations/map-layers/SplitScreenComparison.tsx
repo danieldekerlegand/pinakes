@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Columns2, X, ArrowLeftRight, Eye, Timer, Layers, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../../ui/button';
 import type { ComparisonMode, ComparisonLayerType } from '../hooks/useSplitScreen';
@@ -14,6 +14,8 @@ interface SplitScreenComparisonProps {
   dividerPosition: number;
   blinkInterval: number;
   blinkShowingLeft: boolean;
+  showOptions: boolean;
+  onShowOptions: (show: boolean) => void;
   onClose: () => void;
   onModeChange: (mode: ComparisonMode) => void;
   onLeftYearChange: (year: number) => void;
@@ -37,6 +39,8 @@ export function SplitScreenComparison({
   dividerPosition,
   blinkInterval,
   blinkShowingLeft,
+  showOptions,
+  onShowOptions,
   onClose,
   onModeChange,
   onLeftYearChange,
@@ -49,12 +53,10 @@ export function SplitScreenComparison({
   onToggleLeftLayer,
   onToggleRightLayer,
 }: SplitScreenComparisonProps) {
-  // On a phone the open panel would cover the map it compares.
-  const [showOptions, setShowOptions] = useState(() => window.innerWidth >= 640);
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-16 right-4 z-[1000] bg-card rounded-lg shadow-lg border p-3 w-72 max-w-[calc(100%-2rem)]">
+    <div className={`absolute top-16 right-4 z-[1000] bg-card rounded-lg shadow-lg border p-3 w-72 max-w-[calc(100vw-2rem)] ${showOptions ? "map-panel max-h-[calc(var(--map-panel-height)-3rem)] max-sm:max-h-[var(--map-panel-height)] overflow-y-auto" : "map-comparison"}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Columns2 className="h-4 w-4 text-primary" />
@@ -64,7 +66,7 @@ export function SplitScreenComparison({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setShowOptions((shown) => !shown)}
+          onClick={() => onShowOptions(!showOptions)}
           aria-expanded={showOptions}
           aria-label="Comparison options"
           className="h-6 w-6 p-0"

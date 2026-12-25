@@ -1,11 +1,11 @@
-import { paletteColor } from '@/lib/visualization/color-theme';
+import { idColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { PathOptions, Path } from 'leaflet';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import { smoothFeature, generateGradientEdgeRings } from '../../../lib/visualization/spline-interpolation';
 import type { CivilizationFeature } from '../../../lib/visualization/geospatial-types';
-import { CIVILIZATION_PALETTE, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
 import {
   type TerritorialFillType,
@@ -36,7 +36,7 @@ export function CivilizationLayer({
   fillType = 'solid',
 }: CivilizationLayerProps) {
   // Civilization colors (different from language family colors)
-  const getCivilizationColor = (civilizationId: string) => paletteColor(civilizationId, CIVILIZATION_PALETTE);
+  const getCivilizationColor = (civilizationId: string) => idColor(civilizationId);
 
   // Resolve precise GeoJSON boundaries where available
   const { resolvedFeatures } = useBoundaryResolver(features, {

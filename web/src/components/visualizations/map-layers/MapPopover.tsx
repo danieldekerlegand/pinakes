@@ -13,13 +13,11 @@ interface MapPopoverProps {
   /** Beside the title, before the close button. */
   actions?: ReactNode;
   side?: 'top' | 'bottom';
-  /** Stays while the map is used, as a legend does. */
-  stays?: boolean;
   children: ReactNode;
 }
 
 /** A panel of the map's controls: over every other control, inside the window, and scrolled if taller. */
-export function MapPopover({ open, onOpenChange, button, buttonClassName = '', title, actions, side = 'top', stays, children }: MapPopoverProps) {
+export function MapPopover({ open, onOpenChange, button, buttonClassName = '', title, actions, side = 'top', children }: MapPopoverProps) {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <Popover.Trigger asChild>
@@ -34,7 +32,6 @@ export function MapPopover({ open, onOpenChange, button, buttonClassName = '', t
           sideOffset={8}
           collisionPadding={12}
           aria-label={title}
-          onInteractOutside={stays ? (event) => event.preventDefault() : undefined}
           className="z-[1200] flex max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] flex-col rounded-lg border bg-popover text-popover-foreground shadow-xl outline-none"
         >
           <div className="flex items-center justify-between gap-2 border-b py-1.5 pl-3 pr-1.5">

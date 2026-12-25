@@ -4,9 +4,8 @@ import { CircleMarker, Popup } from 'react-leaflet';
 import type { Path } from 'leaflet';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import {
-  CIVILIZATION_PALETTE,
   INTERACTION_COLORS,
-  paletteColor,
+  idColor,
 } from '../../../lib/visualization/color-theme';
 import {
   getLifecycleState,
@@ -71,7 +70,7 @@ const SETTLEMENT_TYPE_COLORS: Record<string, string> = {
 
 function getSettlementColor(type: string, civilizationId: string): string {
   if (civilizationId) {
-    return paletteColor(civilizationId, CIVILIZATION_PALETTE);
+    return idColor(civilizationId);
   }
   return SETTLEMENT_TYPE_COLORS[type] ?? SETTLEMENT_TYPE_COLORS['city-state'];
 }

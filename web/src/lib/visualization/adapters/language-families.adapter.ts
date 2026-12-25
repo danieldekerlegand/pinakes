@@ -57,7 +57,7 @@ function project(
   const spatial: SpatialItem[] = [];
   const categorical: { id: string; label: string; facets: Record<string, string | number | string[] | null>; payload: unknown }[] = [];
 
-  const visit = (family: LanguageFamilyWithChildren, depth: number, parentId: string | null) => {
+  const visit = (family: LanguageFamilyWithChildren, depth: number, parentId: string | null, top: string) => {
     hierarchical.push({
       id: family.id,
       label: family.name,
@@ -68,7 +68,7 @@ function project(
     relationalNodes.push({
       id: family.id,
       label: family.name,
-      group: family.parentId ?? family.id,
+      group: top,
       magnitude: family.totalSpeakers ?? undefined,
       payload: family,
     });
@@ -77,7 +77,7 @@ function project(
     }
 
     for (const child of family.children) {
-      visit(child, depth + 1, family.id);
+      visit(child, depth + 1, family.id, top);
     }
 
     for (const lang of family.languages) {
@@ -91,7 +91,7 @@ function project(
       relationalNodes.push({
         id: lang.id,
         label: lang.name,
-        group: family.id,
+        group: top,
         magnitude: lang.totalSpeakers ?? undefined,
         payload: lang,
       });
@@ -104,7 +104,7 @@ function project(
           label: lang.name,
           startYear,
           endYear: parseYear(lang.timeEnd ?? null),
-          group: family.name,
+          group: top,
           payload: lang,
         });
       }
@@ -140,7 +140,7 @@ function project(
     }
   };
 
-  for (const family of families) visit(family, 0, null);
+  for (const family of families) visit(family, 0, null, family.name);
 
   return {
     hierarchical,

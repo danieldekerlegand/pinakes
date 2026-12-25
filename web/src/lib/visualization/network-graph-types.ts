@@ -1,4 +1,4 @@
-import { CORE_PALETTE, paletteColor } from './color-theme';
+import { CORE_PALETTE, idColor } from './color-theme';
 
 // ============================================================================
 // Generic NetworkGraph types and utilities
@@ -43,7 +43,7 @@ export interface SimulationConfig {
 
 export function defaultNodeColor(node: GraphNode): string {
   if (!node.group) return CORE_PALETTE[0];
-  return paletteColor(node.group, CORE_PALETTE);
+  return idColor(node.group);
 }
 
 export function defaultNodeRadius(node: GraphNode): number {

@@ -230,28 +230,6 @@ export const SETTLEMENT_TYPE_COLORS: Record<string, string> = {
   unknown: '#9ca3af',            // gray – fallback
 };
 
-export const ARCHAEOLOGICAL_CULTURE_PALETTE = [
-  '#d97706', // amber-600
-  '#dc2626', // red-600
-  '#7c3aed', // violet-600
-  '#059669', // emerald-600
-  '#2563eb', // blue-600
-  '#db2777', // pink-600
-  '#ca8a04', // yellow-600
-  '#0891b2', // cyan-600
-  '#9333ea', // purple-600
-  '#ea580c', // orange-600
-] as const;
-
-export const CIVILIZATION_PALETTE = [
-  '#c084fc', // purple-400
-  '#f472b6', // pink-400
-  '#fb923c', // orange-400
-  '#34d399', // emerald-400
-  '#60a5fa', // blue-400
-  '#a78bfa', // violet-400
-] as const;
-
 export const ROUTE_TYPE_COLORS: Record<string, string> = {
   trade: '#22c55e',
   migration: '#3b82f6',
@@ -400,14 +378,13 @@ export function hashIndex(key: string, paletteLength: number): number {
   return Math.abs(hash) % paletteLength;
 }
 
-/** Get a color from a palette by hashing a string key */
-export function paletteColor(key: string, palette: readonly string[]): string {
-  return palette[hashIndex(key, palette.length)];
-}
+/** The group that holds languages recorded without a family. It is not a family, and its languages are not related. */
+export const NO_FAMILY = 'no-family-recorded';
 
-/** A language's colour, the same wherever words are traced to their languages. */
-const LANGUAGE_PALETTE = [...CORE_PALETTE, '#0ea5e9', '#d946ef', '#e11d48', '#a855f7', '#059669'] as const;
-export const languageColor = (language: string) => paletteColor(language, LANGUAGE_PALETTE);
+/** The colour of one thing, by its id: the same in every view, whatever else is drawn */
+export function idColor(id: string): string {
+  return CORE_PALETTE[hashIndex(id, CORE_PALETTE.length)];
+}
 
 /**
  * Colours for the groups of a whole dataset, given one name per record. The largest groups

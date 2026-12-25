@@ -9,8 +9,9 @@ import type {
   MapPoint,
 } from "./types";
 
-/** The group that holds languages recorded without a family. It is not a family, and its languages are not related. */
-export const NO_FAMILY = "no-family-recorded";
+import { NO_FAMILY } from "./color-theme";
+
+export { NO_FAMILY };
 
 /** The families, with the languages that have none gathered at the end so that every view shows them. */
 export function withFamilyless(
@@ -199,7 +200,7 @@ export function transformToNetworkData(
       id: family.id,
       name: family.name,
       type: 'family',
-      group: family.parentId || family.id, // Root families group by themselves
+      group: family.id,
       level,
       size: Math.max(30, Math.log10((family.totalSpeakers || 1000) + 1) * 10),
       totalSpeakers: family.totalSpeakers || undefined,
@@ -230,7 +231,7 @@ export function transformToNetworkData(
         id: lang.id,
         name: lang.name,
         type: 'language',
-        group: related ? family.id : lang.id,
+        group: family.id,
         level: level + 1,
         size: Math.max(8, Math.log10((lang.totalSpeakers || 1000) + 1) * 5),
         totalSpeakers: lang.totalSpeakers || undefined,

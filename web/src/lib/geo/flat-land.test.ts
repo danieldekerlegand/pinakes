@@ -15,3 +15,16 @@ test("no coast is drawn back across the world", () => {
     }
   }
 });
+
+test("the Caspian Sea stays inside its continent when both are carried past the meridian", () => {
+  const topology = world as unknown as Topology;
+  const lakes = flatLand(feature(topology, topology.objects.land as GeometryCollection)).features.map((f) => f.geometry.coordinates).filter((rings) => rings.length > 1);
+  expect(lakes.length).toBeGreaterThan(1);
+  for (const [outer, ...holes] of lakes) {
+    const lngs = outer.map(([lng]) => lng);
+    for (const [lng] of holes.flat()) {
+      expect(lng).toBeGreaterThan(Math.min(...lngs));
+      expect(lng).toBeLessThan(Math.max(...lngs));
+    }
+  }
+});

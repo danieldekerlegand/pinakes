@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
+import { INTERACTION_COLORS } from "@/lib/visualization/color-theme";
 import { NO_GROUP, type VisualizationProps } from "@/lib/visualization/adapters/types";
 import type {
   RelationalLink,
@@ -36,10 +37,12 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
     return () => ro.disconnect();
   }, []);
 
-  const legendGroups = useMemo(
-    () => Array.from(new Set((projections.relational?.nodes ?? []).map((node) => node.group ?? NO_GROUP))),
-    [projections.relational],
-  );
+  // The groups with a colour of their own; the rest share one
+  const legendGroups = useMemo(() => {
+    const groups = Array.from(new Set((projections.relational?.nodes ?? []).map((node) => node.group ?? NO_GROUP))).filter((group) => group !== NO_GROUP);
+    const named = groups.filter((group) => colorOf(group) !== INTERACTION_COLORS.defaultFallback);
+    return [...named, ...(named.length < groups.length ? [NO_GROUP] : [])];
+  }, [projections.relational, colorOf]);
 
   useEffect(() => {
     const graph = projections.relational;
@@ -133,7 +136,7 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
     <div ref={containerRef} className="relative h-full w-full bg-card">
       <svg ref={svgRef} width={size.width} height={size.height} />
       {legendGroups.length > 1 && (
-        <div className="absolute top-2 right-2 max-w-[220px] max-h-[60%] overflow-auto px-2 py-1.5 bg-card/95 backdrop-blur border border-border rounded shadow-sm text-[10px] space-y-0.5">
+        <div className="absolute top-2 right-2 max-w-[220px] max-h-[60%] overflow-auto px-2 py-1.5 bg-card/95 backdrop-blur border border-border rounded shadow-sm text-xs space-y-0.5">
           {legendGroups.map((g) => (
             <div key={g} className="flex items-center gap-1.5 text-foreground">
               <span
@@ -141,7 +144,7 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
                 style={{ backgroundColor: colorOf(g) }}
                 aria-hidden="true"
               />
-              <span className="truncate">{g === "_default" ? "Other" : g}</span>
+              <span className="truncate">{g === NO_GROUP ? "Other" : g}</span>
             </div>
           ))}
         </div>

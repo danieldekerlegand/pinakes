@@ -1,6 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -794,16 +793,8 @@ export default function QuizPage() {
   // Setup screen
   if (!started) {
     return (
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-[80dvh] bg-background text-foreground">
         <div className="max-w-2xl mx-auto px-6 py-12">
-          <div className="flex items-center gap-3 mb-2">
-            <Link href="/">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="w-4 h-4 mr-1" />
-                Dashboard
-              </Button>
-            </Link>
-          </div>
           <div className="flex items-center gap-3 mb-2">
             <Brain className="w-8 h-8 text-purple-400" />
             <h1 className="text-3xl font-bold">Quiz & Learning Mode</h1>
@@ -915,7 +906,7 @@ export default function QuizPage() {
   // Loading
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+      <div className="min-h-[80dvh] bg-background text-foreground flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto" />
           <p className="text-muted-foreground">Generating questions...</p>
@@ -927,7 +918,7 @@ export default function QuizPage() {
   // No questions generated
   if (started && !isLoading && questions.length === 0) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+      <div className="min-h-[80dvh] bg-background text-foreground flex items-center justify-center">
         <Card className="bg-card border-border p-8 text-center space-y-4 max-w-md">
           <p className="text-muted-foreground">No questions could be generated for this category. Try a different category or difficulty.</p>
           <Button onClick={handleRestart} variant="outline">
@@ -941,16 +932,8 @@ export default function QuizPage() {
   // Results screen
   if (finished) {
     return (
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-[80dvh] bg-background text-foreground">
         <div className="max-w-2xl mx-auto px-6 py-12">
-          <div className="flex items-center gap-3 mb-6">
-            <Link href="/">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="w-4 h-4 mr-1" />
-                Dashboard
-              </Button>
-            </Link>
-          </div>
           <QuizResults
             results={results}
             questions={questions}
@@ -988,7 +971,7 @@ export default function QuizPage() {
   const progressPct = ((currentIndex) / questions.length) * 100;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-[80dvh] bg-background text-foreground">
       <div className="max-w-2xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">

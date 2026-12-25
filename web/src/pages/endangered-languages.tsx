@@ -1,26 +1,18 @@
 /**
- * Endangered-language dashboard & field-research workflow (US-010).
- *
- * A preservation-status dashboard driven by the corpus `status` field (normalized
- * server-side onto a UNESCO-style vitality scale): coarse living/endangered/extinct
- * counts, an endangerment rate, speakers-at-risk, a per-region breakdown, and a
- * most-endangered watchlist. Below it, a **field-research update** form lets a named,
- * sourced researcher submit a structured status/speaker update for one language — it
- * rides the existing contribution review pipeline (never a live write) and is recorded
- * in the versioned changelog. Data comes from `GET /api/languages/preservation`; updates
- * post to `POST /api/languages/field-update`.
+ * How many languages are endangered, where, and which are nearest to being lost, with a form to report a change.
+ * A report joins the review queue; nothing here writes to the corpus.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, HeartPulse, Loader2, ShieldAlert, Users } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Link } from "wouter";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { recordPath } from "@/lib/record";
 import { apiRequest } from "@/lib/queryClient";
 
 type PreservationCategory = "living" | "endangered" | "extinct" | "unknown";
@@ -80,25 +72,21 @@ function pct(v: number): string {
   return `${Math.round(v * 100)}%`;
 }
 
-const CATEGORY_TONE: Record<PreservationCategory, string> = {
-  living: "bg-emerald-500/15 text-emerald-700",
-  endangered: "bg-amber-500/15 text-amber-700",
-  extinct: "bg-rose-500/15 text-rose-700",
-  unknown: "bg-muted text-muted-foreground",
+const STATES = ["living", "endangered", "extinct"] as const;
+const STATE_COLOR: Record<string, string> = {
+  living: "var(--viz-3)",
+  endangered: "var(--viz-4)",
+  extinct: "var(--viz-neutral)",
 };
 
-const CATEGORY_BAR: Record<PreservationCategory, string> = {
-  living: "bg-emerald-500",
-  endangered: "bg-amber-500",
-  extinct: "bg-rose-500",
-  unknown: "bg-muted-foreground/40",
-};
+/** 72,134,197 speakers is a sum of estimates, so it is given to the nearest million. */
+const approx = (n: number) => (n >= 1e6 ? `${Math.round(n / 1e6)} million` : n.toLocaleString("en-US"));
 
 export default function EndangeredLanguagesPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isError } = useQuery<PreservationMetrics>({
+  const { data, isLoading, isError, refetch } = useQuery<PreservationMetrics>({
     queryKey: ["/api/languages/preservation"],
   });
 
@@ -114,6 +102,9 @@ export default function EndangeredLanguagesPage() {
     sourceUrl: "",
   });
   const [submitting, setSubmitting] = useState(false);
+  const [all, setAll] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const formRef = useRef<HTMLDetailsElement>(null);
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -121,14 +112,15 @@ export default function EndangeredLanguagesPage() {
 
   function prefillFrom(entry: WatchlistEntry) {
     setForm((f) => ({ ...f, languageId: entry.id, languageName: entry.name, status: "" }));
-    toast({ title: `Selected ${entry.name}`, description: "Fill in your field observation below." });
+    setFormOpen(true);
+    formRef.current?.scrollIntoView({ block: "start" });
   }
 
   async function submitFieldUpdate() {
     if (!form.languageId.trim() || !form.researcherName.trim() || !form.sourceTitle.trim()) {
       toast({
         title: "Missing required fields",
-        description: "A language id, your name, and a source are all required.",
+        description: "A language, your name and a source are all needed.",
         variant: "destructive",
       });
       return;
@@ -172,185 +164,142 @@ export default function EndangeredLanguagesPage() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="endangered-languages-page">
-      <header className="space-y-2">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <ShieldAlert className="h-6 w-6 text-amber-500" /> Endangered-Language Dashboard
-        </h1>
-        <p className="text-muted-foreground">
-          Preservation status across the corpus, plus a field-research workflow so the dataset reflects living
-          linguistic reality. Status updates are attributed, sourced, queued for review, and versioned in the
-          changelog.
-        </p>
-      </header>
+  // "Unknown" is said in words: as a bar it would dwarf every status that is recorded
+  const recorded = data?.vitality.filter((v) => v.category !== "unknown") ?? [];
+  const most = Math.max(1, ...recorded.map((v) => v.count));
+  // A region with a handful of languages would head any ranking by share
+  const regions = (data?.regions ?? [])
+    .map((r) => ({ ...r, known: r.living + r.endangered + r.extinct }))
+    .filter((r) => r.known >= 5)
+    .sort((x, y) => y.endangered - x.endangered);
 
-      {isLoading && (
-        <div className="flex items-center gap-2 text-muted-foreground" data-testid="preservation-loading">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading preservation metrics…
-        </div>
-      )}
-      {isError && (
-        <Card className="border-rose-500/40">
-          <CardContent className="py-4 text-sm text-rose-700">
-            Failed to load preservation metrics.
-          </CardContent>
-        </Card>
-      )}
+  return (
+    <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-12" data-testid="endangered-languages-page">
+      <header>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Languages at risk</h1>
+        {data && (
+          <p className="mt-3 max-w-[65ch] text-lg text-muted-foreground">
+            <strong className="font-semibold text-foreground">{pct(data.endangermentRate)}</strong>{" "}
+            <span>
+              of the {(data.byCategory.living + data.byCategory.endangered).toLocaleString("en-US")} spoken languages with a
+              recorded status are endangered. {data.byCategory.unknown.toLocaleString("en-US")} have none recorded.
+            </span>
+          </p>
+        )}
+        {isLoading && (
+          <p className="mt-3 flex items-center gap-2 text-muted-foreground" role="status" data-testid="preservation-loading">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Counting the languages…
+          </p>
+        )}
+        {isError && (
+          <p className="mt-3 text-muted-foreground" role="alert">
+            The figures could not be loaded.{" "}
+            <button type="button" className="font-medium text-primary underline underline-offset-4" onClick={() => void refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
+      </header>
 
       {data && (
         <>
-          {/* Summary cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="preservation-summary">
-            <SummaryCard label="Languages" value={data.total.toLocaleString()} tone="bg-muted text-foreground" />
-            <SummaryCard
-              label="Living"
-              value={data.byCategory.living.toLocaleString()}
-              tone={CATEGORY_TONE.living}
-            />
-            <SummaryCard
-              label="Endangered"
-              value={data.byCategory.endangered.toLocaleString()}
-              tone={CATEGORY_TONE.endangered}
-            />
-            <SummaryCard
-              label="Extinct"
-              value={data.byCategory.extinct.toLocaleString()}
-              tone={CATEGORY_TONE.extinct}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Card>
-              <CardContent className="flex items-center gap-3 py-4">
-                <AlertTriangle className="h-8 w-8 text-amber-500" />
-                <div>
-                  <p className="text-2xl font-bold">{pct(data.endangermentRate)}</p>
-                  <p className="text-sm text-muted-foreground">
-                    of the {(data.byCategory.living + data.byCategory.endangered).toLocaleString()}{" "}
-                    spoken languages with a recorded status are endangered.{" "}
-                    {data.byCategory.unknown.toLocaleString()} have none recorded.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="flex items-center gap-3 py-4">
-                <Users className="h-8 w-8 text-primary" />
-                <div>
-                  <p className="text-2xl font-bold">{data.speakersAtRisk.toLocaleString()}</p>
-                  <p className="text-sm text-muted-foreground">speakers in endangered languages</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Vitality breakdown */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Vitality breakdown</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {data.vitality.map((v) => (
-                <div key={v.key} className="flex items-center gap-3 text-sm" data-testid={`vitality-${v.key}`}>
-                  <span className="w-44 shrink-0 text-muted-foreground">{v.label}</span>
-                  <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full ${CATEGORY_BAR[v.category]}`}
-                      style={{ width: `${Math.max(2, v.share * 100)}%` }}
-                    />
-                  </div>
-                  <span className="w-16 shrink-0 text-right tabular-nums">{v.count.toLocaleString()}</span>
+          <section data-testid="preservation-summary">
+            <h2 className="text-xl font-semibold">How many are in each state</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Languages by recorded status, from living to extinct. About {approx(data.speakersAtRisk)} people speak an endangered one.
+            </p>
+            <dl className="mt-4 space-y-2">
+              {recorded.map((v) => (
+                <div key={v.key} className="grid grid-cols-[10rem_1fr] items-center gap-3 text-sm sm:grid-cols-[12rem_1fr]" data-testid={`vitality-${v.key}`}>
+                  <dt>{v.label}</dt>
+                  <dd className="flex items-center gap-2 tabular-nums">
+                    <span className="h-5 rounded-r" style={{ width: `calc(${(v.count / most) * 100}% - ${(v.count / most) * 3}rem)`, background: STATE_COLOR[v.category] }} />
+                    {v.count.toLocaleString("en-US")}
+                  </dd>
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </dl>
+          </section>
 
-          {/* Regional preservation */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Regional preservation (most at-risk first)</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {data.regions.slice(0, 12).map((r) => (
-                <div
-                  key={r.region}
-                  className="flex items-center justify-between gap-3 rounded-md border p-2 text-sm"
-                  data-testid={`region-${r.region}`}
-                >
-                  <span className="truncate font-medium">{r.region}</span>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>{r.total} langs</span>
-                    <Badge className={CATEGORY_TONE.endangered}>{pct(r.endangermentRate)} at risk</Badge>
-                  </div>
-                </div>
+          <section>
+            <h2 className="text-xl font-semibold">Where they are</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Regions where five or more languages have a recorded status, the most endangered languages first. Each bar is
+              the whole of what is recorded there.
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Key">
+              {STATES.map((state) => (
+                <li key={state} className="flex items-center gap-1.5 capitalize">
+                  <span className="h-3 w-3 rounded-sm" style={{ background: STATE_COLOR[state] }} aria-hidden="true" />
+                  {state}
+                </li>
               ))}
-            </CardContent>
-          </Card>
+            </ul>
+            <ul className="mt-4 space-y-3">
+              {regions.map((r) => (
+                <li key={r.region} className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[12rem_1fr_11rem] sm:items-center" data-testid={`region-${r.region}`}>
+                  <span className="font-medium">{r.region}</span>
+                  <span className="flex h-5 gap-0.5" aria-hidden="true">
+                    {STATES.map((state) => r[state] > 0 && (
+                      <span key={state} className="h-full first:rounded-l last:rounded-r" style={{ flex: r[state], background: STATE_COLOR[state] }} />
+                    ))}
+                  </span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {r.endangered} of {r.known} endangered
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          {/* Watchlist */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <HeartPulse className="h-4 w-4 text-rose-500" /> Preservation watchlist
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {data.watchlist.length === 0 && (
-                <p className="text-sm text-muted-foreground">No endangered languages in the corpus.</p>
-              )}
-              {data.watchlist.map((w) => (
-                <div
-                  key={w.id}
-                  className="flex items-center justify-between gap-3 rounded-md border p-2 text-sm"
-                  data-testid={`watchlist-${w.id}`}
-                >
+          <section>
+            <h2 className="text-xl font-semibold">Closest to being lost</h2>
+            {data.watchlist.length === 0 && <p className="mt-1 text-sm text-muted-foreground">No endangered languages are recorded.</p>}
+            <ul className="mt-3 divide-y border-y">
+              {data.watchlist.slice(0, all ? undefined : 8).map((w) => (
+                <li key={w.id} className="flex items-center justify-between gap-3 py-2.5 text-sm" data-testid={`watchlist-${w.id}`}>
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{w.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {w.region ?? "—"}
-                      {w.totalSpeakers !== null && ` · ${w.totalSpeakers.toLocaleString()} speakers`}
+                    <Link href={recordPath("language", w.id)} className="text-base font-medium underline-offset-4 hover:underline">{w.name}</Link>
+                    <p className="text-muted-foreground">
+                      {[w.vitalityLabel, w.totalSpeakers !== null && `${w.totalSpeakers.toLocaleString("en-US")} speakers`, w.region].filter(Boolean).join(" · ")}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Badge className={CATEGORY_TONE.endangered}>{w.vitalityLabel}</Badge>
-                    <Button size="sm" variant="outline" onClick={() => prefillFrom(w)} data-testid={`select-${w.id}`}>
-                      Update
-                    </Button>
-                  </div>
-                </div>
+                  <Button size="sm" variant="ghost" className="min-h-11 shrink-0" onClick={() => prefillFrom(w)} data-testid={`select-${w.id}`}>
+                    Report news<span className="sr-only"> of {w.name}</span>
+                  </Button>
+                </li>
               ))}
-            </CardContent>
-          </Card>
-
-          <p className="text-xs text-muted-foreground">{data.note}</p>
+            </ul>
+            {!all && data.watchlist.length > 8 && (
+              <Button variant="outline" size="sm" className="mt-3 min-h-11" onClick={() => setAll(true)}>
+                Show all {data.watchlist.length}
+              </Button>
+            )}
+          </section>
         </>
       )}
 
       {/* Field-research update form */}
-      <Card className="border-primary/30" data-testid="field-update-form">
-        <CardHeader>
-          <CardTitle className="text-base">Submit a field-research update</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <details ref={formRef} open={formOpen} onToggle={(e) => setFormOpen(e.currentTarget.open)} className="scroll-mt-20 rounded-lg border bg-card p-4 sm:p-6" data-testid="field-update-form">
+        <summary className="cursor-pointer font-serif text-xl font-semibold">Report news of a language</summary>
+        <div className="mt-3 space-y-3">
           <p className="text-sm text-muted-foreground">
-            Structured, attributed edits from researchers. Your update is queued for review (never written
-            directly) and recorded in the versioned changelog.
+            A new survey, or a speaker count that has changed? Someone reviews every report, and its source, before anything changes.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Language id *">
+            <Field label="Language *">
               <Input
                 value={form.languageId}
                 onChange={(e) => set("languageId", e.target.value)}
-                placeholder="e.g. welsh"
+                placeholder="Its id, such as welsh"
                 data-testid="input-languageId"
               />
             </Field>
-            <Field label="Your name * (attribution)">
+            <Field label="Your name *">
               <Input
                 value={form.researcherName}
                 onChange={(e) => set("researcherName", e.target.value)}
-                placeholder="Dr. Jane Smith"
+                placeholder="To credit you"
                 data-testid="input-researcherName"
               />
             </Field>
@@ -406,22 +355,11 @@ export default function EndangeredLanguagesPage() {
           </Field>
           <Button onClick={submitFieldUpdate} disabled={submitting} data-testid="submit-field-update">
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Submit for review
+            Send for review
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
-  );
-}
-
-function SummaryCard({ label, value, tone }: { label: string; value: string; tone: string }) {
-  return (
-    <Card>
-      <CardContent className="py-4">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className={`mt-1 inline-block rounded px-2 py-0.5 text-xl font-bold ${tone}`}>{value}</p>
-      </CardContent>
-    </Card>
   );
 }
 

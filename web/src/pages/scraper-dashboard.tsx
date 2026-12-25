@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "wouter";
 import { apiRequest, STALE_TIMES } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { ScrapingJob } from "@contracts/types";
@@ -27,7 +26,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  ArrowLeft,
   Play,
   Loader2,
   CheckCircle,
@@ -103,7 +101,6 @@ function formatDuration(startedAt: string | null | undefined, completedAt: strin
 }
 
 export default function ScraperDashboard() {
-  const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -217,15 +214,11 @@ export default function ScraperDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-variant">
+    <div className="bg-surface-variant">
       {/* Header */}
-      <header className="bg-card border-b border-border px-6 py-4">
+      <div className="px-6 pt-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => navigate("/")} data-testid="back-button">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
             <div>
               <h1 className="text-xl font-semibold" data-testid="page-title">Scraper Orchestration</h1>
               <p className="text-sm text-muted-foreground">Manage and monitor data scraping operations</p>
@@ -244,9 +237,9 @@ export default function ScraperDashboard() {
             Refresh
           </Button>
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-7xl mx-auto px-6 py-6 space-y-6">
+      <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4" data-testid="summary-cards">
           <Card>
@@ -660,7 +653,7 @@ export default function ScraperDashboard() {
             </Card>
           </TabsContent>
         </Tabs>
-      </main>
+      </div>
     </div>
   );
 }

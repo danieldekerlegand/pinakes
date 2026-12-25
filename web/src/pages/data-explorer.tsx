@@ -207,24 +207,8 @@ export default function DataExplorer() {
   const records = useMemo(() => recordsOf(selectedDataset?.id ?? "", dataRows), [selectedDataset, dataRows]);
 
   return (
-    <div className="h-screen flex flex-col bg-surface-variant">
-      {/* Header */}
-      <header className="bg-card border-b flex-shrink-0 z-50">
-        <div className="flex items-center justify-between h-12 px-4">
-          <div className="flex items-center gap-3">
-            <Database className="h-5 w-5" />
-            <h1 className="text-lg">Data Explorer</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <a
-              href="/"
-              className="text-sm text-primary hover:underline transition-colors"
-            >
-              Back to Dashboard
-            </a>
-          </div>
-        </div>
-      </header>
+    <div className="flex h-[calc(100dvh-3.0625rem)] flex-col bg-surface-variant">
+      <h1 className="border-b bg-card px-4 py-2 text-lg">Data tables</h1>
 
       <div className="relative flex flex-1 overflow-hidden">
         {/* Left sidebar — dataset picker */}
@@ -285,7 +269,7 @@ export default function DataExplorer() {
         </button>
 
         {/* Main content area */}
-        <main className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden">
           {selectedDataset ? (
             <>
               {/* Visualization picker toolbar */}
@@ -360,7 +344,7 @@ export default function DataExplorer() {
           ) : (
             <EmptyState onSelectDataset={handleSelectDataset} />
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

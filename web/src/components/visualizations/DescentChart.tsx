@@ -1,0 +1,91 @@
+import { useMemo, type ReactNode } from "react";
+import { scaleLinear } from "d3";
+import { useTip, useWidth } from "@/components/data-explorer/chart";
+import { formatYear } from "@/lib/data-explorer/format-year";
+import { descentRows, type DescentNode, type DescentTie } from "@/lib/descent";
+import { cn } from "@/lib/utils";
+
+export type ChartNode = DescentNode & { name: string; color?: string; aside?: ReactNode; lines?: (string | undefined)[] };
+
+const ROW = 26;
+const roomFor = ({ name, aside }: ChartNode) => 24 + name.length * 7 + (aside ? 60 : 0);
+
+/** Who came from whom, on a scale of years that stays in view. A row to each, so a name is never covered. */
+export function DescentChart({ nodes, ties, lit, chosen, onChoose, label }: {
+  nodes: ChartNode[];
+  ties: DescentTie[];
+  /** What stands out, when anything does */
+  lit?: Set<string> | null;
+  chosen?: string | null;
+  onChoose: (id: string) => void;
+  label: string;
+}) {
+  const [ref, width] = useWidth();
+  const { bind, node: tip } = useTip();
+  const families = useMemo(() => descentRows(nodes, ties), [nodes, ties]);
+  const x = useMemo(() => {
+    const years = nodes.map(({ year }) => year);
+    const [first, last] = [Math.min(...years), Math.max(...years, Math.min(...years) + 1)];
+    // As wide as leaves room for the name after each dot; a phone keeps a third of its width for the scale
+    const right = Math.min(...nodes.map((node) => 10 + (width - roomFor(node) - 10) / Math.max(0.05, (node.year - first) / (last - first))));
+    return scaleLinear().domain([first, last]).range([10, Math.max(width / 3, Math.min(width - 24, right))]);
+  }, [nodes, width]);
+  const ticks = x.ticks(Math.max(2, Math.floor(width / 110))).filter((year) => x(year) >= 0 && x(year) < width - 36);
+  const looseTies = useMemo(() => new Set(ties.filter(({ loose }) => loose).map(({ from, to }) => `${from}>${to}`)), [ties]);
+
+  return (
+    <div ref={ref} className="text-[13px]" data-testid="descent-chart">
+      {width > 0 && nodes.length > 0 && (
+        <>
+          <div className="sticky top-0 z-10 h-7 border-b bg-background text-xs" aria-hidden="true">
+            {ticks.map((year, i) => (
+              <span key={year} className={cn("absolute top-1.5 whitespace-nowrap text-muted-foreground", !(i === 0 && x(year) < 36) && "-translate-x-1/2")} style={{ left: i === 0 && x(year) < 36 ? 0 : x(year) }}>
+                {year === 0 ? "1 CE" : formatYear(year)}
+              </span>
+            ))}
+          </div>
+          <div className="relative" role="group" aria-label={label}>
+            <div aria-hidden="true">{ticks.map((year) => <span key={year} className="absolute inset-y-0 w-px bg-border/60" style={{ left: x(year) }} />)}</div>
+            {families.map(({ rows, extra }) => {
+              const at = new Map(rows.map(({ node, row }) => [node.id, { left: x(node.year), y: row * ROW + ROW / 2 }]));
+              const line = (from: string, to: string, extraTie = false) => {
+                const [a, b] = [at.get(from)!, at.get(to)!];
+                const faint = lit && !(lit.has(from) && lit.has(to));
+                return (
+                  <path key={`${from}>${to}`} d={`M${a.left},${a.y}V${b.y}H${b.left}`} fill="none" strokeWidth={lit && !faint ? 2 : 1.5}
+                    strokeDasharray={extraTie || looseTies.has(`${from}>${to}`) ? "3 4" : undefined}
+                    className={lit && !faint ? "stroke-primary" : "stroke-muted-foreground"} opacity={faint ? 0.2 : lit ? 1 : 0.55} />
+                );
+              };
+              return (
+                <ul key={rows[0].node.id} className="relative my-3 border-b pb-3">
+                  <svg className="absolute left-0 top-0 overflow-visible" width={width} height={rows.length * ROW} aria-hidden="true">
+                    {rows.map(({ node, parent }) => parent && line(parent, node.id))}
+                    {extra.map(({ from, to }) => line(from, to, true))}
+                  </svg>
+                  {rows.map(({ node }) => {
+                    const { left } = at.get(node.id)!;
+                    const before = left + roomFor(node) > width + 1;
+                    const { onPointerDown: _tap, ...hover } = bind({ title: node.name, lines: node.lines });
+                    return (
+                      <li key={node.id} className="relative" style={{ height: ROW }}>
+                        <button type="button" data-mark onClick={() => onChoose(node.id)} aria-pressed={chosen === undefined ? undefined : chosen === node.id}
+                          className={cn("group absolute top-0 flex h-full items-center gap-1.5 whitespace-nowrap rounded outline-none focus-visible:ring-2 focus-visible:ring-ring", before && "flex-row-reverse", lit && !lit.has(node.id) && "opacity-30")}
+                          style={before ? { right: width - left - 6 } : { left: left - 6 }} {...hover}>
+                          <span className={cn("h-3 w-3 shrink-0 rounded-full ring-2 ring-background", chosen === node.id && "ring-primary")} style={{ background: node.color ?? "var(--primary)" }} />
+                          <span className={cn("bg-background px-0.5 group-hover:underline", chosen === node.id && "font-semibold")}>{node.name}</span>
+                          {node.aside}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {tip}
+    </div>
+  );
+}

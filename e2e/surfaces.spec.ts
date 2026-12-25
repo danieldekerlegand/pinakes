@@ -54,16 +54,37 @@ test("data overview gives the served counts and coverage", async ({ page, reques
   }
 });
 
-test("text analyzer traces a sentence", async ({ page, request }) => {
-  const text = "mother and water";
-  const analysis = await (await request.post("/api/text-analysis/origins", { data: { text, language: "eng" } })).json();
+test("the text analyzer gives each word its oldest form on record", async ({ page }) => {
   await page.goto("/?panel=text-analyzer");
-  await page.getByPlaceholder("Paste your text here...").fill(text);
-  await page.getByRole("button", { name: "Analyze", exact: true }).last().click();
-  await expect(page.getByText(`${analysis.analyzedWords} of ${analysis.totalWords} words analyzed`)).toBeVisible({ timeout: 20_000 });
-  for (const { languageName, percentage } of analysis.origins) {
-    await expect(page.getByRole("button", { name: new RegExp(`${languageName}.*${percentage}%`) })).toBeVisible();
+  const origins = page.getByTestId("text-origins");
+  await expect(origins).toBeVisible();
+  await page.getByPlaceholder("Paste your text here...").fill("mother wants coffee and democracy xyzzy");
+  // Not English: a word's origin is where it came from, not what it became
+  for (const row of [/Old English.*mother/, /Arabic.*coffee|Turkish.*coffee/, /Ancient Greek.*democracy/]) {
+    await expect(origins.getByRole("listitem").filter({ hasText: row })).toBeVisible();
   }
+  await expect(origins).toContainText(/Not traced:.*xyzzy/);
+  await origins.getByRole("button", { name: "democracy" }).click();
+  await expect(page.getByRole("article", { name: "The history of democracy" })).toBeVisible();
+});
+
+test("two texts are compared side by side", async ({ page }) => {
+  await page.goto("/text-analyzer");
+  await page.getByRole("button", { name: "Compare it with another text" }).click();
+  await expect(page.getByTestId("text-origins")).toHaveCount(2);
+});
+
+test("connections: a list, then a record and what it shares, on a phone too", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { relationships } = await json(request, "/api/cross-domain/connections/religion/buddhism");
+  await page.goto("/?view=explorer");
+  await page.getByPlaceholder(/^Find a religion/).fill("buddh");
+  await page.getByRole("list", { name: "Records" }).getByRole("button", { name: /^Buddhism/ }).click();
+  const side = page.getByRole("region", { name: "Connections" });
+  await expect(side.getByRole("heading", { name: "Buddhism" })).toBeVisible();
+  for (const { target } of relationships.slice(0, 3)) await expect(side.getByRole("button", { name: target.name })).toHaveCount(1);
+  await side.getByRole("button", { name: "All records" }).click();
+  await expect(page.getByRole("list", { name: "Records" })).toBeVisible();
 });
 
 /** Ticks a panel's first two languages. */
@@ -134,13 +155,17 @@ test("grammar lists every profile served", async ({ page, request }) => {
   await expect(page.getByText(`${count} languages`)).toBeVisible({ timeout: 20_000 });
 });
 
-test("writing systems open, with and without a type", async ({ page, request }) => {
+test("writing systems: every one is on the chart or in the list, and opens its record", async ({ page, request }) => {
   const { systems } = await json(request, "/api/writing-systems");
   await page.goto("/?panel=writing");
-  await expect(page.getByText(`${systems.length} of ${systems.length} systems`, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(systems[0].name, { exact: true }).first()).toBeAttached();
-  await page.getByRole("combobox").filter({ hasText: "All Types" }).click();
-  await expect(page.getByRole("option", { name: "Abjad" })).toBeVisible();
+  const panel = page.getByRole("region", { name: "Writing systems" });
+  await expect(panel.getByTestId("descent-chart").getByRole("button").first()).toBeVisible();
+  expect(await panel.getByTestId("descent-chart").getByRole("button").count() + await panel.getByRole("link").count()).toBe(systems.length);
+  await panel.getByRole("button", { name: "featural" }).click();
+  await expect(panel.getByRole("link")).toHaveCount(systems.filter((s: any) => s.type === "featural").length);
+  await panel.getByRole("button", { name: "featural" }).click();
+  await panel.getByRole("button", { name: /^Greek/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Greek" })).toBeVisible();
 });
 
 test("verb paradigms give the forms served", async ({ page, request }) => {
@@ -156,34 +181,27 @@ test("verb paradigms give the forms served", async ({ page, request }) => {
   }
 });
 
-test("Mesopotamia places every city by its founding", async ({ page, request }) => {
-  const { settlements } = await json(request, "/api/settlements?region=Mesopotamia");
-  const founded = new Map<string, number>(settlements.map((s: any) => [s.name, s.foundedYear]));
-  await page.goto("/mesopotamia");
-  const bars = page.getByTitle(/ — founded/);
-  await expect(bars.first()).toBeVisible({ timeout: 20_000 });
-  const drawn = await bars.evaluateAll((els) =>
-    els.map((el) => ({ city: el.getAttribute("title")!.split(" — ")[0], x: el.getBoundingClientRect().x })));
-  expect(drawn.length).toBeGreaterThan(20);
-  const years = drawn.sort((a, b) => a.x - b.x).map(({ city }) => founded.get(city)!);
-  expect(years).toEqual([...years].sort((a, b) => a - b));
-});
-
-test("a civilization's tooltip gives the record served", async ({ page, request }) => {
-  const { features } = await json(request, "/api/map/civilizations");
-  await page.goto("/civilization-timeline");
-  await expect(page.locator("svg rect").nth(3)).toBeAttached({ timeout: 20_000 });
-  await page.locator("svg rect").nth(3).hover({ force: true });
-  const tooltip = page.getByRole("tooltip");
-  const name = await tooltip.getByRole("heading").textContent();
-  const { properties: record } = features.find((f: any) => f.properties.name === name);
-  await expect(tooltip).toContainText("Type:Civilization", { ignoreCase: true });
-  await expect(tooltip).toContainText(`Political structure:${record.politicalStructure}`);
-  await expect(tooltip).toContainText(`Capital:${record.capital}`);
-  const shown = await tooltip.getByText("Population:").locator("+ span").textContent();
-  const units: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9 };
-  const people = parseFloat(shown!) * (units[shown!.slice(-1)] ?? 1);
-  expect(Math.abs(people - record.population) / record.population).toBeLessThan(0.05);
+test("the civilization timeline names every bar, over no other, and opens its record", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/civilization-timeline");
+    for (const grouping of ["Region", "Kind of rule", "Script"]) {
+      await page.getByRole("button", { name: grouping }).click();
+      const names = page.getByTestId("civilization-chart").locator("li a > span:last-child");
+      await expect(names.first()).toBeVisible();
+      const clashes = await names.evaluateAll((els) => {
+        const boxes = els.map((el) => ({ text: el.textContent, box: el.getBoundingClientRect() }));
+        return boxes.flatMap((a, i) => boxes.slice(i + 1)
+          .filter((b) => a.box.left < b.box.right - 1 && b.box.left < a.box.right - 1 && a.box.top < b.box.bottom - 1 && b.box.top < a.box.bottom - 1)
+          .map((b) => `${a.text} / ${b.text}`));
+      });
+      expect(clashes, `${width} ${grouping}`).toEqual([]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("button", { name: "Region" }).click();
+  await page.getByRole("link", { name: /^Ottoman Empire, / }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ottoman Empire" })).toBeVisible();
 });
 
 test("endangered dashboard gives the share served and what it leaves out", async ({ page, request }) => {
@@ -211,12 +229,6 @@ test("a collection can be made, shared and opened by its link", async ({ page, c
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
-test("a language's own address names it", async ({ page }) => {
-  await page.goto("/entity/language/lat");
-  await expect(page.getByText("Latin", { exact: true })).toBeVisible();
-  await expect(page.getByText("cs:language:lat")).toBeVisible();
-});
-
 test("a culture report prints names, not ids", async ({ page }) => {
   await page.goto("/culture-profile/cp-roman/report");
   const report = page.getByTestId("culture-profile-report");
@@ -242,10 +254,9 @@ test("no culture report prints an id", async ({ page }) => {
 
 test("a timeline tooltip stays on the screen", async ({ page }) => {
   await page.goto("/civilization-timeline");
-  await expect(page.locator("svg rect").nth(3)).toBeAttached({ timeout: 20_000 });
-  const tooltip = page.getByRole("tooltip");
-  for (const x of [540, 1200]) {
-    await page.mouse.move(x, 138);
+  const tooltip = page.getByRole("status").filter({ hasText: "Capital: " });
+  for (const name of [/^Sumer, /, /^Ottoman Empire, /]) {
+    await page.getByRole("link", { name }).hover();
     await expect(tooltip).toBeVisible();
     const box = (await tooltip.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
@@ -335,12 +346,12 @@ test("no page asks another site for anything but map tiles", async ({ page, base
 
 test("a group keeps its colour in the Explorer when others are filtered out", async ({ page }) => {
   const colour = async (query: string) => {
-    await page.goto(`/?panel=explore&ds=civilizations&viz=timeline${query}`);
-    const swatch = page.locator("span:text-is('Kingdom')").first().locator("span");
+    await page.goto(`/?panel=explore&ds=deities&viz=network${query}`);
+    const swatch = page.locator("div:has(> span:text-is('greek')) > span").first();
     await expect(swatch).toBeVisible({ timeout: 20_000 });
     return swatch.evaluate((el) => getComputedStyle(el).backgroundColor);
   };
-  expect(await colour("&dsq=kingdom")).toBe(await colour(""));
+  expect(await colour("&dsq=th")).toBe(await colour(""));
 });
 
 for (const [name, path, api] of [
@@ -365,18 +376,12 @@ test("each timeline row has room for its name, and the years stay in sight", asy
   await expect(page.locator(".x-axis text").first()).toBeInViewport();
 });
 
-test("the correlation explorer fits a phone", async ({ page }) => {
+test("what goes together fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?panel=correlation");
-  const card = page.getByText("Faiths and the music that shares their languages");
-  await expect(card).toBeVisible({ timeout: 20_000 });
-  const spill = await page.locator("[class*=cursor-pointer] p, [class*=cursor-pointer] span").evaluateAll((els) =>
-    els.filter((el) => el.getBoundingClientRect().right > el.closest("[class*=cursor-pointer]")!.getBoundingClientRect().right).length);
-  expect(spill).toBe(0);
-  await card.click();
-  const diagram = page.getByTestId("correlation-sankey-svg");
-  await expect(diagram).toBeVisible({ timeout: 20_000 });
-  expect((await diagram.boundingBox())!.width).toBeGreaterThanOrEqual(640);
+  await expect(page.getByTestId("matches")).toBeVisible({ timeout: 20_000 });
+  const wide = await page.getByTestId("what-goes-together").evaluate((el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth);
+  expect(wide).toBe(0);
 });
 
 test("a language with no family is in the tree", async ({ page }) => {
@@ -416,6 +421,20 @@ test("no two names in the network print over each other", async ({ page }) => {
   });
   await expect.poll(crossing, { timeout: 30_000 }).toBe(0);
   expect(await names.evaluateAll((els) => els.filter((el) => getComputedStyle(el).visibility === "visible").length)).toBeGreaterThan(5);
+});
+
+test("the network keeps its shape when a dot is clicked", async ({ page }) => {
+  await page.goto("/?view=network&status=extinct");
+  const dots = page.locator(".ng-node");
+  await expect(dots.first()).toBeAttached({ timeout: 20_000 });
+  const spread = () => dots.evaluateAll((els) => new Set(els.map((el) => `${el.getAttribute("cx")},${el.getAttribute("cy")}`)).size);
+  await expect.poll(spread).toBe(await dots.count());
+  // Only once the layout has settled does nothing else put the dots in their places
+  const at = () => dots.last().getAttribute("cx");
+  await expect(async () => { const before = await at(); await page.waitForTimeout(400); expect(await at()).toBe(before); }).toPass({ timeout: 40_000 });
+  await dots.last().dispatchEvent("click");
+  await expect(page.getByRole("heading", { name: "Basic Information" })).toBeVisible();
+  expect(await spread()).toBe(await dots.count());
 });
 
 test("no two names in the whole network print over each other", async ({ page }) => {

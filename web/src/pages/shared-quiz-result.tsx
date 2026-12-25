@@ -2,7 +2,7 @@ import { useRoute, Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Brain, Trophy, ArrowLeft } from "lucide-react";
+import { Brain, Trophy } from "lucide-react";
 import { scorePct } from "@/lib/quiz-progress";
 import { decodeQuizResult, resultMessage } from "@/lib/quiz-share";
 
@@ -28,7 +28,7 @@ export default function SharedQuizResultPage() {
 
   if (!result) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+      <div className="min-h-[80dvh] bg-background text-foreground flex items-center justify-center">
         <Card className="bg-card border-border p-8 text-center space-y-4 max-w-md">
           <p className="text-muted-foreground">This shared quiz result could not be read.</p>
           <Link href="/quiz">
@@ -46,16 +46,8 @@ export default function SharedQuizResultPage() {
   const label = CATEGORY_LABELS[result.category] || result.category;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-[80dvh] bg-background text-foreground">
       <div className="max-w-2xl mx-auto px-6 py-12">
-        <div className="flex items-center gap-3 mb-6">
-          <Link href="/">
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Dashboard
-            </Button>
-          </Link>
-        </div>
 
         <Card className="bg-card border-border p-8 text-center space-y-6">
           <div className="flex items-center justify-center gap-2 text-sm text-purple-300">

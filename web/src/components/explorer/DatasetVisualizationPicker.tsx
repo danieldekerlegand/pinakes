@@ -49,14 +49,14 @@ export function DatasetVisualizationPicker({
   return (
     <div className="flex h-full bg-card">
       {/* Dataset column */}
-      <div className="hidden w-60 flex-shrink-0 overflow-y-auto border-r border-border bg-surface-variant/50 md:block">
-        <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="hidden w-52 flex-shrink-0 overflow-y-auto border-r border-border bg-surface-variant/50 md:block">
+        <div className="px-3 py-2 sr-only">
           Dataset
         </div>
         <div className="px-2 pb-2 space-y-2">
           {Array.from(adaptersByCategory.entries()).map(([category, list]) => (
             <div key={category}>
-              <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
                 {category}
               </div>
               <div className="flex flex-col gap-0.5">
@@ -69,23 +69,13 @@ export function DatasetVisualizationPicker({
                       onClick={() => onSelect(a.id, selectedVisualizationId)}
                       aria-pressed={active}
                       className={cn(
-                        "px-2 py-1.5 rounded-md text-left text-xs transition-colors",
+                        "px-2 py-1.5 rounded-md text-left text-sm transition-colors",
                         active
                           ? "bg-primary/10 text-primary font-medium"
                           : "text-foreground hover:bg-accent"
                       )}
                     >
-                      <div>{a.name}</div>
-                      <div className="mt-0.5 flex flex-wrap gap-1">
-                        {a.dimensions.map((d) => (
-                          <span
-                            key={d}
-                            className="inline-flex items-center bg-muted text-muted-foreground text-[9px] px-1 py-0.5 rounded"
-                          >
-                            {DIM_LABEL[d]}
-                          </span>
-                        ))}
-                      </div>
+                      {a.name}
                     </button>
                   );
                 })}
@@ -102,7 +92,7 @@ export function DatasetVisualizationPicker({
             aria-label="Dataset"
             value={selectedAdapter.id}
             onChange={(e) => onSelect(e.target.value, selectedVisualizationId)}
-            className="h-8 max-w-[45vw] rounded-md border border-border bg-card px-2 text-xs md:hidden"
+            className="h-8 max-w-[45vw] rounded-md border border-border bg-card px-2 text-sm md:hidden"
           >
             {Array.from(adaptersByCategory.entries()).map(([category, list]) => (
               <optgroup key={category} label={category}>
@@ -113,7 +103,7 @@ export function DatasetVisualizationPicker({
             ))}
           </select>
           <h2 className="mr-2 hidden text-base md:block">{selectedAdapter.name}</h2>
-          {visualizations.map((viz) => {
+          {visualizations.filter((viz) => isCompatible(selectedAdapter, viz)).map((viz) => {
             const compat = isCompatible(selectedAdapter, viz);
             const active = compat && viz.id === selectedVisualizationId;
             const missing = missingDimensions(selectedAdapter, viz);
@@ -125,11 +115,11 @@ export function DatasetVisualizationPicker({
                 onClick={() => onSelect(selectedAdapter.id, viz.id)}
                 title={
                   compat
-                    ? `Render ${selectedAdapter.name} as a ${viz.label.toLowerCase()}`
+                    ? `${selectedAdapter.name} as a ${viz.label.toLowerCase()}`
                     : `Needs: ${missing.map((d) => DIM_LABEL[d]).join(", ")}`
                 }
                 className={cn(
-                  "px-3 py-1.5 rounded-md text-xs border transition-colors",
+                  "px-3 py-1.5 rounded-md text-sm border transition-colors",
                   active
                     ? "bg-primary text-primary-foreground border-primary"
                     : compat

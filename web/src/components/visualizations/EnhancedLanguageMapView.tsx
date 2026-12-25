@@ -105,7 +105,7 @@ import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureS
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
 import { aliveIn, filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
 import { getFamilyColor } from '../../lib/visualization/d3-helpers';
-import { CIVILIZATION_PALETTE, paletteColor } from '../../lib/visualization/color-theme';
+import { CORE_PALETTE, idColor } from '../../lib/visualization/color-theme';
 import { useMapPerformance, MapPerformanceTracker } from './hooks/useMapPerformance';
 import { viewportParams } from '../../lib/visualization/map-performance';
 import { useMapAccessibility } from './hooks/useMapAccessibility';
@@ -332,8 +332,12 @@ export function EnhancedLanguageMapView({
   useEffect(() => {
     if (comparing) matchLayers(comparable);
   }, [comparing, comparable, matchLayers]);
+  // One panel at a time down the right side
+  const [panel, setPanel] = useState<'layers' | 'story' | 'compare' | null>(null);
   const toggleComparison = useCallback(() => {
     if (!comparing && comparable.length === 0) setLayerVisibility('civilizations', true);
+    // On a phone the open panel would cover the map it compares
+    setPanel(!comparing && window.innerWidth >= 640 ? 'compare' : null);
     splitScreen.toggle();
   }, [comparing, comparable, setLayerVisibility, splitScreen.toggle]);
   const toggleSide = (side: 'left' | 'right', id: ComparisonLayerType) => {
@@ -348,8 +352,6 @@ export function EnhancedLanguageMapView({
   // The tools stay in view while one of them is changing the map
   const [toolsOpen, setToolsOpen] = useState(false);
   // Story mode state
-  // One panel at a time down the right side
-  const [panel, setPanel] = useState<'layers' | 'story' | null>(null);
   const showStoryMode = panel === 'story';
   const setShowStoryMode = useCallback((show: boolean | ((shown: boolean) => boolean)) => {
     setPanel((now) => ((typeof show === 'function' ? show(now === 'story') : show) ? 'story' : null));
@@ -1119,7 +1121,7 @@ export function EnhancedLanguageMapView({
         territories.push({
           id: `civ-${f.id ?? civId}`,
           layerId: 'civilizations',
-          color: paletteColor(civId, CIVILIZATION_PALETTE),
+          color: idColor(civId),
           feature: f,
         });
       }
@@ -1333,7 +1335,7 @@ export function EnhancedLanguageMapView({
     if (territorialFillType === 'solid' || territorialFillType === 'gradient') return [];
     const colors = new Set<string>();
     // Collect colors from civilization palette
-    for (const c of CIVILIZATION_PALETTE) colors.add(c);
+    for (const c of CORE_PALETTE) colors.add(c);
     return Array.from(colors).map((color) => ({
       fillType: territorialFillType,
       color,
@@ -1819,7 +1821,7 @@ export function EnhancedLanguageMapView({
           <div className="bg-card rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
             <span className="font-medium text-foreground mr-1">Filter:</span>
             <button
-              onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === null ? null : null)}
+              onClick={() => setGlcHaplogroupTypeFilter(null)}
               className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent'}`}
             >
               All
@@ -1897,7 +1899,9 @@ export function EnhancedLanguageMapView({
           blinkShowingLeft={splitScreen.state.blinkShowingLeft}
           minYear={timeState.minYear}
           maxYear={timeState.maxYear}
-          onClose={splitScreen.deactivate}
+          showOptions={panel === 'compare'}
+          onShowOptions={(show) => setPanel(show ? 'compare' : null)}
+          onClose={toggleComparison}
           onModeChange={splitScreen.setMode}
           onLeftYearChange={splitScreen.setLeftYear}
           onRightYearChange={splitScreen.setRightYear}

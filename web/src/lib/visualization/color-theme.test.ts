@@ -19,8 +19,6 @@ import {
   KINSHIP_TERM_COLORS,
   MATERIAL_CULTURE_COLORS,
   ARCHAEOLOGICAL_SITE_COLORS,
-  ARCHAEOLOGICAL_CULTURE_PALETTE,
-  CIVILIZATION_PALETTE,
   ROUTE_TYPE_COLORS,
   FOODWAY_MECHANISM_COLORS,
   BATTLE_COLORS,
@@ -34,7 +32,7 @@ import {
   LANGUAGE_CONTACT_COLORS,
   hexToRgba,
   hashIndex,
-  paletteColor,
+  idColor,
   domainColor,
   correlationColor,
 } from './color-theme';
@@ -69,16 +67,6 @@ describe('color-theme palettes', () => {
     expect(LEVEL_BG_COLORS.length).toBe(LEVEL_BORDER_COLORS.length);
     allHex(LEVEL_BG_COLORS);
     allTokens(LEVEL_BORDER_COLORS);
-  });
-
-  it('ARCHAEOLOGICAL_CULTURE_PALETTE has 10 colors', () => {
-    expect(ARCHAEOLOGICAL_CULTURE_PALETTE).toHaveLength(10);
-    allHex(ARCHAEOLOGICAL_CULTURE_PALETTE);
-  });
-
-  it('CIVILIZATION_PALETTE has 6 colors', () => {
-    expect(CIVILIZATION_PALETTE).toHaveLength(6);
-    allHex(CIVILIZATION_PALETTE);
   });
 
   it.each([
@@ -152,14 +140,14 @@ describe('hashIndex', () => {
   });
 });
 
-describe('paletteColor', () => {
+describe('idColor', () => {
   it('returns a color from the palette', () => {
-    const color = paletteColor('Indo-European', CORE_PALETTE);
+    const color = idColor('Indo-European');
     expect(CORE_PALETTE).toContain(color);
   });
 
   it('is deterministic', () => {
-    expect(paletteColor('foo', CORE_PALETTE)).toBe(paletteColor('foo', CORE_PALETTE));
+    expect(idColor('foo', CORE_PALETTE)).toBe(idColor('foo'));
   });
 });
 

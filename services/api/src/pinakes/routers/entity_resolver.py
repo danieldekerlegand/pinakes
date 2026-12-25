@@ -26,7 +26,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from pinakes.lexicons import entity
+from pinakes.lexicons import entity, record
 from pinakes.paths import lexicons_dir
 
 logger = logging.getLogger("pinakes.entity_resolver")
@@ -98,3 +98,19 @@ def resolve_entity(
             status_code=500,
             content={"error": "entity resolution failed", "detail": str(error)},
         )
+
+
+@router.get("/api/record/{domain}/{id}")
+def read_record(domain: str, id: str) -> Any:  # noqa: A002 - as its neighbour
+    """Everything the corpus says about one record, with where it comes from."""
+    found = (
+        record.records(lexicons_dir()).describe(domain, id)
+        if domain in record.KINDS
+        else None
+    )
+    if found is None:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Not found", "kinds": list(record.KINDS)},
+        )
+    return found

@@ -1,6 +1,6 @@
-/* Chart colours for /explore. The categorical order and both ramps are the validated
+/* Chart colours, everywhere. The categorical order and both ramps are the validated
    reference palette of the chart guidelines; dark steps are chosen, not inverted. */
-.viz {
+:root {
   --viz-surface: var(--card);
   --viz-ink: var(--foreground);
   --viz-ink-2: var(--muted-foreground);
@@ -34,7 +34,7 @@
   --viz-on-seq-7: #ffffff;
 }
 
-.dark .viz {
+.dark {
   --viz-neutral: #6b7382;
   --viz-land: #2c353e;
   --viz-coast: #4a5661;

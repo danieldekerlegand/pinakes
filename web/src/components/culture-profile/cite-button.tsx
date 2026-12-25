@@ -22,6 +22,8 @@ interface CiteButtonProps {
   entityId: string;
   /** A base filename stem (slugged server-side); usually the entity name/id. */
   filename?: string;
+  /** Words beside the icon, where there is room for them. */
+  label?: string;
 }
 
 type CitationFormat = "bibtex" | "ris" | "csljson";
@@ -55,7 +57,7 @@ function triggerDownload(content: string, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-export default function CiteButton({ domain, entityId, filename }: CiteButtonProps) {
+export default function CiteButton({ domain, entityId, filename, label }: CiteButtonProps) {
   const [copied, setCopied] = useState(false);
   const stem = (filename ?? entityId).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "citation";
 
@@ -87,13 +89,14 @@ export default function CiteButton({ domain, entityId, filename }: CiteButtonPro
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant={label ? "outline" : "ghost"}
           size="sm"
           data-testid="culture-panel-cite"
-          aria-label="Cite this entity"
-          title="Cite this entity"
+          aria-label="Cite this record"
+          title="Cite this record"
         >
           <Quote className="h-4 w-4" />
+          {label && <span className="ml-2">{label}</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" data-testid="culture-panel-cite-menu">

@@ -218,13 +218,13 @@
   scroll-behavior: auto !important;
 }
 
-/* Between the map's own controls, which otherwise cover "Zoom in". */
-.leaflet-top.leaflet-left {
+/* Between the atlas's own controls, which otherwise cover "Zoom in". */
+.leaflet-container:not(.record-map) .leaflet-top.leaflet-left {
   top: 50%;
   transform: translateY(-50%);
 }
 @media (max-width: 639px) {
-  .leaflet-top.leaflet-left {
+  .leaflet-container:not(.record-map) .leaflet-top.leaflet-left {
     top: 8rem;
     transform: none;
   }
@@ -292,12 +292,17 @@
   transform: none !important;
 }
 /* An open panel needs the height the list of events took. */
-.map-panel ~ .map-events {
+.map-panel ~ .map-events,
+.map-panel ~ .map-comparison {
   display: none;
 }
 
 /* On a phone an open panel takes the width of the map, in place of the controls at the top. */
 @media (max-width: 639px) {
+  /* Two fingers zoom there, and the buttons would lie under the controls. */
+  :has(> .map-controls) .leaflet-control-zoom {
+    display: none;
+  }
   .map-controls .map-panel {
     position: absolute !important;
     inset: 0 0 auto auto !important;
@@ -305,8 +310,7 @@
   }
   .map-controls:has(.map-panel) > :first-child,
   .map-controls:has(.map-panel) .map-panel ~ *,
-  .map-controls:has(.map-panel) > :last-child > :not(.map-panel),
-  :has(> .map-controls .map-panel) .leaflet-control-zoom {
+  .map-controls:has(.map-panel) > :last-child > :not(.map-panel) {
     visibility: hidden;
   }
 }
@@ -314,4 +318,29 @@
 .map-controls > * > .ml-auto > *,
 .map-controls > [role] {
   pointer-events: auto;
+}
+
+/* The stops of a story, and the lands around them. */
+.story-pin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--highlight);
+  background: var(--card);
+  color: var(--highlight);
+  font: 600 13px var(--font-sans);
+}
+.story-pin-current {
+  background: var(--highlight);
+  color: var(--card);
+}
+.leaflet-tooltip.story-territory {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--primary);
+  font: 600 12px var(--font-sans);
+  text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 3px var(--map-land);
 }

@@ -21,9 +21,15 @@ export function flatLand(land: FeatureCollection | Feature): FeatureCollection<P
   return {
     type: 'FeatureCollection',
     features: rings.flatMap((polygon) => {
-      const flat = polygon.map(unwrapRing);
-      const lngs = flat[0].map(([lng]) => lng);
-      const shifts = [0, ...(Math.max(...lngs) > 180 ? [-360] : []), ...(Math.min(...lngs) < -180 ? [360] : [])];
+      const outer = unwrapRing(polygon[0]);
+      const lngs = outer.map(([lng]) => lng);
+      const [west, east] = [Math.min(...lngs), Math.max(...lngs)];
+      // A lake goes with its land when that is carried past the meridian
+      const flat = [outer, ...polygon.slice(1).map(unwrapRing).map((lake) => {
+        const by = lake[0][0] > east ? -360 : lake[0][0] < west ? 360 : 0;
+        return lake.map(([lng, lat]) => [lng + by, lat]);
+      })];
+      const shifts = [0, ...(east > 180 ? [-360] : []), ...(west < -180 ? [360] : [])];
       return shifts.map((by) => ({
         type: 'Feature' as const,
         properties: {},

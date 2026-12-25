@@ -1,0 +1,62 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/** `/entity/:kind/:id`: a page for each record, with the source and licence of what it says. */
+
+test("a civilization's page says when, where, what and by whose word", async ({ page }) => {
+  await page.goto("/entity/civilization/roman-empire");
+  await expect(page.getByRole("heading", { level: 1, name: "Roman Empire" })).toBeVisible();
+  await expect(page).toHaveTitle("Roman Empire | Pinakes");
+  await expect(page.getByText("27 BCE to 476 CE")).toBeVisible();
+  await expect(page.getByTestId("record-sources")).toContainText("Open (CC0-1.0)");
+
+  const area = page.locator(".record-map path.leaflet-interactive").first();
+  const before = await area.getAttribute("d");
+  await page.getByRole("button", { name: "Diocletian's Tetrarchy (300 CE)" }).click();
+  await expect.poll(() => area.getAttribute("d")).not.toBe(before);
+
+  await page.getByRole("button", { name: "Show all 55" }).click();
+  await page.getByRole("link", { name: "Volubilis" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Volubilis" })).toBeVisible();
+});
+
+test("a language's page gives its ancestry, each step with its source", async ({ page }) => {
+  await page.goto("/entity/language/lat");
+  await expect(page.getByTestId("entity-stable-id")).toHaveText("cs:language:lat");
+  const step = page.getByRole("listitem").filter({ hasText: "Proto-Italic became Latin" });
+  await expect(step).toContainText("Baldi 2002");
+  await expect(step).toContainText("Licence unknown");
+  await page.getByRole("link", { name: "Words and grammar" }).click();
+  await expect(page).toHaveURL(/langDetail=lat/);
+});
+
+test("the atlas opens on the record's own layer and time", async ({ page }) => {
+  await page.goto("/entity/civilization/roman-empire");
+  await page.getByTestId("entity-view-atlas").click();
+  await expect(page).toHaveURL(/layers=civilizations/);
+  await expect(page.getByRole("slider", { name: "Year" })).toHaveValue("117");
+});
+
+test("a record with little in it says what is missing", async ({ page }) => {
+  await page.goto("/entity/language-family/indo_european");
+  await expect(page.getByTestId("record-sources")).toContainText("None recorded");
+  await expect(page.getByTestId("record-sources")).toContainText("Licence unknown");
+  await page.goto("/entity/language/no-such-language");
+  await expect(page.getByRole("heading", { name: "There is no such record" })).toBeVisible();
+});
+
+for (const width of [1440, 1100, 390]) {
+  test(`the page fits and passes axe at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const path of ["civilization/roman-empire", "language/lat", "trade-good/tg-001"]) {
+        await page.goto(`/entity/${path}`);
+        await expect(page.getByTestId("entity-page")).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+        const { violations } = await new AxeBuilder({ page }).exclude(".leaflet-container").analyze();
+        expect(violations.map(({ id, nodes }) => [id, nodes[0].html]), `${path} ${scheme}`).toEqual([]);
+      }
+    }
+  });
+}

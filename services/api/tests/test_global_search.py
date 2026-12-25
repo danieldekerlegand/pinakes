@@ -416,6 +416,8 @@ def test_searches_at_once_answer_as_they_do_alone() -> None:
 
 def test_accents_and_punctuation_do_not_matter() -> None:
     assert _results("Náhuatl") == _results("nahuatl") != []
+    for typed, plain in (("Tłįchǫ", "tlicho"), ("TŁĮCHǪ", "tlicho"), ("Đại", "dai")):
+        assert _results(typed) == _results(plain) != []
     for query in ('"', "*", "a-b", "NOT", "(", "names:", "'; --"):
         gs.local_search(query, LIVE_LEXICONS)
 

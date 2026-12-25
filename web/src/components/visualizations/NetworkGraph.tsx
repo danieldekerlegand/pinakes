@@ -416,7 +416,11 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
       .on('mouseout', function () {
         setTooltip((prev) => ({ ...prev, visible: false }));
       });
-  }, [useCanvas, data, width, height, simulation, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, shouldShowLabel, labelText, labelColor, getLabelFont, onNodeClick, onNodeDoubleClick]);
+
+    // Drawn afresh after the layout has settled, as a click does: keep the view, and put each dot in its place
+    g.attr('transform', d3.zoomTransform(svgRef.current).toString());
+    svgTick();
+  }, [useCanvas, data, width, height, simulation, svgTick, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, shouldShowLabel, labelText, labelColor, getLabelFont, onNodeClick, onNodeDoubleClick]);
 
   const defaultStatus = `${data.nodes.length.toLocaleString('en-US')} dots \u2022 ${useCanvas ? 'Click one to open it' : 'Drag one to move it'} \u2022 Scroll to zoom \u2022 Drag the background to pan`;
 

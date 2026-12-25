@@ -254,7 +254,7 @@ test.describe("graph UI degrades gracefully when the shared graph is down", () =
     // the shared-graph adapter, whose single GET to /api/graph/overview 503s
     // when Neo4j is down.
     await page.goto("/?panel=explore&ds=pinakes-graph");
-    await expect(page.getByText(/Failed to load/i)).toBeVisible();
+    await expect(page.getByText("This dataset could not be loaded.")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/down-explorer-adapter.png` });
   });
 
@@ -316,8 +316,8 @@ test.describe("graph UI renders against a (mocked) live shared graph", () => {
   }) => {
     await page.goto("/?panel=explore&ds=pinakes-graph");
     // No error state, and the projected item count reflects the overview nodes.
-    await expect(page.getByText(/Failed to load/i)).toHaveCount(0);
-    await expect(page.getByText(/[1-9]\d* items/)).toBeVisible();
+    await expect(page.getByText("This dataset could not be loaded.")).toHaveCount(0);
+    await expect(page.getByText(/[1-9][\d,]* records/)).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/up-explorer-adapter.png` });
   });
 
@@ -417,7 +417,7 @@ test.describe("graph UI renders REAL data from the populated graph", () => {
     expect(nodes.length, "the overview should be non-empty").toBeGreaterThan(0);
 
     await page.goto("/?panel=explore&ds=pinakes-graph");
-    await expect(page.getByText(/Failed to load/i)).toHaveCount(0);
+    await expect(page.getByText("This dataset could not be loaded.")).toHaveCount(0);
     // The adapter projects one item per overview node.
     await expect(page.getByText(`${nodes.length} items`)).toBeVisible();
 

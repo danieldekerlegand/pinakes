@@ -18,6 +18,8 @@ import { MapContainer, TileLayer, Circle, CircleMarker, Tooltip } from "react-le
 import { AlertTriangle, FlaskConical, MapPin, Sparkles, Users } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 
+import { LandBackdrop } from "@/components/visualizations/map-layers/LandBackdrop";
+import { BASE_MAP_TILES, DEFAULT_BASE_MAP_ID } from "@/lib/visualization/geospatial-types";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -26,6 +28,8 @@ import {
   joinAcrossDateLine,
   overlayBounds,
 } from "@/lib/hypotheses/site-overlay";
+
+const plain = BASE_MAP_TILES.find((tile) => tile.id === DEFAULT_BASE_MAP_ID)!;
 
 interface SharedTrait {
   type: string;
@@ -148,13 +152,11 @@ export default function HypothesesPage() {
                 key={bounds.join()}
                 bounds={bounds}
                 style={{ height: "100%", width: "100%" }}
-                scrollWheelZoom
-                className="z-0"
+                scrollWheelZoom={false}
+                className="record-map z-0"
               >
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
+                <LandBackdrop />
+                <TileLayer url={plain.url} attribution={plain.attribution} className="map-tiles" />
                 {circles.map((c) => (
                   <Circle
                     key={c.id}

@@ -46,7 +46,7 @@ function TourSelector({
           <BookOpen className="w-4 h-4 text-primary" />
           <h3 className="font-semibold text-sm text-foreground">Historical Tours</h3>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0">
+        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close tours" className="h-6 w-6 p-0">
           <X className="w-3.5 h-3.5" />
         </Button>
       </div>
@@ -155,7 +155,7 @@ function TourPlayer({
           </Button>
           <h3 className="font-semibold text-sm text-foreground truncate">{tour.title}</h3>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0 shrink-0">
+        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close tours" className="h-6 w-6 p-0 shrink-0">
           <X className="w-3.5 h-3.5" />
         </Button>
       </div>

@@ -141,6 +141,8 @@ class SearchIndex:
         parts = re.findall(r"\w+", folded)
         if len(parts) > 1:
             return found or self._matches_every(parts) or self._matches_any(parts)
+        if not found and folded != token:
+            found = self._rows(_starting_with(folded))
         if folded in self._vocabulary or len(folded) < MIN_MISSPELT_LENGTH:
             return found
         for word, similarity, _ in process.extract(

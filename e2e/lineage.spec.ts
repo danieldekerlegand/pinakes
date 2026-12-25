@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Cultural-lineage explorer + DNA ancestry mapper browser verification
@@ -6,10 +6,8 @@ import { test, expect, type APIRequestContext, type Page } from "@playwright/tes
  *
  * Two ancestry-shaped surfaces that had no browser coverage:
  *
- *  - **`CulturalLineageExplorer`** (`/?view=lineage`) — the d3 force graph of
- *    `cultural-lineages.tsv`. Everything asserted here is derived from
- *    `/api/cultural-lineages` first, so the counts track the corpus instead of
- *    pinning numbers a TSV edit moves.
+ *  - **`CulturalLineageExplorer`** (`/?view=lineage`): `cultural-lineages.tsv` as lines of
+ *    descent on a scale of years, asserted against `/api/cultural-lineages`.
  *  - **`/ancestry`** — the DNA-to-culture mapper. The raw file is parsed IN THE
  *    BROWSER (`web/src/lib/dna`) and only the haplogroup id reaches
  *    `/api/ancestry/map`, so the only way to verify the whole chain is to hand a
@@ -24,200 +22,58 @@ interface Lineage {
   sourceName: string;
   targetId: string;
   targetName: string;
-  relationshipType: string;
+  description: string;
 }
 
-interface LineageProbe {
-  nodeCount: number;
-  linkCount: number;
-  /** Relationship type → its count, i.e. what the legend must print. */
-  counts: Record<string, number>;
-  /** A culture id + name that really appear in the corpus. */
-  sampleId: string;
-  sampleName: string;
-  /** How many nodes a search for `sampleName` should leave drawn. */
-  sampleNodeCount: number;
-  /** How many nodes selecting `sampleId` should highlight. */
-  highlightCount: number;
-}
-
-/** `buildGraph` in web/src/components/visualizations/CulturalLineageExplorer.tsx. */
-async function realLineages(request: APIRequestContext): Promise<LineageProbe> {
-  const res = await request.get("/api/cultural-lineages");
-  expect(res.ok(), "/api/cultural-lineages should answer 200").toBeTruthy();
-  const lineages = (await res.json()) as Lineage[];
-  expect(
-    lineages.length,
-    "a populated corpus should serve cultural lineages",
-  ).toBeGreaterThan(0);
-
-  const nodes = new Set<string>();
-  const counts: Record<string, number> = {};
-  for (const l of lineages) {
-    nodes.add(l.sourceId);
-    nodes.add(l.targetId);
-    counts[l.relationshipType] = (counts[l.relationshipType] ?? 0) + 1;
-  }
-
-  // The most-connected source is the safest search term: its filtered subgraph
-  // is non-trivial, so "the search narrowed the graph" is a real claim.
-  const bySource = new Map<string, number>();
-  for (const l of lineages) {
-    bySource.set(l.sourceId, (bySource.get(l.sourceId) ?? 0) + 1);
-  }
-  const [busiestId] = [...bySource.entries()].sort((a, b) => b[1] - a[1])[0];
-  const sampleName = lineages.find((l) => l.sourceId === busiestId)!.sourceName;
-
-  // Mirror the component's filter: links whose source OR target name matches,
-  // plus every node either end of those links touches.
-  const matching = new Set(
-    [
-      ...lineages.map((l) => ({ id: l.sourceId, name: l.sourceName })),
-      ...lineages.map((l) => ({ id: l.targetId, name: l.targetName })),
-    ]
-      .filter((n) => n.name.toLowerCase().includes(sampleName.toLowerCase()))
-      .map((n) => n.id),
-  );
-  const filteredLinks = lineages.filter(
-    (l) => matching.has(l.sourceId) || matching.has(l.targetId),
-  );
-  for (const l of filteredLinks) {
-    matching.add(l.sourceId);
-    matching.add(l.targetId);
-  }
-
-  return {
-    nodeCount: nodes.size,
-    linkCount: lineages.length,
-    counts,
-    sampleId: busiestId,
-    sampleName,
-    sampleNodeCount: matching.size,
-    // `highlightedIds` in the component: the selected node plus every endpoint of
-    // its ancestor AND descendant lineages. Those two routes answer an envelope
-    // (`{entityId, lineages, count}`), which the component used to iterate as a
-    // bare array — the crash this test exists to keep fixed.
-    highlightCount: await highlightedNodeCount(request, busiestId),
-  };
-}
-
-/** How many nodes the explorer should light up when `csid` is selected. */
-async function highlightedNodeCount(
-  request: APIRequestContext,
-  entityId: string,
-): Promise<number> {
-  const ids = new Set<string>([entityId]);
-  for (const direction of ["ancestors", "descendants"]) {
-    const res = await request.get(
-      `/api/cultural-lineages/${direction}/${encodeURIComponent(entityId)}`,
-    );
-    expect(res.ok(), `${direction}/${entityId} should answer 200`).toBeTruthy();
-    const body = (await res.json()) as { lineages?: Lineage[] };
-    for (const lineage of body.lineages ?? []) {
-      ids.add(lineage.sourceId);
-      ids.add(lineage.targetId);
-    }
-  }
-  expect(
-    ids.size,
-    `${entityId} should have related lineages to highlight`,
-  ).toBeGreaterThan(1);
-  return ids.size;
-}
-
-/** Human labels the legend prints, keyed by relationship type (component copy). */
-const RELATIONSHIP_LABELS: Record<string, string> = {
-  "split-from": "Split From",
-  "evolved-into": "Evolved Into",
-  "gave-rise-to": "Gave Rise To",
-  influenced: "Influenced",
-  "associated-with": "Associated With",
-  "possibly-associated": "Possibly Associated",
-  "preceded-by": "Preceded By",
-};
-
-function lineageSvg(page: Page) {
-  return page.getByTestId("cultural-lineage-svg");
-}
+const chart = (page: Page) => page.getByTestId("descent-chart");
 
 test.describe("cultural lineage explorer", () => {
-  test("draws the whole corpus lineage graph", async ({ page, request }) => {
-    const probe = await realLineages(request);
-
-    // `?view=lineage` is read by VisualizationContext's initial state — the
-    // documented way to preset a view without driving the sidebar.
+  let lineages: Lineage[];
+  test.beforeEach(async ({ page, request }) => {
+    lineages = await (await request.get("/api/cultural-lineages")).json();
     await page.goto("/?view=lineage");
-
-    // The header count is computed from the payload the component fetched.
-    await expect(page.getByTestId("lineage-summary")).toHaveText(
-      `${probe.nodeCount} entities, ${probe.linkCount} connections`,
-    );
-
-    // One <g> per node and one <line> per link — the d3 join, drawn.
-    await expect(lineageSvg(page).locator("g.nodes > g")).toHaveCount(probe.nodeCount);
-    await expect(lineageSvg(page).locator("g.links line")).toHaveCount(probe.linkCount);
-
-    // Every relationship type present in the corpus is legended with its count.
-    for (const [type, count] of Object.entries(probe.counts)) {
-      const label = RELATIONSHIP_LABELS[type] ?? type;
-      await expect(page.getByText(`${label} (${count})`)).toBeVisible();
-    }
+    await expect(chart(page).getByRole("button").first()).toBeVisible();
   });
 
-  test("a named culture from the corpus is drawn and searchable", async ({
-    page,
-    request,
-  }) => {
-    const probe = await realLineages(request);
-    await page.goto("/?view=lineage");
-    await expect(lineageSvg(page).locator("g.nodes > g")).toHaveCount(probe.nodeCount);
-
-    // The node label is a real culture name out of cultural-lineages.tsv.
-    await expect(
-      lineageSvg(page).locator("text").getByText(probe.sampleName, { exact: true }).first(),
-    ).toBeVisible();
-
-    await page.getByPlaceholder("Search cultures...").fill(probe.sampleName);
-    // The filtered subgraph is exactly the one the component's filter derives.
-    await expect(lineageSvg(page).locator("g.nodes > g")).toHaveCount(
-      probe.sampleNodeCount,
-    );
-    await expect(
-      lineageSvg(page).locator("text").getByText(probe.sampleName, { exact: true }).first(),
-    ).toBeVisible();
+  test("every culture has a row of its own, under a scale that stays in view", async ({ page }) => {
+    const names = new Set(lineages.flatMap((l) => [l.sourceName, l.targetName]));
+    const ids = new Set(lineages.flatMap((l) => [l.sourceId, l.targetId]));
+    const rows = chart(page).getByRole("button");
+    await expect(rows).toHaveCount(ids.size);
+    const drawn = await rows.evaluateAll((els) => els.map((el) => ({ name: el.textContent!, top: el.getBoundingClientRect().top })));
+    expect(new Set(drawn.map(({ name }) => name))).toEqual(names);
+    expect(new Set(drawn.map(({ top }) => Math.round(top))).size).toBe(ids.size);
+    await expect(chart(page).locator("path")).toHaveCount(lineages.length);
+    await rows.last().scrollIntoViewIfNeeded();
+    await expect(chart(page).getByText("1 CE", { exact: true })).toBeInViewport();
   });
 
-  test("selecting a node opens its ancestry highlight", async ({ page, request }) => {
-    const probe = await realLineages(request);
-    await page.goto("/?view=lineage");
-    await expect(lineageSvg(page).locator("g.nodes > g")).toHaveCount(probe.nodeCount);
-
-    // Clicking a node fires /api/cultural-lineages/{ancestors,descendants}/:id
-    // and puts the explorer into its selected state. `dispatchEvent`, not
-    // `.click()`: the handler is on the wrapper <g>, which has no fill of its
-    // own, so a centre-of-bounding-box click lands in the gap between the circle
-    // and its label and hits nothing — and the force simulation is still moving
-    // the node while Playwright aims.
-    await lineageSvg(page)
-      .locator("g.nodes > g")
-      .filter({ hasText: probe.sampleName })
-      .first()
-      .dispatchEvent("click");
-    await expect(page.getByRole("button", { name: "Clear selection" })).toBeVisible();
-
-    // The selection dims everything it does not highlight (opacity 0.3), so the
-    // fully-opaque circles ARE the ancestor/descendant set the two routes
-    // answered. Before the envelope fix this never rendered at all: the render
-    // threw and React unmounted the explorer, leaving "Clear selection" to flash
-    // once and vanish.
-    await expect(
-      lineageSvg(page).locator('g.nodes > g circle[opacity="1"]'),
-    ).toHaveCount(probe.highlightCount);
-    await expect(page.getByTestId("lineage-summary")).toBeVisible();
-
-    await page.getByRole("button", { name: "Clear selection" }).click();
-    await expect(page.getByRole("button", { name: "Clear selection" })).toHaveCount(0);
+  test("a search leaves the families it has to do with", async ({ page }) => {
+    await page.getByPlaceholder("Find a culture or language").fill("latin");
+    const rows = chart(page).getByRole("button");
+    await expect(rows.filter({ hasText: /^Latin$/ })).toBeVisible();
+    await expect(rows.filter({ hasText: /^Proto-Indo-European$/ })).toHaveCount(1);
+    await expect(rows.filter({ hasText: /^Proto-Afroasiatic$/ })).toHaveCount(0);
+    await page.getByPlaceholder("Find a culture or language").fill("zzzz");
+    await expect(page.getByText("Nothing on record matches")).toBeVisible();
   });
+
+  for (const width of [1440, 390]) {
+    test(`choosing one tells where it came from and leads on, at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.reload();
+      const latin = lineages.find((l) => l.targetName === "Latin")!;
+      await chart(page).getByRole("button", { name: "Latin", exact: true }).click();
+      const detail = page.getByTestId("lineage-detail");
+      await expect(detail).toContainText(latin.sourceName);
+      await expect(detail).toContainText(latin.description);
+      await detail.getByRole("button", { name: latin.sourceName }).click();
+      await expect(detail.getByRole("heading", { name: latin.sourceName })).toBeVisible();
+      await expect(detail.getByRole("button", { name: "Latin", exact: true })).toBeVisible();
+      await detail.getByRole("button", { name: "Close" }).click();
+      await expect(detail).toHaveCount(0);
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------
