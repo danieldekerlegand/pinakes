@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T07:40:54+00:00",
+  "updated": "2026-12-25T08:01:15+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2296,17 +2296,19 @@
       "wave": 1,
       "id": "fix-etymology-direction",
       "title": "The etymology trace and text-analysis routes follow links from the older word to the newer and call the result its origin, so coffee and democracy come out English",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found while rebuilding the text analyzer, 2026-12-25"
+      "source": "found while rebuilding the text analyzer, 2026-12-25",
+      "note": "Done when: the trace and text-analysis routes walk from a word to what it came from (coffee to Arabic, mother to Old English), a test reads the real corpus, and the whole service suite is green."
     },
     {
       "wave": 4,
       "id": "fix-hypotheses-common-trait",
       "title": "Hypotheses call everyday traits rare: 'voice' shared by seven music traditions scores 75% as a sign of common ancestry",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "found on /hypotheses"
+      "source": "found on /hypotheses",
+      "note": "Done when: no lead rests on a record's own category, one shared trait never scores above a weak lead however many carry it, and the text claims no common ancestor."
     },
     {
       "wave": 1,
@@ -2316,6 +2318,15 @@
       "category": "fix",
       "source": "found on /mesopotamia",
       "note": "Waits on op-wikibase-ops: a correction to the canonical rows. Done when: no settlement has a sign error against its duplicate, and each city has one record."
+    },
+    {
+      "wave": 1,
+      "id": "fix-haplogroup-parents",
+      "title": "Haplogroup K is recorded as a child of H; it belongs beside it, under HIJK",
+      "status": "blocked",
+      "category": "fix",
+      "source": "found on /ancestry",
+      "note": "Waits on op-wikibase-ops: a correction to the canonical rows. The page does not draw the chain of parents until then."
     }
   ],
   "loops": [
