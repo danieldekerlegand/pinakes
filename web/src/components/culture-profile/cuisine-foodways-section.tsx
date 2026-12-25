@@ -163,7 +163,7 @@ export default function CuisineFoodwaysSection({
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
-        <span className="ml-2 text-sm text-gray-500">
+        <span className="ml-2 text-sm text-muted-foreground">
           Loading cuisine data...
         </span>
       </div>
@@ -172,8 +172,8 @@ export default function CuisineFoodwaysSection({
 
   if (associatedCuisines.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-        <UtensilsCrossed className="h-10 w-10 mb-3 text-gray-300" />
+      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+        <UtensilsCrossed className="h-10 w-10 mb-3 text-muted-foreground" />
         <p className="text-sm">No cuisine data available for this culture.</p>
       </div>
     );
@@ -189,7 +189,7 @@ export default function CuisineFoodwaysSection({
               <div>
                 <h3 className="text-lg font-semibold">{cuisine.name}</h3>
                 {cuisine.nativeName !== cuisine.name && (
-                  <p className="text-sm text-gray-500">{cuisine.nativeName}</p>
+                  <p className="text-sm text-muted-foreground">{cuisine.nativeName}</p>
                 )}
               </div>
               <div className="flex items-center gap-2">
@@ -207,8 +207,8 @@ export default function CuisineFoodwaysSection({
                 </Badge>
               </div>
             </div>
-            <p className="text-sm text-gray-600 mt-2">{cuisine.description}</p>
-            <div className="flex gap-4 mt-3 text-xs text-gray-500">
+            <p className="text-sm text-muted-foreground mt-2">{cuisine.description}</p>
+            <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
               <span>
                 {filterItemsByCuisineId(allItems, cuisine.id).length} dishes
               </span>
@@ -254,8 +254,8 @@ export default function CuisineFoodwaysSection({
             <button
               className={`px-2.5 py-1 rounded-full text-xs border transition-colors ${
                 selectedFoodType === "all"
-                  ? "bg-gray-800 text-white border-gray-800"
-                  : "bg-white text-gray-600 hover:bg-gray-50"
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground hover:bg-accent"
               }`}
               onClick={() => setSelectedFoodType("all")}
             >
@@ -267,7 +267,7 @@ export default function CuisineFoodwaysSection({
                 className={`px-2.5 py-1 rounded-full text-xs border transition-colors ${
                   selectedFoodType === type
                     ? "text-white border-transparent"
-                    : "bg-white text-gray-600 hover:bg-gray-50"
+                    : "bg-card text-muted-foreground hover:bg-accent"
                 }`}
                 style={
                   selectedFoodType === type
@@ -293,8 +293,8 @@ export default function CuisineFoodwaysSection({
                   className="w-2.5 h-2.5 rounded-full"
                   style={{ backgroundColor: getFoodTypeColor(type) }}
                 />
-                <h4 className="text-sm font-medium text-gray-700">{type}</h4>
-                <span className="text-xs text-gray-400">
+                <h4 className="text-sm font-medium text-foreground">{type}</h4>
+                <span className="text-xs text-muted-foreground">
                   ({typeItems.length})
                 </span>
               </div>
@@ -302,11 +302,11 @@ export default function CuisineFoodwaysSection({
                 {typeItems.map((item) => (
                   <div
                     key={item.id}
-                    className="px-3 py-2 rounded-lg border bg-white text-sm hover:shadow-sm transition-shadow"
+                    className="px-3 py-2 rounded-lg border bg-card text-sm hover:shadow-sm transition-shadow"
                   >
                     <span className="font-medium">{item.name}</span>
                     {item.timeOrigin !== null && (
-                      <span className="text-xs text-gray-400 ml-1">
+                      <span className="text-xs text-muted-foreground ml-1">
                         ({formatYear(item.timeOrigin)})
                       </span>
                     )}
@@ -317,7 +317,7 @@ export default function CuisineFoodwaysSection({
           ))}
 
           {filteredItems.length === 0 && (
-            <p className="text-sm text-gray-500 text-center py-8">
+            <p className="text-sm text-muted-foreground text-center py-8">
               No dishes found for this filter.
             </p>
           )}
@@ -330,8 +330,8 @@ export default function CuisineFoodwaysSection({
             <button
               className={`px-2.5 py-1 rounded-full text-xs border transition-colors ${
                 selectedTechCategory === "all"
-                  ? "bg-gray-800 text-white border-gray-800"
-                  : "bg-white text-gray-600 hover:bg-gray-50"
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground hover:bg-accent"
               }`}
               onClick={() => setSelectedTechCategory("all")}
             >
@@ -343,7 +343,7 @@ export default function CuisineFoodwaysSection({
                 className={`px-2.5 py-1 rounded-full text-xs border transition-colors ${
                   selectedTechCategory === cat
                     ? "text-white border-transparent"
-                    : "bg-white text-gray-600 hover:bg-gray-50"
+                    : "bg-card text-muted-foreground hover:bg-accent"
                 }`}
                 style={
                   selectedTechCategory === cat
@@ -372,10 +372,10 @@ export default function CuisineFoodwaysSection({
                       backgroundColor: getTechniqueCategoryColor(category),
                     }}
                   />
-                  <h4 className="text-sm font-medium text-gray-700 capitalize">
+                  <h4 className="text-sm font-medium text-foreground capitalize">
                     {category}
                   </h4>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted-foreground">
                     ({catTechniques.length})
                   </span>
                 </div>
@@ -385,7 +385,7 @@ export default function CuisineFoodwaysSection({
                     return (
                       <Card key={tech.id} className="overflow-hidden">
                         <button
-                          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+                          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition-colors"
                           onClick={() =>
                             setExpandedItem(isExpanded ? null : tech.id)
                           }
@@ -394,18 +394,18 @@ export default function CuisineFoodwaysSection({
                             <span className="text-sm font-medium">
                               {tech.name}
                             </span>
-                            <span className="text-xs text-gray-400 ml-2">
+                            <span className="text-xs text-muted-foreground ml-2">
                               {formatYear(tech.timeOrigin)}
                             </span>
                           </div>
                           {isExpanded ? (
-                            <ChevronDown className="h-4 w-4 text-gray-400" />
+                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-gray-400" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" />
                           )}
                         </button>
                         {isExpanded && (
-                          <div className="px-4 pb-3 text-sm text-gray-600 border-t bg-gray-50">
+                          <div className="px-4 pb-3 text-sm text-muted-foreground border-t bg-surface-variant">
                             <p className="pt-2">{tech.description}</p>
                           </div>
                         )}
@@ -418,7 +418,7 @@ export default function CuisineFoodwaysSection({
           )}
 
           {filteredTechniques.length === 0 && (
-            <p className="text-sm text-gray-500 text-center py-8">
+            <p className="text-sm text-muted-foreground text-center py-8">
               No techniques found for this filter.
             </p>
           )}
@@ -427,7 +427,7 @@ export default function CuisineFoodwaysSection({
         {/* Ingredients Tab */}
         <TabsContent value="ingredients" className="space-y-3">
           {ingredients.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-8">
+            <p className="text-sm text-muted-foreground text-center py-8">
               No ingredient data available.
             </p>
           ) : (
@@ -437,7 +437,7 @@ export default function CuisineFoodwaysSection({
                 return (
                   <Card key={ingredient.id} className="overflow-hidden">
                     <button
-                      className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+                      className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition-colors"
                       onClick={() =>
                         setExpandedItem(isExpanded ? null : ingredient.id)
                       }
@@ -449,7 +449,7 @@ export default function CuisineFoodwaysSection({
                           </span>
                           {ingredient.nativeName &&
                             ingredient.nativeName !== ingredient.name && (
-                              <span className="text-xs text-gray-400 ml-1.5">
+                              <span className="text-xs text-muted-foreground ml-1.5">
                                 ({ingredient.nativeName})
                               </span>
                             )}
@@ -463,14 +463,14 @@ export default function CuisineFoodwaysSection({
                           {formatYear(ingredient.timeOrigin)}
                         </Badge>
                         {isExpanded ? (
-                          <ChevronDown className="h-4 w-4 text-gray-400" />
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 text-gray-400" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         )}
                       </div>
                     </button>
                     {isExpanded && (
-                      <div className="px-4 pb-3 text-sm text-gray-600 border-t bg-gray-50">
+                      <div className="px-4 pb-3 text-sm text-muted-foreground border-t bg-surface-variant">
                         <p className="pt-2">{ingredient.description}</p>
                       </div>
                     )}
@@ -484,12 +484,12 @@ export default function CuisineFoodwaysSection({
         {/* Foodways Tab */}
         <TabsContent value="foodways" className="space-y-3">
           {foodwayEvents.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-8">
+            <p className="text-sm text-muted-foreground text-center py-8">
               No foodway event data available.
             </p>
           ) : (
             <>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Historical food exchanges, trade routes, and cultural diffusion
                 events.
               </p>
@@ -499,7 +499,7 @@ export default function CuisineFoodwaysSection({
                   return (
                     <Card key={event.id} className="overflow-hidden">
                       <button
-                        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+                        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition-colors"
                         onClick={() =>
                           setExpandedItem(isExpanded ? null : event.id)
                         }
@@ -517,7 +517,7 @@ export default function CuisineFoodwaysSection({
                             <span className="text-sm font-medium">
                               {event.name}
                             </span>
-                            <span className="text-xs text-gray-400 ml-2">
+                            <span className="text-xs text-muted-foreground ml-2">
                               {formatYear(event.date)}
                             </span>
                           </div>
@@ -534,15 +534,15 @@ export default function CuisineFoodwaysSection({
                             {getMechanismLabel(event.mechanism)}
                           </Badge>
                           {isExpanded ? (
-                            <ChevronDown className="h-4 w-4 text-gray-400" />
+                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-gray-400" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" />
                           )}
                         </div>
                       </button>
                       {isExpanded && (
-                        <div className="px-4 pb-3 border-t bg-gray-50 space-y-2">
-                          <div className="flex items-center gap-2 pt-2 text-xs text-gray-500">
+                        <div className="px-4 pb-3 border-t bg-surface-variant space-y-2">
+                          <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
                             <span className="font-medium">
                               {event.originRegion}
                             </span>
@@ -551,15 +551,15 @@ export default function CuisineFoodwaysSection({
                               {event.destinationRegion}
                             </span>
                           </div>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-muted-foreground">
                             {event.description}
                           </p>
                           {event.culturalImpact && (
                             <div className="text-sm">
-                              <span className="font-medium text-gray-500">
+                              <span className="font-medium text-muted-foreground">
                                 Cultural Impact:{" "}
                               </span>
-                              <span className="text-gray-600">
+                              <span className="text-muted-foreground">
                                 {event.culturalImpact}
                               </span>
                             </div>

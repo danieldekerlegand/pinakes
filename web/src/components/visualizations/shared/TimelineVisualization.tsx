@@ -188,7 +188,7 @@ export function TimelineVisualization<T extends TimelineItem = TimelineItem>({
   }, [data, groups, width, height, chartHeight, colorFn, isSelected, isHighlighted, onItemClick, buildTooltip, margin, selectedColor, selectedStrokeColor]);
 
   return (
-    <div className="w-full h-full relative flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg">
+    <div className="w-full h-full relative flex flex-col bg-surface-variant rounded-lg">
       <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden" tabIndex={0} aria-label="Timeline rows">
         <svg ref={svgRef} width={width} height={chartHeight} className="block" />
       </div>
@@ -199,7 +199,7 @@ export function TimelineVisualization<T extends TimelineItem = TimelineItem>({
         y={tooltip.y}
         visible={tooltip.visible}
       />
-      <div className="absolute top-3 left-4 text-xs text-gray-500 bg-white dark:bg-gray-800 px-2 py-1 rounded border">
+      <div className="absolute top-3 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
         {helpText}
       </div>
     </div>

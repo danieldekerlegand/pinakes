@@ -19,13 +19,12 @@ test("family tree draws the families served", async ({ page, request }) => {
 test("network draws every family and every language in one", async ({ page, request }) => {
   const languages: any[] = await json(request, "/api/languages");
   await page.goto("/?view=network");
-  await expect(page.getByText(/Canvas mode \([1-9]\d{3,} nodes\)/)).toBeVisible({ timeout: 30_000 });
-  const inFamilies = languages.filter((l) => l.familyId).length;
-  await expect(page.getByText(`${inFamilies} languages in families`)).toBeVisible();
+  await expect(page.getByText(/[1-9]\d?,\d{3} dots/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(`${languages.length.toLocaleString("en-US")} languages`)).toBeVisible();
 });
 
 test("timeline draws the families served", async ({ page, request }) => {
-  const names = new Set<string>();
+  const names = new Set(["No family recorded"]);
   const waiting: any[] = [...(await json(request, "/api/language-families/tree"))];
   for (let family = waiting.pop(); family; family = waiting.pop()) {
     names.add(family.name);
@@ -33,7 +32,8 @@ test("timeline draws the families served", async ({ page, request }) => {
   }
   await page.goto("/?view=timeline");
   await expect.poll(() => page.locator("svg rect").count(), { timeout: 30_000 }).toBeGreaterThan(50);
-  const labels = (await page.locator("svg text").allTextContents()).filter((t) => t && !/^\d+ B?CE$/.test(t) && !t.endsWith("…") && !t.endsWith("..."));
+  // A name too long for its margin has the whole of it in its title.
+  const labels = await page.locator(".y-axis text").evaluateAll((els) => els.map((el) => el.querySelector("title")?.textContent ?? el.textContent!));
   expect(labels.length).toBeGreaterThan(50);
   expect(labels.filter((label) => !names.has(label))).toEqual([]);
 });
@@ -309,7 +309,7 @@ test("the nearest languages are at the distance the pair view gives", async ({ p
   await page.getByRole("button", { name: "Find Nearest" }).click();
   const { targetLanguage, nearestLanguages } = await (await answered).json();
   const { language, distance } = nearestLanguages[0];
-  const data = { language1Id: targetLanguage.id, language2Id: language.id, mode: "combined" };
+  const data = { language1Id: targetLanguage.id, language2Id: language.id, mode: "combined", phoneticMode: "asjp" };
   const pair = await (await request.post("/api/linguistic-distance/enhanced/pairwise", { data, maxRetries: 2 })).json();
   expect(distance).toBeCloseTo(pair.distances.combined, 9);
   await expect(page.getByText(distance.toFixed(3)).first()).toBeVisible();
@@ -321,7 +321,7 @@ test("no page asks another site for anything but map tiles", async ({ page, base
   page.context().on("request", (request) => {
     const url = new URL(request.url());
     if (!url.protocol.startsWith("http") || url.origin === baseURL) return;
-    if (/(^|\.)(tile\.openstreetmap\.org|cartocdn\.com)$/.test(url.hostname)) return;
+    if (/(^|\.)(tile\.openstreetmap\.org|cartocdn\.com)$/.test(url.hostname) && /\/\d+\/\d+\/\d+(@2x)?\.png$/.test(url.pathname)) return;
     if (url.pathname.startsWith("/elevation-tiles-prod/")) return;
     foreign.add(url.href);
   });
@@ -368,7 +368,6 @@ test("each timeline row has room for its name, and the years stay in sight", asy
 test("the correlation explorer fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?panel=correlation");
-  await page.getByRole("button", { name: "Hide sidebar" }).click();
   const card = page.getByText("Faiths and the music that shares their languages");
   await expect(card).toBeVisible({ timeout: 20_000 });
   const spill = await page.locator("[class*=cursor-pointer] p, [class*=cursor-pointer] span").evaluateAll((els) =>
@@ -401,4 +400,35 @@ test("a language keeps its colour when another is taken away", async ({ page }) 
   await boxes.nth(0).click();
   await expect(pills).toHaveCount(1);
   expect(await pills.evaluate(look)).toEqual(before);
+});
+
+test("no two names in the network print over each other", async ({ page }) => {
+  await page.goto("/?view=network");
+  // Fewer than 500 dots are drawn as shapes, whose names can be read here
+  await page.getByRole("button", { name: "Status", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Extinct" }).click();
+  const names = page.locator(".ng-label");
+  await expect(names.nth(5)).toBeAttached({ timeout: 20_000 });
+  const crossing = () => names.evaluateAll((els) => {
+    const boxes = els.filter((el) => getComputedStyle(el).visibility === "visible").map((el) => el.getBoundingClientRect());
+    return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)).length;
+  });
+  await expect.poll(crossing, { timeout: 30_000 }).toBe(0);
+  expect(await names.evaluateAll((els) => els.filter((el) => getComputedStyle(el).visibility === "visible").length)).toBeGreaterThan(5);
+});
+
+test("the timeline reaches back before year 1", async ({ page }) => {
+  await page.goto("/?view=timeline");
+  await expect(page.locator(".x-axis text").filter({ hasText: "BCE" }).first()).toBeAttached({ timeout: 20_000 });
+});
+
+test("a language with a place but no mapped area is on the map and opens", async ({ page, request }) => {
+  const get = async (path: string) => (await request.get(path, { maxRetries: 2 })).json();
+  const mapped = new Set((await get("/api/map/language-range-polygons")).features.map((f: any) => f.properties.languageId));
+  const language = (await get("/api/languages")).find((l: any) => l.coordinates && !l.timeOrigin && !mapped.has(l.id));
+  await page.goto(`/?view=map&layers=language-points&year=2020&feature=language-range:${language.id}`);
+  await expect(page.getByRole("dialog")).toContainText(language.name, { timeout: 30_000 });
+  await expect(page.getByRole("dialog")).toContainText("No area has been published");
+  await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
 });

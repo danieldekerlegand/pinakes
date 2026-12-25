@@ -146,7 +146,7 @@ export function ExtractedFeaturesLayer({ features }: ExtractedFeaturesLayerProps
               }}
             >
               <Tooltip permanent={f.accepted} direction="right" offset={[8, 0]}>
-                <span className={`text-[10px] ${f.accepted ? 'font-medium' : 'text-gray-500'}`}>
+                <span className={`text-[10px] ${f.accepted ? 'font-medium' : 'text-muted-foreground'}`}>
                   {f.name}
                 </span>
               </Tooltip>

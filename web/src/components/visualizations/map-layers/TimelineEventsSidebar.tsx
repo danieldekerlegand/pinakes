@@ -121,20 +121,20 @@ export function TimelineEventsSidebar({
       case 'battle': return <Swords className="h-3.5 w-3.5 text-red-500" />;
       case 'civilization': return <Clock className="h-3.5 w-3.5 text-purple-500" />;
       case 'site': return <MapPin className="h-3.5 w-3.5 text-amber-500" />;
-      case 'route': return <Route className="h-3.5 w-3.5 text-blue-500" />;
-      default: return <Clock className="h-3.5 w-3.5 text-gray-500" />;
+      case 'route': return <Route className="h-3.5 w-3.5 text-primary" />;
+      default: return <Clock className="h-3.5 w-3.5 text-muted-foreground" />;
     }
   };
 
   return (
-    <div className="map-events hidden md:block bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border w-[240px] max-h-[400px] overflow-hidden">
-      <div className="p-3 border-b bg-gray-50">
-        <div className="text-sm font-semibold text-gray-900">{formatYear(currentYear)}</div>
-        <div className="text-xs text-gray-500">{getEraLabel(currentYear)}</div>
+    <div className="map-events hidden md:block bg-card/95 backdrop-blur-sm rounded-lg shadow-lg border w-[240px] max-h-[400px] overflow-hidden">
+      <div className="p-3 border-b bg-surface-variant">
+        <div className="text-sm font-semibold text-foreground">{formatYear(currentYear)}</div>
+        <div className="text-xs text-muted-foreground">{getEraLabel(currentYear)}</div>
       </div>
 
       {events.length === 0 ? (
-        <div className="p-3 text-xs text-gray-400 text-center">
+        <div className="p-3 text-xs text-muted-foreground text-center">
           No notable events nearby
         </div>
       ) : (
@@ -142,13 +142,13 @@ export function TimelineEventsSidebar({
           {events.map((event, idx) => (
             <div
               key={`${event.type}-${event.name}-${idx}`}
-              className="px-3 py-2 border-b last:border-b-0 hover:bg-gray-50"
+              className="px-3 py-2 border-b last:border-b-0 hover:bg-accent"
             >
               <div className="flex items-start gap-2">
                 <div className="mt-0.5 flex-shrink-0">{getIcon(event.type)}</div>
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-gray-900 truncate">{event.name}</div>
-                  <div className="text-xs text-gray-500">{event.detail}</div>
+                  <div className="text-xs font-medium text-foreground truncate">{event.name}</div>
+                  <div className="text-xs text-muted-foreground">{event.detail}</div>
                 </div>
               </div>
             </div>

@@ -52,7 +52,7 @@ export default function GenericTimeline({ projections, colorOf, onSelect }: Visu
 
   if (items.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no temporal data to render.
       </div>
     );
@@ -70,11 +70,11 @@ export default function GenericTimeline({ projections, colorOf, onSelect }: Visu
   );
 
   return (
-    <div className="relative h-full w-full overflow-auto bg-white">
+    <div className="relative h-full w-full overflow-auto bg-card">
       {groupOrder.length > 1 && (
-        <div className="sticky top-0 z-10 flex flex-wrap gap-2 px-3 py-1.5 bg-white/95 backdrop-blur border-b border-gray-200 text-[10px]">
+        <div className="sticky top-0 z-10 flex flex-wrap gap-2 px-3 py-1.5 bg-card/95 backdrop-blur border-b border-border text-[10px]">
           {groupOrder.map((g) => (
-            <span key={g} className="inline-flex items-center gap-1 text-gray-700">
+            <span key={g} className="inline-flex items-center gap-1 text-foreground">
               <span
                 className="inline-block w-2.5 h-2.5 rounded-sm"
                 style={{ backgroundColor: colorOf(g) }}
@@ -93,14 +93,14 @@ export default function GenericTimeline({ projections, colorOf, onSelect }: Visu
               x2={yearToX(tick)}
               y1={MARGIN.top - 4}
               y2={height - MARGIN.bottom + 4}
-              stroke="#e5e7eb"
+              stroke="var(--border)"
               strokeWidth={1}
             />
             <text
               x={yearToX(tick)}
               y={height - MARGIN.bottom + 18}
               textAnchor="middle"
-              className="fill-gray-500 text-[10px]"
+              className="fill-muted-foreground text-[10px]"
             >
               {formatYear(tick)}
             </text>
@@ -135,7 +135,7 @@ export default function GenericTimeline({ projections, colorOf, onSelect }: Visu
                 x={x1 - 6}
                 y={y + ROW_HEIGHT / 2 + 3}
                 textAnchor="end"
-                className="fill-gray-700 text-[10px]"
+                className="fill-foreground text-[10px]"
               >
                 {item.label.length > 22 ? `${item.label.slice(0, 21)}…` : item.label}
               </text>
@@ -155,7 +155,7 @@ export default function GenericTimeline({ projections, colorOf, onSelect }: Visu
                 key={g}
                 x={6}
                 y={y + 12}
-                className="fill-gray-400 text-[9px] uppercase tracking-wider"
+                className="fill-muted-foreground text-[9px] uppercase tracking-wider"
               >
                 {g}
               </text>

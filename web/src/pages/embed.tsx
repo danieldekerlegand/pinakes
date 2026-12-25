@@ -4,12 +4,13 @@ import { Loader2 } from 'lucide-react';
 import { VisualizationProvider, useVisualization } from '../contexts/VisualizationContext';
 import {
   transformToTreeData,
+  withFamilyless,
   transformToNetworkData,
   transformToTimelineData,
   transformToMapData,
 } from '../lib/visualization/data-transformers';
 import type { ViewMode } from '../lib/visualization/types';
-import type { LanguageFamilyWithChildren } from '@contracts/types';
+import type { Language, LanguageFamilyWithChildren } from '@contracts/types';
 
 const LanguageTreeView = lazy(() =>
   import('../components/visualizations/LanguageTreeView').then((m) => ({ default: m.LanguageTreeView }))
@@ -50,9 +51,11 @@ function EmbedContent() {
     }
   }, [view]);
 
-  const { data: familyTree, isLoading, error } = useQuery<LanguageFamilyWithChildren[]>({
+  const { data: families, isLoading, error } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
   });
+  const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  const familyTree = useMemo(() => families && withFamilyless(families, languages ?? []), [families, languages]);
 
   const treeData = useMemo(() => {
     if (!familyTree) return [];
@@ -74,26 +77,26 @@ function EmbedContent() {
   if (isLoading) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   if (error || !familyTree || familyTree.length === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">
+      <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
         {error ? 'Error loading data' : 'No data available'}
       </div>
     );
   }
 
   return (
-    <div className={`w-full h-full flex flex-col ${isDark ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+    <div className={`w-full h-full flex flex-col bg-card text-foreground ${isDark ? 'dark' : ''}`}>
       <div className="flex-1 min-h-0">
         <Suspense
           fallback={
             <div className="w-full h-full flex items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           }
         >
@@ -125,7 +128,7 @@ function EmbedContent() {
         </Suspense>
       </div>
       {/* Attribution bar */}
-      <div className={`flex items-center justify-end px-3 py-1.5 text-xs border-t ${isDark ? 'bg-gray-800 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`}>
+      <div className={`flex items-center justify-end px-3 py-1.5 text-xs border-t ${isDark ? 'bg-card border-border text-muted-foreground' : 'bg-surface-variant border-border text-muted-foreground'}`}>
         Powered by pinakes
       </div>
     </div>

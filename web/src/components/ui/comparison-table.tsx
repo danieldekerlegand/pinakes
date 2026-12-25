@@ -120,7 +120,7 @@ function SideBySideComparisonTableInner<T>(
                       key={col.key}
                       className={cn(
                         "p-4 align-middle",
-                        showDiff && "bg-yellow-50 dark:bg-yellow-950/20"
+                        showDiff && "bg-yellow-50"
                       )}
                     >
                       {rendered ?? <span className="text-muted-foreground italic">—</span>}
@@ -168,7 +168,7 @@ export function ComparisonTable<T>({
 }: ComparisonTableProps<T>) {
   if (items.length === 0) {
     return (
-      <div className="text-center text-gray-500 py-8 text-sm">
+      <div className="text-center text-muted-foreground py-8 text-sm">
         {emptyMessage}
       </div>
     );
@@ -192,7 +192,7 @@ export function ComparisonTable<T>({
             <TableRow
               key={key}
               className={`${onRowClick ? "cursor-pointer" : ""} ${
-                selectedKey === key ? "bg-blue-50" : ""
+                selectedKey === key ? "bg-primary/10" : ""
               }`}
               onClick={() => onRowClick?.(item)}
               data-state={selectedKey === key ? "selected" : undefined}

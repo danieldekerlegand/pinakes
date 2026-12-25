@@ -86,29 +86,29 @@ export function IngredientOriginsLayer({
                 </div>
 
                 {ingredient.nativeName && (
-                  <p className="text-sm text-gray-600 mb-2">{ingredient.nativeName}</p>
+                  <p className="text-sm text-muted-foreground mb-2">{ingredient.nativeName}</p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   {ingredient.cuisineId && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Cuisine:</span>
+                      <span className="text-muted-foreground">Cuisine:</span>
                       <span className="font-medium capitalize">{ingredient.cuisineId}</span>
                     </div>
                   )}
 
                   {ingredient.timeOrigin === null ? (
-                    <p className="!my-0 text-xs text-gray-500">No date recorded.</p>
+                    <p className="!my-0 text-xs text-muted-foreground">No date recorded.</p>
                   ) : (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Domesticated:</span>
+                      <span className="text-muted-foreground">Domesticated:</span>
                       <span className="font-medium">{formatYear(ingredient.timeOrigin)}</span>
                     </div>
                   )}
                 </div>
 
                 {ingredient.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-3">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
                     {ingredient.description}
                   </p>
                 )}

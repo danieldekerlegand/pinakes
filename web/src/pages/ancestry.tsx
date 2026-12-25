@@ -53,8 +53,8 @@ function pct(c: number): string {
 }
 
 function confidenceTone(c: number): string {
-  if (c >= 0.7) return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
-  if (c >= 0.45) return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  if (c >= 0.7) return "bg-emerald-500/15 text-emerald-700";
+  if (c >= 0.45) return "bg-amber-500/15 text-amber-700";
   return "bg-muted text-muted-foreground";
 }
 
@@ -128,7 +128,7 @@ export default function AncestryPage() {
 
       <Card className="border-emerald-500/40 bg-emerald-500/5">
         <CardContent className="flex items-start gap-3 py-4 text-sm">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
           <p>
             <strong>Your data stays private.</strong> Your raw DNA file is parsed entirely in your browser.
             Only a non-identifying haplogroup label (for example <code>R1b</code>) is sent to the server —

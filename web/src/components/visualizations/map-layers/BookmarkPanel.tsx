@@ -1,3 +1,4 @@
+import { MapPopover } from './MapPopover';
 import React, { useState, useCallback } from 'react';
 import {
   Bookmark,
@@ -67,58 +68,30 @@ export function BookmarkPanel({
     [onGetShareableURL]
   );
 
-  if (!isOpen) {
-    return (
-      <div className="absolute top-4 left-4 z-[1000]">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsOpen(true)}
-          className="bg-white shadow-lg"
-        >
-          <Bookmark className="h-4 w-4 mr-2" />
-          Bookmarks
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="absolute top-4 left-4 z-[1000] w-72">
-      <Card className="bg-white shadow-lg">
-        <div className="p-3">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Bookmark className="h-5 w-5" />
-              <h3 className="font-semibold">Bookmarks</h3>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowSaveForm(!showSaveForm)}
-                title="Save current view"
-              >
-                <BookmarkPlus className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
+    <MapPopover
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      side="bottom"
+      title="Bookmarks"
+      button={<><Bookmark className="h-4 w-4 mr-2" />Bookmarks</>}
+      actions={
+        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setShowSaveForm(!showSaveForm)} title="Save current view" aria-label="Save current view">
+          <BookmarkPlus className="h-4 w-4" />
+        </Button>
+      }
+    >
           {/* Save Form */}
           {showSaveForm && (
-            <div className="mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200">
-              <div className="text-xs font-medium text-blue-700 mb-2">Save Current View</div>
+            <div className="mb-3 p-2 bg-primary/10 rounded-lg border border-primary/30">
+              <div className="text-xs font-medium text-primary mb-2">Save Current View</div>
               <input
                 type="text"
                 placeholder="Bookmark name"
                 value={saveName}
                 onChange={(e) => setSaveName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                className="w-full px-2 py-1 text-sm border rounded mb-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                className="w-full px-2 py-1 text-sm border rounded mb-1.5 focus:outline-none focus:ring-1 focus:ring-primary"
                 autoFocus
               />
               <input
@@ -127,7 +100,7 @@ export function BookmarkPanel({
                 value={saveDescription}
                 onChange={(e) => setSaveDescription(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                className="w-full px-2 py-1 text-sm border rounded mb-2 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                className="w-full px-2 py-1 text-sm border rounded mb-2 focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <div className="flex gap-1.5">
                 <Button size="sm" className="flex-1 h-7 text-xs" onClick={handleSave} disabled={!saveName.trim()}>
@@ -149,11 +122,11 @@ export function BookmarkPanel({
             {/* Built-in Presets */}
             <div className="border rounded-lg">
               <button
-                className="w-full p-2 hover:bg-gray-50 flex items-center justify-between"
+                className="w-full p-2 hover:bg-accent flex items-center justify-between"
                 onClick={() => setShowBuiltIn(!showBuiltIn)}
               >
                 <div className="flex items-center gap-2">
-                  <Globe className="h-3.5 w-3.5 text-gray-500" />
+                  <Globe className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="font-medium text-sm">View Presets</span>
                   <Badge variant="outline" className="text-xs">
                     {builtInPresets.length}
@@ -163,7 +136,7 @@ export function BookmarkPanel({
               </button>
 
               {showBuiltIn && (
-                <div className="p-2 border-t bg-gray-50 space-y-1">
+                <div className="p-2 border-t bg-surface-variant space-y-1">
                   {builtInPresets.map((preset) => (
                     <BookmarkItem
                       key={preset.id}
@@ -180,11 +153,11 @@ export function BookmarkPanel({
             {/* User Bookmarks */}
             <div className="border rounded-lg">
               <button
-                className="w-full p-2 hover:bg-gray-50 flex items-center justify-between"
+                className="w-full p-2 hover:bg-accent flex items-center justify-between"
                 onClick={() => setShowUser(!showUser)}
               >
                 <div className="flex items-center gap-2">
-                  <Star className="h-3.5 w-3.5 text-gray-500" />
+                  <Star className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="font-medium text-sm">My Bookmarks</span>
                   <Badge variant="outline" className="text-xs">
                     {userBookmarks.length}
@@ -194,9 +167,9 @@ export function BookmarkPanel({
               </button>
 
               {showUser && (
-                <div className="p-2 border-t bg-gray-50 space-y-1">
+                <div className="p-2 border-t bg-surface-variant space-y-1">
                   {userBookmarks.length === 0 ? (
-                    <p className="text-xs text-gray-400 text-center py-2">
+                    <p className="text-xs text-muted-foreground text-center py-2">
                       No bookmarks saved yet
                     </p>
                   ) : (
@@ -215,9 +188,7 @@ export function BookmarkPanel({
               )}
             </div>
           </div>
-        </div>
-      </Card>
-    </div>
+    </MapPopover>
   );
 }
 
@@ -235,24 +206,24 @@ interface BookmarkItemProps {
 
 function BookmarkItem({ bookmark, onApply, onDelete, onCopyLink, isCopied }: BookmarkItemProps) {
   return (
-    <div className="bg-white rounded p-2 group">
+    <div className="bg-card rounded p-2 group">
       <div className="flex items-start justify-between gap-1">
         <button
-          className="flex-1 text-left hover:text-blue-600 transition-colors"
+          className="flex-1 text-left hover:text-primary transition-colors"
           onClick={() => onApply(bookmark)}
         >
           <div className="text-sm font-medium leading-tight">{bookmark.name}</div>
           {bookmark.description && (
-            <div className="text-xs text-gray-500 mt-0.5 leading-tight">{bookmark.description}</div>
+            <div className="text-xs text-muted-foreground mt-0.5 leading-tight">{bookmark.description}</div>
           )}
         </button>
         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
           <button
             onClick={() => onCopyLink(bookmark)}
-            className="p-1 rounded hover:bg-gray-100"
+            className="p-1 rounded hover:bg-accent"
             title={isCopied ? 'Copied!' : 'Copy link'}
           >
-            <Link2 className={`h-3 w-3 ${isCopied ? 'text-green-600' : 'text-gray-400'}`} />
+            <Link2 className={`h-3 w-3 ${isCopied ? 'text-green-600' : 'text-muted-foreground'}`} />
           </button>
           {onDelete && (
             <button
@@ -260,7 +231,7 @@ function BookmarkItem({ bookmark, onApply, onDelete, onCopyLink, isCopied }: Boo
               className="p-1 rounded hover:bg-red-50"
               title="Delete bookmark"
             >
-              <Trash2 className="h-3 w-3 text-gray-400 hover:text-red-500" />
+              <Trash2 className="h-3 w-3 text-muted-foreground hover:text-red-500" />
             </button>
           )}
         </div>

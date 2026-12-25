@@ -169,7 +169,7 @@ function HighlightedText({
                     {detail.origin ? (
                       <div className="space-y-1">
                         <div className="font-medium">{chainText}</div>
-                        <div className="text-blue-500">Click to see etymology tree</div>
+                        <div className="text-primary">Click to see etymology tree</div>
                       </div>
                     ) : (
                       <span className="text-muted-foreground">Unknown origin</span>
@@ -734,7 +734,7 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
                                   </td>
                                   <td className="text-right p-3 font-mono">
                                     {d.diff > 0 ? (
-                                      <span className="text-blue-600">+{d.diff.toFixed(1)}%</span>
+                                      <span className="text-primary">+{d.diff.toFixed(1)}%</span>
                                     ) : d.diff < 0 ? (
                                       <span className="text-orange-600">{d.diff.toFixed(1)}%</span>
                                     ) : (
@@ -748,7 +748,7 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
                                       </span>
                                     )}
                                     {isUniqueA && (
-                                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                                         Only in A
                                       </span>
                                     )}
@@ -778,19 +778,19 @@ export default function TextAnalyzer(props: TextAnalyzerProps & Record<string, a
 
   return (
     <div className="min-h-screen bg-surface">
-      <header className="bg-blue-600 text-white shadow-material-2 sticky top-0 z-50">
+      <header className="bg-card border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-white hover:bg-blue-700"
+                className="p-2"
                 onClick={() => navigate("/")}
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <h1 className="text-xl font-medium">Text Analyzer</h1>
+              <h1 className="text-xl">Text Analyzer</h1>
             </div>
           </div>
         </div>

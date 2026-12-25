@@ -123,39 +123,39 @@ export function FoodwayEventLayer({
                   <h3 className="font-bold text-base mb-1">{event.name}</h3>
                   <div className="space-y-1.5 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Food:</span>
+                      <span className="text-muted-foreground">Food:</span>
                       <span className="font-medium capitalize">{event.foodItem}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Mechanism:</span>
+                      <span className="text-muted-foreground">Mechanism:</span>
                       <Badge variant="outline" className="text-xs capitalize">{event.mechanism}</Badge>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Date:</span>
+                      <span className="text-muted-foreground">Date:</span>
                       <span className="font-medium">{formatYear(event.date)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">From:</span>
+                      <span className="text-muted-foreground">From:</span>
                       <span className="font-medium text-right">{event.originRegion}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">To:</span>
+                      <span className="text-muted-foreground">To:</span>
                       <span className="font-medium text-right">{event.destinationRegion}</span>
                     </div>
                     {event.description && (
                       <div className="pt-2 border-t">
-                        <p className="text-xs text-gray-700">{event.description}</p>
+                        <p className="text-xs text-foreground">{event.description}</p>
                       </div>
                     )}
                     {event.culturalImpact && (
                       <div className="pt-2 border-t">
-                        <span className="text-gray-600 text-xs font-medium">Cultural Impact:</span>
-                        <p className="text-xs mt-1 text-gray-700">{event.culturalImpact}</p>
+                        <span className="text-muted-foreground text-xs font-medium">Cultural Impact:</span>
+                        <p className="text-xs mt-1 text-foreground">{event.culturalImpact}</p>
                       </div>
                     )}
                     {event.associatedRouteId && (
                       <div className="pt-2 border-t">
-                        <span className="text-xs text-gray-500">Route: {event.associatedRouteId}</span>
+                        <span className="text-xs text-muted-foreground">Route: {event.associatedRouteId}</span>
                       </div>
                     )}
                   </div>

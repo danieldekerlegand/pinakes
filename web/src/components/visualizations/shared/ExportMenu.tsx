@@ -219,7 +219,7 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
           </DialogHeader>
           <div className="space-y-4">
             <div className="relative">
-              <pre className="bg-gray-100 rounded-md p-3 text-xs overflow-x-auto whitespace-pre-wrap break-all font-mono">
+              <pre className="bg-muted rounded-md p-3 text-xs overflow-x-auto whitespace-pre-wrap break-all font-mono">
                 {embedCode}
               </pre>
               <Button
@@ -231,7 +231,7 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
                 {embedCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               </Button>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               The embed is responsive and will adapt to its container width. Adjust the height value in the code as needed.
             </p>
           </div>

@@ -437,6 +437,24 @@ def test_no_other_year_or_name_reaches_the_corpus(field: str, value: Any) -> Non
         )
 
 
+def test_a_draft_that_ends_before_it_starts_is_refused() -> None:
+    errors = ai_review.validate_accepted_draft(
+        "civilization", {"name": "X", "timePeriodStart": 300, "timePeriodEnd": -500}
+    )
+    assert errors == ["The start year 300 is later than the end year -500"]
+
+
+@pytest.mark.parametrize("decision", ["approved", "rejected"])
+def test_the_contributions_queue_leaves_ai_drafts_to_this_one(
+    unbuilt_client: TestClient, decision: str
+) -> None:
+    draft = queue_draft(unbuilt_client)
+    url = f"/api/contributions/{draft['id']}"
+    refused = unbuilt_client.patch(f"{url}/review", json={"decision": decision})
+    assert refused.status_code == 409
+    assert unbuilt_client.get(url).json()["status"] == "pending"
+
+
 def test_a_draft_is_reviewed_once(
     unbuilt_client: TestClient, isolated_data_trees: dict[str, Path]
 ) -> None:

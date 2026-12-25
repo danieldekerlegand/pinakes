@@ -89,7 +89,7 @@ export function SuggestEditButton({
           setSuggestedValue(currentValue);
           setOpen(true);
         }}
-        className="inline-flex items-center text-gray-400 hover:text-blue-600 transition-colors p-0.5 rounded"
+        className="inline-flex items-center text-muted-foreground hover:text-primary transition-colors p-0.5 rounded"
         title={`Suggest edit for ${fieldLabel}`}
       >
         <Edit3 className="h-3 w-3" />
@@ -109,16 +109,16 @@ export function SuggestEditButton({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
+              <label className="text-sm font-medium text-foreground block mb-1">
                 Current Value
               </label>
-              <div className="text-sm text-gray-500 bg-gray-50 rounded-md px-3 py-2 border">
+              <div className="text-sm text-muted-foreground bg-surface-variant rounded-md px-3 py-2 border">
                 {currentValue || <span className="italic">Empty</span>}
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
+              <label className="text-sm font-medium text-foreground block mb-1">
                 Suggested Value <span className="text-red-500">*</span>
               </label>
               <Input
@@ -130,7 +130,7 @@ export function SuggestEditButton({
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
+              <label className="text-sm font-medium text-foreground block mb-1">
                 Source Citation
               </label>
               <Input
@@ -142,7 +142,7 @@ export function SuggestEditButton({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1">
+                <label className="text-sm font-medium text-foreground block mb-1">
                   Your Name
                 </label>
                 <Input
@@ -152,7 +152,7 @@ export function SuggestEditButton({
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1">
+                <label className="text-sm font-medium text-foreground block mb-1">
                   Notes
                 </label>
                 <Input

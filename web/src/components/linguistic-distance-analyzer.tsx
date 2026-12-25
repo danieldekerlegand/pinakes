@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,9 +29,7 @@ import {
   X,
   Info,
   Compass,
-  Cpu,
 } from "lucide-react";
-import { isUsingWorker } from "@/lib/computation-worker";
 import type { Language } from "@contracts/types";
 
 interface LinguisticDistanceAnalyzerProps {
@@ -129,6 +127,7 @@ export default function LinguisticDistanceAnalyzer({
   const {
     data: matrixResult,
     mutate: calculateMatrix,
+    reset: resetMatrix,
     isPending: isCalculating,
   } = useMutation<MatrixResult, Error, { languageIds: string[]; metric: string; phoneticMode: string }>({
     mutationFn: async ({ languageIds, metric, phoneticMode: pm }) => {
@@ -149,6 +148,7 @@ export default function LinguisticDistanceAnalyzer({
   const {
     data: enhancedResult,
     mutate: calculateEnhanced,
+    reset: resetEnhanced,
     isPending: isCalculatingEnhanced,
   } = useMutation<EnhancedPairwiseResult, Error, { language1Id: string; language2Id: string; mode: ComparisonMode; phoneticMode: string }>({
     mutationFn: async (comparison) => {
@@ -169,6 +169,7 @@ export default function LinguisticDistanceAnalyzer({
   const {
     data: nearestResult,
     mutate: findNearest,
+    reset: resetNearest,
     isPending: isFindingNearest,
   } = useMutation<NearestResult, Error, { languageId: string; mode: ComparisonMode; phoneticMode: string; k: number }>({
     mutationFn: async ({ languageId, mode, phoneticMode: pm, k }) => {
@@ -180,6 +181,13 @@ export default function LinguisticDistanceAnalyzer({
       return response.json();
     },
   });
+
+  // A result is for the languages and encoding it was asked with, so a new choice clears it
+  useEffect(() => {
+    resetMatrix();
+    resetEnhanced();
+    resetNearest();
+  }, [selectedLanguages, phoneticMode, resetMatrix, resetEnhanced, resetNearest]);
 
   // Filter languages based on search term
   const filteredLanguages = useMemo(() => {
@@ -243,13 +251,13 @@ export default function LinguisticDistanceAnalyzer({
 
   // Get color for distance value (green = similar, red = distant)
   const getDistanceColor = (distance: number): string => {
-    if (distance < 0) return 'bg-gray-300 dark:bg-gray-600';
-    if (distance === 0) return 'bg-gray-200 dark:bg-gray-700';
-    if (distance < 0.2) return 'bg-green-200 dark:bg-green-900';
-    if (distance < 0.4) return 'bg-green-100 dark:bg-green-800';
-    if (distance < 0.6) return 'bg-yellow-100 dark:bg-yellow-800';
-    if (distance < 0.8) return 'bg-orange-100 dark:bg-orange-800';
-    return 'bg-red-100 dark:bg-red-800';
+    if (distance < 0) return 'bg-muted';
+    if (distance === 0) return 'bg-muted';
+    if (distance < 0.2) return 'bg-green-200';
+    if (distance < 0.4) return 'bg-green-100';
+    if (distance < 0.6) return 'bg-yellow-100';
+    if (distance < 0.8) return 'bg-orange-100';
+    return 'bg-red-100';
   };
 
   // Get interpretation text
@@ -284,32 +292,28 @@ export default function LinguisticDistanceAnalyzer({
   if (!isOpen && !embedded) return null;
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[1000px] max-w-[90vw] bg-white dark:bg-gray-900 shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[1000px] max-w-[90vw] bg-card shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 p-6">
+        <div className="flex-shrink-0 border-b border-border p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center">
+              <h2 className="text-lg font-semibold text-foreground flex items-center">
                 <Network className="h-5 w-5 mr-2" />
                 Linguistic Distance Analyzer
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Compare languages by vocabulary, phonology, grammar, or all combined
                 {languagesResponse && (
-                  <span className="ml-2 text-xs font-medium text-blue-600 dark:text-blue-400">
+                  <span className="ml-2 text-xs font-medium text-primary">
                     ({languagesResponse.count} of {languagesResponse.totalLanguages} languages have data)
                   </span>
                 )}
               </p>
-              <Badge variant="outline" className="mt-1 text-xs gap-1">
-                <Cpu className="h-3 w-3" />
-                {isUsingWorker() ? 'WebWorker enabled' : 'Main thread'}
-              </Badge>
             </div>
             {!embedded && (
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              className="text-muted-foreground hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -328,7 +332,7 @@ export default function LinguisticDistanceAnalyzer({
 
               {/* Search Languages */}
               <div className="relative mb-4">
-                <Search className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
+                <Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
                 <Input
                   placeholder="Search languages by name or ISO code..."
                   value={searchTerm}
@@ -344,7 +348,7 @@ export default function LinguisticDistanceAnalyzer({
                     {filteredLanguages.map((language) => (
                       <div
                         key={language.id}
-                        className="flex items-center space-x-2 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded"
+                        className="flex items-center space-x-2 p-2 hover:bg-accent rounded"
                       >
                         <Checkbox
                           id={`lang-${language.id}`}
@@ -362,7 +366,7 @@ export default function LinguisticDistanceAnalyzer({
                           className="flex-1 min-w-0 cursor-pointer"
                         >
                           <div className="text-sm font-medium truncate">{language.name}</div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                          <div className="text-xs text-muted-foreground truncate">
                             {language.id}
                           </div>
                         </label>
@@ -394,7 +398,7 @@ export default function LinguisticDistanceAnalyzer({
                         <Badge
                           key={langId}
                           variant="secondary"
-                          className="cursor-pointer hover:bg-red-100 dark:hover:bg-red-900"
+                          className="cursor-pointer hover:bg-red-100"
                           onClick={() => setSelectedLanguages(prev => prev.filter(id => id !== langId))}
                         >
                           {language.name}
@@ -423,12 +427,12 @@ export default function LinguisticDistanceAnalyzer({
                       onClick={() => setComparisonMode(mode)}
                       className={`p-3 rounded-lg border-2 text-sm transition-colors ${
                         comparisonMode === mode
-                          ? 'border-purple-500 bg-purple-50 dark:bg-purple-950 text-purple-900 dark:text-purple-100'
-                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border hover:border-border'
                       }`}
                     >
                       <div className="font-medium">{label}</div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{desc}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{desc}</div>
                     </button>
                   ))}
                 </div>
@@ -451,12 +455,12 @@ export default function LinguisticDistanceAnalyzer({
                       onClick={() => setPhoneticMode(mode)}
                       className={`p-3 rounded-lg border-2 text-sm transition-colors ${
                         phoneticMode === mode
-                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950 text-blue-900 dark:text-blue-100'
-                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border hover:border-border'
                       }`}
                     >
                       <div className="font-medium">{label}</div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{desc}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{desc}</div>
                     </button>
                   ))}
                 </div>
@@ -490,8 +494,8 @@ export default function LinguisticDistanceAnalyzer({
                           onClick={() => setNearestDimension(mode)}
                           className={`p-2 rounded-lg border text-xs font-medium transition-colors ${
                             nearestDimension === mode
-                              ? 'border-green-500 bg-green-50 dark:bg-green-950 text-green-900 dark:text-green-100'
-                              : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
+                              ? 'border-green-500 bg-green-50 text-green-900'
+                              : 'border-border hover:border-border'
                           }`}
                         >
                           {mode.charAt(0).toUpperCase() + mode.slice(1)}
@@ -527,13 +531,13 @@ export default function LinguisticDistanceAnalyzer({
             )}
 
             {/* Info Box */}
-            <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+            <Card className="bg-primary/10 border-primary/30">
               <CardContent className="pt-4">
                 <div className="flex items-start space-x-2">
-                  <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                  <div className="text-sm text-blue-900 dark:text-blue-100">
+                  <Info className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="text-sm text-primary">
                     <p className="font-medium mb-1">Multi-Dimensional Language Comparison</p>
-                    <p className="text-xs text-blue-700 dark:text-blue-300">
+                    <p className="text-xs text-primary">
                       Compare languages across vocabulary (LDND lexical distance), phonology (sound inventory overlap),
                       and grammar (structural feature similarity). Use the Radar Profile view with exactly 2 languages
                       to see a spider chart of multi-dimensional similarity. Lower distance = more similar.
@@ -548,7 +552,7 @@ export default function LinguisticDistanceAnalyzer({
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <Label className="text-sm font-medium">
-                    Analysis Results: {selectedLangNames}
+                    Analysis Results: {matrixResult.languages.map((l) => l.name).join(', ')}
                   </Label>
                 </div>
 
@@ -566,7 +570,7 @@ export default function LinguisticDistanceAnalyzer({
                           <table className="w-full text-sm border-collapse">
                             <thead>
                               <tr>
-                                <th className="p-2 text-left font-medium sticky left-0 bg-white dark:bg-gray-900">
+                                <th className="p-2 text-left font-medium sticky left-0 bg-card">
                                   Language
                                 </th>
                                 {matrixResult.languages.map((lang) => (
@@ -583,7 +587,7 @@ export default function LinguisticDistanceAnalyzer({
                             <tbody>
                               {matrixResult.languages.map((lang1, i) => (
                                 <tr key={lang1.id}>
-                                  <td className="p-2 font-medium sticky left-0 bg-white dark:bg-gray-900 border-r">
+                                  <td className="p-2 font-medium sticky left-0 bg-card border-r">
                                     {lang1.name}
                                   </td>
                                   {matrixResult.languages.map((lang2, j) => {
@@ -639,7 +643,7 @@ export default function LinguisticDistanceAnalyzer({
                                     <div className="font-medium text-sm">
                                       {lang1.name} ↔ {lang2.name}
                                     </div>
-                                    <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                    <div className="text-xs text-muted-foreground mt-1">
                                       {getInterpretation(distance)}
                                     </div>
                                   </div>
@@ -647,7 +651,7 @@ export default function LinguisticDistanceAnalyzer({
                                     <div className="font-mono text-lg font-bold">
                                       {distance.toFixed(3)}
                                     </div>
-                                    <div className="text-xs text-gray-600 dark:text-gray-400">
+                                    <div className="text-xs text-muted-foreground">
                                       LDND Score
                                     </div>
                                   </div>
@@ -666,9 +670,9 @@ export default function LinguisticDistanceAnalyzer({
             {viewMode === 'enhanced' && enhancedResult && (
               <div className="space-y-4">
                 {/* Description */}
-                <Card className="bg-purple-50 dark:bg-purple-950 border-purple-200 dark:border-purple-800">
+                <Card className="bg-surface-variant">
                   <CardContent className="pt-4">
-                    <p className="text-sm text-purple-900 dark:text-purple-100 font-medium">
+                    <p className="text-sm font-medium">
                       {enhancedResult.description}
                     </p>
                   </CardContent>
@@ -789,10 +793,10 @@ export default function LinguisticDistanceAnalyzer({
                           <div className="flex items-center justify-between">
                             <div className="flex-1">
                               <div className="font-medium text-sm">
-                                <span className="text-gray-500 mr-2">#{idx + 1}</span>
+                                <span className="text-muted-foreground mr-2">#{idx + 1}</span>
                                 {item.language.name}
                               </div>
-                              <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                              <div className="text-xs text-muted-foreground mt-1">
                                 {getInterpretation(item.distance)}
                               </div>
                             </div>
@@ -800,7 +804,7 @@ export default function LinguisticDistanceAnalyzer({
                               <div className="font-mono text-lg font-bold">
                                 {item.distance.toFixed(3)}
                               </div>
-                              <div className="text-xs text-gray-600 dark:text-gray-400">
+                              <div className="text-xs text-muted-foreground">
                                 {similarity(item.distance)}% similar
                               </div>
                             </div>
@@ -815,20 +819,20 @@ export default function LinguisticDistanceAnalyzer({
 
             {isLoadingLanguages && (
               <Card className="p-8 text-center">
-                <RefreshCw className="h-12 w-12 text-gray-400 mx-auto mb-4 animate-spin" />
-                <p className="text-gray-600 dark:text-gray-400">
+                <RefreshCw className="h-12 w-12 text-muted-foreground mx-auto mb-4 animate-spin" />
+                <p className="text-muted-foreground">
                   Loading available languages...
                 </p>
               </Card>
             )}
 
             {!isLoadingLanguages && languages.length === 0 && (
-              <Card className="p-8 text-center border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-950">
-                <Info className="h-12 w-12 text-yellow-600 dark:text-yellow-400 mx-auto mb-4" />
-                <p className="text-gray-900 dark:text-gray-100 font-medium mb-2">
+              <Card className="p-8 text-center border-yellow-200 bg-yellow-50">
+                <Info className="h-12 w-12 text-yellow-600 mx-auto mb-4" />
+                <p className="text-foreground font-medium mb-2">
                   No Languages with Word Data Found
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-sm text-muted-foreground">
                   Comparing languages needs a word list for each, and none could be read.
                 </p>
               </Card>
@@ -836,8 +840,8 @@ export default function LinguisticDistanceAnalyzer({
 
             {!isLoadingLanguages && languages.length > 0 && selectedLanguages.length < 2 && (
               <Card className="p-8 text-center">
-                <Network className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 dark:text-gray-400">
+                <Network className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
                   Select at least 2 languages to start analyzing linguistic distances
                 </p>
               </Card>
@@ -884,9 +888,9 @@ function DimensionBar({
       <div>
         <div className="flex justify-between text-sm mb-1">
           <span className="font-medium">{label}</span>
-          <span className="text-gray-400">No data</span>
+          <span className="text-muted-foreground">No data</span>
         </div>
-        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full" />
+        <div className="h-3 bg-muted rounded-full" />
       </div>
     );
   }
@@ -899,9 +903,9 @@ function DimensionBar({
         <span className="font-medium">{label}</span>
         <span className="font-mono">{percent}% similar (distance: {distance.toFixed(3)})</span>
       </div>
-      <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div className="h-3 bg-muted rounded-full overflow-hidden">
         <div
-          className={`h-full ${colorMap[color] || 'bg-blue-500'} rounded-full transition-all`}
+          className={`h-full ${colorMap[color] || 'bg-primary'} rounded-full transition-all`}
           style={{ width: `${percent}%` }}
         />
       </div>

@@ -107,9 +107,9 @@ export function GeoDistributionMap({
                 {renderPopup ? renderPopup(point) : (
                   <div className="min-w-[160px] p-1">
                     <div className="font-semibold text-sm">{point.label}</div>
-                    <div className="text-xs text-gray-500">{point.category}</div>
+                    <div className="text-xs text-muted-foreground">{point.category}</div>
                     {point.value != null && (
-                      <div className="text-xs text-gray-600">Value: {point.value}</div>
+                      <div className="text-xs text-muted-foreground">Value: {point.value}</div>
                     )}
                   </div>
                 )}
@@ -120,14 +120,14 @@ export function GeoDistributionMap({
       </MapContainer>
 
       {showLegend && categories.length > 1 && (
-        <div className="absolute bottom-2 left-2 z-[1000] bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 shadow text-xs space-y-1 max-h-[120px] overflow-y-auto">
+        <div className="absolute bottom-2 left-2 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg px-3 py-2 shadow text-xs space-y-1 max-h-[120px] overflow-y-auto">
           {categories.map(cat => (
             <div key={cat} className="flex items-center gap-1.5">
               <span
                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: colorScale(cat) }}
               />
-              <span className="text-gray-700 truncate">{cat}</span>
+              <span className="text-foreground truncate">{cat}</span>
             </div>
           ))}
         </div>
@@ -140,7 +140,7 @@ export function GeoDistributionMap({
       />
 
       {points.length === 0 && (
-        <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm z-[1000]">
+        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm z-[1000]">
           No geographic data to display
         </div>
       )}

@@ -189,51 +189,51 @@ export function CivilizationLayer({
       container.innerHTML = `
         <div>
           <h3 class="font-bold text-base mb-1">${props.name}</h3>
-          ${props.nativeName ? `<p class="text-sm text-gray-600 mb-2">(${props.nativeName})</p>` : ''}
+          ${props.nativeName ? `<p class="text-sm text-muted-foreground mb-2">(${props.nativeName})</p>` : ''}
 
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between">
-              <span class="text-gray-600">Time Period:</span>
+              <span class="text-muted-foreground">Time Period:</span>
               <span class="font-medium text-right">${formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}</span>
             </div>
 
             ${props.politicalStructure ? `
               <div class="flex justify-between">
-                <span class="text-gray-600">Type:</span>
+                <span class="text-muted-foreground">Type:</span>
                 <span class="font-medium capitalize">${props.politicalStructure}</span>
               </div>
             ` : ''}
 
             ${props.capital ? `
               <div class="flex justify-between">
-                <span class="text-gray-600">Capital:</span>
+                <span class="text-muted-foreground">Capital:</span>
                 <span class="font-medium">${props.capital}</span>
               </div>
             ` : ''}
 
             ${props.population ? `
               <div class="flex justify-between">
-                <span class="text-gray-600">Peak Population:</span>
+                <span class="text-muted-foreground">Peak Population:</span>
                 <span class="font-medium">${props.population.toLocaleString()}</span>
               </div>
             ` : ''}
 
             ${props.writingSystems && props.writingSystems.length > 0 ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs font-medium">Writing Systems:</span>
+                <span class="text-muted-foreground text-xs font-medium">Writing Systems:</span>
                 <div class="flex flex-wrap gap-1 mt-1">
                   ${props.writingSystems.slice(0, 3).map((ws: string) =>
                     `<span class="inline-block px-2 py-0.5 text-xs bg-purple-100 text-purple-800 rounded">${ws}</span>`
                   ).join('')}
                   ${props.writingSystems.length > 3 ?
-                    `<span class="text-xs text-gray-500">+${props.writingSystems.length - 3}</span>` : ''}
+                    `<span class="text-xs text-muted-foreground">+${props.writingSystems.length - 3}</span>` : ''}
                 </div>
               </div>
             ` : ''}
 
             ${props.associatedLanguageIds && props.associatedLanguageIds.length > 0 ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs">
+                <span class="text-muted-foreground text-xs">
                   ${props.associatedLanguageIds.length} associated language(s)
                 </span>
               </div>
@@ -241,13 +241,13 @@ export function CivilizationLayer({
 
             ${props._boundarySource ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs">Boundary: ${props._boundarySource}</span>
+                <span class="text-muted-foreground text-xs">Boundary: ${props._boundarySource}</span>
               </div>
             ` : ''}
 
             ${props.sources && props.sources.length > 0 ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs">
+                <span class="text-muted-foreground text-xs">
                   ${props.sources.length} source(s)
                 </span>
               </div>

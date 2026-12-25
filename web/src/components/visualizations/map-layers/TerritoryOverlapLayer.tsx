@@ -76,7 +76,7 @@ export function TerritoryOverlapLayer({
         container.innerHTML = `
           <div>
             <h3 class="font-bold text-sm mb-1">Territory Overlap</h3>
-            <div class="text-xs text-gray-600">
+            <div class="text-xs text-muted-foreground">
               <p>${props.overlapCount} overlapping territories</p>
               <p class="mt-1">Layers: ${props.sourceLayerIds.join(', ')}</p>
               <p class="mt-1">Blend: ${blendMode}</p>

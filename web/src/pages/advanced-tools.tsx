@@ -88,7 +88,7 @@ function PresetBar({
 function ResultsTable({ table }: { table: ConsoleTable }) {
   if (table.rows.length === 0) {
     return (
-      <p className="text-sm text-gray-500 py-4" data-testid="console-empty">
+      <p className="text-sm text-muted-foreground py-4" data-testid="console-empty">
         No rows returned.
       </p>
     );
@@ -122,7 +122,7 @@ function ResultsTable({ table }: { table: ConsoleTable }) {
 function ErrorNotice({ message }: { message: string }) {
   return (
     <div
-      className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-sm text-amber-800 dark:text-amber-300"
+      className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800"
       data-testid="console-error"
     >
       <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
@@ -186,7 +186,7 @@ function ConsolePanel({
             Run query
           </Button>
         </GraphFeatureGate>
-        <span className="text-xs text-gray-500">Read-only · {kind}</span>
+        <span className="text-xs text-muted-foreground">Read-only · {kind}</span>
       </div>
 
       {mutation.isError && (
@@ -197,7 +197,7 @@ function ConsolePanel({
         <ErrorNotice message={datalog.error ?? datalog.reason ?? "Query did not run."} />
       )}
       {datalog && datalog.problems.length > 0 && (
-        <div className="text-xs text-amber-700 dark:text-amber-400" data-testid="console-problems">
+        <div className="text-xs text-amber-700" data-testid="console-problems">
           {datalog.problems.map((p, i) => (
             <div key={i}>⚠ {p}</div>
           ))}
@@ -220,13 +220,13 @@ export default function AdvancedToolsPage() {
             Experimental · Advanced
           </Badge>
         </div>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-muted-foreground">
           Run inference queries against the shared culture-scrape graph — for
           example, which cultures are <code>contemporary_with</code> an event, or the
           full <code>descends_from</code> ancestry of a language. Datalog runs over
           culture-scrape's rule set; Cypher runs against Neo4j.
         </p>
-        <div className="flex items-center gap-2 text-xs text-gray-500">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
           All queries are <strong>read-only</strong>; write clauses are rejected by
           the server.

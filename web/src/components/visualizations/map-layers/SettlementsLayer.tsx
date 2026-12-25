@@ -196,17 +196,17 @@ export function SettlementsLayer({
               <div className="p-2 min-w-[240px]">
                 <h3 className="font-bold text-base mb-0.5">{s.name}</h3>
                 {s.alternateNames.length > 0 && (
-                  <p className="text-xs text-gray-500 mb-1 italic">
+                  <p className="text-xs text-muted-foreground mb-1 italic">
                     aka {s.alternateNames.join(', ')}
                   </p>
                 )}
                 {s.modernName && (
-                  <p className="text-sm text-gray-500 mb-2">Modern: {s.modernName}</p>
+                  <p className="text-sm text-muted-foreground mb-2">Modern: {s.modernName}</p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Type:</span>
+                    <span className="text-muted-foreground">Type:</span>
                     <Badge variant="outline" className="text-xs capitalize">
                       {s.type}
                     </Badge>
@@ -214,20 +214,20 @@ export function SettlementsLayer({
 
                   {s.civilizationId && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Civilization:</span>
+                      <span className="text-muted-foreground">Civilization:</span>
                       <span className="font-medium">{s.civilizationId}</span>
                     </div>
                   )}
                   {s.cultureId && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Culture:</span>
+                      <span className="text-muted-foreground">Culture:</span>
                       <span className="font-medium">{s.cultureId}</span>
                     </div>
                   )}
 
                   {s.foundedYear != null && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Period:</span>
+                      <span className="text-muted-foreground">Period:</span>
                       <span className="font-medium text-right">
                         {formatTimePeriod(s.foundedYear, s.abandonedYear)}
                       </span>
@@ -236,7 +236,7 @@ export function SettlementsLayer({
 
                   {s.peakPopulation != null && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Peak Pop.:</span>
+                      <span className="text-muted-foreground">Peak Pop.:</span>
                       <span className="font-medium">
                         {formatPopulation(s.peakPopulation)}
                       </span>
@@ -245,7 +245,7 @@ export function SettlementsLayer({
 
                   {s.region && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Region:</span>
+                      <span className="text-muted-foreground">Region:</span>
                       <span className="font-medium">{s.region}</span>
                     </div>
                   )}
@@ -254,7 +254,7 @@ export function SettlementsLayer({
                     <div className="pt-2 border-t">
                       <div className="flex items-center gap-2">
                         <span className="text-green-600 text-xs font-medium">Founding...</span>
-                        <div className="flex-1 bg-gray-200 rounded-full h-1.5">
+                        <div className="flex-1 bg-muted rounded-full h-1.5">
                           <div
                             className="bg-green-500 h-1.5 rounded-full"
                             style={{ width: `${Math.round(visibility * 100)}%` }}
@@ -268,7 +268,7 @@ export function SettlementsLayer({
                     <div className="pt-2 border-t">
                       <div className="flex items-center gap-2">
                         <span className="text-amber-600 text-xs font-medium">Declining...</span>
-                        <div className="flex-1 bg-gray-200 rounded-full h-1.5">
+                        <div className="flex-1 bg-muted rounded-full h-1.5">
                           <div
                             className="bg-amber-500 h-1.5 rounded-full"
                             style={{ width: `${Math.round(visibility * 100)}%` }}
@@ -286,13 +286,13 @@ export function SettlementsLayer({
 
                   {s.notableFeatures.length > 0 && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Notable:</span>
+                      <span className="text-muted-foreground text-xs font-medium">Notable:</span>
                       <ul className="text-xs mt-1 space-y-0.5">
                         {s.notableFeatures.slice(0, 3).map((f, i) => (
-                          <li key={i} className="text-gray-700">• {f}</li>
+                          <li key={i} className="text-foreground">• {f}</li>
                         ))}
                         {s.notableFeatures.length > 3 && (
-                          <li className="text-gray-500">
+                          <li className="text-muted-foreground">
                             +{s.notableFeatures.length - 3} more
                           </li>
                         )}
@@ -302,12 +302,12 @@ export function SettlementsLayer({
 
                   {s.associatedLanguages.length > 0 && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Languages:</span>
+                      <span className="text-muted-foreground text-xs font-medium">Languages:</span>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {s.associatedLanguages.map((lang, i) => (
                           <span
                             key={i}
-                            className="inline-block px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded"
+                            className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded"
                           >
                             <LanguageName id={lang} />
                           </span>

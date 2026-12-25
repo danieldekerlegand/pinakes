@@ -133,7 +133,7 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
 
     g.append("g")
       .attr("fill", "none")
-      .attr("stroke", "#cbd5e1")
+      .attr("stroke", "var(--border)")
       .attr("stroke-width", 1.2)
       .selectAll<SVGPathElement, d3.HierarchyPointLink<NestedNode>>("path")
       .data(tree.links())
@@ -182,7 +182,7 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
       .append("circle")
       .attr("r", (d) => (d.data.id === "__virtual_root__" ? 0 : d.children ? 4 : 3))
       .attr("fill", (d) => (d.children ? "#2563eb" : "#94a3b8"))
-      .attr("stroke", "#fff")
+      .attr("stroke", "var(--card)")
       .attr("stroke-width", 1.5);
 
     nodes
@@ -191,24 +191,24 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
       .attr("x", (d) => (d.children ? -8 : 8))
       .attr("dy", "0.32em")
       .attr("text-anchor", (d) => (d.children ? "end" : "start"))
-      .attr("class", "fill-gray-700 text-[10px]")
+      .attr("class", "fill-foreground text-[10px]")
       .text((d) => (d.data.label.length > 24 ? `${d.data.label.slice(0, 23)}…` : d.data.label));
   }, [root, size, crossLinks, onSelect]);
 
   if (!root) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no hierarchical data to render.
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="relative h-full w-full bg-white overflow-hidden">
+    <div ref={containerRef} className="relative h-full w-full bg-card overflow-hidden">
       <svg ref={svgRef} width={size.width} height={size.height} />
       {crossLinks.length > 0 && (
-        <div className="absolute top-2 right-2 px-2 py-1 bg-white border border-gray-200 text-[10px] rounded shadow-sm">
-          <span className="inline-block w-3 h-px bg-gray-400 align-middle mr-1" />
+        <div className="absolute top-2 right-2 px-2 py-1 bg-card border border-border text-[10px] rounded shadow-sm">
+          <span className="inline-block w-3 h-px bg-muted-foreground align-middle mr-1" />
           tree edge
           <span className="inline-block w-3 h-px bg-amber-500 align-middle ml-3 mr-1" />
           cross-link ({crossLinks.length})

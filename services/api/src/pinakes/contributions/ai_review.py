@@ -213,7 +213,9 @@ def apply_field_reviews(
             reviews[field] = {"decision": "edit", "value": value}
             continue
         value = entry["value"]
-        accepted[field] = _checked(field, value)
+        accepted[field] = _checked(
+            field, value.strip() if isinstance(value, str) else value
+        )
         reviews[field] = {"decision": "accept"}
 
     return AppliedReview(
@@ -242,6 +244,10 @@ def validate_accepted_draft(
         value = accepted_data.get(field)
         if field not in accepted_data or value is None or value == "":
             errors.append(f"Required field '{field}' was rejected or is empty")
+    start = accepted_data.get("timePeriodStart")
+    end = accepted_data.get("timePeriodEnd")
+    if start is not None and end is not None and _year(start) > _year(end):  # type: ignore[operator]
+        errors.append(f"The start year {start} is later than the end year {end}")
     if target := PROMOTION_TARGETS.get(entity_type):
         written = target.cells(accepted_data, None)
         for field, value in accepted_data.items():
@@ -281,6 +287,8 @@ def _checked(field: str, value: Any) -> Any:
             raise AiReviewError(
                 f"A name must be text of at most {MAX_NAME_LENGTH} characters"
             )
+    if field == "description" and not isinstance(value, (str, type(None))):
+        raise AiReviewError("A description must be text")
     return value
 
 
@@ -341,9 +349,9 @@ def _is_number(value: Any) -> bool:
 def _time_period_range(data: dict[str, Any]) -> str:
     start = data.get("timePeriodStart")
     end = data.get("timePeriodEnd")
-    if "timePeriodStart" not in data and "timePeriodEnd" not in data:
-        return ""
-    return f"{_str(start)} to {_str(end)}".strip()
+    if start is None:
+        return "" if end is None else f"to {_str(end)}"
+    return f"{_str(start)} to {'present' if end is None else _str(end)}"
 
 
 def _civilization_cells(data: dict[str, Any], _confidence: Any) -> dict[str, str]:

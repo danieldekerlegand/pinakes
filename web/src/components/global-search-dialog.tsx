@@ -107,9 +107,9 @@ const RECENT_SEARCHES_KEY = "pinakes-recent-searches";
 const MAX_RECENT = 5;
 
 const ENTITY_ICONS: Record<string, React.ReactNode> = {
-  language: <Globe className="h-4 w-4 text-blue-500" />,
+  language: <Globe className="h-4 w-4 text-primary" />,
   word: <BookOpen className="h-4 w-4 text-green-500" />,
-  "language-family": <Users className="h-4 w-4 text-indigo-500" />,
+  "language-family": <Users className="h-4 w-4 text-primary" />,
   "writing-system": <Type className="h-4 w-4 text-purple-500" />,
   battle: <Swords className="h-4 w-4 text-red-500" />,
   "migration-route": <Map className="h-4 w-4 text-orange-500" />,
@@ -122,8 +122,8 @@ const ENTITY_ICONS: Record<string, React.ReactNode> = {
   "kinship-system": <Users className="h-4 w-4 text-teal-500" />,
   "trade-good": <Package className="h-4 w-4 text-emerald-500" />,
   "foodway-event": <UtensilsCrossed className="h-4 w-4 text-orange-400" />,
-  civilization: <Landmark className="h-4 w-4 text-stone-500" />,
-  "archaeological-site": <Pickaxe className="h-4 w-4 text-stone-400" />,
+  civilization: <Landmark className="h-4 w-4 text-muted-foreground" />,
+  "archaeological-site": <Pickaxe className="h-4 w-4 text-muted-foreground" />,
 };
 
 const ENTITY_LABELS: Record<string, string> = {
@@ -379,7 +379,7 @@ export default function GlobalSearchDialog({
 
         {/* Search mode indicator */}
         {!loading && trimmedQuery && searchMode === "natural" && (
-          <div className="px-3 py-1.5 flex items-center gap-1.5 text-xs text-blue-600 bg-blue-50 border-b">
+          <div className="px-3 py-1.5 flex items-center gap-1.5 text-xs text-primary bg-primary/10 border-b">
             <MapPin className="h-3 w-3" />
             Natural language search active
           </div>
@@ -440,7 +440,7 @@ export default function GlobalSearchDialog({
                 value={`suggestion-${suggestion}`}
                 onSelect={() => handleSuggestionSelect(suggestion)}
               >
-                <Sparkles className="h-4 w-4 text-blue-400" />
+                <Sparkles className="h-4 w-4 text-primary" />
                 <span>{suggestion}</span>
               </CommandItem>
             ))}
@@ -477,7 +477,7 @@ export default function GlobalSearchDialog({
                 value={`example-${example}`}
                 onSelect={() => setQuery(example)}
               >
-                <Sparkles className="h-4 w-4 text-blue-400" />
+                <Sparkles className="h-4 w-4 text-primary" />
                 <span className="text-muted-foreground">{example}</span>
               </CommandItem>
             ))}

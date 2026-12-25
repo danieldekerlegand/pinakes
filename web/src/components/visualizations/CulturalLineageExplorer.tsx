@@ -442,8 +442,8 @@ export function CulturalLineageExplorer() {
   if (isLoading) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-        <span className="ml-2 text-sm text-gray-600">Loading cultural lineages...</span>
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <span className="ml-2 text-sm text-muted-foreground">Loading cultural lineages...</span>
       </div>
     );
   }
@@ -451,7 +451,7 @@ export function CulturalLineageExplorer() {
   if (!lineages || lineages.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <p className="text-gray-500">No cultural lineage data available</p>
+        <p className="text-muted-foreground">No cultural lineage data available</p>
       </div>
     );
   }
@@ -459,9 +459,9 @@ export function CulturalLineageExplorer() {
   return (
     <div className="w-full h-full flex flex-col">
       {/* Controls */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b bg-white">
+      <div className="flex items-center gap-3 px-4 py-2 border-b bg-card">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search cultures..."
             value={searchQuery}
@@ -469,7 +469,7 @@ export function CulturalLineageExplorer() {
             className="pl-10 h-8 text-sm"
           />
         </div>
-        <div className="flex items-center gap-1 text-xs text-gray-500">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Info className="h-3.5 w-3.5" />
           <span data-testid="lineage-summary">
             {graph.nodes.length} entities, {graph.links.length} connections
@@ -478,7 +478,7 @@ export function CulturalLineageExplorer() {
         {selectedNode && (
           <button
             onClick={() => setSelectedNode(null)}
-            className="text-xs text-blue-600 hover:text-blue-800"
+            className="text-xs text-primary hover:text-primary"
           >
             Clear selection
           </button>
@@ -487,8 +487,8 @@ export function CulturalLineageExplorer() {
           onClick={() => setShowBuilder((v) => !v)}
           className={`ml-auto flex items-center gap-1 text-xs px-2 py-1 rounded border ${
             showBuilder
-              ? 'bg-blue-600 text-white border-blue-600'
-              : 'text-blue-600 border-blue-300 hover:bg-blue-50'
+              ? 'bg-primary text-primary-foreground border-primary'
+              : 'text-primary border-primary/30 hover:bg-primary/10'
           }`}
           data-testid="relationship-builder-toggle"
         >
@@ -500,7 +500,7 @@ export function CulturalLineageExplorer() {
       {/* Relationship builder (US-003) — drag one entity onto another to author
           a typed edge; queued for review, never a direct TSV write. */}
       {showBuilder && (
-        <div className="border-b bg-gray-50">
+        <div className="border-b bg-surface-variant">
           <RelationshipBuilderPanel
             entities={graph.nodes.map((n) => ({ id: n.id, name: n.name }))}
           />
@@ -508,14 +508,14 @@ export function CulturalLineageExplorer() {
       )}
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-3 px-4 py-1.5 border-b bg-gray-50 text-xs">
+      <div className="flex flex-wrap items-center gap-3 px-4 py-1.5 border-b bg-surface-variant text-xs">
         {Object.entries(RELATIONSHIP_COLORS).map(([type, color]) => {
           const count = relationshipCounts[type];
           if (!count) return null;
           return (
             <span key={type} className="flex items-center gap-1">
               <span className="w-4 h-0.5 inline-block rounded" style={{ backgroundColor: color }} />
-              <span className="text-gray-600">{RELATIONSHIP_LABELS[type] || type} ({count})</span>
+              <span className="text-muted-foreground">{RELATIONSHIP_LABELS[type] || type} ({count})</span>
             </span>
           );
         })}
@@ -534,25 +534,25 @@ export function CulturalLineageExplorer() {
         {/* Tooltip */}
         {tooltip.visible && tooltip.content && (
           <div
-            className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 max-w-xs pointer-events-none"
+            className="fixed z-50 bg-card border border-border rounded-lg shadow-lg p-3 max-w-xs pointer-events-none"
             style={{ left: tooltip.x + 10, top: tooltip.y - 10 }}
           >
             <p className="font-semibold text-sm mb-1">{tooltip.content.title}</p>
             {tooltip.content.details.map((detail, i) => (
-              <p key={i} className="text-xs text-gray-600">{detail}</p>
+              <p key={i} className="text-xs text-muted-foreground">{detail}</p>
             ))}
           </div>
         )}
 
         {/* Selected node detail card */}
         {selectedNode && (
-          <div className="absolute top-2 right-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 max-w-sm z-10">
+          <div className="absolute top-2 right-2 bg-card border border-border rounded-lg shadow-lg p-3 max-w-sm z-10">
             <h4 className="font-semibold text-sm mb-2">
               {graph.nodes.find((n) => n.id === selectedNode)?.name || selectedNode}
             </h4>
             {ancestorLineages.length > 0 && (
               <div className="mb-2">
-                <p className="text-xs font-medium text-gray-700 mb-1">Ancestors ({ancestorLineages.length})</p>
+                <p className="text-xs font-medium text-foreground mb-1">Ancestors ({ancestorLineages.length})</p>
                 <div className="flex flex-wrap gap-1">
                   {ancestorLineages.slice(0, 8).map((a) => (
                     <Badge key={a.id} variant="outline" className="text-xs cursor-pointer" onClick={() => handleNodeClick(a.sourceId)}>
@@ -564,7 +564,7 @@ export function CulturalLineageExplorer() {
             )}
             {descendantLineages.length > 0 && (
               <div>
-                <p className="text-xs font-medium text-gray-700 mb-1">Descendants ({descendantLineages.length})</p>
+                <p className="text-xs font-medium text-foreground mb-1">Descendants ({descendantLineages.length})</p>
                 <div className="flex flex-wrap gap-1">
                   {descendantLineages.slice(0, 8).map((d) => (
                     <Badge key={d.id} variant="outline" className="text-xs cursor-pointer" onClick={() => handleNodeClick(d.targetId)}>

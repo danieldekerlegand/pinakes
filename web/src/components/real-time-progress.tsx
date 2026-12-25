@@ -14,20 +14,20 @@ export function RealTimeProgress({ activeJobs }: RealTimeProgressProps) {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'running':
-        return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />;
+        return <Loader2 className="h-4 w-4 animate-spin text-primary" />;
       case 'completed':
         return <CheckCircle className="h-4 w-4 text-green-500" />;
       case 'failed':
         return <AlertCircle className="h-4 w-4 text-red-500" />;
       default:
-        return <Activity className="h-4 w-4 text-gray-500" />;
+        return <Activity className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'running':
-        return 'bg-blue-500';
+        return 'bg-primary';
       case 'completed':
         return 'bg-green-500';
       case 'failed':
@@ -35,7 +35,7 @@ export function RealTimeProgress({ activeJobs }: RealTimeProgressProps) {
       case 'pending':
         return 'bg-yellow-500';
       default:
-        return 'bg-gray-500';
+        return 'bg-muted-foreground';
     }
   };
 

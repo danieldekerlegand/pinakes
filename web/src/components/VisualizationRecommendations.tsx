@@ -150,8 +150,8 @@ export default function VisualizationRecommendations({
   };
 
   return (
-    <div className="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
-      <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+    <div className="border-t border-border pt-4 mt-4">
+      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
         Suggested Visualizations
       </h4>
       <div className="flex flex-wrap gap-1.5">
@@ -162,8 +162,8 @@ export default function VisualizationRecommendations({
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors
               ${
                 state.currentView === rec.view
-                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 ring-1 ring-blue-300 dark:ring-blue-700"
-                  : "bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-blue-900/20 dark:hover:text-blue-300"
+                  ? "bg-primary/10 text-primary ring-1 ring-primary/30"
+                  : "bg-muted text-foreground hover:bg-primary/10 hover:text-primary"
               }`}
             title={rec.reason}
             data-testid={`viz-rec-${rec.view}`}
@@ -173,7 +173,7 @@ export default function VisualizationRecommendations({
           </button>
         ))}
       </div>
-      <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1.5">
+      <p className="text-[10px] text-muted-foreground mt-1.5">
         Click to switch visualization view
       </p>
     </div>

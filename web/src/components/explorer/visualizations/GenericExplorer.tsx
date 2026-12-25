@@ -24,7 +24,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, i) =>
         re.test(part) && part.toLowerCase() === query.toLowerCase() ? (
-          <mark key={i} className="bg-yellow-200 text-gray-900 rounded-sm px-0.5">
+          <mark key={i} className="bg-yellow-200 text-foreground rounded-sm px-0.5">
             {part}
           </mark>
         ) : (
@@ -83,16 +83,16 @@ export default function GenericExplorer({ projections, onSelect, searchQuery = "
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no rows to render.
       </div>
     );
   }
 
   return (
-    <div className="h-full w-full overflow-auto bg-white">
+    <div className="h-full w-full overflow-auto bg-card">
       <table className="min-w-full text-xs">
-        <thead className="bg-gray-50 sticky top-0 z-10">
+        <thead className="bg-surface-variant sticky top-0 z-10">
           <tr>
             <SortableHeader
               label="Name"
@@ -116,9 +116,9 @@ export default function GenericExplorer({ projections, onSelect, searchQuery = "
             <tr
               key={row.id}
               onClick={() => onSelect?.(row.id, row.payload)}
-              className="border-b border-gray-100 hover:bg-blue-50 cursor-pointer"
+              className="border-b border-border hover:bg-primary/10 cursor-pointer"
             >
-              <td className="px-3 py-1.5 font-medium text-gray-900 whitespace-nowrap">
+              <td className="px-3 py-1.5 font-medium text-foreground whitespace-nowrap">
                 <HighlightedText text={row.label} query={searchQuery} />
               </td>
               {columns.map((col) => {
@@ -126,7 +126,7 @@ export default function GenericExplorer({ projections, onSelect, searchQuery = "
                 return (
                   <td
                     key={col}
-                    className="px-3 py-1.5 text-gray-600 max-w-[300px] truncate"
+                    className="px-3 py-1.5 text-muted-foreground max-w-[300px] truncate"
                     title={formatted}
                   >
                     <HighlightedText text={formatted} query={searchQuery} />
@@ -152,11 +152,11 @@ function SortableHeader({ label, active, direction, onClick }: SortableHeaderPro
   return (
     <th
       onClick={onClick}
-      className="px-3 py-2 text-left font-semibold text-gray-700 uppercase tracking-wider text-[10px] cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap"
+      className="px-3 py-2 text-left font-semibold text-foreground uppercase tracking-wider text-[10px] cursor-pointer hover:bg-accent select-none whitespace-nowrap"
     >
       <span className="inline-flex items-center gap-1">
         {label}
-        {active && <span className="text-blue-600">{direction === "asc" ? "▲" : "▼"}</span>}
+        {active && <span className="text-primary">{direction === "asc" ? "▲" : "▼"}</span>}
       </span>
     </th>
   );

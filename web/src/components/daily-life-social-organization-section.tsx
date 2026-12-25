@@ -99,7 +99,7 @@ function SectionCard({ icon, title, children, colorClass }: SectionCardProps) {
     <div className={`rounded-lg border p-4 ${colorClass}`}>
       <div className="flex items-center space-x-2 mb-3">
         {icon}
-        <h4 className="text-sm font-semibold text-gray-800">{title}</h4>
+        <h4 className="text-sm font-semibold text-foreground">{title}</h4>
       </div>
       {children}
     </div>
@@ -196,13 +196,13 @@ function OrganizationDetail({ org }: { org: SocialOrganization }) {
         />
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
           <div>
-            <span className="text-gray-500">Political Structure:</span>
+            <span className="text-muted-foreground">Political Structure:</span>
             <Badge variant="outline" className="ml-1" style={{ borderColor: color, color }}>
               {org.politicalStructure}
             </Badge>
           </div>
           <div>
-            <span className="text-gray-500">Stratification:</span>
+            <span className="text-muted-foreground">Stratification:</span>
             <Badge variant="outline" className="ml-1" style={{ borderColor: color, color }}>
               {org.stratificationType}
             </Badge>
@@ -218,24 +218,24 @@ function OrganizationDetail({ org }: { org: SocialOrganization }) {
       >
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p className="text-xs text-gray-500 mb-1">Marriage System</p>
+            <p className="text-xs text-muted-foreground mb-1">Marriage System</p>
             <p className="font-medium">{org.marriageSystem}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1">Descent System</p>
+            <p className="text-xs text-muted-foreground mb-1">Descent System</p>
             <p className="font-medium">{org.descentSystem}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1">Residence Pattern</p>
+            <p className="text-xs text-muted-foreground mb-1">Residence Pattern</p>
             <p className="font-medium">{org.residencePattern}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1">Kinship Terminology</p>
+            <p className="text-xs text-muted-foreground mb-1">Kinship Terminology</p>
             <p className="font-medium">{org.kinshipTerminology}</p>
           </div>
           {org.clanOrMoietySystem && (
             <div className="col-span-2">
-              <p className="text-xs text-gray-500 mb-1">Clan / Moiety System</p>
+              <p className="text-xs text-muted-foreground mb-1">Clan / Moiety System</p>
               <p className="font-medium">{org.clanOrMoietySystem}</p>
             </div>
           )}
@@ -249,7 +249,7 @@ function OrganizationDetail({ org }: { org: SocialOrganization }) {
           title="Gender Roles"
           colorClass="bg-violet-50/50 border-violet-200"
         >
-          <p className="text-sm text-gray-700">{org.genderRoles}</p>
+          <p className="text-sm text-foreground">{org.genderRoles}</p>
         </SectionCard>
       )}
 
@@ -263,11 +263,11 @@ function OrganizationDetail({ org }: { org: SocialOrganization }) {
           <span className="text-2xl">{getSubsistenceIcon(org.subsistencePattern)}</span>
           <div>
             <p className="text-sm font-medium">{org.subsistencePattern}</p>
-            <p className="text-xs text-gray-500">Primary subsistence pattern</p>
+            <p className="text-xs text-muted-foreground">Primary subsistence pattern</p>
           </div>
         </div>
         <div className="text-sm">
-          <p className="text-xs text-gray-500 mb-1">Property Inheritance</p>
+          <p className="text-xs text-muted-foreground mb-1">Property Inheritance</p>
           <p>{org.propertyInheritance}</p>
         </div>
       </SectionCard>
@@ -275,22 +275,22 @@ function OrganizationDetail({ org }: { org: SocialOrganization }) {
       {/* Age Grades */}
       {org.ageGrades && org.ageGrades !== "no formal age-grades" && (
         <SectionCard
-          icon={<GraduationCap className="h-4 w-4 text-blue-500" />}
+          icon={<GraduationCap className="h-4 w-4 text-primary" />}
           title="Age Grades & Education"
-          colorClass="bg-blue-50/50 border-blue-200"
+          colorClass="bg-primary/10 border-primary/30"
         >
-          <p className="text-sm text-gray-700">{org.ageGrades}</p>
+          <p className="text-sm text-foreground">{org.ageGrades}</p>
         </SectionCard>
       )}
 
       {/* Notes */}
       {org.notes && (
         <SectionCard
-          icon={<Scale className="h-4 w-4 text-gray-500" />}
+          icon={<Scale className="h-4 w-4 text-muted-foreground" />}
           title="Historical Notes"
-          colorClass="bg-gray-50 border-gray-200"
+          colorClass="bg-surface-variant border-border"
         >
-          <p className="text-sm text-gray-700">{org.notes}</p>
+          <p className="text-sm text-foreground">{org.notes}</p>
         </SectionCard>
       )}
     </div>
@@ -341,20 +341,20 @@ export default function DailyLifeSocialOrganizationSection({
       <div className="px-1">
         <div className="flex items-center space-x-2 mb-2">
           <Home className="h-5 w-5 text-teal-600" />
-          <h3 className="text-base font-semibold text-gray-900">
+          <h3 className="text-base font-semibold text-foreground">
             Daily Life & Social Organization
           </h3>
         </div>
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           Explore social hierarchies, kinship systems, gender roles, and daily
           life patterns across cultures.
         </p>
 
         {/* Filters */}
         <div className="flex items-center space-x-3 mb-4">
-          <Filter className="h-4 w-4 text-gray-400" />
+          <Filter className="h-4 w-4 text-muted-foreground" />
           <select
-            className="text-sm border rounded px-2 py-1 bg-white"
+            className="text-sm border rounded px-2 py-1 bg-card"
             value={selectedRegion}
             onChange={(e) => setSelectedRegion(e.target.value)}
             data-testid="region-filter"
@@ -367,7 +367,7 @@ export default function DailyLifeSocialOrganizationSection({
             ))}
           </select>
           <select
-            className="text-sm border rounded px-2 py-1 bg-white"
+            className="text-sm border rounded px-2 py-1 bg-card"
             value={selectedSubsistence}
             onChange={(e) => setSelectedSubsistence(e.target.value)}
             data-testid="subsistence-filter"
@@ -382,7 +382,7 @@ export default function DailyLifeSocialOrganizationSection({
 
       {/* Loading State */}
       {isLoading && (
-        <div className="text-center text-gray-500 py-8" data-testid="loading-state">
+        <div className="text-center text-muted-foreground py-8" data-testid="loading-state">
           Loading social organization data...
         </div>
       )}
@@ -397,7 +397,7 @@ export default function DailyLifeSocialOrganizationSection({
             return (
               <Card key={org.id} className="overflow-hidden" data-testid={`org-card-${org.id}`}>
                 <button
-                  className="w-full px-4 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors text-left"
+                  className="w-full px-4 py-3 flex items-center justify-between hover:bg-accent transition-colors text-left"
                   onClick={() => setExpandedOrg(isExpanded ? null : org.id)}
                   data-testid={`org-toggle-${org.id}`}
                 >
@@ -408,7 +408,7 @@ export default function DailyLifeSocialOrganizationSection({
                     />
                     <div>
                       <p className="font-medium text-sm">{org.name}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {org.cultureOrLanguage} · {org.region} ·{" "}
                         {formatTimePeriod(org.timeOrigin, org.timeEnd)}
                       </p>
@@ -426,9 +426,9 @@ export default function DailyLifeSocialOrganizationSection({
                       {getSubsistenceIcon(org.subsistencePattern)} {org.subsistencePattern}
                     </Badge>
                     {isExpanded ? (
-                      <ChevronDown className="h-4 w-4 text-gray-400" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-gray-400" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     )}
                   </div>
                 </button>
@@ -443,7 +443,7 @@ export default function DailyLifeSocialOrganizationSection({
           })}
 
           {filtered.length === 0 && !isLoading && (
-            <div className="text-center text-gray-500 py-12" data-testid="empty-state">
+            <div className="text-center text-muted-foreground py-12" data-testid="empty-state">
               No social organization data found for the selected filters.
             </div>
           )}

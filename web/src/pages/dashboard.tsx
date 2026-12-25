@@ -60,7 +60,13 @@ export default function Dashboard() {
   );
 
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // On a phone the menu lies over the page, so it starts closed and closes again on a choice
+  const isNarrow = () => window.matchMedia("(max-width: 767px)").matches;
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(isNarrow);
+  const chosen = <A extends unknown[]>(choose: (...args: A) => void) => (...args: A) => {
+    choose(...args);
+    if (isNarrow()) setSidebarCollapsed(true);
+  };
   const [activeSection, setActiveSection] = useState<string | null>(
     initialUrlState.panel ?? null
   );
@@ -200,12 +206,12 @@ export default function Dashboard() {
       <a href="#main-content" className="skip-to-content">Skip to main content</a>
 
       {/* Header — compact, full-width */}
-      <header className="bg-blue-600 text-white shadow-sm flex-shrink-0 z-50" role="banner">
+      <header className="bg-card border-b flex-shrink-0 z-50" role="banner">
         <div className="flex items-center justify-between h-12 px-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarCollapsed((prev) => !prev)}
-              className="p-1.5 rounded-md hover:bg-blue-500 transition-colors"
+              className="p-1.5 rounded-md hover:bg-accent transition-colors"
               aria-label={sidebarCollapsed ? t("settings.showSidebar") : t("settings.hideSidebar")}
               title={`${sidebarCollapsed ? t("settings.showSidebar") : t("settings.hideSidebar")} (⌘B)`}
             >
@@ -215,7 +221,7 @@ export default function Dashboard() {
                 <PanelLeftClose className="h-4 w-4" />
               )}
             </button>
-            <h1 className="text-base font-medium" data-testid="text-app-title">
+            <h1 className="text-lg" data-testid="text-app-title">
               {t("app.title")}
             </h1>
           </div>
@@ -224,7 +230,7 @@ export default function Dashboard() {
             {/* Search */}
             <button
               onClick={() => setGlobalSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white/90 rounded-md px-3 py-1 text-sm transition-colors w-56 justify-between"
+              className="hidden md:flex items-center gap-2 border bg-background hover:bg-accent text-muted-foreground rounded-md px-3 py-1 text-sm transition-colors w-56 justify-between"
               data-testid="input-search"
               aria-label={`${t("action.searchEverything")} (Cmd+K)`}
             >
@@ -232,7 +238,7 @@ export default function Dashboard() {
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t("action.search")}</span>
               </span>
-              <kbd className="pointer-events-none hidden md:inline-flex h-5 select-none items-center gap-1 rounded border border-blue-400 bg-blue-600 px-1.5 font-mono text-[10px] font-medium text-white/70">
+              <kbd className="pointer-events-none hidden md:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
                 <span className="text-xs">⌘</span>K
               </kbd>
             </button>
@@ -240,7 +246,7 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden p-1.5 text-white hover:bg-blue-500"
+              className="md:hidden p-1.5"
               onClick={() => setGlobalSearchOpen(true)}
               aria-label="Search"
             >
@@ -250,7 +256,7 @@ export default function Dashboard() {
             <LocaleSwitcher />
             {/* Dark mode */}
             <button
-              className={`p-1.5 rounded-md hover:bg-blue-500 transition-colors ${darkMode ? 'ring-1 ring-white/50' : ''}`}
+              className={`p-1.5 rounded-md hover:bg-accent transition-colors`}
               onClick={toggleDarkMode}
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               title={t("settings.darkMode")}
@@ -262,27 +268,27 @@ export default function Dashboard() {
       </header>
 
       {/* Filter Bar */}
-      <div className="bg-white border-b border-gray-200 flex-shrink-0 z-40">
-        <div className="flex items-center gap-3 h-9 px-4 text-sm">
+      <div className="bg-card border-b border-border flex-shrink-0 z-40">
+        <div className="flex items-center gap-3 h-9 px-4 text-sm overflow-x-auto whitespace-nowrap [&>*]:flex-shrink-0">
           <button
             type="button"
             onClick={() => setActiveSection((prev) => (prev === 'discover' ? null : 'discover'))}
-            className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs transition-colors ${activeSection === 'discover' ? 'bg-indigo-100 text-indigo-700' : 'hover:bg-gray-100 text-gray-700'}`}
+            className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs transition-colors ${activeSection === 'discover' ? 'bg-primary/10 text-primary' : 'hover:bg-accent text-foreground'}`}
             data-testid="button-discover-cultures"
             aria-pressed={activeSection === 'discover'}
           >
             <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Discover Cultures</span>
           </button>
-          <div className="h-3 w-px bg-gray-300" aria-hidden="true" />
+          <div className="h-3 w-px bg-muted" aria-hidden="true" />
 
           {/* Dataset selector — filtered to adapters compatible with the current view */}
-          <span className="text-[10px] uppercase tracking-wider text-gray-400 flex-shrink-0">Data</span>
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground flex-shrink-0">Data</span>
           <Select
             value={topLevelAdapterId}
             onValueChange={(value) => setTopLevelAdapterId(value)}
           >
-            <SelectTrigger className="w-auto h-6 border border-gray-200 shadow-none hover:bg-gray-50 text-gray-700 gap-1 px-2 text-xs">
+            <SelectTrigger className="w-auto h-6 border border-border shadow-none hover:bg-accent text-foreground gap-1 px-2 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -296,20 +302,20 @@ export default function Dashboard() {
 
           {topLevelAdapterId === "language-families" && (
             <>
-          <div className="h-3 w-px bg-gray-300" aria-hidden="true" />
-          <Filter className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" aria-hidden="true" />
+          <div className="h-3 w-px bg-muted" aria-hidden="true" />
+          <Filter className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
 
           {/* Status filter popover */}
           <Popover>
             <PopoverTrigger asChild>
-              <button className="flex items-center gap-1.5 px-2 py-0.5 rounded-md hover:bg-gray-100 text-gray-700 transition-colors text-xs">
+              <button className="flex items-center gap-1.5 px-2 py-0.5 rounded-md hover:bg-accent text-foreground transition-colors text-xs">
                 <span>Status</span>
                 {vizState.filters.status.length > 0 && (
-                  <span className="bg-blue-100 text-blue-700 text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+                  <span className="bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                     {vizState.filters.status.length}
                   </span>
                 )}
-                <ChevronDown className="h-3 w-3 text-gray-400" />
+                <ChevronDown className="h-3 w-3 text-muted-foreground" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-52 p-3" align="start">
@@ -332,7 +338,7 @@ export default function Dashboard() {
                         updateFilters({ status: newStatus });
                       }}
                     />
-                    <label htmlFor={`filter-status-${option.id}`} className="text-sm text-gray-700 cursor-pointer">
+                    <label htmlFor={`filter-status-${option.id}`} className="text-sm text-foreground cursor-pointer">
                       {option.label}
                     </label>
                   </div>
@@ -346,7 +352,7 @@ export default function Dashboard() {
             value={vizState.filters.region || "all-regions"}
             onValueChange={(value) => updateFilters({ region: value === "all-regions" ? "" : value })}
           >
-            <SelectTrigger className="w-auto h-6 border-0 shadow-none hover:bg-gray-100 text-gray-700 gap-1 px-2 text-xs">
+            <SelectTrigger className="w-auto h-6 border-0 shadow-none hover:bg-accent text-foreground gap-1 px-2 text-xs">
               <SelectValue placeholder="All Regions" />
             </SelectTrigger>
             <SelectContent>
@@ -360,16 +366,16 @@ export default function Dashboard() {
           {/* Active filter pills */}
           {(vizState.filters.status.length > 0 || vizState.filters.region) && (
             <>
-              <div className="h-3 w-px bg-gray-300" />
+              <div className="h-3 w-px bg-muted" />
               {vizState.filters.status.map((s: string) => (
                 <span
                   key={s}
-                  className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0.5 rounded-full"
+                  className="inline-flex items-center gap-1 bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded-full"
                 >
                   {s}
                   <button
                     onClick={() => updateFilters({ status: vizState.filters.status.filter((x: string) => x !== s) })}
-                    className="hover:text-blue-900"
+                    className="hover:text-primary"
                     aria-label={`Remove ${s} filter`}
                   >
                     <X className="h-2.5 w-2.5" />
@@ -390,7 +396,7 @@ export default function Dashboard() {
               )}
               <button
                 onClick={() => updateFilters({ status: [], region: "" })}
-                className="text-[10px] text-gray-500 hover:text-gray-700"
+                className="text-[10px] text-muted-foreground hover:text-foreground"
               >
                 Clear all
               </button>
@@ -402,16 +408,19 @@ export default function Dashboard() {
       </div>
 
       {/* Main layout: sidebar + content */}
-      <div className="flex-1 flex min-h-0">
+      <div className="relative flex-1 flex min-h-0">
         {/* Sidebar */}
         {!sidebarCollapsed && (
+          <>
+          <div className="absolute inset-0 z-[1100] bg-black/40 md:hidden" onClick={() => setSidebarCollapsed(true)} aria-hidden="true" />
           <AppSidebar
             activeView={vizState.currentView}
             activeSection={activeSection}
-            onViewChange={handleViewChange}
-            onSectionChange={setActiveSection}
+            onViewChange={chosen(handleViewChange)}
+            onSectionChange={chosen(setActiveSection)}
             onNavigate={navigate}
           />
+          </>
         )}
 
         {/* Main content area */}

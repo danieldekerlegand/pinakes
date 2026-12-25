@@ -61,13 +61,13 @@ export default function GraphNeighborhoodView({
     <div className="flex flex-col gap-3 h-full min-h-[420px]" data-testid="graph-neighborhood-view">
       {/* Controls */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Network className="h-4 w-4" />
           {title ?? "Graph neighborhood"}
           <ProvenanceBadge provenance={rootProvenance} />
         </div>
         <div className="flex items-center gap-1" role="group" aria-label="Traversal depth">
-          <span className="text-xs text-gray-500 mr-1">Depth</span>
+          <span className="text-xs text-muted-foreground mr-1">Depth</span>
           {DEPTHS.map((d) => (
             <Button
               key={d}
@@ -88,7 +88,7 @@ export default function GraphNeighborhoodView({
       {legend.length > 0 && (
         <div className="flex flex-wrap gap-x-3 gap-y-1" data-testid="graph-legend">
           {legend.map((entry) => (
-            <span key={entry.label} className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
+            <span key={entry.label} className="flex items-center gap-1 text-xs text-muted-foreground">
               <span
                 className="inline-block h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: entry.color }}
@@ -103,7 +103,7 @@ export default function GraphNeighborhoodView({
       <div className="flex-1 min-h-[320px]">
         {viewState === "loading" ? (
           <div
-            className="flex h-full min-h-[320px] items-center justify-center text-gray-400 gap-2 text-sm"
+            className="flex h-full min-h-[320px] items-center justify-center text-muted-foreground gap-2 text-sm"
             data-testid="graph-loading"
           >
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -111,16 +111,16 @@ export default function GraphNeighborhoodView({
           </div>
         ) : viewState === "unavailable" ? (
           <div
-            className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-gray-500 gap-2 text-sm"
+            className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-muted-foreground gap-2 text-sm"
             data-testid="graph-unavailable"
           >
             <AlertTriangle className="h-5 w-5 text-amber-500" />
             <p>The shared graph is unavailable right now.</p>
-            <p className="text-xs text-gray-400">Graph features will return automatically once it is back online.</p>
+            <p className="text-xs text-muted-foreground">Graph features will return automatically once it is back online.</p>
           </div>
         ) : viewState === "empty" ? (
           <div
-            className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-gray-400 gap-1 text-sm"
+            className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-muted-foreground gap-1 text-sm"
             data-testid="graph-empty"
           >
             <Network className="h-5 w-5" />

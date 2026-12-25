@@ -17,7 +17,7 @@ import {
   placeRegionLabels,
 } from '../../../lib/visualization/map-label-engine';
 import { polygonCentroid } from '../../../lib/visualization/territorial-shading';
-import { VIS_TEXT_COLORS } from '../../../lib/visualization/color-theme';
+import { MAP_TEXT_COLORS } from '../../../lib/visualization/color-theme';
 
 // ---------------------------------------------------------------------------
 // Props
@@ -259,7 +259,7 @@ export function MapLabelsLayer({
       defs.appendChild(path);
 
       const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('fill', VIS_TEXT_COLORS.darker);
+      text.setAttribute('fill', MAP_TEXT_COLORS.name);
       text.setAttribute('opacity', String(opacity * 0.85));
       text.setAttribute('font-size', String(REGION_FONT.size));
       text.setAttribute('font-weight', String(REGION_FONT.weight));
@@ -314,7 +314,7 @@ export function MapLabelsLayer({
       text.setAttribute('dominant-baseline', 'middle');
       text.setAttribute('font-size', String(label.fontSize));
       text.setAttribute('font-family', 'system-ui, sans-serif');
-      text.setAttribute('fill', label.type === 'route' ? VIS_TEXT_COLORS.dark : VIS_TEXT_COLORS.darkest);
+      text.setAttribute('fill', label.type === 'route' ? MAP_TEXT_COLORS.route : MAP_TEXT_COLORS.name);
       text.setAttribute('font-weight', label.type === 'settlement' ? '500' : '400');
       text.setAttribute('font-style', label.type === 'route' ? 'italic' : 'normal');
       text.setAttribute('opacity', String(opacity));

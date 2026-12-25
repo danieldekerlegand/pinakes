@@ -1,7 +1,7 @@
 import React from 'react';
 import { CircleMarker, Popup, Polyline } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
-import { MYTHOLOGY_COLORS, INTERACTION_COLORS, VIS_TEXT_COLORS } from '../../../lib/visualization/color-theme';
+import { MYTHOLOGY_COLORS, INTERACTION_COLORS, MAP_TEXT_COLORS } from '../../../lib/visualization/color-theme';
 
 export interface DeityFeature {
   id: string;
@@ -77,7 +77,7 @@ export function MythologyLayer({
           key={`link-${from.id}-${to.id}`}
           positions={line}
           pathOptions={{
-            color: VIS_TEXT_COLORS.muted,
+            color: MAP_TEXT_COLORS.muted,
             weight: 1.5,
             opacity: 0.4,
             dashArray: '6 4',
@@ -121,12 +121,12 @@ export function MythologyLayer({
                 </div>
 
                 {deity.nativeName && deity.nativeName !== deity.name && (
-                  <p className="text-sm text-gray-600 mb-2">{deity.nativeName}</p>
+                  <p className="text-sm text-muted-foreground mb-2">{deity.nativeName}</p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Period:</span>
+                    <span className="text-muted-foreground">Period:</span>
                     <span className="font-medium">
                       {formatTimePeriod(deity.timeOrigin, deity.timeEnd)}
                     </span>
@@ -134,7 +134,7 @@ export function MythologyLayer({
 
                   {deity.domain.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Domains:</span>
+                      <span className="text-muted-foreground">Domains:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {deity.domain.join(', ')}
                       </span>
@@ -143,7 +143,7 @@ export function MythologyLayer({
 
                   {deity.symbols.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Symbols:</span>
+                      <span className="text-muted-foreground">Symbols:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {deity.symbols.slice(0, 3).join(', ')}
                         {deity.symbols.length > 3 && ` +${deity.symbols.length - 3}`}
@@ -153,7 +153,7 @@ export function MythologyLayer({
 
                   {deity.equivalentDeityIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Equivalents:</span>
+                      <span className="text-muted-foreground">Equivalents:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {deity.equivalentDeityIds.slice(0, 3).join(', ')}
                         {deity.equivalentDeityIds.length > 3 &&
@@ -164,7 +164,7 @@ export function MythologyLayer({
                 </div>
 
                 {deity.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                     {deity.description}
                   </p>
                 )}

@@ -113,7 +113,7 @@ export default function CultureProfileReportPage() {
 
   if (!cultureId) {
     return (
-      <div className="p-8 text-center text-gray-600">
+      <div className="p-8 text-center text-muted-foreground">
         Missing culture profile ID in URL.
       </div>
     );
@@ -121,7 +121,7 @@ export default function CultureProfileReportPage() {
 
   if (isLoading || namesLoading) {
     return (
-      <div className="p-8 text-center text-gray-600" data-testid="report-loading">
+      <div className="p-8 text-center text-muted-foreground" data-testid="report-loading">
         Loading culture profile report...
       </div>
     );

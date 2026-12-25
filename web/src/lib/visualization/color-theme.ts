@@ -41,26 +41,29 @@ export const INTERACTION_COLORS = {
 // ---------------------------------------------------------------------------
 // Text colors used within D3/Canvas visualizations
 // ---------------------------------------------------------------------------
+/** Names printed on the map, whose basemap is light in both themes. */
+export const MAP_TEXT_COLORS = { name: '#1f2937', route: '#374151', muted: '#9ca3af' } as const;
+
 export const VIS_TEXT_COLORS = {
-  dark: '#374151',
-  darker: '#1f2937',
-  darkest: '#1e293b',
-  muted: '#9ca3af',
-  axisDomain: '#d1d5db',
-  axisTick: '#e5e7eb',
-  axisLabel: '#6b7280',
+  dark: 'var(--foreground)',
+  darker: 'var(--foreground)',
+  darkest: 'var(--foreground)',
+  muted: 'var(--muted-foreground)',
+  axisDomain: 'var(--border)',
+  axisTick: 'var(--border)',
+  axisLabel: 'var(--muted-foreground)',
 } as const;
 
 // ---------------------------------------------------------------------------
 // Node / element colors for Cultural Lineage Explorer
 // ---------------------------------------------------------------------------
 export const NODE_STATE_COLORS = {
-  selectedFill: '#2563eb',
-  highlightedFill: '#60a5fa',
-  defaultFill: '#cbd5e1',
-  selectedStroke: '#1d4ed8',
-  highlightedStroke: '#3b82f6',
-  defaultStroke: '#94a3b8',
+  selectedFill: 'var(--highlight)',
+  highlightedFill: 'var(--primary)',
+  defaultFill: 'var(--input)',
+  selectedStroke: 'var(--foreground)',
+  highlightedStroke: 'var(--primary)',
+  defaultStroke: 'var(--muted-foreground)',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -86,10 +89,10 @@ export const LEVEL_BG_COLORS = [
 ] as const;
 
 export const LEVEL_BORDER_COLORS = [
-  '#3b82f6', // blue-500
-  '#10b981', // green-500
-  '#f97316', // orange-500
-  '#6b7280', // gray-500
+  'var(--primary)',
+  'var(--highlight)',
+  'var(--success)',
+  'var(--muted-foreground)',
 ] as const;
 
 // ---------------------------------------------------------------------------

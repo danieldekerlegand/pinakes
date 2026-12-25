@@ -122,7 +122,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
     node.append('circle')
       .attr('r', function(d) { return d.depth === 0 ? 10 : 7; })
       .attr('fill', function(d) { return getLanguageColor(d.data.language); })
-      .attr('stroke', '#fff')
+      .attr('stroke', 'var(--card)')
       .attr('stroke-width', 2)
       .attr('filter', function(d) { return d.depth === 0 ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' : 'none'; });
 
@@ -224,7 +224,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
   }
 
   return (
-    <div ref={containerRef} className="w-full h-full relative bg-gray-50 rounded-lg">
+    <div ref={containerRef} className="w-full h-full relative bg-surface-variant rounded-lg">
       <svg
         ref={svgRef}
         width={width}
@@ -234,7 +234,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
       {/* Tooltip */}
       {tooltip.visible && (
         <div
-          className="fixed z-50 pointer-events-none rounded-lg border bg-white px-3 py-2 text-sm shadow-md"
+          className="fixed z-50 pointer-events-none rounded-lg border bg-card px-3 py-2 text-sm shadow-md"
           style={{ left: tooltip.x + 12, top: tooltip.y }}
         >
           <div className="font-semibold">{tooltip.word}</div>
@@ -244,7 +244,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
               Relation: {formatRelation(tooltip.relation)}
             </div>
           )}
-          <div className="text-xs text-blue-600 mt-1">Click to trace this word</div>
+          <div className="text-xs text-primary mt-1">Click to trace this word</div>
         </div>
       )}
       {/* Export buttons */}
@@ -252,7 +252,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
         <button
           onClick={function() { handleExport('svg'); }}
           disabled={exporting}
-          className="flex items-center gap-1 bg-white/90 hover:bg-white border rounded px-2 py-1 text-xs text-gray-700 shadow-sm"
+          className="flex items-center gap-1 bg-card/90 hover:bg-card border rounded px-2 py-1 text-xs text-foreground shadow-sm"
           title="Export as SVG"
         >
           <Download className="h-3 w-3" />
@@ -261,7 +261,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
         <button
           onClick={function() { handleExport('png'); }}
           disabled={exporting}
-          className="flex items-center gap-1 bg-white/90 hover:bg-white border rounded px-2 py-1 text-xs text-gray-700 shadow-sm"
+          className="flex items-center gap-1 bg-card/90 hover:bg-card border rounded px-2 py-1 text-xs text-foreground shadow-sm"
           title="Export as PNG"
         >
           <Download className="h-3 w-3" />
@@ -269,8 +269,8 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
         </button>
       </div>
       {/* Legend */}
-      <div className="absolute top-3 right-3 bg-white/90 rounded-lg border px-3 py-2 text-xs space-y-1 max-h-40 overflow-y-auto">
-        <div className="font-medium text-gray-700 mb-1">Languages</div>
+      <div className="absolute top-3 right-3 bg-card/90 rounded-lg border px-3 py-2 text-xs space-y-1 max-h-40 overflow-y-auto">
+        <div className="font-medium text-foreground mb-1">Languages</div>
         {languages.map(function(lang) {
           return (
             <div key={lang.code} className="flex items-center gap-1.5">
@@ -280,7 +280,7 @@ export function EtymologyTreeVisualization({ treeData, onNodeClick }: EtymologyT
           );
         })}
       </div>
-      <div className="absolute bottom-4 left-4 text-xs text-gray-500 bg-white px-2 py-1 rounded border">
+      <div className="absolute bottom-4 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
         Scroll to zoom · Drag to pan · Click node to trace
       </div>
     </div>

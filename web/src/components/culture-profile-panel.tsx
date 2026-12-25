@@ -91,21 +91,21 @@ const TECH_LABELS: Record<string, string> = {
 };
 
 const TECH_COLORS: Record<string, string> = {
-  stone: "bg-gray-500",
+  stone: "bg-muted-foreground",
   copper: "bg-orange-400",
   bronze: "bg-amber-600",
-  iron: "bg-slate-600",
-  steel: "bg-zinc-400",
+  iron: "bg-stone-600",
+  steel: "bg-muted-foreground",
   industrial: "bg-blue-600",
 };
 
 function QuickStatCard({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800" data-testid={`stat-${label.toLowerCase().replace(/\s+/g, '-')}`}>
-      <div className="text-gray-400">{icon}</div>
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-variant" data-testid={`stat-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+      <div className="text-muted-foreground">{icon}</div>
       <div>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{value}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-sm font-medium text-foreground">{value}</p>
       </div>
     </div>
   );
@@ -120,19 +120,19 @@ function MiniTimeline({ start, end }: { start: number; end: number }) {
 
   return (
     <div className="mt-3" data-testid="mini-timeline">
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Historical Position</p>
-      <div className="relative h-6 bg-gray-100 dark:bg-gray-800 rounded overflow-hidden">
+      <p className="text-xs text-muted-foreground mb-1">Historical Position</p>
+      <div className="relative h-6 bg-muted rounded overflow-hidden">
         <div
-          className="absolute h-full bg-indigo-500 rounded opacity-80"
+          className="absolute h-full bg-primary rounded opacity-80"
           style={{ left: `${left}%`, width: `${width}%`, minWidth: "4px" }}
         />
         {/* Zero marker */}
         <div
-          className="absolute h-full w-px bg-gray-300 dark:bg-gray-600"
+          className="absolute h-full w-px bg-muted"
           style={{ left: `${((0 - timelineMin) / range) * 100}%` }}
         />
       </div>
-      <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+      <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
         <span>5000 BCE</span>
         <span>0</span>
         <span>2000 CE</span>
@@ -144,13 +144,13 @@ function MiniTimeline({ start, end }: { start: number; end: number }) {
 function SummaryTab({ profile }: { profile: CultureProfile }) {
   return (
     <div className="space-y-4" data-testid="summary-tab">
-      <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+      <p className="text-sm text-foreground leading-relaxed">
         {profile.summaryDescription}
       </p>
 
       {/* Image gallery for this culture (US-420) */}
       <div data-testid="summary-media-gallery">
-        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Gallery</p>
+        <p className="text-xs font-medium text-muted-foreground mb-2">Gallery</p>
         <CultureMediaGallery
           entityType="culture_profile"
           entityId={profile.id}
@@ -191,7 +191,7 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
       {/* Notable Settlements */}
       {profile.notableSettlements.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Notable Settlements</p>
+          <p className="text-xs font-medium text-muted-foreground mb-1">Notable Settlements</p>
           <div className="flex flex-wrap gap-1">
             {profile.notableSettlements.map((s) => (
               <Badge key={s} variant="outline" className="text-xs">
@@ -206,10 +206,10 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
       {/* Associated IDs preview */}
       {profile.associatedLanguageIds.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Languages</p>
+          <p className="text-xs font-medium text-muted-foreground mb-1">Languages</p>
           <div className="flex flex-wrap gap-1">
             {profile.associatedLanguageIds.map((id) => (
-              <Badge key={id} variant="outline" className="text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+              <Badge key={id} variant="outline" className="text-xs bg-primary/10 border-primary/30">
                 <LanguageName id={id} />
               </Badge>
             ))}
@@ -219,10 +219,10 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
 
       {profile.associatedReligionIds.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Religions</p>
+          <p className="text-xs font-medium text-muted-foreground mb-1">Religions</p>
           <div className="flex flex-wrap gap-1">
             {profile.associatedReligionIds.map((id) => (
-              <Badge key={id} variant="outline" className="text-xs bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800">
+              <Badge key={id} variant="outline" className="text-xs bg-purple-50 border-purple-200">
                 {nameFromId(id) ?? id}
               </Badge>
             ))}
@@ -232,7 +232,7 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
 
       {/* Key aspects rendered as standardized culture data cards (US-425) */}
       <div data-testid="summary-key-aspects">
-        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Key Aspects</p>
+        <p className="text-xs font-medium text-muted-foreground mb-2">Key Aspects</p>
         <div className="grid grid-cols-1 gap-2">
           <CultureDataCard
             id={`${profile.id}-social`}
@@ -258,7 +258,7 @@ function SummaryTab({ profile }: { profile: CultureProfile }) {
       </div>
 
       {profile.sources.length > 0 && (
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-4">
+        <p className="text-xs text-muted-foreground mt-4">
           Sources: {profile.sources.join("; ")}
         </p>
       )}
@@ -283,15 +283,15 @@ export default function CultureProfilePanel({ cultureId, onClose }: CultureProfi
     return (
       <div className="fixed inset-0 z-50 bg-black bg-opacity-50" onClick={onClose}>
         <div
-          className="fixed right-0 top-0 h-full w-[480px] max-w-full bg-white dark:bg-gray-900 shadow-xl flex flex-col"
+          className="fixed right-0 top-0 h-full w-[480px] max-w-full bg-card shadow-xl flex flex-col"
           onClick={(e) => e.stopPropagation()}
           data-testid="culture-profile-panel-loading"
         >
-          <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 p-6">
+          <div className="flex-shrink-0 border-b border-border p-6">
             <div className="flex items-center justify-between">
               <div className="space-y-2 animate-pulse">
-                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48" />
-                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32" />
+                <div className="h-6 bg-muted rounded w-48" />
+                <div className="h-4 bg-muted rounded w-32" />
               </div>
               <Button variant="ghost" size="sm" onClick={onClose}>
                 <X className="h-5 w-5" />
@@ -302,8 +302,8 @@ export default function CultureProfilePanel({ cultureId, onClose }: CultureProfi
             <div className="space-y-4 animate-pulse">
               {[...Array(6)].map((_, i) => (
                 <div key={i}>
-                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-                  <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded" />
+                  <div className="h-4 bg-muted rounded mb-2" />
+                  <div className="h-8 bg-muted rounded" />
                 </div>
               ))}
             </div>
@@ -318,22 +318,22 @@ export default function CultureProfilePanel({ cultureId, onClose }: CultureProfi
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-50" onClick={onClose}>
       <div
-        className="fixed right-0 top-0 h-full w-[480px] max-w-full bg-white dark:bg-gray-900 shadow-xl flex flex-col"
+        className="fixed right-0 top-0 h-full w-[480px] max-w-full bg-card shadow-xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
         data-testid="culture-profile-panel"
       >
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30">
+        <div className="flex-shrink-0 border-b border-border bg-surface-variant">
           <div className="p-6 pb-3">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <Landmark className="h-6 w-6 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
+                <Landmark className="h-6 w-6 text-primary flex-shrink-0" />
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100" data-testid="culture-name">
+                  <h2 className="text-lg font-semibold text-foreground" data-testid="culture-name">
                     {profile.name}
                   </h2>
                   {profile.alternateNames.length > 0 && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-muted-foreground">
                       {profile.alternateNames.join(", ")}
                     </p>
                   )}
@@ -377,7 +377,7 @@ export default function CultureProfilePanel({ cultureId, onClose }: CultureProfi
                 <MapPin className="h-3 w-3 mr-1" />
                 {profile.region}
               </Badge>
-              <Badge className={`text-xs text-white ${TECH_COLORS[profile.technologyLevel] || "bg-gray-500"}`} data-testid="badge-tech">
+              <Badge className={`text-xs text-white ${TECH_COLORS[profile.technologyLevel] || "bg-muted-foreground"}`} data-testid="badge-tech">
                 {TECH_LABELS[profile.technologyLevel] || profile.technologyLevel}
               </Badge>
               <Badge variant="outline" className="text-xs">
@@ -389,40 +389,40 @@ export default function CultureProfilePanel({ cultureId, onClose }: CultureProfi
           {/* Tabs Navigation */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="px-4">
             <TabsList className="w-full h-auto flex-wrap justify-start gap-0.5 bg-transparent p-0 pb-1">
-              <TabsTrigger value="summary" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-summary">
+              <TabsTrigger value="summary" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-summary">
                 Summary
               </TabsTrigger>
-              <TabsTrigger value="evolution" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-evolution">
+              <TabsTrigger value="evolution" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-evolution">
                 Evolution
               </TabsTrigger>
-              <TabsTrigger value="language" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-language">
+              <TabsTrigger value="language" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-language">
                 Language
               </TabsTrigger>
-              <TabsTrigger value="religion" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-religion">
+              <TabsTrigger value="religion" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-religion">
                 Religion
               </TabsTrigger>
-              <TabsTrigger value="architecture" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-architecture">
+              <TabsTrigger value="architecture" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-architecture">
                 Architecture
               </TabsTrigger>
-              <TabsTrigger value="reconstruction" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-reconstruction">
+              <TabsTrigger value="reconstruction" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-reconstruction">
                 3D Recon
               </TabsTrigger>
-              <TabsTrigger value="arts" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-arts">
+              <TabsTrigger value="arts" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-arts">
                 Arts
               </TabsTrigger>
-              <TabsTrigger value="cuisine" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-cuisine">
+              <TabsTrigger value="cuisine" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-cuisine">
                 Cuisine
               </TabsTrigger>
-              <TabsTrigger value="economy" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-economy">
+              <TabsTrigger value="economy" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-economy">
                 Economy
               </TabsTrigger>
-              <TabsTrigger value="daily-life" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-daily-life">
+              <TabsTrigger value="daily-life" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-daily-life">
                 Daily Life
               </TabsTrigger>
-              <TabsTrigger value="military" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-military">
+              <TabsTrigger value="military" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-military">
                 Military
               </TabsTrigger>
-              <TabsTrigger value="technology" className="text-xs px-2 py-1 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800" data-testid="tab-technology">
+              <TabsTrigger value="technology" className="text-xs px-2 py-1 data-[state=active]:bg-card" data-testid="tab-technology">
                 Technology
               </TabsTrigger>
             </TabsList>

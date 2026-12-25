@@ -106,7 +106,7 @@ export function CultureDataCard({
     >
       {draggable && (
         <span
-          className="text-gray-400 dark:text-gray-500 flex-shrink-0"
+          className="text-muted-foreground flex-shrink-0"
           aria-label="drag handle"
           data-testid={`culture-data-card-drag-${id}`}
         >
@@ -119,7 +119,7 @@ export function CultureDataCard({
       )}
 
       {icon && (
-        <span className="text-gray-500 dark:text-gray-400 flex-shrink-0" aria-hidden>
+        <span className="text-muted-foreground flex-shrink-0" aria-hidden>
           {icon}
         </span>
       )}
@@ -137,7 +137,7 @@ export function CultureDataCard({
           {hasDetail && !isCompact && (
             <button
               type="button"
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"
+              className="text-muted-foreground hover:text-muted-foreground flex-shrink-0"
               onClick={(e) => {
                 e.stopPropagation();
                 setExpanded((v) => !v);
@@ -152,7 +152,7 @@ export function CultureDataCard({
         </div>
 
         {period && !isCompact && (
-          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="h-3 w-3" />
             <span>{period}</span>
           </div>
@@ -181,13 +181,13 @@ export function CultureDataCard({
 
         {expanded && hasDetail && (
           <div
-            className="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-2"
+            className="pt-2 border-t border-border space-y-2"
             data-testid={`culture-data-card-detail-${id}`}
           >
             {detailContent}
             {relatedEntities && relatedEntities.length > 0 && (
               <div>
-                <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1">Related</p>
+                <p className="text-[10px] font-medium text-muted-foreground mb-1">Related</p>
                 <div className="flex flex-wrap gap-1">
                   {relatedEntities.map((rel) => (
                     <Badge key={rel.id} variant="outline" className="text-[10px] px-1.5 py-0">

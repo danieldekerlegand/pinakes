@@ -5,7 +5,7 @@ import { TreeVisualization } from './shared/TreeVisualization';
 import type { TreeVisualizationConfig } from './shared/TreeVisualization';
 import type { TreeNode, TooltipData } from '../../lib/visualization/types';
 import { getLevelBorderColor } from '../../lib/visualization/d3-helpers';
-import { INTERACTION_COLORS, VIS_TEXT_COLORS } from '../../lib/visualization/color-theme';
+import { VIS_TEXT_COLORS } from '../../lib/visualization/color-theme';
 
 interface LanguageTreeViewProps {
   treeData: TreeNode[];
@@ -52,13 +52,13 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
         .attr('fill', (d) => {
           const selected = d.data.type === 'language' && isLanguageSelected(d.data.id);
           const highlighted = isHighlighted(d.data.id);
-          if (selected || highlighted) return INTERACTION_COLORS.selected;
+          if (selected || highlighted) return 'var(--highlight)';
           return getLevelBorderColor(d.data.level);
         })
         .attr('stroke', (d) => {
           const selected = d.data.type === 'language' && isLanguageSelected(d.data.id);
-          if (selected) return INTERACTION_COLORS.selectedBorder;
-          return '#fff';
+          if (selected) return 'var(--foreground)';
+          return 'var(--card)';
         })
         .attr('stroke-width', (d) => {
           const selected = d.data.type === 'language' && isLanguageSelected(d.data.id);
@@ -69,12 +69,26 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
       nodeGroup
         .append('text')
         .attr('dy', '.31em')
-        .attr('x', (d) => (d.children ? -12 : 12))
-        .attr('text-anchor', (d) => (d.children ? 'end' : 'start'))
+        .attr('x', 12)
+        // An open family keeps its name in place, over the lines to its members
+        .attr('paint-order', 'stroke')
+        .attr('stroke', 'var(--background)')
+        .attr('stroke-width', 5)
+        .attr('stroke-linejoin', 'round')
         .text((d) => d.data.name)
         .attr('font-size', (d) => (d.data.type === 'family' ? '14px' : '12px'))
         .attr('font-weight', (d) => (d.data.type === 'family' ? 600 : 400))
         .attr('fill', VIS_TEXT_COLORS.dark);
+
+      // The whole row takes the pointer, its marker and the gaps between its parts too
+      const widths = nodeGroup.nodes().map((el) => el.getBBox().width);
+      nodeGroup
+        .insert('rect', ':first-child')
+        .attr('x', -30)
+        .attr('y', -11)
+        .attr('width', (_, i) => widths[i] + 26)
+        .attr('height', 22)
+        .attr('fill', 'transparent');
 
       // Interactions — TreeVisualization will override 'click' on internal
       // nodes to toggle collapse. This handler stays effective for leaves

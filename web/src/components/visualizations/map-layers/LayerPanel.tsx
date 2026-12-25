@@ -104,7 +104,7 @@ export function LayerPanel({
       religions: 'bg-indigo-500',
       genetics: 'bg-emerald-500',
     };
-    return colors[category] || 'bg-gray-500';
+    return colors[category] || 'bg-muted-foreground';
   };
 
   const formatCategoryName = (category: string): string => {
@@ -123,7 +123,7 @@ export function LayerPanel({
           variant="outline"
           size="sm"
           onClick={() => setIsOpen(true)}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
         >
           <Layers className="h-4 w-4 mr-2" />
           Layers
@@ -134,7 +134,7 @@ export function LayerPanel({
 
   return (
     <div className="map-panel absolute top-4 right-4 z-[1000] w-72">
-      <Card className="max-h-[calc(100dvh-16.5rem)] overflow-y-auto bg-white shadow-lg">
+      <Card className="max-h-[calc(100dvh-16.5rem)] overflow-y-auto bg-card shadow-lg">
         <div className="p-3">
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
@@ -193,7 +193,7 @@ export function LayerPanel({
           {/* Blend Mode Selector */}
           {onBlendModeChange && (
             <div className="mb-3">
-              <div className="text-xs font-medium text-gray-700 mb-1.5">Overlap Blend Mode</div>
+              <div className="text-xs font-medium text-foreground mb-1.5">Overlap Blend Mode</div>
               <div className="flex gap-1">
                 {BLEND_MODE_OPTIONS.map((opt) => (
                   <button
@@ -201,8 +201,8 @@ export function LayerPanel({
                     onClick={() => onBlendModeChange(opt.value)}
                     className={`flex-1 px-1.5 py-1 text-xs rounded border transition-colors ${
                       blendMode === opt.value
-                        ? 'bg-blue-100 border-blue-300 text-blue-700 font-medium'
-                        : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                        ? 'bg-primary/10 border-primary/30 text-primary font-medium'
+                        : 'bg-card border-border text-muted-foreground hover:bg-accent'
                     }`}
                     title={opt.description}
                   >
@@ -239,9 +239,9 @@ export function LayerPanel({
           {enabledLabelLayers && onToggleLabelLayer && (
             <Collapsible className="mb-3">
               <div className="border rounded-lg">
-                <CollapsibleTrigger className="w-full p-2 hover:bg-gray-50 flex items-center justify-between">
+                <CollapsibleTrigger className="w-full p-2 hover:bg-accent flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Tag className="h-3.5 w-3.5 text-gray-500" />
+                    <Tag className="h-3.5 w-3.5 text-muted-foreground" />
                     <span className="font-medium text-sm">Map Labels</span>
                     <Badge variant="outline" className="text-xs">
                       {enabledLabelLayers.size}/{LABEL_LAYERS.length}
@@ -250,9 +250,9 @@ export function LayerPanel({
                   <ChevronDown className="h-4 w-4" />
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <div className="p-2 border-t bg-gray-50 space-y-1">
+                  <div className="p-2 border-t bg-surface-variant space-y-1">
                     {LABEL_LAYERS.map((ll) => (
-                      <div key={ll.id} className="flex items-center gap-2 bg-white rounded p-1.5">
+                      <div key={ll.id} className="flex items-center gap-2 bg-card rounded p-1.5">
                         <Checkbox
                           checked={enabledLabelLayers.has(ll.id)}
                           onCheckedChange={() => onToggleLabelLayer(ll.id)}
@@ -283,7 +283,7 @@ export function LayerPanel({
                 >
                   <div className="border rounded-lg">
                     {/* Category Header */}
-                    <CollapsibleTrigger className="w-full p-2 hover:bg-gray-50 flex items-center justify-between">
+                    <CollapsibleTrigger className="w-full p-2 hover:bg-accent flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className={`w-3 h-3 rounded ${getCategoryIcon(category)}`} />
                         <span className="font-medium text-sm">{formatCategoryName(category)}</span>
@@ -300,7 +300,7 @@ export function LayerPanel({
 
                     {/* Category Controls */}
                     <CollapsibleContent>
-                      <div className="p-2 border-t bg-gray-50">
+                      <div className="p-2 border-t bg-surface-variant">
                         <div className="flex gap-1 mb-2">
                           <Button
                             variant="ghost"
@@ -326,7 +326,7 @@ export function LayerPanel({
                             const isVisible = activeLayers.has(layer.id);
 
                             return (
-                              <div key={layer.id} className="bg-white rounded p-2 space-y-2">
+                              <div key={layer.id} className="bg-card rounded p-2 space-y-2">
                                 {/* Layer Name & Checkbox */}
                                 <div className="flex items-center gap-2">
                                   <Checkbox
@@ -346,7 +346,7 @@ export function LayerPanel({
                                 {isVisible && (
                                   <div className="pl-6 pr-2">
                                     <div className="flex items-center gap-2">
-                                      <span className="text-xs text-gray-600 w-16">Opacity:</span>
+                                      <span className="text-xs text-muted-foreground w-16">Opacity:</span>
                                       <Slider
                                         min={0}
                                         max={100}
@@ -366,7 +366,7 @@ export function LayerPanel({
                                           backgroundColor: '#fff',
                                         }}
                                       />
-                                      <span className="text-xs text-gray-600 w-10 text-right">
+                                      <span className="text-xs text-muted-foreground w-10 text-right">
                                         {Math.round(layer.opacity * 100)}%
                                       </span>
                                     </div>

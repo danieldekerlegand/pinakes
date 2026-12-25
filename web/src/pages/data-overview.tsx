@@ -33,7 +33,7 @@ export default function DataOverview() {
   if (isLoading) {
     return (
       <div className="h-full flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -61,11 +61,11 @@ export default function DataOverview() {
       <div className="max-w-6xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Database className="h-6 w-6 text-blue-600" />
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <Database className="h-6 w-6 text-primary" />
             Data Overview
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             All datasets stored as TSV/CSV files in the data/source/lexicons/ directory
           </p>
         </div>
@@ -73,27 +73,27 @@ export default function DataOverview() {
         {/* Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="p-4">
-            <div className="text-2xl font-bold text-blue-600">{datasets.length}</div>
-            <div className="text-sm text-gray-500">Datasets</div>
+            <div className="text-2xl font-bold text-primary">{datasets.length}</div>
+            <div className="text-sm text-muted-foreground">Datasets</div>
           </Card>
           <Card className="p-4">
             <div className="text-2xl font-bold text-emerald-600">{totalRecords.toLocaleString()}</div>
-            <div className="text-sm text-gray-500">Total Records</div>
+            <div className="text-sm text-muted-foreground">Total Records</div>
           </Card>
           <Card className="p-4">
             <div className="text-2xl font-bold text-green-600">{populatedDatasets}</div>
-            <div className="text-sm text-gray-500">Populated</div>
+            <div className="text-sm text-muted-foreground">Populated</div>
           </Card>
           <Card className="p-4">
             <div className="text-2xl font-bold text-amber-600">{emptyDatasets}</div>
-            <div className="text-sm text-gray-500">Empty</div>
+            <div className="text-sm text-muted-foreground">Empty</div>
           </Card>
         </div>
 
         {/* Language Coverage */}
         {languageEntry?.coverage && (
           <Card className="p-4">
-            <h2 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Language Data Coverage ({languageEntry.count} total languages)
             </h2>
@@ -123,13 +123,13 @@ export default function DataOverview() {
           const catTotal = items.reduce((s, d) => s + d.count, 0);
           return (
             <Card key={category} className="overflow-hidden">
-              <div className="px-4 py-3 bg-gray-50 border-b flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-gray-700">{category}</h2>
-                <span className="text-xs text-gray-500">{catTotal.toLocaleString()} records</span>
+              <div className="px-4 py-3 bg-surface-variant border-b flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-foreground">{category}</h2>
+                <span className="text-xs text-muted-foreground">{catTotal.toLocaleString()} records</span>
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="px-4 py-2 font-medium">Dataset</th>
                     <th className="px-4 py-2 font-medium text-right">Records</th>
                     <th className="px-4 py-2 font-medium hidden md:table-cell">File</th>
@@ -138,21 +138,21 @@ export default function DataOverview() {
                 </thead>
                 <tbody>
                   {items.map((item) => (
-                    <tr key={item.name} className="border-b last:border-0 hover:bg-gray-50">
-                      <td className="px-4 py-2.5 font-medium text-gray-900">
+                    <tr key={item.name} className="border-b last:border-0 hover:bg-accent">
+                      <td className="px-4 py-2.5 font-medium text-foreground">
                         {item.name}
                         {item.unit && (
-                          <span className="text-xs text-gray-400 ml-1">({item.unit})</span>
+                          <span className="text-xs text-muted-foreground ml-1">({item.unit})</span>
                         )}
                         {item.note && (
-                          <span className="text-xs text-gray-400 ml-1 italic">({item.note})</span>
+                          <span className="text-xs text-muted-foreground ml-1 italic">({item.note})</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums">
                         {item.count.toLocaleString()}
                       </td>
                       <td className="px-4 py-2.5 hidden md:table-cell">
-                        <code className="text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 flex items-center gap-1 w-fit">
+                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-muted-foreground flex items-center gap-1 w-fit">
                           <FileSpreadsheet className="h-3 w-3" />
                           {item.file}
                         </code>
@@ -182,11 +182,11 @@ function CoverageBar({ label, filled, total }: { label: string; filled: number; 
 
   return (
     <div>
-      <div className="flex justify-between text-xs text-gray-600 mb-1">
+      <div className="flex justify-between text-xs text-muted-foreground mb-1">
         <span>{label}</span>
         <span className="tabular-nums">{filled}/{total} ({pct}%)</span>
       </div>
-      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+      <div className="h-2 bg-muted rounded-full overflow-hidden">
         <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${pct}%` }} />
       </div>
     </div>

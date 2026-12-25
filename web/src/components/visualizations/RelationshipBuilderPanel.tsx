@@ -238,39 +238,39 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => handleDrop(e, slot)}
       className={`flex-1 min-h-[52px] rounded-md border-2 border-dashed px-3 py-2 text-sm transition-colors ${
-        entity ? 'border-blue-400 bg-blue-50' : 'border-gray-300 bg-gray-50'
+        entity ? 'border-blue-400 bg-blue-50' : 'border-border bg-surface-variant'
       }`}
       data-testid={`relationship-drop-${slot}`}
     >
-      <div className="text-[10px] uppercase tracking-wide text-gray-400">{label}</div>
+      <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
       {entity ? (
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-gray-800 truncate">{entity.name}</span>
+          <span className="font-medium text-foreground truncate">{entity.name}</span>
           <button
             onClick={() => (slot === 'source' ? setSource(null) : setTarget(null))}
-            className="text-gray-400 hover:text-gray-700"
+            className="text-muted-foreground hover:text-foreground"
             aria-label={`Clear ${label}`}
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       ) : (
-        <span className="text-gray-400">Drag an entity here</span>
+        <span className="text-muted-foreground">Drag an entity here</span>
       )}
     </div>
   );
 
   return (
     <div className="flex flex-col gap-3 p-4 text-sm">
-      <div className="flex items-center gap-2 text-gray-700">
+      <div className="flex items-center gap-2 text-foreground">
         <Link2 className="h-4 w-4" />
         <span className="font-semibold">Relationship builder</span>
-        <span className="text-xs text-gray-400">Drag one entity onto another to link them</span>
+        <span className="text-xs text-muted-foreground">Drag one entity onto another to link them</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Entity palette */}
-        <div className="border rounded-md p-2 bg-white">
+        <div className="border rounded-md p-2 bg-card">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -283,7 +283,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
                 key={entity.id}
                 draggable
                 onDragStart={(e) => handleDragStart(e, entity)}
-                className="cursor-grab active:cursor-grabbing select-none rounded border border-gray-200 bg-gray-50 px-2 py-1 text-xs hover:bg-gray-100"
+                className="cursor-grab active:cursor-grabbing select-none rounded border border-border bg-surface-variant px-2 py-1 text-xs hover:bg-accent"
                 title={entity.id}
                 data-testid="relationship-entity-chip"
               >
@@ -291,16 +291,16 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
               </div>
             ))}
             {filteredEntities.length === 0 && (
-              <span className="text-xs text-gray-400">No entities match.</span>
+              <span className="text-xs text-muted-foreground">No entities match.</span>
             )}
           </div>
         </div>
 
         {/* Edge composer */}
-        <div className="border rounded-md p-3 bg-white flex flex-col gap-3">
+        <div className="border rounded-md p-3 bg-card flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <DropSlot slot="source" entity={source} label="Source" />
-            <ArrowRight className="h-4 w-4 text-gray-400 shrink-0" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
             <DropSlot slot="target" entity={target} label="Target" />
           </div>
 
@@ -311,7 +311,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
           )}
 
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-gray-500">Relationship type</span>
+            <span className="text-xs text-muted-foreground">Relationship type</span>
             <select
               value={relationshipType}
               onChange={(e) => setRelationshipType(e.target.value)}
@@ -329,7 +329,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
 
           <div className="grid grid-cols-3 gap-2">
             <label className="flex flex-col gap-1">
-              <span className="text-xs text-gray-500">Start year</span>
+              <span className="text-xs text-muted-foreground">Start year</span>
               <input
                 type="number"
                 value={timeStart}
@@ -339,7 +339,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs text-gray-500">End year</span>
+              <span className="text-xs text-muted-foreground">End year</span>
               <input
                 type="number"
                 value={timeEnd}
@@ -349,7 +349,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs text-gray-500">Confidence</span>
+              <span className="text-xs text-muted-foreground">Confidence</span>
               <input
                 type="number"
                 min={1}
@@ -362,7 +362,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
           </div>
 
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-gray-500">Description (optional)</span>
+            <span className="text-xs text-muted-foreground">Description (optional)</span>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -374,7 +374,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
           <button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="h-9 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 rounded bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="relationship-submit"
           >
             {submitting ? 'Submitting…' : 'Create relationship'}
@@ -414,28 +414,28 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
 
           {source && (suggestions.length > 0 || loadingSuggestions) && (
             <div className="mt-1 border-t pt-2" data-testid="relationship-suggestions">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                 Suggested for {source.name}
-                {loadingSuggestions && <span className="text-gray-400">· finding…</span>}
+                {loadingSuggestions && <span className="text-muted-foreground">· finding…</span>}
               </div>
               <div className="mt-1.5 flex flex-col gap-1.5">
                 {suggestions.map((s) => (
                   <div
                     key={`${s.targetId}-${s.relationshipType}`}
-                    className="rounded border border-gray-200 bg-gray-50 p-2 text-xs"
+                    className="rounded border border-border bg-surface-variant p-2 text-xs"
                     data-testid="relationship-suggestion"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="font-medium text-gray-800">{s.targetName}</span>{' '}
-                        <span className="text-gray-500">— {labelFor(s.relationshipType)}</span>
+                        <span className="font-medium text-foreground">{s.targetName}</span>{' '}
+                        <span className="text-muted-foreground">— {labelFor(s.relationshipType)}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-gray-500">{s.confidence}%</span>
+                        <span className="text-muted-foreground">{s.confidence}%</span>
                         <button
                           onClick={() => applySuggestion(s)}
-                          className="rounded bg-blue-600 px-2 py-0.5 text-white hover:bg-blue-700"
+                          className="rounded bg-primary px-2 py-0.5 text-primary-foreground hover:bg-primary/90"
                           data-testid="relationship-suggestion-use"
                         >
                           Use
@@ -447,7 +447,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
                         {s.rationale.map((r) => (
                           <span
                             key={r.kind}
-                            className="rounded bg-white border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-600"
+                            className="rounded bg-card border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground"
                             title={r.detail}
                           >
                             {RATIONALE_ICON[r.kind]} {r.detail}

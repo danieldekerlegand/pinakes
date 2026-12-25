@@ -33,25 +33,25 @@ export function RouteElevationProfile({
 
   return (
     <figure className="m-0">
-      <figcaption className="text-xs font-medium text-gray-600">Elevation along the drawn line</figcaption>
+      <figcaption className="text-xs font-medium text-muted-foreground">Elevation along the drawn line</figcaption>
       {isPending ? (
-        <div className="mt-1 h-[50px] animate-pulse rounded bg-gray-100" role="status">
+        <div className="mt-1 h-[50px] animate-pulse rounded bg-muted" role="status">
           <span className="sr-only">Loading elevation</span>
         </div>
       ) : isError ? (
-        <p className="!my-1 text-xs text-gray-500">Elevation data could not be loaded.</p>
+        <p className="!my-1 text-xs text-muted-foreground">Elevation data could not be loaded.</p>
       ) : (
         profile ? (
           <>
             <ProfileChart profile={profile} color={color} />
-            <p className="!my-1 text-[10px] leading-snug text-gray-500">
+            <p className="!my-1 text-[10px] leading-snug text-muted-foreground">
               Sampled every {Math.max(1, Math.round(profile.sampleSpacing))} km over{' '}
               {Math.round(profile.totalDistance).toLocaleString('en')} km. Elevation: {ELEVATION_SOURCE}. The sea is drawn at 0 m,
               and so is anything below sea level within {COAST_MARGIN_KM} km of it.
             </p>
           </>
         ) : (
-          <p className="!my-1 text-xs text-gray-500">The line touches too little land to sample.</p>
+          <p className="!my-1 text-xs text-muted-foreground">The line touches too little land to sample.</p>
         )
       )}
     </figure>
@@ -91,7 +91,7 @@ export function ProfileChart({ profile, color }: { profile: ElevationProfile; co
         <path d={`M${line} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`} fill={`url(#${gradientId})`} />
         <path d={`M${line}`} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
       </svg>
-      <div className="mt-0.5 flex justify-between text-[11px] text-gray-600">
+      <div className="mt-0.5 flex justify-between text-[11px] text-muted-foreground">
         <span>Lowest {metres(minElevation)}</span>
         <span>Highest {metres(maxElevation)}</span>
       </div>

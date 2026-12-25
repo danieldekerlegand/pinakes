@@ -10,10 +10,8 @@ import {
   ScatterChart,
   ChevronRight,
   Loader2,
-  Cpu,
 } from "lucide-react";
 import VisualizationRecommendations from "@/components/VisualizationRecommendations";
-import { isUsingWorker } from "@/lib/computation-worker";
 import * as d3 from "d3";
 
 // Types matching the server API
@@ -98,7 +96,7 @@ const RELATIONSHIP_TYPES: {
 ];
 
 function getDomainColor(domain: DomainType): string {
-  return DOMAINS.find((d) => d.value === domain)?.color ?? "#6b7280";
+  return DOMAINS.find((d) => d.value === domain)?.color ?? "var(--muted-foreground)";
 }
 
 export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: Props) {
@@ -326,7 +324,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
         return (pos?.x ?? 0) < width / 2 ? "start" : "end";
       })
       .attr("font-size", "11px")
-      .attr("fill", "#374151")
+      .attr("fill", "var(--foreground)")
       .text((d) =>
         d.name.length > 24 ? d.name.slice(0, 22) + "…" : d.name,
       );
@@ -365,7 +363,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
       .append("text")
       .attr("x", width / 2)
       .attr("y", 40)
-      .attr("fill", "#374151")
+      .attr("fill", "var(--foreground)")
       .attr("font-size", "12px")
       .text("Entity Pairs (ranked by score)");
 
@@ -377,7 +375,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
       .attr("transform", "rotate(-90)")
       .attr("x", -height / 2)
       .attr("y", -45)
-      .attr("fill", "#374151")
+      .attr("fill", "var(--foreground)")
       .attr("font-size", "12px")
       .attr("text-anchor", "middle")
       .text("Correlation Score");
@@ -413,13 +411,13 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
           .attr("width", 160)
           .attr("height", 28)
           .attr("fill", "white")
-          .attr("stroke", "#e5e7eb")
+          .attr("stroke", "var(--border)")
           .attr("rx", 4);
         g.append("text")
           .attr("text-anchor", "middle")
           .attr("y", -12)
           .attr("font-size", "10px")
-          .attr("fill", "#374151")
+          .attr("fill", "var(--foreground)")
           .text(
             `${d.entityA.name.slice(0, 12)} ↔ ${d.entityB.name.slice(0, 12)}: ${d.score}`,
           );
@@ -439,7 +437,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
       .attr("x2", width - margin.right)
       .attr("y1", y(mean))
       .attr("y2", y(mean))
-      .attr("stroke", "#9ca3af")
+      .attr("stroke", "var(--muted-foreground)")
       .attr("stroke-dasharray", "4,4");
 
     svg
@@ -448,35 +446,31 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
       .attr("y", y(mean))
       .attr("dy", "0.35em")
       .attr("font-size", "10px")
-      .attr("fill", "#9ca3af")
+      .attr("fill", "var(--muted-foreground)")
       .text(`avg: ${mean.toFixed(2)}`);
   }, [result, viewMode]);
 
   if (!isOpen && !embedded) return null;
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[950px] max-w-full bg-white shadow-xl z-50 flex flex-col"}>
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[950px] max-w-full bg-card shadow-xl z-50 flex flex-col"}>
       {/* Header */}
-      <div className="px-6 py-4 border-b bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+      <div className="px-6 py-4 border-b">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Sparkles className="h-5 w-5" />
               Correlation Explorer
             </h2>
-            <p className="text-indigo-100 text-sm mt-1">
+            <p className="text-muted-foreground text-sm mt-1">
               Discover correlations between cultural domains
             </p>
-            <span className="inline-flex items-center gap-1 text-xs text-indigo-200 mt-1">
-              <Cpu className="h-3 w-3" />
-              {isUsingWorker() ? 'WebWorker enabled' : 'Main thread'}
-            </span>
           </div>
           {!embedded && (
             <Button
               variant="ghost"
               size="sm"
-              className="text-white hover:bg-white/20"
+              className=""
               onClick={onClose}
             >
               <X className="h-5 w-5" />
@@ -488,17 +482,17 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
           {/* Query Builder */}
-          <div className="px-6 py-4 border-b bg-gray-50">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">
+          <div className="px-6 py-4 border-b bg-surface-variant">
+            <h3 className="text-sm font-medium text-foreground mb-3">
               Query Builder
             </h3>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <label className="block text-xs text-gray-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   Domain A
                 </label>
                 <select
-                  className="w-full border rounded-md px-3 py-2 text-sm bg-white"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-card"
                   value={domainA}
                   onChange={(e) => setDomainA(e.target.value as DomainType)}
                 >
@@ -510,11 +504,11 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                 </select>
               </div>
               <div className="flex-1">
-                <label className="block text-xs text-gray-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   Relationship
                 </label>
                 <select
-                  className="w-full border rounded-md px-3 py-2 text-sm bg-white"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-card"
                   value={relationshipType}
                   onChange={(e) =>
                     setRelationshipType(e.target.value as RelationshipType)
@@ -522,17 +516,17 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                 >
                   {RELATIONSHIP_TYPES.map((r) => (
                     <option key={r.value} value={r.value}>
-                      {r.icon} {r.label}
+                      {r.label}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="flex-1">
-                <label className="block text-xs text-gray-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   Domain B
                 </label>
                 <select
-                  className="w-full border rounded-md px-3 py-2 text-sm bg-white"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-card"
                   value={domainB}
                   onChange={(e) => setDomainB(e.target.value as DomainType)}
                 >
@@ -546,7 +540,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
               <Button
                 onClick={handleRunQuery}
                 disabled={loading || domainA === domainB}
-                className="bg-indigo-600 hover:bg-indigo-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -564,43 +558,41 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
 
           {/* Pre-built Queries */}
           <div className="px-6 py-4 border-b">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">
+            <h3 className="text-sm font-medium text-foreground mb-3">
               Interesting Queries
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {prebuiltQueries.map((q) => (
                 <Card
                   key={q.id}
-                  className="p-3 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 transition-colors"
+                  className="p-3 cursor-pointer hover:border-primary/30 hover:bg-primary/10 transition-colors"
                   onClick={() => handlePrebuiltQuery(q)}
                 >
                   <div className="flex items-start gap-2">
-                    <ChevronRight className="h-4 w-4 text-indigo-500 mt-0.5 flex-shrink-0" />
+                    <ChevronRight className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="text-sm font-medium text-gray-800">
+                      <p className="text-sm font-medium text-foreground">
                         {q.name}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {q.description}
                       </p>
                       <div className="flex gap-1 mt-2">
                         <span
-                          className="text-xs px-1.5 py-0.5 rounded"
+                          className="text-xs px-1.5 py-0.5 rounded text-foreground"
                           style={{
                             backgroundColor:
-                              getDomainColor(q.request.domainA) + "20",
-                            color: getDomainColor(q.request.domainA),
+                              getDomainColor(q.request.domainA) + "33",
                           }}
                         >
                           {q.request.domainA}
                         </span>
-                        <span className="text-xs text-gray-400">↔</span>
+                        <span className="text-xs text-muted-foreground">↔</span>
                         <span
-                          className="text-xs px-1.5 py-0.5 rounded"
+                          className="text-xs px-1.5 py-0.5 rounded text-foreground"
                           style={{
                             backgroundColor:
-                              getDomainColor(q.request.domainB) + "20",
-                            color: getDomainColor(q.request.domainB),
+                              getDomainColor(q.request.domainB) + "33",
                           }}
                         >
                           {q.request.domainB}
@@ -616,8 +608,8 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
           {/* Loading */}
           {loading && (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-8 w-8 text-indigo-500 animate-spin" />
-              <span className="ml-3 text-gray-500">
+              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+              <span className="ml-3 text-muted-foreground">
                 Computing correlations…
               </span>
             </div>
@@ -627,9 +619,9 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
           {result && !loading && (
             <>
               {/* Summary */}
-              <div className="px-6 py-3 bg-white border-b">
-                <p className="text-sm text-gray-600">{result.summary}</p>
-                <p className="mt-1 text-sm text-gray-600">
+              <div className="px-6 py-3 bg-card border-b">
+                <p className="text-sm text-muted-foreground">{result.summary}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
                   {SCORE_MEANING[result.relationshipType]}
                   {result.correlations.length > DRAWN_LINKS &&
                     ` The Sankey draws the top ${DRAWN_LINKS}; the list has all ${result.correlations.length}.`}
@@ -643,7 +635,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                   size="sm"
                   onClick={() => setViewMode("sankey")}
                   className={
-                    viewMode === "sankey" ? "bg-indigo-600" : ""
+                    viewMode === "sankey" ? "bg-primary" : ""
                   }
                 >
                   <GitMerge className="h-4 w-4 mr-1" />
@@ -654,7 +646,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                   size="sm"
                   onClick={() => setViewMode("scatter")}
                   className={
-                    viewMode === "scatter" ? "bg-indigo-600" : ""
+                    viewMode === "scatter" ? "bg-primary" : ""
                   }
                 >
                   <ScatterChart className="h-4 w-4 mr-1" />
@@ -665,13 +657,13 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
               {/* Visualization */}
               <div className="px-6 py-4">
                 {result.correlations.length === 0 ? (
-                  <div className="text-center py-10 text-gray-400">
+                  <div className="text-center py-10 text-muted-foreground">
                     No correlations found for this combination
                   </div>
                 ) : (
                   <>
                     {viewMode === "sankey" && (
-                      <div className="border rounded-lg p-2 bg-white overflow-x-auto">
+                      <div className="border rounded-lg p-2 bg-card overflow-x-auto">
                         <svg
                           ref={sankeyRef}
                           className="w-full min-w-[640px]"
@@ -681,7 +673,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                       </div>
                     )}
                     {viewMode === "scatter" && (
-                      <div className="border rounded-lg p-2 bg-white overflow-x-auto">
+                      <div className="border rounded-lg p-2 bg-card overflow-x-auto">
                         <svg
                           ref={scatterRef}
                           className="w-full min-w-[640px]"
@@ -696,7 +688,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
 
               {/* Correlation list */}
               <div className="px-6 py-4">
-                <h3 className="text-sm font-medium text-gray-700 mb-3">
+                <h3 className="text-sm font-medium text-foreground mb-3">
                   Top Correlations ({result.correlations.length})
                 </h3>
                 <div className="space-y-2 max-h-96 overflow-y-auto">
@@ -705,8 +697,8 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                       key={i}
                       className={`p-3 cursor-pointer transition-colors ${
                         selectedCorrelation === c
-                          ? "border-indigo-400 bg-indigo-50"
-                          : "hover:bg-gray-50"
+                          ? "border-primary bg-primary/10"
+                          : "hover:bg-accent"
                       }`}
                       onClick={() =>
                         setSelectedCorrelation(
@@ -727,7 +719,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                           <span className="text-sm font-medium">
                             {c.entityA.name}
                           </span>
-                          <span className="text-gray-400">↔</span>
+                          <span className="text-muted-foreground">↔</span>
                           <span
                             className="w-2 h-2 rounded-full"
                             style={{
@@ -741,7 +733,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                             <div
                               className="h-full rounded-full"
                               style={{
@@ -752,20 +744,20 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
                               }}
                             />
                           </div>
-                          <span className="text-xs text-gray-500 w-8 text-right">
+                          <span className="text-xs text-muted-foreground w-8 text-right">
                             {(c.score * 100).toFixed(0)}%
                           </span>
                         </div>
                       </div>
                       {selectedCorrelation === c && (
                         <div className="mt-2 pt-2 border-t">
-                          <p className="text-xs text-gray-500 font-medium mb-1">
+                          <p className="text-xs text-muted-foreground font-medium mb-1">
                             Evidence:
                           </p>
-                          <ul className="text-xs text-gray-600 space-y-0.5">
+                          <ul className="text-xs text-muted-foreground space-y-0.5">
                             {c.evidence.map((e, j) => (
                               <li key={j} className="flex items-start gap-1">
-                                <span className="text-indigo-400 mt-0.5">
+                                <span className="text-primary mt-0.5">
                                   •
                                 </span>
                                 {e}
@@ -783,7 +775,7 @@ export default function CorrelationExplorerPanel({ isOpen, onClose, embedded }: 
 
           {/* Empty state */}
           {!result && !loading && (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
               <BarChart3 className="h-12 w-12 mb-4" />
               <p className="text-sm">
                 Select domains and run a query, or try an interesting query above

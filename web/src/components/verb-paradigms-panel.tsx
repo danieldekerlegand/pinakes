@@ -39,9 +39,9 @@ interface VerbParadigmsPanelProps {
 }
 
 const LANGUAGE_COLORS = [
-  { bg: "bg-blue-100", text: "text-blue-800", border: "border-blue-300", cell: "bg-blue-50", header: "bg-blue-600" },
-  { bg: "bg-emerald-100", text: "text-emerald-800", border: "border-emerald-300", cell: "bg-emerald-50", header: "bg-emerald-600" },
-  { bg: "bg-purple-100", text: "text-purple-800", border: "border-purple-300", cell: "bg-purple-50", header: "bg-purple-600" },
+  { bg: "bg-blue-100", text: "text-blue-800", border: "border-blue-300", cell: "bg-blue-50", header: "bg-blue-700" },
+  { bg: "bg-emerald-100", text: "text-emerald-800", border: "border-emerald-300", cell: "bg-emerald-50", header: "bg-emerald-700" },
+  { bg: "bg-purple-100", text: "text-purple-800", border: "border-purple-300", cell: "bg-purple-50", header: "bg-purple-700" },
 ];
 
 export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbParadigmsPanelProps) {
@@ -210,15 +210,14 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
   if (!isOpen && !embedded) return null;
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[900px] max-w-[95vw] bg-white shadow-xl z-50 flex flex-col"}>
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[900px] max-w-[95vw] bg-card shadow-xl z-50 flex flex-col"}>
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-indigo-600 text-white">
+      <div className="flex items-center justify-between px-6 py-4 border-b">
         <h2 className="text-lg font-semibold">Verb Conjugation Comparison</h2>
         {!embedded && (
           <Button
             variant="ghost"
             size="sm"
-            className="text-white hover:bg-indigo-700"
             onClick={onClose}
           >
             <X className="h-5 w-5" />
@@ -230,7 +229,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
           <div className="p-6 space-y-6">
             {/* Verb Concept Selector */}
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Verb Concept
               </label>
               <Select value={selectedVerbConcept} onValueChange={setSelectedVerbConcept}>
@@ -249,7 +248,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
 
             {/* Language Selector */}
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Select Languages (up to 3)
               </label>
 
@@ -270,7 +269,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                   </Badge>
                 ))}
                 {selectedLanguages.length === 0 && (
-                  <span className="text-sm text-gray-400">No languages selected</span>
+                  <span className="text-sm text-muted-foreground">No languages selected</span>
                 )}
               </div>
 
@@ -284,14 +283,14 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pr-8"
                   />
-                  <Search className="absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
+                  <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
 
                   {searchQuery && filteredLanguages.length > 0 && (
-                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-10 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
                       {filteredLanguages.slice(0, 20).map((lang) => (
                         <button
                           key={lang.id}
-                          className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm disabled:opacity-50"
+                          className="w-full text-left px-3 py-2 hover:bg-accent text-sm disabled:opacity-50"
                           onClick={() => {
                             addLanguage(lang.id);
                             setSearchQuery("");
@@ -299,7 +298,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                           disabled={selectedLanguages.includes(lang.id)}
                         >
                           {lang.name}{" "}
-                          <span className="text-gray-400">({lang.id})</span>
+                          <span className="text-muted-foreground">({lang.id})</span>
                         </button>
                       ))}
                     </div>
@@ -310,7 +309,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
 
             {/* No selection message */}
             {selectedLanguages.length === 0 && (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-muted-foreground">
                 <p className="text-lg mb-2">Select languages to compare verb conjugations</p>
                 <p className="text-sm">Choose up to 3 languages and a verb concept to see side-by-side paradigms</p>
               </div>
@@ -352,21 +351,21 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                           </Badge>
                         )}
                       </div>
-                      <p className="text-sm text-gray-600 mb-1">
+                      <p className="text-sm text-muted-foreground mb-1">
                         <span className="font-medium">Infinitive:</span> {p.infinitiveForm}
                       </p>
-                      <p className="text-sm text-gray-600 mb-1">
+                      <p className="text-sm text-muted-foreground mb-1">
                         <span className="font-medium">Complexity:</span>{" "}
                         <span className={`font-bold ${p.complexityScore > 20 ? "text-red-600" : p.complexityScore > 10 ? "text-amber-600" : "text-green-600"}`}>
                           {p.complexityScore}
                         </span>
                       </p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         <span className="font-medium">Distinct forms:</span>{" "}
                         {countDistinctForms(p)}
                       </p>
                       {p.notes && (
-                        <p className="text-xs text-gray-500 mt-2 italic">{p.notes}</p>
+                        <p className="text-xs text-muted-foreground mt-2 italic">{p.notes}</p>
                       )}
                     </div>
                   ))}
@@ -391,7 +390,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                 {/* Comparison Table by Tense */}
                 {allTenses.map((tense) => (
                   <div key={tense} className="border rounded-lg overflow-hidden">
-                    <div className={`px-4 py-2 font-medium text-sm ${sharedTenseCategories.has(tense) ? "bg-yellow-50 text-yellow-900" : "bg-gray-100 text-gray-700"}`}>
+                    <div className={`px-4 py-2 font-medium text-sm ${sharedTenseCategories.has(tense) ? "bg-yellow-50 text-yellow-900" : "bg-muted text-foreground"}`}>
                       {formatTenseName(tense)}
                       {sharedTenseCategories.has(tense) && selectedParadigms.length >= 2 && (
                         <span className="ml-2 text-xs text-yellow-600">(shared)</span>
@@ -400,7 +399,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b">
-                          <th className="px-3 py-2 text-left text-gray-500 w-20">Person</th>
+                          <th className="px-3 py-2 text-left text-muted-foreground w-20">Person</th>
                           {selectedParadigms.map((p, idx) => (
                             <th
                               key={p.id}
@@ -421,7 +420,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
 
                           return (
                             <tr key={person} className="border-b last:border-b-0">
-                              <td className="px-3 py-2 text-gray-500 font-medium">
+                              <td className="px-3 py-2 text-muted-foreground font-medium">
                                 {formatPersonLabel(person)}
                               </td>
                               {selectedParadigms.map((p, idx) => {
@@ -451,7 +450,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
 
                 {/* Complexity Comparison Bar */}
                 <div className="border rounded-lg p-4">
-                  <h3 className="text-sm font-medium text-gray-700 mb-3">Complexity Comparison</h3>
+                  <h3 className="text-sm font-medium text-foreground mb-3">Complexity Comparison</h3>
                   <div className="space-y-2">
                     {selectedParadigms.map((p, idx) => {
                       const maxScore = Math.max(...selectedParadigms.map((pp) => pp.complexityScore), 1);
@@ -461,7 +460,7 @@ export default function VerbParadigmsPanel({ isOpen, onClose, embedded }: VerbPa
                           <span className={`text-sm w-28 ${colorOf(p.languageId).text} font-medium`}>
                             {getLanguageName(p.languageId)}
                           </span>
-                          <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
+                          <div className="flex-1 bg-muted rounded-full h-4 overflow-hidden">
                             <div
                               className={`h-full rounded-full ${colorOf(p.languageId).header} transition-all`}
                               style={{ width: `${pct}%` }}
@@ -540,17 +539,17 @@ function ParadigmCard({
         </div>
         <div className="flex items-center gap-2">
           {paradigm.irregular ? (
-            <Badge className="bg-amber-500 text-white border-0">
+            <Badge className="bg-amber-700 text-white border-0">
               <AlertTriangle className="h-3 w-3 mr-1" />
               Irregular
             </Badge>
           ) : (
-            <Badge className="bg-green-500 text-white border-0">
+            <Badge className="bg-green-700 text-white border-0">
               <CheckCircle2 className="h-3 w-3 mr-1" />
               Regular
             </Badge>
           )}
-          <Badge className="bg-white/20 text-white border-0">
+          <Badge className="bg-card/20 text-white border-0">
             Complexity: {paradigm.complexityScore}
           </Badge>
         </div>
@@ -558,8 +557,8 @@ function ParadigmCard({
 
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b bg-gray-50">
-            <th className="px-3 py-2 text-left text-gray-500">Person</th>
+          <tr className="border-b bg-surface-variant">
+            <th className="px-3 py-2 text-left text-muted-foreground">Person</th>
             {tenses.map((t) => (
               <th key={t} className={`px-3 py-2 text-left ${color.text}`}>
                 {formatTenseName(t)}
@@ -570,7 +569,7 @@ function ParadigmCard({
         <tbody>
           {persons.map((person) => (
             <tr key={person} className="border-b last:border-b-0">
-              <td className="px-3 py-2 text-gray-500 font-medium">
+              <td className="px-3 py-2 text-muted-foreground font-medium">
                 {formatPersonLabel(person)}
               </td>
               {tenses.map((tense) => {
@@ -587,12 +586,12 @@ function ParadigmCard({
       </table>
 
       {paradigm.notes && (
-        <div className="px-4 py-2 bg-gray-50 border-t text-xs text-gray-500 italic">
+        <div className="px-4 py-2 bg-surface-variant border-t text-xs text-muted-foreground italic">
           {paradigm.notes}
         </div>
       )}
 
-      <div className="px-4 py-2 border-t text-xs text-gray-500">
+      <div className="px-4 py-2 border-t text-xs text-muted-foreground">
         Distinct forms: {countDistinctForms(paradigm)}
       </div>
     </div>

@@ -18,29 +18,29 @@ function PlaceInfoCard({ place, onClose }: { place: PlaceResult; onClose: () => 
   const Icon = cfg.icon;
 
   return (
-    <div className="mt-1 bg-white rounded-lg shadow-lg border border-gray-200 p-3 ">
+    <div className="mt-1 bg-card rounded-lg shadow-lg border border-border p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Icon className={`h-4 w-4 flex-shrink-0 ${cfg.color}`} />
           <div className="min-w-0">
-            <h4 className="font-semibold text-sm text-gray-900 truncate">{place.name}</h4>
-            <span className="text-xs text-gray-500">{cfg.label}</span>
+            <h4 className="font-semibold text-sm text-foreground truncate">{place.name}</h4>
+            <span className="text-xs text-muted-foreground">{cfg.label}</span>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-600 flex-shrink-0"
+          className="text-muted-foreground hover:text-muted-foreground flex-shrink-0"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
       {place.description && (
-        <p className="text-xs text-gray-600 mt-1.5 line-clamp-2">{place.description}</p>
+        <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">{place.description}</p>
       )}
       {place.timePeriod && (
-        <p className="text-xs text-gray-500 mt-1">{place.timePeriod}</p>
+        <p className="text-xs text-muted-foreground mt-1">{place.timePeriod}</p>
       )}
-      <p className="text-[10px] text-gray-400 mt-1">
+      <p className="text-[10px] text-muted-foreground mt-1">
         {place.lat.toFixed(3)}, {place.lng.toFixed(3)}
       </p>
     </div>
@@ -117,7 +117,7 @@ function MapSearchBarInner() {
     >
       {/* Search input */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
           ref={inputRef}
           type="text"
@@ -126,39 +126,39 @@ function MapSearchBarInner() {
           onFocus={() => { if (query.trim().length >= 2) setIsOpen(true); }}
           onKeyDown={handleKeyDown}
           placeholder="Search places..."
-          className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-gray-300 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+          className="w-full pl-9 pr-8 py-2 text-sm bg-card border border-border rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
         />
         {(query || selectedPlace) && (
           <button
             onClick={clearSelection}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
           >
             <X className="h-4 w-4" />
           </button>
         )}
         {isLoading && (
-          <Loader2 className="absolute right-8 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 animate-spin" />
+          <Loader2 className="absolute right-8 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground animate-spin" />
         )}
       </div>
 
       {/* Autocomplete dropdown */}
       {isOpen && suggestions.length > 0 && (
-        <ul className="absolute inset-x-0 z-10 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+        <ul className="absolute inset-x-0 z-10 mt-1 bg-card border border-border rounded-lg shadow-lg max-h-64 overflow-y-auto">
           {suggestions.map((place) => {
             const cfg = CATEGORY_CONFIG[place.category];
             const Icon = cfg.icon;
             return (
               <li key={place.id}>
                 <button
-                  className="w-full px-3 py-2 flex items-start gap-2.5 hover:bg-blue-50 text-left transition-colors"
+                  className="w-full px-3 py-2 flex items-start gap-2.5 hover:bg-primary/10 text-left transition-colors"
                   onClick={() => handleSelect(place)}
                 >
                   <Icon className={`h-4 w-4 mt-0.5 flex-shrink-0 ${cfg.color}`} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-gray-900 truncate">{place.name}</div>
-                    <div className="text-xs text-gray-500 truncate">{place.description}</div>
+                    <div className="text-sm font-medium text-foreground truncate">{place.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{place.description}</div>
                   </div>
-                  <span className="text-[10px] text-gray-400 flex-shrink-0 mt-0.5">{cfg.label}</span>
+                  <span className="text-[10px] text-muted-foreground flex-shrink-0 mt-0.5">{cfg.label}</span>
                 </button>
               </li>
             );
@@ -168,7 +168,7 @@ function MapSearchBarInner() {
 
       {/* No results */}
       {isOpen && !isLoading && query.trim().length >= 2 && suggestions.length === 0 && (
-        <div className="mt-1 bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2 text-xs text-gray-500">
+        <div className="mt-1 bg-card border border-border rounded-lg shadow-lg px-3 py-2 text-xs text-muted-foreground">
           No places found for &ldquo;{query}&rdquo;
         </div>
       )}

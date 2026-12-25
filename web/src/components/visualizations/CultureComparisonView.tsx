@@ -30,9 +30,9 @@ interface CultureComparisonViewProps {
 
 const MATCH_COLORS: Record<string, string> = {
   "all-match":
-    "bg-emerald-50 dark:bg-emerald-950/30 border-l-2 border-emerald-400",
-  "all-differ": "bg-amber-50 dark:bg-amber-950/30 border-l-2 border-amber-400",
-  partial: "bg-sky-50 dark:bg-sky-950/30 border-l-2 border-sky-400",
+    "bg-emerald-50 border-l-2 border-emerald-400",
+  "all-differ": "bg-amber-50 border-l-2 border-amber-400",
+  partial: "bg-sky-50 border-l-2 border-sky-400",
 };
 
 export default function CultureComparisonView({
@@ -137,15 +137,15 @@ export default function CultureComparisonView({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-white dark:bg-gray-900 overflow-auto"
+      className="fixed inset-0 z-50 bg-card overflow-auto"
       data-testid="culture-comparison-view"
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-white dark:bg-gray-900 border-b px-4 py-3 flex items-center justify-between">
+      <div className="sticky top-0 z-10 bg-card border-b px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Landmark className="h-5 w-5 text-indigo-600" />
+          <Landmark className="h-5 w-5 text-primary" />
           <h2 className="text-lg font-semibold">Culture Comparison</h2>
-          <span className="text-sm text-gray-500" data-testid="selected-count">
+          <span className="text-sm text-muted-foreground" data-testid="selected-count">
             {selectedProfiles.length} of {MAX_COMPARE} selected
           </span>
         </div>
@@ -172,7 +172,7 @@ export default function CultureComparisonView({
               <span>{p.name}</span>
               <button
                 type="button"
-                className="ml-1 rounded hover:bg-gray-300 dark:hover:bg-gray-700 p-0.5"
+                className="ml-1 rounded hover:bg-accent p-0.5"
                 onClick={() => removeSelected(p.id)}
                 aria-label={`Remove ${p.name}`}
               >
@@ -197,11 +197,11 @@ export default function CultureComparisonView({
         {/* Picker */}
         {pickerOpen && (
           <section
-            className="border rounded-lg p-3 space-y-3 bg-gray-50 dark:bg-gray-800/50"
+            className="border rounded-lg p-3 space-y-3 bg-surface-variant"
             data-testid="culture-picker"
           >
             <div className="flex items-center gap-2">
-              <Search className="h-4 w-4 text-gray-400" />
+              <Search className="h-4 w-4 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search cultures by name or region…"
@@ -213,15 +213,15 @@ export default function CultureComparisonView({
             </div>
             {loadingList ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-indigo-500" />
-                <span className="ml-2 text-sm text-gray-500">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span className="ml-2 text-sm text-muted-foreground">
                   Loading cultures…
                 </span>
               </div>
             ) : (
-              <div className="max-h-64 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
+              <div className="max-h-64 overflow-y-auto divide-y divide-border ">
                 {searchResults.length === 0 ? (
-                  <p className="text-sm text-gray-500 py-4 text-center">
+                  <p className="text-sm text-muted-foreground py-4 text-center">
                     No cultures match your search.
                   </p>
                 ) : (
@@ -235,19 +235,19 @@ export default function CultureComparisonView({
                         type="button"
                         disabled={disabled}
                         onClick={() => toggleSelected(p.id)}
-                        className={`w-full text-left py-2 px-2 flex items-center justify-between hover:bg-white dark:hover:bg-gray-900 rounded ${
+                        className={`w-full text-left py-2 px-2 flex items-center justify-between hover:bg-card rounded ${
                           disabled ? "opacity-50 cursor-not-allowed" : ""
-                        } ${isSelected ? "bg-indigo-50 dark:bg-indigo-950/30" : ""}`}
+                        } ${isSelected ? "bg-primary/10" : ""}`}
                         data-testid={`picker-item-${p.id}`}
                       >
                         <div>
                           <div className="text-sm font-medium">{p.name}</div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-muted-foreground">
                             {p.region} · {formatTimePeriod(p.timePeriodStart, p.timePeriodEnd)}
                           </div>
                         </div>
                         {isSelected && (
-                          <Check className="h-4 w-4 text-indigo-600" />
+                          <Check className="h-4 w-4 text-primary" />
                         )}
                       </button>
                     );
@@ -260,13 +260,13 @@ export default function CultureComparisonView({
 
         {/* Legend */}
         {canCompare && (
-          <div className="flex flex-wrap gap-3 text-xs text-gray-600 dark:text-gray-400">
+          <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <span className="inline-block w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-400" />
               All match
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="inline-block w-3 h-3 rounded-sm bg-sky-200 border border-sky-400" />
+              <span className="inline-block w-3 h-3 rounded-sm bg-primary/20 border border-primary" />
               Partial match
             </div>
             <div className="flex items-center gap-1.5">
@@ -279,7 +279,7 @@ export default function CultureComparisonView({
         {/* Shared traits summary */}
         {canCompare && totalSharedCount > 0 && (
           <section
-            className="border rounded-lg p-3 bg-emerald-50/50 dark:bg-emerald-950/20"
+            className="border rounded-lg p-3 bg-emerald-50/50"
             data-testid="shared-traits"
           >
             <h3 className="text-sm font-semibold mb-2">
@@ -290,7 +290,7 @@ export default function CultureComparisonView({
                 .filter(([, arr]) => arr.length > 0)
                 .map(([key, arr]) => (
                   <div key={key} className="flex gap-2">
-                    <span className="font-medium capitalize text-gray-600 dark:text-gray-300 min-w-[140px]">
+                    <span className="font-medium capitalize text-muted-foreground min-w-[140px]">
                       {key.replace(/([A-Z])/g, " $1").trim()}:
                     </span>
                     <div className="flex flex-wrap gap-1">
@@ -313,7 +313,7 @@ export default function CultureComparisonView({
         {/* Comparison table by category */}
         {!canCompare ? (
           <div
-            className="text-sm text-gray-500 text-center py-12 border rounded-lg"
+            className="text-sm text-muted-foreground text-center py-12 border rounded-lg"
             data-testid="empty-state"
           >
             Select at least {MIN_COMPARE} cultures to start comparing.
@@ -322,7 +322,7 @@ export default function CultureComparisonView({
           <div className="space-y-6" data-testid="comparison-sections">
             {rowsByCategory.map(({ category, rows }) => (
               <section key={category} data-testid={`section-${category.toLowerCase().replace(/\s+/g, "-")}`}>
-                <h3 className="text-sm font-semibold mb-2 text-indigo-700 dark:text-indigo-300">
+                <h3 className="text-sm font-semibold mb-2 text-primary">
                   {category}
                 </h3>
                 <SideBySideComparisonTable<CultureProfile>

@@ -27,7 +27,7 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
       <DropdownMenuTrigger
         className={
           className ??
-          "p-1.5 rounded-md hover:bg-blue-500 transition-colors text-white flex items-center gap-1"
+          "p-1.5 rounded-md hover:bg-accent transition-colors flex items-center gap-1"
         }
         aria-label={t("settings.chooseLanguage")}
         title={t("settings.language")}

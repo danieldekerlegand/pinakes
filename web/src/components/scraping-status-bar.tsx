@@ -22,16 +22,16 @@ export default function ScrapingStatusBar() {
   if (!activeJob) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-material-2 z-30">
+    <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 shadow-material-2 z-30">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            <span className="text-sm text-gray-600" data-testid="text-scraping-status">
+            <span className="text-sm text-muted-foreground" data-testid="text-scraping-status">
               Scraping in progress...
             </span>
           </div>
-          <div className="text-sm text-gray-500" data-testid="text-current-job">
+          <div className="text-sm text-muted-foreground" data-testid="text-current-job">
             {activeJob.statusMessage || `Processing: ${activeJob.languageId} - ${activeJob.completedWords} / ${activeJob.totalWords} words`}
           </div>
         </div>
@@ -40,7 +40,7 @@ export default function ScrapingStatusBar() {
           <div className="w-32">
             <Progress value={progress} className="h-2" />
           </div>
-          <span className="text-sm text-gray-600" data-testid="text-progress-percentage">
+          <span className="text-sm text-muted-foreground" data-testid="text-progress-percentage">
             {Math.round(progress)}%
           </span>
         </div>

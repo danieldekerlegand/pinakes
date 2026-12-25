@@ -81,14 +81,14 @@ export function ArchitecturalStylesLayer({
                   <Badge variant="outline" className="text-xs">{style.stylePeriod}</Badge>
                   <Badge variant="secondary" className="text-xs">{style.region}</Badge>
                 </div>
-                <p className="text-xs text-gray-600 mb-2">{style.description}</p>
-                <div className="text-xs text-gray-500 mb-1">
+                <p className="text-xs text-muted-foreground mb-2">{style.description}</p>
+                <div className="text-xs text-muted-foreground mb-1">
                   {formatTimePeriod(style.originDate, style.endDate)}
                 </div>
                 {style.notableExamples.length > 0 && (
                   <div className="mt-2">
                     <span className="text-xs font-semibold">Notable: </span>
-                    <span className="text-xs text-gray-600">
+                    <span className="text-xs text-muted-foreground">
                       {style.notableExamples.slice(0, 3).join(', ')}
                     </span>
                   </div>

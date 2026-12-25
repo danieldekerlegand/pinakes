@@ -138,13 +138,13 @@ export function LanguageContactsLayer({
                 </h3>
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Type:</span>
+                    <span className="text-muted-foreground">Type:</span>
                     <Badge variant="outline" className="text-xs capitalize">
                       {contact.contactType}
                     </Badge>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Intensity:</span>
+                    <span className="text-muted-foreground">Intensity:</span>
                     <Badge
                       variant="outline"
                       className={`text-xs capitalize ${
@@ -159,16 +159,16 @@ export function LanguageContactsLayer({
                     </Badge>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Period:</span>
+                    <span className="text-muted-foreground">Period:</span>
                     <span className="font-medium">{contact.timePeriod}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Region:</span>
+                    <span className="text-muted-foreground">Region:</span>
                     <span className="font-medium">{contact.region}</span>
                   </div>
                   {totalFeatures > 0 && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Features transferred:</span>
+                      <span className="text-muted-foreground text-xs font-medium">Features transferred:</span>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {contact.featuresTransferred.phonological.length > 0 && (
                           <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-800 rounded">
@@ -176,7 +176,7 @@ export function LanguageContactsLayer({
                           </span>
                         )}
                         {contact.featuresTransferred.lexical.length > 0 && (
-                          <span className="px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded">
+                          <span className="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded">
                             {contact.featuresTransferred.lexical.length} lexical
                           </span>
                         )}
@@ -190,8 +190,8 @@ export function LanguageContactsLayer({
                   )}
                   {contact.exampleFeatures && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Examples:</span>
-                      <p className="text-xs mt-1 text-gray-700">{contact.exampleFeatures}</p>
+                      <span className="text-muted-foreground text-xs font-medium">Examples:</span>
+                      <p className="text-xs mt-1 text-foreground">{contact.exampleFeatures}</p>
                     </div>
                   )}
                 </div>
@@ -217,7 +217,7 @@ export function LanguageContactsLayer({
           <Popup>
             <div className="p-1">
               <span className="font-bold text-sm">{lang.name}</span>
-              <span className="text-xs text-gray-500 ml-1">({lang.id})</span>
+              <span className="text-xs text-muted-foreground ml-1">({lang.id})</span>
             </div>
           </Popup>
         </CircleMarker>

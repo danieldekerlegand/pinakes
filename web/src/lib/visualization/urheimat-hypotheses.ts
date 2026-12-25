@@ -219,7 +219,7 @@ export function consensusLabel(level: number): string {
 /** Tailwind badge classes matching {@link consensusLabel} tiers. */
 export function consensusBadgeColor(level: number): string {
   if (level >= 80) return 'bg-green-100 text-green-800';
-  if (level >= 60) return 'bg-blue-100 text-blue-800';
+  if (level >= 60) return 'bg-primary/10 text-primary';
   if (level >= 40) return 'bg-yellow-100 text-yellow-800';
   if (level >= 20) return 'bg-orange-100 text-orange-800';
   return 'bg-red-100 text-red-800';

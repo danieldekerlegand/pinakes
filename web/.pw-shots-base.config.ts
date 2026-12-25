@@ -1,2 +1,0 @@
-import { defineConfig } from "@playwright/test";
-export default defineConfig({ testDir: "../e2e", testMatch: /\.spec\.ts$/, workers: 3, fullyParallel: true, reporter: "line", outputDir: "/tmp/claude-0/s/299045428396/scratchpad/pwout", timeout: 60_000, expect: { timeout: 15_000 }, testIgnore: "**/screens/**", use: { baseURL: "http://localhost:3072", launchOptions: { executablePath: "/opt/pw-browsers/chromium" } } });

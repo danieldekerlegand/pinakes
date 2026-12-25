@@ -233,7 +233,7 @@ export function ImageGeoreferencePanel({
         variant="outline"
         size="sm"
         onClick={georef.activate}
-        className="absolute top-4 left-14 z-[1000] bg-white shadow-lg"
+        className="absolute top-4 left-14 z-[1000] bg-card shadow-lg"
         title="Import & Georeference Image"
       >
         <ImageIcon className="h-4 w-4 mr-1" />
@@ -244,9 +244,9 @@ export function ImageGeoreferencePanel({
 
   if (isMinimized) {
     return (
-      <Card className="absolute top-4 left-14 z-[1000] p-2 bg-white shadow-lg">
+      <Card className="absolute top-4 left-14 z-[1000] p-2 bg-card shadow-lg">
         <div className="flex items-center gap-2">
-          <ImageIcon className="h-4 w-4 text-blue-600" />
+          <ImageIcon className="h-4 w-4 text-primary" />
           <span className="text-xs font-medium">Georeferencer</span>
           <Button variant="ghost" size="sm" onClick={() => setIsMinimized(false)} className="h-6 w-6 p-0">
             <Plus className="h-3 w-3" />
@@ -260,11 +260,11 @@ export function ImageGeoreferencePanel({
   }
 
   return (
-    <Card className="absolute top-4 left-14 z-[1000] w-72 bg-white shadow-lg overflow-hidden">
+    <Card className="absolute top-4 left-14 z-[1000] w-72 bg-card shadow-lg overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b bg-gray-50">
+      <div className="flex items-center justify-between p-3 border-b bg-surface-variant">
         <div className="flex items-center gap-2">
-          <ImageIcon className="h-4 w-4 text-blue-600" />
+          <ImageIcon className="h-4 w-4 text-primary" />
           <span className="text-sm font-semibold">Image Georeferencer</span>
         </div>
         <div className="flex items-center gap-1">
@@ -286,13 +286,13 @@ export function ImageGeoreferencePanel({
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-              isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
+              isDragging ? 'border-blue-500 bg-blue-50' : 'border-border hover:border-border'
             }`}
             onClick={() => fileInputRef.current?.click()}
           >
-            <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-            <p className="text-sm text-gray-600">Drop a map image here</p>
-            <p className="text-xs text-gray-400 mt-1">or click to browse</p>
+            <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Drop a map image here</p>
+            <p className="text-xs text-muted-foreground mt-1">or click to browse</p>
             <input
               ref={fileInputRef as React.RefObject<HTMLInputElement>}
               type="file"
@@ -306,8 +306,8 @@ export function ImageGeoreferencePanel({
             {/* Image Controls */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-gray-700">Opacity</span>
-                <span className="text-xs text-gray-500">{Math.round(state.opacity * 100)}%</span>
+                <span className="text-xs font-medium text-foreground">Opacity</span>
+                <span className="text-xs text-muted-foreground">{Math.round(state.opacity * 100)}%</span>
               </div>
               <input
                 type="range"
@@ -315,14 +315,14 @@ export function ImageGeoreferencePanel({
                 max="100"
                 value={Math.round(state.opacity * 100)}
                 onChange={e => georef.setOpacity(Number(e.target.value) / 100)}
-                className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-gray-700">Rotation</span>
-                <span className="text-xs text-gray-500">{state.rotation}°</span>
+                <span className="text-xs font-medium text-foreground">Rotation</span>
+                <span className="text-xs text-muted-foreground">{state.rotation}°</span>
               </div>
               <div className="flex items-center gap-2">
                 <input
@@ -331,7 +331,7 @@ export function ImageGeoreferencePanel({
                   max="360"
                   value={state.rotation}
                   onChange={e => georef.setRotation(Number(e.target.value))}
-                  className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  className="flex-1 h-1.5 bg-muted rounded-lg appearance-none cursor-pointer"
                 />
                 <Button
                   variant="ghost"
@@ -347,7 +347,7 @@ export function ImageGeoreferencePanel({
 
             {/* Scale Controls */}
             <div className="space-y-2">
-              <span className="text-xs font-medium text-gray-700">Scale</span>
+              <span className="text-xs font-medium text-foreground">Scale</span>
               <div className="flex gap-1">
                 <Button
                   variant="outline"
@@ -383,7 +383,7 @@ export function ImageGeoreferencePanel({
             {/* Georeferencing Controls */}
             <div className="border-t pt-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-gray-700">
+                <span className="text-xs font-semibold text-foreground">
                   Control Points ({state.controlPoints.length}/3 min)
                 </span>
                 {state.controlPoints.length > 0 && (
@@ -399,23 +399,23 @@ export function ImageGeoreferencePanel({
               </div>
 
               {state.controlPoints.length < 3 && (
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-muted-foreground mb-2">
                   Place at least 3 control points to georeference the image.
                   Select an image position, then click the corresponding map location.
                 </p>
               )}
               {state.controlPoints.length === 3 && georef.affineTransform && !georef.rubberSheetTransform && (
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-muted-foreground mb-2">
                   Add a 4th point for rubber-sheet transformation (handles non-linear distortion).
                 </p>
               )}
 
               {/* Placement status */}
               {state.isPlacingControlPoint && (
-                <div className="bg-blue-50 border border-blue-200 rounded p-2 mb-2 flex items-center justify-between">
+                <div className="bg-primary/10 border border-primary/30 rounded p-2 mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Crosshair className="h-3.5 w-3.5 text-blue-600 animate-pulse" />
-                    <span className="text-xs text-blue-700 font-medium">
+                    <Crosshair className="h-3.5 w-3.5 text-primary animate-pulse" />
+                    <span className="text-xs text-primary font-medium">
                       Click on the map to place point
                     </span>
                   </div>
@@ -423,7 +423,7 @@ export function ImageGeoreferencePanel({
                     variant="ghost"
                     size="sm"
                     onClick={georef.cancelPlacingControlPoint}
-                    className="h-5 w-5 p-0 text-blue-500"
+                    className="h-5 w-5 p-0 text-primary"
                   >
                     <X className="h-3 w-3" />
                   </Button>
@@ -462,11 +462,11 @@ export function ImageGeoreferencePanel({
                   {state.controlPoints.map((cp, i) => (
                     <div
                       key={cp.id}
-                      className="flex items-center justify-between bg-gray-50 rounded px-2 py-1"
+                      className="flex items-center justify-between bg-surface-variant rounded px-2 py-1"
                     >
                       <div className="text-xs">
                         <span className="font-medium text-amber-600">CP {i + 1}</span>
-                        <span className="text-gray-500 ml-1">
+                        <span className="text-muted-foreground ml-1">
                           img({cp.imagePos[0].toFixed(1)},{cp.imagePos[1].toFixed(1)})
                           → ({cp.mapPos[0].toFixed(2)},{cp.mapPos[1].toFixed(2)})
                         </span>
@@ -475,7 +475,7 @@ export function ImageGeoreferencePanel({
                         variant="ghost"
                         size="sm"
                         onClick={() => georef.removeControlPoint(cp.id)}
-                        className="h-5 w-5 p-0 text-gray-400 hover:text-red-500"
+                        className="h-5 w-5 p-0 text-muted-foreground hover:text-red-500"
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>

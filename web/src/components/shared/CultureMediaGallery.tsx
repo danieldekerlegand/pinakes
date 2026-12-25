@@ -83,7 +83,7 @@ export function CultureMediaGallery({
         {[...Array(4)].map((_, i) => (
           <div
             key={i}
-            className="aspect-square rounded-lg bg-gray-200 dark:bg-gray-700"
+            className="aspect-square rounded-lg bg-muted"
           />
         ))}
       </div>

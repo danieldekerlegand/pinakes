@@ -81,7 +81,7 @@ function consensusLabel(level: number): string {
 
 function consensusBadgeColor(level: number): string {
   if (level >= 80) return 'bg-green-100 text-green-800';
-  if (level >= 60) return 'bg-blue-100 text-blue-800';
+  if (level >= 60) return 'bg-primary/10 text-primary';
   if (level >= 40) return 'bg-yellow-100 text-yellow-800';
   if (level >= 20) return 'bg-orange-100 text-orange-800';
   return 'bg-red-100 text-red-800';
@@ -167,21 +167,21 @@ export function UrheimatHypothesisLayer({
       container.innerHTML = `
         <div>
           <h3 class="font-bold text-base mb-1">${props.hypothesisName}</h3>
-          <p class="text-sm text-gray-600 mb-2 capitalize">${familyName} family</p>
+          <p class="text-sm text-muted-foreground mb-2 capitalize">${familyName} family</p>
 
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between">
-              <span class="text-gray-600">Region:</span>
+              <span class="text-muted-foreground">Region:</span>
               <span class="font-medium text-right">${props.proposedRegion}</span>
             </div>
 
             <div class="flex justify-between">
-              <span class="text-gray-600">Time Range:</span>
+              <span class="text-muted-foreground">Time Range:</span>
               <span class="font-medium">${timeRange}</span>
             </div>
 
             <div class="flex justify-between items-center">
-              <span class="text-gray-600">Consensus:</span>
+              <span class="text-muted-foreground">Consensus:</span>
               <span class="inline-block px-2 py-0.5 text-xs rounded ${badgeClass}">
                 ${props.scholarlyConsensusLevel}% – ${consensusLabel(props.scholarlyConsensusLevel)}
               </span>
@@ -189,8 +189,8 @@ export function UrheimatHypothesisLayer({
 
             ${evidence.linguistic.length > 0 ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs font-medium">Linguistic Evidence:</span>
-                <ul class="mt-1 text-xs text-gray-700 list-disc pl-4">
+                <span class="text-muted-foreground text-xs font-medium">Linguistic Evidence:</span>
+                <ul class="mt-1 text-xs text-foreground list-disc pl-4">
                   ${evidence.linguistic.slice(0, 2).map((e: string) => `<li>${e}</li>`).join('')}
                 </ul>
               </div>
@@ -198,8 +198,8 @@ export function UrheimatHypothesisLayer({
 
             ${evidence.archaeological.length > 0 ? `
               <div class="pt-1">
-                <span class="text-gray-600 text-xs font-medium">Archaeological Evidence:</span>
-                <ul class="mt-1 text-xs text-gray-700 list-disc pl-4">
+                <span class="text-muted-foreground text-xs font-medium">Archaeological Evidence:</span>
+                <ul class="mt-1 text-xs text-foreground list-disc pl-4">
                   ${evidence.archaeological.slice(0, 2).map((e: string) => `<li>${e}</li>`).join('')}
                 </ul>
               </div>
@@ -207,8 +207,8 @@ export function UrheimatHypothesisLayer({
 
             ${evidence.genetic.length > 0 ? `
               <div class="pt-1">
-                <span class="text-gray-600 text-xs font-medium">Genetic Evidence:</span>
-                <ul class="mt-1 text-xs text-gray-700 list-disc pl-4">
+                <span class="text-muted-foreground text-xs font-medium">Genetic Evidence:</span>
+                <ul class="mt-1 text-xs text-foreground list-disc pl-4">
                   ${evidence.genetic.slice(0, 2).map((e: string) => `<li>${e}</li>`).join('')}
                 </ul>
               </div>
@@ -216,21 +216,21 @@ export function UrheimatHypothesisLayer({
 
             ${props.keyProponents && props.keyProponents.length > 0 ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs font-medium">Key Proponents:</span>
-                <span class="text-xs text-gray-700 ml-1">${props.keyProponents.join(', ')}</span>
+                <span class="text-muted-foreground text-xs font-medium">Key Proponents:</span>
+                <span class="text-xs text-foreground ml-1">${props.keyProponents.join(', ')}</span>
               </div>
             ` : ''}
 
             ${props.competingHypotheses && props.competingHypotheses.length > 0 ? `
               <div class="pt-1">
-                <span class="text-gray-600 text-xs font-medium">Competing:</span>
-                <span class="text-xs text-gray-700 ml-1">${props.competingHypotheses.join(', ')}</span>
+                <span class="text-muted-foreground text-xs font-medium">Competing:</span>
+                <span class="text-xs text-foreground ml-1">${props.competingHypotheses.join(', ')}</span>
               </div>
             ` : ''}
 
             ${props.sources && props.sources.length > 0 ? `
               <div class="pt-2 border-t">
-                <span class="text-gray-600 text-xs">${props.sources.length} source(s)</span>
+                <span class="text-muted-foreground text-xs">${props.sources.length} source(s)</span>
               </div>
             ` : ''}
           </div>

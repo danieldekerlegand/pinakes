@@ -82,9 +82,9 @@ interface LivingDatasetStatus {
 }
 
 const STALENESS_TONE: Record<Staleness, string> = {
-  fresh: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  aging: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  stale: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  fresh: "bg-emerald-500/15 text-emerald-700",
+  aging: "bg-amber-500/15 text-amber-700",
+  stale: "bg-rose-500/15 text-rose-700",
   undated: "bg-muted text-muted-foreground",
 };
 
@@ -158,7 +158,7 @@ export default function LivingDatasetPage() {
     <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="living-dataset-page">
       <header className="space-y-2">
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Database className="h-6 w-6 text-sky-500" /> Living Dataset
+          <Database className="h-6 w-6 text-primary" /> Living Dataset
         </h1>
         <p className="text-muted-foreground">
           How old each file's sources are, how its rows are licensed, and the latest citable
@@ -173,7 +173,7 @@ export default function LivingDatasetPage() {
       )}
       {isError && (
         <Card className="border-rose-500/40">
-          <CardContent className="py-4 text-sm text-rose-700 dark:text-rose-300">
+          <CardContent className="py-4 text-sm text-rose-700">
             Failed to load living-dataset status.
           </CardContent>
         </Card>
@@ -205,7 +205,7 @@ export default function LivingDatasetPage() {
                 label="DOI"
                 value={
                   data.currentRelease.doiUrl ? (
-                    <a className="text-sky-600 underline dark:text-sky-400" href={data.currentRelease.doiUrl} target="_blank" rel="noreferrer">
+                    <a className="text-primary underline" href={data.currentRelease.doiUrl} target="_blank" rel="noreferrer">
                       {data.currentRelease.doi}
                     </a>
                   ) : (
@@ -225,8 +225,8 @@ export default function LivingDatasetPage() {
                 <Badge
                   className={
                     data.releaseCadence.dueNow
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-amber-500/15 text-amber-700"
+                      : "bg-emerald-500/15 text-emerald-700"
                   }
                 >
                   {data.releaseCadence.dueNow
@@ -241,7 +241,7 @@ export default function LivingDatasetPage() {
           <Card data-testid="ingestion-card">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
-                <RefreshCw className="h-5 w-5 text-sky-500" /> Discovery Ingestion
+                <RefreshCw className="h-5 w-5 text-primary" /> Discovery Ingestion
               </CardTitle>
               <Button
                 size="sm"
@@ -281,8 +281,8 @@ export default function LivingDatasetPage() {
                         <Badge
                           className={
                             e.dueNow
-                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                              : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                              ? "bg-amber-500/15 text-amber-700"
+                              : "bg-emerald-500/15 text-emerald-700"
                           }
                         >
                           {e.dueNow ? "Due" : "Fresh"}

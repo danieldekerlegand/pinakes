@@ -44,34 +44,6 @@ describe("DetailDrawer width configuration", () => {
   });
 });
 
-describe("DetailDrawer gradient configuration", () => {
-  // Test that gradient string formatting works as expected
-  function buildHeaderClasses(gradient?: string): string {
-    const base = "px-6 py-4 border-b flex-shrink-0";
-    if (gradient) {
-      return `${base} bg-gradient-to-r ${gradient}`;
-    }
-    return `${base} border-gray-200 dark:border-gray-700`;
-  }
-
-  it("applies gradient classes when gradient is provided", () => {
-    const classes = buildHeaderClasses("from-amber-50 to-orange-50");
-    expect(classes).toContain("bg-gradient-to-r");
-    expect(classes).toContain("from-amber-50 to-orange-50");
-  });
-
-  it("applies default border when no gradient", () => {
-    const classes = buildHeaderClasses();
-    expect(classes).toContain("border-gray-200");
-    expect(classes).not.toContain("bg-gradient-to-r");
-  });
-
-  it("always includes flex-shrink-0 for fixed header", () => {
-    expect(buildHeaderClasses()).toContain("flex-shrink-0");
-    expect(buildHeaderClasses("from-purple-50 to-pink-50")).toContain("flex-shrink-0");
-  });
-});
-
 describe("DetailDrawer component API", () => {
   // Validate the expected props interface structure
   interface DetailDrawerProps {
@@ -102,7 +74,6 @@ describe("DetailDrawer component API", () => {
     title: unknown;
     subtitle?: unknown;
     onClose?: () => void;
-    gradient?: string;
     children?: unknown;
     className?: string;
   }
@@ -112,13 +83,5 @@ describe("DetailDrawer component API", () => {
       title: "Test",
     };
     expect(props.onClose).toBeUndefined();
-  });
-
-  it("header supports gradient theming", () => {
-    const props: DetailDrawerHeaderProps = {
-      title: "Art Traditions",
-      gradient: "from-purple-50 to-pink-50",
-    };
-    expect(props.gradient).toBe("from-purple-50 to-pink-50");
   });
 });

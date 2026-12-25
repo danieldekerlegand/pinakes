@@ -167,7 +167,7 @@ export function NetworkGraph({
       .data(simLinks)
       .join('line')
       .attr('class', 'network-link')
-      .attr('stroke', (d) => linkColorFn ? linkColorFn(d as NetworkGraphLink) : '#cbd5e1')
+      .attr('stroke', (d) => linkColorFn ? linkColorFn(d as NetworkGraphLink) : 'var(--border)')
       .attr('stroke-width', (d: any) => Math.max(1, Math.sqrt(d.value || d.weight || 1)))
       .attr('stroke-opacity', 0.6);
 
@@ -206,7 +206,7 @@ export function NetworkGraph({
         .attr('class', 'network-label')
         .attr('text-anchor', 'middle')
         .attr('font-size', '10px')
-        .attr('fill', '#374151')
+        .attr('fill', 'var(--foreground)')
         .attr('pointer-events', 'none')
         .text((d) => {
           const lbl = getNodeLabel(d);
@@ -259,22 +259,22 @@ export function NetworkGraph({
   }, [nodes, resolvedLinks, width, height, getNodeColor, getNodeRadius, onNodeClick, formatTooltip, linkDistance, chargeStrength, showLabels, hideTooltip, linkColorFn, selectedNodeId, getDefaultTooltip]);
 
   return (
-    <div ref={containerRef} className={`w-full h-full relative bg-gray-50 rounded-lg min-h-[300px] ${className}`}>
+    <div ref={containerRef} className={`w-full h-full relative bg-surface-variant rounded-lg min-h-[300px] ${className}`}>
       <svg ref={svgRef} width={width} height={height} className="w-full h-full" data-testid="network-graph-svg" />
       {tooltip.visible && (
         <div
-          className="fixed z-50 pointer-events-none rounded-lg border bg-white px-3 py-2 text-sm shadow-md whitespace-pre-line"
+          className="fixed z-50 pointer-events-none rounded-lg border bg-card px-3 py-2 text-sm shadow-md whitespace-pre-line"
           style={{ left: tooltip.x + 12, top: tooltip.y }}
         >
           {tooltip.content}
         </div>
       )}
       {nodes.length === 0 && (
-        <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
           No data to display
         </div>
       )}
-      <div className="absolute bottom-4 left-4 text-xs text-gray-500 bg-white px-2 py-1 rounded border">
+      <div className="absolute bottom-4 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
         Drag nodes · Scroll to zoom · Drag background to pan
       </div>
     </div>

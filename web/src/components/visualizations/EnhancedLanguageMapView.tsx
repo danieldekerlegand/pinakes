@@ -115,6 +115,8 @@ import type { MapFeatureType } from '../../lib/visualization/map-accessibility';
 import type { NavigableFeature } from '../../lib/visualization/map-feature-traversal';
 import { TerritorialShadingProvider } from './map-layers/TerritorialShadingProvider';
 import type { TerritorialFillType } from '../../lib/visualization/territorial-shading';
+import { LandBackdrop } from './map-layers/LandBackdrop';
+import { pointsIn, useLanguagePoints } from './hooks/useLanguagePoints';
 import { ALL_COMPARISON_LAYERS, COMPARISON_LAYER_LABELS, formatYear, isComparisonLayer, useSplitScreen, type ComparisonLayerType } from './hooks/useSplitScreen';
 import { useMapBookmarks } from './hooks/useMapBookmarks';
 import type { MapViewState } from './hooks/useMapBookmarks';
@@ -140,6 +142,11 @@ import type {
   MaterialCultureDistribution,
 } from '../../lib/visualization/geospatial-types';
 import 'leaflet/dist/leaflet.css';
+import { Popup } from 'leaflet';
+
+// Popups stay clear of the bars of controls above and below, which lie over them, and
+// low enough that making room for one does not push what it describes out of view.
+Popup.mergeOptions({ maxHeight: 300, autoPanPaddingTopLeft: [60, 120], autoPanPaddingBottomRight: [16, 120] });
 
 /**
  * Extract a representative [lng, lat] point from any GeoJSON geometry, used to
@@ -322,7 +329,7 @@ export function EnhancedLanguageMapView({
   // Accessibility: high-contrast mode, screen reader, keyboard help
   const a11y = useMapAccessibility();
 
-  // Split-screen comparison
+  // Split-screen comparison: the Layers panel has a layer on when either side shows it
   const comparable = useMemo(() => ALL_COMPARISON_LAYERS.filter(isLayerOn), [isLayerOn]);
   const splitScreen = useSplitScreen(currentYear, timeState.minYear, timeState.maxYear, comparable);
   const comparison = splitScreen.state.isActive ? splitScreen.state : null;
@@ -335,6 +342,21 @@ export function EnhancedLanguageMapView({
     },
     [comparison, isLayerOn],
   );
+  const { matchLayers } = splitScreen;
+  const comparing = comparison !== null;
+  useEffect(() => {
+    if (comparing) matchLayers(comparable);
+  }, [comparing, comparable, matchLayers]);
+  const toggleComparison = useCallback(() => {
+    if (!comparing && comparable.length === 0) setLayerVisibility('civilizations', true);
+    splitScreen.toggle();
+  }, [comparing, comparable, setLayerVisibility, splitScreen.toggle]);
+  const toggleSide = (side: 'left' | 'right', id: ComparisonLayerType) => {
+    const { leftLayers, rightLayers, toggleLeftLayer, toggleRightLayer } = { ...splitScreen.state, ...splitScreen };
+    const [mine, other] = side === 'left' ? [leftLayers, rightLayers] : [rightLayers, leftLayers];
+    (side === 'left' ? toggleLeftLayer : toggleRightLayer)(id);
+    setLayerVisibility(id, !mine.has(id) || other.has(id));
+  };
   const isLayerNeeded = (id: ComparisonLayerType) =>
     isLayerVisible(id) || Boolean(comparison?.leftLayers.has(id) || comparison?.rightLayers.has(id));
 
@@ -534,8 +556,9 @@ export function EnhancedLanguageMapView({
     queryKey: ['/api/map/language-range-polygons', viewportKey],
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
-    enabled: isLayerNeeded('language-range-polygons'),
+    enabled: isLayerNeeded('language-range-polygons') || isLayerNeeded('language-points'),
   });
+  const languagePlaces = useLanguagePoints(isLayerNeeded('language-points'), languageRangePolygonsData?.features);
 
   // Fetch archaeological sites data
   const { data: archaeologicalSitesData, isLoading: loadingSites, isError: failedSites, refetch: retrySites } = useQuery<ArchaeologicalSiteCollection>({
@@ -913,7 +936,7 @@ export function EnhancedLanguageMapView({
 
   // Build feature lookup collections for the info panel
   const featureLookupCollections = useMemo<FeatureLookupCollections>(() => ({
-    languageRanges: [...allLanguageRangePolygons, ...allLanguageRanges],
+    languageRanges: [...allLanguageRangePolygons, ...allLanguageRanges, ...languagePlaces.points],
     archaeologicalSites: allArchaeologicalSites,
     archaeologicalCultures: allArchaeologicalCultures,
     civilizations: allCivilizations,
@@ -976,6 +999,11 @@ export function EnhancedLanguageMapView({
     const culled = perf.cullFeatures(byTime);
     return perf.simplifyPolygons(culled);
   }, [allLanguageRangePolygons, displayYear, perf.cullFeatures, perf.simplifyPolygons]);
+
+  const filteredLanguagePoints = useMemo(
+    () => (isLayerVisible('language-points') ? perf.cullFeatures(pointsIn(languagePlaces.points, displayYear)) : []),
+    [isLayerVisible, languagePlaces.points, displayYear, perf.cullFeatures],
+  );
 
   const filteredArchaeologicalSites = useMemo(() => {
     const byTime = filterGeoJSONByTime(allArchaeologicalSites, displayYear);
@@ -1077,7 +1105,7 @@ export function EnhancedLanguageMapView({
           id: `lr-${f.id ?? f.properties.languageId}`,
           layerId: 'language-ranges',
           color: getFamilyColor(f.properties.familyId),
-          feature: f,
+          feature: f as TerritoryFeature['feature'],
         });
       }
     }
@@ -1159,6 +1187,7 @@ export function EnhancedLanguageMapView({
     const ranges = [
       ...(isLayerVisible('language-range-polygons') ? filteredLanguageRangePolygons : []),
       ...(isLayerVisible('language-ranges') ? filteredLanguageRanges : []),
+      ...filteredLanguagePoints,
     ];
     pushGeo(ranges, 'language-range',
       (f) => f.properties?.languageId || f.id,
@@ -1178,6 +1207,7 @@ export function EnhancedLanguageMapView({
     isLayerVisible,
     filteredLanguageRangePolygons,
     filteredLanguageRanges,
+    filteredLanguagePoints,
     filteredArchaeologicalSites,
     filteredCivilizations,
   ]);
@@ -1247,6 +1277,7 @@ export function EnhancedLanguageMapView({
   const layerQueries = ([
     ['language-ranges', loadingRanges, failedRanges, retryRanges],
     ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons],
+    ['language-points', languagePlaces.loading || loadingRangePolygons, languagePlaces.failed, languagePlaces.retry],
     ['archaeological-sites', loadingSites, failedSites, retrySites],
     ['archaeological-cultures', loadingCultures, failedCultures, retryCultures],
     ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations],
@@ -1281,7 +1312,8 @@ export function EnhancedLanguageMapView({
       'language-ranges': allLanguageRanges,
       'language-range-polygons': allLanguageRangePolygons,
     };
-    if ([...layers].some((id) => filterGeoJSONByTime<CivilizationFeature | LanguageRangeFeature>(recorded[id], year).length > 0)) return null;
+    if (layers.has('language-points') && pointsIn(languagePlaces.points, year).length > 0) return null;
+    if ([...layers].some((id) => id !== 'language-points' && filterGeoJSONByTime<CivilizationFeature | LanguageRangeFeature>(recorded[id], year).length > 0)) return null;
     return `No ${[...layers].map((id) => COMPARISON_LAYER_LABELS[id].toLowerCase()).join(' or ')} recorded for ${formatYear(year)}.`;
   };
   // A refetch after a pan or zoom counts too: the new area is blank until it lands.
@@ -1309,7 +1341,7 @@ export function EnhancedLanguageMapView({
   return (
     <div
       ref={mapContainerRef}
-      className={`isolate w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-white' : ''} ${a11y.highContrast ? 'map-high-contrast' : ''}`}
+      className={`isolate w-full h-full relative overflow-hidden ${isFullscreen ? 'bg-card' : ''} ${a11y.highContrast ? 'map-high-contrast' : ''}`}
       role="application"
       aria-label="Interactive historical map"
       aria-roledescription="map"
@@ -1341,6 +1373,7 @@ export function EnhancedLanguageMapView({
           onZoomChange={perf.setZoom}
         />
 
+        <LandBackdrop />
         <TileLayer
           key={baseMap.id}
           attribution={baseMap.attribution}
@@ -1382,6 +1415,16 @@ export function EnhancedLanguageMapView({
             onFeatureClick={(id) => handleFeatureClick(id, 'language-range')}
             selectedFeatureId={selectedIn('language-range')}
             fillType={territorialFillType}
+          />
+        )}
+
+        {filteredLanguagePoints.length > 0 && (
+          <LanguageRangeLayer
+            published
+            features={filteredLanguagePoints}
+            opacity={getLayerConfig('language-points')?.opacity || 0.9}
+            onFeatureClick={(id) => handleFeatureClick(id, 'language-range')}
+            selectedFeatureId={selectedIn('language-range')}
           />
         )}
 
@@ -1684,6 +1727,7 @@ export function EnhancedLanguageMapView({
             civilizations={allCivilizations}
             languageRanges={allLanguageRanges}
             languageRangePolygons={allLanguageRangePolygons}
+            languagePoints={languagePlaces.points}
             prepare={prepareTerritories}
             opacityOf={(layer) => getLayerConfig(layer)?.opacity || 0.5}
             onFeatureClick={handleFeatureClick}
@@ -1730,7 +1774,7 @@ export function EnhancedLanguageMapView({
           currentViewState={currentViewState}
         />
 
-        <SplitScreenToggle isActive={splitScreen.state.isActive} onToggle={splitScreen.toggle} />
+        <SplitScreenToggle isActive={splitScreen.state.isActive} onToggle={toggleComparison} />
 
         {/* Image Georeferencing Panel */}
         <ImageGeoreferencePanel
@@ -1761,13 +1805,13 @@ export function EnhancedLanguageMapView({
 
         {/* Territorial Fill Type Selector */}
         {(isLayerVisible('civilizations') || isLayerVisible('archaeological-cultures') || isLayerVisible('language-ranges')) && (
-          <div className="bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
-            <span className="font-medium text-gray-700 mr-1">Fill:</span>
+          <div className="bg-card rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-foreground mr-1">Fill:</span>
             {(['solid', 'gradient', 'hatched', 'striped'] as const).map((ft) => (
               <button
                 key={ft}
                 onClick={() => setTerritorialFillType(ft)}
-                className={`px-2 py-1 rounded capitalize ${territorialFillType === ft ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-2 py-1 rounded capitalize ${territorialFillType === ft ? 'bg-blue-100 text-blue-700 font-medium' : 'text-muted-foreground hover:bg-accent'}`}
               >
                 {ft}
               </button>
@@ -1777,23 +1821,23 @@ export function EnhancedLanguageMapView({
 
         {/* Genetic-Linguistic Haplogroup Type Toggle */}
         {isLayerVisible('genetic-linguistic-correlation') && (
-          <div className="bg-white rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
-            <span className="font-medium text-gray-700 mr-1">Filter:</span>
+          <div className="bg-card rounded-lg shadow-lg border p-2 flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-foreground mr-1">Filter:</span>
             <button
               onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === null ? null : null)}
-              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === null ? 'bg-blue-100 text-blue-700 font-medium' : 'text-muted-foreground hover:bg-accent'}`}
             >
               All
             </button>
             <button
               onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === 'Y-chromosome' ? null : 'Y-chromosome')}
-              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'Y-chromosome' ? 'bg-green-100 text-green-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'Y-chromosome' ? 'bg-green-100 text-green-700 font-medium' : 'text-muted-foreground hover:bg-accent'}`}
             >
               Y-DNA
             </button>
             <button
               onClick={() => setGlcHaplogroupTypeFilter(glcHaplogroupTypeFilter === 'mtDNA' ? null : 'mtDNA')}
-              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'mtDNA' ? 'bg-purple-100 text-purple-700 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+              className={`px-2 py-1 rounded ${glcHaplogroupTypeFilter === 'mtDNA' ? 'bg-purple-100 text-purple-700 font-medium' : 'text-muted-foreground hover:bg-accent'}`}
             >
               mtDNA
             </button>
@@ -1803,7 +1847,7 @@ export function EnhancedLanguageMapView({
         {/* Feature-navigation focus indicator (visible + SR status) */}
         {featureNav.navActive && (
           <div
-            className="bg-blue-600 text-white text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none"
+            className="bg-primary text-primary-foreground text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none"
             role="status"
           >
             <span className="font-medium">Feature nav</span>
@@ -1865,8 +1909,8 @@ export function EnhancedLanguageMapView({
           onSwapYears={splitScreen.swapYears}
           leftLayers={splitScreen.state.leftLayers}
           rightLayers={splitScreen.state.rightLayers}
-          onToggleLeftLayer={splitScreen.toggleLeftLayer}
-          onToggleRightLayer={splitScreen.toggleRightLayer}
+          onToggleLeftLayer={(id) => toggleSide('left', id)}
+          onToggleRightLayer={(id) => toggleSide('right', id)}
         />
 
         {/* Timeline Events Sidebar */}
@@ -1885,7 +1929,7 @@ export function EnhancedLanguageMapView({
         {isLoadingAnyLayer && (
           <div
             role="status"
-            className="flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+            className="flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm text-foreground shadow-lg"
           >
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Loading map data...
@@ -1964,7 +2008,7 @@ export function EnhancedLanguageMapView({
           variant="outline"
           size="sm"
           onClick={() => setShowStoryMode((prev) => !prev)}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
           title="Historical Tours"
         >
           <BookOpen className="h-4 w-4" />
@@ -1976,7 +2020,7 @@ export function EnhancedLanguageMapView({
           size="sm"
           onClick={exportMapImage}
           disabled={isExportingImage}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
           title="Export map as PNG image"
           aria-label="Export map as PNG image"
         >
@@ -1988,7 +2032,7 @@ export function EnhancedLanguageMapView({
           variant="outline"
           size="sm"
           onClick={a11y.toggleHighContrast}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
           title={a11y.highContrast ? 'Disable high-contrast mode (H)' : 'Enable high-contrast mode (H)'}
           aria-pressed={a11y.highContrast}
           aria-label="Toggle high-contrast mode"
@@ -2001,7 +2045,7 @@ export function EnhancedLanguageMapView({
           variant="outline"
           size="sm"
           onClick={a11y.toggleKeyboardHelp}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
           title="Keyboard shortcuts (?)"
           aria-label="Show keyboard shortcuts"
         >
@@ -2013,7 +2057,7 @@ export function EnhancedLanguageMapView({
           variant="outline"
           size="sm"
           onClick={toggleFullscreen}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
           title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         >
@@ -2026,7 +2070,7 @@ export function EnhancedLanguageMapView({
       {/* Keyboard Shortcuts Help Dialog */}
       {a11y.showKeyboardHelp && (
         <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[1002] bg-white rounded-lg shadow-xl border p-6 max-w-sm w-full"
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[1002] bg-card rounded-lg shadow-xl border p-6 max-w-sm w-full"
           role="dialog"
           aria-label="Keyboard shortcuts"
           aria-modal="true"
@@ -2035,8 +2079,8 @@ export function EnhancedLanguageMapView({
           <ul className="space-y-1.5 text-sm">
             {a11y.keyboardShortcuts.map((s) => (
               <li key={s.key} className="flex justify-between">
-                <span className="text-gray-600">{s.description}</span>
-                <kbd className="ml-2 px-1.5 py-0.5 bg-gray-100 border rounded text-xs font-mono">{s.key}</kbd>
+                <span className="text-muted-foreground">{s.description}</span>
+                <kbd className="ml-2 px-1.5 py-0.5 bg-muted border rounded text-xs font-mono">{s.key}</kbd>
               </li>
             ))}
           </ul>
@@ -2044,8 +2088,8 @@ export function EnhancedLanguageMapView({
           <ul className="space-y-1.5 text-sm">
             {MAP_FEATURE_NAV_SHORTCUTS.map((s) => (
               <li key={s.key} className="flex justify-between">
-                <span className="text-gray-600">{s.description}</span>
-                <kbd className="ml-2 px-1.5 py-0.5 bg-gray-100 border rounded text-xs font-mono">{s.key}</kbd>
+                <span className="text-muted-foreground">{s.description}</span>
+                <kbd className="ml-2 px-1.5 py-0.5 bg-muted border rounded text-xs font-mono">{s.key}</kbd>
               </li>
             ))}
           </ul>

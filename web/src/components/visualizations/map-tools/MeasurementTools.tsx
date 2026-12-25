@@ -162,7 +162,7 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
             key={mode}
             variant="outline"
             size="sm"
-            className="bg-white shadow-md"
+            className="bg-card shadow-md"
             onClick={() => handleModeToggle(mode)}
             title={label}
           >
@@ -174,7 +174,7 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
   }
 
   return (
-    <Card className="absolute bottom-4 left-4 z-[1000] w-72 p-3 bg-white/95 backdrop-blur shadow-lg">
+    <Card className="absolute bottom-4 left-4 z-[1000] w-72 p-3 bg-card/95 backdrop-blur shadow-lg">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex gap-1">
@@ -238,12 +238,12 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
 
       {/* Results */}
       {state.mode === 'distance' && state.distanceResult && (
-        <div className="bg-blue-50 rounded p-2 mb-2">
-          <div className="text-sm font-semibold text-blue-900">
+        <div className="bg-primary/10 rounded p-2 mb-2">
+          <div className="text-sm font-semibold text-primary">
             Total: {formatDistance(state.distanceResult.totalDistance, state.unit)}
           </div>
           {state.distanceResult.segments.length > 1 && (
-            <div className="text-xs text-blue-700 mt-1">
+            <div className="text-xs text-primary mt-1">
               {state.distanceResult.segments.length} segments
             </div>
           )}

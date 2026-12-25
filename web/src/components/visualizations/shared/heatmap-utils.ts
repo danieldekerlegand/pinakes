@@ -16,7 +16,7 @@ export function makeColorScale(
     for (let i = sorted.length - 1; i >= 0; i--) {
       if (value >= sorted[i].at) return sorted[i].color;
     }
-    return sorted[0]?.color ?? "bg-gray-100";
+    return sorted[0]?.color ?? "bg-muted";
   };
 }
 

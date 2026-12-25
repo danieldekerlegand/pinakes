@@ -346,9 +346,9 @@ export default function ImmersivePage() {
               variant="outline"
               className={
                 support.hasImmersiveVr
-                  ? "border-violet-400 text-violet-700 dark:text-violet-300"
+                  ? "border-violet-400 text-violet-700"
                   : support.canRender3d
-                    ? "border-blue-400 text-blue-700 dark:text-blue-300"
+                    ? "border-primary text-primary"
                     : "border-muted-foreground/40 text-muted-foreground"
               }
             >
@@ -405,7 +405,7 @@ export default function ImmersivePage() {
           )}
 
           {support?.hasImmersiveVr && (
-            <Badge variant="outline" className="gap-1 border-violet-400 text-violet-700 dark:text-violet-300">
+            <Badge variant="outline" className="gap-1 border-violet-400 text-violet-700">
               <Headset className="h-3.5 w-3.5" /> Headset ready
             </Badge>
           )}
@@ -426,7 +426,7 @@ export default function ImmersivePage() {
       {/* Scene */}
       <Card>
         <CardContent className="p-0">
-          <div className="relative h-[520px] w-full overflow-hidden rounded-md bg-slate-900">
+          <div className="relative h-[520px] w-full overflow-hidden rounded-md bg-[#0b1220]">
             <DeckGL
               views={deckView}
               viewState={mode === "globe" && playing ? (viewState as never) : undefined}

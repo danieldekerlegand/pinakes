@@ -83,7 +83,7 @@ const WORD_ORDER_COLORS: Record<string, string> = {
   V2: "bg-yellow-100 text-yellow-800",
   "V2/SVO": "bg-yellow-100 text-yellow-800",
   "V2/SOV": "bg-yellow-100 text-yellow-800",
-  free: "bg-gray-100 text-gray-800",
+  free: "bg-muted text-foreground",
 };
 
 const MORPHOLOGY_COLORS: Record<string, string> = {
@@ -97,7 +97,7 @@ const ERGATIVITY_COLORS: Record<string, string> = {
   "nominative-accusative": "bg-sky-100 text-sky-800",
   "ergative-absolutive": "bg-fuchsia-100 text-fuchsia-800",
   "split-ergative": "bg-violet-100 text-violet-800",
-  none: "bg-gray-100 text-gray-600",
+  none: "bg-muted text-muted-foreground",
 };
 
 // Feature display names
@@ -139,9 +139,9 @@ function getFeatureValue(gf: GrammarFeatures, feature: string): string {
 }
 
 function getCellColor(feature: string, value: string): string {
-  if (feature === "wordOrder") return WORD_ORDER_COLORS[value] || "bg-gray-50 text-gray-700";
-  if (feature === "morphologicalType") return MORPHOLOGY_COLORS[value] || "bg-gray-50 text-gray-700";
-  if (feature === "ergativity") return ERGATIVITY_COLORS[value] || "bg-gray-50 text-gray-700";
+  if (feature === "wordOrder") return WORD_ORDER_COLORS[value] || "bg-surface-variant text-foreground";
+  if (feature === "morphologicalType") return MORPHOLOGY_COLORS[value] || "bg-surface-variant text-foreground";
+  if (feature === "ergativity") return ERGATIVITY_COLORS[value] || "bg-surface-variant text-foreground";
   return "";
 }
 
@@ -269,13 +269,13 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
   if (!isOpen && !embedded) return null;
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed inset-y-0 right-0 w-full max-w-6xl bg-white shadow-xl z-50 flex flex-col"}>
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed inset-y-0 right-0 w-full max-w-6xl bg-card shadow-xl z-50 flex flex-col"}>
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b bg-blue-600 text-white">
+      <div className="flex items-center justify-between px-6 py-4 border-b">
         <div className="flex items-center space-x-3">
           <BookOpen className="h-5 w-5" />
           <h2 className="text-lg font-medium">Grammar Comparison Matrix</h2>
-          <Badge variant="secondary" className="bg-blue-500 text-white">
+          <Badge variant="secondary">
             {grammarData.length} languages
           </Badge>
         </div>
@@ -283,7 +283,6 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
           <Button
             variant="ghost"
             size="sm"
-            className="text-white hover:bg-blue-700"
             onClick={onClose}
           >
             <X className="h-5 w-5" />
@@ -292,7 +291,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
       </div>
 
         {/* Controls */}
-        <div className="px-6 py-3 border-b bg-gray-50 space-y-3">
+        <div className="px-6 py-3 border-b bg-surface-variant space-y-3">
           <div className="flex items-center gap-4 flex-wrap">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px]">
@@ -303,7 +302,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
               />
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             </div>
 
             {/* Category filter */}
@@ -322,7 +321,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
 
           {/* Similarity comparison */}
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-sm font-medium text-gray-700">Similarity:</span>
+            <span className="text-sm font-medium text-foreground">Similarity:</span>
             <Select value={compareA || ""} onValueChange={(v) => setCompareA(v || null)}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Language A" />
@@ -335,7 +334,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-gray-400">vs</span>
+            <span className="text-muted-foreground">vs</span>
             <Select value={compareB || ""} onValueChange={(v) => setCompareB(v || null)}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Language B" />
@@ -368,15 +367,15 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
         <ScrollArea className="flex-1">
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
-              <thead className="sticky top-0 z-10 bg-white">
+              <thead className="sticky top-0 z-10 bg-card">
                 <tr>
-                  <th className="text-left px-3 py-2 border-b border-r font-medium text-gray-700 sticky left-0 bg-white z-20 min-w-[150px]">
+                  <th className="text-left px-3 py-2 border-b border-r font-medium text-foreground sticky left-0 bg-card z-20 min-w-[150px]">
                     Language
                   </th>
                   {activeFeatures.map(f => (
                     <th
                       key={f}
-                      className="text-left px-3 py-2 border-b font-medium text-gray-700 cursor-pointer hover:bg-gray-100 min-w-[120px] select-none"
+                      className="text-left px-3 py-2 border-b font-medium text-foreground cursor-pointer hover:bg-accent min-w-[120px] select-none"
                       onClick={() => handleSort(f)}
                     >
                       <div className="flex items-center gap-1">
@@ -384,7 +383,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
                         {sortFeature === f ? (
                           sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
                         ) : (
-                          <ArrowUpDown className="h-3 w-3 text-gray-300" />
+                          <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                         )}
                       </div>
                     </th>
@@ -398,12 +397,12 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
                   return (
                     <tr
                       key={gf.id}
-                      className={`border-b hover:bg-gray-50 ${isCompared ? "bg-blue-50" : ""}`}
+                      className={`border-b hover:bg-accent ${isCompared ? "bg-primary/10" : ""}`}
                     >
-                      <td className="px-3 py-2 border-r font-medium text-gray-900 sticky left-0 bg-white z-10">
+                      <td className="px-3 py-2 border-r font-medium text-foreground sticky left-0 bg-card z-10">
                         <div className="flex items-center gap-1">
                           <span>{langName}</span>
-                          <span className="text-xs text-gray-400">({gf.languageId})</span>
+                          <span className="text-xs text-muted-foreground">({gf.languageId})</span>
                         </div>
                       </td>
                       {activeFeatures.map(f => {
@@ -419,7 +418,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
                                   {value}
                                 </span>
                               ) : (
-                                <span className="text-gray-700 text-xs">{value}</span>
+                                <span className="text-foreground text-xs">{value}</span>
                               )}
                               {rare && (
                                 <span className="inline-block w-2 h-2 rounded-full bg-amber-400" title="Rare feature (< 5% of languages)" />
@@ -433,7 +432,7 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
                 })}
                 {sortedData.length === 0 && (
                   <tr>
-                    <td colSpan={activeFeatures.length + 1} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={activeFeatures.length + 1} className="px-6 py-12 text-center text-muted-foreground">
                       {grammarData.length === 0 ? "Loading grammar data..." : "No languages match your search."}
                     </td>
                   </tr>
@@ -448,18 +447,18 @@ export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanel
         </ScrollArea>
 
         {/* Legend */}
-        <div className="px-6 py-3 border-t bg-gray-50">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+        <div className="px-6 py-3 border-t bg-surface-variant">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             <span className="font-medium">Word Order:</span>
             {Object.entries(WORD_ORDER_COLORS).slice(0, 6).map(([k, cls]) => (
               <span key={k} className={`px-2 py-0.5 rounded ${cls}`}>{k}</span>
             ))}
-            <span className="mx-2 text-gray-300">|</span>
+            <span className="mx-2 text-muted-foreground">|</span>
             <span className="font-medium">Morphology:</span>
             {Object.entries(MORPHOLOGY_COLORS).map(([k, cls]) => (
               <span key={k} className={`px-2 py-0.5 rounded ${cls}`}>{k}</span>
             ))}
-            <span className="mx-2 text-gray-300">|</span>
+            <span className="mx-2 text-muted-foreground">|</span>
             <span className="inline-flex items-center gap-1">
               <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
               Rare feature (&lt;5%)

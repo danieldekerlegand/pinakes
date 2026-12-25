@@ -3,13 +3,13 @@
 .viz {
   --viz-surface: var(--card);
   --viz-ink: var(--foreground);
-  --viz-ink-2: #5c6370;
-  --viz-link: #1757ac;
-  --viz-grid: #e4e7ec;
+  --viz-ink-2: var(--muted-foreground);
+  --viz-link: var(--primary);
+  --viz-grid: var(--border);
   --viz-neutral: #a3a9b4;
-  --viz-sea: #f1f5f9;
-  --viz-land: #dde2e8;
-  --viz-coast: #b9c1cc;
+  --viz-sea: var(--surface-variant);
+  --viz-land: #e2dccf;
+  --viz-coast: #bdb5a5;
   --viz-1: #257de0;
   --viz-2: #f47230;
   --viz-3: #00b894;
@@ -35,13 +35,9 @@
 }
 
 .dark .viz {
-  --viz-ink-2: #a4abb8;
-  --viz-link: #84b9f3;
-  --viz-grid: #2a3242;
   --viz-neutral: #6b7382;
-  --viz-sea: #131a26;
-  --viz-land: #2b3445;
-  --viz-coast: #465166;
+  --viz-land: #2c353e;
+  --viz-coast: #4a5661;
   --viz-1: #338ced;
   --viz-2: #e76624;
   --viz-3: #00a888;

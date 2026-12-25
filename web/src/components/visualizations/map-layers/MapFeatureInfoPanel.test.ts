@@ -45,37 +45,3 @@ describe('MapFeatureData type discrimination', () => {
     });
   }
 });
-
-describe('Feature detail panel gradient mapping', () => {
-  // Verify the gradient colors are valid Tailwind gradient class patterns
-  const gradients = [
-    'from-blue-50 to-indigo-50',
-    'from-amber-50 to-orange-50',
-    'from-orange-50 to-red-50',
-    'from-purple-50 to-violet-50',
-    'from-green-50 to-emerald-50',
-    'from-orange-50 to-yellow-50',
-    'from-pink-50 to-rose-50',
-    'from-teal-50 to-cyan-50',
-    'from-indigo-50 to-blue-50',
-    'from-red-50 to-rose-50',
-    'from-yellow-50 to-amber-50',
-    'from-emerald-50 to-green-50',
-    'from-lime-50 to-green-50',
-    'from-sky-50 to-blue-50',
-    'from-stone-50 to-gray-50',
-    'from-green-50 to-lime-50',
-    'from-red-50 to-orange-50',
-    'from-violet-50 to-purple-50',
-  ];
-
-  it('each gradient follows the from-X to-Y pattern', () => {
-    for (const g of gradients) {
-      expect(g).toMatch(/^from-\w+-\d+ to-\w+-\d+$/);
-    }
-  });
-
-  it('has 18 gradients matching the number of feature types', () => {
-    expect(gradients).toHaveLength(18);
-  });
-});

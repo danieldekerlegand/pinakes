@@ -45,7 +45,14 @@ export function useMapPerformance() {
     cullFeatures: useCallback(
       <T extends Feature>(features: T[]): T[] => {
         if (!viewport) return features;
-        return cullToViewport(features, viewport);
+        // Half a screen more on every side, so a shape is there before a drag reaches it
+        const [w, h] = [(viewport.east - viewport.west) / 2, (viewport.north - viewport.south) / 2];
+        return cullToViewport(features, {
+          west: viewport.west - w,
+          east: viewport.east + w,
+          south: viewport.south - h,
+          north: viewport.north + h,
+        });
       },
       [viewport]
     ),

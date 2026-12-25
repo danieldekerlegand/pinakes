@@ -67,19 +67,19 @@ type ArchaeologySource = {
 
 function StatusBadge({ status }: { status: string }) {
   const variants: Record<string, { className: string; label: string }> = {
-    running: { className: "bg-blue-500 text-white", label: "Running" },
-    completed: { className: "bg-green-500 text-white", label: "Completed" },
-    failed: { className: "bg-red-500 text-white", label: "Failed" },
-    pending: { className: "bg-yellow-500 text-white", label: "Pending" },
+    running: { className: "bg-blue-700 text-white", label: "Running" },
+    completed: { className: "bg-green-700 text-white", label: "Completed" },
+    failed: { className: "bg-red-700 text-white", label: "Failed" },
+    pending: { className: "bg-yellow-700 text-white", label: "Pending" },
   };
-  const v = variants[status] ?? { className: "bg-gray-500 text-white", label: status };
+  const v = variants[status] ?? { className: "bg-muted-foreground text-white", label: status };
   return <Badge className={v.className}>{v.label}</Badge>;
 }
 
 function StatusIcon({ status }: { status: string }) {
   switch (status) {
     case "running":
-      return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />;
+      return <Loader2 className="h-4 w-4 animate-spin text-primary" />;
     case "completed":
       return <CheckCircle className="h-4 w-4 text-green-500" />;
     case "failed":
@@ -87,7 +87,7 @@ function StatusIcon({ status }: { status: string }) {
     case "pending":
       return <Clock className="h-4 w-4 text-yellow-500" />;
     default:
-      return <Activity className="h-4 w-4 text-gray-500" />;
+      return <Activity className="h-4 w-4 text-muted-foreground" />;
   }
 }
 
@@ -217,9 +217,9 @@ export default function ScraperDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface-variant">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <header className="bg-card border-b border-border px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="sm" onClick={() => navigate("/")} data-testid="back-button">
@@ -258,7 +258,7 @@ export default function ScraperDashboard() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center text-sm text-muted-foreground">
-                <Activity className="h-4 w-4 mr-1 text-blue-500" />
+                <Activity className="h-4 w-4 mr-1 text-primary" />
                 {activeJobs.length > 0 ? "Scraping in progress" : "No active jobs"}
               </div>
             </CardContent>
@@ -313,7 +313,7 @@ export default function ScraperDashboard() {
           <Card data-testid="active-jobs-section">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
                 Active Jobs
               </CardTitle>
             </CardHeader>

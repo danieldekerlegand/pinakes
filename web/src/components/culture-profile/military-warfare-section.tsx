@@ -35,31 +35,31 @@ function formatYear(year: string | number): string {
 function getOutcomeStyle(outcome: string): string {
   const lower = outcome.toLowerCase();
   if (lower.includes("decisive") && lower.includes("victory"))
-    return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300";
-  if (lower.includes("victory")) return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300";
+    return "bg-green-100 text-green-800";
+  if (lower.includes("victory")) return "bg-primary/10 text-primary";
   if (lower.includes("stalemate") || lower.includes("inconclusive"))
-    return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300";
+    return "bg-yellow-100 text-yellow-800";
   if (lower.includes("defeat") || lower.includes("destruction"))
-    return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300";
-  return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+    return "bg-red-100 text-red-800";
+  return "bg-muted text-foreground";
 }
 
 function BattleCard({ battle, civilizationId }: { battle: Battle; civilizationId: string | null }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+    <div className="border border-border rounded-lg overflow-hidden">
       <button
         type="button"
-        className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+        className="w-full flex items-center gap-3 p-3 text-left hover:bg-accent transition-colors"
         onClick={() => setExpanded((p) => !p)}
         aria-expanded={expanded}
       >
         <Swords className="h-4 w-4 text-red-600 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+          <div className="text-sm font-medium text-foreground truncate">
             {battle.name}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+          <div className="text-xs text-muted-foreground truncate">
             {formatYear(battle.date)}
             {battle.warName && ` · ${battle.warName}`}
           </div>
@@ -72,16 +72,16 @@ function BattleCard({ battle, civilizationId }: { battle: Battle; civilizationId
           </span>
         )}
         {expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
       {expanded && (
-        <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/30 space-y-2 text-xs">
+        <div className="px-4 py-3 border-t border-border bg-surface-variant space-y-2 text-xs">
           <div>
-            <span className="font-medium text-gray-600 dark:text-gray-400">Belligerents:</span>{" "}
-            <span className="text-gray-700 dark:text-gray-300">
+            <span className="font-medium text-muted-foreground">Belligerents:</span>{" "}
+            <span className="text-foreground">
               {battle.belligerents
                 .map((b) =>
                   b.civilization_id === civilizationId ? `${b.name} (this culture)` : b.name
@@ -91,17 +91,17 @@ function BattleCard({ battle, civilizationId }: { battle: Battle; civilizationId
           </div>
           {battle.casualtiesEstimate && (
             <div>
-              <span className="font-medium text-gray-600 dark:text-gray-400">Casualties:</span>{" "}
-              <span className="text-gray-700 dark:text-gray-300">{battle.casualtiesEstimate}</span>
+              <span className="font-medium text-muted-foreground">Casualties:</span>{" "}
+              <span className="text-foreground">{battle.casualtiesEstimate}</span>
             </div>
           )}
           {battle.significance && (
-            <p className="text-gray-700 dark:text-gray-300">{battle.significance}</p>
+            <p className="text-foreground">{battle.significance}</p>
           )}
           {battle.associatedLanguageChanges && (
             <div>
-              <span className="font-medium text-gray-600 dark:text-gray-400">Linguistic impact:</span>{" "}
-              <span className="text-gray-700 dark:text-gray-300">
+              <span className="font-medium text-muted-foreground">Linguistic impact:</span>{" "}
+              <span className="text-foreground">
                 {battle.associatedLanguageChanges}
               </span>
             </div>
@@ -133,19 +133,19 @@ export default function MilitaryWarfareSection({ civilizationId, cultureName }: 
 
   if (!civilizationId) {
     return (
-      <div className="p-4 text-sm text-gray-500 dark:text-gray-400">
+      <div className="p-4 text-sm text-muted-foreground">
         This culture is not linked to a civilization, so no battle records can be scoped to it.
       </div>
     );
   }
 
   if (isLoading) {
-    return <div className="p-4 text-sm text-gray-500">Loading battles…</div>;
+    return <div className="p-4 text-sm text-muted-foreground">Loading battles…</div>;
   }
 
   if (matched.length === 0) {
     return (
-      <div className="p-4 text-sm text-gray-500 dark:text-gray-400">
+      <div className="p-4 text-sm text-muted-foreground">
         No recorded battles involve{" "}
         {cultureName ? <strong>{cultureName}</strong> : "this civilization"}.
       </div>
@@ -154,7 +154,7 @@ export default function MilitaryWarfareSection({ civilizationId, cultureName }: 
 
   return (
     <div className="space-y-2 p-4">
-      <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+      <div className="text-xs text-muted-foreground mb-2">
         {matched.length} battle{matched.length === 1 ? "" : "s"} involving{" "}
         {cultureName ?? "this civilization"}
       </div>

@@ -237,7 +237,7 @@ function RoutePopupContent({
 
       <div className="space-y-1.5 text-sm">
         <div className="flex justify-between">
-          <span className="text-gray-600">Route Type:</span>
+          <span className="text-muted-foreground">Route Type:</span>
           <Badge variant="outline" className="text-xs capitalize">
             {props.routeType}
           </Badge>
@@ -245,11 +245,11 @@ function RoutePopupContent({
 
         {segments ? (
           <div className="flex justify-between">
-            <span className="text-gray-600">Drawn line crosses:</span>
+            <span className="text-muted-foreground">Drawn line crosses:</span>
             <span className="font-medium">{describeTerrain(segments)}</span>
           </div>
         ) : (
-          <p className="!my-0 text-xs text-gray-500">
+          <p className="!my-0 text-xs text-muted-foreground">
             {coastlineFailed
               ? 'The coastline could not be loaded, so land, sea and elevation are not shown.'
               : 'Loading the coastline…'}
@@ -257,14 +257,14 @@ function RoutePopupContent({
         )}
 
         <div className="flex justify-between">
-          <span className="text-gray-600">Time Period:</span>
+          <span className="text-muted-foreground">Time Period:</span>
           <span className="font-medium text-right">
             {formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}
           </span>
         </div>
 
         <div className="flex justify-between">
-          <span className="text-gray-600">Direction:</span>
+          <span className="text-muted-foreground">Direction:</span>
           <span className="font-medium capitalize">{props.direction}</span>
         </div>
 
@@ -280,19 +280,19 @@ function RoutePopupContent({
         )}
 
         {segments && (
-          <p className="!my-0 text-[10px] text-gray-500">Coastline: {LAND_MASK_SOURCE}.</p>
+          <p className="!my-0 text-[10px] text-muted-foreground">Coastline: {LAND_MASK_SOURCE}.</p>
         )}
 
         {props.linguisticImpact && (
           <div className="pt-2 border-t">
-            <span className="text-gray-600 text-xs font-medium">Linguistic Impact:</span>
-            <p className="text-xs mt-1 text-gray-700">{props.linguisticImpact}</p>
+            <span className="text-muted-foreground text-xs font-medium">Linguistic Impact:</span>
+            <p className="text-xs mt-1 text-foreground">{props.linguisticImpact}</p>
           </div>
         )}
 
         {props.tradedGoods && props.tradedGoods.length > 0 && (
           <div className="pt-2 border-t">
-            <span className="text-gray-600 text-xs font-medium">Traded Goods:</span>
+            <span className="text-muted-foreground text-xs font-medium">Traded Goods:</span>
             <div className="flex flex-wrap gap-1 mt-1">
               {props.tradedGoods.slice(0, 4).map((good, idx) => (
                 <span
@@ -303,7 +303,7 @@ function RoutePopupContent({
                 </span>
               ))}
               {props.tradedGoods.length > 4 && (
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted-foreground">
                   +{props.tradedGoods.length - 4}
                 </span>
               )}
@@ -313,7 +313,7 @@ function RoutePopupContent({
 
         {props.associatedLanguageIds && props.associatedLanguageIds.length > 0 && (
           <div className="pt-2 border-t">
-            <span className="text-gray-600 text-xs">
+            <span className="text-muted-foreground text-xs">
               Influenced {props.associatedLanguageIds.length} language(s)
             </span>
           </div>
@@ -321,7 +321,7 @@ function RoutePopupContent({
 
         {props.sources && props.sources.length > 0 && (
           <div className="pt-2 border-t">
-            <span className="text-gray-600 text-xs">
+            <span className="text-muted-foreground text-xs">
               {props.sources.length} source(s)
             </span>
           </div>

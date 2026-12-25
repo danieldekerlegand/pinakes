@@ -242,7 +242,7 @@ export default function MaterialCultureArtsSection({ languageIds }: Props) {
             className={`flex items-center space-x-1.5 px-3 py-1.5 text-sm rounded-t transition-colors ${
               activeTab === key
                 ? "bg-amber-100 text-amber-800 border-b-2 border-amber-600"
-                : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent"
             }`}
             onClick={() => handleTabChange(key)}
           >
@@ -255,9 +255,9 @@ export default function MaterialCultureArtsSection({ languageIds }: Props) {
       {/* Filter bar */}
       {showFilter && categoryOptions.length > 0 && (
         <div className="flex items-center space-x-2">
-          <Filter className="h-4 w-4 text-gray-500" />
+          <Filter className="h-4 w-4 text-muted-foreground" />
           <select
-            className="text-sm border rounded px-2 py-1 bg-white"
+            className="text-sm border rounded px-2 py-1 bg-card"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
           >
@@ -319,7 +319,7 @@ export default function MaterialCultureArtsSection({ languageIds }: Props) {
 
 function EmptyState({ label }: { label: string }) {
   return (
-    <div className="text-center text-gray-500 py-8 text-sm">
+    <div className="text-center text-muted-foreground py-8 text-sm">
       No {label} found.
     </div>
   );
@@ -345,7 +345,7 @@ function MaterialCultureList({
         return (
           <Card key={item.id} className="overflow-hidden">
             <button
-              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-gray-50"
+              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-accent"
               onClick={() => onToggle(item.id)}
             >
               <div className="flex-1">
@@ -354,12 +354,12 @@ function MaterialCultureList({
                     className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                     style={{ backgroundColor: color }}
                   />
-                  <h4 className="font-medium text-gray-900 text-sm">{item.name}</h4>
+                  <h4 className="font-medium text-foreground text-sm">{item.name}</h4>
                   <Badge variant="outline" className="text-xs" style={{ borderColor: color, color }}>
                     {item.category}
                   </Badge>
                 </div>
-                <div className="mt-1 flex items-center space-x-3 text-xs text-gray-500 ml-4.5">
+                <div className="mt-1 flex items-center space-x-3 text-xs text-muted-foreground ml-4.5">
                   <span className="flex items-center space-x-1">
                     <Clock className="h-3 w-3" />
                     <span>{formatYear(item.originDate)}</span>
@@ -371,24 +371,24 @@ function MaterialCultureList({
                 </div>
               </div>
               {isExpanded ? (
-                <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               )}
             </button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t bg-gray-50">
-                <p className="mt-3 text-sm text-gray-700">{item.description}</p>
+              <div className="px-4 pb-4 border-t bg-surface-variant">
+                <p className="mt-3 text-sm text-foreground">{item.description}</p>
 
-                <div className="mt-3 p-3 bg-white rounded border">
-                  <div className="text-xs font-medium text-gray-500 mb-1">Significance</div>
-                  <p className="text-sm text-gray-700">{item.significance}</p>
+                <div className="mt-3 p-3 bg-card rounded border">
+                  <div className="text-xs font-medium text-muted-foreground mb-1">Significance</div>
+                  <p className="text-sm text-foreground">{item.significance}</p>
                 </div>
 
                 {item.associatedLanguages.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Associated Languages</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Associated Languages</div>
                     <div className="flex flex-wrap gap-1">
                       {item.associatedLanguages.map((lang, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs">
@@ -401,15 +401,15 @@ function MaterialCultureList({
 
                 {item.spreadData.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-2">Spread Timeline</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-2">Spread Timeline</div>
                     <div className="space-y-1.5">
                       {item.spreadData.map((event, idx) => (
                         <div key={idx} className="flex items-center space-x-2 text-xs">
-                          <span className="text-gray-500 w-20 text-right flex-shrink-0">
+                          <span className="text-muted-foreground w-20 text-right flex-shrink-0">
                             {formatYear(event.date)}
                           </span>
                           <div className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0" />
-                          <span className="text-gray-700">{event.associatedCivilization}</span>
+                          <span className="text-foreground">{event.associatedCivilization}</span>
                         </div>
                       ))}
                     </div>
@@ -444,48 +444,48 @@ function ArtTraditionsList({
         return (
           <Card key={tradition.id} className="overflow-hidden">
             <button
-              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-gray-50"
+              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-accent"
               onClick={() => onToggle(tradition.id)}
             >
               <div className="flex-1">
                 <div className="flex items-center space-x-2">
-                  <h4 className="font-medium text-gray-900 text-sm">{tradition.name}</h4>
+                  <h4 className="font-medium text-foreground text-sm">{tradition.name}</h4>
                   <Badge variant="outline" className="text-xs" style={{ borderColor: color, color }}>
                     {tradition.category}
                   </Badge>
                 </div>
-                <div className="mt-1 text-xs text-gray-500">
+                <div className="mt-1 text-xs text-muted-foreground">
                   {tradition.stylePeriod} &middot; {formatYear(tradition.originDate)} – {formatYear(tradition.endDate)}
                 </div>
               </div>
               {isExpanded ? (
-                <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               )}
             </button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t bg-gray-50">
-                <p className="mt-3 text-sm text-gray-700">{tradition.description}</p>
+              <div className="px-4 pb-4 border-t bg-surface-variant">
+                <p className="mt-3 text-sm text-foreground">{tradition.description}</p>
 
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-white rounded border">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Period</div>
+                  <div className="p-3 bg-card rounded border">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Period</div>
                     <div className="text-sm font-medium">{tradition.stylePeriod}</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-muted-foreground">
                       {formatYear(tradition.originDate)} – {formatYear(tradition.endDate)}
                     </div>
                   </div>
-                  <div className="p-3 bg-white rounded border">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Civilization</div>
+                  <div className="p-3 bg-card rounded border">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Civilization</div>
                     <div className="text-sm font-medium">{tradition.associatedCivilizations}</div>
                   </div>
                 </div>
 
                 {tradition.keyFeatures.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-2">Key Features</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-2">Key Features</div>
                     <div className="flex flex-wrap gap-1.5">
                       {tradition.keyFeatures.map((f, idx) => (
                         <span
@@ -502,10 +502,10 @@ function ArtTraditionsList({
 
                 {tradition.notableExamples.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-2">Notable Examples</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-2">Notable Examples</div>
                     <div className="grid grid-cols-2 gap-1">
                       {tradition.notableExamples.map((ex, idx) => (
-                        <div key={idx} className="text-sm text-gray-700 flex items-center space-x-1.5">
+                        <div key={idx} className="text-sm text-foreground flex items-center space-x-1.5">
                           <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
                           <span>{ex}</span>
                         </div>
@@ -541,35 +541,35 @@ function MusicTraditionsList({
         return (
           <Card key={t.id} className="overflow-hidden">
             <button
-              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-gray-50"
+              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-accent"
               onClick={() => onToggle(t.id)}
             >
               <div className="flex-1">
                 <div className="flex items-center space-x-2">
                   <Music className="h-4 w-4 text-purple-500 flex-shrink-0" />
-                  <h4 className="font-medium text-gray-900 text-sm">{t.name}</h4>
+                  <h4 className="font-medium text-foreground text-sm">{t.name}</h4>
                   {t.nativeName !== t.name && (
-                    <span className="text-xs text-gray-400">{t.nativeName}</span>
+                    <span className="text-xs text-muted-foreground">{t.nativeName}</span>
                   )}
                 </div>
-                <div className="mt-1 text-xs text-gray-500 ml-6">
+                <div className="mt-1 text-xs text-muted-foreground ml-6">
                   {t.region} &middot; {formatYear(t.timeOrigin)} – {formatYear(t.timeEnd)}
                 </div>
               </div>
               {isExpanded ? (
-                <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               )}
             </button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t bg-gray-50">
-                <p className="mt-3 text-sm text-gray-700">{t.description}</p>
+              <div className="px-4 pb-4 border-t bg-surface-variant">
+                <p className="mt-3 text-sm text-foreground">{t.description}</p>
 
                 {t.instruments.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Instruments</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Instruments</div>
                     <div className="flex flex-wrap gap-1">
                       {t.instruments.map((inst, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs text-purple-700 border-purple-300">
@@ -582,10 +582,10 @@ function MusicTraditionsList({
 
                 {t.scales.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Scales / Modes</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Scales / Modes</div>
                     <div className="flex flex-wrap gap-1">
                       {t.scales.map((s, idx) => (
-                        <Badge key={idx} variant="outline" className="text-xs text-indigo-700 border-indigo-300">
+                        <Badge key={idx} variant="outline" className="text-xs text-primary border-primary/30">
                           {s}
                         </Badge>
                       ))}
@@ -595,7 +595,7 @@ function MusicTraditionsList({
 
                 {t.rhythmicPatterns.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Rhythmic Patterns</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Rhythmic Patterns</div>
                     <div className="flex flex-wrap gap-1">
                       {t.rhythmicPatterns.map((r, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs text-amber-700 border-amber-300">
@@ -633,43 +633,43 @@ function DanceTraditionsList({
         return (
           <Card key={t.id} className="overflow-hidden">
             <button
-              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-gray-50"
+              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-accent"
               onClick={() => onToggle(t.id)}
             >
               <div className="flex-1">
                 <div className="flex items-center space-x-2">
                   <Footprints className="h-4 w-4 text-orange-500 flex-shrink-0" />
-                  <h4 className="font-medium text-gray-900 text-sm">{t.name}</h4>
+                  <h4 className="font-medium text-foreground text-sm">{t.name}</h4>
                   {t.nativeName !== t.name && (
-                    <span className="text-xs text-gray-400">{t.nativeName}</span>
+                    <span className="text-xs text-muted-foreground">{t.nativeName}</span>
                   )}
                   <Badge variant="outline" className="text-xs text-orange-700 border-orange-300">
                     {t.danceType}
                   </Badge>
                 </div>
-                <div className="mt-1 text-xs text-gray-500 ml-6">
+                <div className="mt-1 text-xs text-muted-foreground ml-6">
                   {t.region} &middot; {formatYear(t.timeOrigin)} – {formatYear(t.timeEnd)}
                 </div>
               </div>
               {isExpanded ? (
-                <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               )}
             </button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t bg-gray-50">
-                <p className="mt-3 text-sm text-gray-700">{t.description}</p>
+              <div className="px-4 pb-4 border-t bg-surface-variant">
+                <p className="mt-3 text-sm text-foreground">{t.description}</p>
 
-                <div className="mt-3 p-3 bg-white rounded border">
-                  <div className="text-xs font-medium text-gray-500 mb-1">Cultural Significance</div>
-                  <p className="text-sm text-gray-700">{t.culturalSignificance}</p>
+                <div className="mt-3 p-3 bg-card rounded border">
+                  <div className="text-xs font-medium text-muted-foreground mb-1">Cultural Significance</div>
+                  <p className="text-sm text-foreground">{t.culturalSignificance}</p>
                 </div>
 
                 {t.costumes.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Costumes & Attire</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Costumes & Attire</div>
                     <div className="flex flex-wrap gap-1">
                       {t.costumes.map((c, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs">
@@ -682,7 +682,7 @@ function DanceTraditionsList({
 
                 {t.keyMovements.length > 0 && (
                   <div className="mt-3">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Key Movements</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Key Movements</div>
                     <div className="flex flex-wrap gap-1">
                       {t.keyMovements.map((m, idx) => (
                         <span
@@ -724,42 +724,42 @@ function InstrumentsList({
         return (
           <Card key={inst.id} className="overflow-hidden">
             <button
-              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-gray-50"
+              className="w-full px-4 py-3 flex items-start justify-between text-left hover:bg-accent"
               onClick={() => onToggle(inst.id)}
             >
               <div className="flex-1">
                 <div className="flex items-center space-x-2">
-                  <h4 className="font-medium text-gray-900 text-sm">{inst.name}</h4>
+                  <h4 className="font-medium text-foreground text-sm">{inst.name}</h4>
                   {inst.nativeName !== inst.name && (
-                    <span className="text-xs text-gray-400">{inst.nativeName}</span>
+                    <span className="text-xs text-muted-foreground">{inst.nativeName}</span>
                   )}
                   <Badge variant="outline" className="text-xs" style={{ borderColor: color, color }}>
                     {inst.instrumentFamily}
                   </Badge>
                 </div>
-                <div className="mt-1 text-xs text-gray-500">
+                <div className="mt-1 text-xs text-muted-foreground">
                   {inst.originRegion}
                   {inst.timeOrigin !== null && <> &middot; {formatYear(inst.timeOrigin)}</>}
                 </div>
               </div>
               {isExpanded ? (
-                <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0 mt-1" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
               )}
             </button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t bg-gray-50">
-                <p className="mt-3 text-sm text-gray-700">{inst.description}</p>
+              <div className="px-4 pb-4 border-t bg-surface-variant">
+                <p className="mt-3 text-sm text-foreground">{inst.description}</p>
 
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-white rounded border">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Playing Technique</div>
+                  <div className="p-3 bg-card rounded border">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Playing Technique</div>
                     <div className="text-sm font-medium">{inst.playingTechnique}</div>
                   </div>
-                  <div className="p-3 bg-white rounded border">
-                    <div className="text-xs font-medium text-gray-500 mb-1">Materials</div>
+                  <div className="p-3 bg-card rounded border">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Materials</div>
                     <div className="flex flex-wrap gap-1">
                       {inst.constructionMaterials.map((m, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs">

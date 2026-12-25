@@ -79,7 +79,7 @@ const LAYOUT_TYPE_COLORS: Record<string, string> = {
 };
 
 export function getLayoutTypeColor(layoutType: string): string {
-  return LAYOUT_TYPE_COLORS[layoutType.toLowerCase()] || "bg-gray-100 text-gray-800";
+  return LAYOUT_TYPE_COLORS[layoutType.toLowerCase()] || "bg-muted text-foreground";
 }
 
 const FEATURE_ICONS: Record<string, string> = {
@@ -162,19 +162,19 @@ function StyleTimelineMini({ styles }: { styles: ArchitecturalStyle[] }) {
 
   return (
     <div className="mb-4">
-      <div className="flex items-center space-x-1 text-xs font-medium text-gray-500 mb-2">
+      <div className="flex items-center space-x-1 text-xs font-medium text-muted-foreground mb-2">
         <Clock className="h-3 w-3" />
         <span>Architectural Timeline</span>
       </div>
       <div className="relative">
-        <div className="flex justify-between text-xs text-gray-400 mb-1">
+        <div className="flex justify-between text-xs text-muted-foreground mb-1">
           <span>{formatYear(range.min)}</span>
           <span>{formatYear(range.max)}</span>
         </div>
-        <div className="h-1 bg-gray-200 rounded relative">
+        <div className="h-1 bg-muted rounded relative">
           {range.min < 0 && range.max > 0 && (
             <div
-              className="absolute h-full bg-gray-400"
+              className="absolute h-full bg-muted-foreground"
               style={{ left: `${yearToPercent(0, range)}%`, width: "1px" }}
             />
           )}
@@ -194,7 +194,7 @@ function StyleTimelineMini({ styles }: { styles: ArchitecturalStyle[] }) {
                   title={`${style.name}: ${formatPeriod(style.originDate, style.endDate)}`}
                 />
                 <span
-                  className="absolute text-[10px] text-gray-600 whitespace-nowrap pointer-events-none"
+                  className="absolute text-[10px] text-muted-foreground whitespace-nowrap pointer-events-none"
                   style={{ left: `${Math.min(left + width + 1, 70)}%` }}
                 >
                   {style.name}
@@ -226,7 +226,7 @@ function StyleCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center space-x-2">
             <Landmark className="h-4 w-4 text-amber-600 flex-shrink-0" />
-            <span className="text-sm font-medium text-gray-900 truncate">
+            <span className="text-sm font-medium text-foreground truncate">
               {style.name}
             </span>
           </div>
@@ -234,35 +234,35 @@ function StyleCard({
             <Badge variant="outline" className="text-[10px]">
               {style.stylePeriod}
             </Badge>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-muted-foreground">
               {formatPeriod(style.originDate, style.endDate)}
             </span>
           </div>
         </div>
         {expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
 
       {expanded && (
         <div className="mt-3 space-y-3 text-sm">
-          <p className="text-gray-700">{style.description}</p>
+          <p className="text-foreground">{style.description}</p>
 
           {/* Region */}
           <div>
-            <div className="flex items-center space-x-1 text-xs font-medium text-gray-500 mb-1">
+            <div className="flex items-center space-x-1 text-xs font-medium text-muted-foreground mb-1">
               <MapPin className="h-3 w-3" />
               <span>Region</span>
             </div>
-            <p className="text-sm text-gray-700">{style.region}</p>
+            <p className="text-sm text-foreground">{style.region}</p>
           </div>
 
           {/* Key Features */}
           {style.keyFeatures.length > 0 && (
             <div>
-              <div className="flex items-center space-x-1 text-xs font-medium text-gray-500 mb-1">
+              <div className="flex items-center space-x-1 text-xs font-medium text-muted-foreground mb-1">
                 <Layers className="h-3 w-3" />
                 <span>Key Features</span>
               </div>
@@ -283,7 +283,7 @@ function StyleCard({
           {/* Notable Examples */}
           {style.notableExamples.length > 0 && (
             <div>
-              <div className="flex items-center space-x-1 text-xs font-medium text-gray-500 mb-1">
+              <div className="flex items-center space-x-1 text-xs font-medium text-muted-foreground mb-1">
                 <Building2 className="h-3 w-3" />
                 <span>Notable Structures</span>
               </div>
@@ -291,7 +291,7 @@ function StyleCard({
                 {style.notableExamples.map((ex) => (
                   <li
                     key={ex}
-                    className="text-sm text-gray-700 flex items-center space-x-1"
+                    className="text-sm text-foreground flex items-center space-x-1"
                   >
                     <span className="w-1.5 h-1.5 bg-amber-400 rounded-full flex-shrink-0" />
                     <span>{ex}</span>
@@ -304,7 +304,7 @@ function StyleCard({
           {/* Building Types */}
           {style.buildingTypes.length > 0 && (
             <div>
-              <div className="text-xs font-medium text-gray-500 mb-1">
+              <div className="text-xs font-medium text-muted-foreground mb-1">
                 Building Types
               </div>
               <div className="flex flex-wrap gap-1">
@@ -340,7 +340,7 @@ function CityLayoutCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center space-x-2">
             <Grid3X3 className="h-4 w-4 text-cyan-600 flex-shrink-0" />
-            <span className="text-sm font-medium text-gray-900 truncate">
+            <span className="text-sm font-medium text-foreground truncate">
               {layout.settlementName}
             </span>
           </div>
@@ -349,34 +349,34 @@ function CityLayoutCard({
               {layout.layoutType}
             </Badge>
             {layout.estimatedAreaHectares > 0 && (
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-muted-foreground">
                 ~{layout.estimatedAreaHectares} ha
               </span>
             )}
           </div>
         </div>
         {expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
 
       {expanded && (
         <div className="mt-3 space-y-3 text-sm">
-          <p className="text-gray-700">{layout.description}</p>
+          <p className="text-foreground">{layout.description}</p>
 
           {/* City Features Schematic */}
           {layout.keyFeatures.length > 0 && (
             <div>
-              <div className="text-xs font-medium text-gray-500 mb-2">
+              <div className="text-xs font-medium text-muted-foreground mb-2">
                 Key Urban Features
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {layout.keyFeatures.map((feat) => (
                   <div
                     key={feat}
-                    className="flex items-center space-x-1.5 px-2 py-1 bg-gray-50 rounded text-xs text-gray-700 hover:bg-cyan-50 transition-colors cursor-default"
+                    className="flex items-center space-x-1.5 px-2 py-1 bg-surface-variant rounded text-xs text-foreground hover:bg-cyan-50 transition-colors cursor-default"
                     title={getFeatureLabel(feat)}
                   >
                     <span>{getFeatureIcon(feat)}</span>
@@ -391,18 +391,18 @@ function CityLayoutCard({
           <div className="grid grid-cols-2 gap-3">
             {layout.streetPattern && (
               <div>
-                <div className="text-xs font-medium text-gray-500 mb-1">
+                <div className="text-xs font-medium text-muted-foreground mb-1">
                   Street Pattern
                 </div>
-                <p className="text-sm text-gray-700">{layout.streetPattern}</p>
+                <p className="text-sm text-foreground">{layout.streetPattern}</p>
               </div>
             )}
             {layout.waterManagement && layout.waterManagement !== "none" && (
               <div>
-                <div className="text-xs font-medium text-gray-500 mb-1">
+                <div className="text-xs font-medium text-muted-foreground mb-1">
                   Water Management
                 </div>
-                <p className="text-sm text-gray-700">{layout.waterManagement}</p>
+                <p className="text-sm text-foreground">{layout.waterManagement}</p>
               </div>
             )}
           </div>
@@ -410,10 +410,10 @@ function CityLayoutCard({
           {/* Fortification */}
           {layout.fortificationType && (
             <div>
-              <div className="text-xs font-medium text-gray-500 mb-1">
+              <div className="text-xs font-medium text-muted-foreground mb-1">
                 Fortifications
               </div>
-              <p className="text-sm text-gray-700">{layout.fortificationType}</p>
+              <p className="text-sm text-foreground">{layout.fortificationType}</p>
             </div>
           )}
 
@@ -485,8 +485,8 @@ export default function ArchitectureUrbanPlanningSection({
 
   if (!hasContent) {
     return (
-      <div className="p-4 text-center text-sm text-gray-500">
-        <Building2 className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+      <div className="p-4 text-center text-sm text-muted-foreground">
+        <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
         <p>No architectural data available for this culture.</p>
       </div>
     );
@@ -497,7 +497,7 @@ export default function ArchitectureUrbanPlanningSection({
       {/* Section Header */}
       <div className="flex items-center space-x-2">
         <Building2 className="h-5 w-5 text-amber-600" />
-        <h3 className="text-base font-semibold text-gray-900">
+        <h3 className="text-base font-semibold text-foreground">
           Architecture & Urban Planning
         </h3>
       </div>
@@ -510,7 +510,7 @@ export default function ArchitectureUrbanPlanningSection({
       {/* Architectural Styles */}
       {relevantStyles.length > 0 && (
         <div>
-          <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
             Architectural Styles ({relevantStyles.length})
           </div>
           <div className="space-y-2">
@@ -533,7 +533,7 @@ export default function ArchitectureUrbanPlanningSection({
       {/* City Layouts */}
       {cityLayouts.length > 0 && (
         <div className="space-y-3">
-          <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             City Layouts ({cityLayouts.length})
           </div>
           <CityLayoutViewer

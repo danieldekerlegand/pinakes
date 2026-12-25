@@ -64,7 +64,7 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
 
     const link = svg
       .append("g")
-      .attr("stroke", "#cbd5e1")
+      .attr("stroke", "var(--border)")
       .attr("stroke-opacity", 0.7)
       .selectAll<SVGLineElement, SimLink>("line")
       .data(links)
@@ -82,7 +82,7 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
       .append("circle")
       .attr("r", (d) => 4 + ((d.magnitude ?? 1) / maxMag) * 8)
       .attr("fill", (d) => colorOf(d.group))
-      .attr("stroke", "#fff")
+      .attr("stroke", "var(--card)")
       .attr("stroke-width", 1.5)
       .attr("cursor", "pointer")
       .on("click", (_, d) => onSelect?.(d.id, d.payload))
@@ -123,19 +123,19 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
 
   if (!projections.relational || projections.relational.nodes.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no relational data to render.
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="relative h-full w-full bg-white">
+    <div ref={containerRef} className="relative h-full w-full bg-card">
       <svg ref={svgRef} width={size.width} height={size.height} />
       {legendGroups.length > 1 && (
-        <div className="absolute top-2 right-2 max-w-[220px] max-h-[60%] overflow-auto px-2 py-1.5 bg-white/95 backdrop-blur border border-gray-200 rounded shadow-sm text-[10px] space-y-0.5">
+        <div className="absolute top-2 right-2 max-w-[220px] max-h-[60%] overflow-auto px-2 py-1.5 bg-card/95 backdrop-blur border border-border rounded shadow-sm text-[10px] space-y-0.5">
           {legendGroups.map((g) => (
-            <div key={g} className="flex items-center gap-1.5 text-gray-700">
+            <div key={g} className="flex items-center gap-1.5 text-foreground">
               <span
                 className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: colorOf(g) }}

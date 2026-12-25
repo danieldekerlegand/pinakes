@@ -235,25 +235,15 @@ export default function UnifiedExplorer({
     return (group = NO_GROUP) => color(group);
   }, [rawData, adapter, dimension]);
 
-  return (
-    <div className="h-full flex flex-col bg-gray-50">
-      {!hidePicker && (
-        <DatasetVisualizationPicker
-          adapters={ADAPTERS}
-          visualizations={VISUALIZATIONS}
-          selectedAdapterId={adapter.id}
-          selectedVisualizationId={activeVizId}
-          onSelect={handlePickerSelect}
-        />
-      )}
-
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-gray-200 bg-white">
+  const shown = (
+    <div className="h-full flex flex-col bg-background">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-border bg-card">
         <input
           type="text"
           placeholder={`Search ${adapter.name.toLowerCase()}…`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="flex-1 min-w-[160px] max-w-sm px-2 py-1 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="flex-1 min-w-[160px] max-w-sm px-2 py-1 text-xs border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
         />
         {(adapter.filterableFacets ?? []).map((facet) => {
           const options = facetOptions[facet.key] ?? [];
@@ -263,7 +253,7 @@ export default function UnifiedExplorer({
               key={facet.key}
               value={facetFilters[facet.key] ?? ""}
               onChange={(e) => handleFacetChange(facet.key, e.target.value)}
-              className="px-2 py-1 text-xs border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="px-2 py-1 text-xs border border-border rounded-md bg-card focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="">All {facet.label.toLowerCase()}</option>
               {options.map((opt) => (
@@ -278,13 +268,13 @@ export default function UnifiedExplorer({
           <button
             type="button"
             onClick={() => setFacetFilters({})}
-            className="text-[10px] text-gray-500 hover:text-gray-700"
+            className="text-[10px] text-muted-foreground hover:text-foreground"
           >
             Clear filters
           </button>
         )}
         {projections && (
-          <span className="ml-auto text-[10px] text-gray-500">
+          <span className="ml-auto text-[10px] text-muted-foreground">
             {(projections.categorical?.length ?? 0)} items
           </span>
         )}
@@ -293,7 +283,7 @@ export default function UnifiedExplorer({
       <div className="flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0">
           {isLoading && (
-            <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-gray-500">
+            <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground">
               Loading {adapter.name}…
             </div>
           )}
@@ -305,7 +295,7 @@ export default function UnifiedExplorer({
           {!isLoading && !error && projections && Component && (
             <Suspense
               fallback={
-                <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-gray-500">
+                <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground">
                   Loading visualization…
                 </div>
               }
@@ -322,22 +312,22 @@ export default function UnifiedExplorer({
         </div>
 
         {selected && (
-          <aside className="w-80 flex-shrink-0 border-l border-gray-200 bg-white overflow-auto">
+          <aside className="w-80 flex-shrink-0 border-l border-border bg-card overflow-auto">
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900">
+                  <h3 className="text-sm font-semibold text-foreground">
                     {selected.descriptor.title}
                   </h3>
                   {selected.descriptor.subtitle && (
-                    <div className="text-xs text-gray-500 mt-0.5">
+                    <div className="text-xs text-muted-foreground mt-0.5">
                       {selected.descriptor.subtitle}
                     </div>
                   )}
                 </div>
                 <button
                   onClick={() => setSelected(null)}
-                  className="text-gray-400 hover:text-gray-600 text-xs"
+                  className="text-muted-foreground hover:text-muted-foreground text-xs"
                   aria-label="Close detail"
                 >
                   ✕
@@ -346,10 +336,10 @@ export default function UnifiedExplorer({
               <dl className="mt-4 space-y-3">
                 {selected.descriptor.fields.map((f, i) => (
                   <div key={i}>
-                    <dt className="text-[10px] uppercase tracking-wider text-gray-400">
+                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
                       {f.label}
                     </dt>
-                    <dd className="text-xs text-gray-700 mt-0.5">
+                    <dd className="text-xs text-foreground mt-0.5">
                       {Array.isArray(f.value)
                         ? f.value.join(", ")
                         : f.value === null || f.value === ""
@@ -370,5 +360,17 @@ export default function UnifiedExplorer({
         )}
       </div>
     </div>
+  );
+  if (hidePicker) return shown;
+  return (
+    <DatasetVisualizationPicker
+      adapters={ADAPTERS}
+      visualizations={VISUALIZATIONS}
+      selectedAdapterId={adapter.id}
+      selectedVisualizationId={activeVizId}
+      onSelect={handlePickerSelect}
+    >
+      {shown}
+    </DatasetVisualizationPicker>
   );
 }

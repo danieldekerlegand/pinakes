@@ -132,10 +132,10 @@ export default function CivilizationTimeline() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="flex items-center justify-center h-screen bg-surface-variant">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto" />
-          <p className="text-gray-600 dark:text-gray-400">Loading civilizations...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
+          <p className="text-muted-foreground">Loading civilizations...</p>
         </div>
       </div>
     );
@@ -143,7 +143,7 @@ export default function CivilizationTimeline() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="flex items-center justify-center h-screen bg-surface-variant">
         <div className="text-center space-y-4">
           <p className="text-red-500">Failed to load civilization data</p>
           <Link href="/">
@@ -155,8 +155,8 @@ export default function CivilizationTimeline() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
-      <header className="flex items-center justify-between px-4 py-3 border-b bg-white dark:bg-gray-800">
+    <div className="h-screen flex flex-col bg-surface-variant">
+      <header className="flex items-center justify-between px-4 py-3 border-b bg-card">
         <div className="flex items-center gap-3">
           <Link href="/">
             <Button variant="ghost" size="sm">
@@ -165,18 +165,18 @@ export default function CivilizationTimeline() {
             </Button>
           </Link>
           <h1 className="text-lg font-semibold">Civilization Timeline</h1>
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">
             {timelineItems.length} civilizations
             {data && data.features.length > timelineItems.length &&
               `, ${data.features.length - timelineItems.length} more have no recorded date`}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">Group by:</span>
+          <span className="text-sm text-muted-foreground">Group by:</span>
           <select
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value as GroupByOption)}
-            className="text-sm border rounded px-2 py-1 bg-white dark:bg-gray-700 dark:border-gray-600"
+            className="text-sm border rounded px-2 py-1 bg-card"
           >
             <option value="political-structure">Political Structure</option>
             <option value="region">Region</option>

@@ -120,7 +120,7 @@ export function MapIconLegend({ activeTypes, colorOverrides }: MapIconLegendProp
     <div className="space-y-2">
       {nonEmptyCategories.map((cat) => (
         <div key={cat} className="space-y-1">
-          <div className="text-xs font-medium text-gray-700">
+          <div className="text-xs font-medium text-foreground">
             {CATEGORY_LABELS[cat]}
           </div>
           {grouped[cat].map((entry) => (
@@ -132,7 +132,7 @@ export function MapIconLegend({ activeTypes, colorOverrides }: MapIconLegendProp
                 height={16}
                 className="flex-shrink-0"
               />
-              <span className="text-xs text-gray-600">{entry.label}</span>
+              <span className="text-xs text-muted-foreground">{entry.label}</span>
             </div>
           ))}
         </div>

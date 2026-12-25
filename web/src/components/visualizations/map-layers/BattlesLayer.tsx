@@ -137,27 +137,27 @@ export function BattlesLayer({
                 <h3 className="font-bold text-base mb-1">{battle.name}</h3>
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Date:</span>
+                    <span className="text-muted-foreground">Date:</span>
                     <span className="font-medium">{formatYear(battle.date)}</span>
                   </div>
                   {battle.warName && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">War:</span>
+                      <span className="text-muted-foreground">War:</span>
                       <span className="font-medium text-right">{battle.warName}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Outcome:</span>
+                    <span className="text-muted-foreground">Outcome:</span>
                     <span className="font-medium text-right">{battle.outcome}</span>
                   </div>
                   {battle.casualtiesEstimate && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Casualties:</span>
+                      <span className="text-muted-foreground">Casualties:</span>
                       <span className="font-medium">{battle.casualtiesEstimate}</span>
                     </div>
                   )}
                   <div className="pt-2 border-t">
-                    <span className="text-gray-600 text-xs font-medium">Belligerents:</span>
+                    <span className="text-muted-foreground text-xs font-medium">Belligerents:</span>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {battle.belligerents.map((b, idx) => (
                         <span
@@ -171,14 +171,14 @@ export function BattlesLayer({
                   </div>
                   {battle.significance && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Significance:</span>
-                      <p className="text-xs mt-1 text-gray-700">{battle.significance}</p>
+                      <span className="text-muted-foreground text-xs font-medium">Significance:</span>
+                      <p className="text-xs mt-1 text-foreground">{battle.significance}</p>
                     </div>
                   )}
                   {battle.associatedLanguageChanges && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Language Impact:</span>
-                      <p className="text-xs mt-1 text-gray-700">{battle.associatedLanguageChanges}</p>
+                      <span className="text-muted-foreground text-xs font-medium">Language Impact:</span>
+                      <p className="text-xs mt-1 text-foreground">{battle.associatedLanguageChanges}</p>
                     </div>
                   )}
                 </div>

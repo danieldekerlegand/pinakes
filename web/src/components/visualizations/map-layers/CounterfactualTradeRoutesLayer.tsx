@@ -39,11 +39,11 @@ function RoutePopup({ route }: { route: CounterfactualTradeRoute }) {
           Speculative trade route
         </p>
         <h4 className="text-sm font-bold">{route.name}</h4>
-        {route.summary && <p className="mt-1 text-xs text-gray-600">{route.summary}</p>}
+        {route.summary && <p className="mt-1 text-xs text-muted-foreground">{route.summary}</p>}
         {route.premise && (
           <p className="mt-1.5 text-xs italic text-teal-900">{route.premise}</p>
         )}
-        {range && <p className="mt-1.5 text-[11px] text-gray-500">{range}</p>}
+        {range && <p className="mt-1.5 text-[11px] text-muted-foreground">{range}</p>}
         {route.goods.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {route.goods.map((good) => (
@@ -57,7 +57,7 @@ function RoutePopup({ route }: { route: CounterfactualTradeRoute }) {
           </div>
         )}
         {route.sources.length > 0 && (
-          <p className="mt-2 border-t pt-1 text-[10px] text-gray-400">
+          <p className="mt-2 border-t pt-1 text-[10px] text-muted-foreground">
             {route.sources.length} note(s) — hypothetical, not a real historical route.
           </p>
         )}

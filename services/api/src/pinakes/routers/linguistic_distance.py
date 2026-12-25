@@ -323,20 +323,20 @@ def enhanced_pairwise(body: Annotated[Any, Body()] = None) -> Any:
             return _reads.missing("One or both languages not found")
 
         vocabulary: float | None = None
-        if selected in ("vocabulary", "combined"):
-            try:
-                lexical = calculator.calculate_pairwise_distance(
-                    calculator.Lexicon(lexicons),
-                    lang1,
-                    lang2,
-                    _phonetic_mode(_field(body, "phoneticMode")),
-                )["lexical"]
-                if lexical["ldnd"] >= 0:
-                    vocabulary = lexical["ldnd"]
-            except Exception:  # noqa: BLE001 - vocabulary data might not be available
-                logger.debug(
-                    "no vocabulary distance for %s/%s", lang1["id"], lang2["id"]
-                )
+        # Whatever the mode, since "combined" is one number for a pair.
+        try:
+            lexical = calculator.calculate_pairwise_distance(
+                calculator.Lexicon(lexicons),
+                lang1,
+                lang2,
+                _phonetic_mode(_field(body, "phoneticMode")),
+            )["lexical"]
+            if lexical["ldnd"] >= 0:
+                vocabulary = lexical["ldnd"]
+        except Exception:  # noqa: BLE001 - vocabulary data might not be available
+            logger.debug(
+                "no vocabulary distance for %s/%s", lang1["id"], lang2["id"]
+            )
 
         result = enhanced.compute_enhanced_distance(
             enhanced.load_profiles(lexicons),

@@ -76,19 +76,19 @@ export interface CultureLanguageWritingSectionProps {
 }
 
 const WRITING_TYPE_COLORS: Record<string, string> = {
-  alphabet: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  abjad: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200",
-  abugida: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-  syllabary: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-  logographic: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-  featural: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200",
+  alphabet: "bg-blue-100 text-blue-800",
+  abjad: "bg-emerald-100 text-emerald-800",
+  abugida: "bg-amber-100 text-amber-800",
+  syllabary: "bg-purple-100 text-purple-800",
+  logographic: "bg-red-100 text-red-800",
+  featural: "bg-pink-100 text-pink-800",
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  living: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-  endangered: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-  moribund: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-  dead: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+  living: "bg-green-100 text-green-800",
+  endangered: "bg-yellow-100 text-yellow-800",
+  moribund: "bg-red-100 text-red-800",
+  dead: "bg-muted text-foreground",
 };
 
 const DIRECTION_LABELS: Record<string, string> = {
@@ -129,28 +129,28 @@ function LanguageCard({
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="min-w-0 flex-1">
-            <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">
+            <h4 className="font-semibold text-sm text-foreground truncate">
               {language.name}
             </h4>
             {language.nativeName && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">
                 {language.nativeName}
               </p>
             )}
           </div>
           <Badge
-            className={`ml-2 text-xs shrink-0 ${STATUS_COLORS[language.status] || "bg-gray-100 text-gray-800"}`}
+            className={`ml-2 text-xs shrink-0 ${STATUS_COLORS[language.status] || "bg-muted text-foreground"}`}
           >
             {language.status}
           </Badge>
         </div>
         {language.classification && (
-          <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 flex items-center gap-1">
+          <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
             <Globe className="h-3 w-3 shrink-0" />
             <span className="truncate">{language.classification}</span>
           </p>
         )}
-        <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
           {language.totalSpeakers && (
             <span>{formatSpeakers(language.totalSpeakers)} speakers</span>
           )}
@@ -181,26 +181,26 @@ function WritingSystemCard({
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+            <h4 className="font-semibold text-sm text-foreground">
               {system.name}
             </h4>
             <div className="flex items-center gap-2 mt-1">
               <Badge
-                className={`text-xs ${WRITING_TYPE_COLORS[system.type] || "bg-gray-100 text-gray-800"}`}
+                className={`text-xs ${WRITING_TYPE_COLORS[system.type] || "bg-muted text-foreground"}`}
               >
                 {system.type}
               </Badge>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-muted-foreground">
                 {DIRECTION_LABELS[system.direction] || system.direction}
               </span>
             </div>
           </div>
           {system.isActive ? (
-            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs">
+            <Badge className="bg-green-100 text-green-800 text-xs">
               Active
             </Badge>
           ) : (
-            <Badge className="bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400 text-xs">
+            <Badge className="bg-muted text-muted-foreground text-xs">
               Historical
             </Badge>
           )}
@@ -208,7 +208,7 @@ function WritingSystemCard({
 
         {/* Sample glyphs */}
         {system.sampleCharacters && (
-          <div className="mt-3 p-2 bg-gray-50 dark:bg-gray-800 rounded text-center">
+          <div className="mt-3 p-2 bg-surface-variant rounded text-center">
             <p
               className="text-lg tracking-widest font-serif"
               data-testid={`glyphs-${system.id}`}
@@ -218,7 +218,7 @@ function WritingSystemCard({
           </div>
         )}
 
-        <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
           <span>{system.characterCount} characters</span>
           <span>{system.originRegion}</span>
           <span>{formatYear(system.originDate)}</span>
@@ -229,7 +229,7 @@ function WritingSystemCard({
           <div className="mt-3">
             <button
               onClick={() => setExpanded(!expanded)}
-              className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              className="flex items-center gap-1 text-xs text-primary hover:underline"
               data-testid={`toggle-lineage-${system.id}`}
             >
               {expanded ? (
@@ -241,7 +241,7 @@ function WritingSystemCard({
             </button>
             {expanded && (
               <div
-                className="mt-2 pl-2 border-l-2 border-blue-200 dark:border-blue-800 space-y-1"
+                className="mt-2 pl-2 border-l-2 border-primary/30 space-y-1"
                 data-testid={`lineage-${system.id}`}
               >
                 {lineage.map((ancestor, i) => (
@@ -250,12 +250,12 @@ function WritingSystemCard({
                     className="flex items-center gap-2 text-xs"
                   >
                     <span
-                      className={`${i === lineage.length - 1 ? "font-semibold text-gray-900 dark:text-gray-100" : "text-gray-500 dark:text-gray-400"}`}
+                      className={`${i === lineage.length - 1 ? "font-semibold text-foreground " : "text-muted-foreground "}`}
                     >
                       {ancestor.name}
                     </span>
                     <Badge
-                      className={`text-[10px] ${WRITING_TYPE_COLORS[ancestor.type] || "bg-gray-100 text-gray-800"}`}
+                      className={`text-[10px] ${WRITING_TYPE_COLORS[ancestor.type] || "bg-muted text-foreground"}`}
                     >
                       {ancestor.type}
                     </Badge>
@@ -279,22 +279,22 @@ function LiteraryWorkCard({ work }: { work: LiteraryWork }) {
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="min-w-0 flex-1">
-            <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+            <h4 className="font-semibold text-sm text-foreground">
               {work.title}
             </h4>
-            <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {work.author} · {formatYear(work.dateComposed)}
             </p>
           </div>
-          <Badge className="ml-2 text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 shrink-0">
+          <Badge className="ml-2 text-xs bg-primary/10 text-primary shrink-0">
             {work.genre}
           </Badge>
         </div>
-        <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 line-clamp-2">
+        <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
           {work.description}
         </p>
         {work.originalScript && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
+          <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
             <Type className="h-3 w-3" />
             {work.originalScript} script
           </p>
@@ -311,16 +311,16 @@ function SampleTextCard({ sampleText }: { sampleText: SampleText }) {
     <Card data-testid={`sample-text-card-${sampleText.id}`}>
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
-          <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+          <h4 className="font-semibold text-sm text-foreground">
             {sampleText.title}
           </h4>
-          <Badge className="text-xs ml-2 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 shrink-0">
+          <Badge className="text-xs ml-2 bg-muted text-foreground shrink-0">
             {sampleText.genre}
           </Badge>
         </div>
 
         {/* Original text */}
-        <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-800 rounded">
+        <div className="mt-2 p-2 bg-surface-variant rounded">
           <p className="text-sm font-serif leading-relaxed" dir="auto">
             {sampleText.text}
           </p>
@@ -329,10 +329,10 @@ function SampleTextCard({ sampleText }: { sampleText: SampleText }) {
         {/* Transliteration */}
         {sampleText.transliteration && sampleText.transliteration.trim() && (
           <div className="mt-2">
-            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+            <p className="text-xs text-muted-foreground font-medium">
               Transliteration
             </p>
-            <p className="text-xs text-gray-700 dark:text-gray-300 italic mt-0.5">
+            <p className="text-xs text-foreground italic mt-0.5">
               {sampleText.transliteration}
             </p>
           </div>
@@ -343,7 +343,7 @@ function SampleTextCard({ sampleText }: { sampleText: SampleText }) {
           <div className="mt-2">
             <button
               onClick={() => setShowTranslation(!showTranslation)}
-              className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              className="flex items-center gap-1 text-xs text-primary hover:underline"
               data-testid={`toggle-translation-${sampleText.id}`}
             >
               {showTranslation ? (
@@ -354,14 +354,14 @@ function SampleTextCard({ sampleText }: { sampleText: SampleText }) {
               {showTranslation ? "Hide" : "Show"} translation
             </button>
             {showTranslation && (
-              <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 italic">
+              <p className="text-xs text-muted-foreground mt-1 italic">
                 {sampleText.translationEn}
               </p>
             )}
           </div>
         )}
 
-        <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
           {sampleText.source && <span>{sampleText.source}</span>}
           {sampleText.dateComposed && (
             <span>{formatYear(sampleText.dateComposed)}</span>
@@ -459,7 +459,7 @@ export default function CultureLanguageWritingSection({
   if (hasNoData) {
     return (
       <div
-        className="text-center py-8 text-gray-500 dark:text-gray-400"
+        className="text-center py-8 text-muted-foreground"
         data-testid="language-writing-empty"
       >
         <Languages className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -491,7 +491,7 @@ export default function CultureLanguageWritingSection({
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-20 bg-gray-100 dark:bg-gray-800 rounded animate-pulse"
+                  className="h-20 bg-muted rounded animate-pulse"
                 />
               ))}
             </div>
@@ -524,7 +524,7 @@ export default function CultureLanguageWritingSection({
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-24 bg-gray-100 dark:bg-gray-800 rounded animate-pulse"
+                  className="h-24 bg-muted rounded animate-pulse"
                 />
               ))}
             </div>
@@ -561,7 +561,7 @@ export default function CultureLanguageWritingSection({
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-20 bg-gray-100 dark:bg-gray-800 rounded animate-pulse"
+                  className="h-20 bg-muted rounded animate-pulse"
                 />
               ))}
             </div>
@@ -596,7 +596,7 @@ export default function CultureLanguageWritingSection({
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-28 bg-gray-100 dark:bg-gray-800 rounded animate-pulse"
+                  className="h-28 bg-muted rounded animate-pulse"
                 />
               ))}
             </div>

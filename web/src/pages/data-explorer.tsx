@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useMemo, useCallback } from "react";
+import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Database,
@@ -69,7 +69,7 @@ function cellText(value: unknown): string {
 }
 
 function TableRenderer({ data }: { data: Row[] }) {
-  if (!data.length) return <p className="text-gray-500 p-4">No records found.</p>;
+  if (!data.length) return <p className="text-muted-foreground p-4">No records found.</p>;
   // A map feature keeps its fields one level down.
   const rows = data.map((row) => (row.type === "Feature" ? { id: row.id, ...row.properties } : row));
   const fields = Object.keys(rows[0]);
@@ -77,10 +77,10 @@ function TableRenderer({ data }: { data: Row[] }) {
   return (
     <div className="overflow-auto max-h-[600px]">
       <table className="w-full text-sm border-collapse">
-        <thead className="sticky top-0 bg-gray-100 z-10">
+        <thead className="sticky top-0 bg-muted z-10">
           <tr>
             {columns.map((col) => (
-              <th key={col} className="px-3 py-2 text-left font-medium text-gray-700 border-b">
+              <th key={col} className="px-3 py-2 text-left font-medium text-foreground border-b">
                 {col}
               </th>
             ))}
@@ -88,9 +88,9 @@ function TableRenderer({ data }: { data: Row[] }) {
         </thead>
         <tbody>
           {rows.slice(0, 200).map((row, i) => (
-            <tr key={i} data-mark className="hover:bg-gray-50 border-b border-gray-100">
+            <tr key={i} data-mark className="hover:bg-accent border-b border-border">
               {columns.map((col) => (
-                <td key={col} className="px-3 py-1.5 text-gray-600 max-w-[200px] truncate" title={cellText(row[col])}>
+                <td key={col} className="px-3 py-1.5 text-muted-foreground max-w-[200px] truncate" title={cellText(row[col])}>
                   {cellText(row[col])}
                 </td>
               ))}
@@ -99,7 +99,7 @@ function TableRenderer({ data }: { data: Row[] }) {
         </tbody>
       </table>
       {(rows.length > 200 || fields.length > columns.length) && (
-        <p className="text-xs text-gray-500 p-2">
+        <p className="text-xs text-muted-foreground p-2">
           Showing the first {Math.min(200, rows.length)} of {rows.length.toLocaleString()} records and{" "}
           {columns.length} of {fields.length} fields
         </p>
@@ -110,7 +110,7 @@ function TableRenderer({ data }: { data: Row[] }) {
 
 function Loading({ what }: { what: string }) {
   return (
-    <div className="flex items-center justify-center h-64 gap-2 text-gray-500">
+    <div className="flex items-center justify-center h-64 gap-2 text-muted-foreground">
       <Loader2 className="h-5 w-5 animate-spin" />
       <span>Loading {what}...</span>
     </div>
@@ -128,8 +128,13 @@ async function fetchJson(endpoint: string) {
 // ---------------------------------------------------------------------------
 
 export default function DataExplorer() {
-  const [selectedDatasetId, setSelectedDatasetId] = useState<string | null>(null);
-  const [selectedViz, setSelectedViz] = useState<VisualizationType | null>(null);
+  // The dataset and view are in the address, so a chart can be linked to
+  const [asked] = useState(() => new URLSearchParams(window.location.search));
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string | null>(() => asked.get("ds"));
+  const [selectedViz, setSelectedViz] = useState<VisualizationType | null>(() => {
+    const dataset = DATASET_REGISTRY.find((d) => d.id === asked.get("ds"));
+    return dataset && getCompatibleVisualizations(dataset).find((v) => v.type === asked.get("viz"))?.type || null;
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.innerWidth < 768);
@@ -162,6 +167,11 @@ export default function DataExplorer() {
     () => (selectedDataset ? getCompatibleVisualizations(selectedDataset) : []),
     [selectedDataset]
   );
+
+  useEffect(() => {
+    const query = selectedDataset ? `?${new URLSearchParams({ ds: selectedDataset.id, viz: activeViz! })}` : "";
+    window.history.replaceState(null, "", window.location.pathname + query);
+  }, [selectedDataset, activeViz]);
 
   const handleSelectDataset = useCallback((id: string) => {
     setSelectedDatasetId(id);
@@ -197,18 +207,18 @@ export default function DataExplorer() {
   const records = useMemo(() => recordsOf(selectedDataset?.id ?? "", dataRows), [selectedDataset, dataRows]);
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="h-screen flex flex-col bg-surface-variant">
       {/* Header */}
-      <header className="bg-blue-600 text-white shadow-sm flex-shrink-0 z-50">
+      <header className="bg-card border-b flex-shrink-0 z-50">
         <div className="flex items-center justify-between h-12 px-4">
           <div className="flex items-center gap-3">
             <Database className="h-5 w-5" />
-            <h1 className="text-base font-medium">Data Explorer</h1>
+            <h1 className="text-lg">Data Explorer</h1>
           </div>
           <div className="flex items-center gap-2">
             <a
               href="/"
-              className="text-sm text-blue-100 hover:text-white transition-colors"
+              className="text-sm text-primary hover:underline transition-colors"
             >
               Back to Dashboard
             </a>
@@ -219,10 +229,10 @@ export default function DataExplorer() {
       <div className="relative flex flex-1 overflow-hidden">
         {/* Left sidebar — dataset picker */}
         {!sidebarCollapsed && (
-          <aside className="absolute inset-y-0 left-5 z-40 w-64 shadow-lg md:static md:shadow-none flex-shrink-0 border-r border-gray-200 bg-white flex flex-col overflow-hidden">
-            <div className="p-3 border-b border-gray-200 space-y-2">
+          <aside className="absolute inset-y-0 left-5 z-40 w-64 shadow-lg md:static md:shadow-none flex-shrink-0 border-r border-border bg-card flex flex-col overflow-hidden">
+            <div className="p-3 border-b border-border space-y-2">
               <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search datasets..."
                   value={searchQuery}
@@ -258,7 +268,7 @@ export default function DataExplorer() {
                   />
                 ))}
                 {filteredDatasets.length === 0 && (
-                  <p className="text-sm text-gray-400 p-4 text-center">No datasets match your search.</p>
+                  <p className="text-sm text-muted-foreground p-4 text-center">No datasets match your search.</p>
                 )}
               </div>
             </ScrollArea>
@@ -268,10 +278,10 @@ export default function DataExplorer() {
         {/* Toggle sidebar button */}
         <button
           onClick={() => setSidebarCollapsed((prev) => !prev)}
-          className="flex-shrink-0 w-5 bg-gray-100 hover:bg-gray-200 border-r border-gray-200 flex items-center justify-center transition-colors"
+          className="flex-shrink-0 w-5 bg-muted hover:bg-accent border-r border-border flex items-center justify-center transition-colors"
           aria-label={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
         >
-          <ChevronRight className={`h-3 w-3 text-gray-400 transition-transform ${sidebarCollapsed ? "" : "rotate-180"}`} />
+          <ChevronRight className={`h-3 w-3 text-muted-foreground transition-transform ${sidebarCollapsed ? "" : "rotate-180"}`} />
         </button>
 
         {/* Main content area */}
@@ -279,19 +289,19 @@ export default function DataExplorer() {
           {selectedDataset ? (
             <>
               {/* Visualization picker toolbar */}
-              <div className="flex-shrink-0 border-b border-gray-200 bg-white px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="flex-shrink-0 border-b border-border bg-card px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-sm font-semibold text-gray-900 truncate">
+                  <h2 className="text-sm font-semibold text-foreground truncate">
                     {selectedDataset.name}
                   </h2>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     {selectedDataset.category} &middot; {selectedDataset.file}
                     {records.length > 0 && ` \u00B7 ${records.length.toLocaleString()} records`}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-400 mr-1">View as:</span>
+                  <span className="text-xs text-muted-foreground mr-1">View as:</span>
                   <Tabs
                     value={activeViz ?? "table"}
                     onValueChange={(v) => setSelectedViz(v as VisualizationType)}
@@ -329,7 +339,7 @@ export default function DataExplorer() {
                 {!error && rawData && !(namesFrom && namesPending) && (
                   <Card className="overflow-clip">
                     {dataRows.length === 0 ? (
-                      <p className="p-8 text-center text-sm text-gray-600">{selectedDataset.file} has no records.</p>
+                      <p className="p-8 text-center text-sm text-muted-foreground">{selectedDataset.file} has no records.</p>
                     ) : activeViz === "table" ? (
                       <TableRenderer data={records} />
                     ) : (
@@ -376,7 +386,7 @@ function DatasetGroup({
   return (
     <div className="mb-1">
       <button
-        className="w-full flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500 hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-accent transition-colors"
         onClick={() => setCollapsed((prev) => !prev)}
         aria-expanded={!collapsed}
       >
@@ -395,13 +405,13 @@ function DatasetGroup({
                 key={ds.id}
                 className={`w-full flex items-center gap-2 px-4 pl-7 py-1.5 text-sm text-left transition-colors ${
                   active
-                    ? "bg-blue-100 text-blue-900 font-medium border-r-2 border-blue-600"
-                    : "text-gray-700 hover:bg-gray-100"
+                    ? "bg-primary/10 text-primary font-medium border-r-2 border-primary"
+                    : "text-foreground hover:bg-accent"
                 }`}
                 onClick={() => onSelect(ds.id)}
                 aria-current={active ? "page" : undefined}
               >
-                <SuggestedIcon className={`h-3.5 w-3.5 flex-shrink-0 ${active ? "text-blue-600" : "text-gray-400"}`} />
+                <SuggestedIcon className={`h-3.5 w-3.5 flex-shrink-0 ${active ? "text-blue-600" : "text-muted-foreground"}`} />
                 <span className="truncate">{ds.name}</span>
               </button>
             );
@@ -425,10 +435,10 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
   return (
     <div className="flex-1 flex items-center justify-center p-8">
       <div className="max-w-lg text-center space-y-6">
-        <Database className="h-16 w-16 text-gray-300 mx-auto" />
+        <Database className="h-16 w-16 text-muted-foreground mx-auto" />
         <div>
-          <h2 className="text-xl font-semibold text-gray-700">Select a Dataset</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-xl font-semibold text-foreground">Select a Dataset</h2>
+          <p className="text-sm text-muted-foreground mt-1">
             Pick one below or from the list. Each opens in the view that shows it best.
           </p>
         </div>
@@ -446,10 +456,10 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
                 onClick={() => onSelectDataset(s.id)}
               >
                 <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-blue-500" />
+                  <Icon className="h-4 w-4 text-primary" />
                   <span className="font-medium text-sm">{s.label}</span>
                 </div>
-                <span className="text-xs text-gray-400">{s.desc}</span>
+                <span className="text-xs text-muted-foreground">{s.desc}</span>
               </Button>
             );
           })}

@@ -121,12 +121,12 @@ export default function IpaAudioButton({
       aria-pressed={playing}
       title={title}
       className={cn(
-        "inline-flex items-center justify-center rounded p-0.5 align-middle text-gray-500 transition-colors",
+        "inline-flex items-center justify-center rounded p-0.5 align-middle text-muted-foreground transition-colors",
         available
-          ? "cursor-pointer hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+          ? "cursor-pointer hover:bg-accent hover:text-foreground"
           : "cursor-not-allowed opacity-40",
-        playing && !reducedMotion && "animate-pulse text-blue-600",
-        playing && reducedMotion && "text-blue-600",
+        playing && !reducedMotion && "animate-pulse text-primary",
+        playing && reducedMotion && "text-primary",
         className,
       )}
     >
@@ -138,7 +138,7 @@ export default function IpaAudioButton({
     </button>
     {recording && (
       <span
-        className="ml-1 text-[10px] text-gray-500 dark:text-gray-400"
+        className="ml-1 text-[10px] text-muted-foreground"
         data-testid="recording-attribution"
       >
         Recorded · {recording.license}

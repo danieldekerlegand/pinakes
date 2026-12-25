@@ -85,7 +85,7 @@ export function RiverWaterLayer({
           <div className="max-w-xs">
             <h3 className="font-bold text-sm mb-1">{feature.name}</h3>
             {feature.alternateNames.length > 0 && (
-              <p className="text-xs text-gray-500 mb-1">
+              <p className="text-xs text-muted-foreground mb-1">
                 aka {feature.alternateNames.join(', ')}
               </p>
             )}
@@ -107,7 +107,7 @@ export function RiverWaterLayer({
               </p>
             )}
             {feature.description && (
-              <p className="text-xs text-gray-600 mt-1">{feature.description}</p>
+              <p className="text-xs text-muted-foreground mt-1">{feature.description}</p>
             )}
             {feature.modernName && feature.modernName !== feature.name && (
               <p className="text-xs mt-1">

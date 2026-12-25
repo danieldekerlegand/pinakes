@@ -48,10 +48,10 @@ interface LanguageFamilyVisualizationProps {
 }
 
 const VIEW_LABELS: Record<string, string> = {
-  tree: 'Hierarchical Tree',
+  tree: 'Family Tree',
   network: 'Network Graph',
   timeline: 'Timeline',
-  map: 'Geographic Map',
+  map: 'Map',
   'map-3d': '3D Topographic Map',
   explorer: 'Cross-Domain Explorer',
   lineage: 'Cultural Lineage',
@@ -60,10 +60,10 @@ const VIEW_LABELS: Record<string, string> = {
 
 function LoadingFallback({ label }: { label: string }) {
   return (
-    <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-lg" role="status">
+    <div className="w-full h-full flex items-center justify-center bg-surface-variant rounded-lg" role="status">
       <div className="flex flex-col items-center gap-2">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" aria-hidden="true" />
-        <span className="text-sm text-gray-500">Loading {label}...</span>
+        <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+        <span className="text-sm text-muted-foreground">Loading {label}...</span>
       </div>
     </div>
   );
@@ -135,8 +135,8 @@ function LanguageFamilyVisualizationContent({
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm text-gray-600">Loading language families...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Loading language families...</p>
         </div>
       </div>
     );
@@ -157,8 +157,8 @@ function LanguageFamilyVisualizationContent({
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-center p-8">
-          <p className="text-gray-600 mb-2">No language families found</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-muted-foreground mb-2">No language families found</p>
+          <p className="text-sm text-muted-foreground">
             Import language family data to get started.
           </p>
         </div>
@@ -180,18 +180,18 @@ function LanguageFamilyVisualizationContent({
   return (
     <div className="w-full h-full flex flex-col">
       {/* Compact header with export */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 bg-white flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0">
         <div className="flex items-center gap-3">
-          <h2 className="text-sm font-semibold text-gray-700">
+          <h2 className="text-base text-foreground">
             {VIEW_LABELS[currentView] || currentView}
           </h2>
-          <div className="flex items-center gap-3 text-xs text-gray-400">
-            <span>{networkData.nodes.filter((n) => n.type === 'family').length} families</span>
-            <span>{networkData.nodes.filter((n) => n.type === 'language').length} languages</span>
-            {timelineData.length > 0 && <span>{timelineData.length} with temporal data</span>}
-            {mapData.length > 0 && <span>{mapData.length} with geographic data</span>}
+          <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
+            <span>{networkData.nodes.filter((n) => n.type === 'family').length.toLocaleString()} families</span>
+            <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
+            {timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
+            {mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}
             {state.selectedLanguageIds.size > 0 && (
-              <span className="text-blue-600 font-medium">{state.selectedLanguageIds.size} selected</span>
+              <span className="text-primary font-medium">{state.selectedLanguageIds.size} selected</span>
             )}
           </div>
         </div>

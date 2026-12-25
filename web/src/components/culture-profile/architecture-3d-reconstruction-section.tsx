@@ -61,28 +61,28 @@ export default function Architecture3DReconstructionSection({
     <div className="space-y-4" data-testid="architecture-3d-reconstruction-section">
       <div className="flex items-center space-x-2">
         <Building2 className="h-5 w-5 text-amber-600" />
-        <h3 className="text-base font-semibold text-gray-900">
+        <h3 className="text-base font-semibold text-foreground">
           3D Reconstruction
           {civilizationName ? ` · ${civilizationName}` : ""}
         </h3>
       </div>
 
       {isLoading && (
-        <div className="p-4 text-center text-sm text-gray-500">
+        <div className="p-4 text-center text-sm text-muted-foreground">
           Loading archaeological sites…
         </div>
       )}
 
       {!isLoading && (isError || reconstructions.length === 0) && (
-        <div className="p-4 text-center text-sm text-gray-500 border border-dashed border-gray-200 rounded">
-          <Building2 className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+        <div className="p-4 text-center text-sm text-muted-foreground border border-dashed border-border rounded">
+          <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
           <p>No 3D-reconstructible archaeological sites available for this culture.</p>
         </div>
       )}
 
       {!isLoading && reconstructions.length > 0 && (
         <>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             Interactive isometric reconstructions generated from each site's
             excavation findings. Use rotate and zoom to inspect the massing of
             walls, towers, platforms, and other structures.

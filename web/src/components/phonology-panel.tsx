@@ -286,23 +286,23 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
   };
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[1000px] max-w-[95vw] bg-white shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[1000px] max-w-[95vw] bg-card shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-gray-200 p-6">
+        <div className="flex-shrink-0 border-b border-border p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center">
+              <h2 className="text-lg font-semibold text-foreground flex items-center">
                 <Music className="h-5 w-5 mr-2" />
                 Phonological Inventory Comparison
               </h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Compare sound systems across languages on IPA charts
               </p>
             </div>
             {!embedded && (
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700"
+              className="text-muted-foreground hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -334,7 +334,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
               )}
 
               <div className="relative mb-3">
-                <Search className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
+                <Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
                 <Input
                   placeholder="Search languages..."
                   value={searchTerm}
@@ -355,7 +355,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                           className={`flex items-center space-x-2 p-1.5 rounded cursor-pointer text-sm ${
                             isSelected
                               ? colorOf(language.id).light
-                              : "hover:bg-gray-50"
+                              : "hover:bg-accent"
                           }`}
                           onClick={() => toggleLanguage(language.id)}
                         >
@@ -438,7 +438,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                     </table>
                   </div>
                   {overlapAnalysis && (
-                    <div className="mt-3 pt-3 border-t text-xs text-gray-600">
+                    <div className="mt-3 pt-3 border-t text-xs text-muted-foreground">
                       <span className="font-medium">Shared phonemes: </span>
                       {overlapAnalysis.sharedConsonants.size} consonants,{" "}
                       {overlapAnalysis.sharedVowels.size} vowels in common across all selected
@@ -454,13 +454,13 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                     <table className="text-xs border-collapse w-full">
                       <thead>
                         <tr>
-                          <th className="border border-gray-300 px-1 py-1 bg-gray-50 text-left min-w-[80px]">
+                          <th className="border border-border px-1 py-1 bg-surface-variant text-left min-w-[80px]">
                             Manner \ Place
                           </th>
                           {PLACES.map((place) => (
                             <th
                               key={place}
-                              className="border border-gray-300 px-1 py-1 bg-gray-50 text-center"
+                              className="border border-border px-1 py-1 bg-surface-variant text-center"
                               style={{ minWidth: "60px" }}
                             >
                               <span className="text-[10px] leading-tight block">{place}</span>
@@ -471,7 +471,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                       <tbody>
                         {MANNERS.map((manner) => (
                           <tr key={manner}>
-                            <td className="border border-gray-300 px-1 py-1 bg-gray-50 font-medium text-[10px]">
+                            <td className="border border-border px-1 py-1 bg-surface-variant font-medium text-[10px]">
                               {manner}
                             </td>
                             {PLACES.map((place) => {
@@ -485,7 +485,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                               return (
                                 <td
                                   key={place}
-                                  className={`border border-gray-300 px-1 py-1 text-center ${
+                                  className={`border border-border px-1 py-1 text-center ${
                                     isShared ? "bg-yellow-50" : ""
                                   }`}
                                 >
@@ -520,7 +520,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                       </tbody>
                     </table>
                   </div>
-                  <div className="flex items-center gap-4 mt-3 text-xs text-gray-600">
+                  <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
                     {selectedLanguages.map((langId, idx) => (
                       <div key={langId} className="flex items-center gap-1">
                         <span className={`inline-block w-3 h-3 rounded ${colorOf(langId).bg}`} />
@@ -535,7 +535,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                     )}
                   </div>
                   {speech.supported && (
-                    <p className="mt-2 text-[11px] text-gray-400">
+                    <p className="mt-2 text-[11px] text-muted-foreground">
                       🔊 Click any phoneme to hear it (synthesized, best-effort).
                     </p>
                   )}
@@ -550,7 +550,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                       <polygon
                         points="50,10 250,10 450,300 100,300"
                         fill="none"
-                        stroke="#d1d5db"
+                        stroke="var(--border)"
                         strokeWidth="1.5"
                       />
                       {/* Horizontal grid lines */}
@@ -574,11 +574,11 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                               y1={y}
                               x2={rightX}
                               y2={y}
-                              stroke="#e5e7eb"
+                              stroke="var(--border)"
                               strokeWidth="0.5"
                               strokeDasharray="4,4"
                             />
-                            <text x={2} y={y + 4} fontSize="9" fill="#9ca3af">
+                            <text x={2} y={y + 4} fontSize="9" fill="var(--muted-foreground)">
                               {label}
                             </text>
                           </g>
@@ -596,7 +596,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                             y1={10}
                             x2={xBot}
                             y2={300}
-                            stroke="#e5e7eb"
+                            stroke="var(--border)"
                             strokeWidth="0.5"
                             strokeDasharray="4,4"
                           />
@@ -675,7 +675,7 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
                       })}
                     </svg>
                   </div>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-600 justify-center">
+                  <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground justify-center">
                     {selectedLanguages.map((langId, idx) => (
                       <div key={langId} className="flex items-center gap-1">
                         <span className={`inline-block w-3 h-3 rounded-full ${colorOf(langId).bg}`} />
@@ -688,13 +688,13 @@ export default function PhonologyPanel({ isOpen, onClose, embedded }: PhonologyP
             )}
 
             {selectedInventories.length < 2 && selectedLanguages.length > 0 && (
-              <div className="text-center text-gray-500 py-8">
+              <div className="text-center text-muted-foreground py-8">
                 Select at least 2 languages to compare phonological inventories
               </div>
             )}
 
             {selectedLanguages.length === 0 && (
-              <div className="text-center text-gray-400 py-12">
+              <div className="text-center text-muted-foreground py-12">
                 <Music className="h-12 w-12 mx-auto mb-3 opacity-50" />
                 <p>Select 2-{MAX_LANGUAGES} languages above to compare their sound systems</p>
                 <p className="text-xs mt-2">

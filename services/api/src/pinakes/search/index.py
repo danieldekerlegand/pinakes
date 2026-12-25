@@ -122,7 +122,7 @@ class SearchIndex:
         folded = fold(token)
         parts = re.findall(r"\w+", folded)
         if len(parts) > 1:
-            return found or self._matches_every(parts)
+            return found or self._matches_every(parts) or self._matches_any(parts)
         if folded in self._vocabulary or len(folded) < MIN_MISSPELT_LENGTH:
             return found
         for word, similarity, _ in process.extract(
@@ -141,6 +141,16 @@ class SearchIndex:
         each = [self._matches(part) for part in parts]
         shared = set(each[0]).intersection(*each[1:])
         return {row: sum(m[row] for m in each) / len(each) for row in shared}
+
+    def _matches_any(self, parts: list[str]) -> dict[int, float]:
+        """The word written as one, else the share of its parts each record has."""
+        if found := self._matches("".join(parts)):
+            return found
+        totals: dict[int, float] = {}
+        for part in parts:
+            for row, weight in self._matches(part).items():
+                totals[row] = totals.get(row, 0.0) + weight / len(parts)
+        return totals
 
     def _rows(self, expression: str) -> dict[int, float]:
         def rows(match: str) -> list[int]:

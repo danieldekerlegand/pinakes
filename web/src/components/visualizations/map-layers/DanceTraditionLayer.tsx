@@ -88,19 +88,19 @@ export function DanceTraditionLayer({
                 </div>
 
                 {tradition.nativeName && tradition.nativeName !== tradition.name && (
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     {tradition.nativeName}
                   </p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Region:</span>
+                    <span className="text-muted-foreground">Region:</span>
                     <span className="font-medium">{tradition.region}</span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Period:</span>
+                    <span className="text-muted-foreground">Period:</span>
                     <span className="font-medium">
                       {formatTimePeriod(tradition.timeOrigin, tradition.timeEnd)}
                     </span>
@@ -108,7 +108,7 @@ export function DanceTraditionLayer({
 
                   {tradition.keyMovements.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Key moves:</span>
+                      <span className="text-muted-foreground">Key moves:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {tradition.keyMovements.slice(0, 3).join(', ')}
                         {tradition.keyMovements.length > 3 &&
@@ -119,7 +119,7 @@ export function DanceTraditionLayer({
 
                   {tradition.associatedLanguageIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Languages:</span>
+                      <span className="text-muted-foreground">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         <LanguageNames refs={tradition.associatedLanguageIds} />
                       </span>
@@ -128,7 +128,7 @@ export function DanceTraditionLayer({
                 </div>
 
                 {tradition.culturalSignificance && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                     {tradition.culturalSignificance}
                   </p>
                 )}

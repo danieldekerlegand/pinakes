@@ -126,8 +126,8 @@ function MultipleChoiceQuestion({
                 : showResult && i === selected && i !== (question.answer as number)
                   ? "border-red-500 bg-red-500/10 text-red-300"
                   : selected === i
-                    ? "border-blue-500 bg-blue-500/10 text-blue-300"
-                    : "border-gray-700 hover:border-gray-500 text-gray-300"
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border hover:border-border text-foreground"
             }`}
             disabled={showResult}
             data-testid={`quiz-option-${i}`}
@@ -155,7 +155,7 @@ function MultipleChoiceQuestion({
       )}
 
       {showResult && question.explanation && (
-        <p className="text-sm text-gray-400 italic">{question.explanation}</p>
+        <p className="text-sm text-muted-foreground italic">{question.explanation}</p>
       )}
 
       {!showResult && (
@@ -234,25 +234,25 @@ function DragSortQuestion({
                   : isWrongPosition
                     ? "border-red-500 bg-red-500/10"
                     : draggedIndex === i
-                      ? "border-blue-500 bg-blue-500/10 opacity-70"
-                      : "border-gray-700 hover:border-gray-500"
+                      ? "border-primary bg-primary/10 opacity-70"
+                      : "border-border hover:border-border"
               } ${showResult ? "" : "cursor-grab active:cursor-grabbing"}`}
             >
-              <GripVertical className="w-4 h-4 text-gray-500 flex-shrink-0" />
-              <span className="font-mono text-sm text-gray-500 w-6">{i + 1}.</span>
-              <span className="text-gray-200 flex-1">{item}</span>
+              <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <span className="font-mono text-sm text-muted-foreground w-6">{i + 1}.</span>
+              <span className="text-foreground flex-1">{item}</span>
               {!showResult && (
                 <div className="flex flex-col gap-0.5">
                   <button
                     onClick={() => moveItem(i, i - 1)}
-                    className="text-gray-500 hover:text-white text-xs px-1"
+                    className="text-muted-foreground hover:text-foreground text-xs px-1"
                     disabled={i === 0}
                   >
                     ▲
                   </button>
                   <button
                     onClick={() => moveItem(i, i + 1)}
-                    className="text-gray-500 hover:text-white text-xs px-1"
+                    className="text-muted-foreground hover:text-foreground text-xs px-1"
                     disabled={i === items.length - 1}
                   >
                     ▼
@@ -277,7 +277,7 @@ function DragSortQuestion({
       )}
 
       {showResult && question.explanation && (
-        <p className="text-sm text-gray-400 italic">{question.explanation}</p>
+        <p className="text-sm text-muted-foreground italic">{question.explanation}</p>
       )}
 
       {!showResult && (
@@ -454,12 +454,12 @@ function MapClickQuestion({
           width={720}
           height={400}
           onClick={handleCanvasClick}
-          className="w-full rounded-lg border border-gray-700 cursor-crosshair"
+          className="w-full rounded-lg border border-border cursor-crosshair"
           style={{ maxHeight: "400px" }}
         />
         {!guess && !showResult && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <span className="text-gray-500 bg-gray-900/80 px-3 py-1 rounded text-sm">
+            <span className="text-muted-foreground bg-card/80 px-3 py-1 rounded text-sm">
               <MapPin className="inline w-4 h-4 mr-1" />
               Click to place your guess
             </span>
@@ -478,7 +478,7 @@ function MapClickQuestion({
       )}
 
       {showResult && question.explanation && (
-        <p className="text-sm text-gray-400 italic">
+        <p className="text-sm text-muted-foreground italic">
           <span className="text-green-400">●</span> Correct location &nbsp;
           <span className="text-red-400">●</span> Your guess &nbsp;— {question.explanation}
         </p>
@@ -545,11 +545,11 @@ function QuizResults({
   };
 
   return (
-    <Card className="bg-gray-900 border-gray-700 p-8 text-center space-y-6">
-      <Trophy className={`w-16 h-16 mx-auto ${pct >= 80 ? "text-yellow-400" : pct >= 50 ? "text-blue-400" : "text-gray-400"}`} />
+    <Card className="bg-card border-border p-8 text-center space-y-6">
+      <Trophy className={`w-16 h-16 mx-auto ${pct >= 80 ? "text-yellow-400" : pct >= 50 ? "text-blue-400" : "text-muted-foreground"}`} />
       <div>
-        <h2 className="text-3xl font-bold text-white">{correct} / {total}</h2>
-        <p className="text-gray-400 mt-1">{getMessage()}</p>
+        <h2 className="text-3xl font-bold text-foreground">{correct} / {total}</h2>
+        <p className="text-muted-foreground mt-1">{getMessage()}</p>
       </div>
       <Progress value={pct} className="h-3" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left max-w-md mx-auto">
@@ -589,9 +589,9 @@ function QuizResults({
 
 function StatTile({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
-    <div className="bg-gray-800/60 rounded-lg p-3 text-center">
-      <div className={`text-2xl font-bold ${accent ?? "text-white"}`}>{value}</div>
-      <div className="text-xs text-gray-400 mt-0.5">{label}</div>
+    <div className="bg-muted/60 rounded-lg p-3 text-center">
+      <div className={`text-2xl font-bold ${accent ?? "text-foreground"}`}>{value}</div>
+      <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
     </div>
   );
 }
@@ -613,17 +613,17 @@ function ProgressPanel({
     new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
   return (
-    <Card className="bg-gray-900 border-gray-700 p-6 space-y-6 mt-6">
+    <Card className="bg-card border-border p-6 space-y-6 mt-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Trophy className="w-5 h-5 text-yellow-400" />
-          <h2 className="text-lg font-semibold text-white">Your Progress</h2>
+          <h2 className="text-lg font-semibold text-foreground">Your Progress</h2>
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={onClear}
-          className="text-gray-500 hover:text-red-400"
+          className="text-muted-foreground hover:text-red-400"
         >
           <Trash2 className="w-3.5 h-3.5 mr-1" />
           Clear
@@ -638,23 +638,23 @@ function ProgressPanel({
           accent="text-orange-400"
         />
         <StatTile label="Win streak" value={`${stats.winStreak}`} accent="text-green-400" />
-        <StatTile label="Accuracy" value={`${stats.accuracyPct}%`} accent="text-blue-400" />
+        <StatTile label="Accuracy" value={`${stats.accuracyPct}%`} accent="text-primary" />
         <StatTile label="Quizzes" value={`${stats.attempts}`} />
       </div>
 
       {/* Per-category mastery */}
       <div>
-        <h3 className="text-sm font-medium text-gray-300 mb-2">Category Mastery</h3>
+        <h3 className="text-sm font-medium text-foreground mb-2">Category Mastery</h3>
         <div className="space-y-2">
           {mastery.map((m) => (
             <div key={m.category} className="flex items-center gap-3">
-              <span className="text-sm text-gray-300 w-40 truncate">
+              <span className="text-sm text-foreground w-40 truncate">
                 {CATEGORY_LABELS[m.category] || m.category}
               </span>
               <div className="flex-1">
                 <Progress value={m.accuracyPct} className="h-2" />
               </div>
-              <span className="text-xs text-gray-400 w-24 text-right">
+              <span className="text-xs text-muted-foreground w-24 text-right">
                 {m.accuracyPct}% · {m.attempts} play{m.attempts === 1 ? "" : "s"}
               </span>
             </div>
@@ -664,21 +664,21 @@ function ProgressPanel({
 
       {/* Recent history */}
       <div>
-        <h3 className="text-sm font-medium text-gray-300 mb-2">Recent Quizzes</h3>
+        <h3 className="text-sm font-medium text-foreground mb-2">Recent Quizzes</h3>
         <div className="space-y-1">
           {recent.map((r) => {
             const pct = r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0;
             return (
               <div
                 key={r.id}
-                className="flex items-center justify-between text-sm py-1.5 px-2 rounded bg-gray-800/40"
+                className="flex items-center justify-between text-sm py-1.5 px-2 rounded bg-muted/40"
               >
-                <span className="text-gray-300 truncate">
+                <span className="text-foreground truncate">
                   {CATEGORY_LABELS[r.category] || r.category}
                 </span>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-xs text-gray-500 capitalize">{r.difficulty}</span>
-                  <span className="text-xs text-gray-500">{formatDate(r.timestamp)}</span>
+                  <span className="text-xs text-muted-foreground capitalize">{r.difficulty}</span>
+                  <span className="text-xs text-muted-foreground">{formatDate(r.timestamp)}</span>
                   <Badge
                     variant="outline"
                     className={
@@ -794,11 +794,11 @@ export default function QuizPage() {
   // Setup screen
   if (!started) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white">
+      <div className="min-h-screen bg-background text-foreground">
         <div className="max-w-2xl mx-auto px-6 py-12">
           <div className="flex items-center gap-3 mb-2">
             <Link href="/">
-              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 Dashboard
               </Button>
@@ -808,19 +808,19 @@ export default function QuizPage() {
             <Brain className="w-8 h-8 text-purple-400" />
             <h1 className="text-3xl font-bold">Quiz & Learning Mode</h1>
           </div>
-          <p className="text-gray-400 mb-10 max-w-xl">
+          <p className="text-muted-foreground mb-10 max-w-xl">
             Test your knowledge of languages, writing systems, grammar, and geography.
             Questions are dynamically generated from the pinakes database.
           </p>
 
-          <Card className="bg-gray-900 border-gray-700 p-6 space-y-6">
+          <Card className="bg-card border-border p-6 space-y-6">
             <div>
-              <label className="text-sm text-gray-400 mb-2 block">Category</label>
+              <label className="text-sm text-muted-foreground mb-2 block">Category</label>
               <Select value={category} onValueChange={(v) => setCategory(v as QuizCategory)}>
                 {/* The three setup pickers carry an `aria-label`: their visible
                     labels are bare <label>s with no `htmlFor`, so without one the
                     combobox has no accessible name (for a screen reader or a test). */}
-                <SelectTrigger aria-label="Category" className="bg-gray-800 border-gray-600">
+                <SelectTrigger aria-label="Category" className="bg-muted border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -844,13 +844,13 @@ export default function QuizPage() {
             </div>
 
             <div>
-              <label className="text-sm text-gray-400 mb-2 block">Difficulty</label>
+              <label className="text-sm text-muted-foreground mb-2 block">Difficulty</label>
               <Select
                 value={difficulty}
                 onValueChange={(v) => setDifficulty(v as Difficulty)}
                 disabled={autoScale}
               >
-                <SelectTrigger aria-label="Difficulty" className="bg-gray-800 border-gray-600">
+                <SelectTrigger aria-label="Difficulty" className="bg-muted border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -862,7 +862,7 @@ export default function QuizPage() {
               <div className="flex items-center justify-between mt-3">
                 <label
                   htmlFor="adaptive-difficulty"
-                  className="text-sm text-gray-400 flex items-center gap-1.5 cursor-pointer"
+                  className="text-sm text-muted-foreground flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                   Adaptive difficulty
@@ -879,16 +879,16 @@ export default function QuizPage() {
                 />
               </div>
               {autoScale && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Difficulty adjusts automatically based on your recent scores.
                 </p>
               )}
             </div>
 
             <div>
-              <label className="text-sm text-gray-400 mb-2 block">Number of Questions</label>
+              <label className="text-sm text-muted-foreground mb-2 block">Number of Questions</label>
               <Select value={questionCount.toString()} onValueChange={(v) => setQuestionCount(parseInt(v))}>
-                <SelectTrigger aria-label="Number of Questions" className="bg-gray-800 border-gray-600">
+                <SelectTrigger aria-label="Number of Questions" className="bg-muted border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -915,10 +915,10 @@ export default function QuizPage() {
   // Loading
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto" />
-          <p className="text-gray-400">Generating questions...</p>
+          <p className="text-muted-foreground">Generating questions...</p>
         </div>
       </div>
     );
@@ -927,9 +927,9 @@ export default function QuizPage() {
   // No questions generated
   if (started && !isLoading && questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
-        <Card className="bg-gray-900 border-gray-700 p-8 text-center space-y-4 max-w-md">
-          <p className="text-gray-400">No questions could be generated for this category. Try a different category or difficulty.</p>
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <Card className="bg-card border-border p-8 text-center space-y-4 max-w-md">
+          <p className="text-muted-foreground">No questions could be generated for this category. Try a different category or difficulty.</p>
           <Button onClick={handleRestart} variant="outline">
             Go Back
           </Button>
@@ -941,11 +941,11 @@ export default function QuizPage() {
   // Results screen
   if (finished) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white">
+      <div className="min-h-screen bg-background text-foreground">
         <div className="max-w-2xl mx-auto px-6 py-12">
           <div className="flex items-center gap-3 mb-6">
             <Link href="/">
-              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 Dashboard
               </Button>
@@ -973,8 +973,8 @@ export default function QuizPage() {
                 <Flame className="w-4 h-4" />
                 {overallStats(history, Date.now()).dayStreak}-day streak
               </span>
-              <span className="text-gray-500">·</span>
-              <span className="text-gray-400">
+              <span className="text-muted-foreground">·</span>
+              <span className="text-muted-foreground">
                 {history.length} quiz{history.length === 1 ? "" : "zes"} completed
               </span>
             </div>
@@ -988,15 +988,15 @@ export default function QuizPage() {
   const progressPct = ((currentIndex) / questions.length) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-2xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <Button variant="ghost" size="sm" onClick={handleRestart} className="text-gray-400 hover:text-white">
+          <Button variant="ghost" size="sm" onClick={handleRestart} className="text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Quit
           </Button>
-          <span className="text-sm text-gray-400">
+          <span className="text-sm text-muted-foreground">
             Question {currentIndex + 1} of {questions.length}
           </span>
         </div>
@@ -1006,20 +1006,20 @@ export default function QuizPage() {
 
         {/* Question card */}
         {currentQuestion && (
-          <Card className="bg-gray-900 border-gray-700 p-6 space-y-6">
-            <div className="flex items-center gap-2 text-xs text-gray-500">
-              <span className="px-2 py-0.5 rounded bg-gray-800">
+          <Card className="bg-card border-border p-6 space-y-6">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="px-2 py-0.5 rounded bg-muted">
                 {CATEGORY_LABELS[currentQuestion.category] || currentQuestion.category}
               </span>
-              <span className="px-2 py-0.5 rounded bg-gray-800 capitalize">
+              <span className="px-2 py-0.5 rounded bg-muted capitalize">
                 {currentQuestion.difficulty}
               </span>
-              <span className="px-2 py-0.5 rounded bg-gray-800 capitalize">
+              <span className="px-2 py-0.5 rounded bg-muted capitalize">
                 {currentQuestion.type.replace("_", " ")}
               </span>
             </div>
 
-            <h2 className="text-xl font-semibold text-white">{currentQuestion.question}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{currentQuestion.question}</h2>
 
             {currentQuestion.type === "multiple_choice" && (
               <MultipleChoiceQuestion
@@ -1054,7 +1054,7 @@ export default function QuizPage() {
             />
           ))}
           {Array.from({ length: questions.length - results.length }).map((_, i) => (
-            <div key={`pending-${i}`} className="w-3 h-3 rounded-full bg-gray-700" />
+            <div key={`pending-${i}`} className="w-3 h-3 rounded-full bg-muted" />
           ))}
         </div>
       </div>

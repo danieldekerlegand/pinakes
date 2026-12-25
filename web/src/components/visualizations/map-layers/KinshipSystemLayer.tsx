@@ -48,7 +48,7 @@ function KinshipDiagram({ terminology, systemType }: { terminology: Record<strin
 
   return (
     <div className="mt-2 border-t pt-2">
-      <div className="text-xs font-medium text-gray-600 mb-1.5">Kinship Terms ({systemType} system):</div>
+      <div className="text-xs font-medium text-muted-foreground mb-1.5">Kinship Terms ({systemType} system):</div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">
         {terms.map(([relation, term]) => (
           <div key={relation} className="flex items-center gap-1.5 text-xs">
@@ -56,7 +56,7 @@ function KinshipDiagram({ terminology, systemType }: { terminology: Record<strin
               className="w-2.5 h-2.5 rounded-full flex-shrink-0"
               style={{ backgroundColor: TERM_COLORS[relation] || INTERACTION_COLORS.defaultFallback }}
             />
-            <span className="text-gray-500 capitalize">{relation}:</span>
+            <span className="text-muted-foreground capitalize">{relation}:</span>
             <span className="font-medium truncate" title={term}>{term}</span>
           </div>
         ))}
@@ -117,20 +117,20 @@ export function KinshipSystemLayer({
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Descent:</span>
+                    <span className="text-muted-foreground">Descent:</span>
                     <span className="font-medium">{getDescentLabel(system.descentRule)}</span>
                   </div>
 
                   {system.residenceRule && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Residence:</span>
+                      <span className="text-muted-foreground">Residence:</span>
                       <span className="font-medium capitalize">{system.residenceRule}</span>
                     </div>
                   )}
 
                   {system.associatedCivilizations && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Culture:</span>
+                      <span className="text-muted-foreground">Culture:</span>
                       <span className="font-medium text-right max-w-[160px] truncate">
                         {system.associatedCivilizations}
                       </span>
@@ -139,7 +139,7 @@ export function KinshipSystemLayer({
 
                   {system.languageIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Languages:</span>
+                      <span className="text-muted-foreground">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         <LanguageNames refs={system.languageIds} limit={4} />
                       </span>

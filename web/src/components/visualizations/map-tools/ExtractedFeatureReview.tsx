@@ -94,8 +94,8 @@ function FeatureTypeSection({
       >
         {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <span className={`${TYPE_COLORS[type]}`}>{TYPE_ICONS[type]}</span>
-        <span className="text-xs font-semibold text-gray-700">{label}</span>
-        <span className="text-[10px] text-gray-400 ml-auto">
+        <span className="text-xs font-semibold text-foreground">{label}</span>
+        <span className="text-[10px] text-muted-foreground ml-auto">
           {acceptedCount}/{features.length} accepted
         </span>
       </button>
@@ -106,7 +106,7 @@ function FeatureTypeSection({
             <div
               key={feature.id}
               className={`flex items-center gap-1 px-1.5 py-1 rounded text-xs ${
-                feature.accepted ? 'bg-green-50' : 'bg-gray-50'
+                feature.accepted ? 'bg-green-50' : 'bg-surface-variant'
               }`}
             >
               <button
@@ -114,24 +114,24 @@ function FeatureTypeSection({
                 className={`flex-shrink-0 h-4 w-4 rounded border flex items-center justify-center ${
                   feature.accepted
                     ? 'bg-green-500 border-green-500 text-white'
-                    : 'border-gray-300'
+                    : 'border-border'
                 }`}
                 title={feature.accepted ? 'Reject feature' : 'Accept feature'}
               >
                 {feature.accepted && <Check className="h-2.5 w-2.5" />}
               </button>
-              <span className="truncate flex-1 text-gray-700">{feature.name}</span>
+              <span className="truncate flex-1 text-foreground">{feature.name}</span>
               <ConfidenceBadge confidence={feature.confidence} />
               <button
                 onClick={() => onToggleVisible(feature.id)}
-                className="flex-shrink-0 text-gray-400 hover:text-gray-600"
+                className="flex-shrink-0 text-muted-foreground hover:text-muted-foreground"
                 title={feature.visible ? 'Hide on map' : 'Show on map'}
               >
                 {feature.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
               </button>
               <button
                 onClick={() => onRemoveFeature(feature.id)}
-                className="flex-shrink-0 text-gray-400 hover:text-red-500"
+                className="flex-shrink-0 text-muted-foreground hover:text-red-500"
                 title="Remove feature"
               >
                 <Trash2 className="h-3 w-3" />
@@ -186,7 +186,7 @@ export function ExtractedFeatureReviewPanel({
           <Wand2 className="h-3.5 w-3.5 mr-1.5" />
           Extract Features with AI
         </Button>
-        <p className="text-[10px] text-gray-400 mt-1 text-center">
+        <p className="text-[10px] text-muted-foreground mt-1 text-center">
           Uses Gemini Vision to detect settlements, boundaries, routes, and labels
         </p>
       </div>
@@ -201,7 +201,7 @@ export function ExtractedFeatureReviewPanel({
           <Loader2 className="h-4 w-4 text-purple-600 animate-spin" />
           <span className="text-xs text-purple-700 font-medium">Analyzing map image...</span>
         </div>
-        <p className="text-[10px] text-gray-400 text-center">
+        <p className="text-[10px] text-muted-foreground text-center">
           AI is detecting features in your georeferenced image
         </p>
       </div>
@@ -239,7 +239,7 @@ export function ExtractedFeatureReviewPanel({
         {state.mapDescription && (
           <p className="text-[10px] text-purple-600 mb-0.5">{state.mapDescription}</p>
         )}
-        <div className="flex gap-2 text-[10px] text-gray-500">
+        <div className="flex gap-2 text-[10px] text-muted-foreground">
           {state.estimatedTimePeriod && <span>Period: {state.estimatedTimePeriod}</span>}
           {state.estimatedRegion && <span>Region: {state.estimatedRegion}</span>}
         </div>
@@ -247,7 +247,7 @@ export function ExtractedFeatureReviewPanel({
 
       {/* Bulk actions */}
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-gray-500">
+        <span className="text-[10px] text-muted-foreground">
           {acceptedCount}/{totalCount} accepted
         </span>
         <div className="flex gap-1">

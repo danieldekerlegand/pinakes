@@ -69,49 +69,49 @@ function TradeGoodCard({
 }) {
   return (
     <div
-      className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden"
+      className="border border-border rounded-lg overflow-hidden"
       data-testid={`trade-good-${good.id}`}
     >
       <button
-        className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+        className="w-full flex items-center gap-3 p-3 text-left hover:bg-accent transition-colors"
         onClick={onToggle}
       >
-        <div className="text-gray-500 dark:text-gray-400">
+        <div className="text-muted-foreground">
           {getCategoryIcon(good.category)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+          <p className="text-sm font-medium text-foreground truncate">
             {good.name}
           </p>
           <div className="flex items-center gap-2 mt-0.5">
-            <Badge className={`text-[10px] px-1.5 py-0 ${CATEGORY_COLORS[good.category.toLowerCase()] || "bg-gray-100 text-gray-800"}`}>
+            <Badge className={`text-[10px] px-1.5 py-0 ${CATEGORY_COLORS[good.category.toLowerCase()] || "bg-muted text-foreground"}`}>
               {good.category}
             </Badge>
-            <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
+            <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
               <MapPin className="h-2.5 w-2.5" />
               {good.originRegion}
             </span>
           </div>
         </div>
         {expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
 
       {expanded && (
-        <div className="px-3 pb-3 border-t border-gray-100 dark:border-gray-800 pt-2 space-y-2">
-          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+        <div className="px-3 pb-3 border-t border-border pt-2 space-y-2">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="h-3 w-3" />
             <span>{good.timePeriod}</span>
           </div>
-          <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {good.economicSignificance}
           </p>
           {good.tradeRoutes.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1">Trade Routes</p>
+              <p className="text-[10px] font-medium text-muted-foreground mb-1">Trade Routes</p>
               <div className="flex flex-wrap gap-1">
                 {good.tradeRoutes.map((routeId) => (
                   <Badge key={routeId} variant="outline" className="text-[10px]">
@@ -141,45 +141,45 @@ function TradeRouteCard({
 }) {
   return (
     <div
-      className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden"
+      className="border border-border rounded-lg overflow-hidden"
       data-testid={`trade-route-${route.id}`}
     >
       <button
-        className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+        className="w-full flex items-center gap-3 p-3 text-left hover:bg-accent transition-colors"
         onClick={onToggle}
       >
-        <div className="text-gray-500 dark:text-gray-400">
+        <div className="text-muted-foreground">
           {getRouteTypeIcon(route.routeType)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+          <p className="text-sm font-medium text-foreground truncate">
             {route.name}
           </p>
           <div className="flex items-center gap-2 mt-0.5">
-            <Badge className={`text-[10px] px-1.5 py-0 ${ROUTE_TYPE_COLORS[route.routeType.toLowerCase()] || "bg-gray-100 text-gray-800"}`}>
+            <Badge className={`text-[10px] px-1.5 py-0 ${ROUTE_TYPE_COLORS[route.routeType.toLowerCase()] || "bg-muted text-foreground"}`}>
               {route.routeType}
             </Badge>
-            <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
+            <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
               <Clock className="h-2.5 w-2.5" />
               {formatTradeYear(route.startDate)} – {formatTradeYear(route.endDate)}
             </span>
           </div>
         </div>
         {expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
 
       {expanded && (
-        <div className="px-3 pb-3 border-t border-gray-100 dark:border-gray-800 pt-2 space-y-2">
-          <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+        <div className="px-3 pb-3 border-t border-border pt-2 space-y-2">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {route.description}
           </p>
           {route.keyCities.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1">Key Cities</p>
+              <p className="text-[10px] font-medium text-muted-foreground mb-1">Key Cities</p>
               <div className="flex flex-wrap gap-1">
                 {route.keyCities.map((city) => (
                   <Badge key={city} variant="outline" className="text-[10px]">
@@ -192,7 +192,7 @@ function TradeRouteCard({
           )}
           {route.controllingPowers.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1">Controlling Powers</p>
+              <p className="text-[10px] font-medium text-muted-foreground mb-1">Controlling Powers</p>
               <div className="flex flex-wrap gap-1">
                 {route.controllingPowers.map((power) => (
                   <Badge key={power} variant="outline" className="text-[10px]">
@@ -205,7 +205,7 @@ function TradeRouteCard({
           )}
           {route.tradedGoods.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1">Traded Goods</p>
+              <p className="text-[10px] font-medium text-muted-foreground mb-1">Traded Goods</p>
               <div className="flex flex-wrap gap-1">
                 {route.tradedGoods.map((goodId) => (
                   <Badge key={goodId} variant="outline" className="text-[10px]">
@@ -218,8 +218,8 @@ function TradeRouteCard({
           )}
           {route.economicImpact && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1">Economic Impact</p>
-              <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+              <p className="text-[10px] font-medium text-muted-foreground mb-1">Economic Impact</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {route.economicImpact}
               </p>
             </div>
@@ -288,7 +288,7 @@ export default function EconomyTradeSection({ languageIds = [], cultureName }: P
     return (
       <div className="space-y-3 animate-pulse" data-testid="economy-trade-loading">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+          <div key={i} className="h-16 bg-muted rounded-lg" />
         ))}
       </div>
     );
@@ -298,24 +298,24 @@ export default function EconomyTradeSection({ languageIds = [], cultureName }: P
     <div className="space-y-4" data-testid="economy-trade-section">
       {/* Overview stats */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-variant">
           <Package className="h-4 w-4 text-amber-500" />
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Trade Goods</p>
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{relevantGoods.length}</p>
+            <p className="text-xs text-muted-foreground">Trade Goods</p>
+            <p className="text-sm font-medium text-foreground">{relevantGoods.length}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
-          <Route className="h-4 w-4 text-blue-500" />
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-variant">
+          <Route className="h-4 w-4 text-primary" />
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Trade Routes</p>
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{relevantRoutes.length}</p>
+            <p className="text-xs text-muted-foreground">Trade Routes</p>
+            <p className="text-sm font-medium text-foreground">{relevantRoutes.length}</p>
           </div>
         </div>
       </div>
 
       {relevantGoods.length === 0 && relevantRoutes.length === 0 && (
-        <div className="text-center py-6 text-gray-400 dark:text-gray-500" data-testid="economy-trade-empty">
+        <div className="text-center py-6 text-muted-foreground" data-testid="economy-trade-empty">
           <TrendingUp className="h-8 w-8 mx-auto mb-2" />
           <p className="text-sm">No trade data available{cultureName ? ` for ${cultureName}` : ""}</p>
         </div>
@@ -324,12 +324,12 @@ export default function EconomyTradeSection({ languageIds = [], cultureName }: P
       {(relevantGoods.length > 0 || relevantRoutes.length > 0) && (
         <>
           {/* Sub-tab selector */}
-          <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5">
+          <div className="flex gap-1 bg-muted rounded-lg p-0.5">
             <button
               className={`flex-1 text-xs py-1.5 px-3 rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                 activeSubTab === "goods"
-                  ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => setActiveSubTab("goods")}
               data-testid="subtab-goods"
@@ -340,8 +340,8 @@ export default function EconomyTradeSection({ languageIds = [], cultureName }: P
             <button
               className={`flex-1 text-xs py-1.5 px-3 rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                 activeSubTab === "routes"
-                  ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => setActiveSubTab("routes")}
               data-testid="subtab-routes"
@@ -356,7 +356,7 @@ export default function EconomyTradeSection({ languageIds = [], cultureName }: P
             <div className="space-y-3">
               {categories.length > 1 && (
                 <select
-                  className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded-md px-2 py-1.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+                  className="w-full text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   data-testid="category-filter"
@@ -390,7 +390,7 @@ export default function EconomyTradeSection({ languageIds = [], cultureName }: P
             <div className="space-y-3">
               {routeTypes.length > 1 && (
                 <select
-                  className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded-md px-2 py-1.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+                  className="w-full text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground"
                   value={routeTypeFilter}
                   onChange={(e) => setRouteTypeFilter(e.target.value)}
                   data-testid="route-type-filter"

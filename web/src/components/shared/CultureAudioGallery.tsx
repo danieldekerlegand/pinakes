@@ -118,21 +118,21 @@ export function CultureAudioGallery({ clips, className, title = "Audio" }: Cultu
   if (!supported) {
     return (
       <div
-        className={cn("rounded-lg border border-gray-200 dark:border-gray-700 p-4", className)}
+        className={cn("rounded-lg border border-border p-4", className)}
         data-testid="culture-audio-gallery-unsupported"
       >
-        <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <VolumeX className="h-4 w-4" />
           <span>Audio playback isn&apos;t available in this browser.</span>
         </div>
         <ul className="mt-2 space-y-1">
           {clips.map((clip) => (
-            <li key={clip.id} className="text-xs text-gray-500 dark:text-gray-400">
+            <li key={clip.id} className="text-xs text-muted-foreground">
               <a
                 href={clip.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-gray-700 dark:hover:text-gray-200"
+                className="underline hover:text-foreground"
               >
                 {clip.title}
               </a>{" "}
@@ -147,10 +147,10 @@ export function CultureAudioGallery({ clips, className, title = "Audio" }: Cultu
   return (
     <div className={cn("w-full", className)} data-testid="culture-audio-gallery">
       <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Music className="h-3.5 w-3.5" />
           <span>{title}</span>
-          <span className="text-gray-400 dark:text-gray-500">({clips.length})</span>
+          <span className="text-muted-foreground">({clips.length})</span>
         </div>
         {clips.length > 1 && (
           <Button
@@ -178,8 +178,8 @@ export function CultureAudioGallery({ clips, className, title = "Audio" }: Cultu
               className={cn(
                 "flex items-start gap-3 rounded-lg border p-2.5 transition-colors",
                 active
-                  ? "border-blue-400 bg-blue-50 dark:border-blue-500 dark:bg-blue-950/40"
-                  : "border-gray-200 dark:border-gray-700",
+                  ? "border-primary bg-primary/10"
+                  : "border-border",
               )}
               data-testid={`audio-clip-${clip.id}`}
             >
@@ -199,16 +199,16 @@ export function CultureAudioGallery({ clips, className, title = "Audio" }: Cultu
               </Button>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                <p className="text-sm font-medium text-foreground truncate">
                   {clip.title}
                 </p>
                 {clip.description && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5">
+                  <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
                     {clip.description}
                   </p>
                 )}
                 <div
-                  className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-gray-400 dark:text-gray-500"
+                  className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-muted-foreground"
                   data-testid={`audio-provenance-${clip.id}`}
                 >
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0">
@@ -220,7 +220,7 @@ export function CultureAudioGallery({ clips, className, title = "Audio" }: Cultu
                       href={clip.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline hover:text-gray-600 dark:hover:text-gray-300"
+                      className="underline hover:text-muted-foreground"
                     >
                       {prov.source}
                     </a>

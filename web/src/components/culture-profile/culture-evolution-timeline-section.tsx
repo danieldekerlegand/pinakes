@@ -46,8 +46,8 @@ export default function CultureEvolutionTimelineSection({
         className="space-y-2 animate-pulse"
         data-testid="culture-evolution-loading"
       >
-        <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-        <div className="h-20 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+        <div className="h-48 bg-muted rounded-lg" />
+        <div className="h-20 bg-muted rounded-lg" />
       </div>
     );
   }
@@ -55,7 +55,7 @@ export default function CultureEvolutionTimelineSection({
   if (isError) {
     return (
       <div
-        className="text-center py-6 text-gray-400 dark:text-gray-500"
+        className="text-center py-6 text-muted-foreground"
         data-testid="culture-evolution-error"
       >
         <TrendingUp className="h-8 w-8 mx-auto mb-2" />
@@ -69,12 +69,12 @@ export default function CultureEvolutionTimelineSection({
   return (
     <div className="space-y-3" data-testid="culture-evolution-section">
       <div className="flex items-start gap-2">
-        <TrendingUp className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" />
+        <TrendingUp className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
         <div className="flex-1">
-          <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+          <p className="text-sm font-medium text-foreground">
             {cultureName} evolution
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-muted-foreground">
             {formatYearRange(profileStart, profileEnd)} &middot; {events.length} event
             {events.length === 1 ? "" : "s"}
           </p>
@@ -91,7 +91,7 @@ export default function CultureEvolutionTimelineSection({
       </div>
 
       {authoring && (
-        <div className="border border-indigo-200 dark:border-indigo-800 rounded-lg">
+        <div className="border border-primary/30 rounded-lg">
           <TimelineEventAuthoringPanel
             cultureProfileId={cultureProfileId}
             cultureName={cultureName}
@@ -113,7 +113,7 @@ export default function CultureEvolutionTimelineSection({
 
       {events.length === 0 ? (
         <div
-          className="text-center py-6 text-gray-400 dark:text-gray-500 border border-dashed border-gray-200 dark:border-gray-700 rounded-lg"
+          className="text-center py-6 text-muted-foreground border border-dashed border-border rounded-lg"
           data-testid="culture-evolution-empty"
         >
           <p className="text-sm">No evolution events recorded yet</p>

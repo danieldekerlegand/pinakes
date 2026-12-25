@@ -104,45 +104,45 @@ export function ArchaeologicalSitesLayer({
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Site Type:</span>
+                    <span className="text-muted-foreground">Site Type:</span>
                     <Badge variant="outline" className="text-xs capitalize">
                       {props.siteType}
                     </Badge>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Time Period:</span>
+                    <span className="text-muted-foreground">Time Period:</span>
                     <span className="font-medium text-right">
                       {formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Excavation:</span>
+                    <span className="text-muted-foreground">Excavation:</span>
                     <span className="font-medium capitalize">{props.excavationStatus}</span>
                   </div>
 
                   {props.importance !== null && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Importance:</span>
+                      <span className="text-muted-foreground">Importance:</span>
                       <span className="font-medium">{props.importance}%</span>
                     </div>
                   )}
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Confidence:</span>
+                    <span className="text-muted-foreground">Confidence:</span>
                     <span className="font-medium">{props.confidence}%</span>
                   </div>
 
                   {props.findings && props.findings.length > 0 && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs font-medium">Major Findings:</span>
+                      <span className="text-muted-foreground text-xs font-medium">Major Findings:</span>
                       <ul className="text-xs mt-1 space-y-0.5">
                         {props.findings.slice(0, 3).map((finding, idx) => (
-                          <li key={idx} className="text-gray-700">• {finding}</li>
+                          <li key={idx} className="text-foreground">• {finding}</li>
                         ))}
                         {props.findings.length > 3 && (
-                          <li className="text-gray-500">+{props.findings.length - 3} more</li>
+                          <li className="text-muted-foreground">+{props.findings.length - 3} more</li>
                         )}
                       </ul>
                     </div>
@@ -150,7 +150,7 @@ export function ArchaeologicalSitesLayer({
 
                   {props.associatedLanguageIds && props.associatedLanguageIds.length > 0 && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs">
+                      <span className="text-muted-foreground text-xs">
                         Associated with {props.associatedLanguageIds.length} language(s)
                       </span>
                     </div>
@@ -158,7 +158,7 @@ export function ArchaeologicalSitesLayer({
 
                   {props.sources && props.sources.length > 0 && (
                     <div className="pt-2 border-t">
-                      <span className="text-gray-600 text-xs">
+                      <span className="text-muted-foreground text-xs">
                         {props.sources.length} source(s)
                       </span>
                     </div>

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useMapLayers } from './hooks/useMapLayers';
+import { pointsIn, useLanguagePoints } from './hooks/useLanguagePoints';
 import { useTimeSlider } from './hooks/useTimeSlider';
 import { DEFAULT_NARRATION_POINTS } from '../../lib/visualization/narration-points';
 import { TimeSlider } from './map-layers/TimeSlider';
@@ -80,11 +81,19 @@ const INITIAL_VIEW_STATE: ViewState = {
   bearing: 0,
 };
 
-const BASEMAP_STYLE =
-  'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+const STREETS = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
 
-const TERRAIN_BASEMAP_STYLE =
-  'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
+/** Pictures only: CARTO's own style would fetch its lettering and icons as well. */
+const rasterStyle = (tiles: string) => ({
+  version: 8 as const,
+  sources: { base: { type: 'raster' as const, tiles: [tiles], tileSize: 256 } },
+  layers: [
+    { id: 'ground', type: 'background' as const, paint: { 'background-color': '#e8edf0' } },
+    { id: 'base', type: 'raster' as const, source: 'base' },
+  ],
+});
+const BASEMAP_STYLE = rasterStyle('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png');
+const TERRAIN_BASEMAP_STYLE = rasterStyle(STREETS);
 
 const MAX_EXTRUSION_HEIGHT = 500000; // meters
 
@@ -109,7 +118,7 @@ function getCivilizationColor(civId: string): [number, number, number, number] {
 
 function getRouteColor(routeType: string): [number, number, number, number] {
   const colors = ROUTE_TYPE_COLORS as Record<string, string>;
-  const hex = colors[routeType] || '#6b7280';
+  const hex = colors[routeType] || 'var(--muted-foreground)';
   return hexToRgba(hex, 200);
 }
 
@@ -198,8 +207,9 @@ export function TopographicMapView({
   const { data: languageRangePolygonsData, isLoading: loadingRangePolygons, isError: failedRangePolygons, refetch: retryRangePolygons } = useQuery<LanguageRangeCollection>({
     queryKey: ['/api/map/language-range-polygons'],
     staleTime: 5 * 60 * 1000,
-    enabled: isLayerVisible('language-range-polygons'),
+    enabled: isLayerVisible('language-range-polygons') || isLayerVisible('language-points'),
   });
+  const languagePlaces = useLanguagePoints(isLayerVisible('language-points'), languageRangePolygonsData?.features);
 
   const { data: archaeologicalSitesData, isLoading: loadingSites, isError: failedSites, refetch: retrySites } = useQuery<ArchaeologicalSiteCollection>({
     queryKey: ['/api/map/archaeological-sites'],
@@ -244,6 +254,10 @@ export function TopographicMapView({
   const allRoutes = useMemo(() => routesData?.features ?? [], [routesData]);
 
   // ---- Time filtering ----
+  const filteredLanguagePoints = useMemo(
+    () => pointsIn(languagePlaces.points, currentYear),
+    [languagePlaces.points, currentYear],
+  );
   const filteredLanguageRanges = useMemo(
     () => filterGeoJSONByTime(allLanguageRanges, currentYear),
     [allLanguageRanges, currentYear],
@@ -407,7 +421,7 @@ export function TopographicMapView({
             offset: -32768,
           },
           elevationData: TERRARIUM_TILE_URL,
-          texture: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+          texture: STREETS,
           meshMaxError: 4.0,
           // Without this, deck.gl loads the worker's code from unpkg.com.
           loadOptions: { terrain: { workerUrl: terrainWorkerUrl } },
@@ -475,6 +489,28 @@ export function TopographicMapView({
           updateTriggers: {
             getFillColor: [opacity],
           },
+        }),
+      );
+    }
+
+    if (filteredLanguagePoints.length > 0) {
+      const opacity = getLayerConfig('language-points')?.opacity ?? 0.9;
+      layers.push(
+        new GeoJsonLayer({
+          id: 'language-points-3d',
+          data: { type: 'FeatureCollection', features: filteredLanguagePoints },
+          pickable: true,
+          getPointRadius: 3,
+          pointRadiusUnits: 'pixels' as const,
+          getFillColor: (f: any) => {
+            const color = getLanguageFamilyColor(f.properties.familyId);
+            return [...color.slice(0, 3), Math.round(255 * opacity)] as [number, number, number, number];
+          },
+          getLineColor: [60, 60, 60, 180] as [number, number, number, number],
+          getLineWidth: 1,
+          lineWidthUnits: 'pixels' as const,
+          onClick: handleClick,
+          updateTriggers: { getFillColor: [opacity] },
         }),
       );
     }
@@ -629,6 +665,7 @@ export function TopographicMapView({
     getLayerConfig,
     filteredLanguageRanges,
     filteredLanguageRangePolygons,
+    filteredLanguagePoints,
     filteredArchaeologicalSites,
     filteredArchaeologicalCultures,
     filteredCivilizations,
@@ -652,12 +689,13 @@ export function TopographicMapView({
     return {
       html: `<div style="padding:8px;max-width:280px">
         <strong>${escapeHtml(name)}</strong>
-        ${period ? `<br/><span style="color:#666">${period}</span>` : ''}
-        ${pop ? `<br/><span style="color:#666">${pop}</span>` : ''}
-        ${props.politicalStructure ? `<br/><span style="color:#666">${escapeHtml(props.politicalStructure)}</span>` : ''}
+        ${period ? `<br/><span style="color:var(--muted-foreground)">${period}</span>` : ''}
+        ${pop ? `<br/><span style="color:var(--muted-foreground)">${pop}</span>` : ''}
+        ${props.politicalStructure ? `<br/><span style="color:var(--muted-foreground)">${escapeHtml(props.politicalStructure)}</span>` : ''}
       </div>`,
       style: {
-        backgroundColor: 'white',
+        backgroundColor: 'var(--popover)',
+        color: 'var(--popover-foreground)',
         borderRadius: '8px',
         boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
         fontSize: '13px',
@@ -669,6 +707,7 @@ export function TopographicMapView({
   const layerQueries = ([
     ['language-ranges', loadingRanges, failedRanges, retryRanges],
     ['language-range-polygons', loadingRangePolygons, failedRangePolygons, retryRangePolygons],
+    ['language-points', languagePlaces.loading || loadingRangePolygons, languagePlaces.failed, languagePlaces.retry],
     ['archaeological-sites', loadingSites, failedSites, retrySites],
     ['archaeological-cultures', loadingCultures, failedCultures, retryCultures],
     ['civilizations', loadingCivilizations, failedCivilizations, retryCivilizations],
@@ -686,7 +725,7 @@ export function TopographicMapView({
   return (
     <div
       ref={containerRef}
-      className={`isolate w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-white' : ''}`}
+      className={`isolate w-full h-full relative rounded-lg overflow-hidden ${isFullscreen ? 'bg-card' : ''}`}
     >
       <DeckGL
         viewState={viewState}
@@ -702,10 +741,15 @@ export function TopographicMapView({
         />
       </DeckGL>
 
+      <p className="absolute bottom-0 right-0 z-[1000] bg-card/90 px-1.5 text-[10px] text-muted-foreground">
+        © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors ©{' '}
+        <a className="underline" href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>
+      </p>
+
       {isLoadingAnyLayer && (
         <div
           role="status"
-          className="absolute bottom-24 left-1/2 z-[1001] flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+          className="absolute bottom-24 left-1/2 z-[1001] flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm text-foreground shadow-lg"
         >
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Loading map data...
@@ -720,8 +764,8 @@ export function TopographicMapView({
 
       {/* 3D Camera Controls */}
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
-        <div className="bg-white rounded-lg shadow-lg border p-2 flex flex-col gap-1">
-          <span className="text-xs font-medium text-gray-600 mb-1 text-center">Camera</span>
+        <div className="bg-card rounded-lg shadow-lg border p-2 flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground mb-1 text-center">Camera</span>
           <Button
             variant="ghost"
             size="sm"
@@ -770,7 +814,7 @@ export function TopographicMapView({
         </div>
 
         {/* Terrain toggle */}
-        <div className="bg-white rounded-lg shadow-lg border p-2">
+        <div className="bg-card rounded-lg shadow-lg border p-2">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -778,14 +822,14 @@ export function TopographicMapView({
               onChange={(e) => setShowTerrain(e.target.checked)}
               className="rounded"
             />
-            <span className="text-xs font-medium text-gray-700">Terrain</span>
+            <span className="text-xs font-medium text-foreground">Terrain</span>
           </label>
         </div>
 
         {/* Extrusion metric selector */}
         {isLayerVisible('civilizations') && (
-          <div className="bg-white rounded-lg shadow-lg border p-2">
-            <span className="text-xs font-medium text-gray-600 block mb-1">
+          <div className="bg-card rounded-lg shadow-lg border p-2">
+            <span className="text-xs font-medium text-muted-foreground block mb-1">
               Extrude by
             </span>
             {(['population', 'area', 'importance'] as ExtrusionMetric[]).map(
@@ -801,7 +845,7 @@ export function TopographicMapView({
                     onChange={() => setExtrusionMetric(metric)}
                     className="w-3 h-3"
                   />
-                  <span className="text-xs capitalize text-gray-700">
+                  <span className="text-xs capitalize text-foreground">
                     {metric}
                   </span>
                 </label>
@@ -812,7 +856,7 @@ export function TopographicMapView({
       </div>
 
       {/* Pitch/Bearing indicator */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-white/90 rounded-full px-3 py-1 text-xs text-gray-600 shadow">
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-card/90 rounded-full px-3 py-1 text-xs text-muted-foreground shadow">
         Pitch: {Math.round(viewState.pitch)}° · Bearing: {Math.round(viewState.bearing)}°
       </div>
 
@@ -835,7 +879,7 @@ export function TopographicMapView({
         variant="outline"
         size="sm"
         onClick={toggleFullscreen}
-        className="absolute bottom-4 right-4 z-[1000] bg-white shadow-lg"
+        className="absolute bottom-4 right-4 z-[1000] bg-card shadow-lg"
         title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
       >
         {isFullscreen ? (
@@ -868,7 +912,7 @@ export function TopographicMapView({
 
       {/* Playing indicator */}
       {isPlaying && (
-        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[1001] bg-blue-500 text-white px-4 py-2 rounded-full shadow-lg text-sm font-medium">
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[1001] bg-primary text-primary-foreground px-4 py-2 rounded-full shadow-lg text-sm font-medium">
           Playing: {currentYear < 0 ? `${Math.abs(currentYear)} BCE` : `${currentYear} CE`}
         </div>
       )}

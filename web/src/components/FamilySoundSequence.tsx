@@ -111,18 +111,18 @@ export default function FamilySoundSequence({
   return (
     <div
       className={cn(
-        "rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50",
+        "rounded-lg border border-border bg-surface-variant p-4",
         className,
       )}
       data-testid="family-sound-sequence"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Music4 className="h-4 w-4" />
           <span>
             Sound of the family
             {conceptLabel ? (
-              <span className="text-gray-500 dark:text-gray-400"> — "{conceptLabel}"</span>
+              <span className="text-muted-foreground"> — "{conceptLabel}"</span>
             ) : null}
           </span>
         </div>
@@ -155,16 +155,16 @@ export default function FamilySoundSequence({
       </div>
 
       {!controller.supported ? (
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-muted-foreground">
           Your browser does not support speech playback, but the languages are still listed below
           in genealogical order.
         </p>
       ) : playableCount === 0 ? (
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-muted-foreground">
           No pronounceable forms are available for the selected languages.
         </p>
       ) : (
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-muted-foreground">
           Plays {playableCount} pronunciation{playableCount === 1 ? "" : "s"} across the family, from
           ancestral branches outward.
         </p>
@@ -181,10 +181,10 @@ export default function FamilySoundSequence({
                   "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors",
                   isActive
                     ? cn(
-                        "border-blue-500 bg-blue-100 text-blue-900 dark:bg-blue-900/50 dark:text-blue-100",
+                        "border-primary bg-primary/10 text-primary",
                         !reducedMotion && "animate-pulse",
                       )
-                    : "border-gray-200 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300",
+                    : "border-border bg-card text-foreground",
                   !speakable && "opacity-50",
                 )}
                 title={item.reconstructed ? "Reconstructed proto-form (speculative)" : undefined}
@@ -194,7 +194,7 @@ export default function FamilySoundSequence({
                 {item.reconstructed && (
                   <Badge
                     variant="outline"
-                    className="ml-0.5 border-amber-300 px-1 py-0 text-[10px] font-normal text-amber-700 dark:text-amber-300"
+                    className="ml-0.5 border-amber-300 px-1 py-0 text-[10px] font-normal text-amber-700"
                   >
                     reconstructed
                   </Badge>

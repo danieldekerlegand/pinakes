@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { useMap } from 'react-leaflet';
 import { Button } from '../ui/button';
 import { formatYear } from '@/lib/data-explorer/format-year';
+import { LAND_PANE } from './map-layers/LandBackdrop';
 import { DEFAULT_LAYER_CONFIGS } from '../../lib/visualization/geospatial-types';
 
 /** A visible layer: its id, whether it is loading, whether it failed, and how to try again. */
@@ -10,6 +11,7 @@ export type LayerQuery = [id: string, loading: boolean, failed: boolean, retry: 
 
 /** Whether any of a drawn mark lies in the part of the map on screen. */
 function inView(mark: L.Layer, view: L.LatLngBounds): boolean {
+  if (mark.options.pane === LAND_PANE) return false; // the ground, not a record
   if (mark instanceof L.Polyline) return !mark.isEmpty() && view.intersects(mark.getBounds());
   if (mark instanceof L.Marker || mark instanceof L.CircleMarker) return view.contains(mark.getLatLng());
   // Heat layers are neither markers nor paths, and keep their points in `_latlngs`.
@@ -62,7 +64,7 @@ export function MapDataNotice({ layers, drawn, year, undrawable = [] }: {
   return (
     <div
       role={failed.length > 0 ? 'alert' : 'status'}
-      className="absolute bottom-24 left-1/2 z-[1001] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-white px-4 py-2 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+      className="absolute bottom-24 left-1/2 z-[1001] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-2 text-sm text-foreground shadow-lg"
     >
       {empty && layers.length > 0 && (
         <span>

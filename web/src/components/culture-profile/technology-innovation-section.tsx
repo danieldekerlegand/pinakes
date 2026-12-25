@@ -41,32 +41,32 @@ function InnovationCard({
 }) {
   const categoryColor =
     INNOVATION_CATEGORY_COLORS[innovation.category.toLowerCase()] ||
-    "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+    "bg-muted text-foreground";
 
   return (
     <div
-      className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden"
+      className="border border-border rounded-lg overflow-hidden"
       data-testid={`innovation-${innovation.id}`}
     >
       <button
-        className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+        className="w-full flex items-center gap-3 p-3 text-left hover:bg-accent transition-colors"
         onClick={onToggle}
       >
         <Lightbulb className="h-4 w-4 text-amber-500 flex-shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+          <p className="text-sm font-medium text-foreground truncate">
             {innovation.name}
           </p>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             <Badge className={`text-[10px] px-1.5 py-0 ${categoryColor}`}>
               {formatCategoryLabel(innovation.category)}
             </Badge>
-            <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
+            <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
               <Clock className="h-2.5 w-2.5" />
               {formatInnovationYear(innovation.yearInvented)}
             </span>
             {innovation.regionOfOrigin && (
-              <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
+              <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
                 <MapPin className="h-2.5 w-2.5" />
                 {innovation.regionOfOrigin}
               </span>
@@ -74,21 +74,21 @@ function InnovationCard({
           </div>
         </div>
         {expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
 
       {expanded && (
-        <div className="px-3 pb-3 border-t border-gray-100 dark:border-gray-800 pt-2 space-y-2">
-          <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+        <div className="px-3 pb-3 border-t border-border pt-2 space-y-2">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {innovation.description}
           </p>
 
           {innovation.diffusionPath.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-[10px] font-medium text-muted-foreground mb-1 flex items-center gap-1">
                 <ArrowRight className="h-3 w-3" />
                 Diffusion Path
               </p>
@@ -99,7 +99,7 @@ function InnovationCard({
                       {cultureNames[cultureId] || cultureId}
                     </Badge>
                     {idx < innovation.diffusionPath.length - 1 && (
-                      <ArrowRight className="h-2.5 w-2.5 text-gray-400" />
+                      <ArrowRight className="h-2.5 w-2.5 text-muted-foreground" />
                     )}
                   </div>
                 ))}
@@ -109,7 +109,7 @@ function InnovationCard({
 
           {innovation.relatedInnovations.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-[10px] font-medium text-muted-foreground mb-1 flex items-center gap-1">
                 <Link2 className="h-3 w-3" />
                 Related Innovations
               </p>
@@ -124,7 +124,7 @@ function InnovationCard({
           )}
 
           {innovation.sources.length > 0 && (
-            <div className="flex items-start gap-1 text-[10px] text-gray-400 dark:text-gray-500">
+            <div className="flex items-start gap-1 text-[10px] text-muted-foreground">
               <BookOpen className="h-2.5 w-2.5 mt-0.5" />
               <span>{innovation.sources.join("; ")}</span>
             </div>
@@ -146,8 +146,8 @@ function InnovationMiniTimeline({ innovations }: { innovations: Innovation[] }) 
 
   return (
     <div data-testid="innovation-timeline">
-      <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Timeline</p>
-      <div className="relative h-8 bg-gray-100 dark:bg-gray-800 rounded">
+      <p className="text-xs font-medium text-muted-foreground mb-1">Timeline</p>
+      <div className="relative h-8 bg-muted rounded">
         {withYears.map((innovation) => {
           const year = innovation.yearInvented as number;
           const left = ((year - minYear) / range) * 100;
@@ -162,7 +162,7 @@ function InnovationMiniTimeline({ innovations }: { innovations: Innovation[] }) 
           );
         })}
       </div>
-      <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+      <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
         <span>{formatInnovationYear(minYear)}</span>
         <span>{formatInnovationYear(maxYear)}</span>
       </div>
@@ -225,7 +225,7 @@ export default function TechnologyInnovationSection({ cultureProfileId, cultureN
     return (
       <div className="space-y-3 animate-pulse" data-testid="technology-innovation-loading">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+          <div key={i} className="h-16 bg-muted rounded-lg" />
         ))}
       </div>
     );
@@ -234,20 +234,20 @@ export default function TechnologyInnovationSection({ cultureProfileId, cultureN
   return (
     <div className="space-y-4" data-testid="technology-innovation-section">
       <div className="grid grid-cols-2 gap-2">
-        <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-variant">
           <Lightbulb className="h-4 w-4 text-amber-500" />
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Innovations</p>
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+            <p className="text-xs text-muted-foreground">Innovations</p>
+            <p className="text-sm font-medium text-foreground">
               {relevantInnovations.length}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
-          <BookOpen className="h-4 w-4 text-indigo-500" />
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-variant">
+          <BookOpen className="h-4 w-4 text-primary" />
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Categories</p>
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+            <p className="text-xs text-muted-foreground">Categories</p>
+            <p className="text-sm font-medium text-foreground">
               {categories.length}
             </p>
           </div>
@@ -256,7 +256,7 @@ export default function TechnologyInnovationSection({ cultureProfileId, cultureN
 
       {relevantInnovations.length === 0 ? (
         <div
-          className="text-center py-6 text-gray-400 dark:text-gray-500"
+          className="text-center py-6 text-muted-foreground"
           data-testid="technology-innovation-empty"
         >
           <Lightbulb className="h-8 w-8 mx-auto mb-2" />
@@ -270,7 +270,7 @@ export default function TechnologyInnovationSection({ cultureProfileId, cultureN
 
           {categories.length > 1 && (
             <select
-              className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded-md px-2 py-1.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+              className="w-full text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               data-testid="innovation-category-filter"

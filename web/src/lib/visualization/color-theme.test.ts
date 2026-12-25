@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   CORE_PALETTE,
@@ -46,6 +48,17 @@ function allHex(obj: Record<string, string> | readonly string[]) {
   }
 }
 
+const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
+const themes = [/^:root \{([^}]*)\}/m, /^\.dark \{([^}]*)\}/m].map((rule) => css.match(rule)![1]);
+
+/** Colours of the page itself: each names a variable that both themes set. */
+function allTokens(obj: Record<string, string> | readonly string[]) {
+  for (const v of Object.values(obj)) {
+    const name = v.match(/^var\((--[\w-]+)\)$/)?.[1];
+    for (const theme of themes) expect(theme, v).toContain(`${name}: #`);
+  }
+}
+
 describe('color-theme palettes', () => {
   it('CORE_PALETTE has 10 valid hex colors', () => {
     expect(CORE_PALETTE).toHaveLength(10);
@@ -55,7 +68,7 @@ describe('color-theme palettes', () => {
   it('LEVEL_BG_COLORS and LEVEL_BORDER_COLORS have matching lengths', () => {
     expect(LEVEL_BG_COLORS.length).toBe(LEVEL_BORDER_COLORS.length);
     allHex(LEVEL_BG_COLORS);
-    allHex(LEVEL_BORDER_COLORS);
+    allTokens(LEVEL_BORDER_COLORS);
   });
 
   it('ARCHAEOLOGICAL_CULTURE_PALETTE has 10 colors', () => {
@@ -70,8 +83,6 @@ describe('color-theme palettes', () => {
 
   it.each([
     ['INTERACTION_COLORS', INTERACTION_COLORS],
-    ['VIS_TEXT_COLORS', VIS_TEXT_COLORS],
-    ['NODE_STATE_COLORS', NODE_STATE_COLORS],
     ['STATUS_COLORS', STATUS_COLORS],
     ['CONTACT_TYPE_COLORS', CONTACT_TYPE_COLORS],
     ['LANGUAGE_CONTACT_COLORS', LANGUAGE_CONTACT_COLORS],
@@ -97,6 +108,13 @@ describe('color-theme palettes', () => {
   ])('%s contains only valid hex colors', (_name, map) => {
     allHex(map as Record<string, string>);
   });
+});
+
+it.each([
+  ['VIS_TEXT_COLORS', VIS_TEXT_COLORS],
+  ['NODE_STATE_COLORS', NODE_STATE_COLORS],
+])('%s follows the theme', (_name, map) => {
+  allTokens(map);
 });
 
 describe('hexToRgba', () => {

@@ -93,14 +93,14 @@ export function CuisineLayer({
                 </div>
 
                 {cuisine.nativeName && (
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     {cuisine.nativeName}
                   </p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Period:</span>
+                    <span className="text-muted-foreground">Period:</span>
                     <span className="font-medium">
                       {formatTimePeriod(cuisine.timeOrigin, cuisine.timeEnd)}
                     </span>
@@ -108,7 +108,7 @@ export function CuisineLayer({
 
                   {cuisine.associatedLanguageIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Languages:</span>
+                      <span className="text-muted-foreground">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         <LanguageNames refs={cuisine.associatedLanguageIds} />
                       </span>
@@ -117,14 +117,14 @@ export function CuisineLayer({
 
                   {cuisine.itemCount !== undefined && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Dishes:</span>
+                      <span className="text-muted-foreground">Dishes:</span>
                       <span className="font-medium">{cuisine.itemCount}</span>
                     </div>
                   )}
                 </div>
 
                 {cuisine.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                     {cuisine.description}
                   </p>
                 )}

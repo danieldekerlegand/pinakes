@@ -6,7 +6,7 @@ const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf
 const addresses = Object.values(SCREENS);
 
 it("photographs every route, or says why not", () => {
-  const routes = [...read("./App.tsx").matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]);
+  const routes = [...read("./App.tsx").matchAll(/<Route\b[^>]*?\bpath="([^"]+)"/g)].map((match) => match[1]);
   expect(routes.length).toBeGreaterThan(20);
   const shown = (route: string) => {
     const pattern = new RegExp(`^${route.replace(/:\w+/g, "[^/]+")}$`);
@@ -19,7 +19,9 @@ it("photographs everything the sidebar opens", () => {
   const sidebar = read("./components/AppSidebar.tsx");
   const [views, sections] = sidebar.split("const DATA_SECTIONS");
   const ids = (source: string) => [...source.matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]);
+  const branches = [...read("./pages/dashboard.tsx").matchAll(/activeSection === '([\w-]+)'/g)].map((m) => m[1]);
   const missing = [
+    ...new Set(branches.map((id) => `panel=${id}`)),
     ...ids(views).map((id) => `view=${id}`),
     ...ids(sections).map((id) => `panel=${id}`),
   ].filter((query) => !addresses.some((address) => new RegExp(`[?&]${query}(&|$)`).test(address)));

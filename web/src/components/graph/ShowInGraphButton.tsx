@@ -120,7 +120,7 @@ function ShowInGraphBody({ entity }: { entity: GraphEntityRef }) {
   if (isLoading) {
     return (
       <div
-        className="flex h-[320px] items-center justify-center gap-2 text-sm text-gray-400"
+        className="flex h-[320px] items-center justify-center gap-2 text-sm text-muted-foreground"
         data-testid="graph-resolve-loading"
       >
         <Loader2 className="h-4 w-4 animate-spin" />
@@ -132,7 +132,7 @@ function ShowInGraphBody({ entity }: { entity: GraphEntityRef }) {
   if (isError) {
     return (
       <div
-        className="flex h-[320px] flex-col items-center justify-center text-center text-sm text-gray-500"
+        className="flex h-[320px] flex-col items-center justify-center text-center text-sm text-muted-foreground"
         data-testid="graph-resolve-error"
       >
         The shared graph is unavailable right now.
@@ -144,7 +144,7 @@ function ShowInGraphBody({ entity }: { entity: GraphEntityRef }) {
   if (!resolved) {
     return (
       <div
-        className="flex h-[320px] flex-col items-center justify-center gap-1 text-center text-sm text-gray-400"
+        className="flex h-[320px] flex-col items-center justify-center gap-1 text-center text-sm text-muted-foreground"
         data-testid="graph-resolve-empty"
       >
         <p>This entity isn't in the shared graph yet.</p>
@@ -164,7 +164,7 @@ function ShowInGraphBody({ entity }: { entity: GraphEntityRef }) {
       )}
       <Suspense
         fallback={
-          <div className="flex h-[320px] items-center justify-center gap-2 text-sm text-gray-400">
+          <div className="flex h-[320px] items-center justify-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading graph…
           </div>

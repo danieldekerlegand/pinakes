@@ -14,7 +14,7 @@ export interface TimePeriod {
 // Language Range Types
 // ============================================================================
 
-export type RangeType = 'current' | 'historical' | 'reconstructed';
+export type RangeType = 'current' | 'historical' | 'reconstructed' | 'place';
 
 export interface LanguageRangeProperties extends NonNullable<GeoJsonProperties> {
   languageId: string;
@@ -24,7 +24,7 @@ export interface LanguageRangeProperties extends NonNullable<GeoJsonProperties> 
   familyName: string;
   rangeType: RangeType;
   timePeriod: TimePeriod;
-  confidence: number; // 1-100, for reconstructed ranges
+  confidence?: number; // 1-100, for reconstructed ranges
   sources: string[]; // Array of source citations
   license?: string;
   /** Where the published outline comes from; a hand-drawn one has none. */
@@ -36,7 +36,8 @@ export interface LanguageRangeProperties extends NonNullable<GeoJsonProperties> 
   iso639_2?: string;
 }
 
-export type LanguageRangeFeature = Feature<Polygon | MultiPolygon, LanguageRangeProperties>;
+/** A language with a place but no recorded area is a point. */
+export type LanguageRangeFeature = Feature<Polygon | MultiPolygon | Point, LanguageRangeProperties>;
 
 // ============================================================================
 // Archaeological Site Types
@@ -264,6 +265,7 @@ export interface RiverWaterFeature {
 export type LayerType =
   | 'language-ranges'
   | 'language-range-polygons'
+  | 'language-points'
   | 'archaeological-sites'
   | 'archaeological-cultures'
   | 'civilizations'
@@ -585,6 +587,21 @@ export const DEFAULT_LAYER_CONFIGS: LayerConfig[] = [
         fillOpacity: 0.25,
         strokeWeight: 2,
         strokeOpacity: 0.7,
+      },
+    },
+  },
+  {
+    id: 'language-points',
+    type: 'language-points',
+    category: 'languages',
+    name: 'Languages Without a Mapped Area',
+    visible: true,
+    opacity: 0.9,
+    zIndex: 91,
+    renderStyle: {
+      marker: {
+        size: 3,
+        opacity: 0.9,
       },
     },
   },
@@ -1124,7 +1141,7 @@ export const LAYER_PRESETS: LayerPreset[] = [
     id: 'linguistic-atlas',
     name: 'Linguistic Atlas',
     description: 'Language ranges, writing systems, and related archaeology',
-    layers: ['language-ranges', 'language-range-polygons', 'archaeological-sites', 'archaeological-cultures'],
+    layers: ['language-ranges', 'language-range-polygons', 'language-points', 'archaeological-sites', 'archaeological-cultures'],
   },
   {
     id: 'political-history',

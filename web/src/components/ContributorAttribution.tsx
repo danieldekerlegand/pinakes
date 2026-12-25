@@ -35,26 +35,26 @@ export function ContributorAttribution({ entityType, entityId }: ContributorAttr
 
   return (
     <div className="border-t pt-3 mt-3">
-      <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1.5">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
         <Users className="h-3 w-3" />
         <span className="font-medium">Community contributions</span>
       </div>
       <div className="space-y-1">
         {contributions.slice(0, 5).map((c) => (
-          <div key={c.id} className="text-xs text-gray-500 flex items-center gap-1">
-            <span className="text-gray-400">
+          <div key={c.id} className="text-xs text-muted-foreground flex items-center gap-1">
+            <span className="text-muted-foreground">
               {c.fieldName ? `${c.fieldName}:` : 'edit'}
             </span>
             {c.contributorName && (
-              <span className="font-medium text-gray-600">{c.contributorName}</span>
+              <span className="font-medium text-muted-foreground">{c.contributorName}</span>
             )}
-            <span className="text-gray-400">
+            <span className="text-muted-foreground">
               {new Date(c.submittedAt).toLocaleDateString()}
             </span>
           </div>
         ))}
         {contributors.length > 0 && (
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Contributors: {contributors.join(', ')}
           </p>
         )}

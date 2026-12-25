@@ -393,7 +393,15 @@ def test_a_misspelt_word_still_finds_its_match() -> None:
 
 @pytest.mark.parametrize(
     ("query", "name"),
-    [("sino-tibetn", "Sino-Tibetan"), ("Proto-Indo-Europaen", "Proto-Indo-European")],
+    [
+        ("sino-tibetn", "Sino-Tibetan"),
+        ("Proto-Indo-Europaen", "Proto-Indo-European"),
+        # A slip that is itself a word, or is short
+        ("Porto-Indo-European", "Proto-Indo-European"),
+        ("Proto-Sio-Tibetan", "Proto-Sino-Tibetan"),
+        # Written in one word in the corpus
+        ("Austro-Asiatic", "Austroasiatic"),
+    ],
 )
 def test_a_misspelt_hyphenated_name_is_found(query: str, name: str) -> None:
     assert name in [r["displayName"] for r in _results(query)][:10]

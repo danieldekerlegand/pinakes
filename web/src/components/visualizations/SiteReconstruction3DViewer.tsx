@@ -89,7 +89,7 @@ export default function SiteReconstruction3DViewer({
       {/* Site selector */}
       {sites.length > 1 && (
         <div
-          className="flex flex-wrap gap-1 p-2 border-b border-gray-200 bg-gray-50"
+          className="flex flex-wrap gap-1 p-2 border-b border-border bg-surface-variant"
           data-testid="site-3d-viewer-selector"
         >
           {sites.map((s) => (
@@ -98,8 +98,8 @@ export default function SiteReconstruction3DViewer({
               onClick={() => setSelectedId(s.id)}
               className={`text-xs px-2 py-1 rounded transition-colors ${
                 s.id === active.id
-                  ? "bg-amber-500 text-white"
-                  : "bg-white text-gray-700 hover:bg-amber-50"
+                  ? "bg-amber-700 text-white"
+                  : "bg-card text-foreground hover:bg-amber-50"
               }`}
               data-testid={`site-3d-tab-${s.id}`}
             >
@@ -110,16 +110,16 @@ export default function SiteReconstruction3DViewer({
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 bg-white">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-card">
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-gray-900 truncate">
+          <div className="text-sm font-semibold text-foreground truncate">
             {active.name}
           </div>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             <Badge variant="outline" className="text-[10px]">
               {formatSiteType(active.siteType)}
             </Badge>
-            <span className="text-[10px] text-gray-500">
+            <span className="text-[10px] text-muted-foreground">
               {formatPeriod(active.timePeriodStart, active.timePeriodEnd)}
             </span>
           </div>
@@ -204,25 +204,25 @@ export default function SiteReconstruction3DViewer({
       </div>
 
       {/* Metadata strip */}
-      <div className="px-3 py-2 border-t border-gray-200 bg-white text-xs">
-        <div className="flex items-center justify-between text-gray-600">
+      <div className="px-3 py-2 border-t border-border bg-card text-xs">
+        <div className="flex items-center justify-between text-muted-foreground">
           <span>
             Yaw: {((yawDeg % 360) + 360) % 360}°
           </span>
           <span>Zoom: {zoom.toFixed(2)}×</span>
-          <span className="text-gray-500">
+          <span className="text-muted-foreground">
             Confidence: {active.confidence}%
           </span>
         </div>
         {active.findings.length > 0 && (
-          <div className="mt-1.5 text-gray-700">
-            <span className="font-medium text-gray-500">Findings:</span>{" "}
+          <div className="mt-1.5 text-foreground">
+            <span className="font-medium text-muted-foreground">Findings:</span>{" "}
             {active.findings.slice(0, 4).join(" · ")}
             {active.findings.length > 4 ? " …" : ""}
           </div>
         )}
         {active.description && (
-          <p className="mt-1 text-gray-600 line-clamp-2">{active.description}</p>
+          <p className="mt-1 text-muted-foreground line-clamp-2">{active.description}</p>
         )}
       </div>
     </Card>

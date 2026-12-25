@@ -43,11 +43,11 @@ export interface TreeVisualizationProps {
 const DEFAULT_CONFIG: TreeVisualizationConfig = {
   orientation: 'horizontal',
   nodeRadius: 6,
-  nodeColor: '#3b82f6',
-  linkColor: '#cbd5e0',
+  nodeColor: 'var(--primary)',
+  linkColor: 'var(--border)',
   linkWidth: 1.5,
   labelSize: 12,
-  labelColor: '#374151',
+  labelColor: 'var(--foreground)',
   padding: { top: 40, right: 120, bottom: 40, left: 120 },
   minZoom: 0.1,
   maxZoom: 4,
@@ -71,7 +71,7 @@ function getNodeColor(
   if (selected) return '#2563eb';
   if (highlighted) return '#f59e0b';
   if (typeof config.nodeColor === 'function') return config.nodeColor(node);
-  return config.nodeColor ?? '#3b82f6';
+  return config.nodeColor ?? 'var(--primary)';
 }
 
 function getLabelSize(
@@ -220,7 +220,7 @@ export function TreeVisualization({
       })
       .attr('stroke', (d) => {
         const isSelected = selectedNodeIds?.has(d.data.id) ?? false;
-        return isSelected ? '#1d4ed8' : '#fff';
+        return isSelected ? 'var(--foreground)' : 'var(--card)';
       })
       .attr('stroke-width', (d) => {
         const isSelected = selectedNodeIds?.has(d.data.id) ?? false;
@@ -298,7 +298,7 @@ export function TreeVisualization({
   ]);
 
   return (
-    <div ref={containerRef} className={cn('w-full h-full relative bg-gray-50 dark:bg-gray-900 rounded-lg', className)}>
+    <div ref={containerRef} className={cn('w-full h-full relative bg-surface-variant rounded-lg', className)}>
       <svg ref={svgRef} width={width} height={height} className="w-full h-full" />
       <VisualizationTooltip
         data={tooltip.data}
@@ -306,7 +306,7 @@ export function TreeVisualization({
         y={tooltip.y}
         visible={tooltip.visible}
       />
-      <div className="absolute bottom-4 left-4 text-xs text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 px-2 py-1 rounded border dark:border-gray-700">
+      <div className="absolute bottom-4 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
         Scroll to zoom · Drag to pan{onNodeClick ? ' · Click to select' : ''}
       </div>
     </div>

@@ -390,8 +390,8 @@ export function parseTimeString(timeStr: string): number | null {
     return parseInt(ceMatch[1], 10);
   }
 
-  // Just a number "1500" -> 1500
-  const numberMatch = str.match(/^(\d+)$/);
+  // Just a number "1500" -> 1500, and "-3100" is 3100 BCE
+  const numberMatch = str.match(/^(-?\d+)$/);
   if (numberMatch) {
     return parseInt(numberMatch[1], 10);
   }

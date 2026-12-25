@@ -87,9 +87,8 @@ test("a route opens its popup, and its details in place of the popup", async ({ 
 for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
   test(`no map control covers another at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/?view=map&layers=civilizations,routes&year=1000");
+    await page.goto("/?view=map&layers=civilizations,routes,urheimat-hypotheses&year=1000");
     await expect(page.locator(".leaflet-overlay-pane path").first()).toBeAttached({ timeout: 30_000 });
-    if (width < 640) await page.getByRole("button", { name: "Hide sidebar" }).click();
     const covered = () => page.locator(".map-controls, .leaflet-control-zoom").evaluateAll((bars) =>
       bars.flatMap((bar) => [...bar.querySelectorAll<HTMLElement>("button, input, a")]).filter((el) => {
         const { x, y, width: w, height: h } = el.getBoundingClientRect();
@@ -97,6 +96,22 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
         return w > 0 && !(top && (el.contains(top) || top.contains(el)));
       }).map((el) => el.title || el.textContent || el.tagName));
     await expect.poll(covered).toEqual([]);
+    // Each panel opens inside the window with every control of its own in reach
+    for (const name of ["Bookmarks", "Base Map", "Legend", "What-If", "Urheimat", "What-If Trade"]) {
+      await page.locator(".map-controls").getByRole("button", { name, exact: true }).click();
+      const panel = page.getByRole("dialog");
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      const hidden = () => panel.evaluate((el) => [...el.querySelectorAll<HTMLElement>("button, input")].filter((b) => {
+        const { x, y, width: w, height: h } = b.getBoundingClientRect();
+        const { top, bottom } = b.closest(".overflow-y-auto")?.getBoundingClientRect() ?? el.getBoundingClientRect();
+        if (y + h / 2 < top || y + h / 2 > bottom) return false; // scrolled past
+        return !b.contains(document.elementFromPoint(x + w / 2, y + h / 2));
+      }).map((b) => b.textContent));
+      await expect.poll(hidden, name).toEqual([]);
+      await panel.getByRole("button", { name: /^Close / }).click();
+      await expect(panel).toHaveCount(0);
+      await expect.poll(covered).toEqual([]);
+    }
     await page.getByRole("button", { name: /1000 CE/ }).click();
     await expect.poll(covered).toEqual([]);
   });

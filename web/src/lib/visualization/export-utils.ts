@@ -1,3 +1,4 @@
+import { canvasColors } from '@/hooks/use-theme';
 /**
  * Export utilities for visualization data and images
  */
@@ -16,6 +17,12 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+/** The page's colour variables mean nothing in a file of its own, so it gets the colours. */
+function withoutVariables(svg: string): string {
+  const color = canvasColors();
+  return svg.replace(/var\(--[\w-]+\)/g, color);
+}
+
 /**
  * Export SVG element to SVG file
  */
@@ -30,7 +37,7 @@ export function exportSVG(svgElement: SVGSVGElement, filename: string = 'visuali
 
     // Serialize SVG
     const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(clonedSvg);
+    const svgString = withoutVariables(serializer.serializeToString(clonedSvg));
 
     // Create blob and download
     const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
@@ -116,7 +123,7 @@ export async function exportPNG(
 
     // Serialize SVG
     const serializer = new XMLSerializer();
-    let svgString = serializer.serializeToString(svgElement);
+    let svgString = withoutVariables(serializer.serializeToString(svgElement));
 
     // Add XML namespace if not present
     if (!svgString.includes('xmlns')) {

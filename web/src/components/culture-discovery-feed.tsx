@@ -54,20 +54,20 @@ function CultureCard({
       className="text-left group"
       data-testid={`culture-card-${profile.id}`}
     >
-      <Card className="h-full p-4 transition-colors hover:border-indigo-400 hover:shadow-md dark:hover:border-indigo-500">
+      <Card className="h-full p-4 transition-colors hover:border-primary hover:shadow-md">
         <div className="flex items-start gap-2">
-          <Landmark className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <Landmark className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-sm text-gray-900 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate">
+            <h4 className="font-medium text-sm text-foreground group-hover:text-primary truncate">
               {profile.name}
             </h4>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               {profile.region}
             </p>
           </div>
         </div>
         {!compact && (
-          <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 line-clamp-3">
+          <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
             {profile.summaryDescription}
           </p>
         )}
@@ -99,15 +99,15 @@ function CultureOfDayHero({
       className="block w-full text-left"
       data-testid="culture-of-the-day"
     >
-      <Card className="p-6 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white hover:shadow-xl transition-shadow border-0">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider opacity-90">
+      <Card className="p-6 border-l-4 border-l-highlight hover:border-l-primary transition-colors">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-highlight">
           <Sparkles className="h-3.5 w-3.5" />
           Culture of the Day
         </div>
         <h2 className="text-2xl font-semibold mt-2" data-testid="culture-of-day-name">
           {profile.name}
         </h2>
-        <div className="flex flex-wrap gap-2 mt-2 text-xs opacity-95">
+        <div className="flex flex-wrap gap-2 mt-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <MapPin className="h-3 w-3" />
             {profile.region}
@@ -117,10 +117,10 @@ function CultureOfDayHero({
             {formatTimePeriod(profile.timePeriodStart, profile.timePeriodEnd)}
           </span>
         </div>
-        <p className="text-sm mt-3 leading-relaxed line-clamp-4 opacity-95">
+        <p className="text-sm mt-3 leading-relaxed line-clamp-4">
           {profile.summaryDescription}
         </p>
-        <p className="mt-4 text-xs font-medium underline underline-offset-4">
+        <p className="mt-4 text-xs font-medium text-primary underline underline-offset-4">
           Explore the full profile →
         </p>
       </Card>
@@ -185,10 +185,10 @@ export default function CultureDiscoveryFeed({
     return (
       <div className="p-6" data-testid="culture-discovery-loading">
         <div className="animate-pulse space-y-4">
-          <div className="h-32 bg-gray-200 dark:bg-gray-800 rounded-lg" />
+          <div className="h-32 bg-muted rounded-lg" />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-28 bg-gray-200 dark:bg-gray-800 rounded-lg" />
+              <div key={i} className="h-28 bg-muted rounded-lg" />
             ))}
           </div>
         </div>
@@ -198,7 +198,7 @@ export default function CultureDiscoveryFeed({
 
   if (isError || profiles.length === 0) {
     return (
-      <div className="p-6 text-center text-gray-500" data-testid="culture-discovery-empty">
+      <div className="p-6 text-center text-muted-foreground" data-testid="culture-discovery-empty">
         <Landmark className="h-8 w-8 mx-auto mb-2 opacity-50" />
         <p className="text-sm">No culture profiles available.</p>
       </div>
@@ -212,10 +212,10 @@ export default function CultureDiscoveryFeed({
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+            <h1 className="text-xl font-semibold text-foreground">
               Discover Cultures
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground">
               Explore {profiles.length} culture profiles from across human history.
             </p>
           </div>
@@ -232,7 +232,7 @@ export default function CultureDiscoveryFeed({
         </div>
 
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             type="search"
             placeholder="Search cultures by name, region, or description..."
@@ -245,7 +245,7 @@ export default function CultureDiscoveryFeed({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -255,11 +255,11 @@ export default function CultureDiscoveryFeed({
 
         {showingSearch ? (
           <section data-testid="search-results-section">
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h3 className="text-sm font-medium text-foreground mb-3">
               {searchResults.length} result{searchResults.length === 1 ? "" : "s"} for “{searchQuery}”
             </h3>
             {searchResults.length === 0 ? (
-              <p className="text-sm text-gray-500">No cultures match your search.</p>
+              <p className="text-sm text-muted-foreground">No cultures match your search.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {searchResults.map((profile) => (
@@ -283,7 +283,7 @@ export default function CultureDiscoveryFeed({
 
             {recentProfiles.length > 0 && (
               <section data-testid="recently-viewed-section">
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <h3 className="text-sm font-medium text-foreground mb-3">
                   Recently Viewed
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -302,10 +302,10 @@ export default function CultureDiscoveryFeed({
             {collectionGroups.map(({ collection, matches }) => (
               <section key={collection.id} data-testid={`collection-${collection.id}`}>
                 <div className="mb-3">
-                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <h3 className="text-sm font-medium text-foreground">
                     {collection.name}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     {collection.description}
                   </p>
                 </div>

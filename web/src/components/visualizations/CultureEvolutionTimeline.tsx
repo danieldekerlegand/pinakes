@@ -94,7 +94,7 @@ export default function CultureEvolutionTimeline({
     <div className="space-y-3" data-testid="culture-evolution-timeline">
       <div
         ref={containerRef}
-        className="relative w-full border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 overflow-hidden"
+        className="relative w-full border border-border rounded-lg bg-card overflow-hidden"
       >
         <svg
           width={width}
@@ -119,7 +119,7 @@ export default function CultureEvolutionTimeline({
                   x={LEFT_PAD - 8}
                   y={y + LANE_HEIGHT / 2 + 4}
                   textAnchor="end"
-                  className="fill-gray-600 dark:fill-gray-300"
+                  className="fill-muted-foreground "
                   style={{ fontSize: 11, fontWeight: 500 }}
                 >
                   {lane.label}
@@ -148,7 +148,7 @@ export default function CultureEvolutionTimeline({
             )}
             height={usedLanes.length * LANE_HEIGHT + 20}
             fill="currentColor"
-            className="text-indigo-500"
+            className="text-primary"
             opacity={0.05}
           />
 
@@ -163,14 +163,14 @@ export default function CultureEvolutionTimeline({
                   y1={TOP_PAD - 4}
                   y2={chartHeight - BOTTOM_PAD + 4}
                   stroke="currentColor"
-                  className="text-gray-200 dark:text-gray-700"
+                  className="text-muted-foreground"
                   strokeWidth={1}
                 />
                 <text
                   x={x}
                   y={chartHeight - BOTTOM_PAD + 18}
                   textAnchor="middle"
-                  className="fill-gray-500 dark:fill-gray-400"
+                  className="fill-muted-foreground "
                   style={{ fontSize: 10 }}
                 >
                   {formatYear(tick)}
@@ -213,7 +213,7 @@ export default function CultureEvolutionTimeline({
                         <text
                           y={-r - 6}
                           textAnchor="middle"
-                          className="fill-gray-800 dark:fill-gray-100"
+                          className="fill-foreground "
                           style={{ fontSize: 10, fontWeight: 600 }}
                         >
                           {event.title.length > 28
@@ -273,10 +273,10 @@ export default function CultureEvolutionTimeline({
 
       {/* State summary at scrub position */}
       <div
-        className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 bg-gray-50 dark:bg-gray-800/50"
+        className="rounded-lg border border-border p-3 bg-surface-variant"
         data-testid="timeline-state-summary"
       >
-        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+        <p className="text-xs font-medium text-muted-foreground mb-2">
           State at {formatYear(scrubYear)}
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -293,10 +293,10 @@ export default function CultureEvolutionTimeline({
                   style={{ background: lane.color }}
                 />
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
                     {lane.label}
                   </p>
-                  <p className="text-xs text-gray-800 dark:text-gray-200 truncate">
+                  <p className="text-xs text-foreground truncate">
                     {event ? event.title : "\u2014"}
                   </p>
                 </div>
@@ -309,7 +309,7 @@ export default function CultureEvolutionTimeline({
       {/* Selected event details */}
       {selectedEvent && (
         <div
-          className="rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-900/20 p-3"
+          className="rounded-lg border border-primary/30 bg-primary/10 p-3"
           data-testid="timeline-event-detail"
         >
           <div className="flex items-start justify-between gap-3">
@@ -319,20 +319,20 @@ export default function CultureEvolutionTimeline({
                   className="h-2.5 w-2.5 rounded-full flex-shrink-0"
                   style={{ background: getLaneDefinition(selectedEvent.lane).color }}
                 />
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                <p className="text-sm font-semibold text-foreground">
                   {selectedEvent.title}
                 </p>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {formatYear(selectedEvent.year)} {"\u00b7"} {selectedEvent.eventType}{" "}
                 {"\u00b7"} {selectedEvent.magnitude}
               </p>
-              <p className="text-xs text-gray-700 dark:text-gray-200 mt-2 leading-relaxed">
+              <p className="text-xs text-foreground mt-2 leading-relaxed">
                 {selectedEvent.description}
               </p>
             </div>
             <button
-              className="text-xs text-gray-500 hover:text-gray-800 dark:hover:text-gray-100"
+              className="text-xs text-muted-foreground hover:text-foreground"
               onClick={() => setSelectedEventId(null)}
               aria-label="Dismiss event"
             >

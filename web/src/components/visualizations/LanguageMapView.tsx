@@ -60,10 +60,10 @@ export function LanguageMapView({ mapData, onMarkerClick }: LanguageMapViewProps
 
   if (mapData.length === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-lg">
+      <div className="w-full h-full flex items-center justify-center bg-surface-variant rounded-lg">
         <div className="text-center p-8">
-          <p className="text-gray-600 mb-2">No geographic data available</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-muted-foreground mb-2">No geographic data available</p>
+          <p className="text-sm text-muted-foreground">
             Languages need coordinate data to be displayed on the map.
           </p>
         </div>
@@ -118,25 +118,25 @@ export function LanguageMapView({ mapData, onMarkerClick }: LanguageMapViewProps
                 <div className="p-2 min-w-[220px]">
                   <h3 className="font-bold text-base mb-1">{point.name}</h3>
                   {point.nativeName && (
-                    <p className="text-sm text-gray-600 mb-2">({point.nativeName})</p>
+                    <p className="text-sm text-muted-foreground mb-2">({point.nativeName})</p>
                   )}
 
                   <div className="space-y-1.5 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Family:</span>
+                      <span className="text-muted-foreground">Family:</span>
                       <span className="font-medium">{point.familyName}</span>
                     </div>
 
                     {point.region && (
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Region:</span>
+                        <span className="text-muted-foreground">Region:</span>
                         <span className="font-medium">{point.region}</span>
                       </div>
                     )}
 
                     {point.countries && point.countries.length > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Countries:</span>
+                        <span className="text-muted-foreground">Countries:</span>
                         <span className="font-medium text-right max-w-[140px] truncate" title={point.countries.join(', ')}>
                           {point.countries.slice(0, 2).join(', ')}
                           {point.countries.length > 2 && ` +${point.countries.length - 2}`}
@@ -145,7 +145,7 @@ export function LanguageMapView({ mapData, onMarkerClick }: LanguageMapViewProps
                     )}
 
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Status:</span>
+                      <span className="text-muted-foreground">Status:</span>
                       <Badge variant="outline" className="text-xs">
                         {point.status}
                       </Badge>
@@ -153,14 +153,14 @@ export function LanguageMapView({ mapData, onMarkerClick }: LanguageMapViewProps
 
                     {point.totalSpeakers && (
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Speakers:</span>
+                        <span className="text-muted-foreground">Speakers:</span>
                         <span className="font-medium">{formatNumber(point.totalSpeakers)}</span>
                       </div>
                     )}
 
                     {(point.iso639_1 || point.iso639_2) && (
                       <div className="flex justify-between">
-                        <span className="text-gray-600">ISO Code:</span>
+                        <span className="text-muted-foreground">ISO Code:</span>
                         <span className="font-medium font-mono text-xs">
                           {point.iso639_1 || point.iso639_2}
                         </span>
@@ -194,7 +194,7 @@ export function LanguageMapView({ mapData, onMarkerClick }: LanguageMapViewProps
         onSelect={setBaseMap}
       />
 
-      <div className="absolute bottom-4 left-14 z-[1000] text-xs text-gray-500 bg-white px-2 py-1 rounded border shadow-sm">
+      <div className="absolute bottom-4 left-14 z-[1000] text-xs text-muted-foreground bg-card px-2 py-1 rounded border shadow-sm">
         Click markers to select • Drag to pan • Scroll to zoom
       </div>
     </div>

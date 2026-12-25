@@ -25,9 +25,9 @@ export interface TreeVisualizationConfig<T> {
   autoFitScale?: number;
   /** Whether to skip the synthetic root node when rendering (default true) */
   skipRoot?: boolean;
-  /** Link stroke color (default '#cbd5e0') */
+  /** Link stroke color (default the border colour) */
   linkStroke?: string;
-  /** Link stroke width (default 2) */
+  /** Link stroke width (default 1.25) */
   linkStrokeWidth?: number;
   /** Offset applied to link x coordinates (default 0) */
   linkOffsetX?: number;
@@ -78,6 +78,9 @@ export interface TreeVisualizationProps<T> {
   className?: string;
 }
 
+// Kept out of the component: a new function on each render would draw the tree again.
+const SEPARATION = (a: { parent: unknown }, b: { parent: unknown }) => (a.parent === b.parent ? 1 : 1.5);
+
 export function TreeVisualization<T>({
   data,
   config,
@@ -85,7 +88,7 @@ export function TreeVisualization<T>({
   renderLinks,
   helpText = 'Scroll to zoom • Drag to pan • Click to select',
   children,
-  className = 'w-full h-full relative bg-gray-50 rounded-lg',
+  className = 'w-full h-full relative bg-background',
 }: TreeVisualizationProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -93,11 +96,11 @@ export function TreeVisualization<T>({
 
   const {
     getChildren,
-    separation = (a, b) => (a.parent === b.parent ? 1 : 1.5),
+    separation = SEPARATION,
     autoFitScale = 0.9,
     skipRoot = true,
-    linkStroke = '#cbd5e0',
-    linkStrokeWidth = 2,
+    linkStroke = 'var(--input)',
+    linkStrokeWidth = 1.25,
     linkOffsetX = 0,
     linkOffsetY = 0,
     nodeSize,
@@ -111,11 +114,15 @@ export function TreeVisualization<T>({
   const collapsedIdsRef = useRef<Set<string>>(new Set());
   const seededRef = useRef(false);
   const [collapseVersion, setCollapseVersion] = useState(0);
+  // The branch just opened or closed, and where it was drawn: it must not move under the pointer.
+  const toggledRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const placedRef = useRef(false);
 
   // Reset collapsed state when the data identity changes (rare; covers refetch)
   useEffect(() => {
     collapsedIdsRef.current = new Set();
     seededRef.current = false;
+    placedRef.current = false;
     setCollapseVersion((v) => v + 1);
   }, [data]);
 
@@ -129,7 +136,7 @@ export function TreeVisualization<T>({
     svg.selectAll('*').remove();
 
     const g = svg.append('g').attr('class', 'main-group');
-    createZoomBehavior(svg, g, 0.1, 4);
+    const zoom = createZoomBehavior(svg, g, 0.1, 4);
 
     // Build hierarchy: wrap arrays in a synthetic root
     const rootData = Array.isArray(data)
@@ -191,12 +198,15 @@ export function TreeVisualization<T>({
       ? treeNodes.descendants().filter((d) => d.depth > 0)
       : treeNodes.descendants();
 
+    // Nothing is drawn for the made-up root, so no line may lead to it either.
+    const links = skipRoot ? treeNodes.links().filter((l) => l.source.depth > 0) : treeNodes.links();
+
     // Render links
     if (renderLinks) {
-      renderLinks(g, treeNodes.links());
+      renderLinks(g, links);
     } else {
       g.selectAll('.link')
-        .data(treeNodes.links())
+        .data(links)
         .join('path')
         .attr('class', 'link')
         .attr(
@@ -247,7 +257,7 @@ export function TreeVisualization<T>({
             .attr('text-anchor', 'middle')
             .attr('font-size', '11px')
             .attr('font-weight', 700)
-            .attr('fill', '#64748b')
+            .attr('fill', 'var(--muted-foreground)')
             .style('pointer-events', 'none')
             .text(isCollapsed ? '▸' : '▾');
         });
@@ -268,23 +278,30 @@ export function TreeVisualization<T>({
           } else {
             collapsedIdsRef.current.add(id);
           }
+          toggledRef.current = { id, x: d.x, y: d.y };
           setCollapseVersion((v) => v + 1);
         });
     }
 
     // Auto-fit only when using fit-to-viewport sizing. With fixed nodeSize,
-    // the tree may be larger than the container; we center horizontally and
-    // let the user scroll/zoom from there.
+    // the tree may be larger than the container; it opens at its first row and
+    // the user scrolls/zooms from there.
     const bounds = g.node()?.getBBox();
     if (bounds) {
       if (nodeSize) {
-        // Center the tree horizontally; align top with a small margin
-        const translateX = width / 2 - bounds.x - bounds.width / 2;
-        const translateY = 40 - bounds.y;
-        svg.call(
-          d3.zoom<SVGSVGElement, unknown>().transform as any,
-          d3.zoomIdentity.translate(translateX, translateY).scale(1)
-        );
+        const toggled = toggledRef.current;
+        toggledRef.current = null;
+        const now = toggled && getId ? visibleNodes.find((d) => getId(d.data) === toggled.id) : undefined;
+        const view = d3.zoomTransform(svgRef.current);
+        if (!placedRef.current) {
+          // Start at the first row, against the left edge
+          placedRef.current = true;
+          svg.call(zoom.transform, d3.zoomIdentity.translate(24 - bounds.x, 56 - bounds.y));
+        } else if (toggled && now) {
+          svg.call(zoom.transform, view.translate(toggled.y - now.y, toggled.x - now.x));
+        } else {
+          svg.call(zoom.transform, view);
+        }
       } else {
         const fullWidth = bounds.width;
         const fullHeight = bounds.height;
@@ -297,7 +314,7 @@ export function TreeVisualization<T>({
         const translateY = height / 2 - clampedScale * midY;
 
         svg.call(
-          d3.zoom<SVGSVGElement, unknown>().transform as any,
+          zoom.transform,
           d3.zoomIdentity.translate(translateX, translateY).scale(clampedScale)
         );
       }
@@ -309,7 +326,7 @@ export function TreeVisualization<T>({
       <svg ref={svgRef} width={width} height={height} className="w-full h-full" />
       {children}
       {helpText && (
-        <div className="absolute bottom-4 left-4 text-xs text-gray-500 bg-white px-2 py-1 rounded border">
+        <div className="absolute bottom-4 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
           {helpText}
         </div>
       )}

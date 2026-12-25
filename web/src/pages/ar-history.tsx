@@ -247,7 +247,7 @@ export default function ArHistoryPage() {
               variant="outline"
               className={
                 support.supported
-                  ? "border-violet-400 text-violet-700 dark:text-violet-300"
+                  ? "border-violet-400 text-violet-700"
                   : "border-muted-foreground/40 text-muted-foreground"
               }
             >

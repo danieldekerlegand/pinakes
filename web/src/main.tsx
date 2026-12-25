@@ -1,10 +1,13 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import "@fontsource-variable/roboto/wght.css";
-import "@fontsource-variable/roboto/wght-italic.css";
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource-variable/source-sans-3/wght-italic.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "./index.css";
+import { startTheme } from "@/hooks/use-dark-mode";
 import { registerServiceWorker } from "@/lib/pwa/register";
 
+startTheme();
 createRoot(document.getElementById("root")!).render(<App />);
 
 // PWA: register the service worker in production only (US-011). Dev relies on

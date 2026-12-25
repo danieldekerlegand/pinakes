@@ -81,7 +81,7 @@ export function TimeSlider({
           variant="outline"
           size="sm"
           onClick={() => setIsOpen(true)}
-          className="bg-white shadow-lg"
+          className="bg-card shadow-lg"
         >
           <Clock className="h-4 w-4 mr-2" />
           {formatYear(currentYear)} &middot; {getEpochLabel(currentYear)}
@@ -92,13 +92,13 @@ export function TimeSlider({
   }
 
   return (
-    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-white rounded-lg shadow-lg border p-2 w-[calc(100%-2rem)] md:min-w-[400px] md:max-w-[560px] md:w-auto" role="region" aria-label="Time navigation controls">
+    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-card rounded-lg shadow-lg border p-2 w-[calc(100%-2rem)] md:min-w-[400px] md:max-w-[560px] md:w-auto" role="region" aria-label="Time navigation controls">
       <div className="space-y-1.5">
         {/* Header with year and collapse */}
         <div className="flex items-center justify-between">
-          <div className="text-sm font-bold text-gray-900">
+          <div className="text-sm font-bold text-foreground">
             {formatYear(currentYear)}
-            <span className="ml-1.5 text-xs font-normal text-gray-500">{getEpochLabel(currentYear)}</span>
+            <span className="ml-1.5 text-xs font-normal text-muted-foreground">{getEpochLabel(currentYear)}</span>
           </div>
           <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setIsOpen(false)}>
             <ChevronDown className="h-4 w-4" />
@@ -148,7 +148,7 @@ export function TimeSlider({
               })}
             </div>
           )}
-          <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+          <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
             <span>{formatYear(minYear)}</span>
             <span>{formatYear(maxYear)}</span>
           </div>
@@ -229,7 +229,7 @@ function NarrationCard({
 
   return (
     <div
-      className="bg-gray-50 border rounded-md p-2 relative"
+      className="bg-surface-variant border rounded-md p-2 relative"
       role="alert"
       aria-live="assertive"
       data-testid="narration-card"
@@ -241,10 +241,10 @@ function NarrationCard({
         />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-gray-900">{narration.title}</span>
-            <span className="text-[10px] text-gray-500">{formatYear(narration.year)}</span>
+            <span className="text-xs font-semibold text-foreground">{narration.title}</span>
+            <span className="text-[10px] text-muted-foreground">{formatYear(narration.year)}</span>
           </div>
-          <p className="text-[11px] text-gray-600 mt-0.5 leading-snug">{narration.description}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{narration.description}</p>
         </div>
         {onDismiss && (
           <Button

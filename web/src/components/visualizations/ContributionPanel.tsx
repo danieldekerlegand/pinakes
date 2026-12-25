@@ -211,7 +211,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {/* Entity type */}
       <div>
-        <label className="text-sm font-medium text-gray-700 block mb-1">Entity Type</label>
+        <label className="text-sm font-medium text-foreground block mb-1">Entity Type</label>
         <select
           value={entityType}
           onChange={(e) => setEntityType(e.target.value)}
@@ -226,7 +226,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
       {/* Entity ID for edits/flags */}
       {action !== 'add' && (
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">
+          <label className="text-sm font-medium text-foreground block mb-1">
             Existing Entity ID
           </label>
           <Input
@@ -240,10 +240,10 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {/* Per-field editing (for edits only) */}
       {action === 'edit' && (
-        <div className="bg-blue-50 border border-blue-200 rounded-md p-3 space-y-3">
-          <p className="text-xs font-medium text-blue-700">Per-Field Edit</p>
+        <div className="bg-primary/10 border border-primary/30 rounded-md p-3 space-y-3">
+          <p className="text-xs font-medium text-primary">Per-Field Edit</p>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">
+            <label className="text-sm font-medium text-foreground block mb-1">
               Field Name
             </label>
             <Input
@@ -255,7 +255,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
           {fieldName && (
             <>
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1">
+                <label className="text-sm font-medium text-foreground block mb-1">
                   Current Value
                 </label>
                 <Input
@@ -265,7 +265,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1">
+                <label className="text-sm font-medium text-foreground block mb-1">
                   Suggested Value <span className="text-red-500">*</span>
                 </label>
                 <Input
@@ -284,7 +284,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
       {action === 'add' && (
         <>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Name</label>
+            <label className="text-sm font-medium text-foreground block mb-1">Name</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -293,7 +293,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Region</label>
+            <label className="text-sm font-medium text-foreground block mb-1">Region</label>
             <Input
               value={region}
               onChange={(e) => setRegion(e.target.value)}
@@ -305,7 +305,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {(action !== 'edit' || !fieldName) && (
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">
+          <label className="text-sm font-medium text-foreground block mb-1">
             {action === 'flag' ? 'Issue Description' : 'Description'}
           </label>
           <textarea
@@ -319,7 +319,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {/* Source citation */}
       <div className="border-t pt-3">
-        <label className="text-sm font-medium text-gray-700 block mb-1">
+        <label className="text-sm font-medium text-foreground block mb-1">
           Source Citation {action !== 'flag' && <span className="text-red-500">*</span>}
         </label>
         <div className="flex gap-2">
@@ -341,7 +341,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {/* Confidence */}
       <div>
-        <label className="text-sm font-medium text-gray-700 block mb-1">
+        <label className="text-sm font-medium text-foreground block mb-1">
           Confidence: {confidence}%
         </label>
         <input
@@ -357,7 +357,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
       {/* Optional fields */}
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Your Name (optional)</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Your Name (optional)</label>
           <Input
             value={contributorName}
             onChange={(e) => setContributorName(e.target.value)}
@@ -365,7 +365,7 @@ function ContributionForm({ onSuccess }: { onSuccess?: () => void }) {
           />
         </div>
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Notes (optional)</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Notes (optional)</label>
           <Input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -447,7 +447,7 @@ function ReviewQueue() {
     <div className="space-y-3">
       {/* Reviewer identity for independent confirmations */}
       <div className="flex items-center gap-2">
-        <label className="text-xs font-medium text-gray-600 shrink-0" htmlFor="cv-reviewer">
+        <label className="text-xs font-medium text-muted-foreground shrink-0" htmlFor="cv-reviewer">
           Reviewing as
         </label>
         <Input
@@ -476,16 +476,16 @@ function ReviewQueue() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
       ) : !data?.contributions.length ? (
-        <p className="text-center text-gray-500 py-8">No contributions found</p>
+        <p className="text-center text-muted-foreground py-8">No contributions found</p>
       ) : (
         <div className="space-y-2">
           {data.contributions.map((contrib) => (
             <div
               key={contrib.id}
-              className="border rounded-lg p-3 bg-white"
+              className="border rounded-lg p-3 bg-card"
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -507,23 +507,23 @@ function ReviewQueue() {
                     <span className="ml-1">{contrib.status}</span>
                   </Badge>
                 </div>
-                <span className="text-xs text-gray-400 shrink-0">
+                <span className="text-xs text-muted-foreground shrink-0">
                   {new Date(contrib.submittedAt).toLocaleDateString()}
                 </span>
               </div>
 
               {/* Per-field edit display */}
               {contrib.fieldName && (
-                <div className="bg-blue-50 border border-blue-100 rounded-md p-2 mb-2">
-                  <p className="text-xs font-medium text-blue-700 mb-1">
+                <div className="bg-primary/10 border border-primary/30 rounded-md p-2 mb-2">
+                  <p className="text-xs font-medium text-primary mb-1">
                     Field: {contrib.fieldName}
                   </p>
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-gray-500 bg-white px-2 py-0.5 rounded border">
+                    <span className="text-muted-foreground bg-card px-2 py-0.5 rounded border">
                       {contrib.currentValue || <span className="italic">empty</span>}
                     </span>
-                    <ArrowRight className="h-3 w-3 text-blue-500 shrink-0" />
-                    <span className="text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200 font-medium">
+                    <ArrowRight className="h-3 w-3 text-primary shrink-0" />
+                    <span className="text-primary bg-card px-2 py-0.5 rounded border border-primary/30 font-medium">
                       {contrib.suggestedValue}
                     </span>
                   </div>
@@ -531,7 +531,7 @@ function ReviewQueue() {
               )}
 
               {typeof contrib.entityData.description === 'string' && (
-                <p className="text-xs text-gray-600 mb-2">
+                <p className="text-xs text-muted-foreground mb-2">
                   {contrib.entityData.description}
                 </p>
               )}
@@ -541,7 +541,7 @@ function ReviewQueue() {
                 </p>
               )}
 
-              <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
+              <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
                 {contrib.contributorName && (
                   <span>By: {contrib.contributorName}</span>
                 )}
@@ -552,7 +552,7 @@ function ReviewQueue() {
               </div>
 
               {contrib.reviewNote && (
-                <p className="text-xs text-gray-600 bg-gray-50 rounded p-2 mb-2">
+                <p className="text-xs text-muted-foreground bg-surface-variant rounded p-2 mb-2">
                   Review: {contrib.reviewNote}
                 </p>
               )}
@@ -573,10 +573,10 @@ function ReviewQueue() {
                         : `${count} confirmation${count === 1 ? '' : 's'}`}
                     </Badge>
                     {hasSteward && (
-                      <Badge className="bg-purple-600 text-white">steward-confirmed</Badge>
+                      <Badge className="bg-purple-700 text-white">steward-confirmed</Badge>
                     )}
                     {(contrib.stewardAttribution ?? []).length > 0 && (
-                      <span className="text-gray-500">
+                      <span className="text-muted-foreground">
                         stewards: {(contrib.stewardAttribution ?? []).map((s) => s.steward).join(', ')}
                       </span>
                     )}
@@ -585,12 +585,17 @@ function ReviewQueue() {
               })()}
 
               {/* Review actions */}
-              {contrib.status === 'pending' && (
+              {contrib.status === 'pending' && contrib.entityData.aiGenerated === true && (
+                <p className="mt-2 pt-2 border-t text-sm">
+                  Drafted by a model. <a href="/ai-review" className="text-primary underline underline-offset-2">Review it field by field</a>
+                </p>
+              )}
+              {contrib.status === 'pending' && contrib.entityData.aiGenerated !== true && (
                 <div className="flex flex-wrap gap-2 mt-2 pt-2 border-t">
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                    className="text-primary border-primary/30 hover:bg-primary/10"
                     onClick={() => confirmMutation.mutate(contrib.id)}
                     disabled={confirmMutation.isPending}
                     title="Independently confirm — N distinct reviewers verify a contribution before it goes live"
@@ -684,7 +689,7 @@ function StewardshipTab() {
     <div className="space-y-4 max-w-lg">
       <div>
         <h3 className="font-semibold text-lg mb-1">Adopt a Culture</h3>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           Stewards adopt a cultural domain (a culture, region, or entity type). A steward's
           confirmation carries extra weight — it can verify a contribution in that domain on its
           own, so data quality scales with domain expertise.
@@ -693,11 +698,11 @@ function StewardshipTab() {
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Steward name</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Steward name</label>
           <Input value={steward} onChange={(e) => setSteward(e.target.value)} placeholder="your name" />
         </div>
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Cultural domain</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Cultural domain</label>
           <Input
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
@@ -731,15 +736,15 @@ function StewardshipTab() {
       </Button>
 
       <div className="border-t pt-3">
-        <h4 className="text-sm font-medium text-gray-700 mb-2">Current stewards ({adoptions.length})</h4>
+        <h4 className="text-sm font-medium text-foreground mb-2">Current stewards ({adoptions.length})</h4>
         {adoptions.length === 0 ? (
-          <p className="text-sm text-gray-500">No domains adopted yet.</p>
+          <p className="text-sm text-muted-foreground">No domains adopted yet.</p>
         ) : (
           <div className="space-y-1">
             {adoptions.map((a) => (
               <div
                 key={`${a.steward}:${a.domain}`}
-                className="flex items-center justify-between gap-2 border rounded-md px-3 py-1.5 text-sm bg-white"
+                className="flex items-center justify-between gap-2 border rounded-md px-3 py-1.5 text-sm bg-card"
               >
                 <span>
                   <span className="font-medium">{a.steward}</span>{' '}
@@ -788,8 +793,8 @@ export function ContributionPanel() {
     <div className="w-full h-full flex flex-col">
       {/* Stats bar */}
       {stats && stats.total > 0 && (
-        <div className="flex items-center gap-4 px-4 py-3 bg-gradient-to-r from-green-50 to-blue-50 border-b text-sm">
-          <span className="font-semibold text-gray-700">
+        <div className="flex items-center gap-4 px-4 py-3 bg-surface-variant border-b text-sm">
+          <span className="font-semibold text-foreground">
             {stats.total} contributions
           </span>
           <Badge style={{ backgroundColor: STATUS_COLORS.pending, color: 'white' }} className="text-xs">
@@ -804,7 +809,7 @@ export function ContributionPanel() {
           <Button
             size="sm"
             variant="ghost"
-            className="ml-auto text-xs text-gray-600 hover:text-gray-900"
+            className="ml-auto text-xs text-muted-foreground hover:text-foreground"
             onClick={handleExportCsv}
           >
             <Download className="h-3.5 w-3.5 mr-1" />
@@ -839,7 +844,7 @@ export function ContributionPanel() {
             <ScrollArea className="h-full">
               <div className="p-4 max-w-lg">
                 <h3 className="font-semibold text-lg mb-1">Contribute Data</h3>
-                <p className="text-sm text-gray-500 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   Submit new cultural entities, suggest per-field edits, or flag inaccuracies.
                   Use the "Suggest Edit" buttons on data displays for quick per-field corrections.
                 </p>
@@ -854,7 +859,7 @@ export function ContributionPanel() {
             <ScrollArea className="h-full">
               <div className="p-4">
                 <h3 className="font-semibold text-lg mb-1">Review Dashboard</h3>
-                <p className="text-sm text-gray-500 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   Review pending contributions. Per-field edits show the specific change proposed.
                   Independent confirmations from distinct reviewers verify a contribution before it
                   goes live.

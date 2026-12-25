@@ -43,14 +43,14 @@ function TourSelector({
     <div className="space-y-3">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-blue-600" />
-          <h3 className="font-semibold text-sm text-gray-900">Historical Tours</h3>
+          <BookOpen className="w-4 h-4 text-primary" />
+          <h3 className="font-semibold text-sm text-foreground">Historical Tours</h3>
         </div>
         <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0">
           <X className="w-3.5 h-3.5" />
         </Button>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted-foreground">
         Guided tours through historical periods with map navigation, timeline control, and layer activation.
       </p>
       <div className="space-y-2 max-h-80 overflow-y-auto">
@@ -58,11 +58,11 @@ function TourSelector({
           <button
             key={tour.id}
             onClick={() => onSelect(tour)}
-            className="w-full text-left p-3 rounded-lg border border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 transition-colors"
+            className="w-full text-left p-3 rounded-lg border border-border hover:border-primary hover:bg-primary/10 transition-colors"
           >
-            <div className="font-medium text-sm text-gray-900">{tour.title}</div>
-            <div className="text-xs text-gray-500 mt-1 line-clamp-2">{tour.description}</div>
-            <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
+            <div className="font-medium text-sm text-foreground">{tour.title}</div>
+            <div className="text-xs text-muted-foreground mt-1 line-clamp-2">{tour.description}</div>
+            <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <MapPin className="w-3 h-3" />
                 {tour.steps.length} stops
@@ -153,7 +153,7 @@ function TourPlayer({
           <Button variant="ghost" size="sm" onClick={onBack} className="h-6 w-6 p-0 shrink-0">
             <ChevronLeft className="w-3.5 h-3.5" />
           </Button>
-          <h3 className="font-semibold text-sm text-gray-900 truncate">{tour.title}</h3>
+          <h3 className="font-semibold text-sm text-foreground truncate">{tour.title}</h3>
         </div>
         <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0 shrink-0">
           <X className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ function TourPlayer({
 
       {/* Step info badges */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex items-center gap-1">
+        <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
           <Clock className="w-3 h-3" />
           {formatTourYear(step.timeYear)}
         </span>
@@ -179,8 +179,8 @@ function TourPlayer({
       </div>
 
       {/* Narration */}
-      <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-        <p className="text-sm text-gray-700 leading-relaxed">{step.narration}</p>
+      <div className="bg-surface-variant rounded-lg p-3 border border-border">
+        <p className="text-sm text-foreground leading-relaxed">{step.narration}</p>
       </div>
 
       {/* Progress dots */}
@@ -194,10 +194,10 @@ function TourPlayer({
             }}
             className={`flex-1 h-1.5 rounded-full transition-colors ${
               i === currentStep
-                ? 'bg-blue-500'
+                ? 'bg-primary'
                 : i < currentStep
-                  ? 'bg-blue-300'
-                  : 'bg-gray-200'
+                  ? 'bg-primary/20'
+                  : 'bg-muted'
             }`}
             aria-label={`Go to step ${i + 1}`}
           />
@@ -206,7 +206,7 @@ function TourPlayer({
 
       {/* Controls */}
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-400">
+        <span className="text-xs text-muted-foreground">
           Step {currentStep + 1} of {totalSteps}
         </span>
         <div className="flex items-center gap-1">
@@ -260,7 +260,7 @@ export function StoryMode({ onNavigate, onTimeChange, onLayersChange, onClose }:
   }, []);
 
   return (
-    <div className="map-panel absolute top-4 right-4 z-[1000] bg-white rounded-lg shadow-lg border border-gray-200 p-4 w-80 max-h-[calc(100vh-6rem)] overflow-y-auto">
+    <div className="map-panel absolute top-4 right-4 z-[1000] bg-card rounded-lg shadow-lg border border-border p-4 w-80 max-h-[calc(100vh-6rem)] overflow-y-auto">
       {activeTour ? (
         <TourPlayer
           tour={activeTour}

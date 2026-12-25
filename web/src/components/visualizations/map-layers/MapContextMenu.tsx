@@ -20,15 +20,15 @@ interface SpatialSearchResponse {
 }
 
 const ENTITY_ICONS: Record<string, React.ReactNode> = {
-  language: <Globe className="h-3.5 w-3.5 text-blue-500" />,
-  civilization: <Landmark className="h-3.5 w-3.5 text-stone-500" />,
+  language: <Globe className="h-3.5 w-3.5 text-primary" />,
+  civilization: <Landmark className="h-3.5 w-3.5 text-muted-foreground" />,
   battle: <Swords className="h-3.5 w-3.5 text-red-500" />,
   religion: <Church className="h-3.5 w-3.5 text-amber-500" />,
   "music-tradition": <Music className="h-3.5 w-3.5 text-pink-500" />,
   cuisine: <UtensilsCrossed className="h-3.5 w-3.5 text-yellow-600" />,
   "art-tradition": <Palette className="h-3.5 w-3.5 text-fuchsia-500" />,
   "trade-good": <Package className="h-3.5 w-3.5 text-emerald-500" />,
-  "archaeological-site": <Pickaxe className="h-3.5 w-3.5 text-stone-400" />,
+  "archaeological-site": <Pickaxe className="h-3.5 w-3.5 text-muted-foreground" />,
 };
 
 interface MapContextMenuProps {
@@ -131,18 +131,18 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
       {menuPosition && (
         <div
           ref={(el) => { menuRef.current = el; shield(el); }}
-          className="absolute z-[2000] bg-white rounded-lg shadow-lg border border-gray-200 py-1 min-w-[200px]"
+          className="absolute z-[2000] bg-card rounded-lg shadow-lg border border-border py-1 min-w-[200px]"
           style={{ left: menuPosition.x, top: menuPosition.y }}
         >
           <button
-            className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-100 text-left"
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent text-left"
             onClick={handleWhatWasHere}
           >
-            <Search className="h-4 w-4 text-blue-600" />
+            <Search className="h-4 w-4 text-primary" />
             <span>What was here?</span>
           </button>
           {clickLatLng && (
-            <div className="px-3 py-1.5 text-xs text-gray-400 border-t border-gray-100 flex items-center gap-1">
+            <div className="px-3 py-1.5 text-xs text-muted-foreground border-t border-border flex items-center gap-1">
               <MapPin className="h-3 w-3" />
               {clickLatLng.lat.toFixed(2)}, {clickLatLng.lng.toFixed(2)}
             </div>
@@ -154,22 +154,22 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
       {showResults && (
         <div
           ref={(el) => { resultsRef.current = el; shield(el); }}
-          className="absolute bottom-24 right-4 z-[1500] bg-white rounded-lg shadow-lg border border-gray-200 w-80 max-h-96 overflow-hidden flex flex-col"
+          className="absolute bottom-24 right-4 z-[1500] bg-card rounded-lg shadow-lg border border-border w-80 max-h-96 overflow-hidden flex flex-col"
         >
-          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-border">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-blue-600" />
+              <MapPin className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium">
                 What was here?
               </span>
             </div>
-            <button onClick={handleCloseResults} className="text-gray-400 hover:text-gray-600">
+            <button onClick={handleCloseResults} className="text-muted-foreground hover:text-muted-foreground">
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {clickLatLng && (
-            <div className="px-3 py-1.5 text-xs text-gray-500 bg-gray-50 border-b border-gray-100">
+            <div className="px-3 py-1.5 text-xs text-muted-foreground bg-surface-variant border-b border-border">
               {clickLatLng.lat.toFixed(4)}, {clickLatLng.lng.toFixed(4)}
               {year ? ` · ${year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`}` : ''}
             </div>
@@ -178,49 +178,49 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
           <div className="overflow-y-auto flex-1">
             {loading && (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
-                <span className="ml-2 text-sm text-gray-500">Searching...</span>
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span className="ml-2 text-sm text-muted-foreground">Searching...</span>
               </div>
             )}
 
             {!loading && results.length === 0 && (
-              <div className="py-8 text-center text-sm text-gray-500">
+              <div className="py-8 text-center text-sm text-muted-foreground">
                 {failed ? 'The search failed. Please try again.' : 'No results found nearby.'}
               </div>
             )}
 
             {!loading && results.length > 0 && (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-border">
                 {results.map((result) => (
                   <li key={`${result.entityType}-${result.id}`}>
                     <button
-                      className="w-full text-left px-3 py-2 hover:bg-gray-50 flex items-start gap-2"
+                      className="w-full text-left px-3 py-2 hover:bg-accent flex items-start gap-2"
                       onClick={() => handleResultClick(result)}
                     >
                       <span className="mt-0.5">
-                        {ENTITY_ICONS[result.entityType] || <Search className="h-3.5 w-3.5 text-gray-400" />}
+                        {ENTITY_ICONS[result.entityType] || <Search className="h-3.5 w-3.5 text-muted-foreground" />}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-gray-900 truncate">
+                        <div className="text-sm font-medium text-foreground truncate">
                           {result.displayName}
                         </div>
-                        <div className="text-xs text-gray-500 truncate">
+                        <div className="text-xs text-muted-foreground truncate">
                           {result.description}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
                           {result.distanceKm !== null && (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-muted-foreground">
                               {result.distanceKm < 1 ? '<1' : Math.round(result.distanceKm)} km
                             </span>
                           )}
                           {result.timePeriod && (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-muted-foreground">
                               {result.timePeriod}
                             </span>
                           )}
                         </div>
                       </div>
-                      <span className="text-xs text-gray-400 capitalize whitespace-nowrap">
+                      <span className="text-xs text-muted-foreground capitalize whitespace-nowrap">
                         {result.entityType.replace('-', ' ')}
                       </span>
                     </button>
@@ -231,7 +231,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
           </div>
 
           {!loading && results.length > 0 && (
-            <div className="px-3 py-1.5 text-xs text-gray-400 border-t border-gray-100 text-center">
+            <div className="px-3 py-1.5 text-xs text-muted-foreground border-t border-border text-center">
               {results.length} result{results.length !== 1 ? 's' : ''} found
             </div>
           )}

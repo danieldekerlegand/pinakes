@@ -85,7 +85,7 @@ export function ImageGallery({
     return (
       <div
         className={cn(
-          "flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400",
+          "flex flex-col items-center justify-center py-12 text-muted-foreground",
           className,
         )}
         data-testid="image-gallery-empty"
@@ -143,7 +143,7 @@ export function ImageGallery({
               <SelectItem value="title">Title</SelectItem>
             </SelectContent>
           </Select>
-          <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">
+          <span className="text-xs text-muted-foreground ml-auto">
             {displayed.length} of {images.length}
           </span>
         </div>
@@ -151,7 +151,7 @@ export function ImageGallery({
 
       {displayed.length === 0 ? (
         <div
-          className="flex flex-col items-center justify-center py-8 text-gray-500 dark:text-gray-400"
+          className="flex flex-col items-center justify-center py-8 text-muted-foreground"
           data-testid="image-gallery-no-matches"
         >
           <p className="text-sm">No images match the current filters</p>
@@ -206,17 +206,17 @@ function GalleryThumbnail({ image, onClick, masonry }: GalleryThumbnailProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "group relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-left focus:outline-none focus:ring-2 focus:ring-blue-500",
+        "group relative overflow-hidden rounded-lg border border-border bg-muted text-left focus:outline-none focus:ring-2 focus:ring-primary",
         masonry ? "mb-3 break-inside-avoid w-full" : "aspect-square w-full",
       )}
       data-testid={`gallery-thumb-${image.id}`}
       aria-label={`Open ${image.title}`}
     >
       {!loaded && !errored && (
-        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700" />
+        <div className="absolute inset-0 animate-pulse bg-muted" />
       )}
       {errored ? (
-        <div className="flex items-center justify-center h-full min-h-[120px] text-gray-400">
+        <div className="flex items-center justify-center h-full min-h-[120px] text-muted-foreground">
           <ImageIcon className="h-8 w-8" />
         </div>
       ) : (
@@ -420,19 +420,19 @@ function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) {
           )}
         </div>
 
-        <div className="bg-gray-900 text-white px-4 py-3 flex-shrink-0">
+        <div className="bg-black text-white px-4 py-3 flex-shrink-0">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h3 className="font-semibold text-sm truncate">
                 {current.title}
               </h3>
               {current.description && (
-                <p className="text-xs text-gray-300 mt-1 line-clamp-2">
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                   {current.description}
                 </p>
               )}
             </div>
-            <div className="flex flex-col items-end gap-1 text-xs text-gray-300 flex-shrink-0">
+            <div className="flex flex-col items-end gap-1 text-xs text-muted-foreground flex-shrink-0">
               {current.mediaType && (
                 <Badge
                   style={{ backgroundColor: getMediaTypeColor(current.mediaType) }}
@@ -444,7 +444,7 @@ function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) {
               {current.dateAdded && <span>{current.dateAdded}</span>}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-gray-400">
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-muted-foreground">
             <span data-testid="lightbox-license">
               {normalizeLicense(current.license)}
             </span>
@@ -473,7 +473,7 @@ function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) {
                   <Badge
                     key={t}
                     variant="outline"
-                    className="text-[10px] border-gray-600 text-gray-300"
+                    className="text-[10px] border-border text-muted-foreground"
                   >
                     {t}
                   </Badge>

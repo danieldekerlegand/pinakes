@@ -54,15 +54,15 @@ export function SocialHierarchyView({ cultureProfileId, onClassSelect, className
   if (isLoading) {
     return (
       <div className={`flex items-center justify-center py-12 ${className}`} data-testid="social-hierarchy-loading">
-        <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
-        <span className="ml-2 text-sm text-gray-500">Loading social hierarchy…</span>
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <span className="ml-2 text-sm text-muted-foreground">Loading social hierarchy…</span>
       </div>
     );
   }
 
   if (tiers.length === 0) {
     return (
-      <div className={`text-center py-12 text-gray-500 ${className}`} data-testid="social-hierarchy-empty">
+      <div className={`text-center py-12 text-muted-foreground ${className}`} data-testid="social-hierarchy-empty">
         No social hierarchy data available for this culture.
       </div>
     );
@@ -73,7 +73,7 @@ export function SocialHierarchyView({ cultureProfileId, onClassSelect, className
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center space-x-2">
           <Crown className="h-5 w-5 text-amber-600" />
-          <h3 className="text-base font-semibold text-gray-900">Social Hierarchy</h3>
+          <h3 className="text-base font-semibold text-foreground">Social Hierarchy</h3>
           <Badge variant="outline" className="text-xs">{tiers.length} tiers</Badge>
         </div>
         <Tabs value={mode} onValueChange={(v) => setMode(v as VisualizationMode)}>
@@ -108,10 +108,10 @@ export function SocialHierarchyView({ cultureProfileId, onClassSelect, className
       </Card>
 
       {selectedClass && (
-        <div className="text-xs text-gray-600 px-1" data-testid="selected-class-info">
+        <div className="text-xs text-muted-foreground px-1" data-testid="selected-class-info">
           Filtering by class: <span className="font-semibold">{selectedClass}</span>.{" "}
           <button
-            className="underline text-blue-600"
+            className="underline text-primary"
             onClick={() => {
               setSelectedClass(null);
               onClassSelect?.("");
@@ -144,7 +144,7 @@ function PyramidView({
           <button
             key={tier.id}
             className={`text-center text-white font-medium py-2.5 rounded transition-all hover:opacity-90 ${
-              isSelected ? "ring-2 ring-offset-2 ring-blue-500" : ""
+              isSelected ? "ring-2 ring-offset-2 ring-primary" : ""
             }`}
             style={{ width: `${width}%`, backgroundColor: tier.color, minWidth: "120px" }}
             onClick={() => onTierClick(tier.classKey)}
@@ -227,7 +227,7 @@ function OrgChartView({ structure }: { structure: SocialStructure }) {
   const { nodes, edges } = useMemo(() => buildOrgChart(structure), [structure]);
 
   if (nodes.length === 0) {
-    return <div className="text-sm text-gray-500 py-8 text-center">No roles defined for this structure.</div>;
+    return <div className="text-sm text-muted-foreground py-8 text-center">No roles defined for this structure.</div>;
   }
 
   const root = nodes[0];
@@ -236,7 +236,7 @@ function OrgChartView({ structure }: { structure: SocialStructure }) {
   return (
     <div className="space-y-4" data-testid="org-chart-view">
       <div className="text-center">
-        <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Head of {structure.name}</div>
+        <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Head of {structure.name}</div>
         <div className="inline-block px-4 py-2 rounded bg-amber-700 text-white font-semibold">
           {root.label}
         </div>
@@ -245,14 +245,14 @@ function OrgChartView({ structure }: { structure: SocialStructure }) {
         {subs.map((node) => (
           <div
             key={node.id}
-            className="px-3 py-1.5 rounded border bg-gray-50 text-sm text-gray-800"
+            className="px-3 py-1.5 rounded border bg-surface-variant text-sm text-foreground"
             data-testid={`org-role-${node.id}`}
           >
             {node.label}
           </div>
         ))}
       </div>
-      <div className="text-xs text-gray-500 text-center">
+      <div className="text-xs text-muted-foreground text-center">
         {edges.length} reporting relationships · {nodes.length} roles
       </div>
     </div>
@@ -299,11 +299,11 @@ function TierLegend({ tiers }: { tiers: HierarchyTier[] }) {
   return (
     <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-1.5 w-full" data-testid="tier-legend">
       {tiers.map((tier) => (
-        <div key={tier.id} className="flex items-start gap-2 text-xs p-1.5 rounded hover:bg-gray-50">
+        <div key={tier.id} className="flex items-start gap-2 text-xs p-1.5 rounded hover:bg-accent">
           <div className="w-3 h-3 rounded-sm mt-0.5 flex-shrink-0" style={{ backgroundColor: tier.color }} />
           <div className="min-w-0">
-            <div className="font-medium text-gray-900 truncate">{tier.label}</div>
-            <div className="text-gray-600 truncate">
+            <div className="font-medium text-foreground truncate">{tier.label}</div>
+            <div className="text-muted-foreground truncate">
               {tier.roles.slice(0, 4).join(", ")}
               {tier.roles.length > 4 && "…"}
             </div>

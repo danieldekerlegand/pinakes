@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { Info, ChevronDown, ChevronUp } from 'lucide-react';
-import { Card } from '../../ui/card';
-import { Button } from '../../ui/button';
+import { Info } from 'lucide-react';
+import { MapPopover } from './MapPopover';
 import type { LayerConfig } from '../../../lib/visualization/geospatial-types';
 import { ROUTE_TYPE_COLORS } from '../../../lib/visualization/color-theme';
 import { MapIconLegend } from './MapIcons';
@@ -12,7 +11,7 @@ function LineKey({ color, label, dashed }: { color: string; label: string; dashe
       <svg width="20" height="12" className="flex-shrink-0" aria-hidden="true">
         <line x1="0" y1="6" x2="20" y2="6" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '5 3' : undefined} />
       </svg>
-      <span className="text-xs text-gray-600">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
     </div>
   );
 }
@@ -39,40 +38,21 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
     return null;
   }
 
-  if (!isOpen) {
-    return (
-      <div className="absolute bottom-4 left-4 z-[1000]">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsOpen(true)}
-          className="bg-white shadow-lg"
-        >
-          <Info className="h-4 w-4 mr-2" />
-          Legend
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="absolute bottom-4 left-4 z-[1000] w-64">
-      <Card className="bg-white shadow-lg">
-        <div className="p-3">
-          {/* Legend Items (above header so it expands upward visually) */}
-          <div className="space-y-3 max-h-[300px] overflow-y-auto mb-3">
+    <MapPopover open={isOpen} onOpenChange={setIsOpen} stays title="Legend" button={<><Info className="h-4 w-4 mr-2" />Legend</>}>
+          <div className="space-y-3 p-1">
             {visibleLayers.map((layer) => (
               <div key={layer.id} className="space-y-1">
-                <div className="text-xs font-medium text-gray-700">{layer.name}</div>
+                <div className="text-xs font-medium text-foreground">{layer.name}</div>
 
                 {/* Language Ranges */}
                 {(layer.type === 'language-ranges' || layer.type === 'language-range-polygons') && (
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-3 rounded border-2 border-white" style={{ backgroundColor: '#60a5fa', opacity: 0.5 }} />
-                      <span className="text-xs text-gray-600">Language Territory</span>
+                      <span className="text-xs text-muted-foreground">Language Territory</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-6">Color by family</div>
+                    <div className="text-xs text-muted-foreground ml-6">Color by family</div>
                   </div>
                 )}
 
@@ -81,17 +61,17 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-amber-500" />
-                      <span className="text-xs text-gray-600">Settlement</span>
+                      <span className="text-xs text-muted-foreground">Settlement</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-purple-500" />
-                      <span className="text-xs text-gray-600">Temple/Ceremonial</span>
+                      <span className="text-xs text-muted-foreground">Temple/Ceremonial</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-red-500" />
-                      <span className="text-xs text-gray-600">Burial Site</span>
+                      <span className="text-xs text-muted-foreground">Burial Site</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Size by importance</div>
+                    <div className="text-xs text-muted-foreground ml-5">Size by importance</div>
                   </div>
                 )}
 
@@ -100,9 +80,9 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-3 rounded border-2 border-purple-600" style={{ backgroundColor: '#c084fc', opacity: 0.3 }} />
-                      <span className="text-xs text-gray-600">Civilization Boundary</span>
+                      <span className="text-xs text-muted-foreground">Civilization Boundary</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-6">Hatched pattern</div>
+                    <div className="text-xs text-muted-foreground ml-6">Hatched pattern</div>
                   </div>
                 )}
 
@@ -126,13 +106,13 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-red-600" />
-                      <span className="text-xs text-gray-600">Battle Site</span>
+                      <span className="text-xs text-muted-foreground">Battle Site</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded-full border-2 border-yellow-400 bg-yellow-200" style={{ opacity: 0.7 }} />
-                      <span className="text-xs text-gray-600">Active (flash)</span>
+                      <span className="text-xs text-muted-foreground">Active (flash)</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Visible within 50yr window</div>
+                    <div className="text-xs text-muted-foreground ml-5">Visible within 50yr window</div>
                   </div>
                 )}
 
@@ -144,11 +124,11 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                         background: 'linear-gradient(to right, blue, lime, red)'
                       }} />
                     </div>
-                    <div className="flex justify-between text-xs text-gray-500">
+                    <div className="flex justify-between text-xs text-muted-foreground">
                       <span>Low</span>
                       <span>High</span>
                     </div>
-                    <div className="text-xs text-gray-500">Artifact density</div>
+                    <div className="text-xs text-muted-foreground">Artifact density</div>
                   </div>
                 )}
 
@@ -157,7 +137,7 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-3 rounded border border-red-400" style={{ backgroundColor: '#fca5a5', opacity: 0.4 }} />
-                      <span className="text-xs text-gray-600">Culture Region</span>
+                      <span className="text-xs text-muted-foreground">Culture Region</span>
                     </div>
                   </div>
                 )}
@@ -167,17 +147,17 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-red-500" />
-                      <span className="text-xs text-gray-600">East Asian</span>
+                      <span className="text-xs text-muted-foreground">East Asian</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-orange-500" />
-                      <span className="text-xs text-gray-600">South Asian</span>
+                      <span className="text-xs text-muted-foreground">South Asian</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-green-500" />
-                      <span className="text-xs text-gray-600">European</span>
+                      <span className="text-xs text-muted-foreground">European</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Color by region</div>
+                    <div className="text-xs text-muted-foreground ml-5">Color by region</div>
                   </div>
                 )}
 
@@ -186,9 +166,9 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-fuchsia-500" />
-                      <span className="text-xs text-gray-600">Music Tradition</span>
+                      <span className="text-xs text-muted-foreground">Music Tradition</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Color by tradition type</div>
+                    <div className="text-xs text-muted-foreground ml-5">Color by tradition type</div>
                   </div>
                 )}
 
@@ -196,10 +176,10 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                 {layer.type === 'religions' && (
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-indigo-500" />
-                      <span className="text-xs text-gray-600">Religion Origin</span>
+                      <div className="w-3 h-3 rounded-full bg-primary" />
+                      <span className="text-xs text-muted-foreground">Religion Origin</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Color by religion</div>
+                    <div className="text-xs text-muted-foreground ml-5">Color by religion</div>
                   </div>
                 )}
 
@@ -208,9 +188,9 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                      <span className="text-xs text-gray-600">Haplogroup Region</span>
+                      <span className="text-xs text-muted-foreground">Haplogroup Region</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Color by haplogroup type</div>
+                    <div className="text-xs text-muted-foreground ml-5">Color by haplogroup type</div>
                   </div>
                 )}
 
@@ -221,21 +201,21 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
                       <svg width="16" height="12" className="flex-shrink-0">
                         <line x1="0" y1="6" x2="16" y2="6" stroke="#ef4444" strokeWidth="2" />
                       </svg>
-                      <span className="text-xs text-gray-600">Superstrate</span>
+                      <span className="text-xs text-muted-foreground">Superstrate</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <svg width="16" height="12" className="flex-shrink-0">
                         <line x1="0" y1="6" x2="16" y2="6" stroke="#3b82f6" strokeWidth="2" />
                       </svg>
-                      <span className="text-xs text-gray-600">Adstrate</span>
+                      <span className="text-xs text-muted-foreground">Adstrate</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <svg width="16" height="12" className="flex-shrink-0">
                         <line x1="0" y1="6" x2="16" y2="6" stroke="#8b5cf6" strokeWidth="2" strokeDasharray="4,2" />
                       </svg>
-                      <span className="text-xs text-gray-600">Substrate</span>
+                      <span className="text-xs text-muted-foreground">Substrate</span>
                     </div>
-                    <div className="text-xs text-gray-500 ml-5">Thickness = intensity</div>
+                    <div className="text-xs text-muted-foreground ml-5">Thickness = intensity</div>
                   </div>
                 )}
               </div>
@@ -249,29 +229,11 @@ export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIcon
             )}
 
             {/* General Info */}
-            <div className="pt-2 border-t text-xs text-gray-500">
+            <div className="pt-2 border-t text-xs text-muted-foreground">
               <div>Click features to select</div>
               <div>Hover for details</div>
             </div>
           </div>
-
-          {/* Header at bottom */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Info className="h-4 w-4" />
-              <h4 className="font-semibold text-sm">Legend</h4>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsOpen(false)}
-              className="h-6 w-6 p-0"
-            >
-              <ChevronDown className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </Card>
-    </div>
+    </MapPopover>
   );
 }

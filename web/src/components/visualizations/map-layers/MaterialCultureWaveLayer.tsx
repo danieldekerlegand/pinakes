@@ -135,9 +135,9 @@ export function MaterialCultureWaveLayer({
                       {formatYear(item.originDate)}
                     </Badge>
                   </div>
-                  <p className="text-xs text-gray-600 mb-2">{item.description}</p>
+                  <p className="text-xs text-muted-foreground mb-2">{item.description}</p>
                   {item.associatedLanguages.length > 0 && (
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       Languages: <LanguageNames refs={item.associatedLanguages} />
                     </p>
                   )}
@@ -145,7 +145,7 @@ export function MaterialCultureWaveLayer({
                     <div className="mt-2 border-t pt-2">
                       <p className="text-xs font-semibold mb-1">Spread Timeline:</p>
                       {item.spreadData.map((s, i) => (
-                        <div key={i} className="text-xs text-gray-500 flex justify-between">
+                        <div key={i} className="text-xs text-muted-foreground flex justify-between">
                           <span>{s.associatedCivilization}</span>
                           <span>{formatYear(s.date)}</span>
                         </div>
@@ -174,10 +174,10 @@ export function MaterialCultureWaveLayer({
                     <Popup>
                       <div className="min-w-[180px]">
                         <h4 className="font-bold text-xs">{item.name}</h4>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-muted-foreground">
                           Reached {spread.associatedCivilization} by {formatYear(spread.date)}
                         </p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-muted-foreground">
                           {Math.abs(spread.date - item.originDate)} years after origin
                         </p>
                       </div>

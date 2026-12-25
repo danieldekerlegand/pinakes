@@ -132,10 +132,10 @@ export default function CityLayoutViewer({
   if (!activeLayout || !geometry) {
     return (
       <Card
-        className={`p-4 text-center text-sm text-gray-500 ${className}`}
+        className={`p-4 text-center text-sm text-muted-foreground ${className}`}
         data-testid="city-layout-viewer-empty"
       >
-        <MapPin className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+        <MapPin className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
         <p>No city layout data available.</p>
       </Card>
     );
@@ -150,16 +150,16 @@ export default function CityLayoutViewer({
       className={`overflow-hidden ${className}`}
       data-testid="city-layout-viewer"
     >
-      <div className="flex items-center justify-between p-3 border-b bg-gray-50">
+      <div className="flex items-center justify-between p-3 border-b bg-surface-variant">
         <div className="flex items-center space-x-2 flex-1 min-w-0">
           <MapPin className="h-4 w-4 text-cyan-600 flex-shrink-0" />
           <div className="min-w-0">
-            <div className="text-sm font-medium text-gray-900 truncate">
+            <div className="text-sm font-medium text-foreground truncate">
               {activeLayout.settlementName ||
                 activeLayout.settlementId ||
                 "City Layout"}
             </div>
-            <div className="text-xs text-gray-500 truncate">
+            <div className="text-xs text-muted-foreground truncate">
               {getLayoutDescription(activeLayout.layoutType)}
             </div>
           </div>
@@ -199,9 +199,9 @@ export default function CityLayoutViewer({
       </div>
 
       {layouts.length > 1 && (
-        <div className="flex items-center gap-2 px-3 py-2 border-b bg-white overflow-x-auto">
-          <Layers className="h-3 w-3 text-gray-500 flex-shrink-0" />
-          <span className="text-xs text-gray-500 flex-shrink-0 mr-1">
+        <div className="flex items-center gap-2 px-3 py-2 border-b bg-card overflow-x-auto">
+          <Layers className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+          <span className="text-xs text-muted-foreground flex-shrink-0 mr-1">
             Layouts:
           </span>
           {layouts.map((l) => (
@@ -211,8 +211,8 @@ export default function CityLayoutViewer({
               onClick={() => setSelectedLayoutId(l.id)}
               className={`text-xs px-2 py-0.5 rounded border flex-shrink-0 whitespace-nowrap transition-colors ${
                 selectedLayoutId === l.id
-                  ? "bg-cyan-600 text-white border-cyan-600"
-                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                  ? "bg-cyan-700 text-white border-cyan-600"
+                  : "bg-card text-foreground border-border hover:bg-accent"
               }`}
             >
               {l.timePeriodLabel ||
@@ -360,13 +360,13 @@ export default function CityLayoutViewer({
           </g>
         </svg>
 
-        <div className="absolute bottom-2 left-2 bg-white/85 rounded px-2 py-1 text-[10px] text-gray-600 backdrop-blur-sm">
+        <div className="absolute bottom-2 left-2 bg-card/85 rounded px-2 py-1 text-[10px] text-muted-foreground backdrop-blur-sm">
           Zoom {transform.scale.toFixed(2)}×
         </div>
       </div>
 
       <div
-        className="p-3 border-t bg-gray-50 space-y-2"
+        className="p-3 border-t bg-surface-variant space-y-2"
         data-testid="city-layout-details"
       >
         {selectedZone ? (
@@ -376,22 +376,22 @@ export default function CityLayoutViewer({
                 className="w-4 h-4 rounded-sm flex-shrink-0"
                 style={{ backgroundColor: selectedZone.color }}
               />
-              <span className="text-sm font-semibold text-gray-900">
+              <span className="text-sm font-semibold text-foreground">
                 {selectedZone.label}
               </span>
               <Badge variant="outline" className="text-[10px] capitalize">
                 {activeLayout.layoutType}
               </Badge>
             </div>
-            <p className="text-xs text-gray-600 leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               {getFeatureDescription(selectedZone.feature)}
             </p>
           </div>
         ) : (
-          <div className="flex items-start space-x-2 text-xs text-gray-600">
-            <Info className="h-3 w-3 mt-0.5 flex-shrink-0 text-gray-400" />
+          <div className="flex items-start space-x-2 text-xs text-muted-foreground">
+            <Info className="h-3 w-3 mt-0.5 flex-shrink-0 text-muted-foreground" />
             <div className="space-y-1">
-              <p className="text-gray-700">
+              <p className="text-foreground">
                 {activeLayout.description ||
                   "Click a zone for its role in the city. Drag to pan, scroll to zoom."}
               </p>
@@ -400,7 +400,7 @@ export default function CityLayoutViewer({
                   {uniqueFeatures.map((f) => (
                     <span
                       key={f}
-                      className="inline-flex items-center gap-1 text-[10px] text-gray-700"
+                      className="inline-flex items-center gap-1 text-[10px] text-foreground"
                     >
                       <span
                         className="w-2 h-2 rounded-sm"

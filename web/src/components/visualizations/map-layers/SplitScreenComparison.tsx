@@ -54,10 +54,10 @@ export function SplitScreenComparison({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-16 right-4 z-[1000] bg-white rounded-lg shadow-lg border p-3 w-72 max-w-[calc(100%-2rem)]">
+    <div className="absolute top-16 right-4 z-[1000] bg-card rounded-lg shadow-lg border p-3 w-72 max-w-[calc(100%-2rem)]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Columns2 className="h-4 w-4 text-blue-600" />
+          <Columns2 className="h-4 w-4 text-primary" />
           <span className="font-medium text-sm">Map Comparison</span>
         </div>
         <div className="flex items-center">
@@ -80,13 +80,13 @@ export function SplitScreenComparison({
       {showOptions && (
       <>
       {/* Mode Selector */}
-      <div className="mt-3 flex gap-1 mb-3 bg-gray-100 rounded-md p-0.5">
+      <div className="mt-3 flex gap-1 mb-3 bg-muted rounded-md p-0.5">
         <button
           onClick={() => onModeChange('swipe')}
           className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium transition-colors ${
             mode === 'swipe'
-              ? 'bg-white text-blue-700 shadow-sm'
-              : 'text-gray-600 hover:text-gray-800'
+              ? 'bg-card text-primary shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           <Columns2 className="h-3 w-3" />
@@ -96,8 +96,8 @@ export function SplitScreenComparison({
           onClick={() => onModeChange('blink')}
           className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium transition-colors ${
             mode === 'blink'
-              ? 'bg-white text-blue-700 shadow-sm'
-              : 'text-gray-600 hover:text-gray-800'
+              ? 'bg-card text-primary shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           <Eye className="h-3 w-3" />
@@ -109,21 +109,21 @@ export function SplitScreenComparison({
       <div className="space-y-2 mb-3">
         <div className="flex items-center gap-2">
           <div className="flex-1">
-            <label className="text-xs text-gray-500 block mb-0.5">Left / Period A</label>
+            <label className="text-xs text-muted-foreground block mb-0.5">Left / Period A</label>
             <div className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-blue-500 flex-shrink-0" />
+              <span className="inline-block w-2 h-2 rounded-full bg-primary flex-shrink-0" />
               <span className="text-xs font-medium">{formatYear(leftYear)}</span>
             </div>
           </div>
           <button
             onClick={onSwapYears}
-            className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+            className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
             title="Swap years"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
           </button>
           <div className="flex-1 text-right">
-            <label className="text-xs text-gray-500 block mb-0.5">Right / Period B</label>
+            <label className="text-xs text-muted-foreground block mb-0.5">Right / Period B</label>
             <div className="flex items-center justify-end gap-1">
               <span className="text-xs font-medium text-orange-600">{formatYear(rightYear)}</span>
               <span className="inline-block w-2 h-2 rounded-full bg-orange-500 flex-shrink-0" />
@@ -140,7 +140,7 @@ export function SplitScreenComparison({
             value={leftYear}
             aria-label="Left year"
             onChange={(e) => onLeftYearChange(parseInt(e.target.value))}
-            className="w-full h-1.5 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            className="w-full h-1.5 bg-primary/10 rounded-lg appearance-none cursor-pointer accent-blue-600"
           />
         </div>
 
@@ -157,7 +157,7 @@ export function SplitScreenComparison({
           />
         </div>
 
-        <div className="flex justify-between text-[10px] text-gray-400">
+        <div className="flex justify-between text-[10px] text-muted-foreground">
           <span>{formatYear(minYear)}</span>
           <span>{formatYear(maxYear)}</span>
         </div>
@@ -166,7 +166,7 @@ export function SplitScreenComparison({
       {/* Swipe-specific: Divider Position */}
       {mode === 'swipe' && (
         <div className="mb-3">
-          <label className="text-xs text-gray-600 mb-1 block flex items-center gap-1">
+          <label className="text-xs text-muted-foreground mb-1 block flex items-center gap-1">
             <Columns2 className="h-3 w-3" />
             Divider position: {Math.round(dividerPosition)}%
           </label>
@@ -177,7 +177,7 @@ export function SplitScreenComparison({
             value={dividerPosition}
             aria-label="Divider position"
             onChange={(e) => onDividerPositionChange(parseInt(e.target.value))}
-            className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-600"
+            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-gray-600"
           />
         </div>
       )}
@@ -185,7 +185,7 @@ export function SplitScreenComparison({
       {/* Blink-specific: Interval */}
       {mode === 'blink' && (
         <div className="mb-3">
-          <label className="text-xs text-gray-600 mb-1 block flex items-center gap-1">
+          <label className="text-xs text-muted-foreground mb-1 block flex items-center gap-1">
             <Timer className="h-3 w-3" />
             Blink speed: {(blinkInterval / 1000).toFixed(1)}s
           </label>
@@ -197,16 +197,16 @@ export function SplitScreenComparison({
             value={blinkInterval}
             aria-label="Blink speed"
             onChange={(e) => onBlinkIntervalChange(parseInt(e.target.value))}
-            className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-600"
+            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-gray-600"
           />
-          <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+          <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
             <span>Fast (0.2s)</span>
             <span>Slow (5s)</span>
           </div>
 
           {/* Blink indicator */}
           <div className="mt-2 flex items-center gap-2 text-xs">
-            <span className="text-gray-500">Showing:</span>
+            <span className="text-muted-foreground">Showing:</span>
             <span
               className={`font-medium transition-colors ${
                 blinkShowingLeft ? 'text-blue-600' : 'text-orange-600'
@@ -225,16 +225,16 @@ export function SplitScreenComparison({
 
       {/* Per-side layer configuration */}
       <div className="mb-3">
-        <label className="text-xs text-gray-600 mb-1.5 block flex items-center gap-1">
+        <label className="text-xs text-muted-foreground mb-1.5 block flex items-center gap-1">
           <Layers className="h-3 w-3" />
           Layers per side
         </label>
         <div className="grid grid-cols-2 gap-2">
           {/* Left side layers */}
           <div>
-            <span className="text-[10px] text-blue-600 font-medium block mb-1">Left / A</span>
+            <span className="text-[10px] text-primary font-medium block mb-1">Left / A</span>
             {ALL_COMPARISON_LAYERS.map((layer) => (
-              <label key={`left-${layer}`} className="flex items-center gap-1.5 text-[11px] text-gray-700 cursor-pointer mb-0.5">
+              <label key={`left-${layer}`} className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer mb-0.5">
                 <input
                   type="checkbox"
                   checked={leftLayers.has(layer)}
@@ -249,7 +249,7 @@ export function SplitScreenComparison({
           <div>
             <span className="text-[10px] text-orange-600 font-medium block mb-1">Right / B</span>
             {ALL_COMPARISON_LAYERS.map((layer) => (
-              <label key={`right-${layer}`} className="flex items-center gap-1.5 text-[11px] text-gray-700 cursor-pointer mb-0.5">
+              <label key={`right-${layer}`} className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer mb-0.5">
                 <input
                   type="checkbox"
                   checked={rightLayers.has(layer)}
@@ -264,7 +264,7 @@ export function SplitScreenComparison({
       </div>
 
       {/* Tips */}
-      <div className="text-[10px] text-gray-400 border-t pt-2">
+      <div className="text-[10px] text-muted-foreground border-t pt-2">
         {mode === 'swipe'
           ? 'Drag the divider. Other layers show on the left only.'
           : 'Map alternates between two time periods'}

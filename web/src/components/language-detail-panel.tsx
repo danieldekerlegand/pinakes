@@ -44,11 +44,11 @@ interface LanguageWord {
 
 function getStatusColor(status: string) {
   switch (status) {
-    case 'living': return 'bg-success text-white';
-    case 'endangered': return 'bg-warning text-white';
-    case 'moribund': return 'bg-red-600 text-white';
-    case 'dead': return 'bg-gray-600 text-white';
-    default: return 'bg-gray-400 text-white';
+    case 'living': return 'bg-success text-background';
+    case 'endangered': return 'bg-warning text-background';
+    case 'moribund': return 'bg-red-700 text-white';
+    case 'dead': return 'bg-stone-600 text-white';
+    default: return 'bg-muted-foreground text-white';
   }
 }
 
@@ -57,17 +57,17 @@ function WordRow({ index, style, words }: { index: number; style: CSSProperties;
   return (
     <div
       style={style}
-      className={`grid grid-cols-3 text-sm ${index % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800"}`}
+      className={`grid grid-cols-3 text-sm ${index % 2 === 0 ? "bg-card " : "bg-surface-variant "}`}
       data-testid={`word-${index}`}
     >
-      <div className="p-2 text-gray-600 dark:text-gray-400 truncate">
+      <div className="p-2 text-muted-foreground truncate">
         {word.baseWord}
       </div>
-      <div className="p-2 text-gray-900 dark:text-gray-100 font-medium truncate">
-        {word.translation || <span className="text-gray-400 dark:text-gray-600 italic">—</span>}
+      <div className="p-2 text-foreground font-medium truncate">
+        {word.translation || <span className="text-muted-foreground italic">—</span>}
       </div>
-      <div className="p-2 text-gray-700 dark:text-gray-300 font-mono text-xs truncate">
-        {word.ipa || <span className="text-gray-400 dark:text-gray-600 italic">—</span>}
+      <div className="p-2 text-foreground font-mono text-xs truncate">
+        {word.ipa || <span className="text-muted-foreground italic">—</span>}
       </div>
     </div>
   );
@@ -128,14 +128,14 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
     return (
       <div className="fixed inset-0 z-50 bg-black bg-opacity-50" onClick={onClose}>
         <div
-          className="fixed right-0 top-0 h-full w-96 bg-white shadow-lg flex flex-col"
+          className="fixed right-0 top-0 h-full w-96 bg-card shadow-lg flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex-shrink-0 border-b border-gray-200 p-6">
+          <div className="flex-shrink-0 border-b border-border p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="h-6 bg-gray-200 rounded w-32 animate-pulse" />
-                <div className="h-4 bg-gray-200 rounded w-24 mt-1 animate-pulse" />
+                <div className="h-6 bg-muted rounded w-32 animate-pulse" />
+                <div className="h-4 bg-muted rounded w-24 mt-1 animate-pulse" />
               </div>
               <Button variant="ghost" size="sm" onClick={onClose}>
                 <X className="h-5 w-5" />
@@ -146,8 +146,8 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
             <div className="space-y-4 animate-pulse">
               {[...Array(6)].map((_, i) => (
                 <div key={i}>
-                  <div className="h-4 bg-gray-200 rounded mb-2" />
-                  <div className="h-8 bg-gray-200 rounded" />
+                  <div className="h-4 bg-muted rounded mb-2" />
+                  <div className="h-8 bg-muted rounded" />
                 </div>
               ))}
             </div>
@@ -176,17 +176,17 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-50" onClick={onClose}>
       <div
-        className="fixed right-0 top-0 h-full w-96 bg-white dark:bg-gray-900 shadow-lg flex flex-col"
+        className="fixed right-0 top-0 h-full w-96 bg-card shadow-lg flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 p-6">
+        <div className="flex-shrink-0 border-b border-border p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100" data-testid={`text-detail-title-${language.name.toLowerCase()}`}>
+              <h2 className="text-lg font-semibold text-foreground" data-testid={`text-detail-title-${language.name.toLowerCase()}`}>
                 {language.name}
                 {displayName.native && (
                   <span
-                    className="ml-2 text-gray-500 dark:text-gray-400 font-normal"
+                    className="ml-2 text-muted-foreground font-normal"
                     lang={language.iso639_1 || undefined}
                     dir={displayName.nativeDir}
                     data-testid="text-detail-native-name"
@@ -195,7 +195,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                   </span>
                 )}
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 {familyName}
               </p>
             </div>
@@ -209,11 +209,11 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
           <div className="space-y-6">
             {/* Basic Information */}
             <div>
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Basic Information</h3>
+            <h3 className="text-sm font-medium text-foreground mb-3">Basic Information</h3>
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Family:</span>
-                <span className="text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1" data-testid="text-classification">
+                <span className="text-sm text-muted-foreground">Family:</span>
+                <span className="text-sm text-foreground flex items-center gap-1" data-testid="text-classification">
                   {familyName || 'None recorded'}
                   <SuggestEditButton
                     entityType="language"
@@ -226,14 +226,14 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
               </div>
               {language.iso639_1 && (
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">ISO 639-1:</span>
-                  <span className="text-sm text-gray-900 dark:text-gray-100 font-mono" data-testid="text-iso-code">
+                  <span className="text-sm text-muted-foreground">ISO 639-1:</span>
+                  <span className="text-sm text-foreground font-mono" data-testid="text-iso-code">
                     {language.iso639_1}
                   </span>
                 </div>
               )}
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
+                <span className="text-sm text-muted-foreground">Status:</span>
                 <span className="flex items-center gap-1">
                   <Badge className={`${getStatusColor(language.status)} text-xs`} data-testid="badge-status">
                     {language.status}
@@ -252,11 +252,11 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
 
           {/* Geographic Information */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Geographic Distribution</h3>
+            <h3 className="text-sm font-medium text-foreground mb-3">Geographic Distribution</h3>
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Region:</span>
-                <span className="text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1" data-testid="text-region">
+                <span className="text-sm text-muted-foreground">Region:</span>
+                <span className="text-sm text-foreground flex items-center gap-1" data-testid="text-region">
                   {language.region || 'Unknown'}
                   <SuggestEditButton
                     entityType="language"
@@ -269,8 +269,8 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
               </div>
               {language.countries && language.countries.length > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Countries:</span>
-                  <span className="text-sm text-gray-900 dark:text-gray-100" data-testid="text-countries">
+                  <span className="text-sm text-muted-foreground">Countries:</span>
+                  <span className="text-sm text-foreground" data-testid="text-countries">
                     {language.countries.length} countries
                   </span>
                 </div>
@@ -281,17 +281,17 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
           {/* Speaker Statistics */}
           {(language.nativeSpeakers || language.totalSpeakers) && (
             <div>
-              <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Speaker Statistics</h3>
+              <h3 className="text-sm font-medium text-foreground mb-3">Speaker Statistics</h3>
               <div className="space-y-3">
                 {language.nativeSpeakers && (
                   <div>
                     <div className="flex justify-between mb-1">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">Native Speakers:</span>
-                      <span className="text-sm text-gray-900 dark:text-gray-100" data-testid="text-native-speakers">
+                      <span className="text-sm text-muted-foreground">Native Speakers:</span>
+                      <span className="text-sm text-foreground" data-testid="text-native-speakers">
                         {language.nativeSpeakers.toLocaleString()}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2">
                       <div
                         className="bg-primary h-2 rounded-full"
                         style={{
@@ -304,12 +304,12 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                 {language.totalSpeakers && (
                   <div>
                     <div className="flex justify-between mb-1">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">Total Speakers:</span>
-                      <span className="text-sm text-gray-900 dark:text-gray-100" data-testid="text-total-speakers">
+                      <span className="text-sm text-muted-foreground">Total Speakers:</span>
+                      <span className="text-sm text-foreground" data-testid="text-total-speakers">
                         {language.totalSpeakers.toLocaleString()}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2">
                       <div className="bg-secondary h-2 rounded-full w-full" />
                     </div>
                   </div>
@@ -320,12 +320,12 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
 
           {/* Quick Actions */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Actions</h3>
+            <h3 className="text-sm font-medium text-foreground mb-3">Actions</h3>
             <div className="space-y-2">
               {hasWordList || showWordList ? (
                 <Button
                   variant="ghost"
-                  className="w-full justify-start text-primary hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                  className="w-full justify-start text-primary hover:bg-primary/10"
                   onClick={() => setShowWordList(!showWordList)}
                   data-testid="button-view-word-list"
                 >
@@ -338,7 +338,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
               {hasWordList && (
                 <Button
                   variant="ghost"
-                  className="w-full justify-start text-primary hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                  className="w-full justify-start text-primary hover:bg-primary/10"
                   data-testid="button-export-csv"
                 >
                   <Download className="h-4 w-4 mr-2" />
@@ -360,24 +360,24 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
           {/* Historical Variants */}
           {language.historicalVariants && language.historicalVariants.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Historical Evolution</h3>
+              <h3 className="text-sm font-medium text-foreground mb-3">Historical Evolution</h3>
               <div className="space-y-3">
                 {language.historicalVariants.map((variant: any, index: number) => (
                   <div key={variant.id} className="border-l-2 border-purple-200 pl-3 pb-2" data-testid={`variant-${index}`}>
                     <div className="flex justify-between items-start mb-1">
-                      <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">{variant.name}</h4>
+                      <h4 className="text-sm font-medium text-foreground">{variant.name}</h4>
                       <Badge className={`${getStatusColor(variant.status)} text-xs`}>
                         {variant.status}
                       </Badge>
                     </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    <p className="text-xs text-muted-foreground mb-1">
                       {variant.timeOrigin} - {variant.timeEnd || 'present'}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       {variant.region}
                     </p>
                     {variant.historicalContext && (
-                      <p className="text-xs text-purple-700 dark:text-purple-400 mt-1 italic">
+                      <p className="text-xs text-purple-700 mt-1 italic">
                         {variant.historicalContext}
                       </p>
                     )}
@@ -391,7 +391,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
           <div>
             <Button
               variant="ghost"
-              className="w-full justify-between text-sm font-medium text-gray-700 dark:text-gray-300 px-0 hover:bg-transparent"
+              className="w-full justify-between text-sm font-medium text-foreground px-0 hover:bg-transparent"
               onClick={() => setShowSampleTexts(!showSampleTexts)}
             >
               <span className="flex items-center">
@@ -407,29 +407,29 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                   <div className="space-y-3 animate-pulse">
                     {[...Array(2)].map((_, i) => (
                       <Card key={i} className="p-4">
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2" />
-                        <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2" />
+                        <div className="h-4 bg-muted rounded w-3/4 mb-2" />
+                        <div className="h-12 bg-muted rounded mb-2" />
+                        <div className="h-3 bg-muted rounded w-1/2" />
                       </Card>
                     ))}
                   </div>
                 ) : sampleTexts.length === 0 ? (
                   <Card className="p-4">
-                    <p className="text-sm text-gray-500 dark:text-gray-400 text-center italic">
+                    <p className="text-sm text-muted-foreground text-center italic">
                       No sample texts available for this language.
                     </p>
                   </Card>
                 ) : (
                   sampleTexts.map((st) => (
                     <Card key={st.id} className="p-4">
-                      <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+                      <h4 className="text-sm font-medium text-foreground mb-2">
                         {st.title}
                       </h4>
-                      <p className="text-sm text-gray-900 dark:text-gray-100 leading-relaxed whitespace-pre-wrap" dir="auto">
+                      <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap" dir="auto">
                         {st.text}
                       </p>
                       {st.transliteration && st.transliteration.trim() && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400 italic mt-2 leading-relaxed">
+                        <p className="text-sm text-muted-foreground italic mt-2 leading-relaxed">
                           {st.transliteration}
                         </p>
                       )}
@@ -444,12 +444,12 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                           {expandedTranslations.has(st.id) ? <ChevronUp className="h-3 w-3 ml-1" /> : <ChevronDown className="h-3 w-3 ml-1" />}
                         </Button>
                         {expandedTranslations.has(st.id) && (
-                          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 leading-relaxed border-l-2 border-primary/30 pl-3">
+                          <p className="text-sm text-muted-foreground mt-1 leading-relaxed border-l-2 border-primary/30 pl-3">
                             {st.translationEn}
                           </p>
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
+                      <div className="flex flex-wrap gap-2 mt-3 text-xs text-muted-foreground">
                         {st.source && <span>Source: {st.source}</span>}
                         {st.dateComposed && <span>· {st.dateComposed}</span>}
                         {st.genre && <Badge variant="outline" className="text-xs">{st.genre}</Badge>}
@@ -517,7 +517,7 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
           {showWordList && (
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <h3 className="text-sm font-medium text-foreground">
                   Word List
                 </h3>
                 <Badge variant="outline">
@@ -530,18 +530,18 @@ export default function LanguageDetailPanel({ languageId, onClose }: LanguageDet
                   <div className="space-y-2 animate-pulse">
                     {[...Array(5)].map((_, i) => (
                       <div key={i} className="flex justify-between">
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24" />
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32" />
+                        <div className="h-4 bg-muted rounded w-24" />
+                        <div className="h-4 bg-muted rounded w-32" />
                       </div>
                     ))}
                   </div>
                 </Card>
               ) : (
                 <Card className="overflow-hidden">
-                  <div className="grid grid-cols-3 bg-gray-50 dark:bg-gray-800 border-b dark:border-gray-700">
-                    <div className="text-left p-2 text-sm font-medium text-gray-700 dark:text-gray-300">English</div>
-                    <div className="text-left p-2 text-sm font-medium text-gray-700 dark:text-gray-300">{language.name}</div>
-                    <div className="text-left p-2 text-sm font-medium text-gray-700 dark:text-gray-300">IPA</div>
+                  <div className="grid grid-cols-3 bg-surface-variant border-b">
+                    <div className="text-left p-2 text-sm font-medium text-foreground">English</div>
+                    <div className="text-left p-2 text-sm font-medium text-foreground">{language.name}</div>
+                    <div className="text-left p-2 text-sm font-medium text-foreground">IPA</div>
                   </div>
                   <VirtualList
                     style={{ height: Math.min(wordList.length * 36, 384) }}

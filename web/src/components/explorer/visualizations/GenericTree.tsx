@@ -131,7 +131,7 @@ export default function GenericTree({ projections, onSelect }: VisualizationProp
 
     g.append("g")
       .attr("fill", "none")
-      .attr("stroke", "#cbd5e1")
+      .attr("stroke", "var(--border)")
       .attr("stroke-width", 1)
       .selectAll<SVGPathElement, d3.HierarchyPointLink<NestedNode>>("path")
       .data(tree.links())
@@ -178,7 +178,7 @@ export default function GenericTree({ projections, onSelect }: VisualizationProp
         const hasOriginalChildren = (d.data.children?.length ?? 0) > 0;
         return hasOriginalChildren ? "#2563eb" : "#94a3b8";
       })
-      .attr("stroke", "#fff")
+      .attr("stroke", "var(--card)")
       .attr("stroke-width", 1.5);
 
     nodes
@@ -193,7 +193,7 @@ export default function GenericTree({ projections, onSelect }: VisualizationProp
         const hasOriginalChildren = (d.data.children?.length ?? 0) > 0;
         return hasOriginalChildren ? "end" : "start";
       })
-      .attr("class", "fill-gray-700 text-[10px]")
+      .attr("class", "fill-foreground text-[10px]")
       .text((d) => (d.data.label.length > 24 ? `${d.data.label.slice(0, 23)}…` : d.data.label));
 
     // Chevron marker: ▸ for collapsed-with-hidden-children, ▾ for expanded
@@ -227,14 +227,14 @@ export default function GenericTree({ projections, onSelect }: VisualizationProp
 
   if (!root) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no hierarchical data to render.
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="h-full w-full bg-white overflow-hidden">
+    <div ref={containerRef} className="h-full w-full bg-card overflow-hidden">
       <svg ref={svgRef} width={size.width} height={size.height} />
     </div>
   );

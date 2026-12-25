@@ -82,7 +82,7 @@ export default function GenericMap({ projections, onSelect }: VisualizationProps
 
   if ((projections.spatial ?? []).length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no spatial data to render.
       </div>
     );

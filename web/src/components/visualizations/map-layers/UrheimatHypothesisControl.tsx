@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, X, ChevronDown } from 'lucide-react';
-import { Button } from '../../ui/button';
+import { MapPopover } from './MapPopover';
 import type { UrheimatHypothesisFeature } from './UrheimatHypothesisLayer';
 import {
   competingFamilies,
@@ -41,35 +41,27 @@ export function UrheimatHypothesisControl({
     : null;
 
   return (
-    <div className="absolute bottom-4 left-[24rem] z-[1000]">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen((v) => !v)}
-        className={`bg-white shadow-lg ${active ? 'border-indigo-500 text-indigo-700' : ''}`}
-        title="Compare competing Urheimat (homeland) hypotheses"
-        aria-expanded={open}
-      >
+      <MapPopover
+        open={open}
+        onOpenChange={setOpen}
+        title="Competing homeland hypotheses"
+        buttonClassName={`${active ? 'border-primary text-primary' : ''}`}
+        button={<>
         <Sparkles className="mr-1.5 h-4 w-4" />
         Urheimat
         <ChevronDown className="ml-1 h-3.5 w-3.5" />
-      </Button>
-
-      {open && (
-        <div className="absolute bottom-11 left-0 w-96 rounded-lg border bg-white p-2 shadow-xl">
-          <div className="mb-1.5 flex items-center justify-between px-1">
-            <span className="text-xs font-semibold text-gray-700">Competing homeland hypotheses</span>
-            {active && (
-              <button onClick={onClear} className="text-xs text-indigo-600 hover:underline">
+        </>}
+        actions={<>{active && (
+              <button onClick={onClear} className="text-xs text-primary hover:underline">
                 Clear
               </button>
-            )}
-          </div>
+            )}</>}
+      >
 
-          <div className="max-h-80 space-y-3 overflow-y-auto">
+          <div className="space-y-3">
             {families.map((group) => (
               <div key={group.familyId}>
-                <div className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                <div className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {familyLabel(group.familyId)}
                 </div>
                 <div className="space-y-1">
@@ -81,19 +73,19 @@ export function UrheimatHypothesisControl({
                         onClick={() => onSelectHypothesis(h.id)}
                         className={`w-full rounded-md border p-2 text-left transition ${
                           isActive
-                            ? 'border-indigo-400 bg-indigo-50'
-                            : 'border-transparent hover:bg-gray-50'
+                            ? 'border-primary bg-primary/10'
+                            : 'border-transparent hover:bg-accent'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-medium text-gray-900">{h.hypothesisName}</span>
+                          <span className="text-sm font-medium text-foreground">{h.hypothesisName}</span>
                           {isActive && (
-                            <span className="mt-0.5 flex-shrink-0 rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            <span className="mt-0.5 flex-shrink-0 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
                               ON
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-gray-600">{h.proposedRegion}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{h.proposedRegion}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <span
                             className={`inline-block rounded px-1.5 py-0.5 text-[10px] ${consensusBadgeColor(h.scholarlyConsensusLevel)}`}
@@ -101,13 +93,13 @@ export function UrheimatHypothesisControl({
                             {h.scholarlyConsensusLevel}% · {consensusLabel(h.scholarlyConsensusLevel)}
                           </span>
                           {h.sources.length > 0 && (
-                            <span className="text-[10px] text-gray-400">
+                            <span className="text-[10px] text-muted-foreground">
                               {h.sources.length} source{h.sources.length === 1 ? '' : 's'}
                             </span>
                           )}
                         </div>
                         {h.keyProponents.length > 0 && (
-                          <p className="mt-1 text-[10px] text-gray-500">
+                          <p className="mt-1 text-[10px] text-muted-foreground">
                             {h.keyProponents.slice(0, 3).join(', ')}
                           </p>
                         )}
@@ -119,12 +111,10 @@ export function UrheimatHypothesisControl({
             ))}
           </div>
 
-          <p className="mt-2 border-t px-1 pt-1.5 text-[10px] text-gray-400">
+          <p className="mt-2 border-t px-1 pt-1.5 text-[10px] text-muted-foreground">
             Scholarly hypotheses. Selecting one highlights the migration routes it implies and dims the
             rest — it never changes the underlying data.
           </p>
-        </div>
-      )}
-    </div>
+      </MapPopover>
   );
 }

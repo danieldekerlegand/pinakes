@@ -44,7 +44,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse, PlainTextResponse
 
-from pinakes.contributions import changelog, store
+from pinakes.contributions import ai_review, changelog, store
 from pinakes.routers._auth import WriteGuard, write_guard
 
 router = APIRouter(tags=["contributions"])
@@ -167,6 +167,14 @@ def review(
         return JSONResponse(
             status_code=400,
             content={"message": "decision must be 'approved' or 'rejected'"},
+        )
+
+    existing = store.queue().get(id)
+    if existing is not None and ai_review.is_ai_draft(existing):
+        # Its fields are decided one by one, and approval writes to the corpus.
+        return JSONResponse(
+            status_code=409,
+            content={"message": "An AI draft is reviewed at /ai-review"},
         )
 
     note = payload.get("note")

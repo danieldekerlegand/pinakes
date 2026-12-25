@@ -62,8 +62,8 @@ function pct(c: number): string {
 }
 
 function confidenceTone(c: number): string {
-  if (c >= 0.6) return "bg-violet-500/15 text-violet-700 dark:text-violet-300";
-  if (c >= 0.4) return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  if (c >= 0.6) return "bg-violet-500/15 text-violet-700";
+  if (c >= 0.4) return "bg-amber-500/15 text-amber-700";
   return "bg-muted text-muted-foreground";
 }
 
@@ -91,7 +91,7 @@ export default function HypothesesPage() {
         <div className="flex items-center gap-2">
           <FlaskConical className="h-6 w-6 text-violet-600" />
           <h1 className="text-2xl font-bold">Automated Hypotheses</h1>
-          <Badge variant="outline" className="border-violet-400 text-violet-700 dark:text-violet-300">
+          <Badge variant="outline" className="border-violet-400 text-violet-700">
             Speculative · AI-generated
           </Badge>
         </div>

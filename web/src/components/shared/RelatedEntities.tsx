@@ -66,7 +66,7 @@ function RelatedEntitiesBody({
       <div className={className}>
         <SectionHeading title={title} />
         <div
-          className="flex items-center gap-2 text-xs text-gray-400"
+          className="flex items-center gap-2 text-xs text-muted-foreground"
           data-testid="related-entities-loading"
         >
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -84,13 +84,13 @@ function RelatedEntitiesBody({
         {related.map((rel) => (
           <li
             key={`${rel.csid}:${rel.relationship}`}
-            className="flex items-center justify-between gap-2 rounded-md border border-gray-100 dark:border-gray-800 px-2 py-1.5"
+            className="flex items-center justify-between gap-2 rounded-md border border-border px-2 py-1.5"
             data-testid={`related-entity-${rel.csid}`}
           >
             <div className="min-w-0 flex-1">
               <a
                 href={relatedEntityHref(rel.csid)}
-                className="text-sm font-medium text-gray-900 dark:text-gray-100 hover:underline truncate block"
+                className="text-sm font-medium text-foreground hover:underline truncate block"
               >
                 {rel.name}
               </a>
@@ -99,7 +99,7 @@ function RelatedEntitiesBody({
                   {humanizeRelationship(rel.relationship)}
                 </Badge>
                 {rel.type && (
-                  <span className="text-[10px] text-gray-400">{rel.type}</span>
+                  <span className="text-[10px] text-muted-foreground">{rel.type}</span>
                 )}
               </div>
             </div>
@@ -115,8 +115,8 @@ function RelatedEntitiesBody({
 
 function SectionHeading({ title }: { title: string }) {
   return (
-    <h3 className="flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-      <Network className="h-4 w-4 text-gray-400" />
+    <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground mb-2">
+      <Network className="h-4 w-4 text-muted-foreground" />
       {title}
     </h3>
   );

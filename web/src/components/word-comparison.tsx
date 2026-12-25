@@ -175,22 +175,22 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
   if (!isOpen && !embedded) return null;
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[900px] max-w-[90vw] bg-white dark:bg-gray-900 shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
-        <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 p-6">
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[900px] max-w-[90vw] bg-card shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
+        <div className="flex-shrink-0 border-b border-border p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center">
+              <h2 className="text-lg font-semibold text-foreground flex items-center">
                 <Languages className="h-5 w-5 mr-2" />
                 Language Comparison
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Compare word lists across languages from NorthEuraLex data
               </p>
             </div>
             {!embedded && (
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              className="text-muted-foreground hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -206,7 +206,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
 
               {/* Search Languages */}
               <div className="relative mb-4">
-                <Search className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
+                <Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
                 <Input
                   placeholder="Search languages by name or ISO code..."
                   value={searchTerm}
@@ -222,7 +222,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                     {filteredLanguages.map((language) => (
                       <div
                         key={language.id}
-                        className="flex items-center space-x-2 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded"
+                        className="flex items-center space-x-2 p-2 hover:bg-accent rounded"
                       >
                         <Checkbox
                           id={`lang-${language.id}`}
@@ -240,7 +240,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                           className="flex-1 min-w-0 cursor-pointer"
                         >
                           <div className="text-sm font-medium truncate">{language.name}</div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{language.id}</div>
+                          <div className="text-xs text-muted-foreground truncate">{language.id}</div>
                         </label>
                       </div>
                     ))}
@@ -268,7 +268,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                         <Badge
                           key={langId}
                           variant="secondary"
-                          className="cursor-pointer hover:bg-red-100 dark:hover:bg-red-900"
+                          className="cursor-pointer hover:bg-red-100"
                           onClick={() => toggleLanguage(langId)}
                         >
                           {language.name}
@@ -321,12 +321,12 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                 {comparisons && comparisons.length > 0 && activeComparison && (
                   <div className="mb-4 space-y-2">
                     <div className="flex items-center gap-2">
-                      <Label htmlFor="sequence-concept" className="text-xs text-gray-600 dark:text-gray-400">
+                      <Label htmlFor="sequence-concept" className="text-xs text-muted-foreground">
                         Concept
                       </Label>
                       <select
                         id="sequence-concept"
-                        className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm dark:border-gray-700 dark:bg-gray-900"
+                        className="rounded-md border border-border bg-card px-2 py-1 text-sm"
                         value={conceptKey(activeComparison)}
                         onChange={(e) => setSequenceConceptId(e.target.value)}
                       >
@@ -358,7 +358,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                         <table className="w-full text-sm">
                           <thead>
                             <tr className="border-b">
-                              <th className="text-left p-2 font-medium sticky left-0 bg-white dark:bg-gray-900">English</th>
+                              <th className="text-left p-2 font-medium sticky left-0 bg-card">English</th>
                               {languages
                                 .filter(lang => selectedLanguages.includes(lang.id))
                                 .flatMap(lang => [
@@ -373,7 +373,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                           </thead>
                           <tbody>
                             {comparisons.map((comparison, index) => (
-                              <tr key={comparison.conceptId || index} className={index % 2 === 0 ? "bg-gray-50 dark:bg-gray-800/50" : ""}>
+                              <tr key={comparison.conceptId || index} className={index % 2 === 0 ? "bg-surface-variant" : ""}>
                                 <td className="p-2 font-medium sticky left-0 bg-inherit">{comparison.baseWord}</td>
                                 {languages
                                   .filter(lang => selectedLanguages.includes(lang.id))
@@ -386,7 +386,7 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                                       <td key={`${lang.id}-form`} className="p-2">
                                         {form ? (
                                           <span className="inline-flex items-center gap-1">
-                                            <span className="text-gray-900 dark:text-gray-100">{form}</span>
+                                            <span className="text-foreground">{form}</span>
                                             <IpaAudioButton
                                               form={form ?? undefined}
                                               ipa={ipa ?? undefined}
@@ -401,14 +401,14 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                                             />
                                           </span>
                                         ) : (
-                                          <span className="text-gray-400 dark:text-gray-600 italic">—</span>
+                                          <span className="text-muted-foreground italic">—</span>
                                         )}
                                       </td>,
                                       <td key={`${lang.id}-ipa`} className="p-2">
                                         {ipa ? (
-                                          <span className="text-gray-700 dark:text-gray-300 font-mono text-xs">{ipa}</span>
+                                          <span className="text-foreground font-mono text-xs">{ipa}</span>
                                         ) : (
-                                          <span className="text-gray-400 dark:text-gray-600 italic">—</span>
+                                          <span className="text-muted-foreground italic">—</span>
                                         )}
                                       </td>
                                     ];
@@ -422,8 +422,8 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
                   </ScrollArea>
                 ) : (
                   <Card className="p-8 text-center">
-                    <GitCompare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600 dark:text-gray-400">No comparison data available for selected languages.</p>
+                    <GitCompare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No comparison data available for selected languages.</p>
                   </Card>
                 )}
               </div>
@@ -431,8 +431,8 @@ export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordC
 
             {selectedLanguages.length < 2 && (
               <Card className="p-8 text-center">
-                <Languages className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 dark:text-gray-400">Select at least 2 languages to start comparing</p>
+                <Languages className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">Select at least 2 languages to start comparing</p>
               </Card>
             )}
 

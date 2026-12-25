@@ -51,7 +51,7 @@ export function DetailDrawer({
       />
       <div
         className={cn(
-          "fixed right-0 top-0 h-full bg-white dark:bg-gray-900 shadow-xl z-50 flex flex-col overflow-hidden",
+          "fixed right-0 top-0 h-full bg-card shadow-xl z-50 flex flex-col overflow-hidden",
           WIDTH_CLASSES[width],
           className,
         )}
@@ -75,8 +75,6 @@ export interface DetailDrawerHeaderProps {
   subtitle?: React.ReactNode;
   /** Close handler - renders close button when provided */
   onClose?: () => void;
-  /** Gradient background classes (e.g. "from-amber-50 to-orange-50") */
-  gradient?: string;
   /** Additional content rendered below the title row (filters, controls, etc.) */
   children?: React.ReactNode;
   /** Optional className */
@@ -88,7 +86,6 @@ export function DetailDrawerHeader({
   title,
   subtitle,
   onClose,
-  gradient,
   children,
   className,
 }: DetailDrawerHeaderProps) {
@@ -96,9 +93,7 @@ export function DetailDrawerHeader({
     <div
       className={cn(
         "px-6 py-4 border-b flex-shrink-0",
-        gradient
-          ? `bg-gradient-to-r ${gradient}`
-          : "border-gray-200 dark:border-gray-700",
+        "border-border",
         className,
       )}
       data-testid="detail-drawer-header"
@@ -107,11 +102,11 @@ export function DetailDrawerHeader({
         <div className="flex items-center space-x-3">
           {icon}
           <div>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h2 className="text-lg font-semibold text-foreground">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted-foreground">
                 {subtitle}
               </p>
             )}
@@ -161,7 +156,7 @@ export function DetailDrawerFooter({
   return (
     <div
       className={cn(
-        "flex-shrink-0 border-t border-gray-200 dark:border-gray-700 px-6 py-4",
+        "flex-shrink-0 border-t border-border px-6 py-4",
         className,
       )}
       data-testid="detail-drawer-footer"

@@ -184,6 +184,12 @@ test("the 3D map's labels give the records served", async ({ page, request }) =>
       expect(names.has(name), name).toBe(true);
       const alive = names.get(name)!.filter((r) => r.timePeriod.start <= 1000 && (r.timePeriod.end ?? 1000) >= 1000);
       expect(alive.length, `${name} in 1000`).toBeGreaterThan(0);
+      // The date line is one record's own, year for year
+      const say = (year: number) => (year < 0 ? `${-year} BCE` : `${year} CE`);
+      expect(alive.some((r) => {
+        const { start, end } = r.timePeriod;
+        return rest.some((line) => line.includes(say(start)) && (end === null || line.includes(say(end))));
+      }), `${name}: ${rest.join(" | ")}`).toBe(true);
       const pop = rest.find((line) => line.startsWith("Pop: "));
       if (pop) expect(alive.map((r) => `Pop: ${r.population?.toLocaleString("en-US")}`)).toContain(pop);
       read.add(name);

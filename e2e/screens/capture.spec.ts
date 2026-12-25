@@ -36,8 +36,6 @@ for (const [name, address] of Object.entries(SCREENS)) {
         await page.addStyleTag({ content: FREEZE });
         const step = FIRST_STEP[name];
         if (step) {
-          // On a phone the sidebar lies over the screen until it is closed.
-          if (width < 640) await page.getByRole("button", { name: "Hide sidebar" }).click({ timeout: 3_000 }).catch(() => {});
           await step(page);
         }
         await writeFile(path.join(OUT, `${name}-${width}-${theme}.jpg`), await settled(page));

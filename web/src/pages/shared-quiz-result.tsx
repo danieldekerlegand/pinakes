@@ -28,9 +28,9 @@ export default function SharedQuizResultPage() {
 
   if (!result) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
-        <Card className="bg-gray-900 border-gray-700 p-8 text-center space-y-4 max-w-md">
-          <p className="text-gray-400">This shared quiz result could not be read.</p>
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <Card className="bg-card border-border p-8 text-center space-y-4 max-w-md">
+          <p className="text-muted-foreground">This shared quiz result could not be read.</p>
           <Link href="/quiz">
             <Button variant="outline" className="gap-2">
               <Brain className="w-4 h-4" />
@@ -46,40 +46,40 @@ export default function SharedQuizResultPage() {
   const label = CATEGORY_LABELS[result.category] || result.category;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-2xl mx-auto px-6 py-12">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4 mr-1" />
               Dashboard
             </Button>
           </Link>
         </div>
 
-        <Card className="bg-gray-900 border-gray-700 p-8 text-center space-y-6">
+        <Card className="bg-card border-border p-8 text-center space-y-6">
           <div className="flex items-center justify-center gap-2 text-sm text-purple-300">
             <Brain className="w-4 h-4" />
             Shared quiz result
           </div>
           <Trophy
             className={`w-16 h-16 mx-auto ${
-              pct >= 80 ? "text-yellow-400" : pct >= 50 ? "text-blue-400" : "text-gray-400"
+              pct >= 80 ? "text-yellow-400" : pct >= 50 ? "text-blue-400" : "text-muted-foreground"
             }`}
           />
           <div>
-            <h1 className="text-3xl font-bold text-white">
+            <h1 className="text-3xl font-bold text-foreground">
               {result.correct} / {result.total}
             </h1>
-            <p className="text-gray-400 mt-1">{resultMessage(pct)}</p>
+            <p className="text-muted-foreground mt-1">{resultMessage(pct)}</p>
           </div>
           <Progress value={pct} className="h-3" />
-          <div className="flex items-center justify-center gap-3 text-sm text-gray-400">
-            <span className="px-2 py-0.5 rounded bg-gray-800">{label}</span>
-            <span className="px-2 py-0.5 rounded bg-gray-800 capitalize">
+          <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
+            <span className="px-2 py-0.5 rounded bg-muted">{label}</span>
+            <span className="px-2 py-0.5 rounded bg-muted capitalize">
               {result.difficulty}
             </span>
-            <span className="px-2 py-0.5 rounded bg-gray-800">{pct}%</span>
+            <span className="px-2 py-0.5 rounded bg-muted">{pct}%</span>
           </div>
           <Link href="/quiz">
             <Button size="lg" className="gap-2">

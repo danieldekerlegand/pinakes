@@ -43,7 +43,7 @@ function NarrativeList() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
@@ -59,21 +59,21 @@ function NarrativeList() {
   const narratives = data?.narratives ?? [];
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-5xl mx-auto px-6 py-12">
         <div className="flex items-center gap-3 mb-2">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4 mr-1" />
               Dashboard
             </Button>
           </Link>
         </div>
         <div className="flex items-center gap-3 mb-2">
-          <BookOpen className="w-8 h-8 text-blue-400" />
+          <BookOpen className="w-8 h-8 text-primary" />
           <h1 className="text-3xl font-bold">Guided Stories</h1>
         </div>
-        <p className="text-gray-400 mb-10 max-w-2xl">
+        <p className="text-muted-foreground mb-10 max-w-2xl">
           Pre-built guided tours that walk you through fascinating linguistic stories.
           Each narrative auto-navigates through maps, timelines, and layers as the story progresses.
         </p>
@@ -81,10 +81,10 @@ function NarrativeList() {
         <div className="grid gap-6 md:grid-cols-2">
           {narratives.map((n) => (
             <Link key={n.id} href={`/stories/${n.id}`}>
-              <Card className="bg-gray-900 border-gray-800 hover:border-blue-500/50 transition-colors cursor-pointer p-6 h-full">
-                <h2 className="text-lg font-semibold text-white mb-2">{n.title}</h2>
-                <p className="text-gray-400 text-sm mb-4 line-clamp-3">{n.description}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-500">
+              <Card className="bg-card border-border hover:border-primary transition-colors cursor-pointer p-6 h-full">
+                <h2 className="text-lg font-semibold text-foreground mb-2">{n.title}</h2>
+                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{n.description}</p>
+                <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <MapPin className="w-3 h-3" />
                     {n.steps.length} steps
@@ -102,7 +102,7 @@ function NarrativeList() {
         </div>
 
         {narratives.length === 0 && (
-          <div className="text-center text-gray-500 py-16">
+          <div className="text-center text-muted-foreground py-16">
             No narratives available yet.
           </div>
         )}
@@ -171,15 +171,15 @@ function NarrativePlayer() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-950">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
+      <div className="flex items-center justify-center h-screen bg-background">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
 
   if (error || !narrative) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gray-950 text-white">
+      <div className="flex flex-col items-center justify-center h-screen bg-background text-foreground">
         <p className="text-red-400 mb-4">Narrative not found.</p>
         <Button variant="outline" onClick={() => setLocation("/stories")}>
           Back to Stories
@@ -189,21 +189,21 @@ function NarrativePlayer() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Header */}
-      <div className="border-b border-gray-800 px-6 py-4">
+      <div className="border-b border-border px-6 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/stories">
-              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 All Stories
               </Button>
             </Link>
-            <span className="text-gray-600">|</span>
+            <span className="text-muted-foreground">|</span>
             <h1 className="text-lg font-semibold truncate max-w-md">{narrative.title}</h1>
           </div>
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             Step {currentStep + 1} of {totalSteps}
           </div>
         </div>
@@ -216,7 +216,7 @@ function NarrativePlayer() {
             <>
               {/* Map/Timeline info bar */}
               <div className="flex items-center gap-4 mb-6 text-sm">
-                <span className="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full flex items-center gap-1">
+                <span className="bg-primary/20 text-primary px-3 py-1 rounded-full flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
                   {formatYear(step.timePoint)}
                 </span>
@@ -239,8 +239,8 @@ function NarrativePlayer() {
               </div>
 
               {/* Story text card */}
-              <Card className="bg-gray-900 border-gray-800 p-8 mb-8">
-                <p className="text-gray-200 text-lg leading-relaxed">{step.text}</p>
+              <Card className="bg-card border-border p-8 mb-8">
+                <p className="text-foreground text-lg leading-relaxed">{step.text}</p>
               </Card>
 
               {/* Progress bar */}
@@ -251,10 +251,10 @@ function NarrativePlayer() {
                     onClick={() => { setCurrentStep(i); setIsPlaying(false); }}
                     className={`flex-1 h-1.5 rounded-full transition-colors ${
                       i === currentStep
-                        ? "bg-blue-500"
+                        ? "bg-primary"
                         : i < currentStep
-                          ? "bg-blue-500/40"
-                          : "bg-gray-700"
+                          ? "bg-primary/40"
+                          : "bg-muted"
                     }`}
                   />
                 ))}
@@ -267,7 +267,7 @@ function NarrativePlayer() {
                   size="sm"
                   onClick={goPrev}
                   disabled={currentStep === 0}
-                  className="border-gray-700"
+                  className="border-border"
                 >
                   <ChevronLeft className="w-4 h-4 mr-1" />
                   Previous
@@ -297,7 +297,7 @@ function NarrativePlayer() {
                   size="sm"
                   onClick={goNext}
                   disabled={currentStep >= totalSteps - 1}
-                  className="border-gray-700"
+                  className="border-border"
                 >
                   Next
                   <ChevronRight className="w-4 h-4 ml-1" />

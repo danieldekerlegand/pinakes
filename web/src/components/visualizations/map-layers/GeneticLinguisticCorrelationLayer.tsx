@@ -109,9 +109,9 @@ export function GeneticLinguisticCorrelationLayer({
                   </Badge>
                 </div>
 
-                <p className="mb-2 text-xs text-gray-600">Drawn at its recorded origin: {corrs[0].geographicOrigin}</p>
+                <p className="mb-2 text-xs text-muted-foreground">Drawn at its recorded origin: {corrs[0].geographicOrigin}</p>
 
-                <div className="text-sm font-medium text-gray-700 mb-1">
+                <div className="text-sm font-medium text-foreground mb-1">
                   Language Family Correlations:
                 </div>
 
@@ -119,14 +119,14 @@ export function GeneticLinguisticCorrelationLayer({
                   {corrs.sort((a, b) => b.overlapScore - a.overlapScore).map((c) => (
                     <div
                       key={`${c.haplogroupId}-${c.languageFamilyId}`}
-                      className="flex items-center justify-between text-xs border-b border-gray-100 pb-1"
+                      className="flex items-center justify-between text-xs border-b border-border pb-1"
                     >
                       <span className="font-medium truncate max-w-[160px]">
                         {c.languageFamilyName}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <div
-                          className="w-12 h-2 rounded-full bg-gray-200 overflow-hidden"
+                          className="w-12 h-2 rounded-full bg-muted overflow-hidden"
                           title={`Overlap: ${(c.overlapScore * 100).toFixed(0)}%`}
                         >
                           <div
@@ -137,7 +137,7 @@ export function GeneticLinguisticCorrelationLayer({
                             }}
                           />
                         </div>
-                        <span className="text-gray-500 w-8 text-right">
+                        <span className="text-muted-foreground w-8 text-right">
                           {(c.overlapScore * 100).toFixed(0)}%
                         </span>
                       </div>

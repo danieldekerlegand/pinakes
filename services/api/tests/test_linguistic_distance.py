@@ -627,6 +627,16 @@ def test_enhanced_pairwise_describes_every_measurable_dimension(
     assert body["description"].startswith("Ayy and Bee are ")
 
 
+@pytest.mark.parametrize("mode", ["vocabulary", "phonological", "grammatical"])
+def test_a_pair_has_one_combined_distance_in_every_mode(
+    client: TestClient, mode: str
+) -> None:
+    pair = {"language1Id": "aa", "language2Id": "ab"}
+    url = "/api/linguistic-distance/enhanced/pairwise"
+    combined = client.post(url, json=pair).json()["distances"]
+    assert client.post(url, json={**pair, "mode": mode}).json()["distances"] == combined
+
+
 def test_a_dimension_with_no_data_is_null_and_leaves_the_others_alone(
     client: TestClient,
 ) -> None:

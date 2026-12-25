@@ -100,7 +100,7 @@ export default function GenericMap3D({ projections, colorOf, onSelect }: Visuali
 
   if (items.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         This dataset has no spatial data to render.
       </div>
     );
@@ -111,7 +111,7 @@ export default function GenericMap3D({ projections, colorOf, onSelect }: Visuali
   );
 
   return (
-    <div ref={containerRef} className="relative h-full w-full bg-gray-100">
+    <div ref={containerRef} className="relative h-full w-full bg-muted">
       <DeckGL
         viewState={viewState}
         controller

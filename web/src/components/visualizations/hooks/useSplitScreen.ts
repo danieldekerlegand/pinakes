@@ -3,9 +3,9 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 export type ComparisonMode = 'swipe' | 'blink';
 
 /** Layer types available for per-side configuration in comparison mode */
-export type ComparisonLayerType = 'civilizations' | 'language-range-polygons' | 'language-ranges';
+export type ComparisonLayerType = 'civilizations' | 'language-range-polygons' | 'language-points' | 'language-ranges';
 
-export const ALL_COMPARISON_LAYERS: ComparisonLayerType[] = ['civilizations', 'language-range-polygons', 'language-ranges'];
+export const ALL_COMPARISON_LAYERS: ComparisonLayerType[] = ['civilizations', 'language-range-polygons', 'language-points', 'language-ranges'];
 
 export const isComparisonLayer = (id: string): id is ComparisonLayerType =>
   (ALL_COMPARISON_LAYERS as string[]).includes(id);
@@ -13,6 +13,7 @@ export const isComparisonLayer = (id: string): id is ComparisonLayerType =>
 export const COMPARISON_LAYER_LABELS: Record<ComparisonLayerType, string> = {
   'civilizations': 'Civilizations',
   'language-range-polygons': 'Language Ranges',
+  'language-points': 'Languages Without an Area',
   'language-ranges': 'Approximate Ranges',
 };
 
@@ -55,6 +56,13 @@ export function sidesFrom(shown: ComparisonLayerType[]) {
   return { leftLayers: new Set(layers), rightLayers: new Set(layers) };
 }
 
+/** A layer new to the map goes on both sides, and one taken off it leaves both. */
+export function matchSides({ leftLayers, rightLayers }: Pick<SplitScreenState, 'leftLayers' | 'rightLayers'>, shown: ComparisonLayerType[]) {
+  const added = shown.filter((id) => !leftLayers.has(id) && !rightLayers.has(id));
+  const side = (layers: Set<ComparisonLayerType>) => new Set([...layers].filter((id) => shown.includes(id)).concat(added));
+  return { leftLayers: side(leftLayers), rightLayers: side(rightLayers) };
+}
+
 interface UseSplitScreenReturn {
   state: SplitScreenState;
   activate: (mode?: ComparisonMode) => void;
@@ -71,6 +79,8 @@ interface UseSplitScreenReturn {
   swapYears: () => void;
   /** Toggle a layer type on the left side */
   toggleLeftLayer: (layer: ComparisonLayerType) => void;
+  /** Both sides follow a layer turned on or off for the whole map. */
+  matchLayers: (shown: ComparisonLayerType[]) => void;
   /** Toggle a layer type on the right side */
   toggleRightLayer: (layer: ComparisonLayerType) => void;
 }
@@ -203,6 +213,10 @@ export function useSplitScreen(
     });
   }, []);
 
+  const matchLayers = useCallback((shown: ComparisonLayerType[]) => {
+    setState((prev) => ({ ...prev, ...matchSides(prev, shown) }));
+  }, []);
+
   const activeYear =
     state.isActive && state.mode === 'blink'
       ? state.blinkShowingLeft
@@ -226,6 +240,7 @@ export function useSplitScreen(
     swapYears,
     toggleLeftLayer,
     toggleRightLayer,
+    matchLayers,
   };
 }
 

@@ -92,17 +92,17 @@ export function VisualizationContainer({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full relative bg-gray-50 rounded-lg ${className ?? ''}`}
+      className={`w-full h-full relative bg-surface-variant rounded-lg ${className ?? ''}`}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-50/80 z-10 rounded-lg">
-          <div className="text-sm text-gray-500">Loading visualization...</div>
+        <div className="absolute inset-0 flex items-center justify-center bg-surface-variant/80 z-10 rounded-lg">
+          <div className="text-sm text-muted-foreground">Loading visualization...</div>
         </div>
       )}
 
       {isEmpty && !loading && (
         <div className="absolute inset-0 flex items-center justify-center rounded-lg">
-          <div className="text-sm text-gray-500">{emptyMessage}</div>
+          <div className="text-sm text-muted-foreground">{emptyMessage}</div>
         </div>
       )}
 
@@ -122,7 +122,7 @@ export function VisualizationContainer({
       />
 
       {interactionHint && (
-        <div className="absolute bottom-4 left-4 text-xs text-gray-500 bg-white px-2 py-1 rounded border">
+        <div className="absolute bottom-4 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
           {interactionHint}
         </div>
       )}

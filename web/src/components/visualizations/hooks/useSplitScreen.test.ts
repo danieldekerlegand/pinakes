@@ -320,7 +320,8 @@ describe('comparison layer constants', () => {
     expect(ALL_COMPARISON_LAYERS).toContain('civilizations');
     expect(ALL_COMPARISON_LAYERS).toContain('language-ranges');
     expect(ALL_COMPARISON_LAYERS).toContain('language-range-polygons');
-    expect(ALL_COMPARISON_LAYERS.length).toBe(3);
+    expect(ALL_COMPARISON_LAYERS).toContain('language-points');
+    expect(ALL_COMPARISON_LAYERS.length).toBe(4);
   });
 
   it('COMPARISON_LAYER_LABELS has labels for all layer types', () => {

@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { geoArea, geoEqualEarth, geoGraticule10, geoPath, select, zoom, zoomIdentity, type ZoomBehavior } from 'd3';
 import type { Polygon } from 'geojson';
-import { feature } from 'topojson-client';
-import type { GeometryCollection, Topology } from 'topojson-specification';
 import { Button } from '@/components/ui/button';
+import { useWorldOutline } from '@/hooks/use-world-outline';
 import type { MapModel, View } from '@/lib/data-explorer/models';
 import { useTip, useWidth, type Tip } from './chart';
 
@@ -29,15 +27,7 @@ export function MapChart({ view }: { view: View<MapModel> }) {
   const [transform, setTransform] = useState(zoomIdentity);
   const [hit, setHit] = useState<Hit | null>(null);
 
-  const { data: world, isError } = useQuery({
-    queryKey: ['world-outline'],
-    queryFn: async () => {
-      const topology = (await import('world-atlas/land-110m.json')).default as unknown as Topology;
-      return feature(topology, topology.objects.land as GeometryCollection);
-    },
-    staleTime: Infinity,
-    networkMode: 'always',
-  });
+  const { data: world, isError } = useWorldOutline();
 
   const drawn = useMemo(() => {
     if (width === 0) return null;

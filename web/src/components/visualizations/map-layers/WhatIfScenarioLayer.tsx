@@ -25,7 +25,7 @@ function OverlayPopup({ overlay }: { overlay: ScenarioOverlay }) {
           Speculative
         </p>
         <h4 className="text-sm font-bold">{overlay.label}</h4>
-        {overlay.note && <p className="mt-1 text-xs text-gray-600">{overlay.note}</p>}
+        {overlay.note && <p className="mt-1 text-xs text-muted-foreground">{overlay.note}</p>}
       </div>
     </Popup>
   );

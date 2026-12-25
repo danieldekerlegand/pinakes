@@ -90,27 +90,27 @@ export function getVariantClasses(variant: CultureDataCardVariant): {
   switch (variant) {
     case "compact":
       return {
-        root: "flex items-center gap-3 p-2 rounded-md border border-gray-200 dark:border-gray-700",
+        root: "flex items-center gap-3 p-2 rounded-md border border-border",
         body: "flex-1 min-w-0",
-        title: "text-sm font-medium text-gray-900 dark:text-gray-100 truncate",
-        description: "text-xs text-gray-500 dark:text-gray-400 truncate",
+        title: "text-sm font-medium text-foreground truncate",
+        description: "text-xs text-muted-foreground truncate",
         image: "h-8 w-8 rounded object-cover flex-shrink-0",
       };
     case "detailed":
       return {
-        root: "flex flex-col gap-4 p-5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm",
+        root: "flex flex-col gap-4 p-5 rounded-xl border border-border bg-card shadow-sm",
         body: "space-y-3",
-        title: "text-lg font-semibold text-gray-900 dark:text-gray-100",
-        description: "text-sm text-gray-600 dark:text-gray-300 leading-relaxed",
+        title: "text-lg font-semibold text-foreground",
+        description: "text-sm text-muted-foreground leading-relaxed",
         image: "w-full h-48 rounded-lg object-cover",
       };
     case "standard":
     default:
       return {
-        root: "flex flex-col gap-2 p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900",
+        root: "flex flex-col gap-2 p-3 rounded-lg border border-border bg-card",
         body: "space-y-1.5",
-        title: "text-sm font-semibold text-gray-900 dark:text-gray-100",
-        description: "text-xs text-gray-600 dark:text-gray-300 leading-relaxed",
+        title: "text-sm font-semibold text-foreground",
+        description: "text-xs text-muted-foreground leading-relaxed",
         image: "w-full h-32 rounded-md object-cover",
       };
   }

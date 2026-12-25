@@ -49,7 +49,7 @@ export function LanguageNetworkView({ networkData, onNodeClick }: LanguageNetwor
   const nodeColor = useCallback((node: LanguageNetworkNode) => {
     const selected = node.type === 'language' && isLanguageSelected(node.id);
     const highlighted = isHighlighted(node.id);
-    if (selected || highlighted) return '#3b82f6';
+    if (selected || highlighted) return 'var(--primary)';
     return getFamilyColor(node.group ?? '');
   }, [isLanguageSelected, isHighlighted]);
 
@@ -57,9 +57,9 @@ export function LanguageNetworkView({ networkData, onNodeClick }: LanguageNetwor
 
   const nodeStroke = useCallback((node: LanguageNetworkNode) => {
     const selected = node.type === 'language' && isLanguageSelected(node.id);
-    if (selected) return '#1d4ed8';
+    if (selected) return 'var(--foreground)';
     if (isPinned(node.id)) return '#ef4444';
-    return '#ffffff';
+    return 'var(--card)';
   }, [isLanguageSelected, isPinned]);
 
   const nodeStrokeWidth = useCallback((node: LanguageNetworkNode) => {
@@ -75,7 +75,7 @@ export function LanguageNetworkView({ networkData, onNodeClick }: LanguageNetwor
     node.type === 'family' || showLabels, [showLabels]);
 
   const labelFont = useCallback((node: LanguageNetworkNode) =>
-    node.type === 'family' ? '600 12px sans-serif' : '400 10px sans-serif', []);
+    node.type === 'family' ? '600 12px "Source Sans 3 Variable", sans-serif' : '400 10px "Source Sans 3 Variable", sans-serif', []);
 
   const handleNodeClick = useCallback((node: LanguageNetworkNode) => {
     onNodeClick?.(node.id, node.type);
@@ -88,31 +88,31 @@ export function LanguageNetworkView({ networkData, onNodeClick }: LanguageNetwor
   }, [togglePin]);
 
   const renderTooltip = useCallback((node: LanguageNetworkNode) => (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 max-w-sm">
+    <div className="bg-card border border-border rounded-lg shadow-lg p-3 max-w-sm">
       <div className="space-y-1.5">
         <h4 className="font-semibold text-sm">{node.name}</h4>
         <div className="text-xs space-y-0.5">
           {node.type && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Type:</span>
+              <span className="text-muted-foreground">Type:</span>
               <span className="font-medium capitalize">{node.type}</span>
             </div>
           )}
           {node.region && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Region:</span>
+              <span className="text-muted-foreground">Region:</span>
               <span className="font-medium">{node.region}</span>
             </div>
           )}
           {node.status && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Status:</span>
+              <span className="text-muted-foreground">Status:</span>
               <span className="font-medium capitalize">{node.status}</span>
             </div>
           )}
           {node.totalSpeakers !== undefined && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Speakers:</span>
+              <span className="text-muted-foreground">Speakers:</span>
               <span className="font-medium">{formatNumber(node.totalSpeakers)}</span>
             </div>
           )}
@@ -131,7 +131,7 @@ export function LanguageNetworkView({ networkData, onNodeClick }: LanguageNetwor
       linkWidth={linkWidth}
       showLabel={shouldShowLabel}
       labelFont={labelFont}
-      labelColor="#374151"
+      labelColor="var(--foreground)"
       simulationConfig={simulationConfig}
       onNodeClick={handleNodeClick}
       onNodeDoubleClick={handleNodeDoubleClick}

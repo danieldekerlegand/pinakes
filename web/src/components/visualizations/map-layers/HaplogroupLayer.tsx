@@ -86,18 +86,18 @@ export function HaplogroupLayer({
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Origin:</span>
+                    <span className="text-muted-foreground">Origin:</span>
                     <span className="font-medium">{haplo.geographicOrigin}</span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Time:</span>
+                    <span className="text-muted-foreground">Time:</span>
                     <span className="font-medium">{formatYear(haplo.timeOrigin)}</span>
                   </div>
 
                   {haplo.associatedLanguageFamilyIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Language Families:</span>
+                      <span className="text-muted-foreground">Language Families:</span>
                       <span className="font-medium text-right max-w-[120px] truncate">
                         <LanguageNames refs={haplo.associatedLanguageFamilyIds} kind="family" />
                       </span>
@@ -106,7 +106,7 @@ export function HaplogroupLayer({
                 </div>
 
                 {haplo.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-3">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
                     {haplo.description}
                   </p>
                 )}

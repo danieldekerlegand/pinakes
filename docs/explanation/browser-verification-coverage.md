@@ -108,6 +108,8 @@ returned, apart from these:
 |---|---|
 | Timeline, network | which marks are drawn beyond the ones it names |
 | 3D map | which shapes are drawn; the names, dates and populations in its tooltips are compared |
+| Grammar | how many profiles are listed; none is opened |
+| Family tree | the families named in its tests; not every branch against its record |
 | Contribute, advanced tools | that the form opens; nothing is submitted, and a query needs the graph |
 | Scraper | counts only; no job is started |
 | AI review | the draft is made up by the test, because the queue is normally empty |

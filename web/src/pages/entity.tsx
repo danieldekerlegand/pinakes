@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Copy, Check, ExternalLink, Map as MapIcon } from "lucide-react";
@@ -140,9 +140,9 @@ export default function EntityPage() {
               <Badge variant="secondary" className="mb-2" data-testid="entity-type-badge">
                 {entity.label}
               </Badge>
-              <CardTitle className="text-2xl" data-testid="entity-name">
+              <h1 className="text-3xl" data-testid="entity-name">
                 {entity.name}
-              </CardTitle>
+              </h1>
               {(entity.region || entity.year !== null) && (
                 <p className="mt-1 text-sm text-muted-foreground">
                   {[entity.region, entity.year !== null ? formatYear(entity.year) : null]

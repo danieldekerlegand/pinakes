@@ -203,21 +203,21 @@ export default function MesopotamiaCityStatesShowcase({
     <div
       className={
         embedded
-          ? "h-full flex flex-col bg-white"
-          : "fixed right-0 top-0 h-full w-[900px] max-w-full bg-white shadow-xl z-50 flex flex-col overflow-hidden"
+          ? "h-full flex flex-col bg-card"
+          : "fixed right-0 top-0 h-full w-[900px] max-w-full bg-card shadow-xl z-50 flex flex-col overflow-hidden"
       }
       data-testid="mesopotamia-showcase"
     >
       {/* Header */}
-      <div className="px-6 py-4 border-b bg-gradient-to-r from-violet-50 to-amber-50 flex-shrink-0">
+      <div className="px-6 py-4 border-b bg-surface-variant flex-shrink-0">
         <div className="flex justify-between items-start">
           <div className="flex items-center space-x-3">
             <Landmark className="h-6 w-6 text-violet-600" />
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-foreground">
                 Mesopotamia: Cradle of Civilization
               </h2>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Explore {uniqueSettlements.length} city-states and{" "}
                 {empireGroups.length} empires spanning 3,000+ years of history
               </p>
@@ -233,9 +233,9 @@ export default function MesopotamiaCityStatesShowcase({
         {/* Controls */}
         <div className="flex items-center space-x-4 mt-4">
           <div className="flex items-center space-x-2">
-            <Filter className="h-4 w-4 text-gray-500" />
+            <Filter className="h-4 w-4 text-muted-foreground" />
             <select
-              className="text-sm border rounded px-2 py-1 bg-white"
+              className="text-sm border rounded px-2 py-1 bg-card"
               value={civFilter}
               onChange={(e) => setCivFilter(e.target.value)}
               data-testid="civ-filter"
@@ -257,7 +257,7 @@ export default function MesopotamiaCityStatesShowcase({
               className={`px-3 py-1 text-sm flex items-center space-x-1 ${
                 viewMode === "timeline"
                   ? "bg-violet-100 text-violet-800"
-                  : "bg-white text-gray-600"
+                  : "bg-card text-muted-foreground"
               }`}
               onClick={() => setViewMode("timeline")}
               data-testid="view-timeline"
@@ -269,7 +269,7 @@ export default function MesopotamiaCityStatesShowcase({
               className={`px-3 py-1 text-sm flex items-center space-x-1 ${
                 viewMode === "map"
                   ? "bg-violet-100 text-violet-800"
-                  : "bg-white text-gray-600"
+                  : "bg-card text-muted-foreground"
               }`}
               onClick={() => setViewMode("map")}
               data-testid="view-map"
@@ -281,7 +281,7 @@ export default function MesopotamiaCityStatesShowcase({
               className={`px-3 py-1 text-sm flex items-center space-x-1 ${
                 viewMode === "cards"
                   ? "bg-violet-100 text-violet-800"
-                  : "bg-white text-gray-600"
+                  : "bg-card text-muted-foreground"
               }`}
               onClick={() => setViewMode("cards")}
               data-testid="view-cards"
@@ -307,13 +307,13 @@ export default function MesopotamiaCityStatesShowcase({
           <div className="space-y-6">
             {/* Empire Timeline */}
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-4">
+              <h3 className="text-sm font-semibold text-foreground mb-4">
                 Empire Timeline
               </h3>
 
               {/* Timeline axis */}
               <div className="mb-4">
-                <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <div className="flex justify-between text-xs text-muted-foreground mb-1">
                   <span>{formatYear(timelineRange.min)}</span>
                   <span>
                     {formatYear(
@@ -322,7 +322,7 @@ export default function MesopotamiaCityStatesShowcase({
                   </span>
                   <span>{formatYear(timelineRange.max)}</span>
                 </div>
-                <div className="h-1 bg-gray-200 rounded" />
+                <div className="h-1 bg-muted rounded" />
               </div>
 
               {/* Empire bars */}
@@ -350,11 +350,11 @@ export default function MesopotamiaCityStatesShowcase({
                   return (
                     <div key={empireId} className="relative">
                       <div className="flex items-center space-x-3">
-                        <div className="w-40 text-xs text-gray-600 text-right flex-shrink-0 truncate">
+                        <div className="w-40 text-xs text-muted-foreground text-right flex-shrink-0 truncate">
                           {founding.empireName}
                         </div>
                         <div className="flex-1 relative h-7">
-                          <div className="absolute inset-0 bg-gray-50 rounded" />
+                          <div className="absolute inset-0 bg-surface-variant rounded" />
                           <button
                             className="absolute h-full rounded hover:opacity-90 transition-opacity cursor-pointer flex items-center px-2"
                             style={{
@@ -384,7 +384,7 @@ export default function MesopotamiaCityStatesShowcase({
 
                       {/* Expanded details */}
                       {isSelected && (
-                        <div className="ml-44 mt-2 mb-3 p-3 bg-gray-50 rounded-lg border text-sm space-y-2">
+                        <div className="ml-44 mt-2 mb-3 p-3 bg-surface-variant rounded-lg border text-sm space-y-2">
                           {events.map((event) => (
                             <div
                               key={event.id}
@@ -401,16 +401,16 @@ export default function MesopotamiaCityStatesShowcase({
                                 {formatYear(event.year)}
                               </Badge>
                               <div>
-                                <span className="font-medium text-gray-800">
+                                <span className="font-medium text-foreground">
                                   {event.eventType.replace(/_/g, " ")}
                                 </span>
                                 {event.ruler && (
-                                  <span className="text-gray-500">
+                                  <span className="text-muted-foreground">
                                     {" "}
                                     — {event.ruler}
                                   </span>
                                 )}
-                                <p className="text-xs text-gray-600 mt-0.5">
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                   {event.description}
                                 </p>
                               </div>
@@ -426,7 +426,7 @@ export default function MesopotamiaCityStatesShowcase({
 
             {/* Settlement Timeline */}
             <div className="mt-8">
-              <h3 className="text-sm font-semibold text-gray-700 mb-4">
+              <h3 className="text-sm font-semibold text-foreground mb-4">
                 City-State Foundations ({uniqueSettlements.length} settlements)
               </h3>
               <div className="space-y-1">
@@ -436,11 +436,11 @@ export default function MesopotamiaCityStatesShowcase({
 
                   return (
                     <div key={s.id} className="flex items-center space-x-3">
-                      <div className="w-40 text-xs text-gray-600 text-right flex-shrink-0 truncate">
+                      <div className="w-40 text-xs text-muted-foreground text-right flex-shrink-0 truncate">
                         {s.name}
                       </div>
                       <div className="flex-1 relative h-5">
-                        <div className="absolute inset-0 bg-gray-50 rounded" />
+                        <div className="absolute inset-0 bg-surface-variant rounded" />
                         {s.foundedYear != null && <button
                           className="absolute h-3 w-3 rounded-full top-1 hover:scale-125 transition-transform cursor-pointer"
                           style={{
@@ -455,7 +455,7 @@ export default function MesopotamiaCityStatesShowcase({
                           }
                         />}
                       </div>
-                      <div className="w-24 text-xs text-gray-500 flex-shrink-0">
+                      <div className="w-24 text-xs text-muted-foreground flex-shrink-0">
                         {formatYear(s.foundedYear)}
                       </div>
                     </div>
@@ -467,11 +467,11 @@ export default function MesopotamiaCityStatesShowcase({
         ) : viewMode === "map" ? (
           /* Simple geographic overview */
           <div className="space-y-4">
-            <div className="bg-gradient-to-b from-amber-50 to-amber-100 rounded-lg p-6 border border-amber-200">
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">
+            <div className="bg-surface-variant rounded-lg p-6 border border-amber-200">
+              <h3 className="text-sm font-semibold text-foreground mb-2">
                 Geographic Distribution
               </h3>
-              <p className="text-xs text-gray-500 mb-4">
+              <p className="text-xs text-muted-foreground mb-4">
                 Mesopotamian settlements span from the Persian Gulf to upper
                 Syria, centered on the Tigris and Euphrates rivers.
               </p>
@@ -519,7 +519,7 @@ export default function MesopotamiaCityStatesShowcase({
                         className="h-3 w-3 rounded-full border-2 border-white shadow-sm hover:scale-150 transition-transform"
                         style={{ backgroundColor: color }}
                       />
-                      <div className="absolute left-4 top-0 text-[9px] text-gray-700 whitespace-nowrap font-medium opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 px-1 rounded">
+                      <div className="absolute left-4 top-0 text-[9px] text-foreground whitespace-nowrap font-medium opacity-0 group-hover:opacity-100 transition-opacity bg-card/80 px-1 rounded">
                         {s.name}
                       </div>
                     </button>
@@ -532,7 +532,7 @@ export default function MesopotamiaCityStatesShowcase({
                 {Object.entries(SETTLEMENT_TYPE_COLORS).map(([type, color]) => (
                   <div
                     key={type}
-                    className="flex items-center space-x-1 text-xs text-gray-600"
+                    className="flex items-center space-x-1 text-xs text-muted-foreground"
                   >
                     <div
                       className="h-2.5 w-2.5 rounded-full"
@@ -580,7 +580,7 @@ export default function MesopotamiaCityStatesShowcase({
                           className="h-3 w-3 rounded-full flex-shrink-0"
                           style={{ backgroundColor: color }}
                         />
-                        <h4 className="font-medium text-gray-900">
+                        <h4 className="font-medium text-foreground">
                           {s.name}
                         </h4>
                       </div>
@@ -593,7 +593,7 @@ export default function MesopotamiaCityStatesShowcase({
                       </Badge>
                     </div>
 
-                    <div className="mt-2 flex items-center space-x-4 text-xs text-gray-500">
+                    <div className="mt-2 flex items-center space-x-4 text-xs text-muted-foreground">
                       <span className="flex items-center space-x-1">
                         <Clock className="h-3 w-3" />
                         <span>{formatYear(s.foundedYear)}</span>
@@ -618,7 +618,7 @@ export default function MesopotamiaCityStatesShowcase({
                       <div className="mt-3 pt-3 border-t space-y-2">
                         {features.length > 0 && (
                           <div>
-                            <span className="text-xs font-medium text-gray-700">
+                            <span className="text-xs font-medium text-foreground">
                               Notable Features:
                             </span>
                             <div className="flex flex-wrap gap-1 mt-1">
@@ -635,13 +635,13 @@ export default function MesopotamiaCityStatesShowcase({
                           </div>
                         )}
                         {languages.length > 0 && (
-                          <div className="text-xs text-gray-600">
+                          <div className="text-xs text-muted-foreground">
                             <span className="font-medium">Languages:</span>{" "}
                             {languages.join(", ")}
                           </div>
                         )}
                         {s.civilizationId && (
-                          <div className="text-xs text-gray-600">
+                          <div className="text-xs text-muted-foreground">
                             <span className="font-medium">Civilization:</span>{" "}
                             {s.civilizationId.replace(/-/g, " ")}
                           </div>
@@ -650,7 +650,7 @@ export default function MesopotamiaCityStatesShowcase({
                     )}
 
                     {!isExpanded && features.length > 0 && (
-                      <div className="mt-2 flex items-center text-xs text-gray-400">
+                      <div className="mt-2 flex items-center text-xs text-muted-foreground">
                         <ChevronRight className="h-3 w-3 mr-1" />
                         {features.length} notable feature
                         {features.length !== 1 ? "s" : ""}
@@ -684,12 +684,12 @@ function SettlementDetail({
   return (
     <Card className="p-4 border-violet-200" data-testid="settlement-detail">
       <div className="flex justify-between items-start">
-        <h4 className="font-semibold text-gray-900">{settlement.name}</h4>
+        <h4 className="font-semibold text-foreground">{settlement.name}</h4>
         <Button variant="ghost" size="sm" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </div>
-      <div className="mt-2 space-y-2 text-sm text-gray-600">
+      <div className="mt-2 space-y-2 text-sm text-muted-foreground">
         <div className="flex items-center space-x-4">
           <span>
             <strong>Type:</strong> {settlement.type.replace(/-/g, " ")}

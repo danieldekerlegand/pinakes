@@ -175,37 +175,37 @@ export function ProvenanceList({
   return (
     <div
       data-testid="provenance-list"
-      className={`space-y-2 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/40 ${className}`}
+      className={`space-y-2 rounded-md border border-border bg-surface-variant p-3 ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           Provenance
         </span>
         <ProvenanceBadge provenance={prov} isEdge={isEdge} showTier={false} />
       </div>
       <dl className="space-y-1.5">
         <div>
-          <dt className="text-[10px] uppercase tracking-wider text-gray-400">
+          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Trust tier
           </dt>
-          <dd className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300">
+          <dd className="mt-0.5 flex items-center gap-1.5 text-xs text-foreground">
             <TrustTierBadge tier={tier} />
             <span>{trustTierMeta(tier).description}</span>
           </dd>
         </div>
         {prov.source && (
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-gray-400">
+            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Source
             </dt>
-            <dd className="text-xs text-gray-700 dark:text-gray-300">
+            <dd className="text-xs text-foreground">
               {prov.source}
             </dd>
           </div>
         )}
         {prov.sourceUrl && (
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-gray-400">
+            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Source URL
             </dt>
             <dd className="text-xs">
@@ -214,34 +214,34 @@ export function ProvenanceList({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+                  className="inline-flex items-center gap-1 text-primary hover:underline"
                   data-testid="provenance-source-link"
                 >
                   <span className="truncate">{prov.sourceUrl}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               ) : (
-                <span className="break-all text-gray-500">{prov.sourceUrl}</span>
+                <span className="break-all text-muted-foreground">{prov.sourceUrl}</span>
               )}
             </dd>
           </div>
         )}
         {prov.retrievedAt && (
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-gray-400">
+            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Retrieved
             </dt>
-            <dd className="text-xs text-gray-700 dark:text-gray-300">
+            <dd className="text-xs text-foreground">
               {prov.retrievedAt}
             </dd>
           </div>
         )}
         {formatConfidence(prov.confidence) !== null && (
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-gray-400">
+            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Confidence
             </dt>
-            <dd className="text-xs text-gray-700 dark:text-gray-300">
+            <dd className="text-xs text-foreground">
               {formatConfidence(prov.confidence)}
               {isLowConfidence(prov.confidence) && (
                 <span className="ml-1 text-amber-600" data-testid="provenance-low-flag">

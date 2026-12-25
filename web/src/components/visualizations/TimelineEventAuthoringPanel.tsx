@@ -170,7 +170,7 @@ export function TimelineEventAuthoringPanel({
     <div className="p-4 space-y-4" data-testid="timeline-authoring-panel">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-lg flex items-center gap-2">
-          <CalendarClock className="h-5 w-5 text-indigo-600" />
+          <CalendarClock className="h-5 w-5 text-primary" />
           Add Timeline Entry
         </h3>
         {onClose && (
@@ -180,21 +180,21 @@ export function TimelineEventAuthoringPanel({
         )}
       </div>
 
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         Add an event or dated period{cultureName ? ` for ${cultureName}` : ''}. Click the axis
         below to pick years; entries enter the review queue.
       </p>
 
       {/* Clickable temporal axis */}
       <div>
-        <label className="text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+        <label className="text-sm font-medium text-foreground mb-1 flex items-center gap-1">
           <MousePointerClick className="h-3.5 w-3.5" />
           {kind === 'event' ? 'Click to set the year' : 'Click twice to set start & end'}
         </label>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${AXIS_WIDTH} ${AXIS_HEIGHT}`}
-          className="w-full border border-gray-200 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 cursor-pointer"
+          className="w-full border border-border rounded-md bg-card cursor-pointer"
           onClick={handleAxisClick}
           role="slider"
           aria-label="Timeline year picker"
@@ -209,14 +209,14 @@ export function TimelineEventAuthoringPanel({
             y1={AXIS_HEIGHT / 2}
             y2={AXIS_HEIGHT / 2}
             stroke="currentColor"
-            className="text-gray-300 dark:text-gray-600"
+            className="text-muted-foreground"
           />
           {ticks.map((tick) => {
             const x = AXIS_PAD + yearToX(tick, bounds, innerWidth);
             return (
               <g key={tick}>
-                <line x1={x} x2={x} y1={AXIS_HEIGHT / 2 - 4} y2={AXIS_HEIGHT / 2 + 4} stroke="currentColor" className="text-gray-400" />
-                <text x={x} y={AXIS_HEIGHT - 6} textAnchor="middle" style={{ fontSize: 9 }} className="fill-gray-500">
+                <line x1={x} x2={x} y1={AXIS_HEIGHT / 2 - 4} y2={AXIS_HEIGHT / 2 + 4} stroke="currentColor" className="text-muted-foreground" />
+                <text x={x} y={AXIS_HEIGHT - 6} textAnchor="middle" style={{ fontSize: 9 }} className="fill-muted-foreground">
                   {formatYear(tick)}
                 </text>
               </g>
@@ -242,7 +242,7 @@ export function TimelineEventAuthoringPanel({
             <circle cx={AXIS_PAD + endX} cy={AXIS_HEIGHT / 2} r={5} fill="#4338ca" data-testid="axis-end-marker" />
           )}
         </svg>
-        <p className="text-xs text-gray-500 mt-1" data-testid="axis-year-readout">
+        <p className="text-xs text-muted-foreground mt-1" data-testid="axis-year-readout">
           {startYear === null
             ? 'No year selected'
             : kind === 'period' && endYear !== null
@@ -253,7 +253,7 @@ export function TimelineEventAuthoringPanel({
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Entry Type</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Entry Type</label>
           <select
             value={kind}
             onChange={(e) => {
@@ -269,7 +269,7 @@ export function TimelineEventAuthoringPanel({
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">
+          <label className="text-sm font-medium text-foreground block mb-1">
             Title <span className="text-red-500">*</span>
           </label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g., Fall of Constantinople" required />
@@ -277,7 +277,7 @@ export function TimelineEventAuthoringPanel({
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Lane</label>
+            <label className="text-sm font-medium text-foreground block mb-1">Lane</label>
             <select value={lane} onChange={(e) => setLane(e.target.value as typeof lane)} className="w-full border rounded-md px-3 py-2 text-sm">
               {LANE_ORDER.map((l) => (
                 <option key={l.key} value={l.key}>{l.label}</option>
@@ -285,7 +285,7 @@ export function TimelineEventAuthoringPanel({
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Magnitude</label>
+            <label className="text-sm font-medium text-foreground block mb-1">Magnitude</label>
             <select value={magnitude} onChange={(e) => setMagnitude(e.target.value as typeof magnitude)} className="w-full border rounded-md px-3 py-2 text-sm">
               {MAGNITUDES.map((m) => (
                 <option key={m} value={m}>{m}</option>
@@ -295,12 +295,12 @@ export function TimelineEventAuthoringPanel({
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Event Type</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Event Type</label>
           <Input value={eventType} onChange={(e) => setEventType(e.target.value)} placeholder="e.g., founding, conquest (optional)" />
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Description</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Description</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -310,17 +310,17 @@ export function TimelineEventAuthoringPanel({
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Source</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Source</label>
           <Input value={sourceTitle} onChange={(e) => setSourceTitle(e.target.value)} placeholder="Source title (optional)" />
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Confidence: {confidence}%</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Confidence: {confidence}%</label>
           <input type="range" min={1} max={100} value={confidence} onChange={(e) => setConfidence(parseInt(e.target.value, 10))} className="w-full" />
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 block mb-1">Your Name (optional)</label>
+          <label className="text-sm font-medium text-foreground block mb-1">Your Name (optional)</label>
           <Input value={contributorName} onChange={(e) => setContributorName(e.target.value)} placeholder="Name" />
         </div>
 

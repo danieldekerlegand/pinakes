@@ -4,125 +4,88 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 98%);
-  --foreground: hsl(220, 25%, 8%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(220, 25%, 8%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(220, 25%, 8%);
-  --primary: hsl(210, 79%, 46%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --primary-dark: hsl(210, 79%, 41%);
-  --primary-light: hsl(210, 79%, 51%);
-  --secondary: hsl(122, 39%, 49%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(220, 13%, 91%);
-  --muted-foreground: hsl(220, 9%, 46%);
-  --accent: hsl(220, 13%, 91%);
-  --accent-foreground: hsl(220, 9%, 46%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(220, 13%, 91%);
-  --input: hsl(220, 13%, 91%);
-  --ring: hsl(210, 79%, 46%);
-  --success: hsl(122, 39%, 49%);
-  --warning: hsl(38, 92%, 50%);
-  --error: hsl(0, 84%, 60%);
-  --surface: hsl(0, 0%, 98%);
-  --surface-variant: hsl(0, 0%, 96%);
-  --font-roboto: 'Roboto Variable', sans-serif;
-  --shadow-material-1: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
-  --shadow-material-2: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
-  --shadow-material-3: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+  color-scheme: light;
+  --background: #faf8f4;
+  --foreground: #1c2126;
+  --card: #ffffff;
+  --card-foreground: #1c2126;
+  --popover: #ffffff;
+  --popover-foreground: #1c2126;
+  --primary: #0f5e6b;
+  --primary-foreground: #ffffff;
+  --secondary: #e6eeee;
+  --secondary-foreground: #0f4a54;
+  --muted: #f0ece4;
+  --muted-foreground: #59616a;
+  --accent: #f0ece4;
+  --accent-foreground: #1c2126;
+  --highlight: #9a4f1c;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #ddd7cc;
+  --input: #c9c2b5;
+  --ring: #0f5e6b;
+  --success: #2c6e3f;
+  --warning: #8a5a00;
+  --error: #b3261e;
+  --surface: #faf8f4;
+  --surface-variant: #f6f3ed;
+  /* The basemap is light in both themes, so the water under it is too. */
+  --map-water: #dfe8ea;
+  --map-land: #f8f6f1;
+  --map-coast: #a9b8ba;
+  --font-sans: 'Source Sans 3 Variable', 'Noto Sans', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Noto Serif', Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: hsl(220, 27%, 8%);
-  --foreground: hsl(220, 9%, 91%);
-  --card: hsl(220, 27%, 12%);
-  --card-foreground: hsl(220, 9%, 91%);
-  --popover: hsl(220, 27%, 12%);
-  --popover-foreground: hsl(220, 9%, 91%);
-  --primary: hsl(210, 79%, 51%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --primary-dark: hsl(210, 79%, 46%);
-  --primary-light: hsl(210, 79%, 56%);
-  --secondary: hsl(122, 39%, 54%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(220, 27%, 16%);
-  --muted-foreground: hsl(220, 9%, 46%);
-  --accent: hsl(220, 27%, 16%);
-  --accent-foreground: hsl(220, 9%, 91%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(220, 27%, 16%);
-  --input: hsl(220, 27%, 16%);
-  --ring: hsl(210, 79%, 51%);
-  --success: hsl(122, 39%, 54%);
-  --warning: hsl(38, 92%, 55%);
-  --error: hsl(0, 84%, 65%);
-  --surface: hsl(220, 27%, 8%);
-  --surface-variant: hsl(220, 27%, 12%);
+  color-scheme: dark;
+  --background: #12161a;
+  --foreground: #ece8df;
+  --card: #1a2026;
+  --card-foreground: #ece8df;
+  --popover: #1a2026;
+  --popover-foreground: #ece8df;
+  --primary: #74c2cc;
+  --primary-foreground: #0c1a1d;
+  --secondary: #23363b;
+  --secondary-foreground: #bfe3e8;
+  --muted: #252d35;
+  --muted-foreground: #a7afb7;
+  --accent: #252d35;
+  --accent-foreground: #ece8df;
+  --highlight: #e6a06b;
+  --destructive: #f2908a;
+  --destructive-foreground: #2a0b09;
+  --border: #38424c;
+  --input: #4a5661;
+  --ring: #74c2cc;
+  --success: #83c795;
+  --warning: #e3b75c;
+  --error: #f2908a;
+  --surface: #12161a;
+  --surface-variant: #161b20;
 }
 
-/* High Contrast Mode - WCAG 2.1 AA compliant */
-.high-contrast {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(0, 0%, 0%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(0, 0%, 0%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(0, 0%, 0%);
-  --primary: hsl(210, 100%, 30%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --primary-dark: hsl(210, 100%, 20%);
-  --primary-light: hsl(210, 100%, 40%);
-  --secondary: hsl(122, 80%, 25%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(0, 0%, 85%);
-  --muted-foreground: hsl(0, 0%, 20%);
-  --accent: hsl(0, 0%, 85%);
-  --accent-foreground: hsl(0, 0%, 0%);
-  --destructive: hsl(0, 100%, 35%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(0, 0%, 0%);
-  --input: hsl(0, 0%, 70%);
-  --ring: hsl(210, 100%, 30%);
-  --success: hsl(122, 80%, 25%);
-  --warning: hsl(38, 100%, 35%);
-  --error: hsl(0, 100%, 35%);
-  --surface: hsl(0, 0%, 100%);
-  --surface-variant: hsl(0, 0%, 95%);
-}
+/* For people whose system asks for more contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --foreground: #000000;
+    --muted-foreground: #33383d;
+    --primary: #06404a;
+    --border: #6b665c;
+    --input: #4a463e;
+  }
 
-.high-contrast.dark {
-  --background: hsl(0, 0%, 0%);
-  --foreground: hsl(0, 0%, 100%);
-  --card: hsl(0, 0%, 5%);
-  --card-foreground: hsl(0, 0%, 100%);
-  --popover: hsl(0, 0%, 5%);
-  --popover-foreground: hsl(0, 0%, 100%);
-  --primary: hsl(210, 100%, 70%);
-  --primary-foreground: hsl(0, 0%, 0%);
-  --primary-dark: hsl(210, 100%, 60%);
-  --primary-light: hsl(210, 100%, 80%);
-  --secondary: hsl(122, 80%, 60%);
-  --secondary-foreground: hsl(0, 0%, 0%);
-  --muted: hsl(0, 0%, 20%);
-  --muted-foreground: hsl(0, 0%, 80%);
-  --accent: hsl(0, 0%, 20%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 100%, 65%);
-  --destructive-foreground: hsl(0, 0%, 0%);
-  --border: hsl(0, 0%, 100%);
-  --input: hsl(0, 0%, 30%);
-  --ring: hsl(210, 100%, 70%);
-  --success: hsl(122, 80%, 60%);
-  --warning: hsl(38, 100%, 65%);
-  --error: hsl(0, 100%, 65%);
-  --surface: hsl(0, 0%, 0%);
-  --surface-variant: hsl(0, 0%, 10%);
+  .dark {
+    --foreground: #ffffff;
+    --muted-foreground: #d5dae0;
+    --primary: #a6e3ea;
+    --border: #8b97a3;
+    --input: #aab4be;
+  }
 }
 
 @layer base {
@@ -131,122 +94,60 @@
   }
   
   body {
-    @apply bg-background text-foreground font-roboto antialiased;
-  }
-}
-
-@layer utilities {
-  .font-roboto {
-    font-family: var(--font-roboto);
-  }
-  
-  .bg-primary {
-    background-color: var(--primary);
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
-  .bg-primary-dark {
-    background-color: var(--primary-dark);
+  /* d3 writes its own font on every axis. */
+  svg [font-family="sans-serif"] {
+    font-family: inherit;
   }
 
-  .bg-primary-light {
-    background-color: var(--primary-light);
-  }
-
-  .bg-secondary {
-    background-color: var(--secondary);
-  }
-
-  .bg-success {
-    background-color: var(--success);
-  }
-
-  .bg-warning {
-    background-color: var(--warning);
-  }
-
-  .bg-error {
-    background-color: var(--error);
-  }
-
-  .bg-surface {
-    background-color: var(--surface);
-  }
-
-  .bg-surface-variant {
-    background-color: var(--surface-variant);
-  }
-
-  .text-primary {
-    color: var(--primary);
-  }
-
-  .text-primary-dark {
-    color: var(--primary-dark);
-  }
-
-  .text-secondary {
-    color: var(--secondary);
-  }
-
-  .text-success {
-    color: var(--success);
-  }
-
-  .text-warning {
-    color: var(--warning);
-  }
-
-  .text-error {
-    color: var(--error);
-  }
-  
-  .shadow-material-1 {
-    box-shadow: var(--shadow-material-1);
-  }
-  
-  .shadow-material-2 {
-    box-shadow: var(--shadow-material-2);
-  }
-  
-  .shadow-material-3 {
-    box-shadow: var(--shadow-material-3);
-  }
-  
-  .tree-connector {
-    position: relative;
-  }
-  
-  .tree-connector::before {
-    content: '';
-    position: absolute;
-    left: 12px;
-    top: 0;
-    bottom: 0;
-    border-left: 2px solid hsl(var(--border));
-  }
-  
-  .tree-connector:last-child::before {
-    bottom: 24px;
-  }
-  
-  .language-status-living {
-    @apply bg-success text-white;
-  }
-
-  .language-status-endangered {
-    @apply bg-warning text-white;
-  }
-
-  .language-status-moribund {
-    @apply bg-red-600 text-white;
-  }
-
-  .language-status-dead {
-    @apply bg-gray-600 text-white;
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-semibold tracking-tight;
   }
 }
 
 /* Map controls: touch-friendly sizing */
+.leaflet-container {
+  background: var(--map-water);
+  font-family: inherit;
+}
+.leaflet-bar,
+.leaflet-touch .leaflet-bar {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.leaflet-bar a,
+.leaflet-bar a:hover,
+.leaflet-bar a.leaflet-disabled {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.leaflet-bar a:hover {
+  background: var(--accent);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip,
+.leaflet-tooltip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-color: var(--popover);
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--muted-foreground);
+}
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  color: var(--muted-foreground);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
 .leaflet-control-zoom a {
   width: 40px !important;
   height: 40px !important;

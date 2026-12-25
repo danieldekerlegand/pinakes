@@ -93,14 +93,14 @@ export function MusicTraditionLayer({
                 </div>
 
                 {tradition.nativeName && tradition.nativeName !== tradition.name && (
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     {tradition.nativeName}
                   </p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Period:</span>
+                    <span className="text-muted-foreground">Period:</span>
                     <span className="font-medium">
                       {formatTimePeriod(tradition.timeOrigin, tradition.timeEnd)}
                     </span>
@@ -108,7 +108,7 @@ export function MusicTraditionLayer({
 
                   {tradition.scales.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Scales:</span>
+                      <span className="text-muted-foreground">Scales:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {tradition.scales.join(', ')}
                       </span>
@@ -117,7 +117,7 @@ export function MusicTraditionLayer({
 
                   {tradition.instruments.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Instruments:</span>
+                      <span className="text-muted-foreground">Instruments:</span>
                       <span className="font-medium">
                         {tradition.instruments.length}
                       </span>
@@ -126,7 +126,7 @@ export function MusicTraditionLayer({
 
                   {tradition.associatedLanguageIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Languages:</span>
+                      <span className="text-muted-foreground">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         <LanguageNames refs={tradition.associatedLanguageIds} />
                       </span>
@@ -135,7 +135,7 @@ export function MusicTraditionLayer({
                 </div>
 
                 {tradition.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                     {tradition.description}
                   </p>
                 )}

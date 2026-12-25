@@ -84,20 +84,20 @@ export function SwipeDivider({ position, leftYear, rightYear, onPositionChange }
         onTouchStart={handleTouchStart}
       >
         {/* Visible line */}
-        <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white shadow-[0_0_4px_rgba(0,0,0,0.5)] -translate-x-1/2" />
+        <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-card shadow-[0_0_4px_rgba(0,0,0,0.5)] -translate-x-1/2" />
 
         {/* Drag handle */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-12 bg-white rounded-full shadow-lg border border-gray-300 flex items-center justify-center">
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-12 bg-card rounded-full shadow-lg border border-border flex items-center justify-center">
           <div className="flex gap-0.5">
-            <div className="w-0.5 h-4 bg-gray-400 rounded-full" />
-            <div className="w-0.5 h-4 bg-gray-400 rounded-full" />
+            <div className="w-0.5 h-4 bg-muted-foreground rounded-full" />
+            <div className="w-0.5 h-4 bg-muted-foreground rounded-full" />
           </div>
         </div>
       </div>
 
       {/* Each side's year, beside the handle */}
       <div
-        className="absolute top-1/2 -translate-y-1/2 rounded bg-blue-700 px-2 py-1 text-xs font-medium text-white shadow-md"
+        className="absolute top-1/2 -translate-y-1/2 rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground shadow-md"
         style={{ right: `calc(${100 - position}% + 24px)` }}
       >
         {formatYear(leftYear)}

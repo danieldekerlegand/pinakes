@@ -95,25 +95,25 @@ export function CookingTechniquesLayer({
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Cuisine:</span>
+                    <span className="text-muted-foreground">Cuisine:</span>
                     <span className="font-medium capitalize">{technique.cuisineId}</span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Category:</span>
+                    <span className="text-muted-foreground">Category:</span>
                     <span className="font-medium capitalize">{technique.category}</span>
                   </div>
 
                   {technique.timeOrigin !== null && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Origin:</span>
+                      <span className="text-muted-foreground">Origin:</span>
                       <span className="font-medium">{formatYear(technique.timeOrigin)}</span>
                     </div>
                   )}
                 </div>
 
                 {technique.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-3">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
                     {technique.description}
                   </p>
                 )}

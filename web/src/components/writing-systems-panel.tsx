@@ -172,7 +172,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                   ${ty} ${tx}`;
       })
       .attr("fill", "none")
-      .attr("stroke", "#d1d5db")
+      .attr("stroke", "var(--border)")
       .attr("stroke-width", 1.5);
 
     // Node groups
@@ -194,9 +194,9 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
       .append("circle")
       .attr("r", (d) => (d.data.id === "root" ? 6 : d.data.data?.isActive ? 8 : 6))
       .attr("fill", (d) => {
-        if (d.data.id === "root") return "#6b7280";
+        if (d.data.id === "root") return "var(--muted-foreground)";
         const typeColor = TYPE_COLORS[d.data.type];
-        return typeColor ? typeColor.fill : "#6b7280";
+        return typeColor ? typeColor.fill : "var(--muted-foreground)";
       })
       .attr("stroke", "white")
       .attr("stroke-width", 2)
@@ -210,7 +210,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
       .attr("text-anchor", "middle")
       .attr("font-size", "11px")
       .attr("font-weight", "600")
-      .attr("fill", "#374151")
+      .attr("fill", "var(--foreground)")
       .text((d) => d.data.name);
 
     // Node labels - sample characters
@@ -221,7 +221,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
       .attr("x", 0)
       .attr("text-anchor", "middle")
       .attr("font-size", "9px")
-      .attr("fill", "#9ca3af")
+      .attr("fill", "var(--muted-foreground)")
       .text((d) => {
         const chars = d.data.data?.sampleCharacters || "";
         return chars.length > 20 ? chars.substring(0, 20) + "…" : chars;
@@ -249,27 +249,27 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
 
   if (!isOpen && !embedded) return null;
 
-  const getTypeColor = (type: string) => TYPE_COLORS[type] || { bg: "bg-gray-500", text: "text-gray-700", fill: "#6b7280" };
+  const getTypeColor = (type: string) => TYPE_COLORS[type] || { bg: "bg-muted-foreground", text: "text-foreground", fill: "var(--muted-foreground)" };
 
   // Get unique types for filter
   const types = Array.from(new Set(systems.map((s) => s.type).filter(Boolean))).sort();
 
   const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-white" : "fixed right-0 top-0 h-full w-[1100px] max-w-[95vw] bg-white shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
+    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[1100px] max-w-[95vw] bg-card shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-gray-200 p-6">
+        <div className="flex-shrink-0 border-b border-border p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center">
+              <h2 className="text-lg font-semibold text-foreground flex items-center">
                 <Type className="h-5 w-5 mr-2" />
                 Writing Systems Explorer
               </h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Explore script evolution, geographic distribution, and writing system details
               </p>
             </div>
             {!embedded && (
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
               <X className="h-5 w-5" />
             </button>
             )}
@@ -277,11 +277,11 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
         </div>
 
         {/* Controls */}
-        <div className="flex-shrink-0 border-b border-gray-200 p-4 space-y-3">
+        <div className="flex-shrink-0 border-b border-border p-4 space-y-3">
           <div className="flex items-center gap-3">
             {/* Search */}
             <div className="relative flex-1">
-              <Search className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
+              <Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
               <Input
                 placeholder="Search writing systems..."
                 value={searchTerm}
@@ -348,7 +348,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                 </Badge>
               );
             })}
-            <span className="text-xs text-gray-500 ml-2 self-center">
+            <span className="text-xs text-muted-foreground ml-2 self-center">
               {filteredSystems.length} of {systems.length} systems
             </span>
           </div>
@@ -371,7 +371,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                       <Card
                         key={sys.id}
                         className={`p-3 cursor-pointer hover:shadow-md transition-shadow ${
-                          selectedSystem?.id === sys.id ? "ring-2 ring-blue-500" : ""
+                          selectedSystem?.id === sys.id ? "ring-2 ring-primary" : ""
                         } ${!sys.isActive ? "opacity-75" : ""}`}
                         onClick={() => setSelectedSystem(sys)}
                       >
@@ -385,7 +385,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                               {sys.direction} · {sys.originRegion} · {sys.characterCount} chars
                             </p>
                           </div>
@@ -395,7 +395,7 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                             </Badge>
                           )}
                         </div>
-                        <div className="mt-2 font-mono text-lg text-gray-700 truncate">
+                        <div className="mt-2 font-mono text-lg text-foreground truncate">
                           {sys.sampleCharacters}
                         </div>
                       </Card>
@@ -408,14 +408,14 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
 
           {/* Right: Detail Panel */}
           {selectedSystem && (
-            <div className="w-[350px] flex-shrink-0 overflow-y-auto bg-gray-50">
+            <div className="w-[350px] flex-shrink-0 overflow-y-auto bg-surface-variant">
               <div className="p-4 space-y-4">
                 {/* Close detail */}
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-gray-900">{selectedSystem.name}</h3>
+                  <h3 className="font-semibold text-foreground">{selectedSystem.name}</h3>
                   <button
                     onClick={() => setSelectedSystem(null)}
-                    className="text-gray-400 hover:text-gray-600"
+                    className="text-muted-foreground hover:text-muted-foreground"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -435,24 +435,24 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                 </div>
 
                 {/* Sample characters - large */}
-                <Card className="p-4 bg-white">
-                  <p className="text-xs text-gray-500 mb-2">Sample Characters</p>
+                <Card className="p-4 bg-card">
+                  <p className="text-xs text-muted-foreground mb-2">Sample Characters</p>
                   <p
-                    className="text-2xl font-serif leading-relaxed text-gray-800"
+                    className="text-2xl font-serif leading-relaxed text-foreground"
                     dir={selectedSystem.direction === "RTL" ? "rtl" : "ltr"}
                   >
                     {selectedSystem.sampleCharacters}
                   </p>
-                  <p className="text-xs text-gray-400 mt-2">
+                  <p className="text-xs text-muted-foreground mt-2">
                     {selectedSystem.characterCount} characters in system
                   </p>
                 </Card>
 
                 {/* Origin info */}
-                <Card className="p-4 bg-white space-y-2">
+                <Card className="p-4 bg-card space-y-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <Calendar className="h-4 w-4 text-gray-400" />
-                    <span className="text-gray-600">Origin:</span>
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">Origin:</span>
                     <span className="font-medium">
                       {selectedSystem.originDate.startsWith("-")
                         ? `${selectedSystem.originDate.slice(1)} BCE`
@@ -460,21 +460,21 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <MapPin className="h-4 w-4 text-gray-400" />
-                    <span className="text-gray-600">Region:</span>
+                    <MapPin className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">Region:</span>
                     <span className="font-medium">{selectedSystem.originRegion}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <Globe className="h-4 w-4 text-gray-400" />
-                    <span className="text-gray-600">Unicode:</span>
+                    <Globe className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">Unicode:</span>
                     <span className="font-medium text-xs">{selectedSystem.unicodeBlock}</span>
                   </div>
                 </Card>
 
                 {/* Associated Languages */}
                 {selectedSystem.languageIds.length > 0 && (
-                  <Card className="p-4 bg-white">
-                    <p className="text-xs text-gray-500 mb-2">
+                  <Card className="p-4 bg-card">
+                    <p className="text-xs text-muted-foreground mb-2">
                       Associated Languages ({selectedSystem.languageIds.length})
                     </p>
                     <div className="flex flex-wrap gap-1">
@@ -489,10 +489,10 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
 
                 {/* Parent system */}
                 {selectedSystem.parentSystemId && (
-                  <Card className="p-4 bg-white">
-                    <p className="text-xs text-gray-500 mb-2">Derived From</p>
+                  <Card className="p-4 bg-card">
+                    <p className="text-xs text-muted-foreground mb-2">Derived From</p>
                     <button
-                      className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+                      className="flex items-center gap-1 text-sm text-primary hover:text-primary"
                       onClick={() => {
                         const parent = systems.find((s) => s.id === selectedSystem.parentSystemId);
                         if (parent) setSelectedSystem(parent);
@@ -512,15 +512,15 @@ export default function WritingSystemsPanel({ isOpen, onClose, embedded }: Writi
                   );
                   if (descendants.length === 0) return null;
                   return (
-                    <Card className="p-4 bg-white">
-                      <p className="text-xs text-gray-500 mb-2">
+                    <Card className="p-4 bg-card">
+                      <p className="text-xs text-muted-foreground mb-2">
                         Descendant Systems ({descendants.length})
                       </p>
                       <div className="space-y-1">
                         {descendants.map((desc) => (
                           <button
                             key={desc.id}
-                            className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 w-full text-left"
+                            className="flex items-center gap-1 text-sm text-primary hover:text-primary w-full text-left"
                             onClick={() => setSelectedSystem(desc)}
                           >
                             <ChevronRight className="h-3 w-3 flex-shrink-0" />

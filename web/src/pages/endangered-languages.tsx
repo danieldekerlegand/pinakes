@@ -81,9 +81,9 @@ function pct(v: number): string {
 }
 
 const CATEGORY_TONE: Record<PreservationCategory, string> = {
-  living: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  endangered: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  extinct: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  living: "bg-emerald-500/15 text-emerald-700",
+  endangered: "bg-amber-500/15 text-amber-700",
+  extinct: "bg-rose-500/15 text-rose-700",
   unknown: "bg-muted text-muted-foreground",
 };
 
@@ -192,7 +192,7 @@ export default function EndangeredLanguagesPage() {
       )}
       {isError && (
         <Card className="border-rose-500/40">
-          <CardContent className="py-4 text-sm text-rose-700 dark:text-rose-300">
+          <CardContent className="py-4 text-sm text-rose-700">
             Failed to load preservation metrics.
           </CardContent>
         </Card>

@@ -1,3 +1,4 @@
+import { canvasColors, useTheme } from '@/hooks/use-theme';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import * as d3 from 'd3';
 import { useVisualizationResize } from './hooks/useVisualizationResize';
@@ -112,7 +113,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
   showLabel,
   labelText = defaultLabelText as (node: N) => string,
   labelFont,
-  labelColor = '#374151',
+  labelColor = 'var(--foreground)',
   canvasThreshold = 500,
   simulationConfig = {},
   onNodeClick,
@@ -126,6 +127,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { width, height } = useVisualizationResize(containerRef);
   const transformRef = useRef(d3.zoomIdentity);
+  const theme = useTheme();
 
   const useCanvas = data.nodes.length > canvasThreshold;
 
@@ -139,12 +141,12 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
   // Memoize resolved styling functions
   const getColor = useMemo(() => nodeColor, [nodeColor]);
   const getRadius = useMemo(() => nodeRadius, [nodeRadius]);
-  const getStroke = useMemo(() => nodeStroke ?? (() => '#ffffff'), [nodeStroke]);
+  const getStroke = useMemo(() => nodeStroke ?? (() => 'var(--card)'), [nodeStroke]);
   const getStrokeWidth = useMemo(() => nodeStrokeWidth ?? (() => 2), [nodeStrokeWidth]);
-  const getLinkColor = useMemo(() => linkColor ?? (() => '#cbd5e0'), [linkColor]);
+  const getLinkColor = useMemo(() => linkColor ?? (() => 'var(--border)'), [linkColor]);
   const getLinkWidth = useMemo(() => linkWidth ?? (() => 1), [linkWidth]);
   const shouldShowLabel = useMemo(() => showLabel ?? (() => true), [showLabel]);
-  const getLabelFont = useMemo(() => labelFont ?? (() => '400 10px sans-serif'), [labelFont]);
+  const getLabelFont = useMemo(() => labelFont ?? (() => '400 10px "Source Sans 3 Variable", sans-serif'), [labelFont]);
 
   // Find nearest node to a point
   const findNearestNode = useCallback(
@@ -177,6 +179,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
     const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
 
+    const color = canvasColors();
     const transform = transformRef.current;
     ctx.save();
     ctx.clearRect(0, 0, width, height);
@@ -188,7 +191,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
     for (const link of data.links) {
       const source = link.source as any;
       const target = link.target as any;
-      ctx.strokeStyle = getLinkColor(link);
+      ctx.strokeStyle = color(getLinkColor(link));
       ctx.lineWidth = getLinkWidth(link);
       ctx.beginPath();
       ctx.moveTo(source.x ?? 0, source.y ?? 0);
@@ -205,9 +208,9 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
 
       ctx.beginPath();
       ctx.arc(x, y, r, 0, 2 * Math.PI);
-      ctx.fillStyle = getColor(node);
+      ctx.fillStyle = color(getColor(node));
       ctx.fill();
-      ctx.strokeStyle = getStroke(node);
+      ctx.strokeStyle = color(getStroke(node));
       ctx.lineWidth = getStrokeWidth(node);
       ctx.stroke();
     }
@@ -215,8 +218,8 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
     ctx.restore();
 
     // Names stay one size on the screen, and the larger node keeps its own where two would meet.
-    ctx.fillStyle = labelColor;
-    ctx.strokeStyle = '#ffffffd9';
+    ctx.fillStyle = color(labelColor);
+    ctx.strokeStyle = color('var(--background)');
     ctx.lineWidth = 3;
     ctx.textAlign = 'center';
     const taken = new Set<string>();
@@ -235,7 +238,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
       ctx.strokeText(text, x, top + 12);
       ctx.fillText(text, x, top + 12);
     }
-  }, [data, bySize, width, height, useCanvas, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, labelText, labelColor, getLabelFont]);
+  }, [theme, data, bySize, width, height, useCanvas, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, labelText, labelColor, getLabelFont]);
 
   // SVG tick handler
   const svgTick = useCallback(() => {
@@ -255,6 +258,20 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
     svg.selectAll<SVGTextElement, N>('.ng-label')
       .attr('x', (d) => d.x!)
       .attr('y', (d) => d.y! + getRadius(d) + 12);
+
+    // The most important names are kept, and any that would print over one is left out
+    const kept: Array<[number, number, number]> = [];
+    svg.selectAll<SVGTextElement & { half?: number }, N>('.ng-label')
+      .nodes()
+      .map((el) => ({ el, d: d3.select<SVGTextElement, N>(el).datum() }))
+      .sort((a, b) => getRadius(b.d) - getRadius(a.d))
+      .forEach(({ el, d }) => {
+        const half = (el.half ??= el.getComputedTextLength() / 2 + 3);
+        const [x, y] = [d.x!, d.y! + getRadius(d)];
+        const free = kept.every(([kx, ky, khalf]) => Math.abs(kx - x) > khalf + half || Math.abs(ky - y) > 13);
+        el.style.visibility = free ? 'visible' : 'hidden';
+        if (free) kept.push([x, y, half]);
+      });
   }, [useCanvas, getRadius]);
 
   // Force simulation
@@ -375,7 +392,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
       .join('text')
       .attr('class', 'ng-label')
       .attr('text-anchor', 'middle')
-      .attr('font', (d) => getLabelFont(d))
+      .style('font', (d) => getLabelFont(d))
       .attr('fill', labelColor)
       .attr('pointer-events', 'none')
       .text((d) => labelText(d));
@@ -401,11 +418,10 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
       });
   }, [useCanvas, data, width, height, simulation, getColor, getRadius, getStroke, getStrokeWidth, getLinkColor, getLinkWidth, linkOpacity, shouldShowLabel, labelText, labelColor, getLabelFont, onNodeClick, onNodeDoubleClick]);
 
-  const modeLabel = useCanvas ? 'Canvas mode' : 'SVG mode';
-  const defaultStatus = `${modeLabel} (${data.nodes.length} nodes) \u2022 ${useCanvas ? 'Click' : 'Drag'} nodes \u2022 Scroll to zoom \u2022 Drag background to pan`;
+  const defaultStatus = `${data.nodes.length.toLocaleString('en-US')} dots \u2022 ${useCanvas ? 'Click one to open it' : 'Drag one to move it'} \u2022 Scroll to zoom \u2022 Drag the background to pan`;
 
   return (
-    <div ref={containerRef} className={`w-full h-full relative bg-gray-50 rounded-lg ${className}`}>
+    <div ref={containerRef} className={`w-full h-full relative bg-surface-variant rounded-lg ${className}`}>
       {useCanvas ? (
         <canvas
           ref={canvasRef}
@@ -430,7 +446,7 @@ export function NetworkGraph<N extends GraphNode = GraphNode, L extends GraphLin
           {renderTooltip(tooltip.node)}
         </div>
       )}
-      <div className="absolute bottom-4 left-4 text-xs text-gray-500 bg-white px-2 py-1 rounded border">
+      <div className="absolute bottom-4 left-4 text-xs text-muted-foreground bg-card px-2 py-1 rounded border">
         {statusText ?? defaultStatus}
       </div>
     </div>

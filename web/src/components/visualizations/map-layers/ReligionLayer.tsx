@@ -94,27 +94,27 @@ export function ReligionLayer({
                 </div>
 
                 {religion.nativeName && religion.nativeName !== religion.name && (
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     {religion.nativeName}
                   </p>
                 )}
 
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Period:</span>
+                    <span className="text-muted-foreground">Period:</span>
                     <span className="font-medium">
                       {formatTimePeriod(religion.timeOrigin, religion.timeEnd)}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Origin:</span>
+                    <span className="text-muted-foreground">Origin:</span>
                     <span className="font-medium">{religion.originRegion}</span>
                   </div>
 
                   {religion.deityPantheon.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Deities:</span>
+                      <span className="text-muted-foreground">Deities:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {religion.deityPantheon.slice(0, 3).join(', ')}
                         {religion.deityPantheon.length > 3 &&
@@ -125,7 +125,7 @@ export function ReligionLayer({
 
                   {religion.sacredTexts.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Texts:</span>
+                      <span className="text-muted-foreground">Texts:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         {religion.sacredTexts.slice(0, 2).join(', ')}
                         {religion.sacredTexts.length > 2 &&
@@ -136,7 +136,7 @@ export function ReligionLayer({
 
                   {religion.associatedLanguageIds.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Languages:</span>
+                      <span className="text-muted-foreground">Languages:</span>
                       <span className="font-medium text-right max-w-[140px] truncate">
                         <LanguageNames refs={religion.associatedLanguageIds} />
                       </span>
@@ -145,7 +145,7 @@ export function ReligionLayer({
                 </div>
 
                 {religion.description && (
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                     {religion.description}
                   </p>
                 )}

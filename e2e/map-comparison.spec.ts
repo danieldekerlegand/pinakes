@@ -68,8 +68,8 @@ test("blinking shows one year and then the other", async ({ page }) => {
   await expect.poll(() => shapes(page, "overlay").count()).not.toBe(before);
 });
 
-test("comparing from the default map keeps its layer and explains an empty side", async ({ page }) => {
-  await page.goto("/?view=map");
+test("comparing keeps the map's layer and explains an empty side", async ({ page }) => {
+  await page.goto("/?view=map&layers=language-range-polygons");
   await expect(page.locator(".leaflet-overlay-pane canvas")).toBeAttached({ timeout: 30_000 });
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 30_000 });
   await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
@@ -142,4 +142,18 @@ test("a layer that is only on the left shows the left year", async ({ page }) =>
   const asked = page.waitForRequest((r) => /\/api\/religions\?.*year=-/.test(r.url()));
   await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
   await asked;
+});
+
+test("the Layers panel turns a layer on and off for both sides", async ({ page }) => {
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  await page.getByRole("button", { name: /^Civilizations \d/ }).click();
+  const box = page.locator(".map-panel").getByText("Civilizations", { exact: true }).last();
+  await box.click();
+  await expect(shapes(page, "comparison")).toHaveCount(0);
+  await expect(page.getByText("No layer is on for this side.")).toHaveCount(2);
+  await box.click();
+  await expect(shapes(page, "comparison").first()).toBeAttached();
 });
