@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T08:33:14+00:00",
+  "updated": "2026-12-25T09:01:50+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1186,6 +1186,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Comparison panel covers controls and can leave the window; the Legend stays open over other controls"
+        },
+        {
+          "at": "2026-12-25T09:01:50+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 2,
+          "note": "The measuring panel hides the zoom buttons at 1440 and 1100; the shortcuts panel and some popovers cover other controls while open; the test never opens them."
         }
       ]
     },
@@ -1218,6 +1225,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "23 layers clicked, never a popup and a drawer together"
+        },
+        {
+          "at": "2026-12-25T09:01:50+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Drawer and popup never stay open together on 25 layers. At 390 the route popup runs off the right edge."
         }
       ]
     },
@@ -1608,6 +1622,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Nothing hints that the diagram scrolls; scatter mean label runs past the edge"
+        },
+        {
+          "at": "2026-12-25T09:01:50+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Nothing leaves its card or the window at any width; minor: the choice sentence wraps awkwardly at 390."
         }
       ]
     },
@@ -2057,6 +2078,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Clicking a dot in a filtered network piles every dot on one point"
+        },
+        {
+          "at": "2026-12-25T09:01:50+00:00",
+          "score": 4,
+          "blockers": 1,
+          "majors": 1,
+          "note": "The timeline passes. In the network, branch names print over language names on opening a branch, and no browser test looks for it."
         }
       ]
     },
@@ -2364,18 +2392,19 @@
       "wave": 1,
       "id": "fix-canonical-etymology-edges",
       "title": "The canonical export writes word origins backwards: 1,916 edges say Latin is derived from French",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
       "source": "critic, 25 Dec",
-      "note": "The rows are older to newer; :START_ID/:END_ID in contracts/lexicon-mapping.json turn them into 'Latin derived from French'. Check the same question for art-style-evolutions, language-contacts and cultural-lineages, the Wikibase statements and the lugh manifests before turning any round."
+      "note": "Done when: all four relationship tables export from the younger or taking side to the older or giving one (French is derived from Latin), in both the TypeScript exporter and the service's reader; calques, whose rows run both ways, export no direction; the Wikibase worked example matches; tests on the real corpus fail if any table is turned round. Found: all four tables were reversed, not only word origins. The lugh repository's copies need a re-export (outside this session's reach)."
     },
     {
       "wave": 4,
       "id": "fix-anomalies-category",
       "title": "/api/anomalies rests 36 of its 50 leads on a record's own category, and still offers deep shared ancestry",
-      "status": "todo",
+      "status": "in-progress",
       "category": "fix",
-      "source": "critic, 25 Dec"
+      "source": "critic, 25 Dec",
+      "note": "Done when: no lead from the corpus rests on, or is scored up by, what a record is filed as; no text offers an ancestor as an explanation; both held by tests on the real corpus."
     },
     {
       "wave": 1,
