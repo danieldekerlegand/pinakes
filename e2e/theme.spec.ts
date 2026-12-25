@@ -40,21 +40,13 @@ test("the reader's own choice holds on other pages and over the system's", async
 
 test("a family opened in the tree stays where it was clicked", async ({ page }) => {
   await page.goto("/?view=tree");
-  const family = page.locator("svg .node").filter({ hasText: /Algic/ }).first();
+  const family = page.getByRole("button", { name: /^Uralic/ });
   await expect(family).toBeVisible({ timeout: 20_000 });
-  const place = async () => (await family.locator("circle").boundingBox({ timeout: 1_000 }).catch(() => null)) ?? { x: NaN, y: NaN };
-  await expect.poll(async () => (await place()).x).toBeGreaterThan(0);
-  const before = await place();
-  const rows = await page.locator("svg .node").count();
+  await family.scrollIntoViewIfNeeded();
+  const before = (await family.boundingBox())!;
   await family.click();
-  await expect.poll(() => page.locator("svg .node").count()).toBeGreaterThan(rows);
-  await expect.poll(async () => Math.abs((await place()).x - before.x)).toBeLessThan(2);
-  await expect.poll(async () => Math.abs((await place()).y - before.y)).toBeLessThan(2);
-  // The pointer still rests on the family, and nothing is drawn again for that
-  await family.evaluate((el) => (el.dataset.kept = "yes"));
-  await page.mouse.move(before.x + 3, before.y + 3);
-  await page.waitForTimeout(500);
-  await expect(family).toHaveAttribute("data-kept", "yes");
-  // Lines join a family to its members, and nothing to the root that is not drawn
-  expect(await page.locator("svg path.link").count()).toBeLessThan(rows);
+  await expect(family).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: /^Finnic/ })).toBeVisible();
+  const after = (await family.boundingBox())!;
+  expect([after.x, after.y]).toEqual([before.x, before.y]);
 });

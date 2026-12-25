@@ -197,7 +197,7 @@ def test_a_trait_carried_by_many_cultures_anchors_nothing() -> None:
 
 
 def test_corroborating_traits_are_gathered_and_rank_a_cluster_higher() -> None:
-    pottery = feat("material-category", "cord-marked", "cord-marked pottery")
+    pottery = feat("technique", "cord-marked", "cord-marked pottery")
     haplogroup = feat("haplogroup-marker", "r1b", "Y-DNA R1b")
     spiral = feat("art-motif", "spiral", "spiral")
     both = [pottery, haplogroup]
@@ -458,6 +458,31 @@ def test_the_projection_reads_corridors_and_both_known_site_files(
 def test_an_absent_corpus_projects_to_nothing(tmp_path: Path) -> None:
     assert hypothesis.load_corridors(tmp_path) == []
     assert hypothesis.load_known_sites(tmp_path) == []
+
+
+def test_being_filed_as_the_same_kind_of_thing_is_no_lead() -> None:
+    pottery = [feat("material-category", "pottery")]
+    nodes = [
+        node(name, coordinates=at, group_ids=[name], features=pottery)
+        for name, at in [("a", IBERIA), ("b", JAVA), ("c", ANDES)]
+    ]
+    assert hypothesis.generate_ancestor_hypotheses([*nodes, *fillers(20)]) == []
+
+
+def test_more_carriers_of_one_trait_do_not_make_a_stronger_lead() -> None:
+    places = [IBERIA, JAVA, ANDES, JAPAN, IBERIA]
+    nodes = [
+        node(
+            str(i),
+            coordinates=at,
+            group_ids=[str(i)],
+            features=[feat("music-instrument", "voice")],
+            sources=["s"],
+        )
+        for i, at in enumerate(places)
+    ]
+    [lead] = hypothesis.generate_ancestor_hypotheses([*nodes, *fillers(20)])
+    assert lead["confidence"] == hypothesis.SINGLE_TRAIT_CEILING
 
 
 # ── The route ────────────────────────────────────────────────────────────────

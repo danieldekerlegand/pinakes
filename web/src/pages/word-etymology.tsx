@@ -44,7 +44,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
   return (
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
       <div className="mx-auto max-w-5xl px-4 py-8">
-        {embedded ? <h2 className="text-3xl">Where words come from</h2> : <h1 className="text-3xl sm:text-4xl">Where words come from</h1>}
+        <h1 className="text-3xl sm:text-4xl">Where words come from</h1>
         <form onSubmit={submit} className="mt-6 flex max-w-lg gap-2">
           <Input placeholder="Enter a word to trace..." aria-label="Word" value={typed} onChange={(event) => setTyped(event.target.value)} />
           <Button type="submit" disabled={!typed.trim()}><Search className="mr-2 h-4 w-4" aria-hidden="true" />Trace</Button>
@@ -118,7 +118,7 @@ function WordCard({ word: { word, language: code }, language, main, onChoose }: 
   const look = cn("block rounded-lg border bg-card px-4 py-3 text-left", main && "border-2 border-primary");
   const inside = (
     <>
-      <span lang={code} className={cn("block break-words font-serif font-semibold", main ? "text-2xl" : "text-xl")}>{word}</span>
+      <span className={cn("block break-words font-serif font-semibold", main ? "text-2xl" : "text-xl")}>{word}</span>
       <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: sourceColor(code) }} aria-hidden="true" />{language}</span>
     </>
   );

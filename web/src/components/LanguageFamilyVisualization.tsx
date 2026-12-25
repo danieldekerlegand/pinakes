@@ -183,9 +183,9 @@ function LanguageFamilyVisualizationContent({
       {/* Compact header with export */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0">
         <div className="flex items-center gap-3">
-          <h2 className="text-base text-foreground">
+          <h1 className="text-base text-foreground">
             {VIEW_LABELS[currentView] || currentView}
-          </h2>
+          </h1>
           {ofLanguages && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>{networkData.nodes.filter((n) => n.type === 'family').length.toLocaleString()} families</span>
             <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
@@ -210,7 +210,7 @@ function LanguageFamilyVisualizationContent({
         {currentView === 'network' && (
           <Suspense fallback={<LoadingFallback label="network" />}>
             <div className="w-full h-full">
-              <LanguageNetworkView networkData={networkData} onNodeClick={handleNodeClick} />
+              <LanguageNetworkView treeData={treeData} onNodeClick={handleNodeClick} />
             </div>
           </Suspense>
         )}

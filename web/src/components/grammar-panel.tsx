@@ -1,483 +1,156 @@
-import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Search,
-  X,
-  BookOpen,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-} from "lucide-react";
-import VisualizationRecommendations from "@/components/VisualizationRecommendations";
-import type { Language } from "@contracts/types";
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'wouter';
+import type { Language } from '@contracts/types';
+import { Button } from '@/components/ui/button';
+import { LanguagePicker } from '@/components/shared/LanguagePicker';
+import { languageName } from '@/lib/language-name';
+import { recordPath } from '@/lib/record';
 
-interface GrammarFeatures {
-  [key: string]: string | string[] | number;
-  id: string;
-  languageId: string;
-  wordOrder: string;
-  morphologicalType: string;
-  caseSystem: string[];
-  genderSystem: string[];
-  numberSystem: string[];
-  tenseAspectMood: string[];
-  agreementSystem: string;
-  negationStrategy: string;
-  questionFormation: string;
-  relativeClauseStrategy: string;
-  nounClassCount: number;
-  verbValencyChanges: string[];
-  evidentiality: string;
-  ergativity: string;
-}
+type Value = string | number | string[] | Record<string, string[]> | null;
+type Profile = { id: string; languageId: string } & Record<string, Value>;
 
-interface GrammarPanelProps {
-  isOpen: boolean;
-  onClose: () => void;
-  embedded?: boolean;
-}
-
-// Feature category groupings
-const FEATURE_CATEGORIES: Record<string, { label: string; features: string[] }> = {
-  "word-order": {
-    label: "Word Order",
-    features: ["wordOrder"],
-  },
-  morphology: {
-    label: "Morphology",
-    features: ["morphologicalType", "nounClassCount"],
-  },
-  case: {
-    label: "Case & Agreement",
-    features: ["caseSystem", "genderSystem", "numberSystem", "agreementSystem", "ergativity"],
-  },
-  tam: {
-    label: "TAM & Verb",
-    features: ["tenseAspectMood", "verbValencyChanges", "evidentiality"],
-  },
-  syntax: {
-    label: "Syntax",
-    features: ["negationStrategy", "questionFormation", "relativeClauseStrategy"],
-  },
+/** Each feature with the question that it answers. */
+const FEATURES: Record<string, [string, string]> = {
+  wordOrder: ['Word order', 'In what order do the subject (S), verb (V) and object (O) come?'],
+  morphologicalType: ['How words are built', 'Do words take on many parts, or stay as they are?'],
+  caseSystem: ['Cases', 'Which jobs in a sentence are marked on the noun?'],
+  genderSystem: ['Genders', 'Into which genders do nouns fall?'],
+  nounClassCount: ['Noun classes', 'How many classes of noun are there?'],
+  numberSystem: ['Number', 'Is one told from two, and two from many?'],
+  tenseAspectMood: ['Tense, aspect and mood', 'What does a verb say of when and how?'],
+  ergativity: ['Alignment', 'Who is marked like the one who sleeps: the one who sees, or the one who is seen?'],
+  agreementSystem: ['Agreement', 'Which words change to match others?'],
+  negationStrategy: ['Saying no', 'What makes a sentence negative?'],
+  questionFormation: ['Asking', 'What makes a sentence a question?'],
+  relativeClauseStrategy: ['Relative clauses', 'How is “the woman who left” said?'],
+  verbValencyChanges: ['Voices of the verb', 'How can a verb gain or lose a part, as in “was seen”?'],
+  evidentiality: ['Evidence', 'Must a speaker say how they know?'],
 };
+const BARS = 10;
+const NAMES = 40;
 
-// Color maps for categorical features
-const WORD_ORDER_COLORS: Record<string, string> = {
-  SVO: "bg-green-100 text-green-800",
-  SOV: "bg-blue-100 text-blue-800",
-  VSO: "bg-orange-100 text-orange-800",
-  VOS: "bg-purple-100 text-purple-800",
-  OVS: "bg-red-100 text-red-800",
-  OSV: "bg-pink-100 text-pink-800",
-  V2: "bg-yellow-100 text-yellow-800",
-  "V2/SVO": "bg-yellow-100 text-yellow-800",
-  "V2/SOV": "bg-yellow-100 text-yellow-800",
-  free: "bg-muted text-foreground",
-};
+const valuesOf = (value: Value): string[] =>
+  value === null || value === undefined || value === '' ? []
+    : Array.isArray(value) ? value
+      : typeof value === 'object' ? Object.values(value).flat()
+        : [String(value)];
+const said = (value: string) => value === '0' ? 'None' : (/^[A-Z]/.test(value) || value === '' ? value : value[0].toUpperCase() + value.slice(1)).replace(/[_]/g, ' ');
 
-const MORPHOLOGY_COLORS: Record<string, string> = {
-  fusional: "bg-indigo-100 text-indigo-800",
-  agglutinative: "bg-teal-100 text-teal-800",
-  isolating: "bg-amber-100 text-amber-800",
-  polysynthetic: "bg-rose-100 text-rose-800",
-};
+/** A language with two profiles counts once, by the later, as it does in the distances between languages. */
+const oneEach = ({ features }: { features: Profile[] }) => ({ features: [...new Map(features.map((profile) => [profile.languageId, profile])).values()] });
 
-const ERGATIVITY_COLORS: Record<string, string> = {
-  "nominative-accusative": "bg-sky-100 text-sky-800",
-  "ergative-absolutive": "bg-fuchsia-100 text-fuchsia-800",
-  "split-ergative": "bg-violet-100 text-violet-800",
-  none: "bg-muted text-muted-foreground",
-};
+/** Two languages feature by feature, then how common each way of doing it is among all that are recorded. */
+export default function GrammarPanel() {
+  const [[a, b], setPair] = useState(['eng', 'jpn']);
+  const [feature, setFeature] = useState('wordOrder');
+  const [picked, setPicked] = useState<string | null>(null);
+  const [allNames, setAllNames] = useState(false);
+  const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  const { data, error, refetch } = useQuery({ queryKey: ['/api/grammar-features'], select: oneEach });
 
-// Feature display names
-const FEATURE_LABELS: Record<string, string> = {
-  wordOrder: "Word Order",
-  morphologicalType: "Morphological Type",
-  caseSystem: "Case System",
-  genderSystem: "Gender System",
-  numberSystem: "Number System",
-  tenseAspectMood: "Tense/Aspect/Mood",
-  agreementSystem: "Agreement",
-  negationStrategy: "Negation",
-  questionFormation: "Questions",
-  relativeClauseStrategy: "Relative Clauses",
-  nounClassCount: "Noun Classes",
-  verbValencyChanges: "Verb Valency",
-  evidentiality: "Evidentiality",
-  ergativity: "Ergativity",
-};
+  const names = useMemo(() => {
+    const known = new Map(languages?.map(({ id, name }) => [id, name]));
+    return new Map(data?.features.map(({ languageId }) => [languageId, languageName(languageId, known.get(languageId))]));
+  }, [data, languages]);
+  const choices = useMemo(() => [...names].map(([id, name]) => ({ id, name })).sort((x, y) => x.name.localeCompare(y.name)), [names]);
+  const name = (id: string) => names.get(id) ?? id;
+  const [left, right] = [a, b].map((id) => data?.features.find(({ languageId }) => languageId === id));
 
-// Check if a feature value is rare (appears in <5% of languages)
-function isRareValue(feature: string, value: string, allFeatures: GrammarFeatures[]): boolean {
-  const total = allFeatures.length;
-  if (total === 0) return false;
-  let count = 0;
-  for (const gf of allFeatures) {
-    const v = gf[feature];
-    if (typeof v === "string" && v === value) count++;
-  }
-  return count / total < 0.05;
-}
+  const total = data?.features.length ?? 0;
+  const spread = useMemo(() => {
+    const by = new Map<string, string[]>();
+    for (const profile of data?.features ?? []) for (const value of new Set(valuesOf(profile[feature]))) by.set(value, [...(by.get(value) ?? []), profile.languageId]);
+    return [...by].sort((x, y) => y[1].length - x[1].length);
+  }, [data, feature]);
+  const shown = spread.find(([value]) => value === picked) ?? spread[0];
+  const speakers = shown ? shown[1].map((id) => ({ id, name: name(id) })).sort((x, y) => x.name.localeCompare(y.name)) : [];
+  const explore = (key: string) => { setFeature(key); setPicked(null); setAllNames(false); };
 
-function getFeatureValue(gf: GrammarFeatures, feature: string): string {
-  const val = gf[feature];
-  if (val === null || val === undefined) return "—";
-  if (Array.isArray(val)) return val.join(", ");
-  if (typeof val === "number") return val.toString();
-  return String(val);
-}
-
-function getCellColor(feature: string, value: string): string {
-  if (feature === "wordOrder") return WORD_ORDER_COLORS[value] || "bg-surface-variant text-foreground";
-  if (feature === "morphologicalType") return MORPHOLOGY_COLORS[value] || "bg-surface-variant text-foreground";
-  if (feature === "ergativity") return ERGATIVITY_COLORS[value] || "bg-surface-variant text-foreground";
-  return "";
-}
-
-// Compute structural similarity between two languages (0-100)
-function computeSimilarity(a: GrammarFeatures, b: GrammarFeatures): number {
-  let matches = 0;
-  let total = 0;
-
-  // String features (exact match)
-  const stringFeatures = [
-    "wordOrder", "morphologicalType", "agreementSystem",
-    "negationStrategy", "questionFormation", "relativeClauseStrategy",
-    "evidentiality", "ergativity",
-  ];
-  for (const f of stringFeatures) {
-    total++;
-    if (a[f] === b[f]) matches++;
+  if (error) {
+    return (
+      <div className="space-y-4 p-6" role="alert">
+        <p>The grammars could not be loaded.</p>
+        <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
+      </div>
+    );
   }
 
-  // Array features (Jaccard similarity)
-  const arrayFeatures = ["caseSystem", "genderSystem", "numberSystem", "tenseAspectMood", "verbValencyChanges"];
-  for (const f of arrayFeatures) {
-    total++;
-    const aArr = a[f] as string[];
-    const bArr = b[f] as string[];
-    if (aArr && bArr) {
-      const setA = new Set(aArr);
-      const setB = new Set(bArr);
-      const intersection = Array.from(setA).filter(x => setB.has(x)).length;
-      const union = new Set([...Array.from(setA), ...Array.from(setB)]).size;
-      if (union > 0) matches += intersection / union;
-    }
-  }
-
-  // Noun class count (closeness)
-  total++;
-  const diff = Math.abs(a.nounClassCount - b.nounClassCount);
-  if (diff === 0) matches++;
-  else if (diff <= 2) matches += 0.5;
-
-  return Math.round((matches / total) * 100);
-}
-
-type SortDir = "asc" | "desc";
-
-export default function GrammarPanel({ isOpen, onClose, embedded }: GrammarPanelProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [sortFeature, setSortFeature] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState<SortDir>("asc");
-  const [compareA, setCompareA] = useState<string | null>(null);
-  const [compareB, setCompareB] = useState<string | null>(null);
-
-  const { data: grammarData = [] } = useQuery<{ features: GrammarFeatures[]; count: number }, Error, GrammarFeatures[]>({
-    queryKey: ["/api/grammar-features"],
-    enabled: isOpen || !!embedded,
-    select: (data) => data.features,
-  });
-
-  const { data: languages = [] } = useQuery<Language[]>({
-    queryKey: ["/api/languages"],
-    enabled: isOpen || !!embedded,
-  });
-
-  // Map languageId -> language name
-  const langNameMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const l of languages) {
-      map[l.id] = l.name;
-    }
-    return map;
-  }, [languages]);
-
-  // Active features list based on category filter
-  const activeFeatures = useMemo(() => {
-    if (activeCategory === "all") {
-      return Object.values(FEATURE_CATEGORIES).flatMap(c => c.features);
-    }
-    return FEATURE_CATEGORIES[activeCategory]?.features || [];
-  }, [activeCategory]);
-
-  // Filter by search
-  const filteredData = useMemo(() => {
-    let data = grammarData;
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      data = data.filter(gf => {
-        const name = langNameMap[gf.languageId] || gf.languageId;
-        return name.toLowerCase().includes(q) || gf.languageId.toLowerCase().includes(q);
-      });
-    }
-    return data;
-  }, [grammarData, searchQuery, langNameMap]);
-
-  // Sort
-  const sortedData = useMemo(() => {
-    if (!sortFeature) return filteredData;
-    const sorted = [...filteredData].sort((a, b) => {
-      const valA = getFeatureValue(a, sortFeature);
-      const valB = getFeatureValue(b, sortFeature);
-      const cmp = valA.localeCompare(valB);
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-    return sorted;
-  }, [filteredData, sortFeature, sortDir]);
-
-  // Similarity score
-  const similarityScore = useMemo(() => {
-    if (!compareA || !compareB) return null;
-    const a = grammarData.find(g => g.languageId === compareA);
-    const b = grammarData.find(g => g.languageId === compareB);
-    if (!a || !b) return null;
-    return computeSimilarity(a, b);
-  }, [compareA, compareB, grammarData]);
-
-  const handleSort = (feature: string) => {
-    if (sortFeature === feature) {
-      setSortDir(d => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortFeature(feature);
-      setSortDir("asc");
-    }
+  const cell = (value: Value, other: Value) => {
+    const [mine, theirs] = [valuesOf(value), new Set(valuesOf(other))];
+    if (mine.length === 0) return <span className="text-muted-foreground">Not recorded</span>;
+    return mine.map((item, i) => <span key={item}>{i > 0 && ', '}<span className={theirs.has(item) ? 'font-medium text-primary' : ''}>{i === 0 ? said(item) : item.replace(/_/g, ' ')}</span></span>);
   };
 
-  if (!isOpen && !embedded) return null;
-
-  const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed inset-y-0 right-0 w-full max-w-6xl bg-card shadow-xl z-50 flex flex-col"}>
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b">
-        <div className="flex items-center space-x-3">
-          <BookOpen className="h-5 w-5" />
-          <h2 className="text-lg font-medium">Grammar Comparison Matrix</h2>
-          <Badge variant="secondary">
-            {grammarData.length} languages
-          </Badge>
-        </div>
-        {!embedded && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        )}
-      </div>
-
-        {/* Controls */}
-        <div className="px-6 py-3 border-b bg-surface-variant space-y-3">
-          <div className="flex items-center gap-4 flex-wrap">
-            {/* Search */}
-            <div className="relative flex-1 min-w-[200px]">
-              <Input
-                type="text"
-                placeholder="Search languages..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            </div>
-
-            {/* Category filter */}
-            <Select value={activeCategory} onValueChange={setActiveCategory}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="Feature category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Features</SelectItem>
-                {Object.entries(FEATURE_CATEGORIES).map(([key, cat]) => (
-                  <SelectItem key={key} value={key}>{cat.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Similarity comparison */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-sm font-medium text-foreground">Similarity:</span>
-            <Select value={compareA || ""} onValueChange={(v) => setCompareA(v || null)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Language A" />
-              </SelectTrigger>
-              <SelectContent>
-                {grammarData.map(gf => (
-                  <SelectItem key={gf.languageId} value={gf.languageId}>
-                    {langNameMap[gf.languageId] || gf.languageId}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <span className="text-muted-foreground">vs</span>
-            <Select value={compareB || ""} onValueChange={(v) => setCompareB(v || null)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Language B" />
-              </SelectTrigger>
-              <SelectContent>
-                {grammarData.map(gf => (
-                  <SelectItem key={gf.languageId} value={gf.languageId}>
-                    {langNameMap[gf.languageId] || gf.languageId}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {similarityScore !== null && (
-              <Badge
-                className={
-                  similarityScore >= 70
-                    ? "bg-green-100 text-green-800"
-                    : similarityScore >= 40
-                    ? "bg-yellow-100 text-yellow-800"
-                    : "bg-red-100 text-red-800"
-                }
-              >
-                {similarityScore}% similar
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        {/* Matrix table */}
-        <ScrollArea className="flex-1">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead className="sticky top-0 z-10 bg-card">
-                <tr>
-                  <th className="text-left px-3 py-2 border-b border-r font-medium text-foreground sticky left-0 bg-card z-20 min-w-[150px]">
-                    Language
-                  </th>
-                  {activeFeatures.map(f => (
-                    <th
-                      key={f}
-                      className="text-left px-3 py-2 border-b font-medium text-foreground cursor-pointer hover:bg-accent min-w-[120px] select-none"
-                      onClick={() => handleSort(f)}
-                    >
-                      <div className="flex items-center gap-1">
-                        <span>{FEATURE_LABELS[f] || f}</span>
-                        {sortFeature === f ? (
-                          sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
-                        ) : (
-                          <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
-                        )}
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {sortedData.map(gf => {
-                  const langName = langNameMap[gf.languageId] || gf.languageId;
-                  const isCompared = gf.languageId === compareA || gf.languageId === compareB;
-                  return (
-                    <tr
-                      key={gf.id}
-                      className={`border-b hover:bg-accent ${isCompared ? "bg-primary/10" : ""}`}
-                    >
-                      <td className="px-3 py-2 border-r font-medium text-foreground sticky left-0 bg-card z-10">
-                        <div className="flex items-center gap-1">
-                          <span>{langName}</span>
-                          <span className="text-xs text-muted-foreground">({gf.languageId})</span>
-                        </div>
-                      </td>
-                      {activeFeatures.map(f => {
-                        const value = getFeatureValue(gf, f);
-                        const colorClass = getCellColor(f, value);
-                        const rare = typeof gf[f] === "string" &&
-                          isRareValue(f, value, grammarData);
-                        return (
-                          <td key={f} className="px-3 py-2">
-                            <div className="flex items-center gap-1">
-                              {colorClass ? (
-                                <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${colorClass}`}>
-                                  {value}
-                                </span>
-                              ) : (
-                                <span className="text-foreground text-xs">{value}</span>
-                              )}
-                              {rare && (
-                                <span className="inline-block w-2 h-2 rounded-full bg-amber-400" title="Rare feature (< 5% of languages)" />
-                              )}
-                            </div>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-                {sortedData.length === 0 && (
-                  <tr>
-                    <td colSpan={activeFeatures.length + 1} className="px-6 py-12 text-center text-muted-foreground">
-                      {grammarData.length === 0 ? "Loading grammar data..." : "No languages match your search."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="px-6 pb-4">
-            <VisualizationRecommendations panelType="grammar" onClose={onClose} />
-          </div>
-        </ScrollArea>
-
-        {/* Legend */}
-        <div className="px-6 py-3 border-t bg-surface-variant">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span className="font-medium">Word Order:</span>
-            {Object.entries(WORD_ORDER_COLORS).slice(0, 6).map(([k, cls]) => (
-              <span key={k} className={`px-2 py-0.5 rounded ${cls}`}>{k}</span>
-            ))}
-            <span className="mx-2 text-muted-foreground">|</span>
-            <span className="font-medium">Morphology:</span>
-            {Object.entries(MORPHOLOGY_COLORS).map(([k, cls]) => (
-              <span key={k} className={`px-2 py-0.5 rounded ${cls}`}>{k}</span>
-            ))}
-            <span className="mx-2 text-muted-foreground">|</span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
-              Rare feature (&lt;5%)
-            </span>
-          </div>
-        </div>
-      </div>
-  );
-
-  if (embedded) return panelContent;
-
   return (
-    <>
-      {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-50"
-        onClick={onClose}
-      />
-      {panelContent}
-    </>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="grammar">
+      <h1 className="text-3xl sm:text-4xl">How languages work</h1>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">
+        Set two grammars side by side, then see how common each way of doing things is{total > 0 && ` among the ${total.toLocaleString('en')} languages on record`}.
+      </p>
+
+      <section className="mt-6">
+        <div className="sticky top-0 z-10 grid grid-cols-2 gap-3 bg-background py-3 md:grid-cols-[11rem_1fr_1fr]">
+          <span className="self-center text-sm text-muted-foreground max-md:col-span-2">What both do is in <span className="font-medium text-primary">this colour</span></span>
+          <LanguagePicker label="First language" languages={choices} value={a} onChange={(id) => setPair(([, second]) => (id === second ? [id, a] : [id, second]))} />
+          <LanguagePicker label="Second language" languages={choices} value={b} onChange={(id) => setPair(([first]) => (id === first ? [b, id] : [first, id]))} />
+        </div>
+        {!left || !right ? (
+          <div className="h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the grammars" />
+        ) : (
+          <dl className="border-t" data-testid="grammar-pair">
+            {Object.entries(FEATURES).map(([key, [title]]) => (
+              <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-1 border-b py-3 text-sm md:grid-cols-[11rem_1fr_1fr]">
+                <dt className="font-serif text-base max-md:col-span-2">{title}</dt>
+                <dd className="px-3 max-md:pl-0">{cell(left[key], right[key])}</dd>
+                <dd className="px-3 max-md:pl-0">{cell(right[key], left[key])}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <p className="mt-3 flex flex-wrap gap-x-5 text-sm">
+          {[a, b].map((id) => <Link key={id} href={recordPath('language', id)} className="py-1 text-primary underline underline-offset-4">The full record of {name(id)}</Link>)}
+        </p>
+      </section>
+
+      <section className="mt-12" data-testid="grammar-spread">
+        <h2 className="text-2xl">How common is it?</h2>
+        <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          Feature
+          <select value={feature} onChange={(e) => explore(e.target.value)} className="h-11 rounded-md border border-input bg-background px-3 text-base font-medium">
+            {Object.entries(FEATURES).map(([key, [title]]) => <option key={key} value={key}>{title}</option>)}
+          </select>
+        </label>
+        <p className="mt-3 text-lg">{FEATURES[feature][1]}</p>
+        <div className="mt-4 grid gap-8 lg:grid-cols-[3fr_2fr]">
+          <ul className="space-y-1">
+            {spread.slice(0, BARS).map(([value, ids]) => {
+              const on = value === shown[0];
+              return (
+                <li key={value}>
+                  <button type="button" aria-pressed={on} onClick={() => { setPicked(value); setAllNames(false); }} className="block w-full rounded px-2 py-1.5 text-left hover:bg-accent">
+                    <span className="flex justify-between gap-3 text-sm">
+                      <span className={on ? 'font-semibold' : ''}>{said(value)}</span>
+                      <span className="shrink-0 text-muted-foreground tabular-nums">{ids.length.toLocaleString('en')} · {ids.length / total < 0.01 ? 'under 1' : Math.round((ids.length / total) * 100)}%</span>
+                    </span>
+                    <span className="mt-1 block h-2 rounded-full bg-muted" aria-hidden="true"><span className={`block h-full min-w-[3px] rounded-full ${on ? 'bg-highlight' : 'bg-primary'}`} style={{ width: `${(ids.length / spread[0][1].length) * 100}%` }} /></span>
+                  </button>
+                </li>
+              );
+            })}
+            {spread.length > BARS && <li className="px-2 pt-2 text-sm text-muted-foreground">And {spread.length - BARS} rarer answers.</li>}
+          </ul>
+          {shown && (
+            <div aria-live="polite">
+              <h3 className="text-lg">{said(shown[0])}</h3>
+              <p className="mt-2 text-sm leading-7">
+                {speakers.slice(0, allNames ? undefined : NAMES).map(({ id, name }, i) => <span key={id}>{i > 0 && ', '}<Link href={recordPath('language', id)} className="underline-offset-4 hover:text-primary hover:underline">{name}</Link></span>)}
+              </p>
+              {!allNames && speakers.length > NAMES && <Button variant="outline" size="sm" className="mt-3 min-h-11" onClick={() => setAllNames(true)}>Show all {speakers.length.toLocaleString('en')}</Button>}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

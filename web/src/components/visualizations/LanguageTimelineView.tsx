@@ -1,56 +1,28 @@
-import React, { useCallback } from 'react';
-import { useVisualization } from '../../contexts/VisualizationContext';
-import { TimelineVisualization } from './shared/TimelineVisualization';
-import type { TimelineEvent, TooltipData } from '../../lib/visualization/types';
-import { getFamilyColor } from '../../lib/visualization/d3-helpers';
+import { useMemo } from 'react';
+import { LaneTimeline, groupSpans } from '@/components/visualizations/LaneTimeline';
+import type { TimelineEvent } from '@/lib/visualization/types';
 
 interface LanguageTimelineViewProps {
   timelineData: TimelineEvent[];
   onEventClick?: (id: string) => void;
 }
 
+/** When each dated language was spoken, by family, the family with the most first. */
 export function LanguageTimelineView({ timelineData, onEventClick }: LanguageTimelineViewProps) {
-  const { isLanguageSelected, isHighlighted } = useVisualization();
-
-  const colorFn = useCallback(
-    (event: TimelineEvent) => getFamilyColor(event.familyId, 0.7),
-    []
+  const groups = useMemo(
+    () => groupSpans(timelineData.map(({ id, name, groupName, startYear, endYear, familyName, region }) => ({
+      id, name, group: groupName, start: startYear, end: endYear,
+      lines: [familyName === groupName ? undefined : familyName, region?.split(';').join(', ')],
+    }))),
+    [timelineData],
   );
-
-  const isSelectedFn = useCallback(
-    (event: TimelineEvent) => isLanguageSelected(event.id),
-    [isLanguageSelected]
-  );
-
-  const isHighlightedFn = useCallback(
-    (event: TimelineEvent) => isHighlighted(event.id),
-    [isHighlighted]
-  );
-
-  const buildTooltip = useCallback(
-    (event: TimelineEvent): TooltipData => ({
-      id: event.id,
-      name: event.name,
-      nativeName: event.nativeName,
-      type: event.type,
-      familyName: event.familyName,
-      region: event.region,
-      status: event.status,
-      totalSpeakers: event.totalSpeakers,
-      timeOrigin: `${event.startYear} ${event.startYear < 0 ? 'BCE' : 'CE'}`,
-      timeEnd: event.endYear ? `${event.endYear} ${event.endYear < 0 ? 'BCE' : 'CE'}` : 'Present',
-    }),
-    []
-  );
-
+  if (groups.length === 0) return <p className="p-10 text-center text-muted-foreground">No language that fits your choices has a date on record.</p>;
   return (
-    <TimelineVisualization<TimelineEvent>
-      data={timelineData}
-      onItemClick={onEventClick}
-      colorFn={colorFn}
-      isSelected={isSelectedFn}
-      isHighlighted={isHighlightedFn}
-      buildTooltip={buildTooltip}
-    />
+    <div className="h-full overflow-y-auto bg-background" tabIndex={0} role="region" aria-label="Timeline of languages">
+      <p className="max-w-[65ch] px-4 py-5 text-muted-foreground">
+        Each bar runs from the start on record for a language to its end. One that fades out has no end on record. Many starts are round numbers, and are estimates.
+      </p>
+      <div className="px-4 pb-10"><LaneTimeline groups={groups} onChoose={onEventClick} /></div>
+    </div>
   );
 }

@@ -217,8 +217,8 @@ export default function ScraperDashboard() {
     <div className="bg-surface-variant">
       {/* Header */}
       <div className="px-6 pt-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-4 flex-wrap">
             <div>
               <h1 className="text-xl font-semibold" data-testid="page-title">Scraper Orchestration</h1>
               <p className="text-sm text-muted-foreground">Manage and monitor data scraping operations</p>
@@ -265,7 +265,7 @@ export default function ScraperDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Progress value={coverageSummary.percent} className="h-2" />
+              <Progress aria-label="Coverage" value={coverageSummary.percent} className="h-2" />
               <p className="text-sm text-muted-foreground mt-1">{coverageSummary.percent}% coverage</p>
             </CardContent>
           </Card>
@@ -332,7 +332,7 @@ export default function ScraperDashboard() {
                       <p className="text-sm text-muted-foreground italic">{job.statusMessage}</p>
                     )}
                     <div className="flex items-center gap-3">
-                      <Progress value={pct} className="h-2 flex-1" />
+                      <Progress aria-label="Coverage" value={pct} className="h-2 flex-1" />
                       <span className="text-sm font-medium w-12 text-right">{pct}%</span>
                     </div>
                     <div className="flex gap-4 text-xs text-muted-foreground">
@@ -347,7 +347,7 @@ export default function ScraperDashboard() {
         )}
 
         <Tabs defaultValue="trigger" className="space-y-4">
-          <TabsList data-testid="dashboard-tabs">
+          <TabsList className="h-auto flex-wrap justify-start" data-testid="dashboard-tabs">
             <TabsTrigger value="trigger" data-testid="tab-trigger">
               <Play className="h-4 w-4 mr-2" />
               Start Scraping
@@ -382,7 +382,7 @@ export default function ScraperDashboard() {
                   <div>
                     <label className="text-sm font-medium mb-2 block">Domain</label>
                     <Select value={selectedCsDomain} onValueChange={setSelectedCsDomain}>
-                      <SelectTrigger data-testid="engine-domain-select">
+                      <SelectTrigger aria-label="Domain" data-testid="engine-domain-select">
                         <SelectValue placeholder="Choose a domain..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -448,7 +448,7 @@ export default function ScraperDashboard() {
                   <div>
                     <label className="text-sm font-medium mb-2 block">Source</label>
                     <Select value={selectedArchSource} onValueChange={setSelectedArchSource}>
-                      <SelectTrigger data-testid="archaeology-source-select">
+                      <SelectTrigger aria-label="Source" data-testid="archaeology-source-select">
                         <SelectValue placeholder="Choose a source..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -512,7 +512,7 @@ export default function ScraperDashboard() {
           <TabsContent value="coverage">
             <Card data-testid="coverage-section">
               <CardHeader>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
                     <CardTitle>Word Data Coverage</CardTitle>
                     <CardDescription>
@@ -523,7 +523,7 @@ export default function ScraperDashboard() {
                     value={coverageFilter}
                     onValueChange={(v) => setCoverageFilter(v as "all" | "scraped" | "unscraped")}
                   >
-                    <SelectTrigger className="w-40" data-testid="coverage-filter">
+                    <SelectTrigger aria-label="Show" className="w-40" data-testid="coverage-filter">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -564,7 +564,7 @@ export default function ScraperDashboard() {
                             </TableCell>
                             <TableCell className="text-right">{item.coveragePercent}%</TableCell>
                             <TableCell>
-                              <Progress value={item.coveragePercent} className="h-2" />
+                              <Progress aria-label="Coverage" value={item.coveragePercent} className="h-2" />
                             </TableCell>
                           </TableRow>
                         ))}

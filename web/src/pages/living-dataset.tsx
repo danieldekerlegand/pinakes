@@ -83,7 +83,7 @@ interface LivingDatasetStatus {
 
 const STALENESS_TONE: Record<Staleness, string> = {
   fresh: "bg-emerald-500/15 text-emerald-700",
-  aging: "bg-amber-500/15 text-amber-700",
+  aging: "bg-warning/10 text-warning",
   stale: "bg-rose-500/15 text-rose-700",
   undated: "bg-muted text-muted-foreground",
 };
@@ -225,7 +225,7 @@ export default function LivingDatasetPage() {
                 <Badge
                   className={
                     data.releaseCadence.dueNow
-                      ? "bg-amber-500/15 text-amber-700"
+                      ? "bg-warning/10 text-warning"
                       : "bg-emerald-500/15 text-emerald-700"
                   }
                 >
@@ -281,7 +281,7 @@ export default function LivingDatasetPage() {
                         <Badge
                           className={
                             e.dueNow
-                              ? "bg-amber-500/15 text-amber-700"
+                              ? "bg-warning/10 text-warning"
                               : "bg-emerald-500/15 text-emerald-700"
                           }
                         >
@@ -321,7 +321,7 @@ export default function LivingDatasetPage() {
                   .map(([licence, rows]) => `${licence} ${rows.toLocaleString()}`)
                   .join(" · ")}
               </p>
-              <div className="max-h-80 overflow-y-auto">
+              <div className="max-h-80 overflow-y-auto" tabIndex={0} role="region" aria-label="Sets of data">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-background">
                     <tr className="text-left text-xs uppercase text-muted-foreground">

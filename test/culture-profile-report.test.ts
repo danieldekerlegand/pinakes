@@ -128,7 +128,7 @@ describe("buildCultureProfileReportHtml", () => {
 
   it("sets the document title to the culture name", () => {
     const html = buildCultureProfileReportHtml({ profile: SAMPLE_PROFILE });
-    expect(html).toContain("<title>Roman \u2014 Culture Profile Report</title>");
+    expect(html).toContain("<title>Roman \u2014 Pinakes</title>");
   });
 
   it("includes the cover page with culture name, region, and time period", () => {
@@ -217,7 +217,7 @@ describe("buildCultureProfileReportHtml", () => {
     expect(html).toContain(
       "https://app.test/culture-profile/roman-culture/report",
     );
-    expect(html).toContain("Shareable URL");
+    expect(html).toContain('<a href=');
   });
 
   it("renders the sources section when sources exist", () => {

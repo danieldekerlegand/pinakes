@@ -157,11 +157,11 @@ def etymology(corpus: Path) -> Path:
         corpus,
         "etymology-relations.tsv",
         "id\tsource_word\tsource_language\ttarget_word\ttarget_language\trelation_type",
-        "e1\tmother\teng\tmodor\tang\tderived_from",
-        "e2\tmodor\tang\tmodar\tgem\tderived_from",
-        "e3\tmodar\tgem\tmeh2ter\tine\tetymology",
+        "e1\tmodor\tang\tmother\teng\tderived_from",
+        "e2\tmodar\tgem\tmodor\tang\tderived_from",
+        "e3\tmeh2ter\tine\tmodar\tgem\tetymology",
         "e4\tmother\teng\tmater\tlat\tcognate_with",
-        "e5\tmeh2ter\tine\tmother\teng\tderived_from",
+        "e5\tmother\teng\tmeh2ter\tine\tderived_from",
     )
     return corpus
 

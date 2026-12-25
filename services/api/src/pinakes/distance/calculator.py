@@ -33,6 +33,8 @@ import math
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from rapidfuzz.distance import Levenshtein
+
 from pinakes.distance import phonetic, utf16
 
 logger = logging.getLogger("pinakes.distance")
@@ -240,29 +242,13 @@ class Lexicon:
 
 def levenshtein(text1: str, text2: str) -> int:
     """``levenshteinDistance`` — flat unit costs over UTF-16 code units."""
-    units1 = utf16.code_units(text1)
-    units2 = utf16.code_units(text2)
-    len2 = len(units2)
-
-    previous = list(range(len2 + 1))
-    for row, unit1 in enumerate(units1, start=1):
-        current = [row] + [0] * len2
-        for column in range(1, len2 + 1):
-            cost = 0 if unit1 == units2[column - 1] else 1
-            current[column] = min(
-                previous[column] + 1,
-                current[column - 1] + 1,
-                previous[column - 1] + cost,
-            )
-        previous = current
-    return previous[len2]
+    return Levenshtein.distance(utf16.code_units(text1), utf16.code_units(text2))
 
 
 def normalized_levenshtein(text1: str, text2: str) -> float:
     """``normalizedLevenshtein`` — LDN, divided by the longer string's length."""
-    if utf16.length(text1) == 0 and utf16.length(text2) == 0:
-        return 0.0
-    return levenshtein(text1, text2) / max(utf16.length(text1), utf16.length(text2))
+    longest = max(utf16.length(text1), utf16.length(text2))
+    return levenshtein(text1, text2) / longest if longest else 0.0
 
 
 def _representation(
@@ -316,7 +302,7 @@ def calculate_ldnd(
     an error or a null: the metric is undefined, and the caller can tell from
     ``comparedWords: 0``.
     """
-    shared = [concept for concept in lang1_forms if concept in lang2_forms]
+    shared = sorted(concept for concept in lang1_forms if concept in lang2_forms)
     if not shared:
         return {
             "ldnd": -1,
@@ -332,12 +318,11 @@ def calculate_ldnd(
     ]
     avg_same_meaning = _mean(same_meaning)
 
-    ordered = sorted(shared)
-    half = len(ordered) // 2
-    step = max(1, len(ordered) // BASELINE_CONCEPTS)
+    half = len(shared) // 2
+    step = max(1, len(shared) // BASELINE_CONCEPTS)
     different_meaning: list[float] = []
-    for index in range(0, len(ordered) if half else 0, step):
-        one, other = ordered[index], ordered[(index + half) % len(ordered)]
+    for index in range(0, len(shared) if half else 0, step):
+        one, other = shared[index], shared[(index + half) % len(shared)]
         for left, right in ((one, other), (other, one)):
             different_meaning.append(
                 _ldn(lang1_forms[left], lang2_forms[right], phonetic_mode)

@@ -1,193 +1,108 @@
-import { useQuery } from "@tanstack/react-query";
-import { Database, BarChart3, AlertCircle, CheckCircle2, FileSpreadsheet } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'wouter';
+import { Button } from '@/components/ui/button';
 
-interface DatasetEntry {
-  category: string;
-  name: string;
-  count: number;
-  file: string;
-  unit?: string;
-  note?: string;
-  coverage?: {
-    coordinates: number;
-    temporal: number;
-    writingSystem: number;
-  };
-}
+type Dataset = { category: string; name: string; count: number; file: string; coverage?: { coordinates: number; temporal: number; writingSystem: number } };
 
-interface DataStats {
-  datasets: DatasetEntry[];
-}
+/** Where each set of records can be seen, and what a reader would call it. */
+const SETS: Record<string, { name?: string; href: string }> = {
+  'families.tsv': { href: '/?view=tree' },
+  'languages.tsv': { href: '/' },
+  'words-base.tsv': { name: 'Word meanings', href: '/?panel=comparison' },
+  'words.tsv': { name: 'Words', href: '/?panel=comparison' },
+  'etymology-relations.tsv': { name: 'Word origins', href: '/?panel=word-etymology' },
+  'sample-texts.tsv': { href: '/?panel=text-analyzer' },
+  'phonological-inventories.tsv': { name: 'Sound systems', href: '/?panel=phonology' },
+  'grammar-features.tsv': { name: 'Grammars', href: '/?panel=grammar' },
+  'writing-systems.tsv': { href: '/?panel=writing' },
+  'verb-paradigms.tsv': { name: 'Verb tables', href: '/?panel=verbs' },
+  'language-contacts.tsv': { name: 'Contacts between languages', href: '/?panel=explore&ds=language-contacts' },
+  'sound-changes.tsv': { href: '/?panel=explore&ds=sound-changes' },
+  'art-traditions.tsv': { href: '/?panel=explore&ds=art-traditions' },
+  'literary-traditions.tsv': { href: '/?panel=explore&ds=literary-traditions' },
+  'religions.tsv': { href: '/?panel=explore&ds=religions' },
+  'deities.tsv': { href: '/?panel=explore&ds=deities' },
+  'myth-motifs.tsv': { name: 'Themes of myth', href: '/?panel=explore&ds=myth-motifs' },
+  'archaeological-cultures.tsv': { href: '/?panel=explore&ds=archaeological-cultures' },
+  'battles.tsv': { href: '/?panel=explore&ds=battles' },
+  'trade-goods.tsv': { href: '/?panel=explore&ds=trade-goods' },
+  'civilizations.tsv': { href: '/civilization-timeline' },
+  'cultural-lineages.tsv': { name: 'Lines of cultural descent', href: '/?panel=explore&ds=cultural-lineages' },
+};
+const NAMES: Record<string, string> = {
+  'urheimat-hypotheses.tsv': 'Proposed homelands',
+  'civilization-boundaries.tsv': 'Borders of civilizations',
+  'cuisine-items.tsv': 'Dishes',
+  'foodway-events.tsv': 'Events in the history of food',
+  'language-range-polygons.tsv': 'Areas where languages are spoken',
+  'narratives.tsv': 'Stories',
+};
+/** The service lists some files under two headings, and splits culture into four. */
+const HEADING: Record<string, string> = { Linguistics: 'Languages', Genetics: 'People and society', Social: 'People and society', Mythology: 'Religion and myth', Religion: 'Religion and myth', Culture: 'Arts', Food: 'Food', History: 'History' };
 
+const n = (count: number) => count.toLocaleString('en');
+
+/** What the atlas holds, how much of it, and how complete the record of languages is. */
 export default function DataOverview() {
-  const { data, isLoading, error } = useQuery<DataStats>({
-    queryKey: ["/api/data/stats"],
-    queryFn: async () => {
-      const res = await fetch("/api/data/stats");
-      if (!res.ok) throw new Error("Failed to fetch data stats");
-      return res.json();
-    },
-  });
-
-  if (isLoading) {
+  const { data, error, refetch } = useQuery<{ datasets: Dataset[] }>({ queryKey: ['/api/data/stats'] });
+  if (error) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      <div className="space-y-4 p-6" role="alert">
+        <p>The counts could not be loaded.</p>
+        <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
       </div>
     );
   }
+  if (!data) return <div className="m-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the counts" />;
 
-  if (error || !data) {
-    return (
-      <div className="h-full flex items-center justify-center text-red-600">
-        <AlertCircle className="h-5 w-5 mr-2" />
-        Failed to load data statistics
-      </div>
-    );
-  }
-
-  const { datasets } = data;
-  const categories = Array.from(new Set(datasets.map((d) => d.category)));
-  const totalRecords = datasets.reduce((sum, d) => sum + d.count, 0);
-  const populatedDatasets = datasets.filter((d) => d.count > 0).length;
-  const emptyDatasets = datasets.filter((d) => d.count === 0).length;
-
-  // Find the Languages entry for coverage stats
-  const languageEntry = datasets.find((d) => d.name === "Languages");
+  // The outlines of language areas are held in two files, the second drawn from the first
+  const sets = [...new Map(data.datasets.map((set) => [set.file, set])).values()].filter(({ file, count }) => count > 0 && file !== 'language-ranges.tsv');
+  const groups = [...Map.groupBy(sets, ({ category, file }) => (file === 'language-range-polygons.tsv' ? 'Languages' : HEADING[category] ?? category))];
+  const total = sets.reduce((sum, { count }) => sum + count, 0);
+  const languages = sets.find(({ file }) => file === 'languages.tsv');
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="max-w-6xl mx-auto p-6 space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Database className="h-6 w-6 text-primary" />
-            Data Overview
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            All datasets stored as TSV/CSV files in the data/source/lexicons/ directory
-          </p>
-        </div>
+    <div className="h-full overflow-y-auto bg-background">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="data-overview">
+        <h1 className="text-3xl sm:text-4xl">What the atlas holds</h1>
+        <p className="mt-2 max-w-[65ch] text-muted-foreground">
+          {n(total)} records in {sets.length} sets. The page of each record gives its source and how it may be used.
+        </p>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="p-4">
-            <div className="text-2xl font-bold text-primary">{datasets.length}</div>
-            <div className="text-sm text-muted-foreground">Datasets</div>
-          </Card>
-          <Card className="p-4">
-            <div className="text-2xl font-bold text-emerald-600">{totalRecords.toLocaleString()}</div>
-            <div className="text-sm text-muted-foreground">Total Records</div>
-          </Card>
-          <Card className="p-4">
-            <div className="text-2xl font-bold text-green-600">{populatedDatasets}</div>
-            <div className="text-sm text-muted-foreground">Populated</div>
-          </Card>
-          <Card className="p-4">
-            <div className="text-2xl font-bold text-amber-600">{emptyDatasets}</div>
-            <div className="text-sm text-muted-foreground">Empty</div>
-          </Card>
-        </div>
-
-        {/* Language Coverage */}
-        {languageEntry?.coverage && (
-          <Card className="p-4">
-            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Language Data Coverage ({languageEntry.count} total languages)
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <CoverageBar
-                label="Coordinates (lat/lng)"
-                filled={languageEntry.coverage.coordinates}
-                total={languageEntry.count}
-              />
-              <CoverageBar
-                label="Temporal Data (origin/end)"
-                filled={languageEntry.coverage.temporal}
-                total={languageEntry.count}
-              />
-              <CoverageBar
-                label="Writing System"
-                filled={languageEntry.coverage.writingSystem}
-                total={languageEntry.count}
-              />
-            </div>
-          </Card>
+        {languages?.coverage && (
+          <section className="mt-8 rounded-lg border bg-card p-5">
+            <h2 className="text-xl">How much is known of {n(languages.count)} languages</h2>
+            <dl className="mt-4 grid gap-6 sm:grid-cols-3">
+              {([['Have a place on the map', languages.coverage.coordinates], ['Have dates', languages.coverage.temporal], ['Have a writing system on record', languages.coverage.writingSystem]] as const).map(([label, count]) => (
+                <div key={label}>
+                  <dd className="font-serif text-3xl tabular-nums">{n(count)}</dd>
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <div className="mt-2 h-2 rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${(count / languages.count) * 100}%` }} /></div>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-sm text-muted-foreground">A view that needs dates, such as the timeline, shows only the languages that have them.</p>
+          </section>
         )}
 
-        {/* Dataset Tables by Category */}
-        {categories.map((category) => {
-          const items = datasets.filter((d) => d.category === category);
-          const catTotal = items.reduce((s, d) => s + d.count, 0);
-          return (
-            <Card key={category} className="overflow-hidden">
-              <div className="px-4 py-3 bg-surface-variant border-b flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-foreground">{category}</h2>
-                <span className="text-xs text-muted-foreground">{catTotal.toLocaleString()} records</span>
-              </div>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="px-4 py-2 font-medium">Dataset</th>
-                    <th className="px-4 py-2 font-medium text-right">Records</th>
-                    <th className="px-4 py-2 font-medium hidden md:table-cell">File</th>
-                    <th className="px-4 py-2 font-medium text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((item) => (
-                    <tr key={item.name} className="border-b last:border-0 hover:bg-accent">
-                      <td className="px-4 py-2.5 font-medium text-foreground">
-                        {item.name}
-                        {item.unit && (
-                          <span className="text-xs text-muted-foreground ml-1">({item.unit})</span>
-                        )}
-                        {item.note && (
-                          <span className="text-xs text-muted-foreground ml-1 italic">({item.note})</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">
-                        {item.count.toLocaleString()}
-                      </td>
-                      <td className="px-4 py-2.5 hidden md:table-cell">
-                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-muted-foreground flex items-center gap-1 w-fit">
-                          <FileSpreadsheet className="h-3 w-3" />
-                          {item.file}
-                        </code>
-                      </td>
-                      <td className="px-4 py-2.5 text-center">
-                        {item.count > 0 ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-500 inline-block" />
-                        ) : (
-                          <AlertCircle className="h-4 w-4 text-amber-400 inline-block" />
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function CoverageBar({ label, filled, total }: { label: string; filled: number; total: number }) {
-  const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
-  const color = pct >= 75 ? "bg-green-500" : pct >= 25 ? "bg-amber-500" : "bg-red-400";
-
-  return (
-    <div>
-      <div className="flex justify-between text-xs text-muted-foreground mb-1">
-        <span>{label}</span>
-        <span className="tabular-nums">{filled}/{total} ({pct}%)</span>
-      </div>
-      <div className="h-2 bg-muted rounded-full overflow-hidden">
-        <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${pct}%` }} />
+        <div className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {groups.map(([heading, these]) => (
+            <section key={heading}>
+              <h2 className="border-b pb-2 text-xl">{heading}</h2>
+              <ul>
+                {these.sort((x, y) => y.count - x.count).map(({ file, name, count }) => {
+                  const label = SETS[file]?.name ?? NAMES[file] ?? name.charAt(0) + name.slice(1).toLowerCase();
+                  return (
+                    <li key={file} className="flex min-h-11 items-center justify-between gap-4 border-b">
+                      {SETS[file] ? <Link href={SETS[file].href} className="py-2.5 text-primary underline-offset-4 hover:underline">{label}</Link> : <span>{label}</span>}
+                      <span className="tabular-nums text-muted-foreground">{n(count)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );

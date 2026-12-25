@@ -15,10 +15,15 @@ costs what it costs over there. `surrogatepass` is what lets Python hold one.
 from __future__ import annotations
 
 
-def code_units(text: str) -> list[str]:
-    """``[...text]`` as the *indexer* sees it — one entry per UTF-16 code unit."""
-    if text.isascii():
-        return list(text)
+def _whole(text: str) -> bool:
+    """Whether every character is one code unit, as all but the astral ones are."""
+    return text.isascii() or max(text) <= "\uffff"
+
+
+def code_units(text: str) -> str | list[str]:
+    """``text`` as the *indexer* sees it — one entry per UTF-16 code unit."""
+    if _whole(text):
+        return text
     raw = text.encode("utf-16-le", "surrogatepass")
     return [
         raw[index : index + 2].decode("utf-16-le", "surrogatepass")
@@ -28,6 +33,6 @@ def code_units(text: str) -> list[str]:
 
 def length(text: str) -> int:
     """``text.length``."""
-    if text.isascii():
+    if _whole(text):
         return len(text)
     return len(text.encode("utf-16-le", "surrogatepass")) // 2

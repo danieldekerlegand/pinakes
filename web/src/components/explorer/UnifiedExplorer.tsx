@@ -318,9 +318,9 @@ export default function UnifiedExplorer({
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-xl">
+                  <h2 className="text-xl">
                     {selected.descriptor.title}
-                  </h3>
+                  </h2>
                   {selected.descriptor.subtitle && (
                     <div className="text-sm text-muted-foreground mt-0.5">
                       {selected.descriptor.subtitle}
@@ -372,6 +372,7 @@ export default function UnifiedExplorer({
       selectedVisualizationId={activeVizId}
       onSelect={handlePickerSelect}
     >
+      <h1 className="sr-only">{adapter.name}</h1>
       {shown}
     </DatasetVisualizationPicker>
   );

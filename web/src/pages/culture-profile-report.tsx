@@ -107,7 +107,7 @@ export default function CultureProfileReportPage() {
 
   useEffect(() => {
     if (profile) {
-      document.title = `${profile.name} \u2014 Culture Profile Report`;
+      document.title = `${profile.name} \u2014 Pinakes`;
     }
   }, [profile]);
 
@@ -129,7 +129,7 @@ export default function CultureProfileReportPage() {
 
   if (isError || !profile) {
     return (
-      <div className="p-8 text-center text-red-600" data-testid="report-error">
+      <div className="p-8 text-center text-destructive" data-testid="report-error">
         Unable to load this culture profile report.
       </div>
     );
@@ -139,7 +139,7 @@ export default function CultureProfileReportPage() {
     <>
       <style>{REPORT_CSS}</style>
       {namesFailed && (
-        <p role="alert" className="p-4 text-center text-red-600">
+        <p role="alert" className="p-4 text-center text-destructive">
           Some of what this culture lists could not be loaded. Reload the page to see every name.
         </p>
       )}

@@ -1,314 +1,152 @@
-/**
- * DNA-to-culture ancestry mapper (US-001).
- *
- * Upload a 23andMe / AncestryDNA raw-data export and see the languages, cultures, and
- * cuisines your deep paternal (Y-DNA) ancestry is associated with. **All DNA parsing +
- * haplogroup inference happens in your browser** (`@/lib/dna`); only the resulting,
- * non-identifying haplogroup ids are sent to the server for enrichment — the raw
- * genotype file is never uploaded or stored. Results always carry clear caveats.
- */
-import { useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, Dna, Loader2, ShieldCheck, Upload } from "lucide-react";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Upload } from 'lucide-react';
+import { Link } from 'wouter';
+import { LanguagePicker } from '@/components/shared/LanguagePicker';
+import { Button } from '@/components/ui/button';
+import { inferHaplogroups, parseDnaFile, type InferredHaplogroup } from '@/lib/dna';
+import { languageName } from '@/lib/language-name';
+import { recordPath } from '@/lib/record';
 
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { parseDnaFile, inferHaplogroups, type InferredHaplogroup } from "@/lib/dna";
-
-interface LanguageResult {
-  familyId: string;
-  familyName: string;
-  region: string | null;
-  confidence: number;
-  sampleLanguages: string[];
-  viaHaplogroups: string[];
-}
-interface CultureResult {
-  civilizationId: string;
-  name: string;
-  confidence: number;
-  viaHaplogroups: string[];
-}
-interface CuisineResult {
-  cuisineId: string;
-  name: string;
-  region: string;
-  confidence: number;
-}
-interface AncestryMappingResult {
-  matchedHaplogroups: { id: string; name: string; geographicOrigin: string; timeOrigin: number | null }[];
-  unmatchedHaplogroupIds: string[];
-  spoke: LanguageResult[];
-  livedAmong: CultureResult[];
-  ate: CuisineResult[];
+type Line = { id: string; name: string; geographicOrigin: string | null; timeOrigin: number | null };
+type Answer = {
+  matchedHaplogroups: Line[];
+  spoke: { familyId: string; familyName: string; sampleLanguages: string[] }[];
+  livedAmong: { civilizationId: string; name: string }[];
+  ate: { cuisineId: string; name: string; region: string }[];
   divergences: { haplogroupName: string; languageFamilyName: string; annotation: string }[];
   caveats: string[];
-  summary: string;
+};
+type Reading = { file: string; snps: number; found: InferredHaplogroup | null; problem?: string };
+
+const FORMATS: Record<string, string> = { '23andme': '23andMe', ancestrydna: 'AncestryDNA' };
+/** Said of a file that nothing can be told from, whoever it is of. */
+const NO_Y = 'No Y-chromosome data was found in this file. Only that line can be followed here, and many people have no Y chromosome.';
+
+const yearsAgo = (year: number) => {
+  const ago = new Date().getFullYear() - year;
+  return `about ${(ago >= 10_000 ? Math.round(ago / 1000) * 1000 : Math.round(ago / 100) * 100).toLocaleString('en')} years ago`;
+};
+
+/** Read here in the browser: the file is never sent, and only the name of the line found in it is looked up. */
+async function read(file: File): Promise<Reading> {
+  const parsed = parseDnaFile(await file.text());
+  const { hasYData, yHaplogroup } = inferHaplogroups(parsed);
+  const problem = !hasYData ? NO_Y : !yHaplogroup ? 'The Y-chromosome markers in this file are not ones that the atlas knows.' : undefined;
+  return { file: `${file.name}${FORMATS[parsed.format] ? `, from ${FORMATS[parsed.format]}` : ''}`, snps: parsed.counts.total, found: yHaplogroup, problem };
 }
 
-function pct(c: number): string {
-  return `${Math.round(c * 100)}%`;
-}
-
-function confidenceTone(c: number): string {
-  if (c >= 0.7) return "bg-emerald-500/15 text-emerald-700";
-  if (c >= 0.45) return "bg-amber-500/15 text-amber-700";
-  return "bg-muted text-muted-foreground";
-}
-
+/** One father-to-son line and what it is found with, for any line on record or for the one in a reader's own file. */
 export default function AncestryPage() {
-  const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [inferred, setInferred] = useState<InferredHaplogroup | null>(null);
-  const [fileMeta, setFileMeta] = useState<{ name: string; format: string; snps: number } | null>(null);
-  const [result, setResult] = useState<AncestryMappingResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [noYData, setNoYData] = useState(false);
+  const [chosen, setChosen] = useState('r1b');
+  const [reading, setReading] = useState<Reading | null>(null);
+  const { data: lines } = useQuery<{ haplogroups: Line[] }>({ queryKey: ['/api/haplogroups'] });
+  const { data, error, refetch } = useQuery<Answer>({
+    queryKey: ['/api/ancestry/map', chosen],
+    queryFn: async () => {
+      const response = await fetch('/api/ancestry/map', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ haplogroupIds: [chosen] }) });
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    },
+  });
 
-  async function handleFile(file: File) {
-    setLoading(true);
-    setResult(null);
-    setInferred(null);
-    setNoYData(false);
+  const take = async (file: File | undefined) => {
+    if (!file) return;
     try {
-      const text = await file.text();
-      // ---- Everything below happens in-browser; nothing is uploaded. ----
-      const parsed = parseDnaFile(text);
-      const inference = inferHaplogroups(parsed);
-      setFileMeta({ name: file.name, format: parsed.format, snps: parsed.counts.total });
-
-      if (!inference.hasYData) {
-        setNoYData(true);
-        toast({
-          title: "No Y-chromosome data found",
-          description:
-            "This reference dataset covers paternal (Y-DNA) haplogroups; your file has no Y-chromosome calls (this is expected for many profiles).",
-        });
-        return;
-      }
-      if (!inference.yHaplogroup) {
-        toast({
-          title: "Could not assign a haplogroup",
-          description: "Your Y-chromosome markers did not match any known defining SNPs in our simplified model.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      setInferred(inference.yHaplogroup);
-      // Only the haplogroup id (public, non-identifying) is sent to the server.
-      const res = await apiRequest("POST", "/api/ancestry/map", {
-        haplogroupIds: [inference.yHaplogroup.haplogroupId],
-      });
-      setResult((await res.json()) as AncestryMappingResult);
-    } catch (error) {
-      toast({
-        title: "Could not read this file",
-        description: error instanceof Error ? error.message : "Unexpected error parsing the DNA export.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
+      const now = await read(file);
+      setReading(now);
+      if (now.found) setChosen(now.found.haplogroupId);
+    } catch {
+      setReading({ file: file.name, snps: 0, found: null, problem: 'This file could not be read. It should be the raw data that 23andMe or AncestryDNA lets you download, unzipped.' });
     }
-  }
+  };
+  const line = data?.matchedHaplogroups[0];
+  const own = reading?.found?.haplogroupId === chosen ? reading.found : null;
+  const nothing = data && data.spoke.length + data.livedAmong.length + data.ate.length === 0;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="ancestry-page">
-      <header className="space-y-2">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Dna className="h-6 w-6 text-primary" /> DNA-to-Culture Ancestry Mapper
-        </h1>
-        <p className="text-muted-foreground">
-          Upload your 23andMe or AncestryDNA raw-data file to explore the languages, cultures, and cuisines
-          your deep paternal ancestry is associated with.
-        </p>
-      </header>
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6" data-testid="ancestry-page">
+      <h1 className="text-3xl sm:text-4xl">One line of fathers</h1>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">
+        The Y chromosome passes from father to son almost unchanged, so men who share a mark on it share an ancestor. Follow a line to the peoples it is found among.
+      </p>
 
-      <Card className="border-emerald-500/40 bg-emerald-500/5">
-        <CardContent className="flex items-start gap-3 py-4 text-sm">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-          <p>
-            <strong>Your data stays private.</strong> Your raw DNA file is parsed entirely in your browser.
-            Only a non-identifying haplogroup label (for example <code>R1b</code>) is sent to the server —
-            your genetic file is never uploaded or stored.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="mb-1.5 text-sm font-medium">Choose a line</p>
+          <LanguagePicker label="Line" what="line" languages={lines?.haplogroups ?? []} fallback={line?.name ?? 'R1b'} value={chosen} onChange={setChosen} />
+        </div>
+        <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void take(e.dataTransfer.files[0]); }} data-testid="ancestry-dropzone">
+          <p className="mb-1.5 text-sm font-medium">Or find your own</p>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-dashed border-input px-3 focus-within:ring-2 focus-within:ring-ring hover:bg-accent">
+            <Upload className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            Your file from 23andMe or AncestryDNA
+            <input type="file" accept=".txt,.csv,.tsv,text/plain" className="sr-only" data-testid="ancestry-file-input" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+          <p className="mt-1.5 text-sm text-muted-foreground">It is read in your browser and never uploaded. Only the name of the line, such as R1b, is looked up.</p>
+        </div>
+      </div>
 
-      <Card>
-        <CardContent className="py-6">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".txt,.csv,.tsv,text/plain"
-            className="hidden"
-            data-testid="ancestry-file-input"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void handleFile(file);
-            }}
-          />
-          <div
-            className="flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed border-muted-foreground/30 p-8 text-center hover:border-primary/50"
-            onClick={() => fileInputRef.current?.click()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const file = e.dataTransfer.files?.[0];
-              if (file) void handleFile(file);
-            }}
-            onDragOver={(e) => e.preventDefault()}
-            data-testid="ancestry-dropzone"
-          >
-            {loading ? (
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            ) : (
-              <Upload className="h-8 w-8 text-muted-foreground" />
-            )}
-            <div>
-              <p className="font-medium">Drop your raw-DNA file here, or click to browse</p>
-              <p className="text-sm text-muted-foreground">Supports 23andMe and AncestryDNA exports (.txt)</p>
-            </div>
-          </div>
-          {fileMeta && (
-            <p className="mt-3 text-sm text-muted-foreground" data-testid="ancestry-file-meta">
-              Parsed <strong>{fileMeta.name}</strong> — detected format{" "}
-              <Badge variant="secondary">{fileMeta.format}</Badge> · {fileMeta.snps.toLocaleString()} SNPs read
-              in-browser.
-            </p>
+      {reading && (
+        <div className="mt-6 rounded-lg border bg-card p-4" role="status" data-testid="ancestry-reading">
+          <p className="text-sm text-muted-foreground" data-testid="ancestry-file-meta">{reading.file}: {reading.snps.toLocaleString('en')} markers read</p>
+          {reading.problem ? <p className="mt-1">{reading.problem}</p> : (
+            <p className="mt-1">Your line is <strong>{reading.found!.label}</strong>. {Math.round(reading.found!.confidence * 100)}% of the marks that lead to it are in your file: {reading.found!.derivedMarkers.join(', ')}.</p>
           )}
-        </CardContent>
-      </Card>
-
-      {noYData && (
-        <Card className="border-amber-500/40">
-          <CardContent className="flex items-start gap-3 py-4 text-sm">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-            <p>
-              No Y-chromosome data was found in this file. This reference dataset currently maps
-              <strong> paternal (Y-DNA) </strong> haplogroups only, so no ancestry could be inferred. This is
-              expected for many profiles (for example, if the profile has no Y chromosome).
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      {inferred && (
-        <Card data-testid="ancestry-haplogroup">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              Inferred Y-DNA haplogroup: <span className="text-primary">{inferred.label}</span>
-              <Badge className={confidenceTone(inferred.confidence)}>{pct(inferred.confidence)} confidence</Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {inferred.derivedMarkers.length > 0 ? (
-              <p>Supported by derived markers: {inferred.derivedMarkers.join(", ")}.</p>
-            ) : (
-              <p>Assigned from a single defining marker — treat this as a low-confidence estimate.</p>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {result && (
-        <div className="space-y-4" data-testid="ancestry-results">
-          <p className="text-lg font-medium">Your ancestors likely…</p>
-
-          <ResultSection title="…spoke" empty="No language families associated.">
-            {result.spoke.map((s) => (
-              <div key={s.familyId} className="flex items-start justify-between gap-3 rounded-md border p-3">
-                <div>
-                  <p className="font-medium">{s.familyName}</p>
-                  {s.region && <p className="text-xs text-muted-foreground">{s.region}</p>}
-                  {s.sampleLanguages.length > 0 && (
-                    <p className="text-xs text-muted-foreground">e.g. {s.sampleLanguages.join(", ")}</p>
-                  )}
-                </div>
-                <Badge className={confidenceTone(s.confidence)}>{pct(s.confidence)}</Badge>
-              </div>
-            ))}
-          </ResultSection>
-
-          <ResultSection title="…lived among" empty="No historical cultures associated.">
-            {result.livedAmong.map((c) => (
-              <div key={c.civilizationId} className="flex items-center justify-between gap-3 rounded-md border p-3">
-                <p className="font-medium">{c.name}</p>
-                <Badge className={confidenceTone(c.confidence)}>{pct(c.confidence)}</Badge>
-              </div>
-            ))}
-          </ResultSection>
-
-          <ResultSection title="…ate" empty="No cuisines associated.">
-            {result.ate.map((c) => (
-              <div key={c.cuisineId} className="flex items-center justify-between gap-3 rounded-md border p-3">
-                <div>
-                  <p className="font-medium">{c.name}</p>
-                  <p className="text-xs text-muted-foreground">{c.region}</p>
-                </div>
-                <Badge className={confidenceTone(c.confidence)}>{pct(c.confidence)}</Badge>
-              </div>
-            ))}
-          </ResultSection>
-
-          {result.divergences.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Genetics ≠ language: notable divergences</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm text-muted-foreground">
-                {result.divergences.map((d, i) => (
-                  <p key={i}>
-                    <strong>
-                      {d.haplogroupName} / {d.languageFamilyName}:
-                    </strong>{" "}
-                    {d.annotation}
-                  </p>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          <Card className="border-muted-foreground/30 bg-muted/30">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <AlertTriangle className="h-4 w-4" /> Important caveats
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground" data-testid="ancestry-caveats">
-                {result.caveats.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
         </div>
       )}
-    </div>
-  );
-}
 
-function ResultSection({
-  title,
-  empty,
-  children,
-}: {
-  title: string;
-  empty: string;
-  children: ReactNode;
-}) {
-  const items = Array.isArray(children) ? children : [children];
-  const hasItems = items.some(Boolean) && (!Array.isArray(children) || children.length > 0);
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {hasItems ? children : <p className="text-sm text-muted-foreground">{empty}</p>}
-      </CardContent>
-    </Card>
+      {error ? (
+        <div className="mt-8 space-y-4" role="alert">
+          <p>This line could not be loaded.</p>
+          <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
+        </div>
+      ) : !data ? (
+        <div className="mt-8 h-72 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the line" />
+      ) : (
+        <section className="mt-10" data-testid="ancestry-results">
+          <h2 className="text-3xl">{line?.name ?? chosen}{own && <span className="ml-3 align-middle font-sans text-sm font-normal text-highlight">your line</span>}</h2>
+          {line && <p className="mt-1 text-lg">{[line.geographicOrigin && `Arose in ${line.geographicOrigin}`, line.timeOrigin !== null && yearsAgo(line.timeOrigin)].filter(Boolean).join(', ')}</p>}
+          {nothing && <p className="mt-6 text-muted-foreground">No people, language or cuisine is tied to this line in the atlas.</p>}
+          <div className="mt-6 grid gap-8 sm:grid-cols-2">
+            {data.spoke.length > 0 && (
+              <div>
+                <h3 className="border-b pb-2 text-xl">Languages it is found with</h3>
+                <ul>
+                  {data.spoke.map(({ familyId, familyName, sampleLanguages }) => (
+                    <li key={familyId} className="border-b py-3">
+                      <Link href={recordPath('language-family', familyId)} className="font-medium text-primary underline-offset-4 hover:underline">{familyName}</Link>
+                      {sampleLanguages.length > 0 && <span className="block text-sm text-muted-foreground">Such as {[...new Set(sampleLanguages.map((name) => languageName(name, name)))].join(', ')}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {data.livedAmong.length > 0 && (
+              <div>
+                <h3 className="border-b pb-2 text-xl">Peoples and states</h3>
+                <ul>{data.livedAmong.map(({ civilizationId, name }) => <li key={civilizationId} className="border-b py-3"><Link href={recordPath('civilization', civilizationId)} className="font-medium text-primary underline-offset-4 hover:underline">{name}</Link></li>)}</ul>
+              </div>
+            )}
+            {data.ate.length > 0 && (
+              <div>
+                <h3 className="border-b pb-2 text-xl">What they cook</h3>
+                <ul>{data.ate.map(({ cuisineId, name, region }) => <li key={cuisineId} className="border-b py-3"><Link href={recordPath('cuisine', cuisineId)} className="font-medium text-primary underline-offset-4 hover:underline">{name}</Link><span className="block text-sm text-muted-foreground">{region}</span></li>)}</ul>
+              </div>
+            )}
+            {data.divergences.length > 0 && (
+              <div>
+                <h3 className="border-b pb-2 text-xl">Where genes and speech part</h3>
+                <ul>{data.divergences.map(({ annotation, languageFamilyName }) => <li key={annotation} className="border-b py-3"><span className="font-medium">{languageFamilyName}</span><span className="block text-sm text-muted-foreground">{annotation}</span></li>)}</ul>
+              </div>
+            )}
+          </div>
+          <details className="mt-8 rounded-lg border bg-card p-4">
+            <summary className="cursor-pointer font-medium">What this can and cannot tell you</summary>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground" data-testid="ancestry-caveats">{data.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
+          </details>
+        </section>
+      )}
+    </main>
   );
 }

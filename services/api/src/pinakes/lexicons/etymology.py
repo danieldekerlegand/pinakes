@@ -51,8 +51,8 @@ _KEEP = re.compile(
 _SPLIT = re.compile("[" + _JS_SPACE + "]+")
 _TRIM_MARKS = re.compile("^['-]+|['-]+$")
 
-#: Relations that mean "the source is derived FROM the target", in the order the
-#: trace prefers them.
+#: Relations that mean "the target comes FROM the source" (``modor`` ang →
+#: ``mother`` eng), in the order the trace prefers them.
 ANCESTOR_RELATIONS: tuple[str, ...] = ("derived_from", "etymology", "borrowed_from")
 
 
@@ -92,22 +92,22 @@ def _trace_to_origin(
         relation
         for relation in relations
         if relation.get("relationType") in ANCESTOR_RELATIONS
-        and str(relation.get("sourceWord", "")).lower() == normalised
-        and str(relation.get("sourceLanguage", "")).lower() == language.lower()
+        and str(relation.get("targetWord", "")).lower() == normalised
+        and str(relation.get("targetLanguage", "")).lower() == language.lower()
     ]
 
     if not ancestors:
-        exists_as_target = any(
-            relation.get("relationType") in ANCESTOR_RELATIONS
-            and str(relation.get("targetWord", "")).lower() == normalised
-            and str(relation.get("targetLanguage", "")).lower() == language.lower()
-            for relation in relations
-        )
         exists_as_source = any(
-            str(relation.get("sourceWord", "")).lower() == normalised
+            relation.get("relationType") in ANCESTOR_RELATIONS
+            and str(relation.get("sourceWord", "")).lower() == normalised
+            and str(relation.get("sourceLanguage", "")).lower() == language.lower()
             for relation in relations
         )
-        if exists_as_target or exists_as_source:
+        exists_as_target = any(
+            str(relation.get("targetWord", "")).lower() == normalised
+            for relation in relations
+        )
+        if exists_as_source or exists_as_target:
             return _Trace(language, [{"word": word, "language": language}])
         return _Trace(None, [])
 
@@ -115,15 +115,15 @@ def _trace_to_origin(
         ancestors, key=lambda row: ANCESTOR_RELATIONS.index(row["relationType"])
     )[0]
     result = _trace_to_origin(
-        str(ancestor.get("targetWord")),
-        str(ancestor.get("targetLanguage")),
+        str(ancestor.get("sourceWord")),
+        str(ancestor.get("sourceLanguage")),
         relations,
         visited,
     )
     chain = [{"word": word, "language": language}, *result.chain]
     origin = result.origin
     if origin is None:
-        origin = str(ancestor.get("targetLanguage"))
+        origin = str(ancestor.get("sourceLanguage"))
     return _Trace(origin, chain)
 
 

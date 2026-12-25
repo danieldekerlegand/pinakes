@@ -40,7 +40,7 @@ export default function TextAnalyzer({ embedded, onNavigateToEtymology }: TextAn
   return (
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
       <div className={`mx-auto px-4 py-8 ${other === null ? "max-w-3xl" : "max-w-6xl"}`}>
-        {embedded ? <h2 className="text-3xl">Where a text’s words come from</h2> : <h1 className="text-3xl sm:text-4xl">Where a text’s words come from</h1>}
+        <h1 className="text-3xl sm:text-4xl">Where a text’s words come from</h1>
         <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-sm">
           <label className="flex items-center gap-2">Written in
             <select value={language} onChange={(event) => setLanguage(event.target.value)} className="h-9 rounded-md border bg-card px-2">

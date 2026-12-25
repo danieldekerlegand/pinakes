@@ -75,7 +75,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
   return (
     <div className="h-full overflow-y-auto bg-background" tabIndex={0} role="region" aria-label="Writing systems">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6">
-        <h2 className="text-3xl">Writing systems</h2>
+        <h1 className="text-3xl">Writing systems</h1>
         <p className="mt-2 max-w-prose text-muted-foreground">Which script came from which. Most of the world’s alphabets go back to Egyptian hieroglyphs.</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="relative w-full sm:w-64">
@@ -98,7 +98,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
             {!chartEmpty && <div className="mt-6"><DescentChart nodes={nodes} ties={ties} lit={lit} onChoose={(id) => navigate(recordPath("writing-system", id))} label="Scripts and what they came from" /></div>}
             {loose.length > 0 && (
               <section className="mt-8">
-                <h3 className="text-xl">No parent on record</h3>
+                <h2 className="text-xl">No parent on record</h2>
                 <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {loose.map((system) => (
                     <li key={system.id}>

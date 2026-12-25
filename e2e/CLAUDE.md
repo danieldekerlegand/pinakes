@@ -32,6 +32,7 @@ real corpus content rather than "the route mounted":
 | `map-layers.spec.ts` | `/?view=map` — every layer it offers, and a panel for every feature type | each layer opens over the live corpus with no page error; each panel names a real record |
 | `map-data-notice.spec.ts` | `/?view=map` when a layer fails or is empty | the notice names the layer, nothing is drawn in its place, and Try again loads it |
 | `surfaces.spec.ts` | the timeline, network, panels and pages that no other spec opens | each page is compared with what its endpoint returned; `docs/explanation/browser-verification-coverage.md` says what is left out |
+| `every-route.spec.ts` | every public route, on a phone in dark and a desktop in light | one main heading, nothing to scroll sideways, and no serious or critical axe finding; add a route here when you add one to the app |
 | `home.spec.ts` | the address `/`: the atlas, its year and Play, the header's filters, and a search result's page | the year is read from its slider, the counts from the page |
 | `theme.spec.ts` | light and dark on eight routes, and the family tree staying put | the ground's own brightness, read from the page |
 | `route-elevation.spec.ts` | a migration route's popup | land and sea shares from the real coastline; the profile, or why there is none |

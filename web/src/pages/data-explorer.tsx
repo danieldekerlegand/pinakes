@@ -228,7 +228,7 @@ export default function DataExplorer() {
                 value={categoryFilter ?? "all"}
                 onValueChange={(v) => setCategoryFilter(v === "all" ? null : v)}
               >
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger aria-label="Category" className="h-8 text-xs">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>

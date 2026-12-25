@@ -203,9 +203,9 @@ export default function Dashboard() {
                 <PanelLeftClose className="h-4 w-4" />
               )}
             </button>
-            <h1 className="text-lg" data-testid="text-app-title">
+            <p className="font-serif text-lg font-semibold" data-testid="text-app-title">
               {t("app.title")}
-            </h1>
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ export default function Dashboard() {
             value={topLevelAdapterId}
             onValueChange={(value) => setTopLevelAdapterId(value)}
           >
-            <SelectTrigger className="w-auto h-6 border border-border shadow-none hover:bg-accent text-foreground gap-1 px-2 text-xs">
+            <SelectTrigger aria-label="Data" className="w-auto h-6 border border-border shadow-none hover:bg-accent text-foreground gap-1 px-2 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -320,7 +320,7 @@ export default function Dashboard() {
             value={vizState.filters.region || "all-regions"}
             onValueChange={(value) => updateFilters({ region: value === "all-regions" ? "" : value })}
           >
-            <SelectTrigger className="w-auto h-6 border-0 shadow-none hover:bg-accent text-foreground gap-1 px-2 text-xs">
+            <SelectTrigger aria-label="Region" className="w-auto h-6 border-0 shadow-none hover:bg-accent text-foreground gap-1 px-2 text-xs">
               <SelectValue placeholder="All Regions" />
             </SelectTrigger>
             <SelectContent>
@@ -407,17 +407,17 @@ export default function Dashboard() {
             ) : activeSection === 'word-etymology' ? (
               <WordEtymology key={`${etymologyWord}-${etymologyLanguage}`} embedded initialWord={etymologyWord} initialLanguage={etymologyLanguage} />
             ) : activeSection === 'comparison' ? (
-              <WordComparisonPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><WordComparisonPanel /></div>
             ) : activeSection === 'distance' ? (
-              <LinguisticDistanceAnalyzer isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><LinguisticDistanceAnalyzer /></div>
             ) : activeSection === 'phonology' ? (
-              <PhonologyPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><PhonologyPanel /></div>
             ) : activeSection === 'grammar' ? (
-              <GrammarPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><GrammarPanel /></div>
             ) : activeSection === 'writing' ? (
               <WritingSystemsPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
             ) : activeSection === 'verbs' ? (
-              <VerbParadigmsPanel isOpen={true} onClose={() => setActiveSection(null)} embedded />
+              <div className="h-full overflow-y-auto bg-background"><VerbParadigmsPanel /></div>
             ) : activeSection === 'correlation' ? (
               <div className="h-full overflow-y-auto bg-background"><WhatGoesTogether /></div>
             ) : activeSection === 'mesopotamia' ? (

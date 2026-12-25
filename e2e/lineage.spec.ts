@@ -136,16 +136,13 @@ test.describe("DNA ancestry mapper", () => {
     });
 
     // Parsed in-browser: the format detection and the SNP count are local work.
-    await expect(page.getByTestId("ancestry-file-meta")).toContainText("23andme");
+    await expect(page.getByTestId("ancestry-file-meta")).toContainText("23andMe");
     await expect(page.getByTestId("ancestry-file-meta")).toContainText(
-      `${R1B_CALLS.length} SNPs read in-browser`,
+      `${R1B_CALLS.length} markers read`,
     );
 
-    // The inferred haplogroup — full lineage derived ⇒ 100% confidence.
-    const haplogroup = page.getByTestId("ancestry-haplogroup");
-    await expect(haplogroup).toContainText("Inferred Y-DNA haplogroup:");
-    await expect(haplogroup).toContainText("R1b");
-    await expect(haplogroup).toContainText("100% confidence");
+    // The inferred line, with every marker on the way to it
+    await expect(page.getByTestId("ancestry-reading")).toContainText("Your line is R1b. 100%");
 
     // …and the server enrichment, asserted against what the API really returned.
     const results = page.getByTestId("ancestry-results");
@@ -156,12 +153,13 @@ test.describe("DNA ancestry mapper", () => {
     const [firstFamily] = mapping.spoke;
     if (firstFamily.sampleLanguages.length > 0) {
       await expect(
-        results.getByText(`e.g. ${firstFamily.sampleLanguages.join(", ")}`),
+        results.getByText(`Such as ${[...new Set(firstFamily.sampleLanguages)].join(", ")}`),
       ).toBeVisible();
     }
 
     // Speculative results always ship their caveats.
     const caveats = page.getByTestId("ancestry-caveats");
+    await page.getByText("What this can and cannot tell you").click();
     await expect(caveats.locator("li")).toHaveCount(mapping.caveats.length);
     await expect(caveats).toContainText("never uploaded or stored");
   });
@@ -177,6 +175,13 @@ test.describe("DNA ancestry mapper", () => {
       ),
     });
     await expect(page.getByText("No Y-chromosome data was found in this file")).toBeVisible();
-    await expect(page.getByTestId("ancestry-results")).toHaveCount(0);
+  });
+
+  test("any line on record can be followed without a file", async ({ page }) => {
+    await page.goto("/ancestry");
+    await page.getByRole("button", { name: "Line" }).click();
+    await page.getByPlaceholder("Find a line").fill("J1");
+    await page.getByRole("option", { name: "J1", exact: true }).click();
+    await expect(page.getByTestId("ancestry-results").getByRole("heading", { level: 2 })).toHaveText("J1");
   });
 });

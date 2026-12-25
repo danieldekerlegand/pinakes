@@ -1,150 +1,126 @@
-import React, { useState, useCallback, useMemo } from 'react';
-import { useVisualization } from '../../contexts/VisualizationContext';
-import { VisualizationTooltip } from './shared/VisualizationTooltip';
-import { TreeVisualization } from './shared/TreeVisualization';
-import type { TreeVisualizationConfig } from './shared/TreeVisualization';
-import type { TreeNode, TooltipData } from '../../lib/visualization/types';
-import { getLevelBorderColor } from '../../lib/visualization/d3-helpers';
-import { VIS_TEXT_COLORS } from '../../lib/visualization/color-theme';
+import { useMemo, useState } from 'react';
+import { ChevronRight, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { useVisualization } from '@/contexts/VisualizationContext';
+import { type Branch, CLEARER, find, NOT_FAMILIES, outline } from '@/lib/visualization/family-outline';
+import type { TreeNode } from '@/lib/visualization/types';
 
 interface LanguageTreeViewProps {
   treeData: TreeNode[];
   onNodeClick?: (id: string, type: 'family' | 'language') => void;
 }
 
+const FEW = 40;
+const FOUND = 60;
+const n = (count: number) => count.toLocaleString('en');
+
+/** The families of languages, largest first, each opening into its branches and its languages. */
 export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProps) {
-  const { isLanguageSelected, isHighlighted } = useVisualization();
+  const { isLanguageSelected } = useVisualization();
+  const { families, others, most } = useMemo(() => {
+    const all = treeData.map(outline).sort((a, b) => b.languages - a.languages);
+    const families = all.filter(({ node }) => !NOT_FAMILIES.has(node.name));
+    return { families, others: all.filter(({ node }) => NOT_FAMILIES.has(node.name)), most: Math.max(1, ...all.map(({ languages }) => languages)) };
+  }, [treeData]);
+  // Until a reader opens or shuts one, the largest is open, to show what opening does
+  const [touched, setTouched] = useState<Set<string> | null>(null);
+  const open = touched ?? new Set(families.slice(0, 1).map(({ node }) => node.id));
+  const [whole, setWhole] = useState<Set<string>>(new Set());
+  const [typed, setTyped] = useState('');
+  const text = typed.trim();
+  const found = useMemo(() => (text.length > 1 ? find([...families, ...others], text) : []), [families, others, text]);
 
-  const [tooltip, setTooltip] = useState<{
-    data: TooltipData | null;
-    x: number;
-    y: number;
-    visible: boolean;
-  }>({ data: null, x: 0, y: 0, visible: false });
+  const toggle = (id: string) => {
+    const next = new Set(open);
+    if (!next.delete(id)) next.add(id);
+    setTouched(next);
+  };
+  /** Shut the search, and open the tree down to a family. */
+  const reveal = (path: TreeNode[], id: string) => {
+    setTouched(new Set([...open, ...path.map((node) => node.id), id]));
+    setTyped('');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const row = document.getElementById(`family-${id}`);
+      row?.scrollIntoView({ block: 'center' });
+      row?.focus();
+    }));
+  };
 
-  const config = useMemo<TreeVisualizationConfig<TreeNode>>(
-    () => ({
-      getChildren: (d) => d.children,
-      getId: (d) => d.id,
-      skipRoot: true,
-      linkOffsetX: 150,
-      linkOffsetY: 50,
-      // Fixed per-row spacing prevents label overlap regardless of tree size.
-      // 22px is enough vertical for the 12-14px label font; 220px horizontal
-      // gives room for "Proto-Indo-European"-length names plus a pill icon.
-      nodeSize: [22, 220],
-      collapsible: true,
-      // Show all top-level families on first render; their children are
-      // hidden until the user clicks. Keeps the initial view scannable.
-      initialCollapsedDepth: 1,
-    }),
-    []
+  const languageButton = (node: TreeNode) => (
+    <button type="button" onClick={() => onNodeClick?.(node.id, 'language')} className={`min-h-9 rounded px-2 py-1 text-left underline-offset-4 hover:underline ${isLanguageSelected(node.id) ? 'bg-highlight/15 font-medium' : ''}`}>
+      {node.name}
+    </button>
   );
 
-  const renderNodes = useCallback(
-    (
-      nodeGroup: d3.Selection<SVGGElement, d3.HierarchyPointNode<TreeNode>, SVGGElement, unknown>,
-    ) => {
-      // Node circles
-      nodeGroup
-        .append('circle')
-        .attr('r', (d) => (d.data.type === 'family' ? 8 : 6))
-        .attr('fill', (d) => {
-          const selected = d.data.type === 'language' && isLanguageSelected(d.data.id);
-          const highlighted = isHighlighted(d.data.id);
-          if (selected || highlighted) return 'var(--highlight)';
-          return getLevelBorderColor(d.data.level);
-        })
-        .attr('stroke', (d) => {
-          const selected = d.data.type === 'language' && isLanguageSelected(d.data.id);
-          if (selected) return 'var(--foreground)';
-          return 'var(--card)';
-        })
-        .attr('stroke-width', (d) => {
-          const selected = d.data.type === 'language' && isLanguageSelected(d.data.id);
-          return selected ? 3 : 2;
-        });
-
-      // Node labels
-      nodeGroup
-        .append('text')
-        .attr('dy', '.31em')
-        .attr('x', 12)
-        // An open family keeps its name in place, over the lines to its members
-        .attr('paint-order', 'stroke')
-        .attr('stroke', 'var(--background)')
-        .attr('stroke-width', 5)
-        .attr('stroke-linejoin', 'round')
-        .text((d) => d.data.name)
-        .attr('font-size', (d) => (d.data.type === 'family' ? '14px' : '12px'))
-        .attr('font-weight', (d) => (d.data.type === 'family' ? 600 : 400))
-        .attr('fill', VIS_TEXT_COLORS.dark);
-
-      // The whole row takes the pointer, its marker and the gaps between its parts too
-      const widths = nodeGroup.nodes().map((el) => el.getBBox().width);
-      nodeGroup
-        .insert('rect', ':first-child')
-        .attr('x', -30)
-        .attr('y', -11)
-        .attr('width', (_, i) => widths[i] + 26)
-        .attr('height', 22)
-        .attr('fill', 'transparent');
-
-      // Interactions — TreeVisualization will override 'click' on internal
-      // nodes to toggle collapse. This handler stays effective for leaves
-      // (languages); on internal family nodes, the click toggles children.
-      nodeGroup
-        .on('click', function (event, d) {
-          event.stopPropagation();
-          if (onNodeClick) {
-            onNodeClick(d.data.id, d.data.type);
-          }
-        })
-        .on('mouseover', function (event, d) {
-          const tooltipData: TooltipData = {
-            id: d.data.id,
-            name: d.data.name,
-            type: d.data.type,
-            ...(d.data.type === 'language' &&
-              'familyId' in d.data && {
-                familyName: d.data.familyId,
-              }),
-          };
-
-          setTooltip({
-            data: tooltipData,
-            x: event.pageX,
-            y: event.pageY - 10,
-            visible: true,
-          });
-        })
-        .on('mousemove', function (event) {
-          setTooltip((prev) => ({
-            ...prev,
-            x: event.pageX,
-            y: event.pageY - 10,
-          }));
-        })
-        .on('mouseout', function () {
-          setTooltip((prev) => ({ ...prev, visible: false }));
-        });
-    },
-    [isLanguageSelected, isHighlighted, onNodeClick]
-  );
+  const row = ({ node, languages, branches, leaves }: Branch, top: boolean) => {
+    const shut = !open.has(node.id);
+    const shown = whole.has(node.id) ? leaves : leaves.slice(0, FEW);
+    return (
+      <li key={node.id}>
+        <button
+          type="button"
+          id={`family-${node.id}`}
+          aria-expanded={!shut}
+          onClick={() => toggle(node.id)}
+          className="grid min-h-11 w-full grid-cols-[1.25rem_1fr_3rem] items-center gap-x-2 rounded px-1 text-left hover:bg-accent sm:grid-cols-[1.25rem_18rem_1fr_3rem]"
+        >
+          <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform motion-reduce:transition-none ${shut ? '' : 'rotate-90'}`} aria-hidden="true" />
+          <span className={`min-w-0 break-words ${top ? 'font-serif text-lg' : ''}`}>{CLEARER[node.name] ?? node.name}</span>
+          <span className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2 max-sm:mb-2" aria-hidden="true">
+            <span className={`block h-2 min-w-[2px] rounded-r ${top ? 'bg-primary' : 'bg-primary/50'}`} style={{ width: `${(languages / most) * 100}%` }} />
+          </span>
+          <span className="text-right text-sm tabular-nums text-muted-foreground">{n(languages)}<span className="sr-only">{languages === 1 ? ' language' : ' languages'}</span></span>
+        </button>
+        {!shut && (
+          <div className="ml-3 border-l pb-2 pl-2 sm:pl-3">
+            {branches.length > 0 && <ul>{branches.map((branch) => row(branch, false))}</ul>}
+            {leaves.length > 0 && (
+              <ul className="flex flex-wrap items-center gap-x-1 py-1 pl-6">
+                {shown.map((leaf) => <li key={leaf.id}>{languageButton(leaf)}</li>)}
+                {leaves.length > shown.length && <li><button type="button" onClick={() => setWhole(new Set([...whole, node.id]))} className="min-h-9 rounded border px-3 text-sm hover:bg-accent">{n(leaves.length - shown.length)} more</button></li>}
+              </ul>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
-    <TreeVisualization<TreeNode>
-      data={treeData}
-      config={config}
-      renderNodes={renderNodes}
-      helpText="Click a family to expand • Scroll to zoom • Drag to pan"
-    >
-      <VisualizationTooltip
-        data={tooltip.data}
-        x={tooltip.x}
-        y={tooltip.y}
-        visible={tooltip.visible}
-      />
-    </TreeVisualization>
+    <div className="h-full overflow-y-auto bg-background" data-testid="family-tree">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <p className="max-w-[65ch] text-muted-foreground">Languages that grew out of one older language form a family. Each bar shows how many languages a family has; open one to see its branches.</p>
+        <div className="relative mt-4 max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Find a language or a family" aria-label="Find a language or a family" className="h-11 pl-9" />
+        </div>
+        {text.length > 1 ? (
+          <div className="mt-4" aria-live="polite">
+            <p className="text-sm text-muted-foreground">{found.length === 0 ? `Nothing here is called “${text}”.` : `${n(found.length)} found${found.length > FOUND ? `, the first ${FOUND} shown` : ''}`}</p>
+            <ul className="mt-2 border-t">
+              {found.slice(0, FOUND).map(({ node, path }) => (
+                <li key={`${node.type}-${node.id}`} className="border-b">
+                  <button type="button" onClick={() => (node.type === 'family' ? reveal(path, node.id) : onNodeClick?.(node.id, 'language'))} className="block w-full px-2 py-2.5 text-left hover:bg-accent">
+                    <span className="font-medium">{CLEARER[node.name] ?? node.name}</span>{node.type === 'family' && <span className="text-sm text-muted-foreground"> family</span>}
+                    {path.length > 0 && <span className="block text-sm text-muted-foreground">{path.map(({ name }) => CLEARER[name] ?? name).join(' › ')}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <>
+            <ul className="mt-4">{families.map((branch) => row(branch, true))}</ul>
+            {others.length > 0 && (
+              <section className="mt-10">
+                <h2 className="text-xl">Not families</h2>
+                <p className="mb-2 max-w-[65ch] text-sm text-muted-foreground">These languages are kept together for another reason than a shared ancestor.</p>
+                <ul>{others.map((branch) => row(branch, true))}</ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

@@ -6,9 +6,16 @@ import { useWorldOutline } from '@/hooks/use-world-outline';
 /** Leaflet's own tiles are at 200, so these coasts show only where no tile has arrived. */
 export const LAND_PANE = 'land';
 
-export function LandBackdrop() {
+/** `beyond` draws the world once more to the east, for a map centred near the 180° meridian. */
+export function LandBackdrop({ beyond = false }: { beyond?: boolean }) {
   const { data } = useWorldOutline();
-  const land = useMemo(() => data && flatLand(data), [data]);
+  const land = useMemo(() => {
+    if (!data) return data;
+    const once = flatLand(data);
+    if (!beyond) return once;
+    const again = once.features.map((shape) => ({ ...shape, geometry: { ...shape.geometry, coordinates: shape.geometry.coordinates.map((ring) => ring.map(([lng, lat]) => [lng + 360, lat])) } }));
+    return { ...once, features: [...once.features, ...again] };
+  }, [data, beyond]);
   return (
     <Pane name={LAND_PANE} style={{ zIndex: 150, pointerEvents: 'none' }}>
       {land && (

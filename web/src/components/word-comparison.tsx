@@ -1,452 +1,141 @@
-import { useState, useMemo, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card } from "@/components/ui/card";
-import VisualizationRecommendations from "@/components/VisualizationRecommendations";
-import IpaAudioButton from "@/components/IpaAudioButton";
-import FamilySoundSequence from "@/components/FamilySoundSequence";
-import {
-  Languages,
-  GitCompare,
-  Download,
-  RefreshCw,
-  Minus,
-  Search,
-  X
-} from "lucide-react";
-import type { Language, LanguageFamily, WordComparison } from "@contracts/types";
-import type { OrderableLanguage } from "@/lib/audio/family-sequence";
-import {
-  resolvePronunciationAsset,
-  type MediaManifestResponse,
-} from "@/lib/media-manifest";
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Download, Search } from 'lucide-react';
+import type { Language, LanguageFamily, WordComparison } from '@contracts/types';
+import FamilySoundSequence from '@/components/FamilySoundSequence';
+import IpaAudioButton from '@/components/IpaAudioButton';
+import { LanguageSet } from '@/components/shared/LanguageSet';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { languageName } from '@/lib/language-name';
+import { resolvePronunciationAsset, type MediaManifestResponse } from '@/lib/media-manifest';
+import { csvCell, formOf, likeness } from '@/lib/word-likeness';
 
-interface WordComparisonPanelProps {
-  isOpen: boolean;
-  onClose: () => void;
-  embedded?: boolean;
-}
+const MOST = 5;
+const STEP = 50;
+const ORDERS = { alike: 'Most alike first', unlike: 'Least alike first', name: 'A to Z' } as const;
 
-export default function WordComparisonPanel({ isOpen, onClose, embedded }: WordComparisonPanelProps) {
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sequenceConceptId, setSequenceConceptId] = useState<string>("");
+/** The same meanings said in a few languages, with the words that have stayed alike on top. */
+export default function WordComparisonPanel() {
+  const [chosen, setChosen] = useState(['eng', 'deu', 'nld', 'swe']);
+  const [typed, setTyped] = useState('');
+  const [order, setOrder] = useState<keyof typeof ORDERS>('alike');
+  const [shown, setShown] = useState(STEP);
 
-  // Only languages with a word list have anything to compare.
-  const { data: available } = useQuery<{ languages: Language[] }>({
-    queryKey: ['/api/linguistic-distance/available-languages'],
-  });
-  const languages = useMemo(() => available?.languages ?? [], [available]);
-
-  // Family tree drives the genealogical ordering of the "Sound of the family" player.
-  const { data: families = [] } = useQuery<LanguageFamily[]>({
-    queryKey: ['/api/language-families'],
-  });
-
-  // Real recordings are optional: a missing manifest or unmatched form leaves
-  // the existing Web Speech fallback unchanged.
-  const { data: mediaManifest } = useQuery<MediaManifestResponse>({
-    queryKey: ["/api/media-manifest"],
-    staleTime: 15 * 60 * 1000,
-  });
-
-  // Fetch word comparisons when languages are selected
-  const { data: comparisons, isLoading: isLoadingComparisons, refetch } = useQuery<WordComparison[]>({
-    queryKey: ['/api/word-comparisons', selectedLanguages],
-    enabled: selectedLanguages.length >= 2,
+  // Only languages with a word list have anything to compare
+  const { data: available, error: noLanguages } = useQuery<{ languages: Language[] }>({ queryKey: ['/api/linguistic-distance/available-languages'] });
+  const { data: families = [] } = useQuery<LanguageFamily[]>({ queryKey: ['/api/language-families'] });
+  const { data: media } = useQuery<MediaManifestResponse>({ queryKey: ['/api/media-manifest'], staleTime: 15 * 60 * 1000 });
+  const { data: words, error, isPending, refetch } = useQuery<WordComparison[]>({
+    queryKey: ['/api/word-comparisons', chosen],
     queryFn: async () => {
-      const params = new URLSearchParams();
-      selectedLanguages.forEach(id => params.append('languages', id));
-      const response = await fetch(`/api/word-comparisons?${params}`);
-      if (!response.ok) throw new Error('Failed to fetch comparisons');
+      const response = await fetch(`/api/word-comparisons?${new URLSearchParams(chosen.map((id) => ['languages', id]))}`);
+      if (!response.ok) throw new Error(String(response.status));
       return response.json();
-    }
+    },
+    placeholderData: (before) => before,
   });
 
-  // Filter languages based on search term
-  const filteredLanguages = useMemo(() => {
-    return languages.filter(lang =>
-      lang.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lang.nativeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lang.id.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [languages, searchTerm]);
+  const languages = available?.languages ?? [];
+  const choices = useMemo(() => languages.map(({ id, name }) => ({ id, name: languageName(id, name) })).sort((a, b) => a.name.localeCompare(b.name)), [available]);
+  const columns = chosen.map((id) => ({ id, name: choices.find((choice) => choice.id === id)?.name ?? languageName(id), record: languages.find((language) => language.id === id) }));
 
-  // Toggle language selection
-  const toggleLanguage = (languageId: string) => {
-    setSelectedLanguages(prev => {
-      const newSelection = prev.includes(languageId)
-        ? prev.filter(id => id !== languageId)
-        : [...prev, languageId];
-      return newSelection;
-    });
-  };
+  const sorted = useMemo(() => {
+    const scored = (words ?? []).map((word) => ({ word, score: likeness(word, chosen) }));
+    if (order === 'name') return scored.sort((a, b) => a.word.baseWord.localeCompare(b.word.baseWord));
+    // A word missing from one of them is last either way
+    return scored.sort((a, b) => Number(a.score < 0) - Number(b.score < 0) || (order === 'alike' ? b.score - a.score : a.score - b.score));
+  }, [words, chosen, order]);
+  const text = typed.trim().toLowerCase();
+  const found = text ? sorted.filter(({ word }) => word.baseWord.toLowerCase().includes(text) || chosen.some((id) => formOf(word, id)?.form?.toLowerCase().includes(text))) : sorted;
+  const first = found[0]?.word;
 
-  // Export comparison data as CSV
-  const exportToCSV = () => {
-    if (!comparisons) return;
-
-    const selectedLangs = languages.filter(lang => selectedLanguages.includes(lang.id));
-    const csvHeaders = [
-      'English',
-      ...selectedLangs.flatMap(lang => [lang.name, `${lang.name} IPA`])
-    ];
-    const csvRows = comparisons.map(comp => {
-      const row = [comp.baseWord];
-      selectedLangs.forEach(lang => {
-        const translation = comp.translations[lang.id];
-        if (translation && typeof translation === 'object') {
-          row.push(translation.form || '');
-          row.push(translation.ipa || '');
-        } else {
-          row.push(translation || '');
-          row.push('');
-        }
-      });
-      return row;
-    });
-
-    const csvContent = [csvHeaders, ...csvRows]
-      .map(row => row.map(cell => `"${cell}"`).join(','))
-      .join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `language-comparison-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
+  const download = () => {
+    const rows = [['Meaning', ...columns.flatMap(({ name }) => [name, `${name}, in IPA`])], ...found.map(({ word }) => [word.baseWord, ...chosen.flatMap((id) => { const form = formOf(word, id); return [form?.form ?? '', form?.ipa ?? '']; })])];
+    // The mark at the start tells a spreadsheet that the file is UTF-8
+    const url = URL.createObjectURL(new Blob([`\ufeff${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`], { type: 'text/csv' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: `words-${chosen.join('-')}.csv` });
+    link.click();
     URL.revokeObjectURL(url);
   };
 
-  const selectedLangNames = languages
-    .filter(lang => selectedLanguages.includes(lang.id))
-    .map(lang => lang.name)
-    .join(", ");
-
-  // ── "Sound of a language family" sequence player (US-004) ──────────────────
-  const selectedLangObjects = useMemo(
-    () => languages.filter(lang => selectedLanguages.includes(lang.id)),
-    [languages, selectedLanguages],
-  );
-  const orderableLanguages = useMemo<OrderableLanguage[]>(
-    () =>
-      selectedLangObjects.map(lang => ({
-        id: lang.id,
-        name: lang.name,
-        familyId: lang.familyId,
-        parentLanguageId: lang.parentLanguageId,
-        chronologicalOrder: lang.chronologicalOrder,
-      })),
-    [selectedLangObjects],
-  );
-  const conceptKey = (c: WordComparison) => c.conceptId ?? c.baseWord;
-  const activeComparison = useMemo(() => {
-    if (!comparisons || comparisons.length === 0) return undefined;
-    return (
-      comparisons.find(c => conceptKey(c) === sequenceConceptId) ?? comparisons[0]
-    );
-  }, [comparisons, sequenceConceptId]);
-  const sequenceContent = useCallback(
-    (lang: OrderableLanguage) => {
-      const translation = activeComparison?.translations[lang.id];
-      const language = languages.find(l => l.id === lang.id);
-      if (translation && typeof translation === "object") {
-        return {
-          form: translation.form ?? undefined,
-          ipa: translation.ipa ?? undefined,
-          lang: language?.iso639_1 ?? undefined,
-        };
-      }
-      return {
-        form: (translation as string | undefined) ?? undefined,
-        ipa: undefined,
-        lang: language?.iso639_1 ?? undefined,
-      };
-    },
-    [activeComparison, languages],
-  );
-
-  if (!isOpen && !embedded) return null;
-
-  const panelContent = (
-    <div className={embedded ? "h-full flex flex-col bg-card" : "fixed right-0 top-0 h-full w-[900px] max-w-[90vw] bg-card shadow-lg flex flex-col"} onClick={embedded ? undefined : (e) => e.stopPropagation()}>
-        <div className="flex-shrink-0 border-b border-border p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-foreground flex items-center">
-                <Languages className="h-5 w-5 mr-2" />
-                Language Comparison
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Compare word lists across languages from NorthEuraLex data
-              </p>
-            </div>
-            {!embedded && (
-            <button
-              onClick={onClose}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            )}
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="space-y-6">
-            {/* Language Selection */}
-            <div>
-              <Label className="text-sm font-medium mb-3 block">Select Languages to Compare</Label>
-
-              {/* Search Languages */}
-              <div className="relative mb-4">
-                <Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
-                <Input
-                  placeholder="Search languages by name or ISO code..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-
-              {/* Language Selection Grid */}
-              <div className="h-64 border rounded-lg overflow-hidden">
-                <ScrollArea className="h-full p-4">
-                  <div className="grid grid-cols-2 gap-2">
-                    {filteredLanguages.map((language) => (
-                      <div
-                        key={language.id}
-                        className="flex items-center space-x-2 p-2 hover:bg-accent rounded"
-                      >
-                        <Checkbox
-                          id={`lang-${language.id}`}
-                          checked={selectedLanguages.includes(language.id) ? true : false}
-                          onCheckedChange={(checked) => {
-                            if (checked === true) {
-                              setSelectedLanguages(prev => [...prev, language.id]);
-                            } else {
-                              setSelectedLanguages(prev => prev.filter(id => id !== language.id));
-                            }
-                          }}
-                        />
-                        <label
-                          htmlFor={`lang-${language.id}`}
-                          className="flex-1 min-w-0 cursor-pointer"
-                        >
-                          <div className="text-sm font-medium truncate">{language.name}</div>
-                          <div className="text-xs text-muted-foreground truncate">{language.id}</div>
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                </ScrollArea>
-              </div>
-
-              {/* Selected Languages Display */}
-              {selectedLanguages.length > 0 && (
-                <div className="mt-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <Label className="text-sm">Selected Languages ({selectedLanguages.length})</Label>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedLanguages([])}
-                    >
-                      Clear All
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedLanguages.map((langId) => {
-                      const language = languages.find(l => l.id === langId);
-                      return language ? (
-                        <Badge
-                          key={langId}
-                          variant="secondary"
-                          className="cursor-pointer hover:bg-red-100"
-                          onClick={() => toggleLanguage(langId)}
-                        >
-                          {language.name}
-                          <Minus className="h-3 w-3 ml-1" />
-                        </Badge>
-                      ) : null;
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Comparison Actions */}
-            {selectedLanguages.length >= 2 && (
-              <div className="flex items-center space-x-2">
-                <Button
-                  onClick={() => refetch()}
-                  disabled={isLoadingComparisons}
-                  className="flex-1"
-                >
-                  {isLoadingComparisons ? (
-                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  ) : (
-                    <GitCompare className="h-4 w-4 mr-2" />
-                  )}
-                  Compare Languages
-                </Button>
-                {comparisons && comparisons.length > 0 && (
-                  <Button
-                    variant="outline"
-                    onClick={exportToCSV}
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Export CSV
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {/* Comparison Results */}
-            {selectedLanguages.length >= 2 && (
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <Label className="text-sm font-medium">
-                    Comparison Results: {selectedLangNames}
-                  </Label>
-                  {comparisons && <Badge variant="outline">{comparisons.length} words</Badge>}
-                </div>
-
-                {comparisons && comparisons.length > 0 && activeComparison && (
-                  <div className="mb-4 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Label htmlFor="sequence-concept" className="text-xs text-muted-foreground">
-                        Concept
-                      </Label>
-                      <select
-                        id="sequence-concept"
-                        className="rounded-md border border-border bg-card px-2 py-1 text-sm"
-                        value={conceptKey(activeComparison)}
-                        onChange={(e) => setSequenceConceptId(e.target.value)}
-                      >
-                        {comparisons.map((c) => (
-                          <option key={conceptKey(c)} value={conceptKey(c)}>
-                            {c.baseWord}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <FamilySoundSequence
-                      languages={orderableLanguages}
-                      families={families}
-                      content={sequenceContent}
-                      conceptLabel={activeComparison.baseWord}
-                    />
-                  </div>
-                )}
-
-                {isLoadingComparisons ? (
-                  <div className="flex items-center justify-center p-8">
-                    <RefreshCw className="h-6 w-6 animate-spin mr-2" />
-                    <span>Loading comparisons...</span>
-                  </div>
-                ) : comparisons && comparisons.length > 0 ? (
-                  <ScrollArea className="h-96 border rounded-lg">
-                    <div className="p-4">
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="border-b">
-                              <th className="text-left p-2 font-medium sticky left-0 bg-card">English</th>
-                              {languages
-                                .filter(lang => selectedLanguages.includes(lang.id))
-                                .flatMap(lang => [
-                                  <th key={`${lang.id}-form`} className="text-left p-2 font-medium">
-                                    {lang.name}
-                                  </th>,
-                                  <th key={`${lang.id}-ipa`} className="text-left p-2 font-medium text-xs">
-                                    IPA
-                                  </th>
-                                ])}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {comparisons.map((comparison, index) => (
-                              <tr key={comparison.conceptId || index} className={index % 2 === 0 ? "bg-surface-variant" : ""}>
-                                <td className="p-2 font-medium sticky left-0 bg-inherit">{comparison.baseWord}</td>
-                                {languages
-                                  .filter(lang => selectedLanguages.includes(lang.id))
-                                  .flatMap(lang => {
-                                    const translation = comparison.translations[lang.id];
-                                    const form = translation && typeof translation === 'object' ? translation.form : translation;
-                                    const ipa = translation && typeof translation === 'object' ? translation.ipa : null;
-
-                                    return [
-                                      <td key={`${lang.id}-form`} className="p-2">
-                                        {form ? (
-                                          <span className="inline-flex items-center gap-1">
-                                            <span className="text-foreground">{form}</span>
-                                            <IpaAudioButton
-                                              form={form ?? undefined}
-                                              ipa={ipa ?? undefined}
-                                              lang={lang.iso639_1 ?? undefined}
-                                              label={`${comparison.baseWord} in ${lang.name}`}
-                                              recording={resolvePronunciationAsset(
-                                                mediaManifest?.assets,
-                                                "language",
-                                                lang.id,
-                                                form,
-                                              ) ?? undefined}
-                                            />
-                                          </span>
-                                        ) : (
-                                          <span className="text-muted-foreground italic">—</span>
-                                        )}
-                                      </td>,
-                                      <td key={`${lang.id}-ipa`} className="p-2">
-                                        {ipa ? (
-                                          <span className="text-foreground font-mono text-xs">{ipa}</span>
-                                        ) : (
-                                          <span className="text-muted-foreground italic">—</span>
-                                        )}
-                                      </td>
-                                    ];
-                                  })}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </ScrollArea>
-                ) : (
-                  <Card className="p-8 text-center">
-                    <GitCompare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">No comparison data available for selected languages.</p>
-                  </Card>
-                )}
-              </div>
-            )}
-
-            {selectedLanguages.length < 2 && (
-              <Card className="p-8 text-center">
-                <Languages className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">Select at least 2 languages to start comparing</p>
-              </Card>
-            )}
-
-            <VisualizationRecommendations panelType="word-comparison" onClose={onClose} />
-          </div>
-        </div>
-      </div>
-  );
-
-  if (embedded) return panelContent;
-
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-50" onClick={onClose}>
-      {panelContent}
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="word-comparison">
+      <h1 className="text-3xl sm:text-4xl">The same words, side by side</h1>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">Words that sound alike in several languages are often one old word, or one that travelled. The most alike come first.</p>
+      <div className="mt-6">
+        <LanguageSet languages={choices} chosen={chosen} most={MOST} onChange={(ids) => { setChosen(ids); setShown(STEP); }} />
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-1 basis-52">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input value={typed} onChange={(e) => { setTyped(e.target.value); setShown(STEP); }} placeholder="Find a meaning or a word" aria-label="Find a meaning or a word" className="h-11 pl-9" />
+        </div>
+        <select value={order} onChange={(e) => setOrder(e.target.value as keyof typeof ORDERS)} aria-label="Order" className="h-11 rounded-md border border-input bg-background px-3 text-sm">
+          {Object.entries(ORDERS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+        <Button variant="outline" className="h-11" disabled={found.length === 0} onClick={download}><Download className="mr-2 h-4 w-4" aria-hidden="true" />Download</Button>
+      </div>
+
+      {error || noLanguages ? (
+        <div className="mt-8 space-y-4" role="alert">
+          <p>The words could not be loaded.</p>
+          <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
+        </div>
+      ) : isPending ? (
+        <div className="mt-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the words" />
+      ) : found.length === 0 ? (
+        <p className="mt-8">No meaning or word here has “{typed}” in it.</p>
+      ) : (
+        <>
+          <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">{found.length.toLocaleString('en')} meanings</p>
+          <table className="mt-1 w-full table-fixed text-left max-sm:block">
+            <thead className="sticky top-0 z-10 border-b bg-background max-sm:hidden">
+              <tr>
+                <th scope="col" className="w-[18%] py-3 pr-3 text-sm font-normal text-muted-foreground">Meaning</th>
+                {columns.map(({ id, name }) => <th key={id} scope="col" className="py-3 pr-3 font-medium">{name}</th>)}
+              </tr>
+            </thead>
+            <tbody className="max-sm:block">
+              {found.slice(0, shown).map(({ word, score }) => (
+                <tr key={word.conceptId ?? word.baseWord} className="border-b align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:py-3">
+                  <th scope="row" className="py-3 pr-3 text-sm font-normal text-muted-foreground max-sm:col-span-2 max-sm:pb-1 max-sm:pt-0">
+                    {word.baseWord}
+                    {score >= 0 && <span className="mt-1.5 block h-1 max-w-20 rounded-full bg-muted" title={`${Math.round(score * 100)}% alike`}><span className="block h-full rounded-full bg-primary" style={{ width: `${score * 100}%` }} /><span className="sr-only">{Math.round(score * 100)}% alike</span></span>}
+                  </th>
+                  {columns.map(({ id, name, record }) => {
+                    const form = formOf(word, id);
+                    return (
+                      <td key={id} className="min-w-0 break-words py-2.5 pr-3 max-sm:py-1.5">
+                        <span className="block text-xs text-muted-foreground sm:hidden">{name}</span>
+                        {form ? (
+                          <>
+                            <span className="text-lg leading-tight">{form.form}</span>{' '}
+                            <IpaAudioButton form={form.form ?? undefined} ipa={form.ipa ?? undefined} lang={record?.iso639_1 ?? undefined} label={`${word.baseWord} in ${name}`} size={16} className="p-1.5" recording={resolvePronunciationAsset(media?.assets, 'language', id, form.form ?? null) ?? undefined} />
+                            {form.ipa && <span className="block text-sm text-muted-foreground">{form.ipa.replace(/\s/g, '')}</span>}
+                          </>
+                        ) : <span className="text-sm text-muted-foreground">Not recorded</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {found.length > shown && <Button variant="outline" className="mt-4 h-11" onClick={() => setShown(shown + STEP)}>Show {Math.min(STEP, found.length - shown)} more</Button>}
+          {first && (
+            <section className="mt-10">
+              <FamilySoundSequence
+                languages={columns.flatMap(({ record }) => (record ? [{ id: record.id, name: languageName(record.id, record.name), familyId: record.familyId, parentLanguageId: record.parentLanguageId, chronologicalOrder: record.chronologicalOrder }] : []))}
+                families={families}
+                content={(language) => ({ ...formOf(first, language.id), lang: languages.find(({ id }) => id === language.id)?.iso639_1 ?? undefined })}
+                conceptLabel={first.baseWord}
+              />
+            </section>
+          )}
+          <p className="mt-6 text-sm text-muted-foreground">The words are from the NorthEuraLex list of 1,016 basic meanings. How alike two are is measured on their sounds, and does not prove that they are related.</p>
+        </>
+      )}
     </div>
   );
 }

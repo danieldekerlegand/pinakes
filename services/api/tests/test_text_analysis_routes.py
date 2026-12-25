@@ -8,6 +8,7 @@ ancestor. The rest pins the two 400s and the two percentage rules.
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 from typing import Any
 
@@ -59,10 +60,10 @@ def corpus(isolated_data_trees: dict[str, Path]) -> Path:
         lexicons,
         "etymology-relations.tsv",
         RELATION_HEADER,
-        "er1\tmother\teng\tmodor\tang\tderived_from",
-        "er2\tmodor\tang\tmater\tlat\tderived_from",
-        "er3\tcourt\teng\tcort\tfra\tborrowed_from",
-        "er4\tcort\tfra\tcohors\tlat\tderived_from",
+        "er1\tmodor\tang\tmother\teng\tderived_from",
+        "er2\tmater\tlat\tmodor\tang\tderived_from",
+        "er3\tcort\tfra\tcourt\teng\tborrowed_from",
+        "er4\tcohors\tlat\tcort\tfra\tderived_from",
     )
     return lexicons
 
@@ -105,7 +106,7 @@ def test_a_word_the_corpus_has_never_heard_of_is_unknown(
     assert body["wordDetails"][0] == {"word": "quokka", "origin": None, "chain": []}
 
 
-def test_a_word_present_only_as_a_target_is_its_own_origin(
+def test_a_word_with_no_recorded_ancestor_is_its_own_origin(
     unbuilt_client: TestClient, corpus: Path
 ) -> None:
     """`cohors` has no ancestor but is attested, so it originates in Latin."""
@@ -123,8 +124,8 @@ def test_derived_from_outranks_borrowed_from(
         corpus,
         "etymology-relations.tsv",
         RELATION_HEADER,
-        "er1\tfoo\teng\tborrowed\tfra\tborrowed_from",
-        "er2\tfoo\teng\tderived\tlat\tderived_from",
+        "er1\tborrowed\tfra\tfoo\teng\tborrowed_from",
+        "er2\tderived\tlat\tfoo\teng\tderived_from",
     )
     body = origins(unbuilt_client, "foo").json()
     assert body["origins"][0]["language"] == "lat"
@@ -137,8 +138,8 @@ def test_a_cycle_resolves_to_the_language_it_was_re_entered_at(
         corpus,
         "etymology-relations.tsv",
         RELATION_HEADER,
-        "er1\tping\teng\tpong\tfra\tderived_from",
-        "er2\tpong\tfra\tping\teng\tderived_from",
+        "er1\tpong\tfra\tping\teng\tderived_from",
+        "er2\tping\teng\tpong\tfra\tderived_from",
     )
     body = origins(unbuilt_client, "ping").json()
     assert body["origins"][0]["language"] == "eng"
@@ -150,6 +151,25 @@ def test_the_language_comparison_is_case_folded(
 ) -> None:
     body = origins(unbuilt_client, "MOTHER", "ENG").json()
     assert body["origins"][0]["language"] == "lat"
+
+
+def test_the_real_corpus_reads_older_word_to_newer() -> None:
+    """The trace went the wrong way for as long as the test rows did: every one
+    was written newer → older, and the corpus is written older → newer."""
+    lexicons = Path(__file__).parents[3] / "data/source/lexicons"
+    with (lexicons / "etymology-relations.tsv").open(encoding="utf-8") as table:
+        relations = [
+            {
+                "sourceWord": row["source_word"],
+                "sourceLanguage": row["source_language"],
+                "targetWord": row["target_word"],
+                "targetLanguage": row["target_language"],
+                "relationType": row["relation_type"],
+            }
+            for row in csv.DictReader(table, delimiter="\t")
+        ]
+    body = etymology.analyze_text_origins("coffee mother", "eng", relations, [])
+    assert [word["origin"] for word in body["wordDetails"]] == ["arb", "ang"]
 
 
 # ── Tokenizing and tallies ───────────────────────────────────────────────────
@@ -193,9 +213,9 @@ def test_origins_are_ordered_by_count_descending(
         corpus,
         "etymology-relations.tsv",
         RELATION_HEADER,
-        "er1\tone\teng\tuno\tlat\tderived_from",
-        "er2\ttwo\teng\tdeux\tfra\tderived_from",
-        "er3\tthree\teng\ttrois\tfra\tderived_from",
+        "er1\tuno\tlat\tone\teng\tderived_from",
+        "er2\tdeux\tfra\ttwo\teng\tderived_from",
+        "er3\ttrois\tfra\tthree\teng\tderived_from",
     )
     body = origins(unbuilt_client, "one two three").json()
     assert [row["language"] for row in body["origins"]] == ["fra", "lat"]

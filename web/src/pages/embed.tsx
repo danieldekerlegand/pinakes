@@ -1,11 +1,11 @@
 import { useMemo, Suspense, lazy } from 'react';
+import { recordPath } from '@/lib/record';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { VisualizationProvider, useVisualization } from '../contexts/VisualizationContext';
 import {
   transformToTreeData,
   withFamilyless,
-  transformToNetworkData,
   transformToTimelineData,
   transformToMapData,
 } from '../lib/visualization/data-transformers';
@@ -28,6 +28,10 @@ const CrossDomainExplorer = lazy(() =>
   import('../components/visualizations/CrossDomainExplorer').then((m) => ({ default: m.CrossDomainExplorer }))
 );
 
+/** An embed has no room for a record, so its page opens beside the site it is embedded in. */
+const openLanguage = (id: string) => window.open(recordPath('language', id), '_blank', 'noopener');
+
+const TITLES: Record<string, string> = { tree: 'Language families', network: 'The network of language families', timeline: 'Languages through time', map: 'Map of languages', explorer: 'Connections' };
 const VALID_VIEWS: ViewMode[] = ['tree', 'network', 'timeline', 'map', 'explorer'];
 
 function getEmbedParams() {
@@ -44,6 +48,7 @@ function EmbedContent() {
   const { view, theme } = useMemo(getEmbedParams, []);
   const { state, setView } = useVisualization();
 
+  document.title = `${TITLES[view]} \u2014 Pinakes`;
   // Set view on mount
   useMemo(() => {
     if (state.currentView !== view) {
@@ -60,11 +65,6 @@ function EmbedContent() {
   const treeData = useMemo(() => {
     if (!familyTree) return [];
     return transformToTreeData(familyTree, state.filters);
-  }, [familyTree, state.filters]);
-
-  const networkData = useMemo(() => {
-    if (!familyTree) return { nodes: [], links: [] };
-    return transformToNetworkData(familyTree, state.filters);
   }, [familyTree, state.filters]);
 
   const timelineData = useMemo(() => {
@@ -92,6 +92,7 @@ function EmbedContent() {
 
   return (
     <div className={`w-full h-full flex flex-col bg-card text-foreground ${isDark ? 'dark' : ''}`}>
+      <h1 className="sr-only">{TITLES[view]}</h1>
       <div className="flex-1 min-h-0">
         <Suspense
           fallback={
@@ -102,17 +103,17 @@ function EmbedContent() {
         >
           {view === 'tree' && (
             <div className="w-full h-full">
-              <LanguageTreeView treeData={treeData} onNodeClick={() => {}} />
+              <LanguageTreeView treeData={treeData} onNodeClick={openLanguage} />
             </div>
           )}
           {view === 'network' && (
             <div className="w-full h-full">
-              <LanguageNetworkView networkData={networkData} onNodeClick={() => {}} />
+              <LanguageNetworkView treeData={treeData} onNodeClick={openLanguage} />
             </div>
           )}
           {view === 'timeline' && (
             <div className="w-full h-full">
-              <LanguageTimelineView timelineData={timelineData} onEventClick={() => {}} />
+              <LanguageTimelineView timelineData={timelineData} onEventClick={openLanguage} />
             </div>
           )}
           {view === 'map' && (
@@ -129,7 +130,7 @@ function EmbedContent() {
       </div>
       {/* Attribution bar */}
       <div className={`flex items-center justify-end px-3 py-1.5 text-xs border-t ${isDark ? 'bg-card border-border text-muted-foreground' : 'bg-surface-variant border-border text-muted-foreground'}`}>
-        Powered by pinakes
+        <a href="/" target="_blank" rel="noopener" className="py-1 underline-offset-4 hover:underline">Open in Pinakes</a>
       </div>
     </div>
   );

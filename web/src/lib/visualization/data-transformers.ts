@@ -267,7 +267,8 @@ export function transformToTimelineData(
 
   const events: TimelineEvent[] = [];
 
-  const processFamily = (family: LanguageFamilyWithChildren) => {
+  /** `top` is the family the whole branch belongs to: a row for each small branch would hold a language or two. */
+  const processFamily = (family: LanguageFamilyWithChildren, top: string) => {
     // Process languages with time data
     family.languages.forEach((lang) => {
       if (lang.timeOrigin) {
@@ -282,7 +283,7 @@ export function transformToTimelineData(
             type: 'language',
             familyId: family.id,
             familyName: family.name,
-            groupName: groupBy === 'family' ? family.name : (lang.region || 'Unknown'),
+            groupName: groupBy === 'family' ? top : (lang.region || 'Unknown'),
             startYear,
             endYear,
             region: lang.region || undefined,
@@ -308,7 +309,7 @@ export function transformToTimelineData(
               type: 'language',
               familyId: family.id,
               familyName: family.name,
-              groupName: groupBy === 'family' ? family.name : (variant.region || 'Unknown'),
+              groupName: groupBy === 'family' ? top : (variant.region || 'Unknown'),
               startYear,
               endYear,
               region: variant.region || undefined,
@@ -323,10 +324,10 @@ export function transformToTimelineData(
     });
 
     // Recursively process children
-    family.children.forEach((child) => processFamily(child));
+    family.children.forEach((child) => processFamily(child, top));
   };
 
-  filteredFamilies.forEach((family) => processFamily(family));
+  filteredFamilies.forEach((family) => processFamily(family, family.name));
 
   // Sort by start year
   return events.sort((a, b) => a.startYear - b.startYear);

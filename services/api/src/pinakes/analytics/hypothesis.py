@@ -80,11 +80,19 @@ DEFAULT_MAX_SITE_PREDICTIONS = 25
 #: dropped for having no distance to measure.
 NO_KNOWN_SITE_GAP_KM = 3000
 
+#: Features that say which kind of thing a record is. Two potteries are both
+#: pottery because they were filed as such, so sharing one is evidence of nothing.
+CLASSIFYING_FEATURES = frozenset({"art-category", "material-category"})
+#: The most support one shared trait can give, however many records carry it:
+#: more carriers make it a more ordinary trait, not a stronger lead.
+SINGLE_TRAIT_CEILING = 0.3
+
 DISCLAIMER = (
     "Automatically generated hypotheses. These are computational leads, not "
-    "findings: a shared rare trait may reflect independent invention or sampling "
-    "bias, and a predicted site region is a probabilistic guess from incomplete "
-    "data. Treat every item here as a direction for research to confirm or refute."
+    "findings: a trait is counted against the few records held here, so one that "
+    "is common in the world can look uncommon, and a predicted site region is a "
+    "probabilistic guess from incomplete data. Treat every item here as a "
+    "direction for research to confirm or refute."
 )
 
 DISTINCT_FROM_CURATED = (
@@ -196,7 +204,7 @@ def _traits_shared_by_all(
     for key in common or {}:
         count = prevalence.get(key, 0)
         # A trait every node carries is no signal at all.
-        if count >= total:
+        if count >= total or labels[key].type in CLASSIFYING_FEATURES:
             continue
         rarity = round_to(feature_rarity(count, total), 3)
         if rarity < min_rarity:
@@ -228,17 +236,16 @@ def _ancestor_prose(
         else f"{', '.join(names[:3])} (+{len(names) - 3} more)"
     )
     traits = ", ".join(f'"{trait["label"]}"' for trait in shared[:3])
-    more = f" and {len(shared) - 3} other rare traits" if len(shared) > 3 else ""
+    more = f" and {len(shared) - 3} other traits" if len(shared) > 3 else ""
     distance = (
         f" despite lying up to ~{locale_int(spread)} km apart"
         if spread is not None
         else ""
     )
     return (
-        f"{name_list} all share {traits}{more}{distance}. A rare trait recurring "
-        "across cultures this distant and unrelated may point to a common "
-        "ancestor, an undocumented diffusion route, or independent innovation — "
-        "a lead to investigate, not a conclusion."
+        f"{name_list} all have {traits}{more}{distance}. Few other records here "
+        "have it, which may only show how few records there are. Whether they have "
+        "it by contact, by descent or by chance is not known: a lead, not a finding."
     )
 
 
@@ -262,7 +269,7 @@ def _build_ancestor_hypothesis(
             + (0.15 if provenance else 0)
             + (0.1 if spread is not None else 0),
             0,
-            0.9,
+            0.9 if len(shared) > 1 else SINGLE_TRAIT_CEILING,
         ),
         3,
     )
@@ -310,7 +317,11 @@ def generate_ancestor_hypotheses(
     # feature key -> the nodes carrying it, each counted once.
     carriers: dict[str, list[CultureNode]] = {}
     for node in considered:
-        for key in dict.fromkeys(feature_key(feature) for feature in node.features):
+        for key in dict.fromkeys(
+            feature_key(feature)
+            for feature in node.features
+            if feature.type not in CLASSIFYING_FEATURES
+        ):
             carriers.setdefault(key, []).append(node)
 
     anchors = [

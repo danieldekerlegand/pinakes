@@ -284,9 +284,10 @@ def relations_for_word(relations: list[Record], word: str) -> list[Record]:
 def trace_etymology(
     relations: list[Record], word: str, language: str | None = None
 ) -> Record:
-    """`services/etymology-trace.ts` ``traceEtymology`` — the ancestor tree.
+    """The ancestor tree of a word.
 
-    Source → target, following only :data:`ANCESTOR_RELATIONS`. The `visited`
+    A row reads older → newer (``modor`` ang → ``mother`` eng), so ancestors lie
+    target → source, following only :data:`ANCESTOR_RELATIONS`. The `visited`
     set is **shared across the whole walk**, not per branch, so a word reached
     twice is expanded once and the second occurrence is a leaf — that is what
     bounds a cyclic table, and it means the tree's shape depends on traversal
@@ -298,7 +299,7 @@ def trace_etymology(
 def trace_descendants(
     relations: list[Record], word: str, language: str | None = None
 ) -> Record:
-    """``traceDescendants`` — the same walk with the edge read target → source."""
+    """``traceDescendants`` — the same walk with the edge read source → target."""
     return _trace(relations, word, language, ancestors=False)
 
 
@@ -306,10 +307,10 @@ def _trace(
     relations: list[Record], word: str, language: str | None, *, ancestors: bool
 ) -> Record:
     visited: set[str] = set()
-    near_word = "sourceWord" if ancestors else "targetWord"
-    near_language = "sourceLanguage" if ancestors else "targetLanguage"
-    far_word = "targetWord" if ancestors else "sourceWord"
-    far_language = "targetLanguage" if ancestors else "sourceLanguage"
+    near_word = "targetWord" if ancestors else "sourceWord"
+    near_language = "targetLanguage" if ancestors else "sourceLanguage"
+    far_word = "sourceWord" if ancestors else "targetWord"
+    far_language = "sourceLanguage" if ancestors else "targetLanguage"
 
     def walk(
         current: str, current_language: str | None, relation: str | None

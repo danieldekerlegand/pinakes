@@ -1,266 +1,105 @@
-/**
- * Automated hypothesis & site-location generation (US-007).
- *
- * Surfaces two families of *generated, explicitly-speculative* research leads from
- * `GET /api/hypotheses`:
- *   - **common-ancestor hypotheses** — clusters of distant, unrelated cultures that
- *     share the same rare trait(s), a lead for shared ancestry / diffusion, and
- *   - **undiscovered-site-region predictions** — gaps along documented migration
- *     corridors, rendered on a Leaflet map as circle overlays whose radius is the
- *     positional **uncertainty** and whose styling encodes confidence.
- *
- * Everything here is framed as a hypothesis, never a conclusion, and is visibly
- * distinct from the curated `urheimat-hypotheses` dataset.
- */
-import { useMemo, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { MapContainer, TileLayer, Circle, CircleMarker, Tooltip } from "react-leaflet";
-import { AlertTriangle, FlaskConical, MapPin, Sparkles, Users } from "lucide-react";
-import "leaflet/dist/leaflet.css";
-
-import { LandBackdrop } from "@/components/visualizations/map-layers/LandBackdrop";
-import { BASE_MAP_TILES, DEFAULT_BASE_MAP_ID } from "@/lib/visualization/geospatial-types";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  type SitePrediction,
-  buildUncertaintyCircles,
-  joinAcrossDateLine,
-  overlayBounds,
-} from "@/lib/hypotheses/site-overlay";
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import { Link } from 'wouter';
+import 'leaflet/dist/leaflet.css';
+import { Button } from '@/components/ui/button';
+import { LandBackdrop } from '@/components/visualizations/map-layers/LandBackdrop';
+import { joinAcrossDateLine, overlayBounds, type SitePrediction } from '@/lib/hypotheses/site-overlay';
+import { recordPath } from '@/lib/record';
+import { BASE_MAP_TILES, DEFAULT_BASE_MAP_ID } from '@/lib/visualization/geospatial-types';
 
 const plain = BASE_MAP_TILES.find((tile) => tile.id === DEFAULT_BASE_MAP_ID)!;
+const FEW = 5;
 
-interface SharedTrait {
-  type: string;
-  key: string;
-  label: string;
-  prevalence: number;
-  rarity: number;
-}
-interface AncestorHypothesis {
-  id: string;
-  members: { id: string; name: string; domain: string }[];
-  sharedTraits: SharedTrait[];
-  centroid: { lat: number; lng: number } | null;
-  spreadKm: number | null;
-  confidence: number;
-  hypothesis: string;
-  provenance: string[];
-}
-interface HypothesisResponse {
-  ancestorHypotheses: AncestorHypothesis[];
-  sitePredictions: SitePrediction[];
-  stats: {
-    nodesConsidered: number;
-    clustersFound: number;
-    corridorsScanned: number;
-    knownSites: number;
-  };
-  disclaimer: string;
-  distinctFromCurated: string;
-}
+type Shared = { id: string; members: { id: string; name: string; domain: string }[]; sharedTraits: { key: string; label: string }[]; spreadKm: number | null };
+type Answer = { ancestorHypotheses: Shared[]; sitePredictions: SitePrediction[]; stats: { corridorsScanned: number; knownSites: number } };
 
-function pct(c: number): string {
-  return `${Math.round(c * 100)}%`;
-}
+const km = (distance: number) => `${(Math.round(distance / 100) * 100).toLocaleString('en')} km`;
+/** The service writes "music:blues"; a record is found by what follows. */
+const path = ({ id, domain }: { id: string; domain: string }) => recordPath(domain, id.slice(id.indexOf(':') + 1));
 
-function confidenceTone(c: number): string {
-  if (c >= 0.6) return "bg-violet-500/15 text-violet-700";
-  if (c >= 0.4) return "bg-amber-500/15 text-amber-700";
-  return "bg-muted text-muted-foreground";
-}
-
-function Section({ children }: { children: ReactNode }) {
-  return <div className="space-y-4">{children}</div>;
-}
-
+/**
+ * What the records leave open: stretches of known routes with no site near them, and what far-apart traditions share.
+ * The service offers the second as signs of common ancestry, which having sculpture or a voice is not, so only the fact is given.
+ */
 export default function HypothesesPage() {
-  const { data, isLoading, isError } = useQuery<HypothesisResponse>({
-    queryKey: ["/api/hypotheses"],
-  });
-
-  const ancestor = data?.ancestorHypotheses ?? [];
-  const predictions = useMemo(() => joinAcrossDateLine(data?.sitePredictions ?? []), [data]);
-
-  const circles = useMemo(
-    () => buildUncertaintyCircles(predictions),
-    [predictions],
-  );
-  const bounds = useMemo(() => overlayBounds(predictions), [predictions]);
+  const [route, setRoute] = useState<string | null>(null);
+  const { data, error, refetch } = useQuery<Answer>({ queryKey: ['/api/hypotheses'] });
+  const gaps = useMemo(() => joinAcrossDateLine(data?.sitePredictions ?? []), [data]);
+  const bounds = useMemo(() => overlayBounds(gaps), [gaps]);
+  const routes = [...Map.groupBy(gaps, ({ basedOn }) => basedOn.corridorId)].map(([id, these]) => ({ id, name: these[0].basedOn.corridorName, count: these.length, far: Math.max(...these.map(({ nearestKnownKm }) => nearestKnownKm)) }));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6" data-testid="hypotheses-page">
-      <header className="space-y-2">
-        <div className="flex items-center gap-2">
-          <FlaskConical className="h-6 w-6 text-violet-600" />
-          <h1 className="text-2xl font-bold">Automated Hypotheses</h1>
-          <Badge variant="outline" className="border-violet-400 text-violet-700">
-            Speculative · AI-generated
-          </Badge>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="hypotheses-page">
+      <h1 className="text-3xl sm:text-4xl">Open questions</h1>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">Gaps and echoes that a computer found in the atlas’s own records. They are places to start looking, not findings.</p>
+
+      {error ? (
+        <div className="mt-8 space-y-4" role="alert">
+          <p>The questions could not be loaded.</p>
+          <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Machine-generated research leads over the shared corpus — clusters of
-          distant cultures sharing a rare trait, and regions where an undiscovered
-          site may lie along documented migration corridors.
-        </p>
-      </header>
-
-      <Card className="border-amber-400/50 bg-amber-500/5">
-        <CardContent className="flex gap-3 p-4">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-          <div className="space-y-1 text-sm">
-            <p className="text-muted-foreground">
-              {data?.disclaimer ??
-                "Generated hypotheses are leads, not conclusions."}
+      ) : !data ? (
+        <div className="mt-8 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the questions" />
+      ) : (
+        <>
+          <section className="mt-10">
+            <h2 className="text-2xl">Who stopped here?</h2>
+            <p className="mt-1 max-w-[65ch] text-muted-foreground">
+              People crossed these {gaps.length} places on routes we know of, yet none of the {data.stats.knownSites.toLocaleString('en')} sites on record lies anywhere near. Either nobody has dug there, or the atlas has yet to hear of it.
             </p>
-            <p className="text-xs text-muted-foreground">
-              {data?.distinctFromCurated ??
-                "Distinct from the curated urheimat-hypotheses dataset."}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {isLoading && (
-        <p className="text-sm text-muted-foreground">Generating hypotheses…</p>
-      )}
-      {isError && (
-        <p className="text-sm text-destructive">
-          Could not generate hypotheses right now.
-        </p>
-      )}
-
-      {/* ---- Undiscovered-site-region predictions (map overlay w/ uncertainty) ---- */}
-      <Section>
-        <div className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-violet-600" />
-          <h2 className="text-lg font-semibold">
-            Predicted undiscovered-site regions
-          </h2>
-          <Badge variant="secondary">{predictions.length}</Badge>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Each circle marks a stretch of a migration corridor far from any recorded
-          site; the <strong>circle radius is the positional uncertainty</strong> and
-          fainter, dashed circles are lower-confidence leads.
-        </p>
-        <Card>
-          <CardContent className="p-0">
-            <div className="h-[420px] w-full overflow-hidden rounded-md" data-testid="prediction-map">
-              <MapContainer
-                key={bounds.join()}
-                bounds={bounds}
-                style={{ height: "100%", width: "100%" }}
-                scrollWheelZoom={false}
-                className="record-map z-0"
-              >
-                <LandBackdrop />
-                <TileLayer url={plain.url} attribution={plain.attribution} className="map-tiles" />
-                {circles.map((c) => (
-                  <Circle
-                    key={c.id}
-                    center={c.center}
-                    radius={c.radiusMeters}
-                    pathOptions={{
-                      color: c.color,
-                      weight: c.weight,
-                      fillColor: c.color,
-                      fillOpacity: c.fillOpacity,
-                      dashArray: c.dashed ? "6 6" : undefined,
-                    }}
-                  >
-                    <Tooltip>
-                      <div className="max-w-[240px] space-y-1 text-xs">
-                        <div className="font-semibold">{c.corridorName}</div>
-                        <div>
-                          Confidence {pct(c.confidence)} · ±{c.uncertaintyRadiusKm} km
-                        </div>
-                        <div className="text-muted-foreground">{c.rationale}</div>
-                      </div>
-                    </Tooltip>
-                  </Circle>
+            <div className="mt-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
+              <div className="h-[420px] overflow-hidden rounded-lg border" data-testid="prediction-map">
+                <MapContainer key={bounds.join()} bounds={bounds} scrollWheelZoom={false} className="record-map z-0 h-full w-full">
+                  <LandBackdrop beyond={bounds[1][1] > 180} />
+                  <TileLayer url={plain.url} attribution={plain.attribution} className="map-tiles" />
+                  {gaps.map(({ id, center, uncertaintyRadiusKm, nearestKnownKm, basedOn }) => {
+                    const dim = route !== null && route !== basedOn.corridorId;
+                    const color = dim ? 'var(--muted-foreground)' : 'var(--highlight)';
+                    return [
+                      <Circle key={`${id}-${dim}`} center={center} radius={uncertaintyRadiusKm * 1000} pathOptions={{ color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: dim ? 0.03 : 0.12 }}>
+                        <Tooltip><strong>{basedOn.corridorName}</strong><br />{km(nearestKnownKm)} to the nearest site on record</Tooltip>
+                      </Circle>,
+                      <CircleMarker key={`${id}-dot-${dim}`} center={center} radius={4} pathOptions={{ color: 'var(--card)', weight: 1, fillColor: color, fillOpacity: 1 }}>
+                        <Tooltip><strong>{basedOn.corridorName}</strong><br />{km(nearestKnownKm)} to the nearest site on record</Tooltip>
+                      </CircleMarker>,
+                    ];
+                  })}
+                </MapContainer>
+              </div>
+              <ul className="border-t">
+                {routes.map(({ id, name, count, far }) => (
+                  <li key={id} className="border-b">
+                    <button type="button" aria-pressed={route === id} onClick={() => setRoute(route === id ? null : id)} className={`w-full px-2 py-3 text-left hover:bg-accent ${route === id ? 'bg-accent' : ''}`}>
+                      <span className="block font-medium">{name}</span>
+                      <span className="block text-sm text-muted-foreground">{count === 1 ? 'One gap' : `${count} gaps`}, up to {km(far)} from a site</span>
+                    </button>
+                  </li>
                 ))}
-                {circles.map((c) => (
-                  <CircleMarker
-                    key={`${c.id}-dot`}
-                    center={c.center}
-                    radius={3}
-                    pathOptions={{ color: c.color, fillColor: c.color, fillOpacity: 1 }}
-                  />
-                ))}
-              </MapContainer>
+              </ul>
             </div>
-          </CardContent>
-        </Card>
-        {predictions.length === 0 && !isLoading && (
-          <p className="text-sm text-muted-foreground">
-            No site-region predictions from the current corridors and known sites.
-          </p>
-        )}
-      </Section>
+            <p className="mt-3 text-sm text-muted-foreground">A dashed ring shows how loosely the place is known. Choose a route to pick out its gaps.</p>
+          </section>
 
-      {/* ---- Common-ancestor hypotheses ---- */}
-      <Section>
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-violet-600" />
-          <h2 className="text-lg font-semibold">Possible shared-ancestry clusters</h2>
-          <Badge variant="secondary">{ancestor.length}</Badge>
-        </div>
-        {ancestor.length === 0 && !isLoading && (
-          <p className="text-sm text-muted-foreground">
-            No distant, unrelated cultures currently share a rare-enough trait to
-            surface a cluster.
-          </p>
-        )}
-        <div className="grid gap-4 md:grid-cols-2">
-          {ancestor.map((h) => (
-            <Card key={h.id} data-testid="ancestor-hypothesis">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center justify-between gap-2 text-base">
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles className="h-4 w-4 text-violet-500" />
-                    {h.members.length} cultures
-                  </span>
-                  <Badge className={confidenceTone(h.confidence)}>
-                    {pct(h.confidence)}
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex flex-wrap gap-1">
-                  {h.members.map((m) => (
-                    <Badge key={m.id} variant="outline">
-                      {m.name}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {h.sharedTraits.slice(0, 6).map((t) => (
-                    <Badge key={t.key} variant="secondary" title={`rarity ${t.rarity}`}>
-                      {t.label}
-                    </Badge>
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground">{h.hypothesis}</p>
-                {h.spreadKm !== null && (
-                  <p className="text-xs text-muted-foreground">
-                    Up to ~{h.spreadKm.toLocaleString("en-US")} km apart
+          <section className="mt-14">
+            <h2 className="text-2xl">Far apart, and alike</h2>
+            <p className="mt-1 max-w-[65ch] text-muted-foreground">Traditions a world away from each other that share something. People everywhere sing and carve, so most of these are answers found twice; a few may have travelled.</p>
+            <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
+              {data.ancestorHypotheses.map(({ id, members, sharedTraits, spreadKm }) => (
+                <li key={id} className="border-t py-5" data-testid="shared-trait">
+                  <h3 className="text-xl first-letter:uppercase">{sharedTraits.map(({ label }) => label).join(', ')}</h3>
+                  {spreadKm !== null && <p className="text-sm text-muted-foreground">Up to {km(spreadKm)} apart</p>}
+                  <p className="mt-2 leading-7">
+                    {members.slice(0, FEW).map((member, i) => <span key={member.id}>{i > 0 && ', '}<Link href={path(member)} className="text-primary underline-offset-4 hover:underline">{member.name}</Link></span>)}
+                    {members.length > FEW && <span className="text-muted-foreground"> and {members.length - FEW} more</span>}
                   </p>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      {data && (
-        <p className="text-xs text-muted-foreground">
-          Scanned {data.stats.nodesConsidered} cultures ·{" "}
-          {data.stats.corridorsScanned} corridors · {data.stats.knownSites} known
-          sites.
-        </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
       )}
-    </div>
+    </main>
   );
 }

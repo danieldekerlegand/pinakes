@@ -21,11 +21,11 @@ import { DeckGL } from "@deck.gl/react";
 import { MapView, _GlobeView as GlobeView, FlyToInterpolator } from "@deck.gl/core";
 import { PathLayer, ScatterplotLayer, ColumnLayer } from "@deck.gl/layers";
 import { ScenegraphLayer } from "@deck.gl/mesh-layers";
-import { Box, Globe, Landmark, Map as MapIcon, Info, Pause, Play, Headset } from "lucide-react";
+import { Globe, Landmark, Map as MapIcon, Pause, Play } from "lucide-react";
+import { Link } from "wouter";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { recordPath } from "@/lib/record";
 import {
   buildFlyThroughPath,
   selectMuseumArtifacts,
@@ -73,7 +73,8 @@ const MODE_META: Record<SceneMode, { label: string; icon: typeof Globe }> = {
   museum: { label: "Virtual museum", icon: Landmark },
 };
 
-const GLOBE_HOME = { longitude: 20, latitude: 25, zoom: 1.2, pitch: 0, bearing: 0 };
+/** The whole globe, nearly filling the frame of a phone or of a desktop. */
+const GLOBE_HOME = { longitude: 20, latitude: 25, zoom: window.innerWidth < 640 ? 1.2 : 1.9, pitch: 0, bearing: 0 };
 const MAP_HOME = { longitude: 20, latitude: 25, zoom: 1.4, pitch: 0, bearing: 0 };
 
 /** Centroid of a Point/Polygon geometry as [lng, lat], or null. */
@@ -314,201 +315,103 @@ export default function ImmersivePage() {
 
   const available = support ? (support.canRender3d ? (["flat", "globe", "museum"] as SceneMode[]) : (["flat"] as SceneMode[])) : (["flat", "globe", "museum"] as SceneMode[]);
 
-  const selectedArtifactData = artifacts.find((a) => a.id === selectedArtifact) ?? null;
+  const selected = artifacts.find((a) => a.id === selectedArtifact) ?? null;
   const loading =
     routesQ.isLoading || civsQ.isLoading || materialQ.isLoading || mediaManifestQ.isLoading;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6" data-testid="immersive-page">
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Box className="h-6 w-6 text-violet-600" />
-          <h1 className="text-2xl font-bold">Immersive globe &amp; virtual museum</h1>
-          {support && (
-            <Badge
-              variant="outline"
-              className={
-                support.hasImmersiveVr
-                  ? "border-violet-400 text-violet-700"
-                  : support.canRender3d
-                    ? "border-primary text-primary"
-                    : "border-muted-foreground/40 text-muted-foreground"
-              }
-            >
-              {support.hasImmersiveVr ? "VR-capable" : support.canRender3d ? "On-screen 3D" : "Flat map only"}
-            </Badge>
-          )}
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6" data-testid="immersive-page" data-draws-3d={support ? support.canRender3d : undefined}>
+      <h1 className="text-3xl sm:text-4xl">The world in the round</h1>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">
+        Follow the great migrations around the globe, or see where things people made come from.
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="View">
+          {(["globe", "flat", "museum"] as SceneMode[]).map((m) => {
+            const { icon: Icon, label } = MODE_META[m];
+            return (
+              <Button key={m} role="tab" className="min-h-11" aria-selected={mode === m} variant={mode === m ? "default" : "outline"} disabled={!available.includes(m)} onClick={() => setRequestedMode(m)} data-testid={`mode-${m}`}>
+                <Icon className="mr-2 h-4 w-4" aria-hidden="true" />
+                {label}
+              </Button>
+            );
+          })}
         </div>
-        <p className="text-sm text-muted-foreground">
-          Explore space, time, and material culture. Fly the globe along migration
-          paths through deep time, or walk a gallery of artifacts. Without a 3D-capable
-          browser this falls back to the flat map.
-        </p>
-      </header>
+        {mode === "globe" && flyThrough.length > 0 && (
+          <Button variant="outline" className="min-h-11 sm:ml-auto" onClick={() => setPlaying((p) => !p)} data-testid="flythrough-toggle">
+            {playing ? <Pause className="mr-2 h-4 w-4" aria-hidden="true" /> : <Play className="mr-2 h-4 w-4" aria-hidden="true" />}
+            {playing ? "Pause" : "Follow the migrations"}
+          </Button>
+        )}
+      </div>
 
-      {/* Mode toggle */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">View</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Scene mode">
-            {(["flat", "globe", "museum"] as SceneMode[]).map((m) => {
-              const meta = MODE_META[m];
-              const Icon = meta.icon;
-              const disabled = !available.includes(m);
-              return (
-                <Button
-                  key={m}
-                  size="sm"
-                  role="tab"
-                  aria-selected={mode === m}
-                  variant={mode === m ? "default" : "outline"}
-                  disabled={disabled}
-                  onClick={() => setRequestedMode(m)}
-                  data-testid={`mode-${m}`}
-                >
-                  <Icon className="mr-1.5 h-4 w-4" />
-                  {meta.label}
-                </Button>
-              );
-            })}
-          </div>
-
-          {mode === "globe" && flyThrough.length > 0 && (
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setPlaying((p) => !p)}
-              data-testid="flythrough-toggle"
-            >
-              {playing ? <Pause className="mr-1.5 h-4 w-4" /> : <Play className="mr-1.5 h-4 w-4" />}
-              {playing ? "Pause fly-through" : "Fly through migrations"}
-            </Button>
-          )}
-
-          {support?.hasImmersiveVr && (
-            <Badge variant="outline" className="gap-1 border-violet-400 text-violet-700">
-              <Headset className="h-3.5 w-3.5" /> Headset ready
-            </Badge>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Degrade notice */}
       {selection.degradedFrom && (
-        <Card className="border-amber-400/50 bg-amber-500/5">
-          <CardContent className="flex items-center gap-3 p-4 text-sm text-muted-foreground">
-            <Info className="h-4 w-4 shrink-0 text-amber-600" />
-            The {MODE_META[selection.degradedFrom].label.toLowerCase()} needs a 3D-capable
-            (WebGL2) browser; showing the {MODE_META[mode].label.toLowerCase()} instead.
-          </CardContent>
-        </Card>
+        <p className="mt-4 rounded-md border border-warning/50 bg-warning/5 px-4 py-3 text-sm" role="status">
+          This browser cannot draw in 3D, so here is the flat map.
+        </p>
       )}
 
-      {/* Scene */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="relative h-[520px] w-full overflow-hidden rounded-md bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
-            <DeckGL
-              views={deckView}
-              viewState={mode === "globe" && playing ? (viewState as never) : undefined}
-              initialViewState={mode === "flat" ? MAP_HOME : GLOBE_HOME}
-              controller
-              layers={layers}
-              onViewStateChange={({ viewState: vs }) => {
-                if (mode === "globe" && playing) setViewState(vs as Record<string, unknown>);
-              }}
-              getTooltip={({ object }) =>
-                object ? { text: (object as { name?: string }).name ?? "" } : null
-              }
-            />
-            {loading && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-                Loading scene…
-              </div>
-            )}
-            {mode === "globe" && playing && flyThrough[frameIndex] && (
-              <div className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white">
-                {flyThrough[frameIndex].label}
-                {Number.isFinite(flyThrough[frameIndex].year) && (
-                  <span className="ml-2 text-white/60">
-                    {formatYear(flyThrough[frameIndex].year)}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="relative mt-4 h-[min(620px,70vh)] w-full overflow-hidden rounded-lg border bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
+        <DeckGL
+          key={mode === "flat" ? "flat" : "round"}
+          views={deckView}
+          viewState={mode === "globe" && playing ? (viewState as never) : undefined}
+          initialViewState={mode === "flat" ? MAP_HOME : GLOBE_HOME}
+          controller
+          layers={layers}
+          onViewStateChange={({ viewState: vs }) => {
+            if (mode === "globe" && playing) setViewState(vs as Record<string, unknown>);
+          }}
+          getTooltip={({ object }) =>
+            object ? { text: (object as { name?: string }).name ?? "" } : null
+          }
+        />
+        {loading && (
+          <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">Loading the globe</p>
+        )}
+        {mode === "globe" && playing && flyThrough[frameIndex] && (
+          <p className="pointer-events-none absolute bottom-3 left-3 rounded-md border bg-card px-3 py-2 font-serif text-lg" data-testid="flythrough-label">
+            {flyThrough[frameIndex].label}
+            {Number.isFinite(flyThrough[frameIndex].year) && <span className="ml-2 font-sans text-sm text-muted-foreground">{formatYear(flyThrough[frameIndex].year)}</span>}
+          </p>
+        )}
+      </div>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+        {mode === "museum" ? "Each column stands where something was made. Choose one, or pick from the list." : (
+          <>
+            <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-primary" aria-hidden="true" />A migration</span>
+            <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-highlight" aria-hidden="true" />A civilization</span>
+            <span>Drag to turn, scroll or pinch to come closer.</span>
+          </>
+        )}
+      </p>
 
-      {/* Museum artifact panel */}
       {mode === "museum" && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Landmark className="h-4 w-4 text-violet-600" /> Gallery
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Info className="h-3.5 w-3.5" />
-              {artifacts.length} artifact{artifacts.length === 1 ? "" : "s"} ·{" "}
-              {renderableModels > 0
-                ? `${renderableModels} with public-domain 3D models`
-                : "no public-domain 3D models yet — showing placeholder pedestals"}
-            </p>
-            {selectedArtifactData && (
-              <div className="rounded-md border p-3 text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{selectedArtifactData.name}</span>
-                  {selectedArtifactData.category && (
-                    <Badge variant="secondary" className="text-[10px]">{selectedArtifactData.category}</Badge>
-                  )}
-                  <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                    {selectedArtifactData.hasModel ? "3D model" : "placeholder"}
-                  </Badge>
-                </div>
-                {selectedArtifactData.cultureName && (
-                  <p className="text-xs text-muted-foreground">{selectedArtifactData.cultureName}</p>
-                )}
-                {selectedArtifactData.attribution && (
-                  <p className="text-[11px] text-muted-foreground/80">{selectedArtifactData.attribution}</p>
-                )}
-                {selectedArtifactData.license && (
-                  <p className="text-[11px] text-muted-foreground/80">License: {selectedArtifactData.license}</p>
-                )}
-              </div>
-            )}
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4" data-testid="artifact-grid">
-              {artifacts.slice(0, 24).map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => setSelectedArtifact(a.id)}
-                  className={`rounded-md border p-2 text-left text-xs transition ${
-                    a.id === selectedArtifact ? "border-violet-400 bg-violet-500/5" : "hover:bg-muted"
-                  }`}
-                  data-testid={`artifact-${a.id}`}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Box className="h-3.5 w-3.5 shrink-0 text-violet-500" />
-                    <span className="truncate font-medium">{a.name}</span>
-                  </span>
-                  {a.hasModel && (
-                    <span className="mt-1 block text-[10px] text-violet-600">3D model</span>
-                  )}
-                </button>
-              ))}
+        <section className="mt-10">
+          <h2 className="text-2xl">Things people made</h2>
+          <p className="text-sm text-muted-foreground" data-testid="artifact-count">{artifacts.length} on record{renderableModels > 0 && `, ${renderableModels} with a 3D model you may reuse`}</p>
+          {selected && (
+            <div className="mt-4 rounded-lg border bg-card p-4" data-testid="artifact-detail">
+              <h3 className="text-xl">{selected.name}</h3>
+              {selected.category && <p className="text-sm text-muted-foreground first-letter:uppercase">{selected.category.replace(/_/g, " ")}</p>}
+              {selected.attribution && <p className="mt-2 text-sm">{selected.attribution}{selected.license && `, ${selected.license}`}</p>}
+              {!selected.id.includes(":") && <Link href={recordPath("material-culture", selected.id)} className="mt-2 inline-block py-1 text-primary underline underline-offset-4">Its full record</Link>}
             </div>
-          </CardContent>
-        </Card>
+          )}
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 md:grid-cols-3" data-testid="artifact-grid">
+            {artifacts.map((a) => (
+              <button key={a.id} type="button" aria-pressed={a.id === selectedArtifact} onClick={() => setSelectedArtifact(a.id)} data-testid={`artifact-${a.id}`} className={`min-h-11 rounded-md border px-3 py-2 text-left ${a.id === selectedArtifact ? "border-highlight bg-highlight/10" : "bg-card hover:bg-accent"}`}>
+                {a.name}
+              </button>
+            ))}
+          </div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }
 
 function formatYear(year: number): string {
-  if (!Number.isFinite(year)) return "";
   return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
 }
