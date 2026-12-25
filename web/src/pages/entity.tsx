@@ -130,6 +130,7 @@ function Record({ record }: { record: CorpusRecord }) {
                   ))}
                 </div>
               )}
+              {shown && shown.geometry.type.endsWith("Polygon") && <p className="mt-3 text-sm text-muted-foreground">A rough outline: the edge was never this exact.</p>}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 {shown ? <SourceNote provenance={shown.provenance} /> : <span className="text-xs text-muted-foreground">One place is recorded, and no area.</span>}
                 {atlas && <Link href={atlas} className="inline-flex items-center gap-1 text-sm text-primary hover:underline" data-testid="entity-view-atlas">See it on the atlas<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}

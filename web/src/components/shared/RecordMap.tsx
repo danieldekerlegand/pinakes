@@ -21,12 +21,12 @@ function Frame({ areas, place }: Pick<CorpusRecord, 'areas' | 'place'>) {
 }
 
 export default function RecordMap({ areas, place, shown }: Pick<CorpusRecord, 'areas' | 'place'> & { shown: RecordArea | undefined }) {
-  const style = useMemo(() => ({ color: 'var(--primary)', weight: 2, fillColor: 'var(--primary)', fillOpacity: 0.25 }), []);
+  const style = useMemo(() => ({ color: 'var(--primary)', weight: 2, dashArray: '6 5', fillColor: 'var(--primary)', fillOpacity: 0.25 }), []);
   return (
     <MapContainer center={[20, 0]} zoom={2} minZoom={1} scrollWheelZoom={false} className="record-map z-0 h-full w-full">
       <LandBackdrop />
       <TileLayer url={plain.url} attribution={plain.attribution} minZoom={plain.minZoom} maxZoom={plain.maxZoom} className="map-tiles" />
-      {shown && <GeoJSON key={areas.indexOf(shown)} data={shown.geometry} style={{ ...style, ...(shown.geometry.type.endsWith('LineString') && { fill: false, weight: 3 }) }} />}
+      {shown && <GeoJSON key={areas.indexOf(shown)} data={shown.geometry} style={{ ...style, ...(shown.geometry.type.endsWith('LineString') && { fill: false, weight: 3, dashArray: undefined }) }} />}
       {place && <CircleMarker center={place} radius={7} pathOptions={{ color: 'var(--card)', weight: 2, fillColor: 'var(--highlight)', fillOpacity: 1 }} />}
       <Frame areas={areas} place={place} />
     </MapContainer>

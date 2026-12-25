@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Database,
   ChevronRight,
   BarChart3,
   Map,
@@ -411,22 +410,21 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
     { id: "languages", label: "Languages", desc: "Names, families, codes and locations" },
     { id: "civilizations", label: "Civilizations", desc: "When they rose and fell, and where" },
     { id: "deities", label: "Deities", desc: "Which gods of one pantheon match another's" },
-    { id: "trade-routes", label: "Trade Routes", desc: "The paths, and the goods they carried" },
-    { id: "language-families", label: "Language Families", desc: "How languages group into families" },
+    { id: "trade-routes", label: "Trade routes", desc: "The paths, and the goods they carried" },
+    { id: "language-families", label: "Language families", desc: "How languages group into families" },
     { id: "battles", label: "Battles", desc: "Where and when they were fought" },
   ];
 
   return (
     <div className="flex-1 flex items-center justify-center p-8">
-      <div className="max-w-lg text-center space-y-6">
-        <Database className="h-16 w-16 text-muted-foreground mx-auto" />
+      <div className="max-w-2xl space-y-6">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">Choose a table</h2>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h2 className="text-3xl">Choose a table</h2>
+          <p className="mt-2 text-muted-foreground">
             Pick one below or from the list. Each opens in the view that shows it best.
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {suggestions.map((s) => {
             const ds = DATASET_REGISTRY.find((d) => d.id === s.id);
             if (!ds) return null;
@@ -436,14 +434,14 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
               <Button
                 key={s.id}
                 variant="outline"
-                className="flex h-auto min-w-0 flex-col items-start justify-start gap-1 whitespace-normal px-4 py-3 text-left"
+                className="flex h-auto min-w-0 flex-col items-start justify-start gap-1 whitespace-normal bg-card p-4 text-left"
                 onClick={() => onSelectDataset(s.id)}
               >
                 <div className="flex items-center gap-2">
                   <Icon className="h-4 w-4 text-primary" />
-                  <span className="font-medium text-sm">{s.label}</span>
+                  <span className="text-base font-medium">{s.label}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">{s.desc}</span>
+                <span className="text-sm text-muted-foreground">{s.desc}</span>
               </Button>
             );
           })}

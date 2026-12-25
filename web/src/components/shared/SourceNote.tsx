@@ -41,9 +41,9 @@ export function SourcePanel({ provenance }: { provenance: Provenance }) {
       <div>
         <dt className="text-muted-foreground">Sources</dt>
         <dd className="mt-1">
-          {sources.length > 0
+          {sources.length > 0 || sourceUrl
             ? <ul className="space-y-1">{sources.map((source) => <li key={source}>{source}</li>)}</ul>
-            : 'None recorded'}
+            : 'None recorded yet'}
           {sourceUrl && (
             <a className="mt-1 inline-flex items-center gap-1 break-all text-primary underline" href={sourceUrl} target="_blank" rel="noreferrer">
               {new URL(sourceUrl).hostname.replace(/^www\./, '')}
@@ -53,19 +53,17 @@ export function SourcePanel({ provenance }: { provenance: Provenance }) {
           {retrievedAt && <p className="text-muted-foreground">Read on {retrievedAt}</p>}
         </dd>
       </div>
-      <div>
-        <dt className="text-muted-foreground">Confidence</dt>
-        <dd className="mt-1">
-          {confidence === null ? 'Not recorded' : (
-            <span className="flex items-center gap-3">
-              <span className="h-1.5 flex-1 rounded-full bg-muted" aria-hidden="true">
-                <span className="block h-full rounded-full bg-primary" style={{ width: `${confidence * 100}%` }} />
-              </span>
-              {Math.round(confidence * 100)}%
+      {confidence !== null && (
+        <div>
+          <dt className="text-muted-foreground">Confidence</dt>
+          <dd className="mt-1 flex items-center gap-3">
+            <span className="h-1.5 flex-1 rounded-full bg-muted" aria-hidden="true">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${confidence * 100}%` }} />
             </span>
-          )}
-        </dd>
-      </div>
+            {Math.round(confidence * 100)}%
+          </dd>
+        </div>
+      )}
       <div>
         <dt className="text-muted-foreground">Licence</dt>
         <dd className="mt-1 space-y-1">
