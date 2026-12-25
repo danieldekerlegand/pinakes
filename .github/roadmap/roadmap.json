@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T02:39:34+00:00",
+  "updated": "2026-12-25T06:10:33+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -551,10 +551,10 @@
       "wave": 3,
       "id": "browser-verify-rest",
       "title": "Browser-verify the 19 surfaces that are only unit-tested",
-      "status": "in-progress",
+      "status": "review",
       "category": "unblock",
       "source": "browser-verification-coverage.md",
-      "note": "Done when: every surface listed as unit-tested only has a browser test that checks content the service served, and the coverage page says so.",
+      "note": "Five rounds: 5, 6, 7, 7, 8. No blockers or majors are left. Remaining: the coverage page should list the weaker checks (writing systems, embed, word comparison), /ar-history has no functional test, and no browser test sends a real AI approval.",
       "rounds": [
         {
           "at": "2026-12-24T21:59:19+00:00",
@@ -583,6 +583,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The 3D test does not compare dates though the coverage page says so."
+        },
+        {
+          "at": "2026-12-25T06:10:32+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every surface has a browser test and all pass; the page's list of what is left out omits a few weaker tests."
         }
       ]
     },
@@ -675,6 +682,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "A misspelt hyphenated name often finds nothing (Porto-Indo-European, Austro-Asiatic)."
+        },
+        {
+          "at": "2026-12-25T06:10:32+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Finds 500 of 500 records by name; a left-out hyphen or apostrophe finds nothing."
         }
       ]
     },
@@ -733,6 +747,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "A language keeps its colour when another is removed."
+        },
+        {
+          "at": "2026-12-25T06:10:32+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Archaeological cultures and language families take different colours in different views."
         }
       ]
     },
@@ -783,11 +804,12 @@
     {
       "id": "ui-atlas-home",
       "title": "Atlas-first home: map plus time slider; consolidated navigation; lab screens separated",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
       "source": "PRD (time slider is the most-used control)",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "note": "Done when: the site opens on the map with real records on it; the year, a play button and a bar of how much is recorded when are in view without a click at 1440, 1100 and 390 wide, and playing moves the map; the map shows at most seven controls until Tools is opened; the menu is five groups by subject; every control does something to the view it stands over (filters offer only values the data has); a search result opens its record or says it has no page. The lab split waits on op-ui-scope."
     },
     {
       "id": "ui-entity-pages",
@@ -1833,7 +1855,7 @@
       "wave": 3,
       "id": "fix-survey-displays",
       "title": "Mesopotamia founding dates bunch up, hypotheses map opens on empty sea, profile report prints ids",
-      "status": "in-progress",
+      "status": "done",
       "category": "fix",
       "source": "browser survey",
       "note": "Done when: older cities sit further left, every prediction is on the map when it opens, the profile report prints names, and browser tests hold all three.",
@@ -1865,8 +1887,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 170 reports read: no ids, raw codes or wrong languages."
+        },
+        {
+          "at": "2026-12-25T06:10:32+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Second passing round."
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T06:10:33+00:00"
     },
     {
       "wave": 5,
@@ -1941,6 +1971,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "The contributions review queue approves an AI draft without writing it."
+        },
+        {
+          "at": "2026-12-25T06:10:32+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Three community confirmations over the API still approve an AI draft without review, and lose it."
         }
       ]
     },
@@ -2008,6 +2045,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Combined has two values for one pair; old results stay under a newly chosen encoding."
+        },
+        {
+          "at": "2026-12-25T06:10:33+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "4,000 pairs and four encodings agree both ways round; needs a second passing round."
         }
       ]
     },
