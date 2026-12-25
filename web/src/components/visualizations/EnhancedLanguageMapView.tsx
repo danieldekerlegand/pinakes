@@ -1,7 +1,7 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { keepPreviousData, useIsFetching, useQuery } from '@tanstack/react-query';
-import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Image as ImageIcon, Keyboard, Camera, Wrench } from 'lucide-react';
+import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Image as ImageIcon, Keyboard, Camera, Info, Wrench } from 'lucide-react';
 import { Button } from '../ui/button';
 import { exportMapPNG } from '../../lib/visualization/export-utils';
 import { useMapLayers } from './hooks/useMapLayers';
@@ -104,7 +104,7 @@ import type { CultureProfile } from '@contracts/types';
 import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureSelection';
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
 import { aliveIn, filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
-import { getFamilyColor } from '../../lib/visualization/d3-helpers';
+import { useFamilyColors } from '../../hooks/use-family-colors';
 import { CORE_PALETTE, idColor } from '../../lib/visualization/color-theme';
 import { useMapPerformance, MapPerformanceTracker } from './hooks/useMapPerformance';
 import { viewportParams } from '../../lib/visualization/map-performance';
@@ -352,6 +352,8 @@ export function EnhancedLanguageMapView({
   // The tools stay in view while one of them is changing the map
   const [toolsOpen, setToolsOpen] = useState(false);
   // Story mode state
+  // The key stands open where there is room for it, and makes way for a panel or a record
+  const [keyOpen, setKeyOpen] = useState(() => window.innerWidth >= 1280 && window.innerHeight >= 800);
   const showStoryMode = panel === 'story';
   const setShowStoryMode = useCallback((show: boolean | ((shown: boolean) => boolean)) => {
     setPanel((now) => ((typeof show === 'function' ? show(now === 'story') : show) ? 'story' : null));
@@ -1100,6 +1102,8 @@ export function EnhancedLanguageMapView({
   const selectedIn = (type: FeatureType) =>
     selectedFeatureData && selectedFeatureData.featureType !== type ? null : activeSelectedFeatureId;
 
+  const keyShown = keyOpen && panel === null && !selectedFeatureData && !comparison;
+  const { colorOf } = useFamilyColors();
   // Collect active polygon territories for overlap detection
   const overlapTerritories = useMemo((): TerritoryFeature[] => {
     const territories: TerritoryFeature[] = [];
@@ -1109,7 +1113,7 @@ export function EnhancedLanguageMapView({
         territories.push({
           id: `lr-${f.id ?? f.properties.languageId}`,
           layerId: 'language-ranges',
-          color: getFamilyColor(f.properties.familyId),
+          color: colorOf(f.properties.familyId),
           feature: f as TerritoryFeature['feature'],
         });
       }
@@ -1927,6 +1931,13 @@ export function EnhancedLanguageMapView({
       </div>
 
       <div ref={setBottomBar} className="map-controls inset-x-4 bottom-5 flex-col items-center">
+        {keyShown && (
+          <div className="h-0 w-full">
+            <div><div className="absolute bottom-0 left-0 sm:left-14">
+              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} onClose={() => setKeyOpen(false)} />
+            </div></div>
+          </div>
+        )}
         {isLoadingAnyLayer && (
           <div
             role="status"
@@ -2038,11 +2049,10 @@ export function EnhancedLanguageMapView({
           onSelect={setBaseMap}
         />
 
-        {/* Map Legend */}
-        <MapLegend
-          layerConfigs={layerState.layerConfigs}
-          activeLayers={layerState.activeLayers}
-        />
+        <Button variant="outline" size="sm" onClick={() => setKeyOpen((open) => !open)} className="bg-card shadow-lg" aria-expanded={keyShown} aria-controls="map-key" title="What the colors stand for">
+          <Info className="mr-2 h-4 w-4" />
+          Key
+        </Button>
 
         {!toolInUse && (
           <Button variant="outline" size="sm" onClick={() => setToolsOpen((open) => !open)} className="bg-card shadow-lg" aria-expanded={toolsOpen} title="Measure, tours, what-if maps and more">

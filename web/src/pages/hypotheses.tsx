@@ -21,7 +21,7 @@ const path = ({ id, domain }: { id: string; domain: string }) => recordPath(doma
 
 /**
  * What the records leave open: stretches of known routes with no site near them, and what far-apart traditions share.
- * The service offers the second as signs of common ancestry, which having sculpture or a voice is not, so only the fact is given.
+ * Having a voice or a scale in common says nothing of descent, so only the fact is given.
  */
 export default function HypothesesPage() {
   const [route, setRoute] = useState<string | null>(null);
@@ -83,8 +83,8 @@ export default function HypothesesPage() {
           </section>
 
           <section className="mt-14">
-            <h2 className="text-2xl">Far apart, and alike</h2>
-            <p className="mt-1 max-w-[65ch] text-muted-foreground">Traditions a world away from each other that share something. People everywhere sing and carve, so most of these are answers found twice; a few may have travelled.</p>
+            <h2 className="text-2xl">Apart, and alike</h2>
+            <p className="mt-1 max-w-[65ch] text-muted-foreground">Traditions from different places that share something no other record here has. Each may have found it alone, or learned it from a neighbour: the records do not say.</p>
             <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
               {data.ancestorHypotheses.map(({ id, members, sharedTraits, spreadKm }) => (
                 <li key={id} className="border-t py-5" data-testid="shared-trait">

@@ -3,12 +3,13 @@
 Two families of *generated, explicitly-speculative* research leads over the
 cross-domain corpus:
 
-* **common-ancestor hypotheses** — clusters of three-or-more distant, unrelated
-  cultures carrying the same rare trait. This is the n-way generalization of the
-  pairwise anomaly in :mod:`pinakes.analytics.anomaly`, and it reuses that
+* **shared-trait leads** — clusters of three-or-more distant, unrelated cultures
+  carrying a trait that no other record here has. Their ``kind`` and ids still say
+  "ancestor", which clients read; no text claims one. This is the n-way generalization
+  of the pairwise anomaly in :mod:`pinakes.analytics.anomaly`, and it reuses that
   module's rarity primitives rather than restating them: ``feature_key``,
-  ``compute_feature_prevalence``, ``feature_rarity`` and ``haversine_km`` are
-  imported, exactly as the TypeScript imported them from `anomaly-detection.ts`.
+  ``compute_feature_prevalence``, ``feature_rarity`` and ``haversine_km`` are imported,
+  exactly as the TypeScript imported them from `anomaly-detection.ts`.
 * **undiscovered-site-region predictions** — stretches of a documented migration
   corridor that run far from any recorded site, each returned as a center plus an
   **uncertainty radius** so the client can draw it as a map overlay.
@@ -258,9 +259,10 @@ def _build_ancestor_hypothesis(
     ordered = sorted(members, key=lambda member: member.id)
     provenance = _merge_provenance(member.sources for member in ordered)
 
-    # More independent rare traits, more members, provenance and real coordinates
-    # all raise support — capped below certainty. The member term is measured
-    # against the DEFAULT minimum even when the caller lowered it, as it was.
+    # With two shared traits or more, further traits, more members, provenance and
+    # real coordinates raise support; one trait alone stops at its own ceiling. The
+    # member term is measured against the DEFAULT minimum even when the caller lowered
+    # it, as it was.
     confidence = round_to(
         _clamp(
             0.2
@@ -373,6 +375,7 @@ def generate_ancestor_hypotheses(
         key=lambda found: (
             -float(found["confidence"]),
             -len(found["sharedTraits"]),
+            -float(found["sharedTraits"][0]["rarity"]),
             str(found["id"]),
         )
     )

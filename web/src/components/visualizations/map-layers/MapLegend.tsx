@@ -1,239 +1,103 @@
-import React, { useMemo } from 'react';
-import { Info } from 'lucide-react';
-import { MapPopover } from './MapPopover';
-import type { LayerConfig } from '../../../lib/visualization/geospatial-types';
-import { ROUTE_TYPE_COLORS } from '../../../lib/visualization/color-theme';
-import { MapIconLegend } from './MapIcons';
+import type { ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useFamilyColors } from '@/hooks/use-family-colors';
+import {
+  ARCHAEOLOGICAL_SITE_COLORS, ARCHITECTURE_REGION_COLORS, BATTLE_COLORS, COOKING_TECHNIQUE_COLORS, DANCE_TYPE_COLORS, FOODWAY_MECHANISM_COLORS,
+  GENETIC_CORRELATION_COLORS, HAPLOGROUP_COLORS, INTERACTION_COLORS, KINSHIP_SYSTEM_COLORS, LANGUAGE_CONTACT_COLORS, MATERIAL_CULTURE_COLORS,
+  MUSIC_REGION_COLORS, MYTHOLOGY_COLORS, REGION_COLORS, RELIGION_COLORS, ROUTE_TYPE_COLORS, WATER_TYPE_COLORS,
+} from '@/lib/visualization/color-theme';
+import type { LayerConfig, LayerType } from '@/lib/visualization/geospatial-types';
 
-function LineKey({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+type Row = { color: string; label: string; count?: number };
+
+const sentence = (text: string) => text[0].toUpperCase() + text.slice(1).replace(/-/g, ' ');
+
+/** A row for each color, with every kind that is drawn in it. */
+export function rows(colors: Record<string, string>): Row[] {
+  const byColor = Map.groupBy(Object.entries(colors), ([, color]) => color);
+  return Array.from(byColor, ([color, kinds]) => ({ color, label: kinds.map(([kind]) => (kind === 'unknown' ? 'Other' : sentence(kind))).join(', ') }));
+}
+
+const LANGUAGES: LayerType[] = ['language-ranges', 'language-range-polygons', 'language-points'];
+/** The layers drawn in the colors of a table, straight from that table, so that the key cannot differ from the map. */
+const TABLES: Partial<Record<LayerType, Record<string, string>>> = {
+  routes: ROUTE_TYPE_COLORS,
+  'archaeological-sites': ARCHAEOLOGICAL_SITE_COLORS,
+  battles: { 'where a battle was fought': BATTLE_COLORS.fill, 'fought this year': INTERACTION_COLORS.flashFill },
+  'material-culture': MATERIAL_CULTURE_COLORS,
+  cuisines: REGION_COLORS,
+  'ingredient-origins': REGION_COLORS,
+  music: MUSIC_REGION_COLORS,
+  dance: DANCE_TYPE_COLORS,
+  religions: RELIGION_COLORS,
+  mythology: MYTHOLOGY_COLORS,
+  haplogroups: HAPLOGROUP_COLORS,
+  'language-contacts': LANGUAGE_CONTACT_COLORS,
+  'foodway-events': FOODWAY_MECHANISM_COLORS,
+  'kinship-systems': KINSHIP_SYSTEM_COLORS,
+  'architectural-styles': ARCHITECTURE_REGION_COLORS,
+  'cooking-techniques': COOKING_TECHNIQUE_COLORS,
+  'rivers-and-waters': WATER_TYPE_COLORS,
+  'genetic-linguistic-correlation': { 'genes and speech agree': GENETIC_CORRELATION_COLORS.strong, 'agree in part': GENETIC_CORRELATION_COLORS.moderate, 'agree a little': GENETIC_CORRELATION_COLORS.weak, 'go different ways': GENETIC_CORRELATION_COLORS.divergence },
+};
+/** Layers in which each thing has a color of its own. */
+const EACH: Partial<Record<LayerType, string>> = {
+  civilizations: 'Each civilization has a color of its own. Choose one for its name.',
+  'empires-timeline': 'Each empire has a color of its own. Choose one for its name.',
+  'archaeological-cultures': 'Each culture has a color of its own. Choose one for its name.',
+  settlements: 'Each settlement has the color of its civilization. Choose one for its name.',
+  'urheimat-hypotheses': 'Where each family may have begun, in a color of its own.',
+};
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return <section><h3 className="mb-1 font-sans text-xs font-semibold text-muted-foreground">{title}</h3>{children}</section>;
+}
+
+function Rows({ rows, line }: { rows: Row[]; line?: boolean }) {
   return (
-    <div className="flex items-center gap-2">
-      <svg width="20" height="12" className="flex-shrink-0" aria-hidden="true">
-        <line x1="0" y1="6" x2="20" y2="6" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '5 3' : undefined} />
-      </svg>
-      <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
+    <ul className="space-y-1">
+      {rows.map(({ color, label, count }) => (
+        <li key={label} className="flex items-baseline gap-2">
+          <span className={`shrink-0 self-start ${line ? 'mt-2 h-0.5 w-4' : 'mt-1 h-2.5 w-2.5 rounded-full'}`} style={{ background: color }} aria-hidden="true" />
+          <span className="min-w-0 flex-1">{label}</span>
+          {count !== undefined && <span className="tabular-nums text-muted-foreground">{count.toLocaleString('en')}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
-interface MapLegendProps {
-  layerConfigs: Map<string, LayerConfig>;
-  activeLayers: Set<string>;
-  familyColors?: Map<string, string>;
-  /** Active custom icon types to display in the legend */
-  activeIconTypes?: string[];
-  /** Color overrides for custom icon types */
-  iconColorOverrides?: Record<string, string>;
-}
-
-export function MapLegend({ layerConfigs, activeLayers, familyColors, activeIconTypes, iconColorOverrides }: MapLegendProps) {
-  const [isOpen, setIsOpen] = React.useState(false);
-
-  // Get only visible layers
-  const visibleLayers = useMemo(() => {
-    return Array.from(layerConfigs.values()).filter((layer) => activeLayers.has(layer.id));
-  }, [layerConfigs, activeLayers]);
-
-  if (visibleLayers.length === 0) {
-    return null;
-  }
-
+/** What the colors of the layers in view stand for. */
+export function MapLegend({ layerConfigs, activeLayers, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; onClose: () => void }) {
+  const { key, other } = useFamilyColors();
+  const layers = Array.from(layerConfigs.values()).filter(({ id }) => activeLayers.has(id));
+  if (layers.length === 0) return null;
   return (
-    <MapPopover open={isOpen} onOpenChange={setIsOpen} title="Legend" button={<><Info className="h-4 w-4 mr-2" />Legend</>}>
-          <div className="space-y-3 p-1">
-            {visibleLayers.map((layer) => (
-              <div key={layer.id} className="space-y-1">
-                <div className="text-xs font-medium text-foreground">{layer.name}</div>
-
-                {/* Language Ranges */}
-                {(layer.type === 'language-ranges' || layer.type === 'language-range-polygons') && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-3 rounded border-2 border-white" style={{ backgroundColor: '#60a5fa', opacity: 0.5 }} />
-                      <span className="text-xs text-muted-foreground">Language Territory</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-6">Color by family</div>
-                  </div>
-                )}
-
-                {/* Archaeological Sites */}
-                {layer.type === 'archaeological-sites' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-amber-500" />
-                      <span className="text-xs text-muted-foreground">Settlement</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-purple-500" />
-                      <span className="text-xs text-muted-foreground">Temple/Ceremonial</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-red-500" />
-                      <span className="text-xs text-muted-foreground">Burial Site</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Size by importance</div>
-                  </div>
-                )}
-
-                {/* Civilizations */}
-                {layer.type === 'civilizations' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-3 rounded border-2 border-purple-600" style={{ backgroundColor: '#c084fc', opacity: 0.3 }} />
-                      <span className="text-xs text-muted-foreground">Civilization Boundary</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-6">Hatched pattern</div>
-                  </div>
-                )}
-
-                {/* Historical Routes */}
-                {layer.type === 'routes' && (
-                  <div className="space-y-1">
-                    {Object.entries(ROUTE_TYPE_COLORS).map(([type, color]) => (
-                      <LineKey
-                        key={type}
-                        color={color}
-                        label={type === 'unknown' ? 'Other' : type[0].toUpperCase() + type.slice(1)}
-                      />
-                    ))}
-                    <LineKey color="#6b7280" label="Over land" />
-                    <LineKey color="#6b7280" label="Over sea" dashed />
-                  </div>
-                )}
-
-                {/* Battles */}
-                {layer.type === 'battles' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-red-600" />
-                      <span className="text-xs text-muted-foreground">Battle Site</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 rounded-full border-2 border-yellow-400 bg-yellow-200" style={{ opacity: 0.7 }} />
-                      <span className="text-xs text-muted-foreground">Active (flash)</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Visible within 50yr window</div>
-                  </div>
-                )}
-
-                {/* Material Culture Heatmap */}
-                {layer.type === 'material-culture-heatmap' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-3 rounded" style={{
-                        background: 'linear-gradient(to right, blue, lime, red)'
-                      }} />
-                    </div>
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>Low</span>
-                      <span>High</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground">Artifact density</div>
-                  </div>
-                )}
-
-                {/* Material Culture */}
-                {layer.type === 'material-culture' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-3 rounded border border-red-400" style={{ backgroundColor: '#fca5a5', opacity: 0.4 }} />
-                      <span className="text-xs text-muted-foreground">Culture Region</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Cuisines */}
-                {layer.type === 'cuisines' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-red-500" />
-                      <span className="text-xs text-muted-foreground">East Asian</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-orange-500" />
-                      <span className="text-xs text-muted-foreground">South Asian</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-green-500" />
-                      <span className="text-xs text-muted-foreground">European</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Color by region</div>
-                  </div>
-                )}
-
-                {/* Music */}
-                {layer.type === 'music' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-fuchsia-500" />
-                      <span className="text-xs text-muted-foreground">Music Tradition</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Color by tradition type</div>
-                  </div>
-                )}
-
-                {/* Religions */}
-                {layer.type === 'religions' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-primary" />
-                      <span className="text-xs text-muted-foreground">Religion Origin</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Color by religion</div>
-                  </div>
-                )}
-
-                {/* Haplogroups */}
-                {layer.type === 'haplogroups' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                      <span className="text-xs text-muted-foreground">Haplogroup Region</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Color by haplogroup type</div>
-                  </div>
-                )}
-
-                {/* Language Contacts */}
-                {layer.type === 'language-contacts' && (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="12" className="flex-shrink-0">
-                        <line x1="0" y1="6" x2="16" y2="6" stroke="#ef4444" strokeWidth="2" />
-                      </svg>
-                      <span className="text-xs text-muted-foreground">Superstrate</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="12" className="flex-shrink-0">
-                        <line x1="0" y1="6" x2="16" y2="6" stroke="#3b82f6" strokeWidth="2" />
-                      </svg>
-                      <span className="text-xs text-muted-foreground">Adstrate</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="12" className="flex-shrink-0">
-                        <line x1="0" y1="6" x2="16" y2="6" stroke="#8b5cf6" strokeWidth="2" strokeDasharray="4,2" />
-                      </svg>
-                      <span className="text-xs text-muted-foreground">Substrate</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground ml-5">Thickness = intensity</div>
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {/* Custom Icon Types */}
-            {activeIconTypes && activeIconTypes.length > 0 && (
-              <div className="pt-2 border-t">
-                <MapIconLegend activeTypes={activeIconTypes} colorOverrides={iconColorOverrides} />
-              </div>
-            )}
-
-            {/* General Info */}
-            <div className="pt-2 border-t text-xs text-muted-foreground">
-              <div>Click features to select</div>
-              <div>Hover for details</div>
-            </div>
-          </div>
-    </MapPopover>
+    <section aria-label="Key" id="map-key" className="pointer-events-auto flex max-h-[min(20rem,45vh)] w-60 max-w-[calc(100vw-2rem)] flex-col rounded-lg border bg-card text-sm text-card-foreground shadow-lg">
+      <div className="flex items-center justify-between py-1 pl-3 pr-1">
+        <h2 className="text-base">Key</h2>
+        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="Close Key" onClick={onClose}><X className="h-4 w-4" aria-hidden="true" /></Button>
+      </div>
+      <div className="min-h-0 space-y-3 overflow-y-auto px-3 pb-3" tabIndex={0} role="group" aria-label="Colors">
+        {layers.some(({ type }) => LANGUAGES.includes(type)) && key.length > 0 && (
+          <Group title="Languages, by family">
+            <Rows rows={[...key.map(({ name, color, languages }) => ({ label: name, color, count: languages })), { label: 'All other families', color: other }]} />
+          </Group>
+        )}
+        {layers.filter(({ type }) => TABLES[type] || EACH[type]).map(({ id, type, name }) => (
+          <Group key={id} title={name}>
+            {TABLES[type] ? <Rows rows={rows(TABLES[type])} line={type === 'routes' || type === 'language-contacts'} /> : <p>{EACH[type]}</p>}
+            {type === 'routes' && <p className="mt-1 text-muted-foreground">A dashed line crosses the sea.</p>}
+          </Group>
+        ))}
+        {layers.filter(({ type }) => type.endsWith('heatmap')).map(({ id, name }) => (
+          <Group key={id} title={name}>
+            <span className="block h-2.5 rounded" style={{ background: 'linear-gradient(to right, blue, lime, red)' }} aria-hidden="true" />
+            <p className="flex justify-between text-muted-foreground"><span>Few</span><span>Many</span></p>
+          </Group>
+        ))}
+      </div>
+    </section>
   );
 }

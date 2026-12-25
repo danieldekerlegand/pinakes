@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useLeafletContext } from '@react-leaflet/core';
 import { GeoJSON } from 'react-leaflet';
 import { canvas, circleMarker, type PathOptions, type Path } from 'leaflet';
-import { getFamilyColor } from '../../../lib/visualization/d3-helpers';
+import { useFamilyColors } from '../../../hooks/use-family-colors';
 import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import { smoothFeature } from '../../../lib/visualization/spline-interpolation';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
@@ -39,6 +39,7 @@ export function LanguageRangeLayer({
   usePreciseBoundaries = !published,
   fillType = 'solid',
 }: LanguageRangeLayerProps) {
+  const { colorOf } = useFamilyColors();
   // Resolve precise GeoJSON boundaries where available
   const { resolvedFeatures } = useBoundaryResolver(features, {
     enabled: usePreciseBoundaries,
@@ -94,7 +95,7 @@ export function LanguageRangeLayer({
   // Style for inward gradient rings
   const inwardGradientStyle = (feature: any): PathOptions => {
     const props = feature.properties;
-    const familyColor = getFamilyColor(props.familyId);
+    const familyColor = colorOf(props.familyId);
     return {
       fillColor: familyColor,
       fillOpacity: opacity * 0.5 * props.opacityMultiplier,
@@ -108,7 +109,7 @@ export function LanguageRangeLayer({
   const style = (feature: any): PathOptions => {
     const props = feature.properties;
     const isSelected = selectedFeatureId === feature.id;
-    const familyColor = getFamilyColor(props.familyId);
+    const familyColor = colorOf(props.familyId);
     const isPrecise = props._boundaryResolved;
     const className = territorialClassName(fillType, familyColor);
 

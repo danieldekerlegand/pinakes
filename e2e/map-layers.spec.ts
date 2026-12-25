@@ -103,7 +103,7 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await expect.poll(covered).toEqual([]);
     // The Urheimat layer is one of the tools, so they are all in view.
     // Each panel opens inside the window with every control of its own in reach
-    for (const name of ["Bookmarks", "Base Map", "Legend", "What-If", "Urheimat", "What-If Trade"]) {
+    for (const name of ["Bookmarks", "Base Map", "What-If", "Urheimat", "What-If Trade"]) {
       await page.locator(".map-controls").getByRole("button", { name, exact: true }).click();
       const panel = page.getByRole("dialog");
       await expect(panel).toBeInViewport({ ratio: 1 });
@@ -118,6 +118,14 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
       await expect(panel).toHaveCount(0);
       await expect.poll(covered).toEqual([]);
     }
+    // The key stands open where there is room, and is a click away where there is not
+    const key = page.getByRole("region", { name: "Key", exact: true });
+    const toggle = page.getByRole("button", { name: "Key", exact: true });
+    if (await key.count() === 0) await toggle.click();
+    await expect(key).toBeInViewport({ ratio: 1 });
+    await expect(key.getByText("Trade", { exact: true })).toBeAttached();
+    await expect.poll(covered).toEqual([]);
+    if (width < 1280) await toggle.click();
     // The two that open down the side take turns there
     const inWindow = (name: string) => expect(page.locator(".map-panel").filter({ hasText: name })).toBeInViewport({ ratio: 1 });
     await page.getByRole("button", { name: "Layers", exact: true }).click();
@@ -150,4 +158,25 @@ test("a clicked settlement keeps its popup", async ({ page }) => {
   await dots.first().dispatchEvent("click");
   await page.waitForTimeout(1_000);
   await expect(page.locator(".leaflet-popup, [role=dialog]").first()).toBeVisible();
+});
+
+test("the key names the families in the colors the map draws them in", async ({ page, request }) => {
+  const families: any[] = await (await request.get("/api/language-families/tree")).json();
+  const size = (family: any): number => family.languages.length + family.children.reduce((sum: number, child: any) => sum + size(child), 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const key = page.getByRole("region", { name: "Key", exact: true });
+  const row = key.getByRole("listitem").filter({ hasText: "Indo-European" });
+  await expect(row).toContainText(size(families.find(({ id }) => id === "indo_european")).toLocaleString("en"), { timeout: 30_000 });
+  const color = await row.locator("span").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Every dot is painted on a canvas: the color of the key is among those on it
+  const painted = () => page.locator("canvas").evaluateAll((canvases, wanted) => {
+    const [r, g, b] = wanted.match(/\d+/g)!.map(Number);
+    return (canvases as HTMLCanvasElement[]).some((canvas) => {
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60 && Math.abs(data[i] - r) < 12 && Math.abs(data[i + 1] - g) < 12 && Math.abs(data[i + 2] - b) < 12) return true;
+      return false;
+    });
+  }, color);
+  await expect.poll(painted, { timeout: 30_000 }).toBe(true);
 });

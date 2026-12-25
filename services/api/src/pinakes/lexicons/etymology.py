@@ -97,17 +97,15 @@ def _trace_to_origin(
     ]
 
     if not ancestors:
-        exists_as_source = any(
-            relation.get("relationType") in ANCESTOR_RELATIONS
-            and str(relation.get("sourceWord", "")).lower() == normalised
-            and str(relation.get("sourceLanguage", "")).lower() == language.lower()
+        # On record at either end of any relation: a cognate or a calque has no
+        # older side, but it does show the word is known in its language.
+        known = any(
+            str(relation.get(f"{end}Word", "")).lower() == normalised
+            and str(relation.get(f"{end}Language", "")).lower() == language.lower()
             for relation in relations
+            for end in ("source", "target")
         )
-        exists_as_target = any(
-            str(relation.get("targetWord", "")).lower() == normalised
-            for relation in relations
-        )
-        if exists_as_source or exists_as_target:
+        if known:
             return _Trace(language, [{"word": word, "language": language}])
         return _Trace(None, [])
 

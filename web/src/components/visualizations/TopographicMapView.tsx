@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { canvasColors, useTheme } from '@/hooks/use-theme';
 import { useLandLayers } from '@/hooks/use-land-layers';
+import { useFamilyColors } from '@/hooks/use-family-colors';
 import { Button } from '../ui/button';
 import { useMapLayers } from './hooks/useMapLayers';
 import { pointsIn, useLanguagePoints } from './hooks/useLanguagePoints';
@@ -118,10 +119,6 @@ function hexToRgba(hex: string, alpha = 255): [number, number, number, number] {
   return [r, g, b, alpha];
 }
 
-function getLanguageFamilyColor(familyId: string): [number, number, number, number] {
-  return hexToRgba(idColor(familyId), 180);
-}
-
 function getCivilizationColor(civId: string): [number, number, number, number] {
   return hexToRgba(idColor(civId), 160);
 }
@@ -175,6 +172,7 @@ export function TopographicMapView({
   const showTerrain = terrainWanted && hasPictures === true;
   const theme = useTheme();
   const land = useLandLayers();
+  const { colorOf } = useFamilyColors();
   const mapStyle = useMemo(
     () => rasterStyle(showTerrain ? STREETS : plainTiles(theme.includes('dark')), canvasColors()('var(--map-water)')),
     [showTerrain, theme],
@@ -426,11 +424,11 @@ export function TopographicMapView({
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const color = getLanguageFamilyColor(f.properties.familyId);
+            const color = hexToRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), Math.round(color[3] * opacity)] as [number, number, number, number];
           },
           getLineColor: (f: any) => {
-            const color = getLanguageFamilyColor(f.properties.familyId);
+            const color = hexToRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), 220] as [number, number, number, number];
           },
           getLineWidth: 1,
@@ -440,7 +438,7 @@ export function TopographicMapView({
             setHoveredFeatureId(info.object?.properties?.languageId ?? null);
           },
           updateTriggers: {
-            getFillColor: [opacity],
+            getFillColor: [opacity, colorOf],
           },
         }),
       );
@@ -461,7 +459,7 @@ export function TopographicMapView({
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const color = getLanguageFamilyColor(f.properties.familyId);
+            const color = hexToRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), Math.round(color[3] * opacity)] as [number, number, number, number];
           },
           getLineColor: [100, 100, 100, 150] as [number, number, number, number],
@@ -469,7 +467,7 @@ export function TopographicMapView({
           lineWidthUnits: 'pixels' as const,
           onClick: handleClick,
           updateTriggers: {
-            getFillColor: [opacity],
+            getFillColor: [opacity, colorOf],
           },
         }),
       );
@@ -485,14 +483,14 @@ export function TopographicMapView({
           getPointRadius: 3,
           pointRadiusUnits: 'pixels' as const,
           getFillColor: (f: any) => {
-            const color = getLanguageFamilyColor(f.properties.familyId);
+            const color = hexToRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), Math.round(255 * opacity)] as [number, number, number, number];
           },
           getLineColor: [60, 60, 60, 180] as [number, number, number, number],
           getLineWidth: 1,
           lineWidthUnits: 'pixels' as const,
           onClick: handleClick,
-          updateTriggers: { getFillColor: [opacity] },
+          updateTriggers: { getFillColor: [opacity, colorOf] },
         }),
       );
     }
@@ -522,7 +520,7 @@ export function TopographicMapView({
           lineWidthUnits: 'pixels' as const,
           onClick: handleClick,
           updateTriggers: {
-            getFillColor: [opacity],
+            getFillColor: [opacity, colorOf],
           },
         }),
       );
@@ -604,7 +602,7 @@ export function TopographicMapView({
           radiusMaxPixels: 20,
           onClick: handleClick,
           updateTriggers: {
-            getFillColor: [opacity],
+            getFillColor: [opacity, colorOf],
           },
         }),
       );
@@ -655,6 +653,7 @@ export function TopographicMapView({
     selectedFeatureId,
     extrusionMetric,
     handleClick,
+    colorOf,
   ]);
 
   // ---- Tooltip rendering ----

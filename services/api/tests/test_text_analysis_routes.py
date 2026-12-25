@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from pinakes.lexicons import etymology
+from pinakes.lexicons import ethnography, etymology
 
 RELATION_HEADER = (
     "id\tsource_word\tsource_language\ttarget_word\ttarget_language\trelation_type"
@@ -153,6 +153,15 @@ def test_the_language_comparison_is_case_folded(
     assert body["origins"][0]["language"] == "lat"
 
 
+@pytest.mark.parametrize("row", ["milk\teng\tMilch\tdeu", "Milch\tdeu\tmilk\teng"])
+def test_a_word_with_only_cognates_is_known_in_its_own_language(
+    unbuilt_client: TestClient, corpus: Path, row: str
+) -> None:
+    write(corpus, "etymology-relations.tsv", RELATION_HEADER, f"er1\t{row}\tcognate")
+    body = origins(unbuilt_client, "milk milch").json()
+    assert [word["origin"] for word in body["wordDetails"]] == ["eng", None]
+
+
 def test_the_real_corpus_reads_older_word_to_newer() -> None:
     """The trace went the wrong way for as long as the test rows did: every one
     was written newer → older, and the corpus is written older → newer."""
@@ -168,8 +177,10 @@ def test_the_real_corpus_reads_older_word_to_newer() -> None:
             }
             for row in csv.DictReader(table, delimiter="\t")
         ]
-    body = etymology.analyze_text_origins("coffee mother", "eng", relations, [])
-    assert [word["origin"] for word in body["wordDetails"]] == ["arb", "ang"]
+    body = etymology.analyze_text_origins("coffee mother milk", "eng", relations, [])
+    assert [word["origin"] for word in body["wordDetails"]] == ["arb", "ang", "eng"]
+    tree = ethnography.trace_etymology(relations, "coffee", "eng")
+    assert tree["children"][0]["word"] == "qahwa"
 
 
 # ── Tokenizing and tallies ───────────────────────────────────────────────────
