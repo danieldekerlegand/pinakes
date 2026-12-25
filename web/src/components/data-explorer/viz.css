@@ -1,11 +1,12 @@
-/* Chart colours, everywhere. The categorical order and both ramps are the validated
-   reference palette of the chart guidelines; dark steps are chosen, not inverted. */
+/* Chart colours, everywhere. The categorical order is the validated reference palette of the
+   chart guidelines. A chart of one thing wears the site's own colour, and so do its ramps. */
 :root {
   --viz-surface: var(--card);
   --viz-ink: var(--foreground);
   --viz-ink-2: var(--muted-foreground);
   --viz-link: var(--primary);
   --viz-grid: var(--border);
+  --viz-mark: var(--primary);
   --viz-neutral: #a3a9b4;
   --viz-sea: var(--surface-variant);
   --viz-land: #e2dccf;
@@ -17,18 +18,18 @@
   --viz-5: #ee7fac;
   --viz-6: #008a17;
   --viz-7: #6a4ce2;
-  --viz-seq-0: #f3f5f8;
-  --viz-seq-1: #cce3fd;
-  --viz-seq-2: #9dc8f7;
-  --viz-seq-3: #6aabf1;
-  --viz-seq-4: #338ced;
-  --viz-seq-5: #2370cd;
-  --viz-seq-6: #1757ac;
-  --viz-seq-7: #0e3d7e;
-  --viz-on-seq-1: #10233d;
-  --viz-on-seq-2: #10233d;
-  --viz-on-seq-3: #10233d;
-  --viz-on-seq-4: #0b1a30;
+  --viz-seq-0: #eff5f5;
+  --viz-seq-1: #cfe6e8;
+  --viz-seq-2: #a3cfd4;
+  --viz-seq-3: #73b4bc;
+  --viz-seq-4: #45959f;
+  --viz-seq-5: #277884;
+  --viz-seq-6: #125f6c;
+  --viz-seq-7: #07434d;
+  --viz-on-seq-1: #0b1f24;
+  --viz-on-seq-2: #0b1f24;
+  --viz-on-seq-3: #0b1f24;
+  --viz-on-seq-4: #0b1f24;
   --viz-on-seq-5: #ffffff;
   --viz-on-seq-6: #ffffff;
   --viz-on-seq-7: #ffffff;
@@ -45,19 +46,19 @@
   --viz-5: #e24d8b;
   --viz-6: #0aac23;
   --viz-7: #9887ef;
-  --viz-seq-0: #1b2230;
-  --viz-seq-1: #0e3d7e;
-  --viz-seq-2: #1757ac;
-  --viz-seq-3: #2370cd;
-  --viz-seq-4: #338ced;
-  --viz-seq-5: #6aabf1;
-  --viz-seq-6: #9dc8f7;
-  --viz-seq-7: #cce3fd;
+  --viz-seq-0: #1a262b;
+  --viz-seq-1: #07434d;
+  --viz-seq-2: #125f6c;
+  --viz-seq-3: #277884;
+  --viz-seq-4: #45959f;
+  --viz-seq-5: #73b4bc;
+  --viz-seq-6: #a3cfd4;
+  --viz-seq-7: #cfe6e8;
   --viz-on-seq-1: #ffffff;
   --viz-on-seq-2: #ffffff;
   --viz-on-seq-3: #ffffff;
-  --viz-on-seq-4: #0b1a30;
-  --viz-on-seq-5: #10233d;
-  --viz-on-seq-6: #10233d;
-  --viz-on-seq-7: #10233d;
+  --viz-on-seq-4: #0b1f24;
+  --viz-on-seq-5: #0b1f24;
+  --viz-on-seq-6: #0b1f24;
+  --viz-on-seq-7: #0b1f24;
 }

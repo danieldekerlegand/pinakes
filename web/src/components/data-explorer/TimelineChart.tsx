@@ -56,7 +56,7 @@ export function TimelineChart({ view }: { view: View<TimelineModel> }) {
                   >
                     <span className="absolute left-0 truncate pr-2 text-right leading-6" style={{ width: label }}>{row.label}</span>
                     {moment && !row.events ? (
-                      <span className="absolute top-2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--viz-1)]" style={{ left }} />
+                      <span className="absolute top-2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--viz-mark)]" style={{ left }} />
                     ) : (
                       <span
                         className="absolute top-[7px] h-2.5 min-w-[3px] rounded-sm"
@@ -64,15 +64,15 @@ export function TimelineChart({ view }: { view: View<TimelineModel> }) {
                           left,
                           width: x(row.end ?? NOW) - left,
                           background: row.end === null
-                            ? 'linear-gradient(to right, var(--viz-1), transparent)'
-                            : row.events ? 'var(--viz-seq-2)' : 'var(--viz-1)',
+                            ? 'linear-gradient(to right, var(--viz-mark), transparent)'
+                            : row.events ? 'var(--viz-seq-2)' : 'var(--viz-mark)',
                         }}
                       />
                     )}
                     {row.events?.map((event, i) => (
                       <span
                         key={i}
-                        className="absolute top-1.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--viz-surface)] bg-[var(--viz-1)]"
+                        className="absolute top-1.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--viz-surface)] bg-[var(--viz-mark)]"
                         style={{ left: x(event.year) }}
                         onPointerMove={(e) => { e.stopPropagation(); bind({ title: `${row.label}, ${formatYear(event.year)}`, lines: [event.label] }).onPointerMove(e); }}
                       />

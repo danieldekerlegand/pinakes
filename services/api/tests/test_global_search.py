@@ -18,6 +18,8 @@ from typing import Any
 import pytest
 from pinakes_contracts import contracts_dir
 
+from pinakes.lexicons.record import records
+from pinakes.paths import LEXICONS_RELPATH, repo_root
 from pinakes.search import global_search as gs
 from pinakes.search.graph_resolver import EntityRef, ResolvedCsid
 from pinakes.search.index import name_score
@@ -122,6 +124,14 @@ def test_a_closer_name_scores_higher() -> None:
     assert exact > longer > 0
     assert half == none == 0.0
     assert name_score("sumer akkad", "Sumer") < exact
+
+
+def test_a_whole_word_comes_before_the_start_of_a_longer_one() -> None:
+    ranked = sorted(
+        ("Romansh", "Roman Empire", "Romani", "Roman Art", "Roman"),
+        key=lambda name: -name_score("roman", name),
+    )
+    assert ranked[:3] == ["Roman", "Roman Art", "Roman Empire"]
 
 
 @pytest.mark.parametrize(
@@ -293,7 +303,49 @@ def test_a_blank_query_never_reaches_the_graph_at_all(tmp_path: Path) -> None:
     assert answer["facets"] == gs.empty_facets()
 
 
+def test_a_graph_hit_is_shown_as_its_record_and_left_out_without_one(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "settlements.tsv").write_text(
+        "id\tname\twikidata_qid\nrome\tRome\t\nostia\tPort of Rome\tQ741\n",
+        encoding="utf-8",
+    )
+    hits = [
+        {"csid": "cs:place:rome", "name": "Rome", "label": "Place"},
+        {"csid": "cs:place:Q741", "name": "Ostia", "label": "Place"},
+        {"csid": "cs:place:nowhere", "name": "Rome", "label": "Place"},
+    ]
+    answer = gs.federated_search(
+        "rome",
+        tmp_path,
+        local=lambda query, lexicons, filters: {"results": [], "totalCount": 0},
+        graph=lambda query, limit: {"results": hits},
+    )
+    assert [(hit["entityType"], hit["id"]) for hit in answer["results"]] == [
+        ("settlement", "rome"),
+        ("settlement", "ostia"),
+    ]
+    assert answer["totalCount"] == 2
+    assert answer["facets"]["entityType"] == [{"value": "settlement", "count": 2}]
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["rome", "petra", "sushi", "pizza", "london", "bread", "maya", "greek", "writing"],
+)
+def test_every_live_result_has_a_page(query: str) -> None:
+    lexicons = repo_root() / LEXICONS_RELPATH
+    known = records(lexicons)
+    results = gs.federated_search(query, lexicons)["results"]
+    assert results
+    seen = [(hit["entityType"], hit["id"]) for hit in results]
+    assert len(seen) == len(set(seen))
+    for kind, identifier in seen:
+        assert kind == "word" or known.describe(kind, identifier), (kind, identifier)
+
+
 def test_total_count_sums_both_halves_and_facets_are_combined(tmp_path: Path) -> None:
+    (tmp_path / "settlements.tsv").write_text("id\tname\nur\tUr\n", encoding="utf-8")
     local = {
         "results": [LOCAL_HIT],
         "query": "ur",

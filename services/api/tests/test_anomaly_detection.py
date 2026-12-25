@@ -160,7 +160,9 @@ def test_no_lead_from_the_corpus_rests_on_a_category_or_claims_an_ancestor() -> 
     assert found
     texts = [answer["disclaimer"], *(lead["hypothesis"] for lead in found)]
     assert not [text for text in texts if re.search(
-        "ancest|desc?ent|descend|common origin|shared origin", text, re.IGNORECASE
+        "ancest|desc?ent|descend|forebear|(common|shared|same) (origin|source|root)",
+        text,
+        re.IGNORECASE,
     )]
     for lead in found:
         assert not {each["type"] for each in lead["sharedFeatures"]} & (

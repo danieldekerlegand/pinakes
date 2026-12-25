@@ -27,6 +27,7 @@ from fastapi import APIRouter, Body
 from fastapi.responses import JSONResponse
 
 from pinakes.analytics import corpus, correlation, genetic
+from pinakes.analytics.tsv import language_names
 from pinakes.paths import lexicons_dir
 
 logger = logging.getLogger("pinakes.correlations")
@@ -86,7 +87,7 @@ def correlate(body: Annotated[Any, Body()] = None) -> Any:
             relationship_type,
             lambda: correlation.query_correlation(
                 domain_a, domain_b, relationship_type, lexicons
-            ),
+            ),            names=language_names(lexicons),
         )
     except Exception as error:  # noqa: BLE001 - reported as the Express 500
         return _failed(

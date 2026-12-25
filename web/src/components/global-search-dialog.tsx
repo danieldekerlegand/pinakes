@@ -4,7 +4,6 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useSearch, type Hit } from "@/hooks/use-search";
 import { describeHit, kindName, toggleFacetValue } from "@/lib/search-facets";
-import { trustTierMeta } from "@contracts/trust-tier";
 
 const RECENT = "pinakes-recent-searches";
 const EXAMPLES = ["Sumerian", "Civilizations in Egypt in 3000 BCE", "Battles near Rome", "Silk"];
@@ -90,12 +89,6 @@ function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
                 <CommandItem key={hit.id} value={`${type} ${hit.id}`} onSelect={() => onOpen(hit, wanted)} className="items-baseline gap-3 py-2.5 text-base">
                   <span className="shrink-0 font-medium">{hit.displayName}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{about}</span>
-                  {hit.tier && hit.tier !== "curated" && <span className="shrink-0 text-sm text-highlight" title={trustTierMeta(hit.tier).description}>{trustTierMeta(hit.tier).label}</span>}
-                  {hit.source === "graph" && (
-                    <span className="flex shrink-0 gap-2 text-sm text-muted-foreground" title="From the shared graph, outside this atlas's own records">
-                      {hit.provenance?.source && <span>{hit.provenance.source}</span>}<span>Graph</span>
-                    </span>
-                  )}
                 </CommandItem>
               );
             })}

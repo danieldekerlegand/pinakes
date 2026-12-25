@@ -74,6 +74,12 @@ export const KIND_NAMES: Record<string, string> = {
   "art-tradition": "Art",
   "architectural-style": "Architecture",
   "kinship-system": "Kinship systems",
+  "cooking-technique": "Ways of cooking",
+  "literary-tradition": "Literatures",
+  "literary-work": "Books and texts",
+  "myth-motif": "Themes of myth",
+  haplogroup: "Genetic lineages",
+  innovation: "Inventions",
   "culture-profile": "Cultures",
   "urheimat-hypothesis": "Homeland theories",
 };

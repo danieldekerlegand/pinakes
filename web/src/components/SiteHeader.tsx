@@ -1,5 +1,6 @@
 import { Menu, Moon, Sun } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { SiteSearch } from "@/components/SiteSearch";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useDarkMode } from "@/hooks/use-dark-mode";
@@ -30,6 +31,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center">
+          <SiteSearch />
           <Button variant="ghost" size="sm" onClick={toggleDarkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
             {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>

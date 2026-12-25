@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useRoute } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import CiteButton from "@/components/culture-profile/cite-button";
 import { SourceNote, SourcePanel } from "@/components/shared/SourceNote";
 import { AddToCollectionButton } from "@/components/collections/AddToCollectionButton";
+import { openSearch } from "@/components/SiteSearch";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatYear } from "@/lib/data-explorer/format-year";
@@ -50,8 +51,13 @@ export default function EntityPage() {
     if (!record) return;
     const before = document.title;
     document.title = `${record.name} | Pinakes`;
-        return () => void (document.title = before);
+    return () => void (document.title = before);
   }, [record]);
+  // `/entity/language/latin` was asked for by name: the address becomes the record's own
+  const [, navigate] = useLocation();
+  useEffect(() => {
+    if (record && record.id !== id) navigate(recordPath(record.domain, record.id), { replace: true });
+  }, [record, id, navigate]);
 
   return (
       <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
@@ -64,7 +70,7 @@ export default function EntityPage() {
                 : `${error.message}.`}
             </p>
             {error instanceof NotFound
-              ? <Button asChild variant="outline"><Link href="/">Search the atlas</Link></Button>
+              ? <Button variant="outline" onClick={openSearch}>Search the atlas</Button>
               : <Button variant="outline" onClick={() => void refetch()}>Try again</Button>}
           </div>
         ) : (
@@ -82,8 +88,9 @@ function Record({ record }: { record: CorpusRecord }) {
   // The areas can begin before the record does: the Roman Empire's do with the Republic
   const [area, setArea] = useState(() => Math.max(0, areas.findIndex((each) => (each.start ?? -Infinity) >= (years.start ?? -Infinity))));
   const shown = areas[area];
-  const when = span(years.start, years.end);
-  const atlas = atlasPath(domain, shown?.start ?? years.start, shown?.end ?? years.end);
+  const gone = years.start !== null && years.end === null && facts.some(({ label, values }) => label === "Status" && /extinct|dormant/i.test(values[0]));
+  const when = gone ? `From ${formatYear(years.start!)}, with no end recorded` : span(years.start, years.end);
+  const atlas = atlasPath(record, shown?.start ?? years.start, shown?.end ?? years.end, shown?.geometry);
   const located = areas.length > 0 || place !== null;
 
   return (
@@ -103,7 +110,7 @@ function Record({ record }: { record: CorpusRecord }) {
         {when && <span>{when}</span>}
       </p>
       {record.summary && <p className="mt-5 max-w-3xl font-serif text-xl leading-relaxed">{record.summary}</p>}
-      {(years.start !== null || years.end !== null) && <Lifespan record={record} />}
+      {(years.start !== null || years.end !== null) && <Lifespan record={record} gone={gone} />}
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-10">
@@ -223,12 +230,13 @@ function Links({ group: { label, items, total } }: { group: CorpusRecord["links"
 }
 
 /** Its years against the last six thousand. */
-function Lifespan({ record: { years, areas } }: { record: CorpusRecord }) {
+function Lifespan({ record: { years, areas }, gone }: { record: CorpusRecord; gone: boolean }) {
   const last = new Date().getFullYear();
   const first = Math.min(FROM_YEAR, Math.floor((years.start ?? years.end ?? 0) / 1000) * 1000);
   const at = (year: number) => ((Math.max(first, Math.min(last, year)) - first) / (last - first)) * 100;
   const start = at(years.start ?? first);
-  const end = at(years.end ?? (years.start !== null ? last : first));
+  // Something gone, nobody recorded when, is not drawn as if it were still here
+  const end = gone ? Math.min(start + 10, 100) : at(years.end ?? (years.start !== null ? last : first));
   return (
     <div className="mt-6" role="img" aria-label={`Its place in time: ${span(years.start, years.end)}`}>
       <div className="relative h-3 rounded-full bg-muted">

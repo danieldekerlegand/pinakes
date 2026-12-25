@@ -325,10 +325,9 @@ test.describe("graph UI renders against a (mocked) live shared graph", () => {
     await page.goto("/");
     const input = await openSearch(page);
     await input.fill("mandarin");
-    // The graph-sourced hit is tagged with "Graph" and
-    // carries its provenance (source id) inline.
-    await expect(page.getByText("Graph", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("culture-scrape").first()).toBeVisible();
+    // It is a record like the rest, and which store found it is nothing to a reader
+    await expect(page.getByRole("option", { name: /Mandarin/ }).first()).toBeVisible();
+    await expect(page.getByText("culture-scrape")).toHaveCount(0);
     await page.screenshot({ path: `${SHOTS}/up-federated-search.png` });
   });
 });
@@ -435,7 +434,7 @@ test.describe("graph UI renders REAL data from the populated graph", () => {
     );
     expect(res.ok()).toBeTruthy();
     const body = (await res.json()) as {
-      results: { source: string; displayName: string; csid?: string }[];
+      results: { source: string; entityType: string; id: string; displayName: string; csid?: string }[];
     };
     const graphHit = body.results.find((r) => r.source === "graph");
     expect(graphHit, `"${FEDERATED_QUERY}" should return a graph-sourced hit`)
@@ -446,10 +445,9 @@ test.describe("graph UI renders REAL data from the populated graph", () => {
     const input = await openSearch(page);
     await input.fill(FEDERATED_QUERY);
 
-    // Both halves render: "Graph" on the graph hit, rows without it from
-    // the corpus, and the graph hit under its real display name.
-    await expect(page.getByText("Graph", { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole("option").filter({ hasNotText: "Graph" }).first()).toBeVisible();
+    // The graph hit is in the list under its real display name, and has a page
+    const { entityType, id } = graphHit!;
+    expect((await request.get(`/api/record/${entityType}/${encodeURIComponent(id)}`)).ok()).toBeTruthy();
     await expect(
       page.getByRole("option", { name: new RegExp(graphHit!.displayName) }).first(),
     ).toBeVisible();

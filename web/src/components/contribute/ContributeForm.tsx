@@ -153,7 +153,7 @@ function FindRecord({ onPick }: { onPick: (record: About) => void }) {
   const [text, setText] = useState("");
   const { hits, waiting, failed } = useSearch(text);
   // A word has no page of its own to correct
-  const records = hits.filter(({ entityType, source }) => entityType !== "word" && source !== "graph");
+  const records = hits.filter(({ entityType }) => entityType !== "word");
   return (
     <Field label="Which record?">{(id) => (
       <>

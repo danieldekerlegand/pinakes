@@ -248,7 +248,16 @@ def compute_temporal_correlation(
 
 
 #: The regions so broad that another region's name may end in theirs.
-_CONTINENTS = ("africa", "asia", "europe")
+_CONTINENTS = (
+    "africa",
+    "americas",
+    "asia",
+    "australia",
+    "europe",
+    "north america",
+    "oceania",
+    "south america",
+)
 
 
 def shared_region(a: str | None, b: str | None) -> tuple[str, bool] | None:
@@ -628,6 +637,7 @@ def correlate_via_graph(
     *,
     load_nodes: NodeLoader | None = None,
     now_year: int | None = None,
+    names: Mapping[str, str] = _NO_NAMES,
 ) -> dict[str, Any]:
     """Score a correlation entirely against the shared graph.
 
@@ -645,9 +655,15 @@ def correlate_via_graph(
             [graph_node_to_domain_entity(node, domain) for node in loader(label)]
         )
     scored = score_correlations(
-        relationship_type, projected[0], projected[1], now_year
+        relationship_type, projected[0], projected[1], now_year, names
     )
-    return rank_correlations(domain_a, domain_b, relationship_type, scored)
+    ranked = rank_correlations(domain_a, domain_b, relationship_type, scored)
+    if not ranked["correlations"] and not can_be_compared(
+        relationship_type, projected[0], projected[1]
+    ):
+        # The graph drops columns that the files keep, so only they can say it is so
+        raise EngineUnavailable("the graph does not record what this tie asks about")
+    return {**ranked, "comparable": True}
 
 
 def correlate_with_graph_fallback(
@@ -659,6 +675,7 @@ def correlate_with_graph_fallback(
     load_nodes: NodeLoader | None = None,
     now_year: int | None = None,
     env: Mapping[str, str] | None = None,
+    names: Mapping[str, str] = _NO_NAMES,
 ) -> tuple[dict[str, Any], str]:
     """Serve from the graph when it is enabled, eligible and reachable; else *fallback*.
 
@@ -678,6 +695,7 @@ def correlate_with_graph_fallback(
                 relationship_type,
                 load_nodes=load_nodes,
                 now_year=now_year,
+                names=names,
             ),
             "graph",
         )

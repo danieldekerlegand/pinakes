@@ -38,7 +38,10 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
+from pinakes.lexicons.record import Records
+from pinakes.lexicons.record import records as load_records
 from pinakes.search.graph_resolver import EntityRef, Resolver, graph_resolver
 from pinakes.search.index import name_score, search_index
 
@@ -221,11 +224,16 @@ def merge_graph_results(
     resolver: Resolver,
     query: str,
     filters: dict[str, Any] | None = None,
+    records: Records | None = None,
+    found: Iterable[tuple[str, str]] = (),
 ) -> tuple[list[Record], int, dict[str, Any]]:
     """Merge shared-graph hits into an already-computed local result set.
 
     Returns ``(results, graph_count, graph_facets)``. Pure and deterministic
     given a resolver.
+
+    With *records*, a hit is shown as the record it stands for, which has a page: one
+    already *found* locally is not repeated, and one with no record is left out.
     """
     filters = filters or {}
 
@@ -246,6 +254,7 @@ def merge_graph_results(
         stamped_local.append(merged)
 
     seen: set[str] = set()
+    listed = set(found) | {(str(r["entityType"]), str(r["id"])) for r in local_results}
     graph_results: list[Record] = []
     for hit in graph_hits:
         csid = str(hit.get("csid", ""))
@@ -261,6 +270,36 @@ def merge_graph_results(
             if exact
             else max(name_score(query, str(hit.get("name") or "")), GRAPH_NAME_FLOOR)
         )
+        if records is not None:
+            record = records.of_csid(csid)
+            if record is None or record in listed:
+                continue
+            listed.add(record)
+            domain, identifier = record
+            name = records.name(domain, identifier)
+            # The graph also finds the query inside an id: every dish of
+            # "japanese-…" is no better an answer than one that mentions the word
+            ids = (csid, identifier, str(hit.get("qid") or ""))
+            meant = query.strip().lower() in {each.lower() for each in ids}
+            relevance = 1.0 if meant else name_score(query, name)
+            if not relevance and not exact:
+                # "sushi" is in the middle of "Tsushima"
+                continue
+            relevance = relevance or GRAPH_NAME_FLOOR
+            graph_results.append(
+                {
+                    "entityType": domain,
+                    "id": identifier,
+                    "displayName": name,
+                    "description": "",
+                    "linkPath": f"/entity/{domain}/{quote(identifier, safe='')}",
+                    "relevance": relevance,
+                    "source": "graph",
+                    "csid": csid,
+                    "tier": "curated",
+                }
+            )
+            continue
         qid = hit.get("qid")
         matched_field = hit.get("field")
         graph_results.append(
@@ -352,6 +391,13 @@ def federated_search(
         resolver if resolver is not None else graph_resolver(lexicons),
         trimmed,
         filters,
+        load_records(lexicons),
+        (
+            (document.entity_type, document.id)
+            for document, _ in search_index(lexicons).search(trimmed)
+        )
+        if local is None
+        else (),
     )
     return {
         "results": results,

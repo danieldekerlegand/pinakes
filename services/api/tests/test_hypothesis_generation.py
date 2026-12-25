@@ -648,6 +648,8 @@ def test_no_text_the_corpus_gives_rise_to_claims_an_ancestor() -> None:
     assert leads
     texts = [hypothesis.DISCLAIMER, *(lead["hypothesis"] for lead in leads)]
     assert not [text for text in texts if re.search(
-        "ancest|desc?ent|descend|common origin|shared origin", text, re.IGNORECASE
+        "ancest|desc?ent|descend|forebear|(common|shared|same) (origin|source|root)",
+        text,
+        re.IGNORECASE,
     )]
     assert {lead["confidence"] for lead in leads} == {hypothesis.SINGLE_TRAIT_CEILING}

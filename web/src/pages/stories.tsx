@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Link, useRoute } from "wouter";
+import { Link, useLocation, useRoute, useSearch } from "wouter";
 import { LandShape, RouteThumbnail } from "@/components/stories/RouteThumbnail";
 import { Button } from "@/components/ui/button";
 import { formatYear } from "@/lib/data-explorer/format-year";
@@ -66,14 +66,18 @@ function StoryList() {
 
 function StoryPlayer({ id }: { id: string }) {
   const { data: story, error } = useQuery<Story>({ queryKey: ["/api/narratives", id] });
-  const [current, setCurrent] = useState(0);
+  const [, navigate] = useLocation();
+  const asked = Number(new URLSearchParams(useSearch()).get("step")) || 1;
   const [playing, setPlaying] = useState(false);
   const last = (story?.steps.length ?? 1) - 1;
+  const current = Math.max(0, Math.min(last, Math.trunc(asked) - 1));
+  // Each step has an address, so Back goes one step back and a link opens where it was copied
+  const go = (i: number) => navigate(`/stories/${id}${i > 0 ? `?step=${i + 1}` : ""}`);
 
   useEffect(() => {
     if (!playing) return;
     if (current >= last) return setPlaying(false);
-    const next = window.setTimeout(() => setCurrent(current + 1), STEP_SECONDS * 1000);
+    const next = window.setTimeout(() => go(current + 1), STEP_SECONDS * 1000);
     return () => window.clearTimeout(next);
   }, [playing, current, last]);
 
@@ -82,7 +86,7 @@ function StoryPlayer({ id }: { id: string }) {
   const step = story.steps[current];
   const choose = (i: number) => {
     setPlaying(false);
-    setCurrent(Math.max(0, Math.min(last, i)));
+    if (i >= 0 && i <= last && i !== current) go(i);
   };
 
   return (
@@ -123,12 +127,14 @@ function StoryPlayer({ id }: { id: string }) {
           )}
         </div>
 
-        <div className="mt-8 flex items-center gap-2">
+        <div className="sticky bottom-0 -mx-5 -mb-5 mt-8 border-t bg-card px-5 py-3 sm:-mx-8 sm:-mb-8 sm:px-8">
+        <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => choose(current - 1)} disabled={current === 0} aria-label="Previous step"><ChevronLeft className="h-4 w-4" /></Button>
           <Button onClick={() => choose(current === last ? 0 : current + 1)} className="flex-1">{current === last ? "Start again" : "Next"}{current < last && <ChevronRight className="ml-1 h-4 w-4" />}</Button>
           <Button variant="outline" onClick={() => setPlaying(!playing)} disabled={current === last} aria-label={playing ? "Pause" : "Play the story by itself"}>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
         </div>
-        <p className="mt-3 text-center text-sm text-muted-foreground">Step {current + 1} of {story.steps.length}</p>
+        <p className="mt-2 text-center text-sm text-muted-foreground">Step {current + 1} of {story.steps.length}</p>
+        </div>
       </div>
     </article>
   );

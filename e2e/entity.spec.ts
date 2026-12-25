@@ -35,6 +35,25 @@ test("the atlas opens on the record's own layer and time", async ({ page }) => {
   await page.getByTestId("entity-view-atlas").click();
   await expect(page).toHaveURL(/layers=civilizations/);
   await expect(page.getByRole("slider", { name: "Year" })).toHaveValue("117");
+  await expect(page).toHaveURL(/lat=4\d\.\d+&lng=/);
+  await page.goto("/entity/archaeological-site/petra-site");
+  await page.getByTestId("entity-view-atlas").click();
+  await expect(page.locator(".leaflet-tooltip", { hasText: "Petra" })).toBeInViewport();
+});
+
+test("a record can be left for another by searching, and named instead of numbered", async ({ page }) => {
+  await page.goto("/entity/language/latin");
+  await expect(page).toHaveURL(/\/entity\/language\/lat$/);
+  await page.keyboard.press("Control+k");
+  await page.getByPlaceholder("Search or ask a question").fill("petra");
+  await page.getByRole("option", { name: /^Petra/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: /Petra/ })).toBeVisible();
+});
+
+test("a record that is not there leads to the search", async ({ page }) => {
+  await page.goto("/entity/language/no-such-language");
+  await page.getByRole("button", { name: "Search the atlas" }).click();
+  await expect(page.getByPlaceholder("Search or ask a question")).toBeFocused();
 });
 
 test("a record with little in it says what is missing", async ({ page }) => {

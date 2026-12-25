@@ -82,6 +82,7 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
 /** Routes with no screen of their own here, and why. */
 export const LEFT_OUT: Record<string, string> = {
   "/ar-history": "goes to /around",
+  "/explorer": "goes to /explore",
   "/collections/:id": "needs a collection someone has made",
   "/shared/collection/:token": "needs a shared collection",
   "/shared/quiz/:token": "needs a played quiz",

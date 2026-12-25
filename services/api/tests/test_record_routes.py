@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from pinakes.lexicons import record
 from pinakes.paths import repo_root
+from pinakes.routers import entity_resolver
 from pinakes.search import index
 
 LANGUAGES = "id\tname\tfamily_id\tlatitude\tlongitude\tlicense\tconfidence\tsources"
@@ -139,6 +140,16 @@ def test_the_route_answers_and_names_the_kinds_it_has(
         missing = unbuilt_client.get(path)
         assert missing.status_code == 404
         assert missing.json()["kinds"] == list(record.KINDS)
+
+
+def test_a_name_only_one_record_has_answers_for_its_id(
+    unbuilt_client: TestClient, corpus: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(entity_resolver, "lexicons_dir", lambda: corpus)
+    assert unbuilt_client.get("/api/record/language/greek").status_code == 404
+    named = unbuilt_client.get("/api/record/language/latin")
+    assert named.status_code == 200
+    assert named.json()["id"] == "lat"
 
 
 def test_every_search_result_has_a_page() -> None:

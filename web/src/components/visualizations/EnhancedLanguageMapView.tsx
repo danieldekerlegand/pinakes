@@ -1,5 +1,6 @@
 import React, { useMemo, useCallback, useEffect, useState } from 'react';
-import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { CircleMarker, MapContainer, TileLayer, Tooltip as LeafletTooltip, useMap, useMapEvents } from 'react-leaflet';
+import { parseShareableState } from '@/hooks/useShareableState';
 import { keepPreviousData, useIsFetching, useQuery } from '@tanstack/react-query';
 import { Loader2, Maximize2, Minimize2, BookOpen, Eye, Image as ImageIcon, Keyboard, Camera, Info, Minus, Plus, Wrench } from 'lucide-react';
 import type L from 'leaflet';
@@ -83,7 +84,6 @@ import { RiverWaterLayer } from './map-layers/RiverWaterLayer';
 import type { RiverWaterFeature } from './map-layers/RiverWaterLayer';
 import { TerritoryOverlapLayer } from './map-layers/TerritoryOverlapLayer';
 import type { TerritoryFeature } from '../../lib/visualization/territory-overlap';
-import type { BlendMode } from '../../lib/visualization/geospatial-types';
 import { TimelineEventsSidebar } from './map-layers/TimelineEventsSidebar';
 import { BoundaryDrawingLayer } from './map-layers/BoundaryDrawingLayer';
 import { BaseMapSelector } from './map-layers/BaseMapSelector';
@@ -296,7 +296,6 @@ export function EnhancedLanguageMapView({
   const [territorialFillType, setTerritorialFillType] = React.useState<TerritorialFillType>('solid');
 
   // Blend mode state for territory overlap visualization
-  const [blendMode, setBlendMode] = React.useState<BlendMode>('multiply');
 
   // Label layer toggles (independent of parent layers)
   const [enabledLabelLayers, setEnabledLabelLayers] = React.useState<Set<string>>(
@@ -1312,7 +1311,12 @@ export function EnhancedLanguageMapView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [time, a11y.handleAccessibilityKey, featureNav.handleFeatureNavKey]);
 
-  const initialCenter: [number, number] = [20, 0];
+  const [arrival] = React.useState(() => {
+    const { lat, lng, zoom } = parseShareableState();
+    return lat === undefined || lng === undefined ? null
+      : { at: [lat, lng] as [number, number], zoom: zoom ?? 5, name: new URLSearchParams(window.location.search).get('mark') };
+  });
+  const initialCenter: [number, number] = arrival?.at ?? [20, 0];
 
   const [leaflet, setLeaflet] = useState<L.Map | null>(null);
   const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
@@ -1428,7 +1432,7 @@ export function EnhancedLanguageMapView({
 
       <MapContainer
         center={initialCenter}
-        zoom={2}
+        zoom={arrival?.zoom ?? 2}
         minZoom={1}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
@@ -1457,6 +1461,12 @@ export function EnhancedLanguageMapView({
           maxZoom={baseMap.maxZoom}
           className={baseMap.followsTheme ? 'map-tiles' : undefined}
         />
+
+        {arrival?.name && (
+          <CircleMarker center={arrival.at} radius={16} interactive={false} pathOptions={{ color: 'var(--highlight)', weight: 3, fill: false }}>
+            <LeafletTooltip permanent direction="top" offset={[0, -16]}>{arrival.name}</LeafletTooltip>
+          </CircleMarker>
+        )}
 
         {/* Story mode fly-to controller */}
         <MapFlyTo target={flyTarget} />
@@ -1793,7 +1803,6 @@ export function EnhancedLanguageMapView({
         {overlapTerritories.length >= 2 && (
           <TerritoryOverlapLayer
             territories={overlapTerritories}
-            blendMode={blendMode}
             opacity={0.5}
           />
         )}
@@ -1914,8 +1923,6 @@ export function EnhancedLanguageMapView({
           activePresetId={activePresetId}
           enabledLabelLayers={enabledLabelLayers}
           onToggleLabelLayer={toggleLabelLayer}
-          blendMode={blendMode}
-          onBlendModeChange={setBlendMode}
         />
 
         {/* Story Mode Panel */}

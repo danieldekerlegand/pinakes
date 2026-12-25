@@ -122,6 +122,9 @@ export default function Dashboard() {
     setActiveSection('word-etymology');
   }, []);
 
+  // The place a link brought the reader to stays in the address, beside the mark on it
+  const [{ lat, lng, zoom }] = useState(parseShareableState);
+
   // Build shareable state and sync to URL
   const shareableState = useMemo(() => ({
     view: vizState.currentView,
@@ -133,7 +136,8 @@ export default function Dashboard() {
     year: vizState.temporal.currentYear,
     panel: activeSection ?? undefined,
     langDetail: selectedLanguageId ?? undefined,
-  }), [vizState.currentView, vizState.selectedLanguageIds, vizState.selectedFamilyIds, vizState.filters.searchQuery, vizState.filters.status, vizState.filters.region, vizState.temporal.currentYear, activeSection, selectedLanguageId]);
+    lat, lng, zoom,
+  }), [lat, lng, zoom, vizState.currentView, vizState.selectedLanguageIds, vizState.selectedFamilyIds, vizState.filters.searchQuery, vizState.filters.status, vizState.filters.region, vizState.temporal.currentYear, activeSection, selectedLanguageId]);
 
   useShareableState(shareableState);
 

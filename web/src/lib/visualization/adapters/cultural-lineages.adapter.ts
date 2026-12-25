@@ -27,6 +27,8 @@ const PARENT_RELATIONSHIPS = new Set([
   "split-from",
   "descended-from",
   "evolved-from",
+  "evolved-into",
+  "gave-rise-to",
   "ancestor-of",
   "branch-of",
 ]);

@@ -32,6 +32,8 @@ const KINDS: Record<string, [one: string, many: string]> = {
 const order = ({ entityType }: Entity) => Object.keys(KINDS).indexOf(entityType);
 const kindOf = ({ entityType }: Entity) => KINDS[entityType]?.[0] ?? entityType;
 const same = (a: Entity | null, b: Entity) => a?.id === b.id && a.entityType === b.entityType;
+/** `religion/buddhism`, as the page's own address names a record. */
+const address = ({ entityType, id }: Entity) => `${entityType}/${id}`;
 const plain = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 const year = (value: number) => (value < 0 ? `${Math.abs(value).toLocaleString("en", { useGrouping: value <= -10000 })} BCE` : `${value} CE`);
@@ -49,15 +51,16 @@ const shared = (attribute: string) =>
 export function CrossDomainExplorer() {
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<string | null>(null);
+  const [asked] = useState(() => new URLSearchParams(window.location.search).get("record"));
   const [chosen, setChosen] = useState<Entity | null>(null);
   // Below lg one side shows at a time
-  const [reading, setReading] = useState(false);
+  const [reading, setReading] = useState(asked !== null);
   const { data, error, refetch } = useQuery<{ entities: Entity[] }>({ queryKey: ["/api/cross-domain/entities"], staleTime: Infinity });
   const entities = data?.entities;
 
   useEffect(() => {
-    if (entities) setChosen((now) => now ?? entities.find((entity) => entity.id === "buddhism") ?? entities[0]);
-  }, [entities]);
+    if (entities) setChosen((now) => now ?? entities.find((entity) => address(entity) === asked) ?? entities.find((entity) => entity.id === "buddhism") ?? entities[0]);
+  }, [entities, asked]);
 
   const sought = useDeferredValue(plain(search.trim()));
   const kinds = useMemo(() => Object.keys(KINDS).filter((each) => entities?.some((entity) => entity.entityType === each)), [entities]);
@@ -69,7 +72,13 @@ export function CrossDomainExplorer() {
         .sort((a, b) => Number(plain(b.name).startsWith(sought)) - Number(plain(a.name).startsWith(sought)) || order(a) - order(b) || a.name.localeCompare(b.name)),
     [entities, kind, sought],
   );
-  const choose = (entity: Entity) => { setChosen(entity); setReading(true); };
+  const choose = (entity: Entity) => {
+    setChosen(entity);
+    setReading(true);
+    const search = new URLSearchParams(window.location.search);
+    search.set("record", address(entity));
+    window.history.replaceState(null, "", `?${search}`);
+  };
 
   if (error) {
     return <div className="flex h-full flex-col items-center justify-center gap-3" role="alert"><p>The records could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
@@ -145,7 +154,7 @@ function Connections({ entity, onChoose, onBack }: { entity: Entity; onChoose: (
         <p className="mt-2 text-muted-foreground">Nothing else on record shares its languages, region or years.</p>
       ) : (
         <>
-          <p className="mt-1 text-sm text-muted-foreground">Worked out from shared languages, region and years. It does not show that one influenced the other.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Worked out from shared languages, region and years: the longer the bar, the more in common. It does not show that one influenced the other.</p>
           {groups.map(([kind, relationships]) => (
             <section key={kind} className="mt-6">
               <h4 className="font-sans text-sm font-semibold">{KINDS[kind]?.[1] ?? kind}</h4>

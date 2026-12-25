@@ -54,12 +54,27 @@ const LAYERS: Record<string, string> = {
   battle: 'battles', 'urheimat-hypothesis': 'urheimat-hypotheses',
 };
 
-/** The atlas with this kind of record on it, in a year when this one was there. */
-export function atlasPath(domain: string, start: number | null, end: number | null): string | null {
+const corners = (coordinates: unknown): number[][] =>
+  Array.isArray(coordinates) ? (typeof coordinates[0] === 'number' ? [coordinates as number[]] : coordinates.flatMap(corners)) : [];
+
+/** The middle of a shape and the zoom that shows it whole, or of a place and what is near it. */
+function view(place: { lat: number; lng: number } | null, geometry?: GeoJSON.Geometry) {
+  const points = geometry && 'coordinates' in geometry ? corners(geometry.coordinates) : [];
+  if (points.length === 0) return place && { ...place, zoom: 6 };
+  const [lngs, lats] = [0, 1].map((axis) => points.map((point) => point[axis]));
+  const [west, east, south, north] = [Math.min(...lngs), Math.max(...lngs), Math.min(...lats), Math.max(...lats)];
+  const wide = Math.max(east - west, (north - south) * 2, 1);
+  return { lat: (south + north) / 2, lng: (west + east) / 2, zoom: Math.min(7, Math.max(2, Math.floor(Math.log2(1000 / wide)))) };
+}
+
+/** The atlas turned to one record: its kind of layer, a year when it was there, and a ring round it if it is a point among many. */
+export function atlasPath({ domain, name, place }: Pick<CorpusRecord, 'domain' | 'name' | 'place'>, start: number | null, end: number | null, geometry?: GeoJSON.Geometry): string | null {
   const layers = LAYERS[domain];
   if (!layers) return null;
   const year = start !== null && end !== null ? Math.round((start + end) / 2) : (end ?? start);
-  return `/?view=map&layers=${layers}${year === null ? '' : `&year=${year}`}`;
+  const at = view(place, geometry);
+  const where = at ? `&lat=${at.lat.toFixed(4)}&lng=${at.lng.toFixed(4)}&zoom=${at.zoom}${geometry ? '' : `&mark=${encodeURIComponent(name)}`}` : '';
+  return `/?view=map&layers=${layers}${year === null ? '' : `&year=${year}`}${where}`;
 }
 
 export const LICENCE_TIERS: Record<string, { name: string; means: string }> = {

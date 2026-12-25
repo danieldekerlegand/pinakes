@@ -1,17 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { buildSearchUrl, type SearchFacets } from "@/lib/search-facets";
-import type { TrustTier } from "@contracts/trust-tier";
 
 export type Hit = {
   entityType: string;
   id: string;
   displayName: string;
   description?: string | null;
-  /** `graph` for a hit from the shared graph, not from this atlas's own records */
-  source?: "local" | "graph";
-  provenance?: { source?: string };
-  tier?: TrustTier;
   distanceKm?: number | null;
   timePeriod?: string | null;
 };

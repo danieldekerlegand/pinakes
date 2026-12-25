@@ -8,6 +8,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { CANONICAL_SCHEMA } from "@contracts/canonical-schema";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const LEXICONS_DIR = path.join(REPO_ROOT, "data", "source", "lexicons");
@@ -63,11 +64,12 @@ function endpointDomains(): Map<string, LineageDomain> {
 }
 
 const RELATIONSHIP_TYPES: Readonly<Record<string, string>> = {
+  // What an edge authored in the app is called
+  ...Object.fromEntries(CANONICAL_SCHEMA.edgeTypes.map(({ name, type }) => [name, type])),
+  // What the curated rows are called
   "split-from": "DESCENDS_FROM", "evolved-into": "DESCENDS_FROM", "gave-rise-to": "DESCENDS_FROM",
   "preceded-by": "DESCENDS_FROM", "associated-with": "DERIVED_FROM", "possibly-associated": "DERIVED_FROM",
   influenced: "INFLUENCED_BY", "derived-from": "DERIVED_FROM",
-  // What an edge authored in the app is called
-  "descended-from": "DESCENDS_FROM", "influenced-by": "INFLUENCED_BY",
 };
 
 export function buildLineageCoverage(lineageFile: string = LINEAGE_FILE): LineageCoverageReport {

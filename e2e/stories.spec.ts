@@ -16,6 +16,21 @@ test("a story moves its map from place to place", async ({ page }) => {
   await expect(page.getByText("Step 2 of 6")).toBeVisible();
 });
 
+test("a step of a story has an address, and the Pacific is crossed the short way", async ({ page }) => {
+  await page.goto("/stories/austronesian_voyagers?step=2");
+  await expect(page.getByText(/^Step 2 of/)).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(/step=3$/);
+  await page.goBack();
+  await expect(page.getByText(/^Step 2 of/)).toBeVisible();
+});
+
+test("on a phone the next step is in reach without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/stories/sugar_journey");
+  await expect(page.getByRole("button", { name: "Next" })).toBeInViewport({ ratio: 1 });
+});
+
 test("a story names its languages and links the ones on record", async ({ page }) => {
   await page.goto("/stories/persian_literary_empire");
   await page.getByRole("button", { name: /^Step 2, 1010 CE/ }).click();

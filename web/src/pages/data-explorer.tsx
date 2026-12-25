@@ -218,7 +218,7 @@ export default function DataExplorer() {
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search datasets..."
+                  placeholder="Find a table..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 h-9 text-sm"
@@ -252,7 +252,7 @@ export default function DataExplorer() {
                   />
                 ))}
                 {filteredDatasets.length === 0 && (
-                  <p className="text-sm text-muted-foreground p-4 text-center">No datasets match your search.</p>
+                  <p className="text-sm text-muted-foreground p-4 text-center">No table has that name.</p>
                 )}
               </div>
             </ScrollArea>
@@ -279,7 +279,7 @@ export default function DataExplorer() {
                     {selectedDataset.name}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    {selectedDataset.category} &middot; {selectedDataset.file}
+                    {selectedDataset.category}
                     {records.length > 0 && ` \u00B7 ${records.length.toLocaleString()} records`}
                   </p>
                 </div>
@@ -315,15 +315,15 @@ export default function DataExplorer() {
               <div className="flex-1 overflow-auto p-4">
                 {(isLoading || (namesFrom && namesPending)) && <Loading what={selectedDataset.name} />}
                 {error && (
-                  <div className="flex items-center justify-center h-64 gap-2 text-red-600">
+                  <div className="flex items-center justify-center h-64 gap-2 text-destructive">
                     <AlertCircle className="h-5 w-5" />
-                    <span>Failed to load data: {(error as Error).message}</span>
+                    <span>This table could not be loaded. Try again in a moment.</span>
                   </div>
                 )}
                 {!error && rawData && !(namesFrom && namesPending) && (
                   <Card className="overflow-clip">
                     {dataRows.length === 0 ? (
-                      <p className="p-8 text-center text-sm text-muted-foreground">{selectedDataset.file} has no records.</p>
+                      <p className="p-8 text-center text-sm text-muted-foreground">Nothing is recorded here yet.</p>
                     ) : activeViz === "table" ? (
                       <TableRenderer data={records} />
                     ) : (
@@ -395,7 +395,7 @@ function DatasetGroup({
                 onClick={() => onSelect(ds.id)}
                 aria-current={active ? "page" : undefined}
               >
-                <SuggestedIcon className={`h-3.5 w-3.5 flex-shrink-0 ${active ? "text-blue-600" : "text-muted-foreground"}`} />
+                <SuggestedIcon className={`h-3.5 w-3.5 flex-shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="truncate">{ds.name}</span>
               </button>
             );
@@ -421,7 +421,7 @@ function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void
       <div className="max-w-lg text-center space-y-6">
         <Database className="h-16 w-16 text-muted-foreground mx-auto" />
         <div>
-          <h2 className="text-xl font-semibold text-foreground">Select a Dataset</h2>
+          <h2 className="text-xl font-semibold text-foreground">Choose a table</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Pick one below or from the list. Each opens in the view that shows it best.
           </p>

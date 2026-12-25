@@ -99,7 +99,7 @@ export function NetworkChart({ view }: { view: View<NetworkModel> }) {
   }, [model, width, height]);
 
   const groups = Array.from(new Set(model.nodes.flatMap((n) => n.group ?? [])));
-  const color = (group?: string) => `var(--viz-${group ? groups.indexOf(group) + 1 : 1})`;
+  const color = (group?: string) => group ? `var(--viz-${groups.indexOf(group) + 1})` : 'var(--viz-mark)';
   const lit = (id: string) => active === null || neighbours.get(active)!.has(id);
 
   return (

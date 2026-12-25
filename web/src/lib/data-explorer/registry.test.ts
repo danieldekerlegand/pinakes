@@ -13,7 +13,7 @@ import { VIEWS } from "./views";
 describe("DATASET_REGISTRY", () => {
   it("contains all expected categories", () => {
     const categories = getDatasetCategories(DATASET_REGISTRY);
-    expect(categories).toContain("Linguistics");
+    expect(categories).toContain("Languages");
     expect(categories).toContain("Culture");
     expect(categories).toContain("History");
     expect(categories).toContain("Religion");
@@ -128,8 +128,8 @@ describe("filterDatasets", () => {
   });
 
   it("filters by category", () => {
-    const result = filterDatasets(DATASET_REGISTRY, "", "Linguistics");
-    expect(result.every((d) => d.category === "Linguistics")).toBe(true);
+    const result = filterDatasets(DATASET_REGISTRY, "", "Languages");
+    expect(result.every((d) => d.category === "Languages")).toBe(true);
     expect(result.length).toBeGreaterThan(0);
   });
 
@@ -145,7 +145,7 @@ describe("filterDatasets", () => {
   });
 
   it("combines category and search filters", () => {
-    const result = filterDatasets(DATASET_REGISTRY, "writing", "Linguistics");
+    const result = filterDatasets(DATASET_REGISTRY, "writing", "Languages");
     expect(result.length).toBe(1);
     expect(result[0].id).toBe("writing-systems");
   });

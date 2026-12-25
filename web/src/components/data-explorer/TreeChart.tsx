@@ -42,7 +42,7 @@ function Branch({ node, depth, unit, largest, startOpen, openFirst }: { node: Tr
       <span className="flex h-6 w-5 shrink-0 items-center justify-center">
         {parent
           ? <ChevronRight className={`h-3.5 w-3.5 text-[var(--viz-ink-2)] transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
-          : <span className="h-1.5 w-1.5 rounded-full bg-[var(--viz-1)]" aria-hidden="true" />}
+          : <span className="h-1.5 w-1.5 rounded-full bg-[var(--viz-mark)]" aria-hidden="true" />}
       </span>
       <span className="min-w-0 truncate">
         {node.label}
@@ -52,7 +52,7 @@ function Branch({ node, depth, unit, largest, startOpen, openFirst }: { node: Tr
         <span className="ml-auto flex shrink-0 items-center gap-2 pl-3 text-xs tabular-nums text-[var(--viz-ink-2)]" title={withUnit(node.size, unit)}>
           {count(node.size)}
           <span className="hidden h-1.5 w-24 sm:block" aria-hidden="true">
-            <span className="block h-full rounded-r bg-[var(--viz-1)]" style={{ width: `${Math.max(2, (100 * node.size) / largest)}%` }} />
+            <span className="block h-full rounded-r bg-[var(--viz-mark)]" style={{ width: `${Math.max(2, (100 * node.size) / largest)}%` }} />
           </span>
         </span>
       )}

@@ -37,6 +37,8 @@ MAX_SPELLINGS = 3
 DETAIL_WEIGHT = 0.5
 #: How much of the score is matched words; the rest is how close the whole name is.
 WORDS_SHARE = 0.7
+#: What the closeness of a name counts for when it only begins as the query does.
+PART_OF_A_WORD = 0.3
 
 
 @dataclass(frozen=True)
@@ -78,7 +80,15 @@ def _spellings(name: str) -> Iterator[str]:
 def score(words: float, query: str, names: tuple[str, ...]) -> float:
     """Relevance in ``[0, 1]`` from the share of words matched and the closest name."""
     folded = fold(query)
-    closeness = max((fuzz.ratio(folded, fold(name)) for name in names), default=0.0)
+    asked = set(re.findall(r"\w+", folded))
+
+    def closeness_of(name: str) -> float:
+        plain = fold(name)
+        # "Roman" is meant whole in "Roman Art", and is only the letters of "Romansh"
+        whole = asked <= set(re.findall(r"\w+", plain))
+        return fuzz.ratio(folded, plain) * (1 if whole else PART_OF_A_WORD)
+
+    closeness = max(map(closeness_of, names), default=0.0)
     return round(WORDS_SHARE * words + (1 - WORDS_SHARE) * closeness / 100, 4)
 
 

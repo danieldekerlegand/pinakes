@@ -759,13 +759,13 @@ export function TopographicMapView({
 
       {/* 3D Camera Controls */}
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
-        <div className="bg-card rounded-lg shadow-lg border p-2 flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted-foreground mb-1 text-center">Camera</span>
+        <div role="group" aria-label="Point of view" className="flex w-fit gap-1 rounded-lg border bg-card p-1 shadow-lg">
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Increase pitch"
+            className="h-9 w-9 p-0"
+            title="Tilt further back"
+            aria-label="Tilt further back"
             onClick={() => adjustPitch(10)}
           >
             <ChevronUp className="h-4 w-4" />
@@ -773,8 +773,9 @@ export function TopographicMapView({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Decrease pitch"
+            className="h-9 w-9 p-0"
+            title="Look from higher up"
+            aria-label="Look from higher up"
             onClick={() => adjustPitch(-10)}
           >
             <ChevronDown className="h-4 w-4" />
@@ -782,8 +783,9 @@ export function TopographicMapView({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Rotate left"
+            className="h-9 w-9 p-0"
+            title="Turn"
+            aria-label="Turn"
             onClick={() => adjustBearing(-15)}
           >
             <RotateCcw className="h-4 w-4" />
@@ -791,8 +793,9 @@ export function TopographicMapView({
           <Button
             variant={isOrbiting ? 'default' : 'ghost'}
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Toggle orbit animation"
+            className="h-9 w-9 p-0"
+            title="Keep turning"
+            aria-label="Keep turning"
             onClick={toggleOrbit}
           >
             <Compass className="h-4 w-4" />
@@ -800,60 +803,53 @@ export function TopographicMapView({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Reset view"
+            className="h-9 w-9 p-0"
+            title="Back to the start"
+            aria-label="Back to the start"
             onClick={resetView}
           >
             <Mountain className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Terrain toggle */}
-        <div className="bg-card rounded-lg shadow-lg border p-2">
+        {/* Terrain is read from pictures of the land, which some base maps have none of */}
+        {hasPictures && <div className="w-fit rounded-lg border bg-card px-3 py-2 shadow-lg">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={showTerrain}
-              disabled={!hasPictures}
               onChange={(e) => setShowTerrain(e.target.checked)}
               className="rounded"
             />
             <span className="text-xs font-medium text-foreground">Terrain</span>
           </label>
-        </div>
+        </div>}
 
         {/* Extrusion metric selector */}
         {isLayerVisible('civilizations') && (
-          <div className="bg-card rounded-lg shadow-lg border p-2">
-            <span className="text-xs font-medium text-muted-foreground block mb-1">
-              Extrude by
-            </span>
+          <fieldset className="w-fit rounded-lg border bg-card px-3 py-2 text-sm shadow-lg">
+            <legend className="float-left mb-1 text-muted-foreground">Height shows</legend>
             {(['population', 'area', 'importance'] as ExtrusionMetric[]).map(
               (metric) => (
                 <label
                   key={metric}
-                  className="flex items-center gap-1.5 cursor-pointer"
+                  className="clear-left flex cursor-pointer items-center gap-2 py-1"
                 >
                   <input
                     type="radio"
                     name="extrusion-metric"
                     checked={extrusionMetric === metric}
                     onChange={() => setExtrusionMetric(metric)}
-                    className="w-3 h-3"
+                    className="h-4 w-4 accent-primary"
                   />
-                  <span className="text-xs capitalize text-foreground">
+                  <span className="capitalize">
                     {metric}
                   </span>
                 </label>
               ),
             )}
-          </div>
+          </fieldset>
         )}
-      </div>
-
-      {/* Pitch/Bearing indicator */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-card/90 rounded-full px-3 py-1 text-xs text-muted-foreground shadow">
-        Pitch: {Math.round(viewState.pitch)}° · Bearing: {Math.round(viewState.bearing)}°
       </div>
 
       {/* Layer Controls Panel */}

@@ -126,7 +126,7 @@ export function MapChart({ view }: { view: View<MapModel> }) {
               <path d={drawn.graticule} fill="none" stroke="var(--viz-grid)" strokeWidth={0.5} vectorEffect="non-scaling-stroke" />
               {drawn.land && <path data-land d={drawn.land} fill="var(--viz-land)" stroke="var(--viz-coast)" strokeWidth={0.5} vectorEffect="non-scaling-stroke" />}
               {drawn.areas.map((d, i) => (
-                <path key={i} data-mark d={d} fill="var(--viz-1)" fillOpacity={0.12} stroke="var(--viz-1)" strokeOpacity={0.7} vectorEffect="non-scaling-stroke"
+                <path key={i} data-mark d={d} fill="var(--viz-mark)" fillOpacity={0.12} stroke="var(--viz-mark)" strokeOpacity={0.7} vectorEffect="non-scaling-stroke"
                   tabIndex={0} className="outline-none hover:[fill-opacity:0.5] focus-visible:[fill-opacity:0.5]"
                   {...bind({ title: areas[i].label, lines: [areas[i].detail] })} />
               ))}
@@ -140,7 +140,7 @@ export function MapChart({ view }: { view: View<MapModel> }) {
               {points.length > 0 && (
                 <g className="pointer-events-none" fill="none" data-count={points.length}>
                   {!many && <path d={drawn.dots} stroke="var(--viz-surface)" strokeWidth={dot + 2} vectorEffect="non-scaling-stroke" />}
-                  <path data-mark d={drawn.dots} stroke="var(--viz-1)" strokeWidth={dot} strokeOpacity={many ? 0.75 : 0.9} vectorEffect="non-scaling-stroke" />
+                  <path data-mark d={drawn.dots} stroke="var(--viz-mark)" strokeWidth={dot} strokeOpacity={many ? 0.75 : 0.9} vectorEffect="non-scaling-stroke" />
                   {hit && <path d={`M${hit.x},${hit.y}h0`} stroke="var(--viz-ink)" strokeWidth={dot + 4} vectorEffect="non-scaling-stroke" />}
                 </g>
               )}

@@ -81,7 +81,7 @@ export function MapLegend({ layerConfigs, activeLayers, onClose }: { layerConfig
       </div>
       <div className="min-h-0 space-y-3 overflow-y-auto px-3 pb-3" tabIndex={0} role="group" aria-label="Colors">
         {layers.some(({ type }) => LANGUAGES.includes(type)) && key.length > 0 && (
-          <Group title="Languages, by family">
+          <Group title="All languages on record, by family">
             <Rows rows={[...key.map(({ name, color, languages }) => ({ label: name, color, count: languages })), { label: 'All other families', color: other }]} />
           </Group>
         )}

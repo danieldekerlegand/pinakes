@@ -21,6 +21,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from pinakes_contracts.lexicon_mapping import document as lexicon_mapping
+
 from pinakes.analytics.quality import license_tier_of
 from pinakes.analytics.tsv import cell, read_tsv
 from pinakes.lexicons.entity import ENTITY_DOMAINS, stable_entity_id
@@ -243,6 +245,8 @@ PLUMBING = {
     "id",
     "chronological_order",
     "image_gallery_tags",
+    # A site's rank among sites, on a scale nobody wrote down
+    "importance",
     "latitude",
     "longitude",
     "classification",
@@ -374,6 +378,20 @@ def provenance(row: Row) -> dict[str, Any]:
     }
 
 
+def _graph_kinds() -> dict[str, list[str]]:
+    """Each node type of the shared graph, with the kinds of record exported as it."""
+    files = lexicon_mapping()["files"]
+    exported = {entry["file"]: entry.get("node") for entry in files}
+    kinds: dict[str, list[str]] = defaultdict(list)
+    for domain, kind in KINDS.items():
+        if node_type := exported.get(kind.file):
+            kinds[node_type].append(domain)
+    return dict(kinds)
+
+
+_GRAPH_KINDS = _graph_kinds()
+
+
 class Records:
     """Every record of every kind, by id, with the links between them."""
 
@@ -389,6 +407,12 @@ class Records:
             self._by_name[domain] = {
                 name: _the_one(identifiers) for name, identifiers in named.items()
             }
+        self._by_qid = {
+            (domain, qid): identifier
+            for domain, rows in self._rows.items()
+            for identifier, row in rows.items()
+            if (qid := row.get("wikidata_qid", "").strip())
+        }
         self._incoming: dict[tuple[str, str], list[tuple[str, str, str]]] = (
             defaultdict(list)
         )
@@ -423,6 +447,21 @@ class Records:
         if reference in self._rows[domain]:
             return reference
         return self._by_name[domain].get(_slug(reference))
+
+    def of_csid(self, csid: str) -> tuple[str, str] | None:
+        """The record a shared-graph id stands for: ``cs:place:rome`` is a settlement.
+
+        The graph keeps several tables under one type and names a node by its QID or
+        by the row's own id, so each table exported as that type is asked for both.
+        """
+        _, _, rest = csid.partition(":")
+        kind, _, local = rest.partition(":")
+        for domain in _GRAPH_KINDS.get(kind, ()):
+            if local in self._rows[domain]:
+                return domain, local
+            if (found := self._by_qid.get((domain, local))) is not None:
+                return domain, found
+        return None
 
     def name(self, domain: str, identifier: str) -> str:
         return (

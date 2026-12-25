@@ -1,4 +1,4 @@
-import { Route, Redirect, Switch, useLocation } from "wouter";
+import { Route, Redirect, Switch, useLocation, useSearch } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -58,7 +58,7 @@ function Pages() {
       <Route path="/explore" component={DataExplorer} />
       <Route path="/embed" component={EmbedPage} />
       <Route path="/text-analyzer"><TextAnalyzer /></Route>
-      <Route path="/word-etymology"><WordEtymology /></Route>
+      <Route path="/word-etymology"><WordEtymology key={useSearch()} /></Route>
       <Route path="/stories" component={StoriesPage} />
       <Route path="/stories/:id" component={StoriesPage} />
       <Route path="/quiz" component={QuizPage} />
@@ -72,6 +72,7 @@ function Pages() {
       {/* Canonical, citable per-entity URLs (US-009) — one permanent route for every
           major entity type; resolves via /api/entity/:domain/:id, 404s gracefully. */}
       <Route path="/entity/:domain/:id" component={EntityPage} />
+      <Route path="/explorer"><Redirect to="/explore" replace /></Route>
       <Route path="/advanced-tools" component={AdvancedToolsPage} />
       {/* Collaborative collections (US-007) — list/detail + read-only share view. */}
       <Route path="/collections" component={CollectionsPage} />

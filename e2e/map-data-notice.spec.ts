@@ -57,7 +57,7 @@ test("the 3D map does not call a layer it has drawn empty", async ({ page }) => 
   const loaded = page.waitForResponse("**/api/map/civilizations*");
   await page.goto("/?view=map-3d&layers=civilizations&year=1000");
   await (await loaded).finished();
-  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Point of view" })).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
   await expect(page.getByText("Nothing recorded here", { exact: false })).toHaveCount(0);
 });
@@ -109,7 +109,7 @@ test("an empty layer is reported as empty", async ({ page }) => {
 
 test("the 3D map says so when every mark is off screen", async ({ page }) => {
   await page.goto("/?view=map-3d&layers=civilizations&year=1000");
-  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Point of view" })).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
   const notice = page.getByText("Nothing recorded here", { exact: false });
   await expect(notice).toHaveCount(0);
@@ -122,7 +122,7 @@ test("the 3D map says so when every mark is off screen", async ({ page }) => {
 
 test("the 3D map's labels never print a missing year", async ({ page }) => {
   await page.goto("/?view=map-3d&layers=archaeological-cultures&year=1000");
-  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Point of view" })).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
   const box = (await page.locator("canvas").first().boundingBox())!;
   const tip = page.locator(".deck-tooltip");
@@ -154,7 +154,7 @@ test("the 3D map stays while a layer loads", async ({ page }) => {
     await route.continue();
   });
   await page.goto("/?view=map-3d&layers=civilizations&year=1000");
-  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Point of view" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });
   const canvas = page.locator("#deckgl-overlay");
   await canvas.evaluate((el) => (el.dataset.kept = "yes"));
@@ -171,7 +171,7 @@ test("the 3D map's labels give the records served", async ({ page, request }) =>
   const names = new Map<string, any[]>();
   for (const { properties } of features) names.set(properties.name, [...(names.get(properties.name) ?? []), properties]);
   await page.goto("/?view=map-3d&layers=civilizations&year=1000");
-  await expect(page.getByText("Camera", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Point of view" })).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
   const box = (await page.locator("canvas").first().boundingBox())!;
   const tip = page.locator(".deck-tooltip");

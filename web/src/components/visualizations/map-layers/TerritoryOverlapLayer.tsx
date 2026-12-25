@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { GeoJSON, Pane } from 'react-leaflet';
 import type { PathOptions } from 'leaflet';
-import type { BlendMode } from '../../../lib/visualization/geospatial-types';
 import {
   detectOverlaps,
   blendMultipleColors,
@@ -13,15 +12,12 @@ import {
 interface TerritoryOverlapLayerProps {
   /** All polygon territories from active layers, with their colors. */
   territories: TerritoryFeature[];
-  /** Active blend mode. */
-  blendMode: BlendMode;
   /** Global opacity multiplier (0-1). */
   opacity?: number;
 }
 
 export function TerritoryOverlapLayer({
   territories,
-  blendMode,
   opacity = 0.5,
 }: TerritoryOverlapLayerProps) {
   const overlaps = useMemo(
@@ -54,7 +50,7 @@ export function TerritoryOverlapLayer({
       const props = feature.properties;
       const colors: string[] = props.colors;
 
-      const fillColor = blendMultipleColors(colors, blendMode);
+      const fillColor = blendMultipleColors(colors, 'multiply');
 
       return {
         fillColor,
@@ -62,10 +58,9 @@ export function TerritoryOverlapLayer({
         color: fillColor,
         weight: 1,
         opacity: 0.4,
-        dashArray: blendMode === 'normal' ? '4, 4' : undefined,
       };
     };
-  }, [blendMode, opacity]);
+  }, [opacity]);
 
   const onEachFeature = useMemo(() => {
     return (feature: any, layer: any) => {
@@ -75,33 +70,25 @@ export function TerritoryOverlapLayer({
         container.className = 'p-2 min-w-[180px]';
         container.innerHTML = `
           <div>
-            <h3 class="font-bold text-sm mb-1">Territory Overlap</h3>
+            <h3 class="font-bold text-sm mb-1">Where lands overlap</h3>
             <div class="text-xs text-muted-foreground">
-              <p>${props.overlapCount} overlapping territories</p>
-              <p class="mt-1">Layers: ${props.sourceLayerIds.join(', ')}</p>
-              <p class="mt-1">Blend: ${blendMode}</p>
+              <p>${props.overlapCount} territories were drawn over this ground</p>
             </div>
           </div>
         `;
         return container;
       });
     };
-  }, [blendMode]);
+  }, []);
 
   if (!geoJsonData || overlaps.length === 0) {
     return null;
   }
 
-  // Use CSS mix-blend-mode on the pane for GPU-accelerated blending
-  const paneStyle: Record<string, string> = {};
-  if (blendMode !== 'normal') {
-    paneStyle.mixBlendMode = blendMode;
-  }
-
   return (
-    <Pane name="territory-overlaps" style={paneStyle}>
+    <Pane name="territory-overlaps" style={{ mixBlendMode: 'multiply' }}>
       <GeoJSON
-        key={`overlaps-${blendMode}-${overlaps.length}`}
+        key={`overlaps-${overlaps.length}`}
         data={geoJsonData}
         style={style}
         onEachFeature={onEachFeature}

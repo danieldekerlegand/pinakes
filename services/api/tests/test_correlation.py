@@ -230,6 +230,30 @@ def test_geographic_overlap_reads_distance_region_and_shared_languages() -> None
     ]
 
 
+@pytest.mark.parametrize(
+    ("region", "score"), [("Andes", 0.5), ("South America", 0.25), ("Europe", 0.25)]
+)
+def test_a_continent_in_common_counts_half_what_a_region_does(
+    region: str, score: float
+) -> None:
+    a, b = (
+        DomainEntity(
+            id=name,
+            name=name,
+            domain="cuisine",
+            language_ids=[],
+            region=region,
+            coordinates=None,
+            time_start=None,
+            time_end=None,
+        )
+        for name in ("a", "b")
+    )
+    assert [e["score"] for e in correlation.compute_geographic_overlap([a], [b])] == [
+        score
+    ]
+
+
 def test_a_pair_with_no_evidence_is_not_a_correlation() -> None:
     far = DomainEntity(
         id="far",
@@ -341,7 +365,7 @@ def test_the_graph_path_matches_the_in_memory_path(relationship_type: str) -> No
         now_year=NOW_YEAR,
     )
     expected = reference(relationship_type)
-    assert from_graph == expected
+    assert from_graph == {**expected, "comparable": True}
     # Sanity: the fixture really does correlate, so this is not a trivial match.
     assert from_graph["correlations"]
 
@@ -424,7 +448,7 @@ def test_an_enabled_eligible_query_is_served_from_the_graph() -> None:
         env={"CORRELATION_GRAPH_ENABLED": "1"},
     )
     assert source == "graph"
-    assert result == _fallback()
+    assert result == {**_fallback(), "comparable": True}
 
 
 def test_an_unreachable_graph_degrades_to_the_in_memory_path() -> None:
@@ -684,6 +708,9 @@ def test_a_shared_language_alone_places_nothing_near_anything() -> None:
         ("Africa;Eurasia", "West Africa / Sahel", ("Africa", True)),
         ("Veracruz, Mexico", "Puebla, Mexico", ("Mexico", False)),
         ("Guinea", "Papua New Guinea", None),
+        ("North America", "North America", ("North America", True)),
+        ("Western North America", "North America", ("North America", True)),
+        ("Oceania", "Oceania", ("Oceania", True)),
         (None, "Africa", None),
         ("", "Africa", None),
     ],

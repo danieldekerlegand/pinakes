@@ -14,7 +14,7 @@ async function openExplorer(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/explore");
-  await expect(page.getByRole("heading", { name: "Select a Dataset" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose a table" })).toBeVisible();
   return errors;
 }
 
@@ -79,7 +79,7 @@ test("the etymology Sankey carries the corpus' own counts", async ({ page, reque
   expect(latin).toBeGreaterThan(0);
 
   await openExplorer(page);
-  await page.locator("aside").getByRole("button", { name: "Etymology Relations" }).click();
+  await page.locator("aside").getByRole("button", { name: "Word origins" }).click();
   await expect(
     page.getByRole("img", { name: `Came from: Latin, ${latin.toLocaleString("en")} words` }),
   ).toBeVisible();
@@ -87,7 +87,7 @@ test("the etymology Sankey carries the corpus' own counts", async ({ page, reque
 
 test("the treemap opens a group and comes back", async ({ page }) => {
   await openExplorer(page);
-  await page.locator("aside").getByRole("button", { name: "Cuisine Items" }).click();
+  await page.locator("aside").getByRole("button", { name: "Dishes" }).click();
   const chart = page.getByTestId("explore-treemap");
   await chart.getByRole("button", { name: /^Open Japanese,/ }).click();
   await expect(chart.getByRole("button", { name: /^Open Dessert,/ })).toBeVisible();
