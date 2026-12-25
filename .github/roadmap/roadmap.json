@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T06:50:26+00:00",
+  "updated": "2026-12-25T07:03:46+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -729,10 +729,10 @@
       "wave": 4,
       "id": "replace-viz-colors",
       "title": "One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals",
-      "status": "in-progress",
+      "status": "review",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines.",
+      "note": "Five rounds without two passes in a row. Left: one family, one colour in every view; one categorical palette. Being fixed; the operator decides whether to judge again.",
       "rounds": [
         {
           "at": "2026-12-24T22:48:08+00:00",
@@ -761,6 +761,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Archaeological cultures and language families take different colours in different views."
+        },
+        {
+          "at": "2026-12-25T07:03:46+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "89 of 130 extinct families change colour between network and timeline; four categorical palettes remain in color-theme.ts"
         }
       ]
     },
@@ -1171,6 +1178,13 @@
           "blockers": 1,
           "majors": 1,
           "note": "Layers and Story open together cover each other and the lower controls; the test opens neither."
+        },
+        {
+          "at": "2026-12-25T07:03:46+00:00",
+          "score": 5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Comparison panel covers controls and can leave the window; the Legend stays open over other controls"
         }
       ]
     },
@@ -1196,6 +1210,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Holds for routes; a clicked settlement loses its popup at once."
+        },
+        {
+          "at": "2026-12-25T07:03:46+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "23 layers clicked, never a popup and a drawer together"
         }
       ]
     },
@@ -1456,10 +1477,10 @@
       "wave": 5,
       "id": "ui-familyless-tree",
       "title": "The language tree has no place for the 213 languages with no known family",
-      "status": "in-progress",
+      "status": "done",
       "category": "feature",
       "source": "found by pinakes-main",
-      "note": "Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them.",
+      "note": "Passed twice in a row",
       "rounds": [
         {
           "at": "2026-12-25T02:06:52+00:00",
@@ -1474,8 +1495,16 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 8,698 languages are in the tree; needs a second passing round."
+        },
+        {
+          "at": "2026-12-25T07:03:46+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "8,485 + 213 = 8,698 languages, none missing or doubled; counts hidden on phones (minor)"
         }
-      ]
+      ],
+      "doneAt": "2026-12-25T07:03:46+00:00"
     },
     {
       "wave": 2,
@@ -1571,6 +1600,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Readable at 390 wide; diagram labels are small and nothing hints that it scrolls."
+        },
+        {
+          "at": "2026-12-25T07:03:46+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Nothing hints that the diagram scrolls; scatter mean label runs past the edge"
         }
       ]
     },
@@ -2013,6 +2049,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "No names overlap, but no test holds the default network view."
+        },
+        {
+          "at": "2026-12-25T07:03:46+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Clicking a dot in a filtered network piles every dot on one point"
         }
       ]
     },
@@ -2236,6 +2279,22 @@
       "status": "todo",
       "category": "feature",
       "source": "blind judges, 2026-12-25"
+    },
+    {
+      "wave": 1,
+      "id": "op-draft-review-key",
+      "title": "Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?",
+      "status": "decision",
+      "category": "operator",
+      "source": "code critic, 2026-12-25"
+    },
+    {
+      "wave": 1,
+      "id": "fix-etymology-direction",
+      "title": "The etymology trace and text-analysis routes follow links from the older word to the newer and call the result its origin, so coffee and democracy come out English",
+      "status": "todo",
+      "category": "fix",
+      "source": "found while rebuilding the text analyzer, 2026-12-25"
     }
   ],
   "loops": [

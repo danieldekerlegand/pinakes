@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**40 of 88 items done** — 12 todo · 11 in-progress · 9 review · 5 decision owed · 9 blocked · 2 parked · 40 done. *Updated 2026-12-25 06:50.*
+**41 of 90 items done** — 13 todo · 9 in-progress · 10 review · 6 decision owed · 9 blocked · 2 parked · 41 done. *Updated 2026-12-25 07:03.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="40 of 88 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="41 of 90 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -28,18 +28,18 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 |---|---|---|---|---|---|---|
 | pinakes backlog and UI gauntlet | ▶ active | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-25 01:43 | CI is accepted and the UI track is open. 264 baseline pictures taken of 44 screens. Critics' findings on search, distance and maps are fixed and await a fresh round; the design system is being built. |
 
-**Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules
+**Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules · `op-draft-review-key` Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?
 
-**Recently done:** `fix-third-party-script` (2026-12-25) · `fix-distance-random` (2026-12-25) · `fix-map-labels` (2026-12-25) · `fix-survey-displays` (2026-12-25) · `replace-geo-turf` (2026-12-25)
+**Recently done:** `ui-familyless-tree` (2026-12-25) · `fix-third-party-script` (2026-12-25) · `fix-distance-random` (2026-12-25) · `fix-map-labels` (2026-12-25) · `fix-survey-displays` (2026-12-25)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
-| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 6"> 1 / 6 |
+| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="1 of 8"> 1 / 8 |
 | 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="24 of 37"> 24 / 37 |
 | 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="5 of 9"> 5 / 9 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="3 of 6"> 3 / 6 |
-| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="1 of 18"> 1 / 18 |
+| 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="2 of 18"> 2 / 18 |
 | 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="1 of 7"> 1 / 7 |
 
 ### Before / after
@@ -71,6 +71,8 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 1 | `op-wikibase-ops` | Where Wikibase runs and the MariaDB backup schedule | decision | unblock | D4B §6 |
 | 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora | decision | replace | routers/translate.py |
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
+| 1 | `op-draft-review-key` | Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key? | decision | operator | code critic, 2026-12-25 |
+| 1 | `fix-etymology-direction` | The etymology trace and text-analysis routes follow links from the older word to the newer and call the result its origin, so coffee and democracy come out English | todo | fix | found while rebuilding the text analyzer, 2026-12-25 |
 | 2 | `fix-ci-convergence-qa` | convergence-qa: run vitest with the web config so aliases resolve<br>*Done when: the convergence-qa job is green on this branch, running vitest through web/vitest.config.ts.* · rounds 9 → 9 | done | fix | CI run 34664323780 |
 | 2 | `fix-ci-engine-job` | Fix the failing pinakes-engine CI job (exit 2)<br>*Done when: pinakes-engine job is green on Linux with translation-py still a hard dependency, the sidecar image builds, and no doc still calls it blocked.* · rounds 4 → 7 → 9 → 9 | done | fix | CI |
 | 2 | `fix-ci-e2e` | e2e workflow installs uv/Python so the server boots<br>*Accepted by the operator on 2026-12-25.* · rounds 5 → 9 → 8 → 9 → 5 | done | fix | .github/workflows/e2e.yml |
@@ -120,7 +122,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 4 | `replace-geo-turf` | Swap 2,209 lines of hand-rolled geometry for turf/d3<br>*Done when: the maps use turf or d3 for boxes, simplification, centres and bearings, geometry helpers nothing calls are gone, and the maps look the same. Unused map modules that only tests import wait on dead-routes.* · rounds 8 → 9 → 9 | done | replace | rosetta DECISIONS |
 | 4 | `replace-search-fts5` | Global search: SQLite FTS5 + rapidfuzz instead of a linear scan<br>*Five rounds: 9, 4, 7, 8, 7. The last major (letters such as ł and đ) is fixed since, with a test; not judged again. Operator: accept?* · rounds 9 → 4 → 7 → 8 → 7 | review | replace | rosetta DECISIONS |
 | 4 | `replace-ts-acquisition` | Route the TS scraping client through the Python HTTP client<br>*Done when: no script holds its own Wikidata client; all seven send queries through the engine's HttpClient. Not tried against live Wikidata: this session's network refuses query.wikidata.org.* · rounds 9 → 9 | done | replace | rosetta DECISIONS |
-| 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals<br>*Done when: colours are picked from a key by one function and one shared ten-colour palette, so an entity keeps its colour whatever is drawn before it. Choosing a colour-blind-safe palette and replacing the hex literals waits for the design system (wave 5), after the baselines.* · rounds 6 → 7 → 9 → 7 | in-progress | replace | rosetta DECISIONS |
+| 4 | `replace-viz-colors` | One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals<br>*Five rounds without two passes in a row. Left: one family, one colour in every view; one categorical palette. Being fixed; the operator decides whether to judge again.* · rounds 6 → 7 → 9 → 7 → 6 | review | replace | rosetta DECISIONS |
 | 4 | `replace-rdf-shacl` | RDF/SHACL prototype → rdflib + pySHACL<br>*Done when: rdflib reads the YAGO sample, the hand-written N-Triples and Turtle parsers are gone, and the pinned report does not change. pySHACL is not added: the prototype translates shapes into rules and never validates data with them.* · rounds 9 → 9 | done | replace | rosetta DECISIONS |
 | 4 | `replace-workflow-dagster` | Evaluate Dagster for the STAGE_ORDER runner | parked | replace | rosetta DECISIONS |
 | 5 | `ui-design-system` | One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack<br>*Done when: colours, type and spacing come from one set of tokens (web/src/index.css) that both themes define; no page names a grey or a dark variant of its own (web/src/tokens.test.ts); every text token is AA on every ground; every route follows the reader's theme (e2e/theme.spec.ts); headings in Source Serif 4 and text in Source Sans 3, both self-hosted; one header style; full gate and browser suite green; blind judges give every screen at least 9 with no blocker or major.* · rounds 6 (target 9) | in-progress | feature | backlog scan 2026-12-23 |
@@ -131,11 +133,11 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-screenshot-baselines` | Playwright screenshot baselines for every route and view, for blind A/B judging<br>*Done when: one command photographs every route and dashboard view with real data at 1440x900, 1100x720 and 390x844, light and dark, from any build; a test fails when a route is missing from its list; contact sheets of today's app are committed as the before.* · rounds 5 (target 9) | in-progress | feature | backlog scan 2026-12-23 |
 | 5 | `ui-atlas-wow` | Whole-app blind critic pass until the judge is wowed | todo | feature | owner request 2026-12-23 |
 | 5 | `fix-third-party-script` | The client loads a script from replit.com on every page<br>*Done when: no page runs a script or fetches a font from another site, held by a browser test. Two critics running gave 9.* · rounds 3 → 6 → 9 → 9 | done | fix | found by pinakes-main |
-| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide<br>*Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test.* · rounds 5 → 4 | in-progress | fix | found by pinakes-main |
-| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup<br>*Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.* · rounds 9 → 8 | in-progress | fix | found by pinakes-main |
-| 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family<br>*Done when: every language is in the tree, timeline and map; those without a family sit in a group that says so; the network draws no link between them.* · rounds 6 → 9 | in-progress | feature | found by pinakes-main |
-| 5 | `ui-correlation-narrow` | On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide<br>*Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it.* · rounds 9 → 8 | in-progress | fix | critic round 2026-12-24 |
-| 5 | `ui-timeline-labels` | Timeline and network: labels print over each other<br>*Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.* · rounds 6 → 8 | in-progress | ui | browser survey |
+| 5 | `fix-map-overlaps` | Map controls overlap each other at 1440 wide<br>*Done when: no map control covers another at 1440, 1100 or 390 wide, held by a browser test.* · rounds 5 → 4 → 5 | in-progress | fix | found by pinakes-main |
+| 5 | `fix-route-drawer-over-popup` | Clicking a route opens a drawer on top of its own popup<br>*Done when: on the map a popup and the detail drawer are never open together, and a browser test holds it for routes.* · rounds 9 → 8 → 9 | in-progress | fix | found by pinakes-main |
+| 5 | `ui-familyless-tree` | The language tree has no place for the 213 languages with no known family<br>*Passed twice in a row* · rounds 6 → 9 → 9 | done | feature | found by pinakes-main |
+| 5 | `ui-correlation-narrow` | On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide<br>*Done when: at 390 wide no text leaves its card and the diagram is legible, scrolling sideways if it must; a browser test holds it.* · rounds 9 → 8 → 8 | in-progress | fix | critic round 2026-12-24 |
+| 5 | `ui-timeline-labels` | Timeline and network: labels print over each other<br>*Done when: no two names overlap on the timeline or the network at any zoom, and the years stay in sight while the rows scroll.* · rounds 6 → 8 → 6 | in-progress | ui | browser survey |
 | 5 | `home-search-pages` | Give every kind of search result a page: music traditions, instruments, migration routes, dishes, architectural styles, kinship systems and foodway events have none<br>*Done when: every search result opens a page of its own, held by a test over the whole corpus.* | in-progress | fix | ui-atlas-home, 2026-12-25 |
 | 5 | `ui-one-shell` | One header and way home on every page; three pages called Explore get names that differ | todo | feature | blind judges, 2026-12-25 |
 | 5 | `ui-story-maps` | Stories: each step beside its map, places and languages by name | todo | feature | blind judges, 2026-12-25 |
