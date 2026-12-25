@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T07:26:58+00:00",
+  "updated": "2026-12-25T07:40:54+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -881,11 +881,12 @@
     {
       "id": "ui-responsive-a11y",
       "title": "Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle)",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
       "source": "rosetta gauntlet-loops/pinakes.md",
       "target": 9,
-      "wave": 5
+      "wave": 5,
+      "note": "Done when: no route scrolls sideways at 390 and axe finds nothing serious on any route, light and dark, kept so by a test. Sounds, grammar, verbs, words and distance rebuilt."
     },
     {
       "id": "ui-screenshot-baselines",
@@ -2252,25 +2253,28 @@
       "wave": 5,
       "id": "ui-one-shell",
       "title": "One header and way home on every page; three pages called Explore get names that differ",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
-      "source": "blind judges, 2026-12-25"
+      "source": "blind judges, 2026-12-25",
+      "note": "Done when: every public route has the same header and one h1, and passes axe with nothing serious at 390 and 1440 in both themes. Header built and pushed."
     },
     {
       "wave": 5,
       "id": "ui-story-maps",
       "title": "Stories: each step beside its map, places and languages by name",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
-      "source": "blind judges, 2026-12-25"
+      "source": "blind judges, 2026-12-25",
+      "note": "Done when: a story opens on a map that follows it, with every place it names, at 390 and 1440. Built and pushed, not yet judged."
     },
     {
       "wave": 5,
       "id": "ui-plain-copy",
       "title": "No file names, codes, field names or programmer's text on public pages",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
-      "source": "blind judges, 2026-12-25"
+      "source": "blind judges, 2026-12-25",
+      "note": "Done when: no public screen shows a field name, file name or raw value, and each says what the reader can learn there."
     },
     {
       "wave": 5,
