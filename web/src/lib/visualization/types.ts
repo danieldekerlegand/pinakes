@@ -11,7 +11,8 @@ export interface VisualizationFilters {
 }
 
 // View mode type
-export type ViewMode = 'tree' | 'network' | 'timeline' | 'map' | 'map-3d' | 'explorer' | 'lineage';
+export const VIEW_MODES = ['tree', 'network', 'timeline', 'map', 'map-3d', 'explorer', 'lineage'] as const;
+export type ViewMode = (typeof VIEW_MODES)[number];
 
 // Tree visualization types
 export interface TreeNode {

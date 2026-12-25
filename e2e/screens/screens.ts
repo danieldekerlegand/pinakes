@@ -49,12 +49,6 @@ export const SCREENS: Record<string, string> = {
   "not-found": "/no-such-page",
 };
 
-const pickTwo = (button?: string) => async (page: Page) => {
-  await page.getByRole("checkbox").nth(0).click();
-  await page.getByRole("checkbox").nth(1).click();
-  if (button) await page.getByRole("button", { name: button }).click();
-};
-
 const field = (name: string, value: unknown, confidence: number) =>
   ({ field: name, value, confidence, lowConfidence: confidence < 0.5, decision: null });
 const DRAFT = {
@@ -71,13 +65,6 @@ const DRAFT = {
 
 /** What a visitor does first on a screen that opens empty, so that its picture holds real data. */
 export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
-  phonology: pickTwo(),
-  "word-comparison": pickTwo("Compare Languages"),
-  distance: pickTwo("Analyze Distances"),
-  verbs: async (page) => {
-    await page.getByPlaceholder("Search languages...").fill("English");
-    await page.getByText("(eng)").click();
-  },
   // A draft is answered here, not saved: these pictures leave no data behind.
   "ai-review": async (page) => {
     await page.route("**/api/ai-review*", (route) => route.fulfill({ json: { drafts: [DRAFT], total: 1 } }));

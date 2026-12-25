@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
-import type { ViewMode } from '../lib/visualization/types';
+import { VIEW_MODES, type ViewMode } from '../lib/visualization/types';
 
 /**
  * Shareable view state that can be encoded in URL parameters
@@ -46,8 +46,8 @@ export function parseShareableState(): ShareableViewState {
   const params = new URLSearchParams(window.location.search);
   const state: ShareableViewState = {};
 
-  const view = params.get(PARAM_KEYS.view);
-  if (view) state.view = view as ViewMode;
+  // A view there is no more, or never was, opens as if none were asked for
+  state.view = VIEW_MODES.find((mode) => mode === params.get(PARAM_KEYS.view));
 
   const lang = params.get(PARAM_KEYS.selectedLanguages);
   if (lang) state.selectedLanguages = lang.split(',').filter(Boolean);
@@ -68,13 +68,13 @@ export function parseShareableState(): ShareableViewState {
   if (year && Number.isFinite(parseInt(year, 10))) state.year = parseInt(year, 10);
 
   const lat = params.get(PARAM_KEYS.lat);
-  if (lat) state.lat = parseFloat(lat);
+  if (Number.isFinite(parseFloat(lat ?? ''))) state.lat = parseFloat(lat!);
 
   const lng = params.get(PARAM_KEYS.lng);
-  if (lng) state.lng = parseFloat(lng);
+  if (Number.isFinite(parseFloat(lng ?? ''))) state.lng = parseFloat(lng!);
 
   const zoom = params.get(PARAM_KEYS.zoom);
-  if (zoom) state.zoom = parseFloat(zoom);
+  if (Number.isFinite(parseFloat(zoom ?? ''))) state.zoom = parseFloat(zoom!);
 
   const panel = params.get(PARAM_KEYS.panel);
   if (panel) state.panel = panel;
