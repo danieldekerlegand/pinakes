@@ -133,7 +133,7 @@ the one question where a triplestore's set semantics is doing real work.
 
 **One divergence, and it is not a benchmark artefact.** The lineage join returns 150 rows
 from QLever and DuckDB but 149 from Neo4j. `cultural-lineages.tsv` holds two distinct
-rows — `lc-001` and `lc-077` — for *French INFLUENCED_BY English*. The Neo4j load merges
+rows — `lc-001` and `lc-077` — for *English INFLUENCED_BY French*. The Neo4j load merges
 them into one relationship and the second row's provenance is gone; Wikibase keeps two
 statements with two reference blocks. That is a real point in the store's favour, and it
 was found by measurement rather than argument.

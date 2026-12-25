@@ -229,16 +229,23 @@ def _merge_provenance(*groups: Iterable[str]) -> list[str]:
     return merged
 
 
+def rarity_words(carriers: int, members: int) -> str:
+    """How many records besides these list the rarest of what they share."""
+    if carriers <= members:
+        return "No other record here does"
+    return "Few other records here do"
+
+
 def _hypothesis(
     a: CultureNode, b: CultureNode, shared: Sequence[Mapping[str, Any]], basis: str
 ) -> str:
     labels = ", ".join(f'"{entry["label"]}"' for entry in shared[:3])
     more = f" (+{len(shared) - 3} more)" if len(shared) > 3 else ""
+    others = rarity_words(min(int(entry["prevalence"]) for entry in shared), 2)
     return (
-        f"{a.name} and {b.name} both list {labels}{more}, yet are {basis}. Few "
-        "other records here do, which may only show how few records there are. "
-        "Whether they share it by contact, by descent or by chance is not known: "
-        "a lead, not a finding."
+        f"{a.name} and {b.name} both list {labels}{more}, yet are {basis}. {others}, "
+        "which may only show how few records there are. Why they share it is not "
+        "known: a lead, not a finding."
     )
 
 
@@ -381,10 +388,12 @@ def trait_features(feature_type: str, values: Iterable[str]) -> list[NodeFeature
 def load_nodes(lexicons: Path) -> list[CultureNode]:
     """Project the feature-bearing corpus domains into :class:`CultureNode`s.
 
-    The three domains that carry both coordinates and distinctive trait arrays:
-    **music-tradition** (scales / rhythms / instruments), **art-tradition**
-    (key features + category) and **material-culture** (category). A row with no
-    features at all is dropped — it can never be half of an anomaly.
+    The two domains that carry both coordinates and distinctive trait arrays:
+    **music-tradition** (scales / rhythms / instruments) and **art-tradition**
+    (key features + category). A row that lists no trait is dropped: it can never
+    share one, and counting it would only make every trait look rarer than it is.
+    Material culture is left out for that reason — its records list nothing but the
+    category they are filed under.
 
     ``group_ids`` is the associated-language list, so two traditions in the same
     language community are never flagged. Myth motifs and haplogroups are
@@ -436,30 +445,8 @@ def load_nodes(lexicons: Path) -> list[CultureNode]:
             )
         )
 
-    for material in corpus.load_material_cultures(lexicons):
-        features = trait_features(
-            "material-category", [material.category] if material.category else []
-        )
-        if not features:
-            continue
-        coordinates = material.origin_coordinates
-        nodes.append(
-            CultureNode(
-                id=f"material:{material.id}",
-                name=material.name,
-                domain="material-culture",
-                # `[lat, lng]` here, `{lat, lng}` in music and art — normalized
-                # at exactly this boundary and nowhere else.
-                coordinates=(
-                    {"lat": coordinates[0], "lng": coordinates[1]}
-                    if len(coordinates) == 2
-                    else None
-                ),
-                region=None,
-                group_ids=material.associated_languages,
-                features=features,
-                sources=[],
-            )
-        )
-
-    return nodes
+    return [
+        node
+        for node in nodes
+        if any(each.type not in CLASSIFYING_FEATURES for each in node.features)
+    ]

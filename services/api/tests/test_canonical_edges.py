@@ -203,3 +203,24 @@ def test_an_absent_corpus_is_an_empty_extraction_not_an_error(
     """The reader's standing rule: a missing file is an empty domain."""
     extraction = canonical_edges.extract_all_canonical_edges(tmp_path)
     assert extraction.edges == []
+
+
+@pytest.mark.parametrize(
+    ("file", "younger", "older"),
+    [
+        ("etymology-relations.tsv", "eng", "ang"),
+        ("cultural-lineages.tsv", "proto_anatolian", "proto_indo_european"),
+        ("language-contacts.tsv", "eng", "lat"),
+        ("art-style-evolutions.tsv", "art-003", "art-002"),
+    ],
+)
+def test_every_table_reads_from_the_younger_side_to_the_older(
+    file: str, younger: str, older: str
+) -> None:
+    pairs = {
+        (edge.start_id, edge.end_id)
+        for edge in canonical_edges.extract_all_canonical_edges(_live_corpus()).edges
+        if edge.source_file == file
+    }
+    assert (younger, older) in pairs
+    assert (older, younger) not in pairs

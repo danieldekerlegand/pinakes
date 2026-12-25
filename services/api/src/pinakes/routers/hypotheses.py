@@ -68,10 +68,10 @@ def hypotheses(
 ) -> Any:
     """Generate both families of speculative lead over the shared corpus.
 
-    ``minMembers`` (≥ 2) is the smallest ancestor cluster, ``minRarity`` (0..1)
-    the rarity floor an anchoring trait must clear, ``minGapKm`` how far a
-    corridor point must lie from a known site to become a predicted region, and
-    ``limit`` caps **both** families.
+    ``minMembers`` (≥ 2) is the smallest group of traditions sharing a trait,
+    ``minRarity`` (0..1) the rarity floor that trait must clear, ``minGapKm`` how
+    far a corridor point must lie from a known site to become a predicted region,
+    and ``limit`` caps **both** families.
 
     Every item in the answer is marked ``speculative`` and ``generated``, and the
     body carries the disclaimer plus the note distinguishing these leads from the

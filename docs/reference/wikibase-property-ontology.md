@@ -271,7 +271,7 @@ is read back through a committed fixture in
 |---|---|---|
 | `competing-classifications` | Japanese classified two ways by two sources at two ranks — `languages.tsv` has one `family_id` column and can hold only one. | `competing-classifications.rq` (all of them) + `best-ranked-classification.rq` (the truthy one) |
 | `temporal-and-geographic-qualifiers` | Hittite, scoped to 1650–1100 BCE at 40N 35E, as qualifiers on the anchor statement. | `qualified-fact.rq` + `fact-true-at-time.rq` (the temporal question asked *in* the store) |
-| `cross-domain-lineage` | `cl-072`, Sumer (archaeological culture) → Elam (culture), found by its own `pinakes_id`. | `cross-domain-lineage.rq` |
+| `cross-domain-lineage` | `cl-072`, Elam (culture) influenced by Sumer (archaeological culture), found by its own `pinakes_id`. | `cross-domain-lineage.rq` |
 | `share-alike-statement` | A claim whose only warrant is CC-BY-SA, beside one rescued by a freer second source. | `restricted-statements.rq` + `permissive-core-statements.rq` |
 
 Two rules hold the slice honest. **The ontology is scripted, not clicked**

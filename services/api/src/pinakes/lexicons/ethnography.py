@@ -337,9 +337,14 @@ def _trace(
                 or _lower(row.get(near_language)) == current_language.lower()
             )
         ]
+        distinct: dict[tuple[Any, ...], Record] = {}
+        for row in matches:
+            far = (_lower(row.get(far_word)), _lower(row.get(far_language)))
+            distinct.setdefault((*far, row["relationType"]), row)
         children = [
             walk(row[far_word], row[far_language], row["relationType"])
-            for row in matches
+            # The corpus repeats some rows; one ancestor is still one ancestor.
+            for row in distinct.values()
         ]
         # `lang ?? …` — **nullish**, not truthy. `?language=` reaches here as
         # `""` and stays `""`; only an *absent* language falls back. And the

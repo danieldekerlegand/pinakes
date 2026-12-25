@@ -106,15 +106,6 @@ class ArtTradition:
     notable_examples: list[str]
 
 
-@dataclass(frozen=True)
-class MaterialCulture:
-    id: str
-    name: str
-    category: str
-    origin_coordinates: list[float]
-    associated_languages: list[str]
-
-
 def _coordinates(row: list[str], index: int) -> dict[str, float] | None:
     """A ``{"lat": …, "lng": …}`` cell, or ``None`` when it does not hold both."""
     parsed = tsv.json_cell(row, index, None)
@@ -393,50 +384,3 @@ def load_art_traditions(lexicons: Path) -> list[ArtTradition]:
         )
         for row in rows
     ]
-
-
-def load_material_cultures(lexicons: Path) -> list[MaterialCulture]:
-    """`material-culture.tsv`.
-
-    Its `origin_coordinates` is a ``[lat, lng]`` **tuple** where music and art
-    use ``{lat, lng}`` objects; the anomaly projection is what normalizes them,
-    so the difference stays visible here.
-    """
-    parsed = tsv.read_tsv(lexicons, "material-culture.tsv")
-    if parsed is None:
-        return []
-    header, rows = parsed
-    id_index = tsv.required_index(header, "id")
-    name_index = tsv.required_index(header, "name")
-    category_index = tsv.required_index(header, "category")
-    coordinates_index = tsv.required_index(header, "origin_coordinates")
-    languages_index = tsv.index_of(header, "associated_languages")
-
-    cultures: list[MaterialCulture] = []
-    for row in rows:
-        raw = tsv.json_cell(row, coordinates_index, None)
-        coordinates = (
-            [float(value) for value in raw]
-            if isinstance(raw, list) and all(isinstance(v, (int, float)) for v in raw)
-            else []
-        )
-        # A comma-separated cell here, not a JSON array — the one column in the
-        # corpus that spells an id list that way.
-        raw_languages = tsv.text_cell(row, languages_index)
-        cultures.append(
-            MaterialCulture(
-                id=tsv.cell(row, id_index),
-                name=tsv.cell(row, name_index),
-                category=tsv.text_cell(row, category_index, "unknown"),
-                origin_coordinates=coordinates,
-                associated_languages=(
-                    [
-                        tsv.language_ref(lexicons, part.strip())
-                        for part in raw_languages.split(",")
-                    ]
-                    if raw_languages
-                    else []
-                ),
-            )
-        )
-    return cultures

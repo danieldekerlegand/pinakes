@@ -2,8 +2,9 @@
 
 Ported for `POST /api/text-analysis/{origins,compare}` (pinakes:80 US-1, the
 tenth slice). The text is tokenised, each distinct word is walked back through
-`etymology-relations.tsv` to its oldest recorded ancestor, and the words are
-tallied by the language they came from.
+`etymology-relations.tsv` through the first older form recorded for each,
+and the words are tallied by the language that ends in. A word with no older form
+on record (`wine`, known here only by its cognates) counts for its own language.
 
 Four things here are the TypeScript's and are easy to lose:
 

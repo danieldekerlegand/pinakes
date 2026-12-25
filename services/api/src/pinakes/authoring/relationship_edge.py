@@ -185,6 +185,9 @@ def serialize_relationship_edge(body: Any) -> dict[str, Any]:
 
     A blank numeric bound is the **empty string**, matching the TSV's blank
     cells — not a null, which the loader would read as the literal text.
+
+    The two ends trade places: an authored edge runs from the younger side to the
+    older ("French, split from, Latin"), and that table's rows from the older on.
     """
     time_start = _bound(body, "timeStart")
     time_end = _bound(body, "timeEnd")
@@ -192,10 +195,10 @@ def serialize_relationship_edge(body: Any) -> dict[str, Any]:
     evidence_types = field(body, "evidenceTypes")
     description = field(body, "description")
     return {
-        "source_id": field(body, "sourceId").strip(),
-        "source_name": _named(body, "sourceName", "sourceId"),
-        "target_id": field(body, "targetId").strip(),
-        "target_name": _named(body, "targetName", "targetId"),
+        "source_id": field(body, "targetId").strip(),
+        "source_name": _named(body, "targetName", "targetId"),
+        "target_id": field(body, "sourceId").strip(),
+        "target_name": _named(body, "sourceName", "sourceId"),
         "relationship_type": field(body, "relationshipType").strip(),
         "time_start": "" if time_start is None else time_start,
         "time_end": "" if time_end is None else time_end,

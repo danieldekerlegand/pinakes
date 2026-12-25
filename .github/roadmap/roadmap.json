@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-25T09:01:50+00:00",
+  "updated": "2026-12-25T09:30:25+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2342,6 +2342,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Swap proven a pure swap over 5,793 words; calques still read as English in origin"
+        },
+        {
+          "at": "2026-12-25T09:28:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Done-when met. Minors: words with only cognates said to originate in their own language; some calque pairs modelled on neither; repeated ancestors in the trace."
         }
       ]
     },
@@ -2367,6 +2374,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Category gone, ceiling holds; page said no other record has the trait where it only knows none lists it"
+        },
+        {
+          "at": "2026-12-25T09:28:01+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Done-when met. Minors: 'few other records' when it is none; rarity counted over records whose only feature is a category."
         }
       ]
     },
@@ -2395,7 +2409,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic, 25 Dec",
-      "note": "Done when: all four relationship tables export from the younger or taking side to the older or giving one (French is derived from Latin), in both the TypeScript exporter and the service's reader; calques, whose rows run both ways, export no direction; the Wikibase worked example matches; tests on the real corpus fail if any table is turned round. Found: all four tables were reversed, not only word origins. The lugh repository's copies need a re-export (outside this session's reach)."
+      "note": "Done when: all four relationship tables export from the younger or taking side to the older or giving one (French is derived from Latin), in both the TypeScript exporter and the service's reader; calques, whose rows run both ways, export no direction; the Wikibase worked example matches; tests on the real corpus fail if any table is turned round. Found: all four tables were reversed, not only word origins. The lugh repository's copies need a re-export (outside this session's reach).",
+      "rounds": [
+        {
+          "at": "2026-12-25T09:28:01+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Export right in all four tables. Major: the authoring serializer still writes the old direction."
+        }
+      ]
     },
     {
       "wave": 4,
@@ -2404,7 +2427,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic, 25 Dec",
-      "note": "Done when: no lead from the corpus rests on, or is scored up by, what a record is filed as; no text offers an ancestor as an explanation; both held by tests on the real corpus."
+      "note": "Done when: no lead from the corpus rests on, or is scored up by, what a record is filed as; no text offers an ancestor as an explanation; both held by tests on the real corpus.",
+      "rounds": [
+        {
+          "at": "2026-12-25T09:28:01+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Category-only records still count in the total, so they raise every score."
+        }
+      ]
     },
     {
       "wave": 1,
@@ -2414,6 +2446,15 @@
       "category": "fix",
       "source": "critic, fix-etymology-direction round 2",
       "note": "Data fix in Wikibase, so it waits on op-wikibase-ops. er1983-85 and er1988-94 have the English word as the copy; nothing reads a direction from calques meanwhile."
+    },
+    {
+      "wave": 2,
+      "id": "fix-art-lineage-links",
+      "title": "Two of the four art-style evolutions point at the wrong traditions (Renaissance rows linked to Islamic and Chinese art)",
+      "status": "blocked",
+      "category": "fix",
+      "source": "critic, round 1 of fix-canonical-etymology-edges",
+      "note": "Rows art-004__art-009 and art-002__art-010 describe the Italian Renaissance but link Islamic Geometric Art and Chinese Landscape Painting. The rows live in Wikibase, so this waits on op-wikibase-ops. Done when: both rows end at a Renaissance tradition, or are withdrawn."
     }
   ],
   "loops": [

@@ -15,6 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pinakes.authoring import relationship_edge
+from pinakes.lexicons import canonical_edges
 
 VALID: dict[str, Any] = {
     "sourceId": "sumerian",
@@ -208,3 +209,16 @@ def test_the_vocabulary_is_the_canonical_schema_not_a_local_list() -> None:
     assert [
         option["name"] for option in relationship_edge.RELATIONSHIP_TYPE_OPTIONS
     ] == [entry.name for entry in EDGE_TYPES]
+
+
+def test_an_authored_edge_reads_back_from_its_row_the_way_it_was_written() -> None:
+    body = {"sourceId": "french", "targetId": "latin", "relationshipType": "split-from"}
+    row = relationship_edge.serialize_relationship_edge(body)
+    [edge] = canonical_edges.extract_edges_from_lexicon(
+        "cultural-lineages.tsv", list(row), [[str(cell) for cell in row.values()]]
+    ).edges
+    assert (edge.start_id, edge.edge_name, edge.end_id) == (
+        "french",
+        "split-from",
+        "latin",
+    )

@@ -50,6 +50,7 @@ from pinakes.analytics.anomaly import (
     feature_key,
     feature_rarity,
     haversine_km,
+    rarity_words,
 )
 from pinakes.analytics.jsmath import js_round, locale_int, round_to
 
@@ -241,10 +242,13 @@ def _ancestor_prose(
         if spread is not None
         else ""
     )
+    others = rarity_words(
+        min(int(trait["prevalence"]) for trait in shared), len(members)
+    )
     return (
-        f"{name_list} all list {traits}{more}{distance}. Few other records here "
-        "do, which may only show how few records there are. Whether they share it "
-        "by contact, by descent or by chance is not known: a lead, not a finding."
+        f"{name_list} all list {traits}{more}{distance}. {others}, which may only "
+        "show how few records there are. Why they share it is not known: a lead, "
+        "not a finding."
     )
 
 

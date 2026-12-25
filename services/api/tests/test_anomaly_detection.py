@@ -8,6 +8,7 @@ projection that turns three lexicon files into scannable nodes.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -160,6 +161,30 @@ def test_no_lead_from_the_corpus_rests_on_a_category_or_claims_an_ancestor() -> 
             anomaly.CLASSIFYING_FEATURES
         )
         assert "ancest" not in lead["hypothesis"]
+
+
+def test_what_a_record_is_filed_as_changes_nothing() -> None:
+    nodes = anomaly.load_nodes(repo_root() / LEXICONS_RELPATH)
+    traits_only = []
+    for each in nodes:
+        features = [
+            f for f in each.features if f.type not in anomaly.CLASSIFYING_FEATURES
+        ]
+        assert features, f"{each.id} lists no trait, and would make the others rarer"
+        traits_only.append(replace(each, features=features))
+    found = anomaly.detect_anomalies(nodes, limit=1000)
+    without = anomaly.detect_anomalies(traits_only, limit=1000)
+    assert found["anomalies"] == without["anomalies"]
+
+
+def test_it_says_no_other_record_only_when_there_is_none() -> None:
+    leads = anomaly.detect_anomalies(
+        anomaly.load_nodes(repo_root() / LEXICONS_RELPATH), limit=1000
+    )["anomalies"]
+    for lead in leads:
+        alone = min(each["prevalence"] for each in lead["sharedFeatures"]) == 2
+        assert ("No other record here does" in lead["hypothesis"]) is alone
+        assert "descent" not in lead["hypothesis"]
 
 
 def test_a_shared_lineage_group_is_an_expected_similarity() -> None:
@@ -356,7 +381,7 @@ def write_anomaly_corpus(lexicons: Path) -> None:
     )
 
 
-def test_the_projection_reads_three_domains_and_drops_featureless_rows(
+def test_the_projection_drops_rows_that_list_no_trait(
     isolated_data_trees: dict[str, Path],
 ) -> None:
     lexicons = isolated_data_trees["lexicons"]
@@ -369,7 +394,6 @@ def test_the_projection_reads_three_domains_and_drops_featureless_rows(
         "music:gamelan",
         "music:flamenco",
         "art:batik",
-        "material:beaker",
     }
     assert "music:silent" not in by_id
 
@@ -379,8 +403,6 @@ def test_the_projection_reads_three_domains_and_drops_featureless_rows(
     assert gamelan.sources == ["Sumarsam 1995"]
     assert NodeFeature("music-scale", "slendro", "Slendro") in gamelan.features
 
-    # `[lat, lng]` in the file, `{lat, lng}` on the node — normalized here only.
-    assert by_id["material:beaker"].coordinates == {"lat": 37.0, "lng": -5.0}
     # An art tradition has no region column; its civilizations stand in.
     assert by_id["art:batik"].region == "Majapahit"
 
@@ -395,7 +417,7 @@ def test_the_route_returns_ranked_hypothesis_framed_anomalies(
     payload = unbuilt_client.get("/api/anomalies").json()
 
     assert payload["disclaimer"] == anomaly.DISCLAIMER
-    assert payload["stats"]["nodesConsidered"] == 4
+    assert payload["stats"]["nodesConsidered"] == 3
     top = payload["anomalies"][0]
     assert top["speculative"] is True
     assert top["hypothesis"]

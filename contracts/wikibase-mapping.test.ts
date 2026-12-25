@@ -472,7 +472,7 @@ describe("the property registry a bootstrap creates (121 US-1)", () => {
 
   it("keeps the statement identity of duplicate lexicon rows", () => {
     // DECISION-D4B-STORE-OUTCOME.md §3: cultural-lineages.tsv holds lc-001 and
-    // lc-077 for the same French INFLUENCED_BY English pair.
+    // lc-077 for the same English INFLUENCED_BY French pair.
     const entry = edgeColumnMapping("pinakes_id")!;
     expect(entry.destination).toBe("qualifier");
     expect(entry.property).toBe("pinakes-id");
@@ -766,6 +766,9 @@ describe("the model is proved on a hard slice (121 US-3)", () => {
     const lineageCase = hardSliceCase("cross-domain-lineage")!;
     const lineageCells = lineageCase.queries[0].expect.contains!;
     expect(lineageCase.queries[0].bindings.pinakesId).toBe(row.id);
+    // The row runs from the giver, Sumer; the edge from the taker, Elam
+    expect([row.source_id, row.target_id]).toEqual(["sumer", "elam"]);
+    expect([lineage.start, lineage.end]).toEqual(["cs:culture:Q128904", "cs:archaeological-culture:Q35355"]);
     expect(lineageCells.find((e) => e.var === "start")!.value).toContain(row.time_start);
     expect(lineageCells.find((e) => e.var === "end")!.value).toContain(row.time_end);
     // Cross-domain means the endpoints are of DIFFERENT canonical node types.

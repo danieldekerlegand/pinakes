@@ -38,7 +38,7 @@ Six entities, five of them corpus rows from `build/corpus`, one synthetic and ma
 |---|---|---|
 | **competing classifications** | Japanese (`cs:language:Q5287`) classified `japonic__japanesic` by the corpus row *and* Altaic by an English-Wikipedia claim, at two ranks | `competing-classifications.rq` → **3 rows / 2 statements / 2 ranks**; `best-ranked-classification.rq` → **1 row**, `japonic__japanesic` |
 | **temporal + geographic qualifiers** | Hittite's anchor statement, qualified `start -1650`, `end -1100`, `Point(35 40)` | `qualified-fact.rq` → **1 row**: `-1650-01-01T00:00:00Z` / `-1100-01-01T00:00:00Z` / `POINT(35.000000 40.000000)`; `fact-true-at-time.rq` at `-1400` → **1 row**, Hittite alone |
-| **cross-domain lineage** | `cl-072`, Sumer (`archaeological-culture`) → Elam (`culture`), addressed by its `pinakes_id` qualifier | `cross-domain-lineage.rq` → **1 row**, both csids, window `-3500`…`-2000`, tier `unknown` |
+| **cross-domain lineage** | `cl-072`, Elam (`culture`) influenced by Sumer (`archaeological-culture`), addressed by its `pinakes_id` qualifier | `cross-domain-lineage.rq` → **1 row**, both csids, window `-3500`…`-2000`, tier `unknown` |
 | **share-alike statement** | the Altaic claim (CC-BY-SA only) beside the corpus classification, which now carries CC-BY-SA *and* CC0 | `restricted-statements.rq` → **3 rows across 2 entities**; `permissive-core-statements.rq` → **17 rows**, including the rescued classification, excluding everything Altaic |
 
 Four things worth reading twice:

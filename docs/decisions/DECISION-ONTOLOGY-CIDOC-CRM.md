@@ -86,7 +86,7 @@ cuisines. There is no overlap where the corpus is heaviest.
 | `cognate-with` | 1,739 | — | ❌ none |
 | `descended-from` | 1,683 | — | ❌ none — see below |
 | `derived-from` | 1,259 | — | ❌ `P130 shows features of` is similarity between `E70 Thing`s, not derivation between types |
-| `borrowed-from` | 660 | — | ❌ none |
+| `borrowed-from` | 636 | — | ❌ none |
 | `syncretized-with` | 242 | — | ❌ none |
 | `influenced-by` | 103 | `P15 was influenced by` | ⚠️ only after reification — `P15`'s domain is `E7 Activity`, and pinakes's endpoints are types and groups, not activities |
 | `absorbed-into` | 103 | — | ❌ none |

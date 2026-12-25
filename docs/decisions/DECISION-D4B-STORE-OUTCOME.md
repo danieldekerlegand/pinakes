@@ -99,7 +99,7 @@ rank. That is *"true at time T, in place P, per source S"* as a primitive.
 
 A second, unlooked-for instance turned up in the read benchmark: the lineage join returns
 150 rows from QLever and DuckDB but 149 from Neo4j, because `cultural-lineages.tsv` holds
-two distinct rows for *French INFLUENCED_BY English* (`lc-001`, `lc-077`) and the Neo4j
+two distinct rows for *English INFLUENCED_BY French* (`lc-001`, `lc-077`) and the Neo4j
 load merges them, discarding the second row's provenance. Wikibase keeps two statements
 with two reference blocks. The store found a provenance loss the current stack was
 silently taking.
