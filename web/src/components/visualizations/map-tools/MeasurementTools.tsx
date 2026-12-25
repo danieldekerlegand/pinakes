@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { useMapEvents, CircleMarker, Polyline, Polygon, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 import {
@@ -143,57 +143,41 @@ const MODE_BUTTONS: { mode: MeasurementMode; icon: React.ReactNode; label: strin
   { mode: 'isochrone', icon: <Navigation className="w-4 h-4" />, label: 'Travel time' },
 ];
 
-export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
-  const { state, setMode, setUnit, setTravelMode, removeLastPoint, clear, close } = measurement;
-
-  const handleModeToggle = useCallback(
-    (mode: MeasurementMode) => {
-      setMode(state.mode === mode ? 'none' : mode);
-    },
-    [state.mode, setMode]
+/** The tools to start with, or to go back to. */
+export function MeasurementButtons({ measurement: { state, setMode } }: MeasurementPanelProps) {
+  return (
+    <div className="flex gap-1">
+      {MODE_BUTTONS.map(({ mode, icon, label }) => (
+        <Button
+          key={mode}
+          variant={state.mode === mode ? 'default' : 'outline'}
+          size="sm"
+          className={state.mode === mode ? 'shadow-md' : 'bg-card shadow-md'}
+          aria-pressed={state.mode === mode}
+          onClick={() => setMode(state.mode === mode ? 'none' : mode)}
+          title={label}
+        >
+          {icon}
+        </Button>
+      ))}
+    </div>
   );
+}
 
-  if (state.mode === 'none') {
-    // Collapsed: show just the mode buttons
-    return (
-      <div className="flex gap-1">
-        {MODE_BUTTONS.map(({ mode, icon, label }) => (
-          <Button
-            key={mode}
-            variant="outline"
-            size="sm"
-            className="bg-card shadow-md"
-            onClick={() => handleModeToggle(mode)}
-            title={label}
-          >
-            {icon}
-          </Button>
-        ))}
-      </div>
-    );
-  }
+/** What is being measured, and what it comes to. */
+export function MeasurementCard({ measurement }: MeasurementPanelProps) {
+  const { state, setUnit, setTravelMode, removeLastPoint, clear, close } = measurement;
+  const tool = MODE_BUTTONS.find(({ mode }) => mode === state.mode);
 
   return (
-    <Card className="w-72 p-3 bg-card/95 backdrop-blur shadow-lg">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex gap-1">
-          {MODE_BUTTONS.map(({ mode, icon, label }) => (
-            <Button
-              key={mode}
-              variant={state.mode === mode ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => handleModeToggle(mode)}
-              title={label}
-            >
-              {icon}
-            </Button>
-          ))}
-        </div>
-        <Button variant="ghost" size="sm" onClick={close} title="Close">
+    <Card className="flex max-h-[var(--map-work-height)] w-72 max-w-[calc(100vw-2rem)] flex-col bg-card shadow-lg">
+      <div className="flex shrink-0 items-center justify-between py-1 pl-3 pr-1">
+        <h2 className="text-base">{tool?.label}</h2>
+        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={close} title="Close" aria-label="Close">
           <X className="w-4 h-4" />
         </Button>
       </div>
+      <div className="min-h-0 overflow-y-auto px-3 pb-3" tabIndex={0} role="group" aria-label={tool?.label}>
 
       {/* Instructions */}
       <p className="text-xs text-muted-foreground mb-2">
@@ -256,7 +240,7 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
             Area: {formatArea(state.areaResult.area)}
           </div>
           <div className="text-xs text-muted-foreground mt-1">
-            {state.areaResult.areaSqMiles.toFixed(1)} sq mi · Perimeter: {formatDistance(state.areaResult.perimeter, 'km')}
+            {state.areaResult.areaSqMiles.toLocaleString('en', { maximumFractionDigits: 1 })} sq mi · Perimeter: {formatDistance(state.areaResult.perimeter, 'km')}
           </div>
         </div>
       )}
@@ -288,6 +272,7 @@ export function MeasurementPanel({ measurement }: MeasurementPanelProps) {
             </Button>
           </>
         )}
+      </div>
       </div>
     </Card>
   );

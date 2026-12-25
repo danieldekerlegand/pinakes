@@ -297,6 +297,11 @@
   display: none;
 }
 
+[data-popup] .map-events,
+[data-popup] #map-key {
+  visibility: hidden;
+}
+
 /* On a phone an open panel takes the width of the map, in place of the controls at the top. */
 @media (max-width: 639px) {
   .map-controls .map-panel {

@@ -21,7 +21,7 @@ test("each side of a swipe shows its own year", async ({ page }) => {
   }
   expect(drawn[-500]).not.toBe(drawn[1000]);
 
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(shapes(page, "comparison")).toHaveCount(drawn[1000]);
   await expect(shapes(page, "overlay")).toHaveCount(drawn[-500]);
 
@@ -60,7 +60,7 @@ test("each side of a swipe shows its own year", async ({ page }) => {
 
 test("blinking shows one year and then the other", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await page.getByRole("button", { name: "Blink" }).click();
   await expect(page.getByText("Period A: 500 BCE")).toBeVisible();
   const before = await shapes(page, "overlay").count();
@@ -72,7 +72,7 @@ test("comparing keeps the map's layer and explains an empty side", async ({ page
   await page.goto("/?view=map&layers=language-range-polygons");
   await expect(page.locator(".leaflet-overlay-pane canvas")).toBeAttached({ timeout: 30_000 });
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 30_000 });
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(page.locator(".leaflet-comparison-ranges-pane canvas")).toBeAttached();
   await expect(page.getByText(/^No language ranges recorded for \d+ BCE\.$/)).toHaveCount(1);
 });
@@ -81,7 +81,7 @@ test("a layer that fails on the right side alone says so", async ({ page }) => {
   await page.route("**/api/map/language-range-polygons*", (route) => route.fulfill({ status: 500, body: "{}" }));
   await page.goto("/?view=map&layers=civilizations&year=1000");
   await expect(shapes(page, "overlay").first()).toBeAttached({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await page.locator("label", { hasText: /^Language Ranges$/ }).last().click();
   await expect(page.getByRole("alert").filter({ hasText: "Could not load Language Ranges" })).toBeVisible({ timeout: 20_000 });
 });
@@ -89,7 +89,7 @@ test("a layer that fails on the right side alone says so", async ({ page }) => {
 test("'What was here?' asks about the year of the side it is asked on", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
   await expect(shapes(page, "overlay").first()).toBeAttached({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   const box = (await page.locator(".leaflet-container").boundingBox())!;
   for (const [across, year] of [[0.2, "-500"], [0.6, "1000"]] as const) {
     await page.mouse.click(box.x + box.width * across, box.y + box.height * 0.75, { button: "right" });
@@ -102,7 +102,7 @@ test("'What was here?' asks about the year of the side it is asked on", async ({
 test("on a phone the comparison panel opens folded, clear of the map", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?view=map&layers=civilizations&year=1000");
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   const options = page.getByRole("button", { name: "Comparison options" });
   await expect(options).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByLabel("Left year")).toHaveCount(0);
@@ -112,7 +112,7 @@ test("on a phone the comparison panel opens folded, clear of the map", async ({ 
 
 test("the right side names its regions too", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
   const named = page.locator(".leaflet-comparison-labels-pane textPath");
   for (let zoom = 0; zoom < 4 && (await named.count()) === 0; zoom++) {
@@ -124,7 +124,7 @@ test("the right side names its regions too", async ({ page }) => {
 
 test("the cut stays under the divider when the sidebar closes", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
   const right = page.locator(".leaflet-comparison-pane");
   const before = (await cut(right)).width;
@@ -145,14 +145,14 @@ test("a layer that is only on the left shows the left year", async ({ page, requ
   await page.route("**/api/map/civilizations*", (route) => route.fulfill({ json: { type: "FeatureCollection", features: [] } }));
   await page.goto("/?view=map&layers=religions&year=1000");
   await expect(shapes(page, "overlay")).toHaveCount(alive(1000), { timeout: 20_000 });
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(page.getByText("500 BCE").first()).toBeVisible();
   await expect(shapes(page, "overlay")).toHaveCount(alive(-500));
 });
 
 test("the Layers panel turns a layer on and off for both sides", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
-  await page.getByRole("button", { name: "Toggle split-screen time comparison" }).click();
+  await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
   await page.getByRole("button", { name: "Layers", exact: true }).click();
   await page.getByRole("button", { name: /^Civilizations \d/ }).click();

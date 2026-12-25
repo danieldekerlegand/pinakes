@@ -94,7 +94,7 @@ import { useImageGeoreference } from './hooks/useImageGeoreference';
 import { ImageGeoreferenceLayer, ImageGeoreferencePanel } from './map-tools/ImageGeoreferencer';
 import { StoryMode } from './map-tools/StoryMode';
 import { useMeasurementTool } from './hooks/useMeasurementTool';
-import { MeasurementLayer, MeasurementPanel } from './map-tools/MeasurementTools';
+import { MeasurementButtons, MeasurementCard, MeasurementLayer } from './map-tools/MeasurementTools';
 import { useMapFeatureExtraction } from './hooks/useMapFeatureExtraction';
 import { ExtractedFeaturesLayer } from './map-tools/ExtractedFeaturesLayer';
 import { MapContextMenu } from './map-layers/MapContextMenu';
@@ -179,6 +179,19 @@ function MapFlyTo({ target }: { target: { center: [number, number]; zoom: number
       map.flyTo(target.center, target.zoom, { duration: 1.5 });
     }
   }, [map, target]);
+  return null;
+}
+
+/** The key and the list of events would lie over an open popup, so the page hides them while there is one. */
+function PopupsTakeOver() {
+  const map = useMap();
+  useEffect(() => {
+    const page = map.getContainer().parentElement!;
+    const mark = () => page.toggleAttribute('data-popup', true);
+    const unmark = () => page.toggleAttribute('data-popup', false);
+    map.on('popupopen', mark).on('popupclose', unmark);
+    return () => { unmark(); map.off('popupopen', mark).off('popupclose', unmark); };
+  }, [map]);
   return null;
 }
 
@@ -393,8 +406,9 @@ export function EnhancedLanguageMapView({
   // The tools stay in view while one of them is changing the map
   const [toolsOpen, setToolsOpen] = useState(false);
   // Story mode state
-  // The key stands open where there is room for it, and makes way for a panel or a record
-  const [keyOpen, setKeyOpen] = useState(() => window.innerWidth >= 1280 && window.innerHeight >= 800);
+  // The key, a measurement and an imported map share one place, which the one last asked for has.
+  // The key stands open where there is room for it.
+  const [asked, setAsked] = useState<'key' | 'measure' | 'import' | null>(() => (window.innerWidth >= 1280 && window.innerHeight >= 800 ? 'key' : null));
   const showStoryMode = panel === 'story';
   const setShowStoryMode = useCallback((show: boolean | ((shown: boolean) => boolean)) => {
     setPanel((now) => ((typeof show === 'function' ? show(now === 'story') : show) ? 'story' : null));
@@ -405,16 +419,17 @@ export function EnhancedLanguageMapView({
     const map = bottomBar?.parentElement;
     if (!bottomBar || !map) return;
     const topBar = map.querySelector<HTMLElement>('[data-map-top]');
+    const controls = topBar?.firstElementChild;
     const measure = () => {
-      map.style.setProperty('--map-panel-height', `${bottomBar.offsetTop - 32}px`);
-      const search = topBar?.querySelector<HTMLElement>('[data-map-search]');
-      const under = search ? search.getBoundingClientRect().bottom - map.getBoundingClientRect().top : 0;
-      map.style.setProperty('--map-work-height', `${bottomBar.offsetTop - under - 8}px`);
+      map.style.setProperty('--map-panel-height', `${Math.max(160, bottomBar.offsetTop - 32)}px`);
+      const under = Math.max(0, ...Array.from(controls?.children ?? [], (each) => each.getBoundingClientRect().bottom)) - map.getBoundingClientRect().top;
+      map.style.setProperty('--map-work-height', `${Math.max(96, bottomBar.offsetTop - under - 16)}px`);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(bottomBar);
     observer.observe(map);
     if (topBar) observer.observe(topBar);
+    if (controls) observer.observe(controls);
     return () => observer.disconnect();
   }, [bottomBar]);
   const [flyTarget, setFlyTarget] = useState<{ center: [number, number]; zoom: number } | null>(null);
@@ -1150,15 +1165,31 @@ export function EnhancedLanguageMapView({
   const selectedIn = (type: FeatureType) =>
     selectedFeatureData && selectedFeatureData.featureType !== type ? null : activeSelectedFeatureId;
 
-  const keyShown = keyOpen && panel === null && !selectedFeatureData && !comparison;
-  // The key, a measurement and an imported map share one place. What gives way keeps its work, and is back when the other closes.
   const measuring = measurementTool.state.mode !== 'none';
   const importing = georefTool.state.isActive;
-  const measureShown = measuring && !keyShown;
-  const importShown = importing && !keyShown && !measuring;
-  useEffect(() => {
-    if (measuring || importing) setKeyOpen(false);
-  }, [measuring, importing]);
+  // What gives way keeps its work, and is back when the other closes
+  const placed = asked === 'key' || (asked === 'measure' && measuring) || (asked === 'import' && importing) ? asked
+    : measuring ? 'measure' : importing ? 'import' : null;
+  // The key also makes way for a panel and for a record
+  const keyShown = placed === 'key' && panel === null && !selectedFeatureData;
+  const toggleKey = () => {
+    // One hidden by an open popup is wanted back, not closed
+    const covered = leaflet?.getPane('popupPane')?.hasChildNodes();
+    if (keyShown && !covered) return setAsked(null);
+    leaflet?.closePopup();
+    if (selectedFeatureData) clearSelection();
+    setPanel(null);
+    setAsked('key');
+  };
+  const measure: typeof measurementTool = {
+    ...measurementTool,
+    setMode: (mode) => {
+      // Pressed while another panel has its place, a tool in use comes back rather than ends
+      const hidden = mode === 'none' && placed !== 'measure';
+      if (!hidden) measurementTool.setMode(mode);
+      if (mode !== 'none' || hidden) setAsked('measure');
+    },
+  };
   const { colorOf } = useFamilyColors();
   // Collect active polygon territories for overlap detection
   const overlapTerritories = useMemo((): TerritoryFeature[] => {
@@ -1442,6 +1473,7 @@ export function EnhancedLanguageMapView({
         keyboard={true}
       >
         <PopupsStayInView />
+        <PopupsTakeOver />
         <DrawnCount onChange={setDrawnCount} />
         <MapSizeTracker />
         <PopupsGiveWay drawerOpen={selectedFeatureData !== null} />
@@ -1862,7 +1894,7 @@ export function EnhancedLanguageMapView({
 
         <SplitScreenToggle isActive={splitScreen.state.isActive} onToggle={toggleComparison} />
 
-        <div ref={setSearchSlot} data-map-search className="w-80 max-w-full" />
+        <div ref={setSearchSlot} className="w-80 max-w-full" />
 
         {/* Genetic-Linguistic Haplogroup Type Toggle */}
         {isLayerVisible('genetic-linguistic-correlation') && (
@@ -1976,10 +2008,11 @@ export function EnhancedLanguageMapView({
         <div className="h-0 w-full">
           <div className="w-fit"><div className="absolute bottom-0 left-0">
             {keyShown && (
-              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} onClose={() => setKeyOpen(false)} />
+              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} onClose={() => setAsked(null)} />
             )}
-            {georefTool.state.isActive && (
-              <div className={!importShown ? 'hidden' : panel !== null || comparison ? 'max-sm:hidden' : undefined}>
+            {placed === 'measure' && <MeasurementCard measurement={measure} />}
+            {importing && (
+              <div className={placed !== 'import' ? 'hidden' : panel !== null || comparison ? 'max-sm:hidden' : undefined}>
         <ImageGeoreferencePanel
           georef={georefTool}
           mapCenter={initialCenter}
@@ -2024,9 +2057,7 @@ export function EnhancedLanguageMapView({
         {(toolsOpen || toolInUse) && (
           <div className="flex w-full flex-wrap items-end gap-2">
         {/* Measurement Panel */}
-        <div className={measuring && !measureShown ? 'hidden' : undefined}>
-          <MeasurementPanel measurement={measurementTool} />
-        </div>
+        <MeasurementButtons measurement={measure} />
 
         {/* What-If Scenario Control + persistent speculative banner (US-001) */}
         <WhatIfScenarioControl
@@ -2079,8 +2110,8 @@ export function EnhancedLanguageMapView({
             ))}
           </div>
         )}
-        {!georefTool.state.isActive && (
-          <Button variant="outline" size="sm" onClick={georefTool.activate} className="bg-card shadow-lg" title="Lay a picture of a map over this one">
+        {placed !== 'import' && (
+          <Button variant="outline" size="sm" onClick={() => { if (!importing) georefTool.activate(); setAsked('import'); }} className="bg-card shadow-lg" title="Lay a picture of a map over this one">
             <ImageIcon className="mr-2 h-4 w-4" />
             Import a map
           </Button>
@@ -2120,7 +2151,7 @@ export function EnhancedLanguageMapView({
           onSelect={setBaseMap}
         />
 
-        <Button variant="outline" size="sm" onClick={() => setKeyOpen((open) => !open)} className="bg-card shadow-lg" aria-expanded={keyShown} aria-controls="map-key" title="What the colors stand for">
+        <Button variant="outline" size="sm" onClick={toggleKey} className="bg-card shadow-lg" aria-expanded={keyShown} aria-controls="map-key" title="What the colors stand for">
           <Info className="mr-2 h-4 w-4" />
           Key
         </Button>

@@ -292,8 +292,8 @@ export function SplitScreenToggle({ isActive, onToggle }: SplitScreenToggleProps
       variant={isActive ? 'default' : 'outline'}
       size="sm"
       onClick={onToggle}
-      title="Compare two time periods"
-      aria-label="Toggle split-screen time comparison"
+      title="Compare two years"
+      aria-label="Compare two years" aria-pressed={isActive}
       className="min-w-[40px] min-h-[40px] touch-manipulation"
     >
       <Columns2 className="h-4 w-4" />

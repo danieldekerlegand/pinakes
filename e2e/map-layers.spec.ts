@@ -165,7 +165,7 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await expect.poll(covered).toEqual([]);
     await page.locator(".map-panel").getByRole("button", { name: /close/i }).first().click();
     // Folded, open, and giving way to the layers
-    const compare = page.getByRole("button", { name: "Toggle split-screen time comparison" });
+    const compare = page.getByRole("button", { name: "Compare two years" });
     await compare.click();
     await expect.poll(covered).toEqual([]);
     const options = page.getByRole("button", { name: "Comparison options" });
@@ -212,7 +212,7 @@ test("the key names the families in the colors the map draws them in", async ({ 
 for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
   test(`the panels of the map take turns, each with its title and its close button in reach, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/?view=map&layers=civilizations,routes,urheimat-hypotheses&year=1000");
+    await page.goto("/?view=map&layers=civilizations,routes,urheimat-hypotheses,genetic-linguistic-correlation&year=1000");
     await expect(page.locator(".leaflet-overlay-pane path").first()).toBeAttached({ timeout: 30_000 });
     const key = page.getByRole("region", { name: "Key", exact: true });
     const toggle = page.getByRole("button", { name: "Key", exact: true });
@@ -240,6 +240,21 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await page.locator(".map-controls").getByRole("button", { name: "Travel time" }).click();
     await expect(picture).toBeHidden();
     await inReach(card(measure));
+    // A point placed is what makes this panel grow
+    const open = await page.evaluate(() => {
+      const map = document.querySelector(".leaflet-container")!.getBoundingClientRect();
+      for (let y = map.bottom - 20; y > map.top; y -= 12) for (let x = map.right - 20; x > map.left; x -= 12) {
+        const on = document.elementFromPoint(x, y);
+        if (on?.closest(".leaflet-container") && !on.closest(".leaflet-interactive, .leaflet-control")) return [x, y];
+      }
+    });
+    await page.mouse.click(open![0], open![1]);
+    await expect(page.getByText("How far in that time")).toBeAttached();
+    await inReach(card(measure));
+    await page.getByRole("button", { name: "Import a map" }).click();
+    await inReach(card(picture));
+    await page.locator(".map-controls").getByRole("button", { name: "Travel time" }).click();
+    await inReach(card(measure));
     await toggle.click();
     await expect(measure).toBeHidden();
     await inReach(key);
@@ -249,6 +264,54 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await inReach(card(picture));
     await page.getByRole("button", { name: "Close the import panel" }).click();
     await expect(picture).toHaveCount(0);
+  });
+}
+
+test("the key takes the place of the Layers panel, and comes up while two years are compared", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 720 });
+  await page.goto("/?view=map&layers=civilizations&year=1000");
+  const key = page.getByRole("region", { name: "Key", exact: true });
+  const toggle = page.getByRole("button", { name: "Key", exact: true });
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  await toggle.click();
+  await expect(key).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Hide All" })).toHaveCount(0);
+  await toggle.click();
+  await expect(key).toHaveCount(0);
+  await page.getByRole("button", { name: "Compare two years" }).click();
+  await toggle.click();
+  await expect(key).toBeInViewport({ ratio: 1 });
+});
+
+for (const [width, height] of [[1440, 900], [1100, 720]]) {
+  test(`nothing lies over an open popup at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?view=map&layers=routes,civilizations&year=-500");
+    const dot = page.locator(".leaflet-overlay-pane path.leaflet-interactive[fill='#ffffff']");
+    await expect(dot.first()).toBeAttached({ timeout: 30_000 });
+    await expect(page.locator(".map-events")).toBeVisible();
+    const popup = page.locator(".leaflet-popup");
+    let opened = 0;
+    for (const nth of [0, 1, 2, 3]) {
+      const at = await dot.evaluateAll((all, nth) => all.map((el) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        return document.elementFromPoint(x + w / 2, y + h / 2) === el ? [x + w / 2, y + h / 2] : null;
+      }).filter((each) => each !== null).sort((a, b) => b[0] - a[0])[nth], nth);
+      if (!at) break;
+      await page.mouse.click(at[0], at[1]);
+      await expect(popup).toHaveCount(1);
+      await page.waitForTimeout(600); // the map moves to show it whole
+      const covered = () => popup.evaluate((el) => [...el.querySelectorAll<HTMLElement>("h3, button, .leaflet-popup-close-button")].filter((item) => {
+        const { x, y, width: w, height: h } = item.getBoundingClientRect();
+        return w > 0 && !el.contains(document.elementFromPoint(x + w / 2, y + h / 2));
+      }).map((item) => item.textContent));
+      await expect.poll(covered).toEqual([]);
+      opened += 1;
+      await popup.locator(".leaflet-popup-close-button").click();
+      await expect(popup).toHaveCount(0);
+      await expect(page.locator(".map-events")).toBeVisible();
+    }
+    expect(opened).toBeGreaterThan(1);
   });
 }
 
