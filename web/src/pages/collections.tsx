@@ -14,7 +14,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { collectionShareUrl, type Collection, type CollectionEntityRef } from "@/lib/collections";
 
-const PAGE = "mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12";
+const PAGE = "page [&>*]:max-w-3xl";
 const held = (n: number) => (n === 0 ? "Nothing in it yet" : n === 1 ? "One record" : `${n} records`);
 
 /** One to begin from, so that a first visitor sees what a collection is for. */

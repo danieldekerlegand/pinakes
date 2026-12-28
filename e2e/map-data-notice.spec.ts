@@ -97,7 +97,7 @@ test("the civilization timeline draws only dated civilizations", async ({ page, 
   const dated = features.filter((f: any) => f.properties.timePeriod.start !== null).length;
   expect(dated).toBeLessThan(features.length);
   await page.goto("/civilization-timeline");
-  await expect(page.getByText(`${dated} civilizations, ${features.length - dated} more have no recorded date`)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${dated} civilizations, and ${features.length - dated} more with no recorded date.`)).toBeVisible({ timeout: 20_000 });
 });
 
 test("an empty layer is reported as empty", async ({ page }) => {

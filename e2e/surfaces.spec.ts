@@ -365,13 +365,16 @@ test("hypotheses are all on the map when it opens", async ({ page, request }) =>
   await page.goto("/hypotheses");
   const map = page.getByTestId("prediction-map");
   const dots = map.locator("path.leaflet-interactive");
-  await expect(dots).toHaveCount(sitePredictions.length * 2, { timeout: 20_000 });
+  await expect(dots).toHaveCount(sitePredictions.length, { timeout: 20_000 });
   const frame = (await map.boundingBox())!;
   const outside = await dots.evaluateAll((els, box) => els.filter((el) => {
     const b = el.getBoundingClientRect();
     return b.width === 0 || b.right < box.x || b.left > box.x + box.width;
   }).length, frame);
   expect(outside).toBe(0);
+  // A route picked out has a ring about each of its gaps
+  await page.getByRole("button", { name: /from a site$/ }).first().click();
+  await expect(async () => expect(await dots.count()).toBeGreaterThan(sitePredictions.length)).toPass();
 });
 
 test("the fetching page counts the languages with word lists and links each to its record", async ({ page, request }) => {
