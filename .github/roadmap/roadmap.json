@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T06:27:02+00:00",
+  "updated": "2026-12-28T06:40:47+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -849,18 +849,25 @@
           "blockers": 6,
           "majors": 12,
           "note": "Round 3 of blind judging: three judges, 38 screens, old against new. The new version was preferred on every screen; new scores 6 to 8, mostly 7 to 8. Blockers are misleading facts: dates that differ between lineage and timeline, bars of tree and embed on different baselines, grammar shares counted over unrecorded languages, no key for routes on the civilizations map, a DNA notice shown before any file, and 'nobody has dug there' on open questions."
+        },
+        {
+          "at": "2026-12-28T06:40:47+00:00",
+          "score": 7,
+          "blockers": 5,
+          "majors": 69,
+          "note": "Fourth blind round, three new judges, 38 screens: the redesign preferred on all 36 pairs, 6 to 8.5. Misleading: R1b's dots, the dark ramp of languages at risk, Rome's religion and food (data), a name on the wrong stop on phones, Croatian fading. Majors: one frame, labels on maps, charts that state their finding, imagery."
         }
       ]
     },
     {
       "id": "ui-atlas-home",
       "title": "Atlas-first home: map plus time slider; consolidated navigation; lab screens separated",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "PRD (time slider is the most-used control)",
       "target": 9,
       "wave": 5,
-      "note": "Done when: the site opens on the map with real records on it; the year, a play button and a bar of how much is recorded when are in view without a click at 1440, 1100 and 390 wide, and playing moves the map; the map shows at most seven controls until Tools is opened; the menu is five groups by subject; every control does something to the view it stands over (filters offer only values the data has); a search result opens its record or says it has no page. The lab split waits on op-ui-scope.",
+      "note": "Five rounds at 7 to 7.5 without passing, so by LOOP.md it is the operator's to judge. The new home was preferred to the old in every blind round. Gaps: areas with straight edges (data), living and extinct languages not told apart, many controls on a phone. Work on these goes on under ui-design-system.",
       "shots": [
         {
           "before": ".github/roadmap/shots/ui-atlas-home/map-before.jpg",
@@ -897,6 +904,13 @@
           "blockers": 1,
           "majors": 8,
           "note": "Map 7, civilizations 6, 3D 6. The key leaves out grey, the commonest colour; routes have no key at 1100 and 390; 3D heights are peaks and not the year's; names collide."
+        },
+        {
+          "at": "2026-12-28T06:40:47+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Fourth blind round: 7.5. 2026 beside 'all languages on record', unexplained areas, seven floating controls on a phone."
         }
       ]
     },
@@ -930,6 +944,13 @@
           "blockers": 0,
           "majors": 6,
           "note": "Entity 7, culture report 6. Latin's area is a box; the first screen says too little of the language; the source section opens with 'none recorded'."
+        },
+        {
+          "at": "2026-12-28T06:40:47+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Fourth blind round: 7.5. Latin's box, a frame too wide, two answers about sources."
         }
       ]
     },
@@ -2481,6 +2502,13 @@
           "blockers": 0,
           "majors": 4,
           "note": "Stories 8, story 7.5. The lead card has no action; the word should stand at each stop; the first step does not show where the story goes."
+        },
+        {
+          "at": "2026-12-28T06:40:47+00:00",
+          "score": 7,
+          "blockers": 1,
+          "majors": 2,
+          "note": "Fourth blind round: stories 8, story 7. A name beside the wrong stop at 390; the whole route is never seen at the start."
         }
       ]
     },
