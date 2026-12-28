@@ -79,35 +79,15 @@ test.describe("expanded civilizations render in the running app", () => {
     await page.screenshot({ path: `${SHOTS}/explorer-civilizations.png` });
   });
 
-  test("an acquired civilization's detail panel shows Wikidata provenance", async ({
+  test("an acquired civilization's page leads to its Wikidata item", async ({
     page,
   }) => {
     await openCivilizationsExplorer(page);
     await page.getByPlaceholder(/^Search civilizations…$/).fill(ACQUIRED_CIV);
-    // Dispatch the click straight to the row's onSelect handler — the row sits
-    // in the table's own scroll container and can be overlaid by the sticky
-    // filter toolbar, which defeats a coordinate-based click.
-    const row = page.getByRole("row", { name: new RegExp(ACQUIRED_CIV) });
-    await expect(row).toBeAttached();
-    await row.dispatchEvent("click");
-
-    // The detail panel renders the provenance breakdown for a sourced fact.
-    const provenance = page.getByTestId("provenance-list");
-    await expect(provenance).toBeVisible();
-    const kind = page.getByTestId("provenance-kind").first();
-    await expect(kind).toHaveAttribute("data-kind", "sourced");
-    // The source link points at the canonical Wikidata entity URL.
-    const link = page.getByTestId("provenance-source-link");
-    await expect(link).toHaveAttribute(
-      "href",
-      new RegExp(`wikidata\\.org/entity/${ACQUIRED_QID}`),
-    );
-    // The Wikidata QID is surfaced as a detail field too.
-    await expect(page.getByText(ACQUIRED_QID).first()).toBeVisible();
-
-    // Artifact for the record. The provenance is asserted above via the DOM
-    // (visible list + Wikidata source link + QID field) — the source of truth;
-    // the screenshot is a supporting snapshot of the civ-selected explorer.
+    await page.getByRole("link", { name: ACQUIRED_CIV }).click();
+    await expect(page.getByRole("heading", { level: 1, name: ACQUIRED_CIV })).toBeVisible();
+    // Its page names where it comes from, and leads there
+    await expect(page.getByTestId("record-sources").locator(`a[href*="wikidata.org/entity/${ACQUIRED_QID}"]`).first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/detail-provenance.png` });
   });
 
@@ -119,9 +99,8 @@ test.describe("expanded civilizations render in the running app", () => {
       .getByPlaceholder(/^Search civilizations…$/)
       .fill("zzz-no-such-civilization");
     await expect(page.getByText("0 records")).toBeVisible();
-    // The Table visualization renders its empty affordance (present in the DOM)
-    // rather than erroring — the search box stays usable, no crash.
-    await expect(page.getByText(/no rows to render/i)).toBeAttached();
+    // The table says so, and the search box stays usable
+    await expect(page.getByText("Nothing matches.")).toBeVisible();
     await expect(
       page.getByPlaceholder(/^Search civilizations…$/),
     ).toBeVisible();

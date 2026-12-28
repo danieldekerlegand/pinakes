@@ -119,22 +119,7 @@ export const deitiesAdapter: DatasetAdapter<Deity> = {
   dimensions: ["temporal", "spatial", "relational", "categorical"],
   filterableFacets: [
     { key: "mythology", label: "Mythology" },
-    { key: "domain", label: "Domain" },
+    { key: "domain", label: "God of" },
   ],
   project,
-  detail: (d) => ({
-    title: d.name,
-    subtitle: d.nativeName ? `${d.mythology} · ${d.nativeName}` : d.mythology,
-    fields: [
-      { label: "Domain", value: d.domain },
-      {
-        label: "Time",
-        value: `${d.timeOrigin ?? "?"} – ${d.timeEnd ?? "present"}`,
-      },
-      { label: "Attributes", value: d.attributes },
-      { label: "Symbols", value: d.symbols },
-      { label: "Equivalent deities", value: d.equivalentDeityIds },
-      { label: "Description", value: d.description },
-    ],
-  }),
 };

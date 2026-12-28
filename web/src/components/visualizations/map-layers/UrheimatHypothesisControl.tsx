@@ -44,11 +44,11 @@ export function UrheimatHypothesisControl({
       <MapPopover
         open={open}
         onOpenChange={setOpen}
-        title="Competing homeland hypotheses"
+        title="Proposed homelands"
         buttonClassName={`${active ? 'border-primary text-primary' : ''}`}
         button={<>
         <Sparkles className="mr-1.5 h-4 w-4" />
-        Urheimat
+        Homelands
         <ChevronDown className="ml-1 h-3.5 w-3.5" />
         </>}
         actions={<>{active && (

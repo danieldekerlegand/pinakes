@@ -13,6 +13,8 @@ export interface DetailDrawerProps {
   width?: "sm" | "md" | "lg" | "xl" | "full";
   /** Optional className for the panel container */
   className?: string;
+  /** What the panel is about, for those who cannot see it */
+  label?: string;
   children: React.ReactNode;
 }
 
@@ -29,6 +31,7 @@ export function DetailDrawer({
   onClose,
   width = "md",
   className,
+  label,
   children,
 }: DetailDrawerProps) {
   React.useEffect(() => {
@@ -58,6 +61,7 @@ export function DetailDrawer({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
+        aria-label={label}
         data-testid="detail-drawer-panel"
       >
         {children}
@@ -102,7 +106,7 @@ export function DetailDrawerHeader({
         <div className="flex items-center space-x-3">
           {icon}
           <div>
-            <h2 className="text-lg font-semibold text-foreground">
+            <h2 className="text-2xl text-foreground">
               {title}
             </h2>
             {subtitle && (
@@ -113,7 +117,7 @@ export function DetailDrawerHeader({
           </div>
         </div>
         {onClose && (
-          <Button variant="ghost" size="sm" onClick={onClose} data-testid="detail-drawer-close">
+          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close" data-testid="detail-drawer-close">
             <X className="h-5 w-5" />
           </Button>
         )}

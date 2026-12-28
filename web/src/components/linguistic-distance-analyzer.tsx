@@ -66,7 +66,7 @@ export default function LinguisticDistanceAnalyzer() {
   return (
     <div className="page" data-testid="distance">
       <h1 className="text-3xl sm:text-4xl">Which languages are nearest?</h1>
-      <p className="mt-2 max-w-[65ch] text-muted-foreground">Languages can be near because they share an ancestor, or because their speakers have long been neighbours. Compare by words, sounds or grammar and the neighbours change.</p>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">Languages can be near because they share an ancestor, or because their speakers have long been neighbors. Compare by words, sounds or grammar and the neighbours change.</p>
 
       <section className="mt-8">
         <h2 className="text-2xl">Nearest to {name(centre)}</h2>

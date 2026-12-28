@@ -95,29 +95,14 @@ function project(rows: MythMotif[], opts: ProjectionOptions): DimensionProjectio
 
 export const mythMotifsAdapter: DatasetAdapter<MythMotif> = {
   id: "myth-motifs",
-  name: "Myth Motifs",
+  name: "Themes of myth",
   category: "Religion",
   endpoint: "/api/myth-motifs",
   unwrap: (resp) => (resp as { motifs?: MythMotif[] })?.motifs ?? [],
   dimensions: ["temporal", "relational", "categorical"],
   filterableFacets: [
-    { key: "motifType", label: "Motif Type" },
+    { key: "motifType", label: "Kind" },
     { key: "region", label: "Region" },
   ],
   project,
-  detail: (m) => ({
-    title: m.name,
-    subtitle: m.thompsonIndex ? `${m.motifType} · Thompson ${m.thompsonIndex}` : m.motifType,
-    fields: [
-      { label: "Region", value: m.region },
-      {
-        label: "Time",
-        value: `${m.timeOrigin ?? "?"} – ${m.timeEnd ?? "present"}`,
-      },
-      { label: "Mythologies", value: m.mythologyIds },
-      { label: "Associated deities", value: m.associatedDeityIds },
-      { label: "Related motifs", value: m.relatedMotifIds },
-      { label: "Description", value: m.description },
-    ],
-  }),
 };

@@ -88,7 +88,7 @@ function StoryPlayer({ id }: { id: string }) {
   }, [playing, current, last]);
 
   if (error && !error.message.startsWith("404")) return <LoadFailed what="The story" retry={refetch} className="mt-10" />;
-  if (error) return <Message>There is no such story. <Link href="/stories" className="text-primary underline">See all stories</Link></Message>;
+  if (error) return <Message><h1 className="text-3xl text-foreground">There is no such story</h1><Link href="/stories" className="mt-3 inline-block text-primary underline">See all stories</Link></Message>;
   if (!story) return <Message busy>Loading the story…</Message>;
   const step = story.steps[current];
   const choose = (i: number) => {

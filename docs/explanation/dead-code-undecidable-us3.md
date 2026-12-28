@@ -57,7 +57,7 @@ const url = pathParts.join("/") + (params.toString() ? `?${params.toString()}` :
 ```
 
 So `queryKey: ['/api/languages', languageId, 'word-list']`
-(`web/src/components/language-detail-panel.tsx:90`) issues `GET /api/languages/<id>/word-list`,
+(`web/src/components/record/LanguageExtras.tsx:15`) issues `GET /api/languages/<id>/word-list`,
 and a grep for `/api/languages/{id}/word-list` finds nothing. Modelling that assembly — treating
 every `queryKey` array as a path shape with `*` for its non-literal parts — resolves 25 of the
 123 and leaves **98**.

@@ -155,35 +155,10 @@ function project(
 
 export const languageFamiliesAdapter: DatasetAdapter<LanguageFamilyWithChildren> = {
   id: "language-families",
-  name: "Language Families",
-  category: "Linguistics",
+  name: "Languages",
+  category: "Languages",
   endpoint: "/api/language-families/tree",
   unwrap: (resp) => (Array.isArray(resp) ? (resp as LanguageFamilyWithChildren[]) : []),
   dimensions: ["hierarchical", "relational", "temporal", "spatial", "categorical"],
   project,
-  detail: (lang) => {
-    const isLang = "status" in lang;
-    if (isLang) {
-      const l = lang as unknown as LanguageWithVariants;
-      return {
-        title: l.name,
-        subtitle: l.nativeName ?? l.iso639_1 ?? undefined,
-        fields: [
-          { label: "Status", value: l.status },
-          { label: "Region", value: l.region ?? null },
-          { label: "Speakers", value: l.totalSpeakers ?? null },
-          { label: "Writing system", value: l.writingSystem ?? null },
-        ],
-      };
-    }
-    const f = lang as unknown as LanguageFamilyWithChildren;
-    return {
-      title: f.name,
-      subtitle: f.taxonomicLevel,
-      fields: [
-        { label: "Languages", value: flattenLanguages(f).length },
-        { label: "Region", value: f.region ?? null },
-      ],
-    };
-  },
 };

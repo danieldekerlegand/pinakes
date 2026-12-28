@@ -5,6 +5,7 @@ import type {
   RelationalLink,
 } from "./types";
 import { parseYearRange } from "./project-helpers";
+import { valueInWords } from "@/lib/data-explorer/columns";
 
 interface SoundChange {
   id: string;
@@ -54,7 +55,7 @@ function project(
       label: `${c.name} (${c.changeRule})`,
       startYear: range[0],
       endYear: range[1],
-      group: c.familyId ?? "Other",
+      group: valueInWords("familyId", c.familyId ?? "Other"),
       payload: c,
     }];
   });
@@ -77,7 +78,7 @@ function project(
     nodes: filtered.map((c) => ({
       id: c.id,
       label: c.changeRule || c.name,
-      group: c.familyId,
+      group: valueInWords("familyId", c.familyId ?? "Other"),
       magnitude: c.relatedChanges?.length ?? 0,
       payload: c,
     })),
@@ -88,8 +89,8 @@ function project(
     id: c.id,
     label: c.name,
     facets: {
-      family: c.familyId,
-      sourceLanguage: c.sourceLanguageId,
+      familyId: c.familyId,
+      sourceLanguageId: c.sourceLanguageId,
       targetLanguage: c.targetLanguageId,
       rule: c.changeRule,
       environment: c.environment,
@@ -104,30 +105,14 @@ function project(
 
 export const soundChangesAdapter: DatasetAdapter<SoundChange> = {
   id: "sound-changes",
-  name: "Sound Changes",
-  category: "Linguistics",
+  name: "Sound changes",
+  category: "Languages",
   endpoint: "/api/sound-changes",
   unwrap: (resp) => (resp as { changes?: SoundChange[] })?.changes ?? [],
   dimensions: ["temporal", "relational", "categorical"],
   filterableFacets: [
     { key: "familyId", label: "Family" },
-    { key: "sourceLanguageId", label: "Source Language" },
+    { key: "sourceLanguageId", label: "Compared with" },
   ],
   project,
-  detail: (c) => ({
-    title: c.name,
-    subtitle: `${c.sourceLanguageId} → ${c.targetLanguageId} · ${c.changeRule}`,
-    fields: [
-      { label: "Family", value: c.familyId },
-      { label: "Environment", value: c.environment },
-      { label: "Date range", value: c.dateRange },
-      {
-        label: "Examples",
-        value: (c.examples ?? []).map(
-          (ex) => `${ex.before} → ${ex.after} ("${ex.meaning}")`
-        ),
-      },
-      { label: "Related changes", value: c.relatedChanges },
-    ],
-  }),
 };

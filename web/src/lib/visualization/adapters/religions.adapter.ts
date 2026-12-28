@@ -92,23 +92,8 @@ export const religionsAdapter: DatasetAdapter<Religion> = {
   unwrap: (resp) => (resp as { religions?: Religion[] })?.religions ?? [],
   dimensions: ["temporal", "spatial", "categorical"],
   filterableFacets: [
-    { key: "type", label: "Type" },
-    { key: "region", label: "Origin Region" },
+    { key: "type", label: "Kind" },
+    { key: "region", label: "Where from" },
   ],
   project,
-  detail: (r) => ({
-    title: r.name,
-    subtitle: r.nativeName ? `${r.religionType} · ${r.nativeName}` : r.religionType,
-    fields: [
-      { label: "Origin", value: r.originRegion },
-      {
-        label: "Time",
-        value: `${r.timeOrigin ?? "?"} – ${r.timeEnd ?? "present"}`,
-      },
-      { label: "Sacred texts", value: r.sacredTexts },
-      { label: "Pantheon", value: r.deityPantheon },
-      { label: "Ritual practices", value: r.ritualPractices },
-      { label: "Description", value: r.description },
-    ],
-  }),
 };

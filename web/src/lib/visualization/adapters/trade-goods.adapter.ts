@@ -100,25 +100,15 @@ function project(rows: TradeGood[], opts: ProjectionOptions): DimensionProjectio
 
 export const tradeGoodsAdapter: DatasetAdapter<TradeGood> = {
   id: "trade-goods",
-  name: "Trade Goods",
+  name: "Trade goods",
   category: "Trade",
   endpoint: "/api/trade-goods",
   unwrap: (resp) => (resp as { goods?: TradeGood[] })?.goods ?? [],
   dimensions: ["temporal", "spatial", "relational", "categorical"],
   filterableFacets: [
-    { key: "category", label: "Category" },
-    { key: "originRegion", label: "Origin Region" },
-    { key: "timePeriod", label: "Time Period" },
+    { key: "category", label: "Kind" },
+    { key: "originRegion", label: "Where from" },
+    { key: "timePeriod", label: "When" },
   ],
   project,
-  detail: (g) => ({
-    title: g.name,
-    subtitle: `${g.category} · ${g.originRegion}`,
-    fields: [
-      { label: "Time period", value: g.timePeriod },
-      { label: "Economic significance", value: g.economicSignificance },
-      { label: "Trade routes", value: g.tradeRoutes },
-      { label: "Associated languages", value: g.associatedLanguages },
-    ],
-  }),
 };

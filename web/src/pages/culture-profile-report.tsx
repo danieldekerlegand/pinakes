@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import type { CultureProfile } from "@contracts/types";
@@ -37,11 +37,12 @@ export default function CultureProfileReportPage() {
   const [, params] = useRoute("/culture-profile/:id/report");
   const cultureId = params?.id;
 
-  const { data: profile, isLoading, isError, refetch } = useQuery<CultureProfile>({
+  const { data: profile, isLoading, isError, refetch } = useQuery<CultureProfile | null>({
     queryKey: ["/api/culture-profiles", cultureId],
     enabled: !!cultureId,
     queryFn: async () => {
       const res = await fetch(`/api/culture-profiles/${cultureId}`);
+      if (res.status === 404) return null;
       if (!res.ok) throw new Error("Failed to load culture profile");
       return res.json();
     },
@@ -59,7 +60,7 @@ export default function CultureProfileReportPage() {
     },
   });
 
-  const { data: names, isLoading: namesLoading, isError: namesFailed } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[]; map: string }>({
+  const { data: names, isLoading: namesLoading, isError: namesFailed, refetch: askNames } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[]; map: string }>({
     queryKey: ["/api/culture-profiles", cultureId, "socio-cultural"],
     enabled: !!profile,
     queryFn: async () => {
@@ -138,6 +139,15 @@ export default function CultureProfileReportPage() {
     );
   }
 
+  if (profile === null) {
+    return (
+      <div className="page">
+        <h1 className="text-3xl">There is no such culture</h1>
+        <Link href="/?panel=discover" className="mt-3 inline-block text-primary underline">See all cultures</Link>
+      </div>
+    );
+  }
+
   if (isError || !profile) {
     return <LoadFailed what="This culture" retry={refetch} className="mt-10" />;
   }
@@ -147,7 +157,8 @@ export default function CultureProfileReportPage() {
       <style>{REPORT_CSS}</style>
       {namesFailed && (
         <p role="alert" className="p-4 text-center text-destructive">
-          Some of what this culture lists could not be loaded. Reload the page to see every name.
+          Some of what this culture lists could not be loaded.{" "}
+          <button type="button" className="underline" onClick={() => void askNames()}>Try again</button>
         </p>
       )}
       <div

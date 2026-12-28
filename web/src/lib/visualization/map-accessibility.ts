@@ -204,8 +204,8 @@ export interface KeyboardNavAction {
  */
 export const MAP_KEYBOARD_SHORTCUTS: KeyboardNavAction[] = [
   { key: 'Space', label: 'Play/Pause', description: 'Toggle timeline playback' },
-  { key: 'ArrowLeft', label: 'Step Back', description: 'Move timeline one step backward' },
-  { key: 'ArrowRight', label: 'Step Forward', description: 'Move timeline one step forward' },
+  { key: '←', label: 'Step Back', description: 'Move timeline one step backward' },
+  { key: '→', label: 'Step Forward', description: 'Move timeline one step forward' },
   { key: 'Home', label: 'Jump to Start', description: 'Jump to the earliest time period' },
   { key: 'End', label: 'Jump to End', description: 'Jump to the latest time period' },
   { key: '+', label: 'Zoom In', description: 'Zoom into the map' },
@@ -222,12 +222,12 @@ export const MAP_KEYBOARD_SHORTCUTS: KeyboardNavAction[] = [
  * above because they rebind the arrow keys to spatial feature traversal.
  */
 export const MAP_FEATURE_NAV_SHORTCUTS: KeyboardNavAction[] = [
-  { key: 'n', label: 'Feature Navigation', description: 'Enter or exit keyboard navigation of map features' },
-  { key: 'Arrow keys', label: 'Move Focus', description: 'Move focus to the nearest feature north/south/east/west' },
-  { key: '[ / ]', label: 'Prev / Next Feature', description: 'Step to the previous or next feature in order' },
-  { key: 'Home / End', label: 'First / Last Feature', description: 'Focus the first or last feature' },
-  { key: 'Enter', label: 'Open Feature', description: 'Open the focused feature’s details' },
-  { key: 'Escape', label: 'Exit Navigation', description: 'Leave feature navigation mode' },
+  { key: 'n', label: 'Walk the map', description: 'Start or stop moving from thing to thing with the keyboard' },
+  { key: 'Arrow keys', label: 'Move Focus', description: 'Go to the nearest thing in that direction' },
+  { key: '[ / ]', label: 'One back / one on', description: 'Step through what is on the map in order' },
+  { key: 'Home / End', label: 'First / last', description: 'Go to the first or last thing' },
+  { key: 'Enter', label: 'Open', description: 'Open what is in focus' },
+  { key: 'Escape', label: 'Stop', description: 'Stop walking the map' },
 ];
 
 /**

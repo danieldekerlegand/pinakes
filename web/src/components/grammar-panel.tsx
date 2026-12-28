@@ -1,3 +1,4 @@
+import { NamesMissing } from '@/components/shared/NamesMissing';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
@@ -36,6 +37,18 @@ const MEANINGS: Record<string, string> = {
   'nominative-accusative': 'The one who sees is marked like the one who sleeps', 'ergative-absolutive': 'The one who is seen is marked like the one who sleeps',
   split: 'Now one way, now the other', 'split-ergative': 'Now one way, now the other', 'multi-term': 'Yes, and in several ways', 'two-term': 'Yes, in two ways',
 };
+/** What a term says, in few enough words to stand beside it. */
+const SHORT: Record<string, string> = {
+  nominative: 'who does it', accusative: 'whom it is done to', genitive: 'whose', dative: 'to whom', ablative: 'from where', instrumental: 'with what', locative: 'where', vocative: 'calling someone',
+  ergative: 'who does it to another', absolutive: 'who sleeps, or is seen', allative: 'toward', comitative: 'together with', oblique: 'any other job',
+  dual: 'exactly two', paucal: 'a few', trial: 'exactly three', collective: 'as one group',
+  imperative: 'an order', perfective: 'done as a whole', imperfective: 'going on', conditional: 'would', progressive: 'is doing', subjunctive: 'wished or doubted', perfect: 'has done', indicative: 'stated as fact',
+  optative: 'may it be', irrealis: 'not real, or not yet', habitual: 'again and again',
+  causative: 'makes another do it', passive: 'is done to', applicative: 'does it for, or with', reflexive: 'does it to oneself', reciprocal: 'to each other', antipassive: 'leaves out whom', middle: 'happens to itself',
+  gap: 'the noun is left out', participial: 'as in “the leaving woman”', nominalization: 'the verb is made a noun', 'relative pronoun': 'a word such as “who”', 'internally-headed': 'the noun stays inside', 'internally headed': 'the noun stays inside',
+  'preverbal particle': 'a small word before the verb', 'postverbal particle': 'a small word after the verb', particle: 'a small word', suffix: 'an ending', prefix: 'something put in front', circumfix: 'both in front and at the end', intonation: 'the voice alone',
+  enclitic: 'leans on the word before it', clitic: 'leans on a neighboring word', 'active-stative': 'by whether one acts or undergoes', 'direct-inverse': 'by who ranks above whom',
+};
 const BARS = 10;
 const NAMES = 40;
 
@@ -44,7 +57,7 @@ const valuesOf = (value: Value): string[] =>
     : Array.isArray(value) ? value
       : typeof value === 'object' ? Object.values(value).flat()
         : [String(value)];
-const said = (value: string) => value === '0' ? 'None' : (/^[A-Z]/.test(value) || value === '' ? value : value[0].toUpperCase() + value.slice(1)).replace(/[_]/g, ' ');
+const said = (value: string): string => value === '0' ? 'None' : /^[SOV]{3}\//.test(value) ? value.split('/').map((part) => part === 'V2' ? 'the verb second' : part).join(', or ') : (/^[A-Z]/.test(value) || value === '' ? value : value[0].toUpperCase() + value.slice(1)).replace(/[_]/g, ' ').replace(/do-support/g, '“do” added');
 
 /** A language with two profiles counts once, by the later, as it does in the distances between languages. */
 const oneEach = ({ features }: { features: Profile[] }) => ({ features: [...new Map(features.map((profile) => [profile.languageId, profile])).values()] });
@@ -100,7 +113,7 @@ export default function GrammarPanel() {
     return (
       <>
         <ul className="flex flex-wrap gap-1.5">
-          {mine.map((item) => <li key={item} className={`flex items-center gap-1 rounded px-2 py-0.5 ${theirs.has(item) ? 'bg-primary/10 font-medium' : 'bg-muted'}`}>{theirs.has(item) && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="both" />}<span>{said(item)}</span></li>)}
+          {mine.map((item) => <li key={item} className={`flex items-center gap-1 rounded px-2 py-0.5 ${theirs.has(item) ? 'bg-primary/10 font-medium' : 'bg-muted'}`}>{theirs.has(item) && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="both" />}<span>{said(item)}{SHORT[item] && <span className="font-normal text-muted-foreground"> · {SHORT[item]}</span>}</span></li>)}
         </ul>
         {mine.length === 1 && <p className="mt-1.5 text-muted-foreground">{MEANINGS[mine[0]] && `${MEANINGS[mine[0]]}. `}{share(key, mine[0])}.</p>}
       </>
@@ -110,6 +123,7 @@ export default function GrammarPanel() {
   return (
     <div className="page" data-testid="grammar">
       <h1 className="text-3xl sm:text-4xl">How languages work</h1>
+      <NamesMissing />
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         Set two grammars side by side, then see how common each way of doing things is{total > 0 && ` among the ${total.toLocaleString('en')} languages on record`}.
       </p>
@@ -159,7 +173,7 @@ export default function GrammarPanel() {
                 <li key={value}>
                   <button type="button" aria-pressed={on} onClick={() => { setPicked(value); setAllNames(false); }} className="block w-full rounded px-2 py-1.5 text-left hover:bg-accent">
                     <span className="flex justify-between gap-3 text-sm">
-                      <span className={on ? 'font-semibold' : ''}>{said(value)}</span>
+                      <span className={on ? 'font-semibold' : ''}>{said(value)}{SHORT[value] && <span className="font-normal text-muted-foreground"> · {SHORT[value]}</span>}</span>
                       <span className="shrink-0 text-muted-foreground tabular-nums">{ids.length.toLocaleString('en')} · {ids.length / recorded < 0.01 ? 'under 1' : Math.round((ids.length / recorded) * 100)}%</span>
                     </span>
                     <span className="mt-1 block h-2 rounded-full bg-muted" aria-hidden="true"><span className={`block h-full min-w-[3px] rounded-full ${on ? 'bg-highlight' : 'bg-primary'}`} style={{ width: `${(ids.length / spread[0][1].length) * 100}%` }} /></span>

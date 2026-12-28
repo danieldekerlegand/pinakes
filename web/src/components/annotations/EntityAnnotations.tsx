@@ -62,7 +62,7 @@ export function EntityAnnotations({ entity, className }: EntityAnnotationsProps)
       <div className="mb-3 flex items-center gap-2">
         <NotebookPen className="h-4 w-4 text-muted-foreground" />
         <h3 className="text-sm font-semibold">Your notes</h3>
-        <span className="text-xs text-muted-foreground">— personal annotations, separate from the curated data</span>
+        <span className="text-xs text-muted-foreground">kept apart from the atlas's own records</span>
       </div>
 
       {/* Add a note */}
@@ -70,8 +70,9 @@ export function EntityAnnotations({ entity, className }: EntityAnnotationsProps)
         <Textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Add your own note about this entity…"
+          placeholder="Write a note"
           className="min-h-[72px] text-sm"
+          aria-label="Your note"
           maxLength={10000}
         />
         <div className="flex items-center justify-between">
@@ -82,7 +83,7 @@ export function EntityAnnotations({ entity, className }: EntityAnnotationsProps)
               onChange={(e) => setShareNew(e.target.checked)}
               className="h-3.5 w-3.5"
             />
-            Share publicly
+            Let others read it
           </label>
           <Button
             size="sm"

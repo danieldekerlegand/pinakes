@@ -147,22 +147,11 @@ function project(
 
 export const culturalLineagesAdapter: DatasetAdapter<CulturalLineageEdge> = {
   id: "cultural-lineages",
-  name: "Cultural Lineages",
+  name: "Lines of cultural descent",
   category: "Culture",
   endpoint: "/api/cultural-lineages",
   unwrap: (resp) => (Array.isArray(resp) ? (resp as CulturalLineageEdge[]) : []),
   dimensions: ["temporal", "relational", "hierarchical", "categorical"],
-  filterableFacets: [{ key: "relationshipType", label: "Relationship" }],
+  filterableFacets: [{ key: "relationshipType", label: "How they are linked" }],
   project,
-  detail: (e) => ({
-    title: `${e.sourceName} → ${e.targetName}`,
-    subtitle: e.relationshipType,
-    fields: [
-      { label: "Time", value: `${e.timeStart} – ${e.timeEnd}` },
-      { label: "Confidence", value: `${e.confidence}%` },
-      { label: "Evidence", value: e.evidenceTypes },
-      { label: "Description", value: e.description },
-      { label: "Sources", value: e.sources },
-    ],
-  }),
 };

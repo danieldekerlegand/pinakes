@@ -38,7 +38,6 @@ const TopographicMapView = lazy(() =>
 );
 
 interface LanguageFamilyVisualizationProps {
-  selectedLanguageId?: string | null;
   onLanguageSelect?: (languageId: string) => void;
 }
 
@@ -64,7 +63,6 @@ function LoadingFallback({ label }: { label: string }) {
 }
 
 function LanguageFamilyVisualizationContent({
-  selectedLanguageId,
   onLanguageSelect,
 }: LanguageFamilyVisualizationProps) {
   const { state, selectLanguage, state: vizState } = useVisualization();
@@ -118,13 +116,6 @@ function LanguageFamilyVisualizationContent({
       }
     }
   };
-
-  // Sync selected language from props
-  React.useEffect(() => {
-    if (selectedLanguageId) {
-      selectLanguage(selectedLanguageId);
-    }
-  }, [selectedLanguageId, selectLanguage]);
 
   if (isLoading) {
     return (
@@ -225,9 +216,7 @@ function LanguageFamilyVisualizationContent({
           <Suspense fallback={<LoadingFallback label="map" />}>
             <div className="w-full h-full">
               <EnhancedLanguageMapView
-                onFeatureSelect={(id) => handleNodeClick(id, 'language')}
-                selectedFeatureId={vizState.selectedLanguageIds.size > 0 ? Array.from(vizState.selectedLanguageIds)[0] : null}
-              />
+                />
             </div>
           </Suspense>
         )}
@@ -236,9 +225,7 @@ function LanguageFamilyVisualizationContent({
           <Suspense fallback={<LoadingFallback label="3D map" />}>
             <div className="w-full h-full">
               <TopographicMapView
-                onFeatureSelect={(id) => handleNodeClick(id, 'language')}
-                selectedFeatureId={vizState.selectedLanguageIds.size > 0 ? Array.from(vizState.selectedLanguageIds)[0] : null}
-              />
+                />
             </div>
           </Suspense>
         )}

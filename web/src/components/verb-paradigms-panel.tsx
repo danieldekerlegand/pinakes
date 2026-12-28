@@ -1,3 +1,4 @@
+import { NamesMissing } from '@/components/shared/NamesMissing';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
@@ -47,6 +48,7 @@ export default function VerbParadigmsPanel() {
   return (
     <div className="page" data-testid="verbs">
       <h1 className="text-3xl sm:text-4xl">One verb, two languages</h1>
+      <NamesMissing />
       <p className="mt-2 max-w-[65ch] text-muted-foreground">The commonest verbs are often the oddest, and the slowest to change. Set two languages side by side to see what a relative has kept.</p>
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Verb">

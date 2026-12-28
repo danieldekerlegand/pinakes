@@ -106,30 +106,14 @@ function project(
 
 export const literaryTraditionsAdapter: DatasetAdapter<LiteraryTradition> = {
   id: "literary-traditions",
-  name: "Literary Traditions",
+  name: "Literary traditions",
   category: "Culture",
   endpoint: "/api/literary-traditions",
   unwrap: (resp) => (resp as { traditions?: LiteraryTradition[] })?.traditions ?? [],
   dimensions: ["temporal", "spatial", "relational", "categorical"],
   filterableFacets: [
     { key: "region", label: "Region" },
-    { key: "genre", label: "Genre" },
+    { key: "genre", label: "Kind of writing" },
   ],
   project,
-  detail: (t) => ({
-    title: t.name,
-    subtitle: t.region,
-    fields: [
-      {
-        label: "Period",
-        value: `${t.originDate} – ${t.endDate ?? "present"}`,
-      },
-      { label: "Genres", value: t.genreFocus },
-      { label: "Key themes", value: t.keyThemes },
-      { label: "Notable authors", value: t.notableAuthors },
-      { label: "Influences", value: t.influences },
-      { label: "Languages", value: t.associatedLanguageIds },
-      { label: "Description", value: t.description },
-    ],
-  }),
 };

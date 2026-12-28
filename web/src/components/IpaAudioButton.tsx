@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { detectAudioSupport } from "@/components/shared/audio-gallery-utils";
+import { detectAudioSupport } from "@/lib/audio/support";
 import type { MediaManifestAsset } from "@/lib/media-manifest";
 import { resolveSpeechText, type SpeechTarget } from "@/lib/audio/ipa-speech";
 import {

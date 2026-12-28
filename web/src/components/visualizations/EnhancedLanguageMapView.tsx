@@ -98,10 +98,8 @@ import { MeasurementButtons, MeasurementCard, MeasurementLayer } from './map-too
 import { useMapFeatureExtraction } from './hooks/useMapFeatureExtraction';
 import { ExtractedFeaturesLayer } from './map-tools/ExtractedFeaturesLayer';
 import { MapContextMenu } from './map-layers/MapContextMenu';
-import { MapFeatureInfoPanel } from './map-layers/MapFeatureInfoPanel';
+import { MapFeaturePeek } from './map-layers/MapFeaturePeek';
 import { MapSearchBar } from './map-layers/MapSearchBar';
-import CultureProfilePanel from '../culture-profile-panel';
-import { findCultureProfileIdForFeature } from '../../lib/visualization/culture-profile-lookup';
 import type { CultureProfile } from '@contracts/types';
 import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureSelection';
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
@@ -128,7 +126,6 @@ import { MapComparison, BlinkIndicator, MapComparisonOverlays } from './map-laye
 import { SplitScreenComparison, SplitScreenToggle } from './map-layers/SplitScreenComparison';
 import { DensityHeatmapLayer } from './map-layers/DensityHeatmapLayer';
 import type { DensityDataSources } from './map-layers/DensityHeatmapLayer';
-import { PageLayer } from '../ui/page-layer';
 import { DrawnCount, MapDataNotice, type LayerQuery } from './MapDataNotice';
 import type {
   LanguageRangeFeature,
@@ -292,14 +289,10 @@ function MapViewTracker({
 }
 
 interface EnhancedLanguageMapViewProps {
-  onFeatureSelect?: (id: string) => void;
-  selectedFeatureId?: string | null;
   drawingToolRef?: React.MutableRefObject<ReturnType<typeof useDrawingTool> | null>;
 }
 
 export function EnhancedLanguageMapView({
-  onFeatureSelect,
-  selectedFeatureId,
   drawingToolRef,
 }: EnhancedLanguageMapViewProps) {
   // Initialize base map selection
@@ -1040,19 +1033,6 @@ export function EnhancedLanguageMapView({
     clearSelection,
   } = useMapFeatureSelection(featureLookupCollections);
 
-  // Culture profiles — used to open CultureProfilePanel when a feature click
-  // maps to a known profile (via civilizationId, archaeologicalCultureId, or id).
-  const { data: cultureProfilesData } = useQuery<{ profiles: CultureProfile[]; count: number }>({
-    queryKey: ['/api/culture-profiles'],
-    staleTime: 5 * 60 * 1000,
-  });
-  const cultureProfiles = useMemo(
-    () => cultureProfilesData?.profiles ?? [],
-    [cultureProfilesData],
-  );
-
-  const [selectedCultureProfileId, setSelectedCultureProfileId] = useState<string | null>(null);
-
   // Filter features by display time, then apply viewport culling + LOD simplification
   const prepareTerritories = useCallback(
     <F,>(features: F[]): F[] => perf.simplifyPolygons(perf.cullFeatures(features as any) as any) as any,
@@ -1160,7 +1140,7 @@ export function EnhancedLanguageMapView({
   ]);
 
   // Derive the active selected feature ID — internal selection takes priority
-  const activeSelectedFeatureId = internalSelectedFeatureId ?? selectedFeatureId ?? null;
+  const activeSelectedFeatureId = internalSelectedFeatureId ?? null;
   /** The selected id, for the layer that holds it: another layer may use the same id. */
   const selectedIn = (type: FeatureType) =>
     selectedFeatureData && selectedFeatureData.featureType !== type ? null : activeSelectedFeatureId;
@@ -1239,20 +1219,7 @@ export function EnhancedLanguageMapView({
     filteredArchaeologicalCultures,
   ]);
 
-  // Handle feature clicks — open info panel and notify parent.
-  // If the clicked feature maps to a CultureProfile (via civilization /
-  // archaeological-culture cross-reference or direct id), also surface the
-  // richer CultureProfilePanel.
-  const handleFeatureClick = useCallback(
-    (id: string, featureType?: FeatureType) => {
-      selectFeature(id, featureType);
-      const cultureId = findCultureProfileIdForFeature(id, cultureProfiles);
-      if (cultureId) {
-        setSelectedCultureProfileId(cultureId);
-      }
-    },
-    [selectFeature, cultureProfiles]
-  );
+  const handleFeatureClick = selectFeature;
 
   // Build the flat list of keyboard-navigable features from the currently
   // visible layers. Each feature carries a representative point so arrow-key
@@ -1611,7 +1578,7 @@ export function EnhancedLanguageMapView({
             opacity={getLayerConfig('material-culture')?.opacity || 0.7}
             currentYear={displayYear}
             onItemClick={handleFeatureClick}
-            selectedItemId={selectedFeatureId}
+            selectedItemId={activeSelectedFeatureId}
             animationEnabled={isPlaying}
           />
         )}
@@ -1693,7 +1660,7 @@ export function EnhancedLanguageMapView({
             currentYear={displayYear}
             opacity={getLayerConfig('settlements')?.opacity || 0.9}
             onSettlementClick={handleFeatureClick}
-            selectedSettlementId={selectedFeatureId}
+            selectedSettlementId={activeSelectedFeatureId}
           />
         )}
 
@@ -1722,7 +1689,7 @@ export function EnhancedLanguageMapView({
             languageCoords={languageCoordsMap}
             opacity={getLayerConfig('language-contacts')?.opacity || 0.7}
             onContactClick={handleFeatureClick}
-            selectedContactId={selectedFeatureId}
+            selectedContactId={activeSelectedFeatureId}
           />
         )}
 
@@ -2222,26 +2189,7 @@ export function EnhancedLanguageMapView({
         </DialogContent>
       </Dialog>
 
-      {/* Feature Info Panel (Detail Drawer) */}
-      <MapFeatureInfoPanel
-        data={selectedFeatureData}
-        onClose={clearSelection}
-        onOpenLanguage={onFeatureSelect && ((id) => {
-          clearSelection();
-          onFeatureSelect(id);
-        })}
-      />
-
-      {/* Culture Profile Panel — opened when a clicked feature resolves to a
-          known CultureProfile (via civilization/arc-culture cross-reference). */}
-      {selectedCultureProfileId && (
-        <PageLayer>
-          <CultureProfilePanel
-            cultureId={selectedCultureProfileId}
-            onClose={() => setSelectedCultureProfileId(null)}
-          />
-        </PageLayer>
-      )}
+      <MapFeaturePeek data={selectedFeatureData} onClose={clearSelection} />
     </div>
   );
 }

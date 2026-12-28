@@ -3,6 +3,12 @@ import { Link, useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import CiteButton from "@/components/culture-profile/cite-button";
+import { ContributorAttribution } from "@/components/ContributorAttribution";
+import { EntityAnnotations } from "@/components/annotations/EntityAnnotations";
+import { ShowInGraphButton } from "@/components/graph/ShowInGraphButton";
+import { familyLabel } from "@/lib/visualization/family-outline";
+import { RecordFacts } from "@/components/record/RecordFacts";
+import { RelatedEntities } from "@/components/shared/RelatedEntities";
 import { SourceNote, SourcePanel } from "@/components/shared/SourceNote";
 import { AddToCollectionButton } from "@/components/collections/AddToCollectionButton";
 import { openSearch } from "@/components/SiteSearch";
@@ -11,8 +17,10 @@ import { cn } from "@/lib/utils";
 import { formatYear } from "@/lib/data-explorer/format-year";
 import { languageName } from "@/lib/language-name";
 import { describeRecord } from "@/lib/describe-record";
-import { atlasPath, recordPath, type CorpusRecord, type LineageEnd } from "@/lib/record";
+import { atlasPath, recordPath, yearsOf, type CorpusRecord, type LineageEnd } from "@/lib/record";
 
+const LanguageExtras = lazy(() => import("@/components/record/LanguageExtras").then((part) => ({ default: part.LanguageExtras })));
+const CultureExtras = lazy(() => import("@/components/record/CultureExtras").then((part) => ({ default: part.CultureExtras })));
 const RecordMap = lazy(() => import("@/components/shared/RecordMap"));
 
 /** The kinds a citation can be made for, by the name the citation service gives them. */
@@ -24,14 +32,7 @@ const FROM_YEAR = -4000;
 
 class NotFound extends Error {}
 
-function span(start: number | null, end: number | null): string | null {
-  if (start !== null && end !== null && start !== end) {
-    const from = Math.sign(start) === Math.sign(end) ? Math.abs(start).toString() : formatYear(start);
-    return `${from} to ${formatYear(end)}`;
-  }
-  if (start !== null) return end === start ? formatYear(start) : `From ${formatYear(start)}`;
-  return end === null ? null : `Until ${formatYear(end)}`;
-}
+const span = (start: number | null, end: number | null) => yearsOf({ start, end });
 
 /** `/entity/:domain/:id`: the permanent page of one record, with the source of all it says. */
 export default function EntityPage() {
@@ -95,6 +96,7 @@ function Record({ record }: { record: CorpusRecord }) {
   const atlas = atlasPath(record, shown?.start ?? years.start, shown?.end ?? years.end, shown?.geometry);
   const summary = record.summary ?? describeRecord(record);
   const parts = provenance.sources.length === 0 && !provenance.sourceUrl ? [...new Set([...areas, ...lineage].flatMap((part) => part.provenance.sources))] : [];
+  const entity = { type: domain, id, name: record.name };
   const located = areas.length > 0 || place !== null;
 
   return (
@@ -103,9 +105,9 @@ function Record({ record }: { record: CorpusRecord }) {
       <div className="mt-1 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h1 className="text-4xl sm:text-5xl" data-testid="entity-name">{record.name}</h1>
         <div className="flex flex-wrap gap-2">
-          {domain === "language" && <Button asChild variant="outline" size="sm"><Link href={`/?langDetail=${encodeURIComponent(id)}`}>Words and grammar</Link></Button>}
           {domain === "culture-profile" && <Button asChild variant="outline" size="sm"><Link href={`/culture-profile/${encodeURIComponent(id)}/report`}>Full report</Link></Button>}
-          <AddToCollectionButton entity={{ type: domain, id, name: record.name }} label="Collect" />
+          <AddToCollectionButton entity={entity} label="Collect" />
+          <ShowInGraphButton entity={entity} variant="outline" />
           {CITED[domain] && <CiteButton domain={CITED[domain]} entityId={id} filename={record.name} label="Cite" />}
         </div>
       </div>
@@ -153,16 +155,14 @@ function Record({ record }: { record: CorpusRecord }) {
           {facts.length > 0 && (
             <section aria-labelledby="facts">
               <h2 id="facts" className="text-2xl">What is recorded</h2>
-              <dl className="mt-4 divide-y border-y">
-                {facts.filter(({ label }) => label !== "Sample characters").map(({ label, values }) => (
-                  <div key={label} className="grid gap-1 py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                    <dt className="text-sm text-muted-foreground">{label}</dt>
-                    <dd className={cn("break-words", !/code/i.test(label) && "first-letter:uppercase")}>{values.map((value) => (label === "Countries" ? country(value) : readable(value))).join(", ")}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-4"><RecordFacts facts={facts.filter(({ label }) => label !== "Sample characters")} /></div>
             </section>
           )}
+
+          <Suspense fallback={null}>
+            {domain === "language" && <LanguageExtras id={id} name={record.name} />}
+            {domain === "culture-profile" && <CultureExtras id={id} />}
+          </Suspense>
 
           {lineage.length > 0 && (
             <section aria-labelledby="lineage">
@@ -207,6 +207,12 @@ function Record({ record }: { record: CorpusRecord }) {
             )}
             <SourcePanel provenance={provenance} elsewhere={parts.length > 0} />
           </section>
+          <RelatedEntities entity={entity} title="Near it in the graph" />
+          <ContributorAttribution entityType={domain} entityId={id} />
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground hover:text-foreground">Your own notes</summary>
+            <EntityAnnotations entity={entity} className="mt-1" />
+          </details>
           <Permalink stableId={record.stableId} />
           <p className="text-sm text-muted-foreground">Something wrong here? <Link href={`/contribute?record=${domain}:${encodeURIComponent(id)}`} className="text-primary underline underline-offset-2">Correct it</Link></p>
         </div>
@@ -218,12 +224,6 @@ function Record({ record }: { record: CorpusRecord }) {
 const LineageName = ({ end: { name, link, self } }: { end: LineageEnd }) =>
   link ? <Link className="font-medium text-primary hover:underline" href={recordPath(link.domain, link.id)}>{name}</Link> : <span className={self ? undefined : "font-medium"}>{name}</span>;
 
-const countryNames = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
-const country = (code: string) => (/^[A-Z]{2}$/.test(code) ? countryNames.of(code)! : code);
-
-/** 60000000 as "60,000,000"; years and codes are left as they are. */
-const readable = (value: string) => (/^\d{5,}$/.test(value) ? Number(value).toLocaleString("en") : value.replace(/_/g, " "));
-
 function Links({ group: { label, items, total } }: { group: CorpusRecord["links"][number] }) {
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, LINKS_SHOWN);
@@ -234,7 +234,7 @@ function Links({ group: { label, items, total } }: { group: CorpusRecord["links"
         {shown.map((item) => (
           <li key={`${item.domain}/${item.id ?? item.name}`} className="max-w-full">
             {item.domain
-              ? <Link href={recordPath(item.domain, item.id)} className="text-primary hover:underline">{item.name}</Link>
+              ? <Link href={recordPath(item.domain, item.id)} className="text-primary hover:underline">{item.domain === "language-family" ? familyLabel(item.name) : item.name}</Link>
               : <span className="text-muted-foreground" title="No record of its own">{languageName(item.name)}</span>}
           </li>
         ))}
@@ -280,14 +280,14 @@ function Permalink({ stableId }: Pick<CorpusRecord, "stableId">) {
   };
   return (
     <details className="text-sm">
-      <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground hover:text-foreground">Address and id, for citing it</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground hover:text-foreground">Address, for citing it</summary>
       <div className="mt-1 flex items-start gap-2">
         <code className="min-w-0 flex-1 break-all" data-testid="entity-canonical-value">{address.replace(/^https?:\/\//, "")}</code>
         <Button variant="ghost" size="sm" onClick={copy} aria-label={copied ? "Copied" : "Copy the address"} data-testid="entity-copy">
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         </Button>
       </div>
-      {stableId && <p className="mt-2 text-muted-foreground">Id in the graph: <code className="break-words" data-testid="entity-stable-id">{stableId}</code></p>}
+      {stableId && <p className="mt-2 text-muted-foreground">Its lasting id, for use in data: <code className="break-words" data-testid="entity-stable-id">{stableId}</code></p>}
     </details>
   );
 }

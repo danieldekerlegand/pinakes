@@ -1,5 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { useGraphAvailability } from "@/hooks/use-graph-availability";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useVisualization } from "@/contexts/VisualizationContext";
 import {
@@ -9,14 +11,19 @@ import {
   getVisualization,
 } from "@/lib/visualization/adapters/registry";
 import { compatibleVisualizations } from "@/lib/visualization/adapters/compatibility";
-import { NO_GROUP, type DetailDescriptor } from "@/lib/visualization/adapters/types";
+import { NO_GROUP } from "@/lib/visualization/adapters/types";
 import { groupColors } from "@/lib/visualization/color-theme";
 import { ProvenanceList } from "@/components/graph/Provenance";
+import { useNames } from "@/components/data-explorer/DataTable";
+import { detailOf, valueInWords } from "@/lib/data-explorer/columns";
+import type { Row } from "@/lib/data-explorer/views";
+import { recordPath } from "@/lib/record";
 import { DatasetVisualizationPicker } from "./DatasetVisualizationPicker";
 
 // URL params owned by the explorer. Namespaced ("ds", "viz", "dsq", "f.<key>")
 // so they don't collide with the dashboard-level shareable state.
 const EXPLORER_URL_KEYS = ["ds", "viz", "dsq"] as const;
+const DETAIL_NAMES = ["/api/languages", "/api/language-families", "/api/deities"];
 const FACET_PREFIX = "f.";
 
 function readExplorerUrlState(): {
@@ -76,11 +83,6 @@ function clearExplorerUrlState(): void {
   window.history.replaceState({}, "", next);
 }
 
-interface SelectedDetail {
-  payload: unknown;
-  descriptor: DetailDescriptor;
-}
-
 interface UnifiedExplorerProps {
   initialAdapterId?: string;
   initialVizId?: string;
@@ -104,8 +106,11 @@ export default function UnifiedExplorer({
   const [facetFilters, setFacetFilters] = useState<Record<string, string>>(
     initialFromUrl.facetFilters
   );
-  const [selected, setSelected] = useState<SelectedDetail | null>(null);
+  const [selected, setSelected] = useState<Row | null>(null);
 
+  // The shared graph is offered only while it runs, or when it was asked for by name
+  const graph = useGraphAvailability();
+  const offered = ADAPTERS.filter(({ id }) => id !== "pinakes-graph" || adapterId === id || graph.isEnabled("neo4j"));
   const adapter = getAdapter(adapterId) ?? ADAPTERS[0];
   const compat = useMemo(
     () => compatibleVisualizations(adapter, VISUALIZATIONS),
@@ -194,19 +199,11 @@ export default function UnifiedExplorer({
 
   const { state } = useVisualization();
 
-  const handleSelect = (_id: string, payload: unknown) => {
-    if (!adapter.detail) {
-      setSelected({
-        payload,
-        descriptor: {
-          title: String(_id),
-          fields: [],
-        },
-      });
-      return;
-    }
-    setSelected({ payload, descriptor: adapter.detail(payload) });
-  };
+  const handleSelect = (_id: string, payload: unknown) => setSelected(payload as Row);
+  // A node of the shared graph has fields of its own
+  const ofGraph = adapter.id === "pinakes-graph";
+  const { names } = useNames(selected && !ofGraph ? DETAIL_NAMES : undefined);
+  const told = selected && (ofGraph ? { ...adapter.detail!(selected), page: null } : detailOf(adapter.id, selected, names));
 
   const handlePickerSelect = (newAdapterId: string, newVizId: string) => {
     setAdapterId(newAdapterId);
@@ -258,10 +255,10 @@ export default function UnifiedExplorer({
               aria-label={facet.label}
               className="max-w-full px-2 py-1.5 text-sm border border-border rounded-md bg-card focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="">All {facet.label.toLowerCase()}</option>
+              <option value="">{facet.label}: any</option>
               {options.map((opt) => (
                 <option key={opt} value={opt}>
-                  {opt}
+                  {valueInWords(facet.key, opt)}
                 </option>
               ))}
             </select>
@@ -304,6 +301,7 @@ export default function UnifiedExplorer({
               <Component
                 projections={projections}
                 state={state}
+                dataset={adapter.id}
                 searchQuery={searchQuery}
                 colorOf={colorOf}
                 onSelect={handleSelect}
@@ -312,50 +310,23 @@ export default function UnifiedExplorer({
           )}
         </div>
 
-        {selected && (
+        {told && (
           <aside className="absolute inset-0 z-20 overflow-auto bg-card sm:static sm:w-80 sm:flex-shrink-0 sm:border-l sm:border-border">
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-xl">
-                    {selected.descriptor.title}
-                  </h2>
-                  {selected.descriptor.subtitle && (
-                    <div className="text-sm text-muted-foreground mt-0.5">
-                      {selected.descriptor.subtitle}
-                    </div>
-                  )}
-                </div>
-                <button
-                  onClick={() => setSelected(null)}
-                  className="-m-2 p-3 text-muted-foreground hover:text-foreground"
-                  aria-label="Close detail"
-                >
-                  ✕
-                </button>
+                <h2 className="text-xl">{told.title}</h2>
+                <button onClick={() => setSelected(null)} className="-m-2 p-3 text-muted-foreground hover:text-foreground" aria-label="Close">✕</button>
               </div>
-              <dl className="mt-4 space-y-3">
-                {selected.descriptor.fields.map((f, i) => (
-                  <div key={i}>
-                    <dt className="text-sm text-muted-foreground">
-                      {f.label}
-                    </dt>
-                    <dd className="text-sm text-foreground mt-0.5">
-                      {Array.isArray(f.value)
-                        ? f.value.join(", ")
-                        : f.value === null || f.value === ""
-                        ? "—"
-                        : String(f.value)}
-                    </dd>
+              <dl className="mt-4 space-y-3 text-sm">
+                {told.fields.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="mt-0.5">{Array.isArray(value) ? value.join(", ") : value || "Not recorded"}</dd>
                   </div>
                 ))}
               </dl>
-              {selected.descriptor.provenance && (
-                <ProvenanceList
-                  provenance={selected.descriptor.provenance}
-                  className="mt-4"
-                />
-              )}
+              {told.page && <Link href={recordPath(...told.page)} className="mt-4 inline-block text-sm text-primary hover:underline">Open the full record</Link>}
+              {"provenance" in told && told.provenance && <ProvenanceList provenance={told.provenance} className="mt-4" />}
             </div>
           </aside>
         )}
@@ -365,7 +336,7 @@ export default function UnifiedExplorer({
   if (hidePicker) return shown;
   return (
     <DatasetVisualizationPicker
-      adapters={ADAPTERS}
+      adapters={offered}
       visualizations={VISUALIZATIONS}
       selectedAdapterId={adapter.id}
       selectedVisualizationId={activeVizId}

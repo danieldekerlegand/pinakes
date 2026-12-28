@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { VisualizationProvider } from "@/contexts/VisualizationContext";
 import { I18nProvider } from "@/contexts/I18nContext";
+import { PartBoundary } from "@/components/shared/PartBoundary";
 import NotFound from "@/pages/not-found";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 
@@ -57,6 +58,7 @@ function Router() {
 
 function Pages() {
   return (
+    <PartBoundary key={useLocation()[0]}>
     <Suspense fallback={<div className="min-h-[60dvh]" role="status" aria-label="Loading the page" />}>
     <Switch>
       <Route path="/" component={Dashboard} />
@@ -109,6 +111,7 @@ function Pages() {
       <Route component={NotFound} />
     </Switch>
     </Suspense>
+    </PartBoundary>
   );
 }
 

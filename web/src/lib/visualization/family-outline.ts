@@ -5,7 +5,7 @@ export const NOT_FAMILIES = new Set(['Artificial Language', 'Bookkeeping', 'Mixe
 /** What a reader would call them, where their own name says little. */
 export const CLEARER: Record<string, string> = {
   'Artificial Language': 'Invented languages',
-  Bookkeeping: 'Entries since withdrawn from the catalogue',
+  Bookkeeping: 'Entries since withdrawn from the catalog',
   Pidgin: 'Pidgins',
   'Sign Language': 'Sign languages',
   'Mixed Language': 'Mixed languages',
@@ -13,6 +13,9 @@ export const CLEARER: Record<string, string> = {
   Unattested: 'Known to have been spoken, but never written down',
   Unclassifiable: 'Too little known to be placed',
 };
+
+/** A family's name, or what a reader would call one that is only a heading. */
+export const familyLabel = (name: string) => CLEARER[name] ?? name;
 
 export type Branch = { node: TreeNode; languages: number; branches: Branch[]; leaves: TreeNode[] };
 

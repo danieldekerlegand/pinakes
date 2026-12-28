@@ -178,13 +178,18 @@ WAYS_BACK = {
     "successor_culture_ids": "Came after",
 }
 HEADINGS = {
-    "iso639_1": "ISO 639-1 code",
-    "iso639_2": "ISO 639 code",
     "casualties_estimate": "Casualties",
     "war_name": "War",
     "atu_index": "Aarne-Thompson-Uther index",
     "endangerment_status": "Endangerment",
     "is_active": "Still in use",
+    "iso639_1": "Two-letter code (ISO 639-1)",
+    "iso639_2": "Three-letter code (ISO 639)",
+    "glottocode": "Code in Glottolog",
+    "urbanism_level": "Largest kind of settlement",
+    "subsistence_type": "Way of life",
+    "social_organization": "Kind of society",
+    "technology_level": "Main material for tools",
 }
 #: What a cell's code stands for.
 CODES = {
@@ -239,6 +244,22 @@ VERBS = {
     "possibly-associated": "may be associated with",
     "preceded-by": "came before",
 }
+
+#: What a line of descent joins. A script or a cuisine called "Latin" is not the
+#: language.
+DESCENDING = {
+    "language",
+    "language-family",
+    "civilization",
+    "culture-profile",
+    "archaeological-culture",
+}
+#: "-6000 to present", as the trade goods write their years
+PERIOD = re.compile(r"(-?\d+) to (-?\d+|present)")
+#: How a cell's source was reached, which tells a reader nothing about the source
+REACHED = re.compile(
+    r" \(via Wikidata P\d+\)|; glottocode joined via .*| \(glottocode joined via .*\)"
+)
 
 #: Cells that arrange the corpus and say nothing about the record.
 PLUMBING = {
@@ -381,7 +402,9 @@ def provenance(row: Row) -> dict[str, Any]:
     url = row.get("source_url", "").strip()
     licence = row.get("license", "").strip()
     return {
-        "sources": [_plain(item) for item in _items(row.get("sources", ""))],
+        "sources": [
+            REACHED.sub("", _plain(item)) for item in _items(row.get("sources", ""))
+        ],
         "sourceUrl": url if url.startswith(("https://", "http://")) else None,
         "retrievedAt": row.get("retrieved_at", "").strip()[:10] or None,
         "confidence": _confidence(row.get("confidence", "")),
@@ -486,7 +509,10 @@ class Records:
 
     def years(self, domain: str, identifier: str) -> dict[str, int | None]:
         """When it began and ended. A battle did both in its one year."""
-        years = _years(self._rows[domain][identifier])
+        row = self._rows[domain][identifier]
+        years = _years(row)
+        if period := PERIOD.fullmatch(row.get("time_period", "").strip()):
+            years = {"start": int(period[1]), "end": _year(period[2])}
         return years | {"end": years["start"]} if domain == "battle" else years
 
     def place(self, domain: str, identifier: str) -> dict[str, float] | None:
@@ -583,6 +609,8 @@ class Records:
                 continue
             if column in YEARS and _year(text) is not None:
                 continue
+            if column == "time_period" and PERIOD.fullmatch(text.strip()):
+                continue
             values = [_plain(item) for item in _items(text)]
             if len(values) == 1 and column in {"region", "countries"}:
                 values = [part.strip() for part in values[0].split(";")]
@@ -664,7 +692,9 @@ class Records:
             "areas": areas,
             "facts": facts,
             "links": groups,
-            "lineage": self._lineage(identifier, self.name(domain, identifier)),
+            "lineage": self._lineage(identifier, self.name(domain, identifier))
+            if domain in DESCENDING
+            else [],
             "provenance": provenance(row),
         }
 

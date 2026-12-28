@@ -1,4 +1,5 @@
 import type { CorpusRecord } from "@/lib/record";
+import { NOT_FAMILIES } from "@/lib/visualization/family-outline";
 
 const a = (words: string) => `${/^[aeiou]/i.test(words) ? "An" : "A"} ${words}`;
 const list = new Intl.ListFormat("en", { type: "conjunction" });
@@ -14,6 +15,7 @@ export function describeRecord({ domain, facts, links, lineage = [] }: Pick<Corp
     case "language": {
       const family = first("Language family");
       if (!family) return null;
+      const kin = NOT_FAMILIES.has(family) ? "" : ` of the ${family} branch`;
       const gone = /extinct|dormant/i.test(fact("Status")[0] ?? "") ? "extinct " : "";
       const countries = fact("Countries").length;
       const from = lineage.filter(({ object, verb }) => object.self && verb === "became").map(({ subject }) => subject.name);
@@ -24,7 +26,7 @@ export function describeRecord({ domain, facts, links, lineage = [] }: Pick<Corp
         civilization ? ` It was a language of the ${civilization}.` : "",
         works.length > 0 ? ` Written in it: ${list.format(works)}.` : "",
       ];
-      return `${a(`${gone}language`)} of the ${family} branch${countries > 1 ? `, recorded in ${countries} countries` : ""}.${more.join("")}`;
+      return `${a(`${gone}language`)}${kin}${countries > 1 ? `, recorded in ${countries} countries` : ""}.${more.join("")}`;
     }
     case "language-family": {
       const parent = first("Parent language family");

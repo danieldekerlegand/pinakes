@@ -155,7 +155,7 @@ function project(
 
 export const archaeologicalCulturesAdapter: DatasetAdapter<ArchaeologicalCulture> = {
   id: "archaeological-cultures",
-  name: "Archaeological Cultures",
+  name: "Archaeological cultures",
   category: "Culture",
   endpoint: "/api/archaeological-cultures",
   unwrap: (resp) =>
@@ -163,21 +163,4 @@ export const archaeologicalCulturesAdapter: DatasetAdapter<ArchaeologicalCulture
   dimensions: ["temporal", "spatial", "relational", "hierarchical", "categorical"],
   filterableFacets: [{ key: "region", label: "Region" }],
   project,
-  detail: (c) => ({
-    title: c.name,
-    subtitle: `${c.region} · ${c.timePeriodLabel}`,
-    fields: [
-      {
-        label: "Period",
-        value: `${c.timePeriodStart ?? "?"} – ${c.timePeriodEnd ?? "?"}`,
-      },
-      { label: "Predecessors", value: c.predecessorCultureIds },
-      { label: "Successors", value: c.successorCultureIds },
-      { label: "Languages", value: c.associatedLanguageIds },
-      { label: "Civilizations", value: c.associatedCivilizationIds },
-      { label: "Material culture", value: c.materialCultureTraits || null },
-      { label: "Confidence", value: `${c.confidence}%` },
-      { label: "Description", value: c.description },
-    ],
-  }),
 };

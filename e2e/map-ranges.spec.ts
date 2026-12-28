@@ -27,9 +27,10 @@ test("clicking a published range opens it", async ({ page }) => {
   await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height / 2);
   // The link takes a click, so nothing covers it.
   const drawer = page.getByRole("dialog");
-  await drawer.getByRole("link", { name: "Published data" }).click({ trial: true });
-  await drawer.getByRole("button", { name: "Open the language record" }).click();
-  await page.getByRole("heading", { name: "Basic Information" }).click({ trial: true });
+  await expect(drawer.getByRole("heading", { name: "On the map" })).toBeVisible();
+  await drawer.getByRole("link", { name: "Open the full record" }).click();
+  await expect(page).toHaveURL(/\/entity\/language\//);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("the map keeps its place while a layer loads", async ({ page }) => {
@@ -59,7 +60,7 @@ test("the map keeps its place while a layer loads", async ({ page }) => {
 
   const slow = page.waitForResponse("**/api/map/language-ranges*");
   await page.getByRole("button", { name: "Layers" }).click();
-  await page.getByText("Approximate Language Ranges", { exact: true }).click();
+  await page.getByText("Language Areas, Roughly Drawn", { exact: true }).click();
   await expect(page.getByText("Loading map data...")).toBeVisible();
   await expect(map).toHaveAttribute("data-kept", "yes");
   await slow;
@@ -73,10 +74,10 @@ test("a published range names its atlas and licence; a drawn one says it is draw
   const published = await first("/api/map/language-range-polygons");
   await page.goto(`/?view=map&layers=language-range-polygons&year=2020&feature=language-range:${published.languageId}`);
   const panel = page.getByRole("dialog");
-  await expect(panel.getByRole("link", { name: "Published data" })).toHaveAttribute("href", published.sourceUrl, { timeout: 30_000 });
+  await expect(panel.locator(`a[href="${published.sourceUrl}"]`).first()).toBeVisible({ timeout: 30_000 });
   await expect(panel).toContainText(published.license);
 
   const drawn = await first("/api/map/language-ranges");
   await page.goto(`/?view=map&layers=language-ranges&year=${drawn.timePeriod.start}&feature=language-range:${drawn.languageId}`);
-  await expect(panel).toContainText("Drawn by hand", { timeout: 30_000 });
+  await expect(panel).toContainText("drawn by hand", { timeout: 30_000 });
 });

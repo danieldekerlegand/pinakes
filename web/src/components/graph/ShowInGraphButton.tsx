@@ -42,9 +42,9 @@ interface ResolveResponse {
 }
 
 /**
- * A "Show in graph" affordance for entity detail panels (US-007). When the shared
- * graph is offline the trigger is gated (dimmed + tooltip) via
- * {@link GraphFeatureGate}; when online, clicking it opens a dialog that resolves
+ * A "See its neighbors" affordance for entity detail panels (US-007). When the shared
+ * graph is offline the trigger is not there at all (see
+ * {@link GraphFeatureGate}); when online, clicking it opens a dialog that resolves
  * the entity to its shared-graph csid (US-006) and renders the neighborhood.
  *
  * Resolution runs server-side against the convergence alias table and only fires
@@ -53,7 +53,7 @@ interface ResolveResponse {
 export interface ShowInGraphButtonProps {
   /** The entity to locate in the shared graph. */
   entity: GraphEntityRef;
-  /** Button label. Defaults to "Show in graph". */
+  /** Button label. Defaults to "See its neighbors". */
   label?: string;
   /** Passed through to the trigger Button. */
   variant?: ButtonProps["variant"];
@@ -63,7 +63,7 @@ export interface ShowInGraphButtonProps {
 
 export function ShowInGraphButton({
   entity,
-  label = "Show in graph",
+  label = "See its neighbors",
   variant = "ghost",
   size = "sm",
   className,
@@ -72,14 +72,14 @@ export function ShowInGraphButton({
 
   return (
     <>
-      <GraphFeatureGate backend="neo4j" mode="disable">
+      <GraphFeatureGate backend="neo4j" mode="hide">
         <Button
           variant={variant}
           size={size}
           className={className}
           onClick={() => setOpen(true)}
-          aria-label={label || "Show in graph"}
-          title={label || "Show in graph"}
+          aria-label={label || "See its neighbors"}
+          title={label || "See its neighbors"}
           data-testid="button-show-in-graph"
         >
           <Share2 className={label ? "h-4 w-4 mr-2" : "h-4 w-4"} />
@@ -92,10 +92,10 @@ export function ShowInGraphButton({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Share2 className="h-4 w-4" />
-              {entity.name ?? "Entity"} in the shared graph
+              {entity.name ?? "Entity"} and its neighbors
             </DialogTitle>
             <DialogDescription>
-              Cultural connections for this entity in the culture-scrape graph.
+              The records it is linked to, and theirs.
             </DialogDescription>
           </DialogHeader>
           {open && <ShowInGraphBody entity={entity} />}
@@ -147,8 +147,7 @@ function ShowInGraphBody({ entity }: { entity: GraphEntityRef }) {
         className="flex h-[320px] flex-col items-center justify-center gap-1 text-center text-sm text-muted-foreground"
         data-testid="graph-resolve-empty"
       >
-        <p>This entity isn't in the shared graph yet.</p>
-        <p className="text-xs">It may not have been reconciled during convergence.</p>
+        <p>It has no links in the graph yet.</p>
       </div>
     );
   }

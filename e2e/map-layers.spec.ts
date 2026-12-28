@@ -121,7 +121,7 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await expect.poll(covered).toEqual([]);
     // The Urheimat layer is one of the tools, so they are all in view.
     // Each panel opens inside the window with every control of its own in reach
-    for (const name of ["Bookmarks", "Base Map", "What-If", "Urheimat", "What-If Trade"]) {
+    for (const name of ["Bookmarks", "Base Map", "What-If", "Homelands", "What-If Trade"]) {
       await page.locator(".map-controls").getByRole("button", { name, exact: true }).click();
       const panel = page.getByRole("dialog");
       await expect(panel).toBeInViewport({ ratio: 1 });

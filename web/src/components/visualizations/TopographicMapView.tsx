@@ -1,3 +1,4 @@
+import { MapFeaturePeek, type MapFeatureData } from './map-layers/MapFeaturePeek';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { unwrapRoute } from '../../lib/visualization/terrain-route-utils';
 import { DeckGL } from '@deck.gl/react';
@@ -60,11 +61,6 @@ export interface ViewState {
   pitch: number;
   bearing: number;
   transitionDuration?: number;
-}
-
-interface TopographicMapViewProps {
-  onFeatureSelect?: (id: string) => void;
-  selectedFeatureId?: string | null;
 }
 
 // ============================================================================
@@ -143,10 +139,15 @@ export function countInView(data: unknown, view: BoundingBox): number {
   }).length;
 }
 
-export function TopographicMapView({
-  onFeatureSelect,
-  selectedFeatureId,
-}: TopographicMapViewProps) {
+/** What a click on each layer has chosen. */
+const PEEKS: Record<string, MapFeatureData['featureType']> = {
+  'language-ranges-3d': 'language-range', 'language-range-polygons-3d': 'language-range', 'language-points-3d': 'language-range',
+  'archaeological-cultures-3d': 'archaeological-culture', 'civilizations-3d': 'civilization', 'archaeological-sites-3d': 'archaeological-site', 'routes-3d': 'route',
+};
+
+export function TopographicMapView() {
+  const [peek, setPeek] = useState<MapFeatureData | null>(null);
+  const selectedFeatureId = peek?.feature.properties?.civilizationId;
   const [viewState, setViewState] = useState<ViewState>(INITIAL_VIEW_STATE);
   const [terrainWanted, setShowTerrain] = useState(true);
   const { data: hasPictures } = useQuery({ queryKey: ['map-pictures'], queryFn: () => reachable(STREETS), staleTime: Infinity });
@@ -340,18 +341,10 @@ export function TopographicMapView({
   // ---- Feature click handler ----
   const handleClick = useCallback(
     (info: any) => {
-      if (info.object && onFeatureSelect) {
-        const props = info.object.properties || info.object;
-        const id =
-          props.civilizationId ||
-          props.languageId ||
-          props.siteId ||
-          props.routeId ||
-          props.id;
-        if (id) onFeatureSelect(id);
-      }
+      const featureType = PEEKS[info.layer?.id];
+      if (info.object && featureType) setPeek({ featureType, feature: info.object });
     },
-    [onFeatureSelect],
+    [],
   );
 
   // ---- Build deck.gl layers ----
@@ -824,6 +817,7 @@ export function TopographicMapView({
       </Button>
 
       <TimeSlider time={time} periods={periods} />
+      <MapFeaturePeek data={peek} onClose={() => setPeek(null)} />
     </div>
   );
 }

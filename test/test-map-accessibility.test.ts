@@ -223,8 +223,8 @@ describe('MAP_KEYBOARD_SHORTCUTS', () => {
   });
 
   it('includes arrow keys for timeline navigation', () => {
-    const left = MAP_KEYBOARD_SHORTCUTS.find((s) => s.key === 'ArrowLeft');
-    const right = MAP_KEYBOARD_SHORTCUTS.find((s) => s.key === 'ArrowRight');
+    const left = MAP_KEYBOARD_SHORTCUTS.find((s) => s.key === '←');
+    const right = MAP_KEYBOARD_SHORTCUTS.find((s) => s.key === '→');
     expect(left).toBeDefined();
     expect(right).toBeDefined();
   });

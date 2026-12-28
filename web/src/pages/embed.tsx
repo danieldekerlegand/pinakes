@@ -120,7 +120,7 @@ function EmbedContent() {
           )}
           {view === 'map' && (
             <div className="w-full h-full">
-              <EnhancedLanguageMapView onFeatureSelect={() => {}} selectedFeatureId={null} />
+              <EnhancedLanguageMapView />
             </div>
           )}
           {view === 'explorer' && (
@@ -142,9 +142,9 @@ function EmbedContent() {
 export default function EmbedPage() {
   return (
     <VisualizationProvider>
-      <div className="h-screen w-full">
+      <main className="h-screen w-full">
         <EmbedContent />
-      </div>
+      </main>
     </VisualizationProvider>
   );
 }

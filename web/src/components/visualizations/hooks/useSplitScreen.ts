@@ -12,7 +12,7 @@ export const isComparisonLayer = (id: string): id is ComparisonLayerType =>
 
 export const COMPARISON_LAYER_LABELS: Record<ComparisonLayerType, string> = {
   'civilizations': 'Civilizations',
-  'language-range-polygons': 'Language Ranges',
+  'language-range-polygons': 'Language Areas',
   'language-points': 'Languages Without an Area',
   'language-ranges': 'Approximate Ranges',
 };

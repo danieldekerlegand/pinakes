@@ -1,3 +1,5 @@
+import { formatYear } from './data-explorer/format-year';
+
 /** What `/api/record/:domain/:id` says about one record. */
 export type Provenance = {
   sources: string[];
@@ -44,6 +46,16 @@ export type CorpusRecord = {
   provenance: Provenance;
 };
 
+/** "753 BCE to 476 CE", "From 1500 BCE", or nothing where no year is known */
+export function yearsOf({ start, end }: { start: number | null; end: number | null }): string | null {
+  if (start !== null && end !== null && start !== end) {
+    const from = Math.sign(start) === Math.sign(end) ? Math.abs(start).toString() : formatYear(start);
+    return `${from} to ${formatYear(end)}`;
+  }
+  if (start !== null) return end === start ? formatYear(start) : `From ${formatYear(start)}`;
+  return end === null ? null : `Until ${formatYear(end)}`;
+}
+
 export const recordPath = (domain: string, id: string) => `/entity/${domain}/${encodeURIComponent(id)}`;
 
 const LAYERS: Record<string, string> = {
@@ -78,8 +90,8 @@ export function atlasPath({ domain, name, place }: Pick<CorpusRecord, 'domain' |
 }
 
 export const LICENCE_TIERS: Record<string, { name: string; means: string }> = {
-  core: { name: 'Open', means: 'Free to use, with credit where the licence asks for it' },
-  'share-alike': { name: 'Share-alike', means: 'Free to use if what you make carries the same licence' },
+  core: { name: 'Open', means: 'Free to use, with credit where the license asks for it' },
+  'share-alike': { name: 'Share-alike', means: 'Free to use if what you make carries the same license' },
   'non-commercial': { name: 'Non-commercial', means: 'Not for commercial use' },
-  unknown: { name: 'Licence unknown', means: 'Nobody has recorded what may be done with this, so ask before you reuse it' },
+  unknown: { name: 'License unknown', means: 'Nobody has recorded what may be done with this, so ask before you reuse it' },
 };

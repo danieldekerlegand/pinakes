@@ -27,3 +27,54 @@ for (const [name, path] of Object.entries(SCREENS).filter(([name]) => !(name in 
     await expect(page.locator("main, #root").getByRole("status").first()).toBeAttached();
   });
 }
+
+test("a page whose script does not arrive says so under the site's own header", async ({ page }) => {
+  await page.route(/\/assets\/(stories|word-comparison)-.*\.js/, (route) => route.abort());
+  await page.goto("/stories");
+  await expect(page.getByRole("heading", { name: "This page could not be shown" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Quiz" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/could not/);
+  await page.goto("/?panel=comparison");
+  await expect(page.getByRole("heading", { name: "This page could not be shown" })).toBeVisible({ timeout: 20_000 });
+});
+
+test("asking again for the words asks for whatever failed", async ({ page }) => {
+  let down = true;
+  await page.route("**/api/**/available-languages*", (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+  await page.goto("/?panel=comparison");
+  const again = page.getByRole("button", { name: "Try again" });
+  await expect(again).toBeVisible({ timeout: 20_000 });
+  down = false;
+  await again.click();
+  await expect(again).toHaveCount(0);
+});
+
+for (const path of ["/?panel=grammar", "/?panel=phonology", "/?panel=verbs", "/ancestry", "/word-etymology?word=sugar"]) {
+  test(`${path} says that names are missing when only the languages fail`, async ({ page }) => {
+    let down = true;
+    await page.route(/\/api\/languages$/, (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+    await page.goto(path);
+    const notice = page.getByRole("alert").filter({ hasText: "could not be loaded" });
+    await expect(notice).toBeVisible({ timeout: 20_000 });
+    down = false;
+    await notice.getByRole("button", { name: "Try again" }).click();
+    await expect(notice).toHaveCount(0);
+  });
+}
+
+test.describe("offline", () => {
+  test.use({ serviceWorkers: "allow" });
+  test("what was opened once opens again without a connection", async ({ page, context }) => {
+    await page.goto("/stories");
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("pinakes-build")), { timeout: 20_000 }).not.toBeNull();
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Stories" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Stories" })).toBeVisible();
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Quiz" }).click();
+    await expect(page.getByText("You are offline", { exact: false })).toBeVisible();
+  });
+});

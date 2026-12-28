@@ -255,7 +255,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
           </button>
         </div>
       ) : (
-        <span className="text-muted-foreground">Drag an entity here</span>
+        <span className="text-muted-foreground">Drag one here</span>
       )}
     </div>
   );
@@ -264,8 +264,8 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
     <div className="flex flex-col gap-3 p-4 text-sm">
       <div className="flex items-center gap-2 text-foreground">
         <Link2 className="h-4 w-4" />
-        <span className="font-semibold">Relationship builder</span>
-        <span className="text-xs text-muted-foreground">Drag one entity onto another to link them</span>
+        <span className="font-semibold">Propose a link</span>
+        <span className="text-xs text-muted-foreground">Drag one culture onto another</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -274,7 +274,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter entities…"
+            placeholder="Find one"
             className="w-full mb-2 h-8 px-2 border rounded text-sm"
           />
           <div className="max-h-48 overflow-y-auto flex flex-wrap gap-1.5">
@@ -291,7 +291,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
               </div>
             ))}
             {filteredEntities.length === 0 && (
-              <span className="text-xs text-muted-foreground">No entities match.</span>
+              <span className="text-xs text-muted-foreground">Nothing matches.</span>
             )}
           </div>
         </div>
@@ -299,26 +299,26 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
         {/* Edge composer */}
         <div className="border rounded-md p-3 bg-card flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <DropSlot slot="source" entity={source} label="Source" />
+            <DropSlot slot="source" entity={source} label="From" />
             <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-            <DropSlot slot="target" entity={target} label="Target" />
+            <DropSlot slot="target" entity={target} label="To" />
           </div>
 
           {isSelfEdge && (
             <p className="text-xs text-red-600">
-              An entity cannot be linked to itself — choose a different target.
+              Nothing descends from itself: choose another.
             </p>
           )}
 
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Relationship type</span>
+            <span className="text-xs text-muted-foreground">How they are linked</span>
             <select
               value={relationshipType}
               onChange={(e) => setRelationshipType(e.target.value)}
               className="h-8 px-2 border rounded text-sm"
               data-testid="relationship-type-select"
             >
-              <option value="">Select a type…</option>
+              <option value="">Choose one</option>
               {relationshipTypes.map((t) => (
                 <option key={t.name} value={t.name} title={t.description}>
                   {labelFor(t.name)}
@@ -349,7 +349,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs text-muted-foreground">Confidence</span>
+              <span className="text-xs text-muted-foreground">How sure, out of 100</span>
               <input
                 type="number"
                 min={1}
@@ -362,11 +362,11 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
           </div>
 
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Description (optional)</span>
+            <span className="text-xs text-muted-foreground">Why you think so (optional)</span>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Evidence / rationale"
+              placeholder="What the evidence is"
               className="h-8 px-2 border rounded text-sm"
             />
           </label>
@@ -377,7 +377,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
             className="h-9 rounded bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="relationship-submit"
           >
-            {submitting ? 'Submitting…' : 'Create relationship'}
+            {submitting ? 'Sending…' : 'Send it for review'}
           </button>
 
           {error && (
@@ -392,7 +392,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
               role="status"
             >
               <div className="flex items-center gap-1 font-medium">
-                <Check className="h-3.5 w-3.5" /> Relationship queued for review
+                <Check className="h-3.5 w-3.5" /> Sent for review
               </div>
               <div className="mt-1">
                 <span className="font-medium">{confirmation.sourceName}</span>{' '}
@@ -407,7 +407,7 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
                     {confirmation.timeEnd !== null ? `–${confirmation.timeEnd}` : ''})
                   </span>
                 )}
-                <span className="text-green-600"> · {confirmation.confidence}% confidence</span>
+                <span className="text-green-600"> · {confirmation.confidence}% sure</span>
               </div>
             </div>
           )}

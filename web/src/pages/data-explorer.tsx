@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { DataTable } from "@/components/data-explorer/DataTable";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import {
   ChevronRight,
@@ -21,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -54,57 +55,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 function getIcon(option: VisualizationOption): LucideIcon {
   return ICON_MAP[option.iconName] ?? BarChart3;
-}
-
-function cellText(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  if (Array.isArray(value) && value.every((v) => typeof v !== "object")) return value.join(", ");
-  if (Array.isArray(value)) return value.map(cellText).join("; ");
-  if (typeof value !== "object") return String(value);
-  return Object.entries(value)
-    .filter(([, v]) => v !== null && v !== "")
-    .map(([key, v]) => `${key}: ${cellText(v)}`)
-    .join(", ");
-}
-
-function TableRenderer({ data }: { data: Row[] }) {
-  if (!data.length) return <p className="text-muted-foreground p-4">No records found.</p>;
-  // A map feature keeps its fields one level down.
-  const rows = data.map((row) => (row.type === "Feature" ? { id: row.id, ...row.properties } : row));
-  const fields = Object.keys(rows[0]);
-  const columns = fields.slice(0, 8);
-  return (
-    <div className="overflow-auto max-h-[600px]">
-      <table className="w-full text-sm border-collapse">
-        <thead className="sticky top-0 bg-muted z-10">
-          <tr>
-            {columns.map((col) => (
-              <th key={col} className="px-3 py-2 text-left font-medium text-foreground border-b">
-                {col}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.slice(0, 200).map((row, i) => (
-            <tr key={i} data-mark className="hover:bg-accent border-b border-border">
-              {columns.map((col) => (
-                <td key={col} className="px-3 py-1.5 text-muted-foreground max-w-[200px] truncate" title={cellText(row[col])}>
-                  {cellText(row[col])}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {(rows.length > 200 || fields.length > columns.length) && (
-        <p className="text-xs text-muted-foreground p-2">
-          Showing the first {Math.min(200, rows.length)} of {rows.length.toLocaleString()} records and{" "}
-          {columns.length} of {fields.length} fields
-        </p>
-      )}
-    </div>
-  );
 }
 
 function Loading({ what }: { what: string }) {
@@ -274,7 +224,7 @@ export default function DataExplorer() {
         {/* Main content area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {selectedDataset ? (
-            <>
+            <Tabs className="flex min-h-0 flex-1 flex-col" value={activeViz ?? "table"} onValueChange={(v) => setSelectedViz(v as VisualizationType)}>
               {/* Visualization picker toolbar */}
               <div className="flex-shrink-0 border-b border-border bg-card px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div className="flex-1 min-w-0">
@@ -289,10 +239,6 @@ export default function DataExplorer() {
 
                 <div className="flex items-center gap-1">
                   <span className="text-xs text-muted-foreground mr-1">View as:</span>
-                  <Tabs
-                    value={activeViz ?? "table"}
-                    onValueChange={(v) => setSelectedViz(v as VisualizationType)}
-                  >
                     <TabsList className="h-8">
                       {compatibleVizOptions.map((opt) => {
                         const Icon = getIcon(opt);
@@ -310,12 +256,11 @@ export default function DataExplorer() {
                         );
                       })}
                     </TabsList>
-                  </Tabs>
                 </div>
               </div>
 
               {/* Visualization content */}
-              <div className="flex-1 overflow-auto p-4">
+              <TabsContent value={activeViz ?? "table"} className="mt-0 flex-1 overflow-auto p-4">
                 {(isLoading || (namesFrom && namesPending)) && <Loading what={selectedDataset.name} />}
                 {error && (
                   <LoadFailed what="This table" retry={refetch} className="h-64" />
@@ -325,7 +270,7 @@ export default function DataExplorer() {
                     {dataRows.length === 0 ? (
                       <p className="p-8 text-center text-sm text-muted-foreground">Nothing is recorded here yet.</p>
                     ) : activeViz === "table" ? (
-                      <TableRenderer data={records} />
+                      <DataTable key={selectedDataset.id} dataset={selectedDataset.id} rows={records} className="max-h-[calc(100dvh-12rem)] min-h-64" />
                     ) : (
                       <Suspense fallback={<Loading what="chart" />}>
                         <DatasetChart
@@ -339,8 +284,8 @@ export default function DataExplorer() {
                     )}
                   </Card>
                 )}
-              </div>
-            </>
+              </TabsContent>
+            </Tabs>
           ) : (
             <EmptyState onSelectDataset={handleSelectDataset} />
           )}

@@ -22,10 +22,10 @@ const [FIRST, LAST] = [-5000, 2000];
 const at = (year: number) => ((Math.max(FIRST, Math.min(LAST, year)) - FIRST) / (LAST - FIRST)) * 100;
 
 /** The land a culture lay on, seen from far enough off to know it. */
-function Lands({ areas, className }: { areas: Territory[]; className?: string }) {
+function Lands({ areas, className }: { areas: Territory[] | null; className?: string }) {
   const land = useId();
-  const drawn = areas.flatMap(({ geometry }) => (geometry ? [smoothFeature({ type: "Feature", properties: {}, geometry }).geometry] : []));
-  if (drawn.length === 0) return <div className={cn("flex items-center justify-center bg-muted text-sm text-muted-foreground", className)}>Not mapped yet</div>;
+  const drawn = (areas ?? []).flatMap(({ geometry }) => (geometry ? [smoothFeature({ type: "Feature", properties: {}, geometry }).geometry] : []));
+  if (drawn.length === 0) return <div className={cn("flex items-center justify-center bg-muted text-sm text-muted-foreground", className)}>{areas ? "Not mapped yet" : "Its map could not be loaded"}</div>;
   const [[left, top], [right, bottom]] = outline.bounds({ type: "GeometryCollection", geometries: drawn });
   const width = Math.max(130, (right - left) * 1.8, (bottom - top) * 3.4);
   const [x, y] = [(left + right) / 2, (top + bottom) / 2];
@@ -48,7 +48,7 @@ const Years = ({ profile: { timePeriodStart: start, timePeriodEnd: end } }: { pr
   </>
 );
 
-function CultureCard({ profile, areas, onClick }: { profile: CultureProfile; areas: Territory[]; onClick: () => void }) {
+function CultureCard({ profile, areas, onClick }: { profile: CultureProfile; areas: Territory[] | null; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} data-testid={`culture-card-${profile.id}`}
       className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left transition-shadow hover:shadow-lg">
@@ -72,7 +72,7 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
   const recents = recentlyViewedIds ?? stored;
 
   const { data, isError, refetch } = useQuery<{ profiles: CultureProfile[] }>({ queryKey: ["/api/culture-profiles"] });
-  const { data: territories, isPending: mapping } = useQuery<{ features: Territory[] }>({ queryKey: ["/api/map/civilizations"], staleTime: Infinity });
+  const { data: territories, isPending: mapping, isError: unmapped } = useQuery<{ features: Territory[] }>({ queryKey: ["/api/map/civilizations"], staleTime: Infinity });
   const profiles = useMemo(() => data?.profiles ?? [], [data]);
   const lands = useMemo(() => Map.groupBy(territories?.features ?? [], ({ properties }) => properties.civilizationId), [territories]);
   // One with a map, as the picture is most of what the day's card is
@@ -88,7 +88,7 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
   if (isError) {
     return <div className="page space-y-4" role="alert"><p>The cultures could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
   }
-  const areasOf = ({ civilizationId }: CultureProfile) => lands.get(civilizationId ?? "") ?? [];
+  const areasOf = ({ civilizationId }: CultureProfile) => (unmapped ? null : lands.get(civilizationId ?? "") ?? []);
   const cards = (some: CultureProfile[]) => (
     <Grid>{some.map((profile) => <CultureCard key={profile.id} profile={profile} areas={areasOf(profile)} onClick={() => onSelectCulture(profile.id)} />)}</Grid>
   );

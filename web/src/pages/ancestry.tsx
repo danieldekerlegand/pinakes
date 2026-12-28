@@ -1,3 +1,4 @@
+import { NamesMissing } from '@/components/shared/NamesMissing';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Upload } from 'lucide-react';
@@ -97,8 +98,9 @@ export default function AncestryPage() {
   const nothing = data && data.spoke.length + data.livedAmong.length + data.ate.length === 0;
 
   return (
-    <main className="page" data-testid="ancestry-page">
+    <div className="page" data-testid="ancestry-page">
       <h1 className="text-3xl sm:text-4xl">One line of fathers</h1>
+      <NamesMissing what="Where the languages are spoken" />
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         The Y chromosome passes from father to son almost unchanged, so men who share a mark on it share an ancestor. Follow a line to the peoples and languages the atlas ties it to.
       </p>
@@ -188,6 +190,6 @@ export default function AncestryPage() {
           </details>
         </section>
       )}
-    </main>
+    </div>
   );
 }

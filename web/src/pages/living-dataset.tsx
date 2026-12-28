@@ -1,4 +1,5 @@
 /** How old, how free and how citable the atlas's data is; and, for those who keep it, fetching and releasing. */
+import { SET_NAMES } from "@/lib/data-explorer/set-names";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -21,7 +22,7 @@ type Status = {
   ingestion: { intervalDays: number; entries: { domain: string; label: string; lastIngested: string | null }[]; dueCount: number };
 };
 
-const LICENCES: Record<string, string> = { few: "Other licences", unknown: "Not recorded", "CC0-1.0": "CC0: free for any use" };
+const LICENCES: Record<string, string> = { few: "Other licenses", unknown: "Not recorded", "CC0-1.0": "CC0: free for any use" };
 const day = (date: string) => new Date(date).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
 export default function LivingDatasetPage() {
@@ -47,7 +48,7 @@ export default function LivingDatasetPage() {
   return (
     <div className="page" data-testid="living-dataset-page">
       <h1 className="text-4xl">The data behind the atlas</h1>
-      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">How much there is, under what licence, and how long ago its sources were read.</p>
+      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">How much there is, under what license, and how long ago its sources were read.</p>
       {isError ? (
         <div className="mt-10 space-y-4" role="alert"><p>The state of the data could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
       ) : !data ? (
@@ -58,14 +59,14 @@ export default function LivingDatasetPage() {
 
           <section className="mt-12" data-testid="freshness-card">
             <h2 className="text-2xl">When the sources were read</h2>
-            <p className="mt-1 max-w-[65ch] text-muted-foreground">Each set is as old as the newest source read for it. Some records do not say when that was.</p>
+            <p className="mt-1 max-w-[65ch] text-muted-foreground">Each set is as old as the newest source read for it. Some records do not say when that was. This counts every file kept, working lists too, so it comes to more than <Link href="/?panel=data-overview" className="text-primary underline">what the atlas holds</Link>.</p>
             <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Sets of data">
               <table className="w-full text-left">
                 <thead className="border-b text-sm text-muted-foreground"><tr><th className="py-2 pr-4 font-normal">Set</th><th className="py-2 pr-4 text-right font-normal">Records</th><th className="hidden py-2 pr-4 text-right font-normal sm:table-cell">With a date</th><th className="py-2 font-normal sm:pl-10">Newest source read</th></tr></thead>
                 <tbody>
                   {[...data.freshness.datasets].sort((a, b) => b.recordCount - a.recordCount).map(({ file, name, recordCount, datedRecords, lastModified }) => (
                     <tr key={file} className="border-b">
-                      <td className="py-2 pr-4">{name[0] + name.slice(1).toLowerCase()}</td>
+                      <td className="py-2 pr-4">{SET_NAMES[file] ?? name[0] + name.slice(1).toLowerCase()}</td>
                       <td className="py-2 pr-4 text-right tabular-nums">{recordCount.toLocaleString()}</td>
                       <td className="hidden py-2 pr-4 text-right tabular-nums text-muted-foreground sm:table-cell">{datedRecords.toLocaleString()}</td>
                       <td className="py-2 text-muted-foreground sm:pl-10">{lastModified ? day(lastModified) : "Not recorded"}</td>
@@ -91,7 +92,7 @@ export default function LivingDatasetPage() {
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>Release a version of the data?</AlertDialogTitle>
-                    <AlertDialogDescription>If a Zenodo key is set up, it is published there with a DOI, which cannot be taken back. {(data.freshness.licences.unknown ?? 0).toLocaleString()} records have no licence on record.</AlertDialogDescription>
+                    <AlertDialogDescription>If a Zenodo key is set up, it is published there with a DOI, which cannot be taken back. {(data.freshness.licences.unknown ?? 0).toLocaleString()} records have no license on record.</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter><AlertDialogCancel>Not now</AlertDialogCancel><AlertDialogAction onClick={() => releasing.mutate()}>Release it</AlertDialogAction></AlertDialogFooter>
                 </AlertDialogContent>

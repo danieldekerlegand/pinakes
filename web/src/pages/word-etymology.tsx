@@ -1,8 +1,10 @@
+import { NamesMissing } from "@/components/shared/NamesMissing";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Search } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { Input } from "@/components/ui/input";
 import { WordJourney } from "@/components/WordJourney";
 import { Etymologies, sourceColor, type Family, type Relation, type Word } from "@/lib/etymology";
@@ -29,7 +31,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
   });
   const [typed, setTyped] = useState(asked.word);
   const { data, error, refetch } = useQuery<{ relations: Relation[] }>({ queryKey: ["/api/etymology-relations"], staleTime: Infinity });
-  const { data: meanings } = useQuery<Meaning[]>({ queryKey: [`/api/translations?${new URLSearchParams({ word: asked.word })}`], staleTime: Infinity });
+  const { data: meanings, error: noMeanings, refetch: askMeanings } = useQuery<Meaning[]>({ queryKey: [`/api/translations?${new URLSearchParams({ word: asked.word })}`], staleTime: Infinity });
   const { data: languages } = useQuery<Language[]>({ queryKey: ["/api/languages"], staleTime: Infinity });
   const words = useMemo(() => data && new Etymologies(data.relations), [data]);
   const names = useMemo(() => new Map(languages?.map(({ id, name }) => [id, name])), [languages]);
@@ -54,6 +56,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
       <div className="page">
         <h1 className="text-3xl sm:text-4xl">Where words come from</h1>
+        <NamesMissing what="Some names of languages, and the map," />
         <form onSubmit={submit} className="mt-6 flex max-w-lg gap-2">
           <Input placeholder="Enter a word to trace..." aria-label="Word" value={typed} onChange={(event) => setTyped(event.target.value)} />
           <Button type="submit" disabled={!typed.trim()}><Search className="mr-2 h-4 w-4" aria-hidden="true" />Trace</Button>
@@ -63,8 +66,8 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
           {EXAMPLES.map((example) => <button key={example} type="button" className="min-h-9 rounded-full border px-3 text-primary hover:bg-accent" onClick={() => trace(example)}>{example}</button>)}
         </p>
 
-        {error ? (
-          <div className="mt-10 space-y-3" role="alert"><p>The word histories could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
+        {error || noMeanings ? (
+          <LoadFailed what="The history of this word" retry={() => { if (error) void refetch(); if (noMeanings) void askMeanings(); }} className="mt-10" />
         ) : !words || !meanings ? (
           <div className="mt-10 h-64 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the word histories" />
         ) : !family && meanings.length > 0 ? null : !family ? (
@@ -111,7 +114,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
             {family.descendants.length > 0 && <Words title="What came of it">{family.descendants.map((word) => card(word))}</Words>}
             {family.cognates.length > 0 && <Words title="Its cousins" note="Words that go back to one common ancestor with it.">{family.cognates.map((word) => card(word))}</Words>}
             {family.calques.length > 0 && <Words title="Made the same way" note="Put together from parts that mean the same. One may have been modelled on the other: the records do not say which, or whether.">{family.calques.map((word) => card(word))}</Words>}
-            <p className="text-sm text-muted-foreground">The corpus records no source or licence for these links, so check one before you rely on it.</p>
+            <p className="text-sm text-muted-foreground">The corpus records no source or license for these links, so check one before you rely on it.</p>
           </article>
         )}
         {words && meanings && meanings.length > 0 && (

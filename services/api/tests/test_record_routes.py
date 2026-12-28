@@ -13,6 +13,7 @@ from pinakes.paths import repo_root
 from pinakes.routers import entity_resolver
 from pinakes.search import index
 
+REAL = repo_root() / "data" / "source" / "lexicons"
 LANGUAGES = "id\tname\tfamily_id\tlatitude\tlongitude\tlicense\tconfidence\tsources"
 
 
@@ -126,6 +127,20 @@ def test_a_lineage_reads_from_its_own_end(corpus: Path) -> None:
     assert influence["subject"]["link"]["id"] == "rome"
 
 
+def test_a_script_has_no_share_in_the_descent_of_a_language_of_its_name() -> None:
+    latin = record.records(REAL).describe("writing-system", "ws_001")
+    assert latin and latin["name"] == "Latin"
+    assert latin["lineage"] == []
+    derived = next(each for each in latin["links"] if each["label"] == "Derived from")
+    assert [item["name"] for item in derived["items"]] == ["Etruscan"]
+
+
+def test_a_period_is_read_as_years() -> None:
+    salt = record.records(REAL).describe("trade-good", "tg-001")
+    assert salt and salt["years"] == {"start": -3000, "end": 1500}
+    assert "Time period" not in {fact["label"] for fact in salt["facts"]}
+
+
 def test_a_changed_file_is_read_again(corpus: Path) -> None:
     assert record.records(corpus).describe("language", "osc") is None
     with (corpus / "languages.tsv").open("a", encoding="utf-8") as file:
@@ -153,7 +168,7 @@ def test_a_name_only_one_record_has_answers_for_its_id(
 
 
 def test_every_search_result_has_a_page() -> None:
-    lexicons = repo_root() / "data" / "source" / "lexicons"
+    lexicons = REAL
     records = record.records(lexicons)
     lost = [
         (document.entity_type, document.id)
@@ -166,7 +181,7 @@ def test_every_search_result_has_a_page() -> None:
 
 
 def test_every_record_of_the_corpus_can_be_described_in_words() -> None:
-    lexicons = repo_root() / "data" / "source" / "lexicons"
+    lexicons = REAL
     records = record.records(lexicons)
     code = re.compile(r"true|false|null|LTR|RTL|TTB|cp-.+|[a-z]+(_[a-z]+)+")
     raw = set()

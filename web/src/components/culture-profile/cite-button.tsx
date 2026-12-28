@@ -103,20 +103,20 @@ export default function CiteButton({ domain, entityId, filename, label }: CiteBu
         <DropdownMenuLabel>Cite this record</DropdownMenuLabel>
         <DropdownMenuItem onClick={handleCopyBibtex} data-testid="cite-action-copy-bibtex">
           {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
-          {copied ? "BibTeX copied!" : "Copy BibTeX"}
+          {copied ? "Copied" : "Copy for LaTeX (BibTeX)"}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => handleDownload("bibtex")} data-testid="cite-action-download-bibtex">
           <FileDown className="h-4 w-4 mr-2" />
-          Download BibTeX (.bib)
+          For LaTeX and JabRef (.bib)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleDownload("ris")} data-testid="cite-action-download-ris">
           <FileDown className="h-4 w-4 mr-2" />
-          Download RIS (.ris)
+          For EndNote and Mendeley (.ris)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleDownload("csljson")} data-testid="cite-action-download-csl">
           <FileDown className="h-4 w-4 mr-2" />
-          Download CSL-JSON (.json)
+          For Zotero (.json)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

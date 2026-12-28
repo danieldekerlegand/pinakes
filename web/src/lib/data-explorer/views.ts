@@ -322,7 +322,7 @@ const familyTree = (kind: TreeModel['kind']): Build<View<TreeModel>> => (rows) =
     unit: 'languages',
     caption: `${n(sum(roots))} languages in ${n(roots.length)} top-level groups${
       roots.length < rows.length ? `; ${n(rows.length - roots.length)} groups with no language are left out` : ''
-    }. Languages with no recorded family are not shown. Glottolog's own holding groups, such as Bookkeeping, are included.`,
+    }. Languages with no recorded family are not shown. Glottolog's own headings for what has no family, such as sign languages, are included.`,
   };
 };
 

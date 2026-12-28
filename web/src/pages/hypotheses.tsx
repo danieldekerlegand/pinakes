@@ -48,7 +48,7 @@ export default function HypothesesPage() {
   const route = picked === undefined ? routes.toSorted((a, b) => b.count - a.count)[0]?.id ?? null : picked;
 
   return (
-    <main className="page" data-testid="hypotheses-page">
+    <div className="page" data-testid="hypotheses-page">
       <h1 className="text-3xl sm:text-4xl">Open questions</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">Gaps and echoes that a computer found in the atlas’s own records. They are places to start looking, not findings.</p>
 
@@ -119,6 +119,6 @@ export default function HypothesesPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

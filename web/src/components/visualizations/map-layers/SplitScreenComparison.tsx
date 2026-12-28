@@ -111,7 +111,7 @@ export function SplitScreenComparison({
       <div className="space-y-2 mb-3">
         <div className="flex items-center gap-2">
           <div className="flex-1">
-            <label className="text-xs text-muted-foreground block mb-0.5">Left / Period A</label>
+            <label className="text-xs text-muted-foreground block mb-0.5">Left</label>
             <div className="flex items-center gap-1">
               <span className="inline-block w-2 h-2 rounded-full bg-primary flex-shrink-0" />
               <span className="text-xs font-medium">{formatYear(leftYear)}</span>
@@ -125,7 +125,7 @@ export function SplitScreenComparison({
             <ArrowLeftRight className="h-3.5 w-3.5" />
           </button>
           <div className="flex-1 text-right">
-            <label className="text-xs text-muted-foreground block mb-0.5">Right / Period B</label>
+            <label className="text-xs text-muted-foreground block mb-0.5">Right</label>
             <div className="flex items-center justify-end gap-1">
               <span className="text-xs font-medium text-orange-600">{formatYear(rightYear)}</span>
               <span className="inline-block w-2 h-2 rounded-full bg-orange-500 flex-shrink-0" />

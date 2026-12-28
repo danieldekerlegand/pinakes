@@ -536,18 +536,17 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
   });
 }
 
-test("a dot in the network opens its language, and the view stays", async ({ page }) => {
+test("a dot in the network opens its language, and the way back leads to the network", async ({ page }) => {
   await page.goto("/?view=network");
   const network = page.getByTestId("family-network");
   await network.getByRole("button", { name: /^Anatolian/ }).click();
   const dot = network.locator('[data-dot="language"]').first();
   await expect(network.locator('[data-dot="language"]')).toHaveCount(10);
   await network.getByRole("button", { name: "Closer" }).click();
-  const view = () => network.locator("svg > g").first().getAttribute("transform");
-  const before = await view();
   await dot.click({ force: true });
-  await expect(page.getByRole("heading", { name: "Basic Information" })).toBeVisible();
-  expect(await view()).toBe(before);
+  await expect(page).toHaveURL(/\/entity\/language\//);
+  await page.goBack();
+  await expect(network).toBeVisible();
 });
 
 test("no two names of branches in the network print over each other, near or far", async ({ page }) => {
@@ -580,7 +579,7 @@ test("a language with a place but no mapped area is on the map and opens", async
   const language = (await get("/api/languages")).find((l: any) => l.coordinates && !l.timeOrigin && !mapped.has(l.id));
   await page.goto(`/?view=map&layers=language-points&year=2020&feature=language-range:${language.id}`);
   await expect(page.getByRole("dialog")).toContainText(language.name, { timeout: 30_000 });
-  await expect(page.getByRole("dialog")).toContainText("No area has been published");
+  await expect(page.getByRole("dialog")).toContainText("Nobody has published an area");
   await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
 });
 

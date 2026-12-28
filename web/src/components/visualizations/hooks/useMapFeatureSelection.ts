@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import type { MapFeatureData } from '../map-layers/MapFeatureInfoPanel';
+import type { MapFeatureData } from '../map-layers/MapFeaturePeek';
 import type {
   LanguageRangeFeature,
   ArchaeologicalSiteFeature,

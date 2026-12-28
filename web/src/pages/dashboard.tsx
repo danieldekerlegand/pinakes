@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   Search,
@@ -20,6 +20,8 @@ import { useDarkMode } from "@/hooks/use-dark-mode";
 import { useI18n } from "@/contexts/I18nContext";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { LanguageFamilyVisualization } from "@/components/LanguageFamilyVisualization";
+import { SiteNav } from "@/components/SiteHeader";
+import { PartBoundary } from "@/components/shared/PartBoundary";
 import { AppSidebar } from "@/components/AppSidebar";
 import {
   loadRecentlyViewed,
@@ -36,7 +38,6 @@ import type { ScrapingJob } from "@contracts/types";
 import type { ViewMode } from "@/lib/visualization/types";
 
 // Each tool comes when it is opened
-const LanguageDetailPanel = lazy(() => import("@/components/language-detail-panel"));
 const WordComparisonPanel = lazy(() => import("@/components/word-comparison"));
 const LinguisticDistanceAnalyzer = lazy(() => import("@/components/linguistic-distance-analyzer"));
 const PhonologyPanel = lazy(() => import("@/components/phonology-panel"));
@@ -47,7 +48,6 @@ const WhatGoesTogether = lazy(() => import("@/components/what-goes-together"));
 const DataOverview = lazy(() => import("@/pages/data-overview"));
 const MesopotamiaPage = lazy(() => import("@/pages/mesopotamia"));
 const CultureDiscoveryFeed = lazy(() => import("@/components/culture-discovery-feed"));
-const CultureProfilePanel = lazy(() => import("@/components/culture-profile-panel"));
 const UnifiedExplorer = lazy(() => import("@/components/explorer/UnifiedExplorer"));
 const TextAnalyzer = lazy(() => import("@/pages/text-analyzer"));
 const WordEtymology = lazy(() => import("@/pages/word-etymology"));
@@ -59,9 +59,10 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [initialUrlState] = useState(() => parseShareableState());
 
-  const [selectedLanguageId, setSelectedLanguageId] = useState<string | null>(
-    initialUrlState.langDetail ?? null
-  );
+  // Links made before a language had a page of its own
+  useEffect(() => {
+    if (initialUrlState.langDetail) navigate(recordPath("language", initialUrlState.langDetail), { replace: true });
+  }, [initialUrlState, navigate]);
 
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   // On a phone the menu lies over the page, so it starts closed and closes again on a choice
@@ -76,23 +77,13 @@ export default function Dashboard() {
   );
   const [etymologyWord, setEtymologyWord] = useState<string>("");
   const [etymologyLanguage, setEtymologyLanguage] = useState<string>("");
-  const [selectedCultureId, setSelectedCultureId] = useState<string | null>(null);
-  const [recentlyViewedCultures, setRecentlyViewedCultures] = useState<string[]>([]);
   const [exploreInitialAdapterId, setExploreInitialAdapterId] = useState<string | undefined>(undefined);
   const [topLevelAdapterId, setTopLevelAdapterId] = useState<string>("language-families");
 
-  useEffect(() => {
-    setRecentlyViewedCultures(loadRecentlyViewed());
-  }, []);
-
   const handleSelectCulture = useCallback((cultureId: string) => {
-    setSelectedCultureId(cultureId);
-    setRecentlyViewedCultures((prev) => {
-      const next = recordRecentlyViewed(cultureId, prev);
-      saveRecentlyViewed(next);
-      return next;
-    });
-  }, []);
+    saveRecentlyViewed(recordRecentlyViewed(cultureId, loadRecentlyViewed()));
+    navigate(recordPath("culture-profile", cultureId));
+  }, [navigate]);
 
   const { state: vizState, updateFilters, setView } = useVisualization();
   const { darkMode, toggleDarkMode } = useDarkMode();
@@ -102,6 +93,12 @@ export default function Dashboard() {
     setActiveSection(null);
     setView(view);
   }, [setView]);
+
+  const openPlace = (asked: URLSearchParams) => {
+    const panel = asked.get("panel");
+    if (panel) setActiveSection(panel);
+    else handleViewChange((asked.get("view") ?? "map") as ViewMode);
+  };
 
   // Adapters compatible with the current top-level visualization, used to
   // populate the dataset selector and to auto-fallback when the user picks a
@@ -137,9 +134,8 @@ export default function Dashboard() {
     filterRegion: vizState.filters.region,
     year: vizState.temporal.currentYear,
     panel: activeSection ?? undefined,
-    langDetail: selectedLanguageId ?? undefined,
     lat, lng, zoom,
-  }), [lat, lng, zoom, vizState.currentView, vizState.selectedLanguageIds, vizState.selectedFamilyIds, vizState.filters.searchQuery, vizState.filters.status, vizState.filters.region, vizState.temporal.currentYear, activeSection, selectedLanguageId]);
+  }), [lat, lng, zoom, vizState.currentView, vizState.selectedLanguageIds, vizState.selectedFamilyIds, vizState.filters.searchQuery, vizState.filters.status, vizState.filters.region, vizState.temporal.currentYear, activeSection]);
 
   useShareableState(shareableState);
 
@@ -155,8 +151,6 @@ export default function Dashboard() {
       }
 
       if (e.key === "Escape") {
-        if (selectedCultureId) { setSelectedCultureId(null); return; }
-        if (selectedLanguageId) { setSelectedLanguageId(null); return; }
         if (activeSection) { setActiveSection(null); return; }
       }
 
@@ -167,12 +161,10 @@ export default function Dashboard() {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [selectedLanguageId, selectedCultureId, activeSection]);
+  }, [activeSection]);
 
   const handleSearchNavigate = (entityType: string, id: string, name: string) => {
-    if (entityType === "language") {
-      setSelectedLanguageId(id);
-    } else if (entityType === "word") {
+    if (entityType === "word") {
       navigate(`/word-etymology?word=${encodeURIComponent(name)}`);
     } else {
       navigate(recordPath(entityType, id));
@@ -209,9 +201,10 @@ export default function Dashboard() {
                 <PanelLeftClose className="h-4 w-4" />
               )}
             </button>
-            <p className="font-serif text-lg font-semibold" data-testid="text-app-title">
+            <Link href="/" className="font-serif text-lg font-semibold" data-testid="text-app-title" onClick={(event) => { event.preventDefault(); openPlace(new URLSearchParams()); }}>
               {t("app.title")}
-            </p>
+            </Link>
+            <SiteNav className="hidden lg:flex" open={openPlace} />
           </div>
 
           <div className="flex items-center gap-2">
@@ -408,6 +401,7 @@ export default function Dashboard() {
 
           {/* Content area — render active section, panel, or visualization */}
           <div className="flex-1 min-h-0">
+            <PartBoundary key={activeSection ?? vizState.currentView}>
             <Suspense fallback={<div role="status" aria-label="Loading" />}>
             {activeSection === 'text-analyzer' ? (
               <TextAnalyzer embedded onNavigateToEtymology={handleNavigateToEtymology} />
@@ -434,15 +428,9 @@ export default function Dashboard() {
             ) : activeSection === 'data-overview' ? (
               <DataOverview />
             ) : activeSection === 'discover' ? (
-              <CultureDiscoveryFeed
-                onSelectCulture={handleSelectCulture}
-                recentlyViewedIds={recentlyViewedCultures}
-              />
+              <CultureDiscoveryFeed onSelectCulture={handleSelectCulture} />
             ) : !ofDataset || topLevelAdapterId === 'language-families' ? (
-              <LanguageFamilyVisualization
-                selectedLanguageId={selectedLanguageId}
-                onLanguageSelect={setSelectedLanguageId}
-              />
+              <LanguageFamilyVisualization onLanguageSelect={(id) => navigate(recordPath("language", id))} />
             ) : (
               <UnifiedExplorer
                 key={`${topLevelAdapterId}-${vizState.currentView}`}
@@ -452,30 +440,10 @@ export default function Dashboard() {
               />
             )}
             </Suspense>
+            </PartBoundary>
           </div>
         </main>
       </div>
-
-      <Suspense fallback={null}>
-      {/* Language Detail Panel */}
-      {selectedLanguageId && (
-        <LanguageDetailPanel
-          languageId={selectedLanguageId}
-          onClose={() => setSelectedLanguageId(null)}
-        />
-      )}
-
-      {/* Culture Profile Panel */}
-      {selectedCultureId && (
-        <CultureProfilePanel
-          cultureId={selectedCultureId}
-          onClose={() => setSelectedCultureId(null)}
-        />
-      )}
-
-      </Suspense>
-
-      {/* Panels are now rendered inline in the main content area above */}
 
       {/* Global Search Dialog */}
       <GlobalSearchDialog

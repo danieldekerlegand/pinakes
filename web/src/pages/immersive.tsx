@@ -334,7 +334,7 @@ export default function ImmersivePage() {
     routesQ.isLoading || civsQ.isLoading || materialQ.isLoading || mediaManifestQ.isLoading;
 
   return (
-    <main className="page" data-testid="immersive-page" data-draws-3d={support ? support.canRender3d : undefined}>
+    <div className="page" data-testid="immersive-page" data-draws-3d={support ? support.canRender3d : undefined}>
       <h1 className="text-3xl sm:text-4xl">The world in the round</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         Follow the great migrations around the globe, or see where things people made come from.
@@ -437,7 +437,7 @@ export default function ImmersivePage() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -27,7 +27,7 @@ test("each side of a swipe shows its own year", async ({ page }) => {
 
   // The published ranges are a canvas, which must land on the side that asked for it.
   await page.getByLabel("Right year").fill("2020");
-  await page.locator("label", { hasText: /^Language Ranges$/ }).last().click();
+  await page.locator("label", { hasText: /^Language Areas$/ }).last().click();
   await expect(page.locator(".leaflet-comparison-ranges-pane canvas")).toBeAttached();
   await expect(page.locator(".leaflet-overlay-pane canvas")).toHaveCount(0);
   await page.getByLabel("Right year").fill("1000");
@@ -62,9 +62,9 @@ test("blinking shows one year and then the other", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
   await page.getByRole("button", { name: "Compare two years" }).click();
   await page.getByRole("button", { name: "Blink" }).click();
-  await expect(page.getByText("Period A: 500 BCE")).toBeVisible();
+  await expect(page.getByText("First: 500 BCE")).toBeVisible();
   const before = await shapes(page, "overlay").count();
-  await expect(page.getByText("Period B: 1000 CE")).toBeVisible();
+  await expect(page.getByText("Second: 1000 CE")).toBeVisible();
   await expect.poll(() => shapes(page, "overlay").count()).not.toBe(before);
 });
 
@@ -74,7 +74,7 @@ test("comparing keeps the map's layer and explains an empty side", async ({ page
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 30_000 });
   await page.getByRole("button", { name: "Compare two years" }).click();
   await expect(page.locator(".leaflet-comparison-ranges-pane canvas")).toBeAttached();
-  await expect(page.getByText(/^No language ranges recorded for \d+ BCE\.$/)).toHaveCount(1);
+  await expect(page.getByText(/^No language areas recorded for \d+ BCE\.$/)).toHaveCount(1);
 });
 
 test("a layer that fails on the right side alone says so", async ({ page }) => {
@@ -82,8 +82,8 @@ test("a layer that fails on the right side alone says so", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
   await expect(shapes(page, "overlay").first()).toBeAttached({ timeout: 30_000 });
   await page.getByRole("button", { name: "Compare two years" }).click();
-  await page.locator("label", { hasText: /^Language Ranges$/ }).last().click();
-  await expect(page.getByRole("alert").filter({ hasText: "Could not load Language Ranges" })).toBeVisible({ timeout: 20_000 });
+  await page.locator("label", { hasText: /^Language Areas$/ }).last().click();
+  await expect(page.getByRole("alert").filter({ hasText: "Could not load Language Areas" })).toBeVisible({ timeout: 20_000 });
 });
 
 test("'What was here?' asks about the year of the side it is asked on", async ({ page }) => {

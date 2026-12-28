@@ -195,7 +195,9 @@ test.describe("quiz & learning mode", () => {
     // rejects with a 400 by design, so choosing either dead-ended the user on
     // "No questions could be generated for this category".
     await page.goto("/quiz");
-    const offered = await page.getByRole("group", { name: "About" }).locator("label").allTextContents();
+    const labels = page.getByRole("group", { name: "About" }).locator("label");
+    await expect(labels.first()).toBeVisible();
+    const offered = await labels.allTextContents();
     expect(offered.length).toBeGreaterThan(1);
 
     for (const label of offered) {

@@ -25,9 +25,13 @@ test("a language's page gives its ancestry, each step with its source", async ({
   await expect(page.getByTestId("entity-stable-id")).toHaveText("cs:language:lat");
   const step = page.getByRole("listitem").filter({ hasText: "Proto-Italic became Latin" });
   await expect(step).toContainText("Baldi 2002");
-  await expect(step).toContainText("Licence unknown");
-  await page.getByRole("link", { name: "Words and grammar" }).click();
-  await expect(page).toHaveURL(/langDetail=lat/);
+  await expect(step).toContainText("License unknown");
+});
+
+test("a link to a language in the atlas, as they once were, leads to its page", async ({ page }) => {
+  await page.goto("/?langDetail=lat");
+  await expect(page).toHaveURL(/\/entity\/language\/lat$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Latin" })).toBeVisible();
 });
 
 test("the atlas opens on the record's own layer and time", async ({ page }) => {
@@ -59,7 +63,7 @@ test("a record that is not there leads to the search", async ({ page }) => {
 test("a record with little in it says what is missing", async ({ page }) => {
   await page.goto("/entity/language-family/indo_european");
   await expect(page.getByTestId("record-sources")).toContainText("Not given yet");
-  await expect(page.getByTestId("record-sources")).toContainText("Licence unknown");
+  await expect(page.getByTestId("record-sources")).toContainText("License unknown");
   await page.goto("/entity/language/no-such-language");
   await expect(page.getByRole("heading", { name: "There is no such record" })).toBeVisible();
 });

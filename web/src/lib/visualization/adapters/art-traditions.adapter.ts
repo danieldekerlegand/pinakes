@@ -84,25 +84,14 @@ function project(rows: ArtTradition[], opts: ProjectionOptions): DimensionProjec
 
 export const artTraditionsAdapter: DatasetAdapter<ArtTradition> = {
   id: "art-traditions",
-  name: "Art Traditions",
+  name: "Art traditions",
   category: "Culture",
   endpoint: "/api/art-traditions",
   unwrap: (resp) => (resp as { traditions?: ArtTradition[] })?.traditions ?? [],
   dimensions: ["temporal", "spatial", "categorical"],
   filterableFacets: [
-    { key: "category", label: "Category" },
-    { key: "stylePeriod", label: "Style Period" },
+    { key: "category", label: "Kind" },
+    { key: "stylePeriod", label: "Period" },
   ],
   project,
-  detail: (t) => ({
-    title: t.name,
-    subtitle: `${t.category} · ${t.stylePeriod}`,
-    fields: [
-      { label: "Period", value: `${t.originDate} – ${t.endDate}` },
-      { label: "Civilizations", value: t.associatedCivilizations },
-      { label: "Key features", value: t.keyFeatures },
-      { label: "Notable examples", value: t.notableExamples },
-      { label: "Description", value: t.description },
-    ],
-  }),
 };

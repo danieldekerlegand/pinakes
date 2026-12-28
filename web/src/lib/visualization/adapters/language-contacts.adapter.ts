@@ -7,6 +7,9 @@ import type {
   TemporalItem,
 } from "./types";
 import { parseYearRange } from "./project-helpers";
+import { languageOf, valueInWords } from "@/lib/data-explorer/columns";
+
+const name = (id: string) => languageOf(id, () => undefined);
 
 interface LanguageContact {
   id: string;
@@ -63,8 +66,8 @@ function project(
     if (!languageNodes.has(id)) {
       languageNodes.set(id, {
         id,
-        label: id,
-        group: id,
+        label: name(id),
+        group: name(id),
         magnitude: 0,
         payload: { languageId: id },
       });
@@ -81,7 +84,7 @@ function project(
     relationalLinks.push({
       source: c.sourceLanguageId,
       target: c.targetLanguageId,
-      kind: c.contactType,
+      kind: valueInWords("contactType", c.contactType),
       weight: INTENSITY_WEIGHTS[c.intensity?.toLowerCase()] ?? 1,
       payload: c,
     });
@@ -98,10 +101,10 @@ function project(
     if (!range) return [];
     return [{
       id: c.id,
-      label: `${c.sourceLanguageId} → ${c.targetLanguageId}`,
+      label: `${name(c.sourceLanguageId)} → ${name(c.targetLanguageId)}`,
       startYear: range[0],
       endYear: range[1],
-      group: c.contactType ?? "Other",
+      group: valueInWords("contactType", c.contactType ?? "Other"),
       payload: c,
     }];
   });
@@ -113,7 +116,7 @@ function project(
 
   const categorical = filtered.map((c) => ({
     id: c.id,
-    label: `${c.sourceLanguageId} → ${c.targetLanguageId}`,
+    label: `${name(c.sourceLanguageId)} → ${name(c.targetLanguageId)}`,
     facets: {
       contactType: c.contactType,
       region: c.region,
@@ -131,27 +134,15 @@ function project(
 
 export const languageContactsAdapter: DatasetAdapter<LanguageContact> = {
   id: "language-contacts",
-  name: "Language Contacts",
-  category: "Linguistics",
+  name: "Contacts between languages",
+  category: "Languages",
   endpoint: "/api/language-contacts",
   unwrap: (resp) => (resp as { contacts?: LanguageContact[] })?.contacts ?? [],
   dimensions: ["temporal", "relational", "categorical"],
   filterableFacets: [
-    { key: "contactType", label: "Contact Type" },
-    { key: "intensity", label: "Intensity" },
+    { key: "contactType", label: "Kind of contact" },
+    { key: "intensity", label: "How strong" },
     { key: "region", label: "Region" },
   ],
   project,
-  detail: (c) => ({
-    title: `${c.sourceLanguageId} → ${c.targetLanguageId}`,
-    subtitle: `${c.contactType} · ${c.region}`,
-    fields: [
-      { label: "Time period", value: c.timePeriod },
-      { label: "Intensity", value: c.intensity },
-      { label: "Phonological transfers", value: c.featuresTransferred?.phonological ?? [] },
-      { label: "Lexical transfers", value: c.featuresTransferred?.lexical ?? [] },
-      { label: "Grammatical transfers", value: c.featuresTransferred?.grammatical ?? [] },
-      { label: "Examples", value: c.exampleFeatures },
-    ],
-  }),
 };

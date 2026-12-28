@@ -24,4 +24,18 @@ createRoot(document.getElementById("root")!).render(<App />);
 // PWA: register the service worker in production only (US-011). Dev relies on
 // Vite HMR, which a service worker would interfere with. Runs after render so it
 // never blocks first paint.
-registerServiceWorker({ isProduction: import.meta.env.PROD });
+registerServiceWorker({ isProduction: import.meta.env.PROD }).then(async (registration) => {
+  if (!registration) return;
+  await navigator.serviceWorker.ready;
+  // The files of a first visit came before there was anything to keep them
+  const files = performance.getEntriesByType("resource").map(({ name }) => name).filter((name) => name.startsWith(`${location.origin}/assets/`));
+  const name = (await caches.keys()).find((each) => each.startsWith("pinakes-shell-"));
+  if (!name) return;
+  const shell = await caches.open(name);
+  // A new build names its files anew, and those of the last are of no more use
+  if (localStorage.getItem("pinakes-build") !== import.meta.url) {
+    for (const request of await shell.keys()) if (new URL(request.url).pathname.startsWith("/assets/")) await shell.delete(request);
+  }
+  await shell.addAll(files);
+  localStorage.setItem("pinakes-build", import.meta.url);
+}).catch(() => {});

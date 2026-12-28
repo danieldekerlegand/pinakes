@@ -116,7 +116,7 @@ function project(rows: Battle[], opts: ProjectionOptions): DimensionProjections 
 export const battlesAdapter: DatasetAdapter<Battle> = {
   id: "battles",
   name: "Battles",
-  category: "Military",
+  category: "History",
   endpoint: "/api/battles",
   unwrap: (resp) => (resp as { battles?: Battle[] })?.battles ?? [],
   dimensions: ["temporal", "spatial", "relational", "categorical"],
@@ -125,16 +125,4 @@ export const battlesAdapter: DatasetAdapter<Battle> = {
     { key: "outcome", label: "Outcome" },
   ],
   project,
-  detail: (b) => ({
-    title: b.name,
-    subtitle: b.warName,
-    fields: [
-      { label: "Date", value: typeof b.date === "string" ? b.date : String(b.date) },
-      { label: "Outcome", value: b.outcome },
-      { label: "Casualties", value: b.casualtiesEstimate },
-      { label: "Belligerents", value: b.belligerents.map((bel) => bel.name) },
-      { label: "Significance", value: b.significance },
-      { label: "Language changes", value: b.associatedLanguageChanges },
-    ],
-  }),
 };

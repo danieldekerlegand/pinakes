@@ -65,7 +65,7 @@ export function SourcePanel({ provenance, elsewhere = false }: { provenance: Pro
         </div>
       )}
       <div>
-        <dt className="text-muted-foreground">Licence</dt>
+        <dt className="text-muted-foreground">License</dt>
         <dd className="mt-1 space-y-1">
           <LicenceTier provenance={provenance} />
           <p className="text-muted-foreground">{(LICENCE_TIERS[licenseTier] ?? LICENCE_TIERS.unknown).means}.</p>

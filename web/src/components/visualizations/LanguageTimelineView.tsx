@@ -1,3 +1,4 @@
+import { familyLabel } from '@/lib/visualization/family-outline';
 import { useMemo } from 'react';
 import { LaneTimeline, groupSpans, type Span, type SpanGroup } from '@/components/visualizations/LaneTimeline';
 import { languageName } from '@/lib/language-name';
@@ -27,8 +28,8 @@ function split({ name, spans }: SpanGroup, depth: number): SpanGroup[] {
 export function LanguageTimelineView({ timelineData, onEventClick }: LanguageTimelineViewProps) {
   const groups = useMemo(
     () => groupSpans(timelineData.map(({ id, name, groupName, path, startYear, endYear, familyName, region, spoken }) => ({
-      id, name: languageName(name), group: groupName, path, start: startYear, end: endYear, lasts: spoken,
-      lines: [familyName === groupName ? undefined : familyName, region?.split(';').join(', ')],
+      id, name: languageName(name), group: familyLabel(groupName), path, start: startYear, end: endYear, lasts: spoken,
+      lines: [familyName === groupName ? undefined : familyName && familyLabel(familyName), region?.split(';').join(', ')],
     }))).flatMap(byBranch),
     [timelineData],
   );

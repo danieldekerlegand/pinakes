@@ -140,27 +140,29 @@ Craft:
 
 # Words and first looks, 28 December (ui-plain-copy 4, ui-first-look 6)
 
-- [ ] tables of /explore and Datasets: worded headings, names for ids, years with BCE and CE, no id or coordinate columns
-- [ ] culture panel: no invented 3D shapes shown as evidence; no filled-in sentences; no empty tabs
-- [ ] writing-system record: the script's descent, not the language's
-- [ ] language panel: Latin "living", "Unknown", "Suggested visualizations"
-- [ ] "Bookkeeping" as a family on the map, timeline and Datasets
-- [ ] Lineage's "Relationship builder"
-- [ ] map menus: Urheimat, haplogroups, density heatmap, base map makers' names
-- [ ] data releases: file names as labels; totals that differ from "What the atlas holds"
-- [ ] record pages: how a code was joined, "Time period -6000", ids under citing
-- [ ] grammar terms; American spelling
-- [ ] shared graph hidden when it is not running; quiz and contribute say why they ask; AI drafts and Scraper out of the public menu (op-ui-scope)
+- [x] tables of /explore and Datasets: worded headings, names for ids, years with BCE and CE, no id or coordinate columns
+- [x] culture panel: no invented 3D shapes shown as evidence; no filled-in sentences; no empty tabs
+- [x] writing-system record: the script's descent, not the language's
+- [x] language panel: "Unknown", "Suggested visualizations" (the panel is gone)
+- [ ] Latin is "living" (needs Wikibase)
+- [x] "Bookkeeping" as a family on the map, timeline and Datasets
+- [x] Lineage's "Relationship builder"
+- [x] map menus: Urheimat, haplogroups, density heatmap, base map makers' names
+- [x] data releases: file names as labels; totals that differ from "What the atlas holds"
+- [x] record pages: how a code was joined, "Time period -6000", ids under citing
+- [x] grammar terms; American spelling
+- [x] shared graph hidden when it is not running
+- [ ] AI drafts and Scraper out of the public menu (op-ui-scope)
 
 # Working behavior, 28 December (baselines 7, one shell 6, responsive 5, states 5)
 
-- [ ] a page whose script cannot be fetched says so and can be tried again; the header stays
-- [ ] Words compared: "Try again" repeats the request that failed
-- [ ] Word origins: says when translations fail
-- [ ] language and culture panels say when they fail
-- [ ] discover: a failed map request is not "Not mapped yet"
-- [ ] Explore's view tabs name real panels; the language panel's close button has a name
-- [ ] the atlas's header carries the site's links; its name leads home
-- [ ] one main region and one h1 on every page, the missing records too
+- [x] a page whose script cannot be fetched says so and can be tried again; the header stays
+- [x] Words compared: "Try again" repeats the request that failed
+- [x] Word origins: says when translations fail
+- [x] language and culture panels say when they fail
+- [x] discover: a failed map request is not "Not mapped yet"
+- [x] Explore's view tabs name real panels; the language panel's close button has a name
+- [x] the atlas's header carries the site's links; its name leads home
+- [x] one main region and one h1 on every page, the missing records too
 - [ ] before sheets taken again from the old commit
-- [ ] names missing when the languages fail; reports and ancestry offer to try again
+- [x] names missing when the languages fail; reports and ancestry offer to try again

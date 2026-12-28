@@ -2,7 +2,6 @@ import { idColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import { CircleMarker, type PathOptions, type Path } from 'leaflet';
-import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { ArchaeologicalCultureFeature } from '../../../lib/visualization/geospatial-types';
 import { INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
@@ -107,91 +106,6 @@ export function ArchaeologicalCultureLayer({
 
   const onEachFeature = (feature: any, layer: any) => {
     const props = feature.properties;
-
-    layer.bindPopup(() => {
-      const container = document.createElement('div');
-      container.className = 'p-2 min-w-[240px]';
-
-      container.innerHTML = `
-        <div>
-          <h3 class="font-bold text-base mb-1">${props.name}</h3>
-          <p class="text-xs text-muted-foreground mb-2">${props.region}</p>
-
-          <div class="space-y-1.5 text-sm">
-            <div class="flex justify-between">
-              <span class="text-muted-foreground">Time Period:</span>
-              <span class="font-medium text-right">${formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}</span>
-            </div>
-
-            ${props.subsistencePattern && props.subsistencePattern !== 'unknown' ? `
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">Subsistence:</span>
-                <span class="font-medium capitalize">${props.subsistencePattern}</span>
-              </div>
-            ` : ''}
-
-            ${props.potteryStyle ? `
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">Pottery:</span>
-                <span class="font-medium text-right max-w-[160px]">${props.potteryStyle}</span>
-              </div>
-            ` : ''}
-
-            ${props.burialPractices ? `
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">Burials:</span>
-                <span class="font-medium text-right max-w-[160px]">${props.burialPractices}</span>
-              </div>
-            ` : ''}
-
-            ${props.probableLanguageFamily ? `
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">Language:</span>
-                <span class="font-medium">${props.probableLanguageFamily}</span>
-              </div>
-            ` : ''}
-
-            <div class="flex justify-between">
-              <span class="text-muted-foreground">Confidence:</span>
-              <span class="font-medium">${props.confidence}%</span>
-            </div>
-
-            ${props.description ? `
-              <div class="pt-2 border-t">
-                <p class="text-xs text-foreground">${props.description}</p>
-              </div>
-            ` : ''}
-
-            ${props.probableHaplogroups && props.probableHaplogroups.length > 0 ? `
-              <div class="pt-2 border-t">
-                <span class="text-muted-foreground text-xs font-medium">Haplogroups:</span>
-                <div class="flex flex-wrap gap-1 mt-1">
-                  ${props.probableHaplogroups.map((h: string) =>
-                    `<span class="inline-block px-2 py-0.5 text-xs bg-emerald-100 text-emerald-800 rounded">${h}</span>`
-                  ).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${props._boundarySource ? `
-              <div class="pt-2 border-t">
-                <span class="text-muted-foreground text-xs">Boundary: ${props._boundarySource}</span>
-              </div>
-            ` : ''}
-
-            ${props.sources && props.sources.length > 0 ? `
-              <div class="pt-2 border-t">
-                <span class="text-muted-foreground text-xs">
-                  ${props.sources.length} source(s)
-                </span>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `;
-
-      return container;
-    });
 
     layer.on('click', () => {
       if (onFeatureClick) {

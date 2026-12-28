@@ -116,6 +116,8 @@ export interface DatasetAdapter<TRaw = unknown> {
 export const NO_GROUP = "Other";
 
 export interface VisualizationProps {
+  /** The dataset shown, by its adapter's id. */
+  dataset: string;
   projections: DimensionProjections;
   state: VisualizationState;
   searchQuery?: string;

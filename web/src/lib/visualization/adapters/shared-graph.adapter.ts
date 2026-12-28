@@ -315,8 +315,8 @@ function project(
 
 export const sharedGraphAdapter: DatasetAdapter<GraphEntityRow> = {
   id: "pinakes-graph",
-  name: "Shared Culture Graph",
-  category: "Shared Graph",
+  name: "Everything, linked",
+  category: "Everything",
   endpoint: "/api/graph/overview",
   unwrap: (resp) => {
     const data = resp as Partial<GraphOverviewResponse> | null | undefined;
@@ -330,8 +330,8 @@ export const sharedGraphAdapter: DatasetAdapter<GraphEntityRow> = {
   },
   dimensions: ["relational", "temporal", "spatial", "hierarchical", "categorical"],
   filterableFacets: [
-    { key: "entityType", label: "Entity Type" },
-    { key: "timePeriod", label: "Time Period" },
+    { key: "entityType", label: "Kind" },
+    { key: "timePeriod", label: "When" },
     { key: "region", label: "Region" },
   ],
   project,

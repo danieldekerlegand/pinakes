@@ -1,3 +1,4 @@
+import { NamesMissing } from '@/components/shared/NamesMissing';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
@@ -84,6 +85,7 @@ export default function PhonologyPanel() {
   return (
     <div className="page" data-testid="phonology">
       <h1 className="text-3xl sm:text-4xl">The sounds of two languages</h1>
+      <NamesMissing />
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         Which sounds do they share, and which would a speaker of the other have to learn? {data ? `${data.inventories.length.toLocaleString('en')} languages are on record.` : ''}
       </p>

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
+import { SET_NAMES } from '@/lib/data-explorer/set-names';
 import { Button } from '@/components/ui/button';
 
 type Dataset = { category: string; name: string; count: number; file: string; coverage?: { coordinates: number; temporal: number; writingSystem: number } };
@@ -29,13 +30,6 @@ const SETS: Record<string, { name?: string; href: string }> = {
   'civilizations.tsv': { href: '/civilization-timeline' },
   'narratives.tsv': { name: 'Stories', href: '/stories' },
   'cultural-lineages.tsv': { name: 'Lines of cultural descent', href: '/?panel=explore&ds=cultural-lineages' },
-};
-const NAMES: Record<string, string> = {
-  'urheimat-hypotheses.tsv': 'Proposed homelands',
-  'civilization-boundaries.tsv': 'Borders of civilizations',
-  'cuisine-items.tsv': 'Dishes',
-  'foodway-events.tsv': 'Events in the history of food',
-  'language-range-polygons.tsv': 'Areas where languages are spoken',
 };
 /** The service lists some files under two headings, and splits culture into four. */
 const HEADING: Record<string, string> = { Linguistics: 'Languages', Genetics: 'People and society', Social: 'People and society', Mythology: 'Religion and myth', Religion: 'Religion and myth', Culture: 'Arts', Food: 'Food', History: 'History' };
@@ -91,7 +85,7 @@ export default function DataOverview() {
               <h2 className="border-b pb-2 text-xl">{heading}</h2>
               <ul>
                 {these.sort((x, y) => y.count - x.count).map(({ file, name, count }) => {
-                  const label = SETS[file]?.name ?? NAMES[file] ?? name.charAt(0) + name.slice(1).toLowerCase();
+                  const label = SETS[file]?.name ?? SET_NAMES[file] ?? name.charAt(0) + name.slice(1).toLowerCase();
                   return (
                     <li key={file} className="flex min-h-11 items-center justify-between gap-4 border-b">
                       {SETS[file] ? <Link href={SETS[file].href} className="py-2.5 text-primary underline-offset-4 hover:underline">{label}</Link> : <span>{label}</span>}

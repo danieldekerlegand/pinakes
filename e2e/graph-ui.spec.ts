@@ -37,9 +37,8 @@ import { graphIsUp, realNeighborhood } from "./support/graph-state";
  * Selectors prefer stable `data-testid`s + accessible names over CSS.
  */
 
-// A language that exists in data/source/lexicons/languages.tsv; `?langDetail=<id>` opens its
-// detail panel directly (dashboard reads it from the shareable URL state), which
-// is where the "Show in graph" affordance lives.
+// A language that exists in data/source/lexicons/languages.tsv; its page is
+// where the "See its neighbors" button lives.
 const LANGUAGE_ID = "cmn";
 const LANGUAGE_CSID = "cs:language:cmn";
 
@@ -126,7 +125,7 @@ const SEARCH_FEDERATED = {
       id: "cmn",
       displayName: "Mandarin",
       description: "Sino-Tibetan language",
-      linkPath: "/?langDetail=cmn",
+      linkPath: "/entity/language/cmn",
       relevance: 1,
       source: "local" as const,
     },
@@ -135,7 +134,7 @@ const SEARCH_FEDERATED = {
       id: "cmn-graph",
       displayName: "Mandarin (graph)",
       description: "Shared-graph node",
-      linkPath: "/?langDetail=cmn",
+      linkPath: "/entity/language/cmn",
       relevance: 0.8,
       source: "graph" as const,
       csid: LANGUAGE_CSID,
@@ -212,30 +211,15 @@ test.describe("graph UI degrades gracefully when the shared graph is down", () =
     );
   });
 
-  test("Show-in-graph is gated (dimmed + tooltip) on an entity panel", async ({
+  test("an entity page does not offer its neighbors", async ({
     page,
   }) => {
-    await page.goto(`/?langDetail=${LANGUAGE_ID}`);
-    // The language detail panel opened straight from the URL state.
-    await expect(
-      page.locator('[data-testid^="text-detail-title-"]').filter({ hasText: /Mandarin/ }),
-    ).toBeVisible();
+    await page.goto(`/entity/language/${LANGUAGE_ID}`);
+    await expect(page.getByRole("heading", { level: 1, name: /Mandarin/ })).toBeVisible();
 
-    // The "Show in graph" trigger is wrapped in GraphFeatureGate(neo4j); with
-    // Neo4j down it renders the disabled, tooltip-explained affordance rather
-    // than a clickable-but-broken button.
-    const gate = page.getByTestId("graph-feature-gate-disabled");
-    await expect(gate).toBeVisible();
-    // The (real, un-mocked) button still exists inside the pointer-events-none
-    // wrapper — it's the child being gated, not removed.
-    await expect(page.getByTestId("button-show-in-graph")).toBeAttached();
-
-    // Hovering the gate surfaces the explanatory tooltip (AC: confirmed when
-    // the graph is down).
-    await gate.hover();
-    await expect(page.getByText(/offline|unavailable/i).first()).toBeVisible();
-
-    await page.screenshot({ path: `${SHOTS}/down-showingraph-gate.png` });
+    // Nothing is offered that could not be opened
+    await expect(page.getByTestId("button-show-in-graph")).toHaveCount(0);
+    await expect(page.getByText(/offline|unavailable/i)).toHaveCount(0);
   });
 
   test("the research console says why a query cannot run", async ({
@@ -285,10 +269,8 @@ test.describe("graph UI renders against a (mocked) live shared graph", () => {
   test("neighborhood view + provenance badge render for an entity", async ({
     page,
   }) => {
-    await page.goto(`/?langDetail=${LANGUAGE_ID}`);
-    await expect(
-      page.locator('[data-testid^="text-detail-title-"]').filter({ hasText: /Mandarin/ }),
-    ).toBeVisible();
+    await page.goto(`/entity/language/${LANGUAGE_ID}`);
+    await expect(page.getByRole("heading", { level: 1, name: /Mandarin/ })).toBeVisible();
 
     // With Neo4j "up" the gate passes the child through — the button is live.
     const button = page.getByTestId("button-show-in-graph");
@@ -367,8 +349,8 @@ test.describe("graph UI renders REAL data from the populated graph", () => {
     const probe = await realNeighborhood(request, LANGUAGE_CSID);
     expect(probe.name).toBe("Mandarin");
 
-    await page.goto(`/?langDetail=${LANGUAGE_ID}`);
-    await expect(page.getByTestId("text-detail-title-mandarin")).toBeVisible();
+    await page.goto(`/entity/language/${LANGUAGE_ID}`);
+    await expect(page.getByRole("heading", { level: 1, name: /Mandarin/ })).toBeVisible();
 
     // Neo4j is really up, so GraphFeatureGate passes the child through — no
     // disabled wrapper, a live button.

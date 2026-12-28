@@ -30,6 +30,11 @@ after render. **The SW is only registered in production** — in dev it would ca
 Vite's HMR/module requests and break hot reload. To manually clear a stuck SW, call
 `unregisterServiceWorkers()`.
 
+A first visit fetches its scripts before there is a service worker to keep them, so
+once one is ready `main.tsx` stores what the page loaded in the shell cache. When the
+entry script's name has changed since the last visit (a new build), it first drops
+the old build's hashed files.
+
 ## Caching strategy
 
 `route(request, { origin })` maps each request to one of four strategies:

@@ -9,7 +9,7 @@ test("a layer that cannot be read says so, and loads on a second try", async ({ 
   await page.route(RANGES, (route) => (broken ? route.fulfill({ status: 500, body: "{}" }) : route.fallback()));
   await page.goto("/?view=map&layers=language-ranges&year=100");
 
-  const notice = page.getByRole("alert").filter({ hasText: "Could not load Approximate Language Ranges." });
+  const notice = page.getByRole("alert").filter({ hasText: "Could not load Language Areas, Roughly Drawn." });
   await expect(notice).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(marks)).toHaveCount(0);
 
@@ -159,7 +159,7 @@ test("the 3D map stays while a layer loads", async ({ page }) => {
   const canvas = page.locator("#deckgl-overlay");
   await canvas.evaluate((el) => (el.dataset.kept = "yes"));
   await page.getByRole("button", { name: "Layers" }).click();
-  await page.getByText("Approximate Language Ranges", { exact: true }).click();
+  await page.getByText("Language Areas, Roughly Drawn", { exact: true }).click();
   await expect(page.getByText("Loading map data...")).toBeVisible();
   await expect(canvas).toHaveAttribute("data-kept", "yes");
   await expect(page.getByText("Loading map data...")).toHaveCount(0, { timeout: 20_000 });

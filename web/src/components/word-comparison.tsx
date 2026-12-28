@@ -4,6 +4,7 @@ import { Download, Search } from 'lucide-react';
 import type { Language, LanguageFamily, WordComparison } from '@contracts/types';
 import FamilySoundSequence from '@/components/FamilySoundSequence';
 import IpaAudioButton from '@/components/IpaAudioButton';
+import { LoadFailed } from '@/components/shared/LoadFailed';
 import { LanguageSet } from '@/components/shared/LanguageSet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,7 +24,7 @@ export default function WordComparisonPanel() {
   const [shown, setShown] = useState(STEP);
 
   // Only languages with a word list have anything to compare
-  const { data: available, error: noLanguages } = useQuery<{ languages: Language[] }>({ queryKey: ['/api/linguistic-distance/available-languages'] });
+  const { data: available, error: noLanguages, refetch: askLanguages } = useQuery<{ languages: Language[] }>({ queryKey: ['/api/linguistic-distance/available-languages'] });
   const { data: families = [] } = useQuery<LanguageFamily[]>({ queryKey: ['/api/language-families'] });
   const { data: media } = useQuery<MediaManifestResponse>({ queryKey: ['/api/media-manifest'], staleTime: 15 * 60 * 1000 });
   const { data: words, error, isPending, refetch } = useQuery<WordComparison[]>({
@@ -62,7 +63,7 @@ export default function WordComparisonPanel() {
   return (
     <div className="page" data-testid="word-comparison">
       <h1 className="text-3xl sm:text-4xl">The same words, side by side</h1>
-      <p className="mt-2 max-w-[65ch] text-muted-foreground">Words that sound alike in several languages are often one old word, or one that travelled. The most alike come first.</p>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">Words that sound alike in several languages are often one old word, or one that traveled. The most alike come first.</p>
       <div className="mt-6">
         <LanguageSet languages={choices} chosen={chosen} most={MOST} onChange={(ids) => { setChosen(ids); setShown(STEP); }} />
       </div>
@@ -78,10 +79,7 @@ export default function WordComparisonPanel() {
       </div>
 
       {error || noLanguages ? (
-        <div className="mt-8 space-y-4" role="alert">
-          <p>The words could not be loaded.</p>
-          <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
-        </div>
+        <LoadFailed what="The words" retry={() => { if (error) void refetch(); if (noLanguages) void askLanguages(); }} className="mt-4" />
       ) : isPending ? (
         <div className="mt-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the words" />
       ) : found.length === 0 ? (
