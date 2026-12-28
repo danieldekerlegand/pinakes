@@ -1,5 +1,6 @@
 import { useQueries, type UseQueryResult } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import { largestFirst } from '@/lib/visualization/map-performance';
 import type { Feature, Geometry, Polygon, MultiPolygon, GeoJsonProperties } from 'geojson';
 
 type Boundary = { source: string; geometry: Polygon | MultiPolygon };
@@ -12,7 +13,7 @@ async function boundaryOf(name: string): Promise<Boundary | null> {
   return response.json();
 }
 
-/** The features with the published outline in place of their own, wherever there is one of that name. */
+/** The features, the largest first, with the published outline in place of their own wherever there is one of that name. */
 export function useBoundaryResolver<P extends GeoJsonProperties, G extends Geometry>(
   features: Feature<G, P>[],
   { enabled = true, regionNameKey = 'name' }: { enabled?: boolean; regionNameKey?: string } = {},
@@ -31,7 +32,8 @@ export function useBoundaryResolver<P extends GeoJsonProperties, G extends Geome
     queries: names.map((name) => ({ queryKey: ['boundary', name], queryFn: () => boundaryOf(name), staleTime: Infinity, enabled })),
     combine,
   });
-  return { resolvedFeatures };
+  const ordered = useMemo(() => largestFirst(resolvedFeatures as Feature<G | Polygon | MultiPolygon, P>[]), [resolvedFeatures]);
+  return { resolvedFeatures: ordered };
 }
 
 /** A GeoJSON layer never redraws new data, so its key says which shapes it was given. */

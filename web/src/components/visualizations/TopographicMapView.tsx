@@ -29,11 +29,14 @@ import { filterGeoJSONByTime, formatTimePeriod } from '../../lib/visualization/g
 import { heightOf, people } from '../../lib/visualization/civilization-height';
 import { polygonCentroid } from '../../lib/visualization/territorial-shading';
 import { formatYear } from '../../lib/data-explorer/format-year';
-import { boundsOverlap, featureBounds } from '../../lib/visualization/map-performance';
+import { boundsOverlap, featureBounds, largestFirst } from '../../lib/visualization/map-performance';
 import { escapeHtml } from '../../lib/culture-profile-report';
 import { MapDataNotice, type LayerQuery } from './MapDataNotice';
+import { rgb } from 'd3';
 import {
+  ARCHAEOLOGICAL_SITE_COLORS,
   idColor,
+  kindColor,
   CORE_PALETTE,
   ROUTE_TYPE_COLORS,
 } from '../../lib/visualization/color-theme';
@@ -106,21 +109,20 @@ const reachable = (tiles: string) =>
 // Helpers
 // ============================================================================
 
-function hexToRgba(hex: string, alpha = 255): [number, number, number, number] {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return [r, g, b, alpha];
+/** Any color as the numbers deck.gl asks for. One it cannot read is grey. */
+function toRgba(color: string, alpha = 255): [number, number, number, number] {
+  const { r, g, b } = rgb(color);
+  return Number.isNaN(r) ? [107, 114, 128, alpha] : [Math.round(r), Math.round(g), Math.round(b), alpha];
 }
 
 function getCivilizationColor(civId: string): [number, number, number, number] {
-  return hexToRgba(idColor(civId), 160);
+  return toRgba(idColor(civId), 160);
 }
 
 function getRouteColor(routeType: string): [number, number, number, number] {
   const colors = ROUTE_TYPE_COLORS as Record<string, string>;
   const hex = colors[routeType] || 'var(--muted-foreground)';
-  return hexToRgba(hex, 200);
+  return toRgba(hex, 200);
 }
 
 /** Names drawn at once, those with the most people first. */
@@ -247,12 +249,12 @@ export function TopographicMapView() {
     [languagePlaces.points, currentYear],
   );
   const filteredLanguageRanges = useMemo(
-    () => filterGeoJSONByTime(allLanguageRanges, currentYear),
+    () => largestFirst(filterGeoJSONByTime(allLanguageRanges, currentYear)),
     [allLanguageRanges, currentYear],
   );
 
   const filteredLanguageRangePolygons = useMemo(
-    () => filterGeoJSONByTime(allLanguageRangePolygons, currentYear),
+    () => largestFirst(filterGeoJSONByTime(allLanguageRangePolygons, currentYear)),
     [allLanguageRangePolygons, currentYear],
   );
 
@@ -262,12 +264,12 @@ export function TopographicMapView() {
   );
 
   const filteredArchaeologicalCultures = useMemo(
-    () => filterGeoJSONByTime(allArchaeologicalCultures, currentYear),
+    () => largestFirst(filterGeoJSONByTime(allArchaeologicalCultures, currentYear)),
     [allArchaeologicalCultures, currentYear],
   );
 
   const filteredCivilizations = useMemo(
-    () => filterGeoJSONByTime(allCivilizations, currentYear),
+    () => largestFirst(filterGeoJSONByTime(allCivilizations, currentYear)),
     [allCivilizations, currentYear],
   );
 
@@ -392,11 +394,11 @@ export function TopographicMapView() {
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const color = hexToRgba(colorOf(f.properties.familyId), 180);
+            const color = toRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), Math.round(color[3] * opacity)] as [number, number, number, number];
           },
           getLineColor: (f: any) => {
-            const color = hexToRgba(colorOf(f.properties.familyId), 180);
+            const color = toRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), 220] as [number, number, number, number];
           },
           getLineWidth: 1,
@@ -427,7 +429,7 @@ export function TopographicMapView() {
           filled: true,
           extruded: false,
           getFillColor: (f: any) => {
-            const color = hexToRgba(colorOf(f.properties.familyId), 180);
+            const color = toRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), Math.round(color[3] * opacity)] as [number, number, number, number];
           },
           getLineColor: [100, 100, 100, 150] as [number, number, number, number],
@@ -451,7 +453,7 @@ export function TopographicMapView() {
           getPointRadius: 3,
           pointRadiusUnits: 'pixels' as const,
           getFillColor: (f: any) => {
-            const color = hexToRgba(colorOf(f.properties.familyId), 180);
+            const color = toRgba(colorOf(f.properties.familyId), 180);
             return [...color.slice(0, 3), Math.round(255 * opacity)] as [number, number, number, number];
           },
           getLineColor: [60, 60, 60, 180] as [number, number, number, number],
@@ -479,7 +481,7 @@ export function TopographicMapView() {
           extruded: false,
           getFillColor: (f: any) => {
             const color = idColor(f.properties.cultureId || f.properties.name || '');
-            return hexToRgba(color, Math.round(160 * opacity));
+            return toRgba(color, Math.round(160 * opacity));
           },
           getPointRadius: 7,
           pointRadiusUnits: 'pixels' as const,
@@ -548,15 +550,7 @@ export function TopographicMapView() {
           getPosition: (d: any) => d.geometry.coordinates,
           getRadius: (d: any) => Math.max(3000, (d.properties.importance || 50) * 200),
           getFillColor: (d: any) => {
-            const siteTypeColors: Record<string, [number, number, number, number]> = {
-              settlement: [245, 158, 11, Math.round(255 * opacity)],
-              burial: [139, 92, 246, Math.round(255 * opacity)],
-              temple: [236, 72, 153, Math.round(255 * opacity)],
-              fortification: [239, 68, 68, Math.round(255 * opacity)],
-              workshop: [20, 184, 166, Math.round(255 * opacity)],
-              ceremonial: [249, 115, 22, Math.round(255 * opacity)],
-            };
-            return siteTypeColors[d.properties.siteType] || [107, 114, 128, Math.round(255 * opacity)];
+            return toRgba(kindColor(ARCHAEOLOGICAL_SITE_COLORS, d.properties.siteType), Math.round(255 * opacity));
           },
           getLineColor: [255, 255, 255, 200] as [number, number, number, number],
           lineWidthMinPixels: 1,
@@ -699,14 +693,14 @@ export function TopographicMapView() {
     getPosition: ({ position }) => position,
     getText: ({ name, population }) => (population ? `${name}\n${people(population)}` : name),
     getSize: 14,
-    getColor: hexToRgba(ink('var(--foreground)')),
+    getColor: toRgba(ink('var(--foreground)')),
     getAlignmentBaseline: 'bottom',
     getPixelOffset: [0, -4],
     fontFamily: '"Source Sans 3 Variable", "Source Sans 3", sans-serif',
     fontWeight: 600,
     fontSettings: { sdf: true },
     outlineWidth: 4,
-    outlineColor: hexToRgba(ink('var(--map-land)')),
+    outlineColor: toRgba(ink('var(--map-land)')),
     characterSet: 'auto',
     parameters: { depthCompare: 'always' },
     updateTriggers: { getColor: theme },

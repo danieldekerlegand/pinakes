@@ -3,9 +3,23 @@
  * simplification, tile-based computation caching, and WebGL threshold detection.
  */
 
-import { bbox, simplify } from '@turf/turf';
+import { area, bbox, simplify } from '@turf/turf';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { BoundingBox } from './geospatial-types';
+
+// ---------------------------------------------------------------------------
+// Order
+// ---------------------------------------------------------------------------
+
+const areas = new WeakMap<object, number>();
+const areaOf = ({ geometry }: Feature) => {
+  if (!geometry) return 0;
+  if (!areas.has(geometry)) areas.set(geometry, area(geometry));
+  return areas.get(geometry)!;
+};
+
+/** The largest first, so that a small land is drawn over the large one around it, and can be seen and chosen. */
+export const largestFirst = <T extends Feature>(features: T[]): T[] => [...features].sort((a, b) => areaOf(b) - areaOf(a));
 
 // ---------------------------------------------------------------------------
 // Viewport Culling

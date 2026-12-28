@@ -6,13 +6,16 @@ import { useMap } from 'react-leaflet';
 /** How much of a mark at least stays clear of the others, as a share of its radius */
 const CLEAR = 0.9;
 
+/** A dot of a smaller radius is one of thousands */
+const SMALL = 5;
+
 interface Placed extends SimulationNodeDatum { mark: L.CircleMarker; home: L.Point; room: number }
 
-/** Every mark that moves when it would be covered. Dots smaller than these are painted by the thousand, as texture; a cluster parts its own. */
+/** Every mark that may move. A cluster parts its own. */
 function marksOf(map: L.Map): L.CircleMarker[] {
   const marks: L.CircleMarker[] = [];
   map.eachLayer((mark) => {
-    if (mark instanceof L.CircleMarker && !(mark instanceof L.Circle) && mark.options.interactive && mark.getRadius() >= 5 && !('__parent' in mark)) marks.push(mark);
+    if (mark instanceof L.CircleMarker && !(mark instanceof L.Circle) && mark.options.interactive && !('__parent' in mark)) marks.push(mark);
   });
   return marks;
 }
@@ -28,7 +31,25 @@ export function SpreadMarks() {
       timer = window.setTimeout(spread, 60);
     };
     const spread = () => {
-      const placed = marksOf(map).map((mark): Placed => {
+      const marks = marksOf(map);
+      // Dots are painted by the thousand, as texture, and move only from the very spot of another: into a ring around it
+      const spots = new Map<string, L.CircleMarker[]>();
+      for (const dot of marks) {
+        if (dot.getRadius() >= SMALL) continue;
+        const { lat, lng } = homes.get(dot) ?? dot.getLatLng();
+        const spot = `${lat.toFixed(3)} ${lng.toFixed(3)}`;
+        spots.set(spot, [...(spots.get(spot) ?? []), dot]);
+      }
+      for (const dots of spots.values()) {
+        if (dots.length === 1) continue;
+        const ring = (dots[0].getRadius() * 1.1) / Math.sin(Math.PI / dots.length);
+        dots.forEach((dot, i) => {
+          if (!homes.has(dot)) homes.set(dot, dot.getLatLng());
+          const angle = (2 * Math.PI * i) / dots.length;
+          dot.setLatLng(map.unproject(map.project(homes.get(dot)!).add([Math.cos(angle) * ring, Math.sin(angle) * ring])));
+        });
+      }
+      const placed = marks.filter((mark) => mark.getRadius() >= SMALL).map((mark): Placed => {
         // React sets every mark back in its place whenever the map is drawn again
         if (!homes.has(mark)) {
           homes.set(mark, mark.getLatLng());

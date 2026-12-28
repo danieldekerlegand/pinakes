@@ -83,8 +83,6 @@ import { SettlementsLayer, settlementsIn } from './map-layers/SettlementsLayer';
 import type { Settlement } from './map-layers/SettlementsLayer';
 import { RiverWaterLayer } from './map-layers/RiverWaterLayer';
 import type { RiverWaterFeature } from './map-layers/RiverWaterLayer';
-import { TerritoryOverlapLayer } from './map-layers/TerritoryOverlapLayer';
-import type { TerritoryFeature } from '../../lib/visualization/territory-overlap';
 import { TimelineEventsSidebar } from './map-layers/TimelineEventsSidebar';
 import { BoundaryDrawingLayer } from './map-layers/BoundaryDrawingLayer';
 import { BaseMapSelector } from './map-layers/BaseMapSelector';
@@ -107,7 +105,7 @@ import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureS
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
 import { aliveIn, filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
 import { useFamilyColors } from '../../hooks/use-family-colors';
-import { CORE_PALETTE, ROUTE_TYPE_COLORS, idColor } from '../../lib/visualization/color-theme';
+import { CORE_PALETTE, ROUTE_TYPE_COLORS } from '../../lib/visualization/color-theme';
 import { useMapPerformance, MapPerformanceTracker } from './hooks/useMapPerformance';
 import { viewportParams } from '../../lib/visualization/map-performance';
 import { useMapAccessibility } from './hooks/useMapAccessibility';
@@ -1197,53 +1195,6 @@ export function EnhancedLanguageMapView({
     },
   };
   const { colorOf, failed: colorless, retry: retryColors } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
-  // Collect active polygon territories for overlap detection
-  const overlapTerritories = useMemo((): TerritoryFeature[] => {
-    const territories: TerritoryFeature[] = [];
-
-    if (isLayerVisible('language-ranges')) {
-      for (const f of filteredLanguageRanges) {
-        territories.push({
-          id: `lr-${f.id ?? f.properties.languageId}`,
-          layerId: 'language-ranges',
-          color: colorOf(f.properties.familyId),
-          feature: f as TerritoryFeature['feature'],
-        });
-      }
-    }
-
-    if (isLayerVisible('civilizations')) {
-      for (const f of filteredCivilizations) {
-        const civId = f.properties.civilizationId;
-        territories.push({
-          id: `civ-${f.id ?? civId}`,
-          layerId: 'civilizations',
-          color: idColor(civId),
-          feature: f,
-        });
-      }
-    }
-
-    if (isLayerVisible('archaeological-cultures')) {
-      for (const f of filteredArchaeologicalCultures) {
-        if (f.geometry.type === 'Point') continue;
-        territories.push({
-          id: `ac-${f.id ?? f.properties.cultureId}`,
-          layerId: 'archaeological-cultures',
-          color: '#f59e0b', // amber default for archaeological cultures
-          feature: f as any,
-        });
-      }
-    }
-
-    return territories;
-  }, [
-    isLayerVisible,
-    filteredLanguageRanges,
-    filteredCivilizations,
-    filteredArchaeologicalCultures,
-  ]);
-
   const handleFeatureClick = selectFeature;
 
   // Build the flat list of keyboard-navigable features from the currently
@@ -1872,14 +1823,6 @@ export function EnhancedLanguageMapView({
           routes={isLayerVisible('routes') ? filteredRoutes : undefined}
           enabledLabelLayers={enabledLabelLayers}
         />
-
-        {/* Territory Overlap Layer */}
-        {overlapTerritories.length >= 2 && (
-          <TerritoryOverlapLayer
-            territories={overlapTerritories}
-            opacity={0.5}
-          />
-        )}
 
         {comparison?.mode === 'swipe' && (
           <MapComparison

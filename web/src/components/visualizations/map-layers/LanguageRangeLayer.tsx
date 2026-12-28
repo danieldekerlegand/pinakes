@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/culture-profile-report';
 import React, { useMemo } from 'react';
 import { useLeafletContext } from '@react-leaflet/core';
 import { GeoJSON } from 'react-leaflet';
@@ -190,6 +191,8 @@ export function LanguageRangeLayer({
         style={style}
         pointToLayer={(_, at) => circleMarker(at, { radius: 3.5, ...(renderer ? { renderer } : {}) })}
         onEachFeature={onEachFeature}
+        // One for the thousands of them together
+        ref={(all) => void all?.bindTooltip((one) => escapeHtml((one as unknown as { feature: LanguageRangeFeature }).feature.properties.languageName), { sticky: true })}
       />
     </>
   );

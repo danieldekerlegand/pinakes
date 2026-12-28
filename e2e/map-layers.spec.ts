@@ -442,3 +442,29 @@ for (const [layer, year, says] of [["routes", 200, "Trade"], ["archaeological-si
     await expect(page.getByText(says).first()).toBeVisible({ timeout: 20_000 });
   });
 }
+
+/** The areas that no click reaches, because others lie over all of them. Those too small to hit at this zoom are left out. */
+const buried = (page: Page) => page.evaluate(() => Array.from(document.querySelectorAll<SVGPathElement>(".leaflet-pane path.leaflet-interactive")).filter((path) => {
+  const box = path.getBoundingClientRect();
+  const { left, top, right, bottom } = document.querySelector(".leaflet-container")!.getBoundingClientRect();
+  if (Math.min(box.width, box.height) < 12 || box.left < left || box.right > right || box.top < top || box.bottom > bottom) return false;
+  let inside = 0;
+  for (let i = 1; i < 24; i++) {
+    for (let j = 1; j < 24; j++) {
+      const [x, y] = [box.x + (box.width * i) / 24, box.y + (box.height * j) / 24];
+      if (!path.isPointInFill(new DOMPoint(x, y).matrixTransform(path.getScreenCTM()!.inverse()))) continue;
+      const over = document.elementFromPoint(x, y);
+      if (over === path) return false;
+      if (over instanceof SVGPathElement) inside++;
+    }
+  }
+  return inside > 0;
+}).length);
+
+for (const [layer, year] of [["civilizations", 1500], ["archaeological-cultures", -3000]] as const) {
+  test(`every area of ${layer} can be clicked, whatever lies around it`, async ({ page }) => {
+    await page.goto(`/?view=map&layers=${layer}&year=${year}`);
+    await expect(page.locator(".leaflet-pane path.leaflet-interactive").nth(5)).toBeAttached({ timeout: 30_000 });
+    await expect.poll(() => buried(page), { timeout: 15_000 }).toBe(0);
+  });
+}

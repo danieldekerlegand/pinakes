@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T15:44:36+00:00",
+  "updated": "2026-12-28T15:48:00+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -3081,7 +3081,7 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: a click on any mark that has a record opens that record beside the map, on every layer, and no layer writes a popup of its own for one. Routes keep theirs, which holds the height profile; contacts, objects and gene links have no record to open.",
+      "note": "Round 4 found areas buried under larger ones, dots on one spot, black overlaps and a wrong 3D key: fixed. Left: a language area wholly covered by smaller ones (German) still cannot be clicked, so the drawer should list what else lies under a click; tests for that and for dots on one spot; trade routes are called Migration.",
       "rounds": [
         {
           "at": "2026-12-28T11:57:53+00:00",

@@ -6,6 +6,7 @@ import {
   cullToViewport,
   bboxToParam,
   viewportParams,
+  largestFirst,
 } from './map-performance';
 import type { BoundingBox } from './geospatial-types';
 
@@ -76,5 +77,15 @@ describe('viewportParams', () => {
     const a = viewportParams({ west: 0.1, south: 0.2, east: 0.3, north: 0.4 }, 5);
     const b = viewportParams({ west: 0.1, south: 0.2, east: 0.3, north: 0.4 }, 5);
     expect(a).toEqual(b);
+  });
+});
+
+describe('largestFirst', () => {
+  const square = (id: string, size: number): Feature => ({ type: 'Feature', id, properties: {}, geometry: { type: 'Polygon', coordinates: [[[0, 0], [size, 0], [size, size], [0, size], [0, 0]]] } });
+  it('puts a small land over the large one around it, and a dot over both', () => {
+    const dot: Feature = { type: 'Feature', id: 'dot', properties: {}, geometry: { type: 'Point', coordinates: [1, 1] } };
+    const given = [dot, square('small', 2), square('large', 20)];
+    expect(largestFirst(given).map(({ id }) => id)).toEqual(['large', 'small', 'dot']);
+    expect(given[0]).toBe(dot);
   });
 });
