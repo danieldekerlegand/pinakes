@@ -63,7 +63,8 @@ test.describe("cultural lineage explorer", () => {
       await page.setViewportSize({ width, height: 844 });
       await page.reload();
       const latin = lineages.find((l) => l.targetName === "Latin")!;
-      await chart(page).getByRole("button", { name: "Latin", exact: true }).click();
+      // On a phone the year stands beside the name
+      await chart(page).getByRole("button", { name: /^Latin( \d+ BCE)?$/ }).click();
       const detail = page.getByTestId("lineage-detail");
       await expect(detail).toContainText(latin.sourceName);
       await expect(detail).toContainText(latin.description);

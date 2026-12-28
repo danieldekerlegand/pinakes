@@ -58,7 +58,7 @@ test("a record that is not there leads to the search", async ({ page }) => {
 
 test("a record with little in it says what is missing", async ({ page }) => {
   await page.goto("/entity/language-family/indo_european");
-  await expect(page.getByTestId("record-sources")).toContainText("None recorded");
+  await expect(page.getByTestId("record-sources")).toContainText("Not given yet");
   await expect(page.getByTestId("record-sources")).toContainText("Licence unknown");
   await page.goto("/entity/language/no-such-language");
   await expect(page.getByRole("heading", { name: "There is no such record" })).toBeVisible();

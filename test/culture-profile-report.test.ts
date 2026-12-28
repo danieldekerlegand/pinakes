@@ -83,8 +83,8 @@ describe("culture-profile-report utilities", () => {
   describe("humanizers", () => {
     it("maps known enums to human labels", () => {
       expect(humanizeSocialOrganization("empire")).toBe("Empire");
-      expect(humanizeSubsistence("hunter-gatherer")).toBe("Hunter-Gatherer");
-      expect(humanizeUrbanism("city-state")).toBe("City-State");
+      expect(humanizeSubsistence("hunter-gatherer")).toBe("Hunting and gathering");
+      expect(humanizeUrbanism("city-state")).toBe("City-states");
       expect(humanizeTechnology("iron")).toBe("Iron Age");
     });
     it("falls back to raw value for unknown enums", () => {
@@ -154,8 +154,8 @@ describe("buildCultureProfileReportHtml", () => {
     const html = buildCultureProfileReportHtml({ profile: SAMPLE_PROFILE });
     expect(html).toContain(">Population<");
     expect(html).toContain(">70 million<");
-    expect(html).toContain(">Metropolis<");
-    expect(html).toContain(">Agricultural<");
+    expect(html).toContain(">Large cities<");
+    expect(html).toContain(">Farming<");
   });
 
   it("renders associated language ids when no socio-cultural names are provided", () => {

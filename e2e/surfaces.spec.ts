@@ -38,7 +38,9 @@ test("the network draws every language of a family, and a branch on its own", as
 
 test("the timeline puts each dated language under the family served", async ({ page, request }) => {
   const families: any[] = await json(request, "/api/language-families/tree");
-  const names = new Set(["No family recorded", ...families.map(({ name }) => name)]);
+  // A large family is parted into its branches, each named after it
+  const branches = ({ name, children }: any): string[] => [name, ...(children ?? []).flatMap(branches)];
+  const names = new Set(["No family recorded", ...families.flatMap((family) => [family.name, `${family.name}: smaller branches`, ...branches(family).map((branch) => `${family.name}: ${branch}`)])]);
   await page.goto("/?view=timeline");
   const timeline = page.getByRole("region", { name: "Timeline of languages" });
   await expect.poll(() => timeline.locator("li").count(), { timeout: 30_000 }).toBeGreaterThan(50);
@@ -139,7 +141,7 @@ test("comparison sets the words served side by side", async ({ page, request }) 
   await page.getByPlaceholder("Find a language").fill("French");
   await page.getByRole("option", { name: "French", exact: true }).click();
   await expect(page.getByText(`${words.length.toLocaleString("en")} meanings`)).toBeVisible();
-  await expect(page.getByRole("columnheader")).toHaveText(["Meaning", "German", "Dutch", "Swedish", "French"]);
+  await expect(page.getByRole("columnheader")).toHaveText(["Meaning, and how alike", "German", "Dutch", "Swedish", "French"]);
   for (const word of words.slice(0, 5)) {
     await page.getByRole("textbox", { name: "Find a meaning or a word" }).fill(word.baseWord);
     const row = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${word.baseWord}( \\d+% alike)?$`) }) });
