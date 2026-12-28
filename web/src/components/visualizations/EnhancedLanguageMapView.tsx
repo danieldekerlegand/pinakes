@@ -28,7 +28,7 @@ import { ReligionLayer } from './map-layers/ReligionLayer';
 import type { ReligionFeature } from './map-layers/ReligionLayer';
 import { TimeSlider, type Period } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
-import { FamilyStrip, MapLegend, RouteStrip } from './map-layers/MapLegend';
+import { FamilyStrip, MapLegend, RouteStrip, kindsDrawn } from './map-layers/MapLegend';
 import { BattlesLayer } from './map-layers/BattlesLayer';
 import type { BattleFeature } from './map-layers/BattlesLayer';
 import { HaplogroupLayer } from './map-layers/HaplogroupLayer';
@@ -88,6 +88,7 @@ import { TimelineEventsSidebar } from './map-layers/TimelineEventsSidebar';
 import { BoundaryDrawingLayer } from './map-layers/BoundaryDrawingLayer';
 import { BaseMapSelector } from './map-layers/BaseMapSelector';
 import { useBaseMap } from './hooks/useBaseMap';
+import { SpreadMarks } from './map-layers/SpreadMarks';
 import { MapLabelsLayer } from './map-layers/MapLabelsLayer';
 import { useDrawingTool } from './hooks/useDrawingTool';
 import { useImageGeoreference } from './hooks/useImageGeoreference';
@@ -1153,6 +1154,24 @@ export function EnhancedLanguageMapView({
   const placed = asked === 'key' || (asked === 'measure' && measuring) || (asked === 'import' && importing) ? asked
     : measuring ? 'measure' : importing ? 'import' : null;
   // The key also makes way for a panel and for a record
+  /** What the key has to explain: the kinds that are on the map now. */
+  const presentKinds = () => {
+    const placed = <T extends { coordinates?: unknown }>(records: T[]) => records.filter(({ coordinates }) => coordinates);
+    return {
+      civilizations: new Set(filteredCivilizations.map(({ properties }) => properties.civilizationId)),
+      routes: routeKinds,
+      'archaeological-sites': kindsDrawn('archaeological-sites', filteredArchaeologicalSites.map(({ properties }) => properties.siteType)),
+      cuisines: kindsDrawn('cuisines', placed(filteredCuisines).map(({ region }) => region)),
+      music: kindsDrawn('music', placed(filteredMusicTraditions).map(({ region }) => region)),
+      dance: kindsDrawn('dance', placed(filteredDanceTraditions).map(({ danceType }) => danceType)),
+      religions: kindsDrawn('religions', placed(filteredReligions).map(({ religionType }) => religionType)),
+      mythology: kindsDrawn('mythology', placed(filteredDeities).map(({ mythology }) => mythology)),
+      haplogroups: kindsDrawn('haplogroups', allHaplogroups.map(({ haplogroupType }) => haplogroupType)),
+      'kinship-systems': kindsDrawn('kinship-systems', placed(allKinshipSystems).map(({ systemType }) => systemType)),
+      'architectural-styles': kindsDrawn('architectural-styles', allArchitecturalStyles.filter(({ originCoordinates }) => originCoordinates).map(({ region }) => region)),
+      'cooking-techniques': kindsDrawn('cooking-techniques', placed(allCookingTechniques).map(({ category }) => category)),
+    };
+  };
   const routeKinds = new Set<string>(filteredRoutes.map(({ properties }) => (properties.routeType in ROUTE_TYPE_COLORS ? properties.routeType : 'unknown')));
   const keyShown = placed === 'key' && panel === null && !selectedFeatureData;
   const toggleKey = () => {
@@ -1444,6 +1463,7 @@ export function EnhancedLanguageMapView({
       >
         <PopupsStayInView />
         <PopupsTakeOver />
+        <SpreadMarks />
         {/* Counted afresh when a layer has come: a count from before it says nothing */}
         <DrawnCount key={layerQueries.filter(([, loading]) => !loading).map(([id]) => id).join()} onChange={setDrawnCount} />
         <MapSizeTracker />
@@ -1982,7 +2002,7 @@ export function EnhancedLanguageMapView({
         <div className="h-0 w-full">
           <div className="w-fit"><div className="absolute bottom-0 left-0">
             {keyShown && (
-              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} present={comparison ? undefined : { civilizations: new Set(filteredCivilizations.map(({ properties }) => properties.civilizationId)), routes: routeKinds }} onClose={() => setAsked(null)} />
+              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} present={comparison ? undefined : presentKinds()} onClose={() => setAsked(null)} />
             )}
             {placed === 'measure' && <MeasurementCard measurement={measure} />}
             {importing && (

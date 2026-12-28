@@ -190,7 +190,7 @@ function Record({ record }: { record: CorpusRecord }) {
             </section>
           )}
 
-          {!located && facts.length === 0 && links.length === 0 && lineage.length === 0 && (
+          {!located && facts.length === 0 && links.length === 0 && lineage.length === 0 && !record.summary && (
             <p className="text-muted-foreground">Only the name of this record is known so far.</p>
           )}
         </div>
@@ -209,7 +209,7 @@ function Record({ record }: { record: CorpusRecord }) {
           <RelatedEntities entity={entity} title="Near it in the graph" />
           <ContributorAttribution entityType={domain} entityId={id} />
           <details>
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground hover:text-foreground">Your own notes</summary>
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-foreground">Your own notes</summary>
             <EntityAnnotations entity={entity} className="mt-1" />
           </details>
           <Permalink stableId={record.stableId} />
@@ -279,7 +279,7 @@ function Permalink({ stableId }: Pick<CorpusRecord, "stableId">) {
   };
   return (
     <details className="text-sm">
-      <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground hover:text-foreground">Address, for citing it</summary>
+      <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground hover:text-foreground">Address, for citing it</summary>
       <div className="mt-1 flex items-start gap-2">
         <code className="min-w-0 flex-1 break-all" data-testid="entity-canonical-value">{address.replace(/^https?:\/\//, "")}</code>
         <Button variant="ghost" size="sm" onClick={copy} aria-label={copied ? "Copied" : "Copy the address"} data-testid="entity-copy">

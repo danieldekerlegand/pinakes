@@ -1,6 +1,6 @@
 import React from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
-import { REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { REGION_COLORS, INTERACTION_COLORS, kindColor } from '../../../lib/visualization/color-theme';
 
 export interface IngredientOriginFeature {
   id: string;
@@ -26,14 +26,7 @@ interface IngredientOriginsLayerProps {
   selectedIngredientId?: string | null;
 }
 
-const getRegionColor = (region: string): string => {
-  for (const [key, color] of Object.entries(REGION_COLORS)) {
-    if (region.toLowerCase().includes(key.toLowerCase())) {
-      return color;
-    }
-  }
-  return INTERACTION_COLORS.defaultFallback;
-};
+const getRegionColor = (region: string) => kindColor(REGION_COLORS, region);
 
 export function IngredientOriginsLayer({
   ingredients,

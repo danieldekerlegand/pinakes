@@ -102,11 +102,6 @@ export default function GenericMap3D({ projections, colorOf, onSelect }: Visuali
           object ? { text: `${(object as ColumnDatum).label}` } : null
         }
       />
-      {allMagnitudesEqual && (
-        <div className="absolute top-2 left-2 px-2 py-1 bg-amber-50 border border-amber-200 text-amber-800 text-[10px] rounded">
-          All magnitudes equal — columns at uniform height.
-        </div>
-      )}
     </div>
   );
 }

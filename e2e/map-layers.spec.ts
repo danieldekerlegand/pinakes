@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { DEFAULT_LAYER_CONFIGS } from "../web/src/lib/visualization/geospatial-types";
 
 /** Every layer the map offers opens over the real corpus without breaking the page. */
@@ -179,6 +179,17 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
   });
 }
 
+/** The record has come, and is not a frame around a failure. */
+async function recordOpens(page: Page, about: string) {
+  const beside = page.getByRole("dialog");
+  await expect(beside, about).toBeVisible();
+  await expect(beside.getByRole("status"), about).toHaveCount(0);
+  await expect(beside.getByRole("alert"), about).toHaveCount(0);
+  // Some areas drawn by hand are of languages that have no record, and say so
+  await expect(beside.getByRole("link", { name: "Open the full record" }).or(beside.getByText("has no record of its own yet")), about).toBeVisible();
+  await expect(beside.getByText("could not be loaded"), about).toHaveCount(0);
+}
+
 test("whatever is clicked opens the one record beside the map", async ({ page }) => {
   test.slow();
   for (const [layer, year] of [["cuisines", 1900], ["religions", 1000], ["battles", 1450], ["haplogroups", 2026], ["archaeological-sites", -2500], ["dance", 1900], ["music", 1900], ["kinship-systems", 2026], ["cooking-techniques", 1900], ["architectural-styles", 1500], ["foodway-events", 1500], ["mythology", 100]] as const) {
@@ -186,7 +197,7 @@ test("whatever is clicked opens the one record beside the map", async ({ page })
     const mark = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
     await expect(mark.first(), layer).toBeAttached({ timeout: 30_000 });
     await mark.last().dispatchEvent("click");
-    await expect(page.getByRole("dialog").getByRole("link", { name: "Open the full record" }), layer).toBeVisible();
+    await recordOpens(page, layer);
     await expect(page.locator(".leaflet-popup"), layer).toHaveCount(0);
   }
 });
@@ -216,7 +227,7 @@ for (const [layer, year] of [["civilizations", 117], ["language-ranges", 1900], 
     const every = Math.ceil(spots.length / 12);
     for (const [x, y] of spots.filter((_, i) => i % every === 0)) {
       await page.mouse.click(x, y);
-      await expect(page.getByRole("dialog").getByRole("link", { name: "Open the full record" }), `${x}, ${y}`).toBeVisible();
+      await recordOpens(page, `${x}, ${y}`);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
@@ -240,7 +251,10 @@ test("a clicked settlement keeps its record", async ({ page }) => {
   await expect(dots.first()).toBeAttached({ timeout: 30_000 });
   await dots.first().dispatchEvent("click");
   await page.waitForTimeout(1_000);
-  await expect(page.getByRole("dialog").getByRole("link", { name: "Open the full record" })).toBeVisible();
+  await recordOpens(page, "settlements");
+  const link = await page.getByRole("dialog").getByRole("link", { name: "Open the full record" }).getAttribute("href");
+  await page.goto(link!);
+  await expect(page.getByTestId("entity-page")).toBeVisible();
 });
 
 test("the key names the families in the colors the map draws them in", async ({ page, request }) => {
@@ -384,3 +398,16 @@ test("a dot on a sea crossing opens its route", async ({ page }) => {
     await expect(page.locator(".leaflet-popup").getByRole("button", { name: /View Details/ })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 20_000 });
 });
+
+for (const [layer, year] of [["haplogroups", 2026], ["mythology", -500], ["dance", 1900], ["architectural-styles", 1500]] as const) {
+  test(`every mark of ${layer} on one spot can be reached`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/?view=map&layers=${layer}&year=${year}`);
+    const marks = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
+    await expect(marks.first()).toBeAttached({ timeout: 30_000 });
+    await page.waitForTimeout(800);
+    const spots = await marks.evaluateAll((paths) => paths.map((path) => { const { x, y, width, height } = path.getBoundingClientRect(); return `${Math.round(x + width / 2)},${Math.round(y + height / 2)}`; }));
+    expect(spots.length).toBeGreaterThan(10);
+    expect(new Set(spots).size).toBe(spots.length);
+  });
+}

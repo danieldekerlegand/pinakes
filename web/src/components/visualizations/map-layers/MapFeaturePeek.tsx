@@ -13,6 +13,11 @@ const DOMAINS = {
   'cooking-technique': 'cooking-technique', 'urheimat-hypothesis': 'urheimat-hypothesis',
 } as const;
 
+/** Where a feature drawn as an area keeps the id of its record; the others are records themselves. */
+const OWN_ID: Partial<Record<keyof typeof DOMAINS, string>> = {
+  'language-range': 'languageId', 'archaeological-site': 'siteId', 'archaeological-culture': 'cultureId', civilization: 'civilizationId', route: 'routeId',
+};
+
 // Each layer has a shape of its own for what it draws, and this reads only what they share
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type MapFeatureData = { featureType: keyof typeof DOMAINS; feature: any };
@@ -35,7 +40,9 @@ export function MapFeaturePeek({ data, onClose }: { data: MapFeatureData | null;
   const p = feature.properties ?? feature;
   if (featureType === 'ingredient-origin') return <Ingredient ingredient={p} onClose={onClose} />;
   const domain = DOMAINS[featureType]!;
-  const id = p.languageId ?? p.siteId ?? p.cultureId ?? p.civilizationId ?? p.routeId ?? feature.id;
+  // A settlement has a `cultureId` too, which is not its own
+  const own = OWN_ID[featureType];
+  const id = (own && p[own]) || feature.id;
   return <RecordPeek domain={domain} id={id} name={p.languageName ?? p.name ?? p.hypothesisName ?? ''} drawn={drawnOf(data)} onClose={onClose} />;
 }
 

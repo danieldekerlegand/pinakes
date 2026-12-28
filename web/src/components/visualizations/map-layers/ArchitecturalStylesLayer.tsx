@@ -1,6 +1,6 @@
 import React from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
-import { ARCHITECTURE_REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { ARCHITECTURE_REGION_COLORS, INTERACTION_COLORS, kindColor } from '../../../lib/visualization/color-theme';
 
 export interface ArchitecturalStyleFeature {
   id: string;
@@ -25,14 +25,7 @@ interface ArchitecturalStylesLayerProps {
   selectedStyleId?: string | null;
 }
 
-const getRegionColor = (region: string): string => {
-  for (const [key, color] of Object.entries(ARCHITECTURE_REGION_COLORS)) {
-    if (region.toLowerCase().includes(key.toLowerCase())) {
-      return color;
-    }
-  }
-  return INTERACTION_COLORS.defaultFallback;
-};
+const getRegionColor = (region: string) => kindColor(ARCHITECTURE_REGION_COLORS, region);
 
 export function ArchitecturalStylesLayer({
   styles,

@@ -5,7 +5,7 @@ import { QUIET, useFamilyColors } from '@/hooks/use-family-colors';
 import {
   ARCHAEOLOGICAL_SITE_COLORS, ARCHITECTURE_REGION_COLORS, BATTLE_COLORS, COOKING_TECHNIQUE_COLORS, DANCE_TYPE_COLORS, FOODWAY_MECHANISM_COLORS,
   GENETIC_CORRELATION_COLORS, HAPLOGROUP_COLORS, INTERACTION_COLORS, KINSHIP_SYSTEM_COLORS, LANGUAGE_CONTACT_COLORS, MATERIAL_CULTURE_COLORS,
-  MUSIC_REGION_COLORS, MYTHOLOGY_COLORS, REGION_COLORS, RELIGION_COLORS, ROUTE_TYPE_COLORS, WATER_TYPE_COLORS,
+  MUSIC_REGION_COLORS, MYTHOLOGY_COLORS, REGION_COLORS, RELIGION_COLORS, ROUTE_TYPE_COLORS, WATER_TYPE_COLORS, kindIn,
 } from '@/lib/visualization/color-theme';
 import type { LayerConfig, LayerType } from '@/lib/visualization/geospatial-types';
 
@@ -13,10 +13,12 @@ type Row = { color: string; label: string; count?: number };
 
 const sentence = (text: string) => text[0].toUpperCase() + text.slice(1).replace(/-/g, ' ');
 
+const NAMES: Record<string, string> = { unknown: 'Other', 'Y-chromosome': 'Through fathers (Y DNA)', mtDNA: 'Through mothers (mitochondrial DNA)' };
+
 /** A row for each color, with every kind that is drawn in it. */
 export function rows(colors: Record<string, string>): Row[] {
   const byColor = Map.groupBy(Object.entries(colors), ([, color]) => color);
-  return Array.from(byColor, ([color, kinds]) => ({ color, label: kinds.map(([kind]) => (kind === 'unknown' ? 'Other' : sentence(kind))).join(', ') }));
+  return Array.from(byColor, ([color, kinds]) => ({ color, label: kinds.map(([kind]) => (NAMES[kind] ?? sentence(kind))).join(', ') }));
 }
 
 const LANGUAGES: LayerType[] = ['language-ranges', 'language-range-polygons', 'language-points'];
@@ -50,6 +52,9 @@ const EACH: Partial<Record<LayerType, string>> = {
   'urheimat-hypotheses': 'Where each family may have begun, in a color of its own.',
 };
 
+/** The kinds of a layer among the records drawn, with "unknown" for those that its table does not name. */
+export const kindsDrawn = (type: LayerType, values: (string | null | undefined)[]) => new Set(values.map((value) => kindIn(TABLES[type]!, value) ?? 'unknown'));
+
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return <section><h3 className="mb-1 font-sans text-xs font-semibold text-muted-foreground">{title}</h3>{children}</section>;
 }
@@ -72,7 +77,11 @@ function Rows({ rows, line }: { rows: Row[]; line?: boolean }) {
 export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; /** The kinds of a layer that are on the map now; a layer not named here shows all of its own */ present?: Partial<Record<LayerType, Set<string>>>; onClose: () => void }) {
   const { key } = useFamilyColors();
   const layers = Array.from(layerConfigs.values()).filter(({ id, type }) => activeLayers.has(id) && present[type]?.size !== 0);
-  const kindsOf = (type: LayerType) => Object.fromEntries(Object.entries(TABLES[type]!).filter(([kind]) => present[type]?.has(kind) ?? true));
+  const kindsOf = (type: LayerType) => {
+    const colors = present[type]?.has('unknown') ? { unknown: INTERACTION_COLORS.defaultFallback, ...TABLES[type]! } : TABLES[type]!;
+    // "Other" stands last
+    return Object.fromEntries(Object.entries(colors).filter(([kind]) => present[type]?.has(kind) ?? true).sort(([a], [b]) => Number(a === 'unknown') - Number(b === 'unknown')));
+  };
   if (layers.length === 0) return null;
   return (
     <section aria-label="Key" id="map-key" className="pointer-events-auto flex max-h-[min(26rem,var(--map-work-height,45vh))] w-60 max-w-[calc(100vw-2rem)] flex-col rounded-lg border bg-card text-sm text-card-foreground shadow-lg">

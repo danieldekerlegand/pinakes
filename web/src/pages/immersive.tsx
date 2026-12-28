@@ -426,7 +426,7 @@ export default function ImmersivePage() {
             <div className="mt-4 rounded-lg border bg-card p-4" data-testid="artifact-detail">
               <h3 className="text-xl">{selected.name}</h3>
               {selected.category && <p className="text-sm text-muted-foreground first-letter:uppercase">{selected.category.replace(/_/g, " ")}</p>}
-              {selected.attribution && <p className="mt-2 text-sm">{selected.attribution}{selected.license && `, ${selected.license}`}</p>}
+              {selected.attribution && <p className="mt-2 text-sm">{selected.attribution.replace("wikimedia-commons", "Wikimedia Commons")}{selected.license && `, ${selected.license}`}</p>}
               {!selected.id.includes(":") && <Link href={recordPath("material-culture", selected.id)} className="mt-2 inline-block py-1 text-primary underline underline-offset-4">Its full record</Link>}
             </div>
           )}

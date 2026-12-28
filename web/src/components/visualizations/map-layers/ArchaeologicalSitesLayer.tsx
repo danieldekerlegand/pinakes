@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
 import type { Path } from 'leaflet';
 import type { ArchaeologicalSiteFeature } from '../../../lib/visualization/geospatial-types';
-import { ARCHAEOLOGICAL_SITE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { ARCHAEOLOGICAL_SITE_COLORS, INTERACTION_COLORS, kindColor } from '../../../lib/visualization/color-theme';
 import { MarkerClusterGroup } from './MarkerClusterGroup';
 
 const CLUSTER_THRESHOLD = 200;
@@ -16,7 +16,7 @@ interface ArchaeologicalSitesLayerProps {
 
 // Get color based on site type
 const getSiteColor = (siteType: string): string => {
-  return ARCHAEOLOGICAL_SITE_COLORS[siteType] || ARCHAEOLOGICAL_SITE_COLORS.unknown;
+  return kindColor(ARCHAEOLOGICAL_SITE_COLORS, siteType);
 };
 
 // Calculate marker radius based on importance

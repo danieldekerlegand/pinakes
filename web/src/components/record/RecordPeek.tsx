@@ -26,6 +26,7 @@ const To = ({ ref, ...link }: React.ComponentProps<"a"> & { href: string }) =>
 /** A record beside the map it was chosen on: enough to know it, and the way to all of it. */
 export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: string; id: string; name: string; drawn?: Drawn; onClose: () => void }) {
   const { data: record, error, refetch } = useQuery<CorpusRecord>({ queryKey: ["/api/record", domain, id] });
+  const unknown = /^404/.test(error?.message ?? "");
   const links = namedLinks(record?.links ?? []);
   const summary = record && (record.summary ?? describeRecord(record));
   const facts = (record?.facts ?? []).filter(({ label }) => label !== "A few of its signs" && !/code/i.test(label)).slice(0, FACTS);
@@ -40,7 +41,7 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
         onClose={onClose}
       />
       <DetailDrawerContent className="space-y-5">
-        {error ? <LoadFailed what="This record" retry={refetch} /> : !record ? (
+        {unknown ? <p>{name} has no record of its own yet. This is only where it is drawn.</p> : error ? <LoadFailed what="This record" retry={refetch} /> : !record ? (
           <div className="space-y-3" role="status" aria-label="Loading the record">
             <div className="h-20 animate-pulse rounded bg-muted" /><div className="h-40 animate-pulse rounded bg-muted" />
           </div>
@@ -77,7 +78,7 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
             {record && source && <SourceNote provenance={source} />}
           </section>
         )}
-        <Button asChild className="w-full"><To href={recordPath(domain, id)}>Open the full record<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></To></Button>
+        {!unknown && <Button asChild className="w-full"><To href={recordPath(domain, id)}>Open the full record<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></To></Button>}
       </DetailDrawerContent>
     </DetailDrawer>
   );

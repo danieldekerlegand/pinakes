@@ -1,3 +1,4 @@
+import { showIpa } from "@/lib/audio/show-ipa";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -49,7 +50,7 @@ export function LanguageExtras({ id, name }: { id: string; name: string }) {
             {(all ? known : known.slice(0, FIRST)).map((word) => (
               <div key={word.conceptId} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 border-b py-2">
                 <dt className="break-words text-sm text-muted-foreground">{word.baseWord}</dt>
-                <dd className="min-w-0 break-words"><span lang={tagOf(id)} className="font-medium">{word.translation}</span>{word.ipa && <span className="ml-2 text-sm text-muted-foreground">{word.ipa.replace(/ /g, "")}</span>}</dd>
+                <dd className="min-w-0 break-words"><span lang={tagOf(id)} className="font-medium">{word.translation}</span>{word.ipa && <span className="ml-2 text-sm text-muted-foreground">{showIpa(word.ipa)}</span>}</dd>
               </div>
             ))}
           </dl>

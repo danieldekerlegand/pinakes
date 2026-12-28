@@ -1,3 +1,4 @@
+import { showIpa } from "@/lib/audio/show-ipa";
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Search } from 'lucide-react';
@@ -110,7 +111,7 @@ export default function WordComparisonPanel() {
                           <>
                             <span className="text-lg leading-tight">{form.form}</span>{' '}
                             <IpaAudioButton form={form.form ?? undefined} ipa={form.ipa ?? undefined} lang={record?.iso639_1 ?? undefined} label={`${word.baseWord} in ${name}`} size={16} className="p-1.5" recording={resolvePronunciationAsset(media?.assets, 'language', id, form.form ?? null) ?? undefined} />
-                            {form.ipa && <span className="block text-sm text-muted-foreground">{form.ipa.replace(/\s/g, '').replace(/([aeiouyæøœɑɒɔəɛɜɪʊʌɯɤɨʉ])\1/g, '$1ː')}</span>}
+                            {form.ipa && <span className="block text-sm text-muted-foreground">{showIpa(form.ipa)}</span>}
                           </>
                         ) : <span className="text-sm text-muted-foreground">Not recorded</span>}
                       </td>

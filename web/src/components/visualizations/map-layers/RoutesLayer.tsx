@@ -270,7 +270,7 @@ function RoutePopupContent({
 
         <div className="flex justify-between">
           <span className="text-muted-foreground">Direction:</span>
-          <span className="font-medium capitalize">{props.direction}</span>
+          <span className="font-medium capitalize">{props.direction === 'unidirectional' ? 'One way' : props.direction === 'bidirectional' ? 'Both ways' : props.direction}</span>
         </div>
 
         {/* Above the chart, which is loaded late and pushes what is below it out of view */}

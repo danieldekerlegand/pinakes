@@ -10,6 +10,7 @@ const RAW = [
   /(?<!-)\b[Uu]nknown\b(?! God)/g, // the Unknown God had an altar at Athens, and "South-Arabian-Unknown-k" is a script
   /(?<![\d–-])-\d{3,}\b/g, // a year before our era, signed
   /\b0 CE\b/g,
+  /[ɑɐəɛɪɔʊɫɾʃʒŋː]_|_[ɑɐəɛɪɔʊɫɾʃʒŋː]/g, // a pronunciation as its source writes it
 ];
 const rawIn = (text: string) => RAW.flatMap((pattern) => text.match(pattern) ?? []);
 const words = (page: Page) => page.locator("main").evaluate((main) => {
@@ -60,5 +61,14 @@ test("records speak in words", async ({ page, request }) => {
     expect.soft(rawIn(text), `${kind}/${id}`).toEqual([]);
     // A line that is a bare code, or a tag with hyphens
     expect.soft(text.match(/^(?:[a-z]{3}|[a-z]+-(?:laws|mitzvah|skin|paste|arch|worship))$/gm) ?? [], `${kind}/${id}`).toEqual([]);
+  }
+});
+
+test("a correction points at the words of the page", async ({ page }) => {
+  for (const about of ["settlement/ur", "civilization/roman-empire", "language/lat", "deity/zeus"]) {
+    await page.goto(`/entity/${about}`);
+    await page.getByRole("link", { name: "Correct it" }).click();
+    await page.getByRole("combobox", { name: "What is wrong with it?" }).click();
+    expect(rawIn(await page.getByRole("listbox").innerText()), about).toEqual([]);
   }
 });

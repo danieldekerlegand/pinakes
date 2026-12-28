@@ -15,13 +15,11 @@ interface MarkerClusterGroupProps {
     onClick?: () => void;
   }>;
   maxClusterRadius?: number;
-  disableClusteringAtZoom?: number;
 }
 
 export function MarkerClusterGroup({
   markers,
   maxClusterRadius = 50,
-  disableClusteringAtZoom = 10,
 }: MarkerClusterGroupProps) {
   const map = useMap();
   const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
@@ -36,7 +34,6 @@ export function MarkerClusterGroup({
 
     const clusterGroup = L.markerClusterGroup({
       maxClusterRadius,
-      disableClusteringAtZoom,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
       chunkedLoading: true,
@@ -71,7 +68,7 @@ export function MarkerClusterGroup({
         clusterGroupRef.current = null;
       }
     };
-  }, [map, markers, maxClusterRadius, disableClusteringAtZoom]);
+  }, [map, markers, maxClusterRadius]);
 
   return null;
 }

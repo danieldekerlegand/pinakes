@@ -1,3 +1,4 @@
+import { formatYear } from "@/lib/data-explorer/format-year";
 import { factValues } from "@/lib/plain-values";
 import type { CorpusRecord } from "@/lib/record";
 
@@ -43,13 +44,15 @@ export function readPoint(text: string): { lat: number; lng: number } | null {
   return parts.length === 2 && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** All that a record says in one line each, so that a correction can point at one. */
 export const statements = ({ name, nativeName, summary, years, facts }: CorpusRecord) =>
   [
     { label: "Name", value: name },
     { label: "Own name", value: nativeName },
     { label: "Summary", value: summary },
-    { label: "Began", value: years.start },
-    { label: "Ended", value: years.end },
-    ...facts.map((fact) => ({ label: fact.label, value: factValues(fact).join(", ") })),
+    { label: "Began", value: years.start === null ? null : formatYear(years.start) },
+    { label: "Ended", value: years.end === null ? null : formatYear(years.end) },
+    ...facts.map((fact) => ({ label: fact.label, value: sentence(factValues(fact).join(", ")) })),
   ].flatMap(({ label, value }) => (value === null || value === "" ? [] : [{ label, value: String(value) }]));

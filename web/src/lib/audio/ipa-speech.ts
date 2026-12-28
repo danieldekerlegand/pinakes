@@ -54,7 +54,7 @@ export function stripIpaDelimiters(ipa: string): string {
     .replace(/[/[\]]/g, "") // /.../ and [...] delimiters
     .replace(/[ˈˌ]/g, "") // primary / secondary stress
     .replace(/[ːˑ]/g, "") // length marks
-    .replace(/[|‖.]/g, " ") // prosodic breaks / syllable dots
+    .replace(/[|‖._]/g, " ") // prosodic breaks / syllable dots
     .replace(/\s+/g, " ")
     .trim();
 }

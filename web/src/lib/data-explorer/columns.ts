@@ -124,7 +124,7 @@ const wordOrder = (value: unknown) =>
     /^[SVO]{3}$/.test(part) ? part.split('').map((letter) => ORDERS[letter]).join(', ') : part === 'V2' ? 'verb second in main clauses' : part === 'free' ? 'free' : part,
   ).join('; '));
 const DIRECTIONS: Record<string, string> = { LTR: 'Left to right', RTL: 'Right to left', TTB: 'Top to bottom' };
-const CONTACTS: Record<string, string> = {
+export const CONTACTS: Record<string, string> = {
   superstrate: 'From the language of those who ruled', substrate: 'From the language spoken there before', adstrate: 'From a neighbor',
 };
 const ORIGINS: Record<string, string> = {

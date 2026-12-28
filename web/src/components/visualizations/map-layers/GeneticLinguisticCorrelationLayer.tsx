@@ -84,12 +84,12 @@ export function GeneticLinguisticCorrelationLayer({
               <span className="font-medium">{hapName} ({hapType})</span>
               <br />
               <span className="text-xs">
-                {corrs.length} language {corrs.length === 1 ? 'family' : 'families'} | Avg score: {(avgScore * 100).toFixed(0)}%
+                {corrs.length} language {corrs.length === 1 ? 'family' : 'families'} go with it, {Math.round(avgScore * 100)}% in step
               </span>
               {hasDivergence && (
                 <>
                   <br />
-                  <span className="text-xs text-red-600">⚠ Notable divergence</span>
+                  <span className="text-xs text-red-600">Genes and languages part ways here</span>
                 </>
               )}
             </Tooltip>

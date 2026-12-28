@@ -148,7 +148,7 @@ export const MYTHOLOGY_COLORS: Record<string, string> = {
 };
 
 export const HAPLOGROUP_COLORS: Record<string, string> = {
-  'Y-DNA': '#16a34a',
+  'Y-chromosome': '#16a34a',
   mtDNA: '#9333ea',
 };
 
@@ -415,3 +415,12 @@ export function correlationColor(score: number, isDivergence: boolean): string {
   if (score >= 0.4) return GENETIC_CORRELATION_COLORS.moderate;
   return GENETIC_CORRELATION_COLORS.weak;
 }
+
+/** The kind in a table of colors that a record is of: its own, or the longest named in it ("Southeast Asia" is not "East Asia"). */
+export function kindIn(colors: Record<string, string>, value: string | null | undefined): string | undefined {
+  const said = (value ?? '').toLowerCase();
+  return Object.keys(colors).filter((kind) => said.includes(kind.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+}
+
+export const kindColor = (colors: Record<string, string>, value: string | null | undefined): string =>
+  colors[kindIn(colors, value) ?? 'unknown'] ?? INTERACTION_COLORS.defaultFallback;

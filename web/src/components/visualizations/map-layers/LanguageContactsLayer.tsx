@@ -1,7 +1,7 @@
 import React from 'react';
 import { Polyline, CircleMarker, Popup, Tooltip } from 'react-leaflet';
 import type { LatLngExpression, Path } from 'leaflet';
-import { Badge } from '../../ui/badge';
+import { CONTACTS } from '@/lib/data-explorer/columns';
 import { LANGUAGE_CONTACT_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 
 export interface LanguageContactFeature {
@@ -35,6 +35,10 @@ interface LanguageContactsLayerProps {
   onContactClick?: (id: string) => void;
   selectedContactId?: string | null;
 }
+
+const INTENSITY: Record<string, string> = { heavy: 'Deep and lasting', moderate: 'Moderate', light: 'Slight' };
+/** "200BCE-500CE" → "200 BCE to 500 CE" */
+const plainPeriod = (text: string) => text.replace(/(\d)(BCE|CE)/g, '$1 $2').replace(/\s*[-–]\s*(?=\d|present)/i, ' to ');
 
 const getContactColor = (contactType: string): string => {
   return LANGUAGE_CONTACT_COLORS[contactType] || INTERACTION_COLORS.defaultFallback;
@@ -104,10 +108,8 @@ export function LanguageContactsLayer({
         const weight = getIntensityWeight(contact.intensity);
         const positions = getCurvedPositions([src.lat, src.lng], [tgt.lat, tgt.lng]);
 
-        const totalFeatures =
-          (contact.featuresTransferred?.phonological?.length || 0) +
-          (contact.featuresTransferred?.lexical?.length || 0) +
-          (contact.featuresTransferred?.grammatical?.length || 0);
+        const { phonological = [], lexical = [], grammatical = [] } = contact.featuresTransferred ?? {};
+        const taken = [lexical.length > 0 && 'words', phonological.length > 0 && 'sounds', grammatical.length > 0 && 'grammar'].filter(Boolean);
 
         return (
           <Polyline
@@ -139,63 +141,10 @@ export function LanguageContactsLayer({
                   {src.name} → {tgt.name}
                 </h3>
                 <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Type:</span>
-                    <Badge variant="outline" className="text-xs capitalize">
-                      {contact.contactType}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Intensity:</span>
-                    <Badge
-                      variant="outline"
-                      className={`text-xs capitalize ${
-                        contact.intensity === 'heavy'
-                          ? 'border-red-300 text-red-700'
-                          : contact.intensity === 'moderate'
-                          ? 'border-yellow-300 text-yellow-700'
-                          : 'border-green-300 text-green-700'
-                      }`}
-                    >
-                      {contact.intensity}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Period:</span>
-                    <span className="font-medium">{contact.timePeriod}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Region:</span>
-                    <span className="font-medium">{contact.region}</span>
-                  </div>
-                  {totalFeatures > 0 && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Features transferred:</span>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {contact.featuresTransferred.phonological.length > 0 && (
-                          <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-800 rounded">
-                            {contact.featuresTransferred.phonological.length} phonological
-                          </span>
-                        )}
-                        {contact.featuresTransferred.lexical.length > 0 && (
-                          <span className="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded">
-                            {contact.featuresTransferred.lexical.length} lexical
-                          </span>
-                        )}
-                        {contact.featuresTransferred.grammatical.length > 0 && (
-                          <span className="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded">
-                            {contact.featuresTransferred.grammatical.length} grammatical
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {contact.exampleFeatures && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Examples:</span>
-                      <p className="text-xs mt-1 text-foreground">{contact.exampleFeatures}</p>
-                    </div>
-                  )}
+                  <p className="!my-0 font-medium">{CONTACTS[contact.contactType] ?? 'Borrowed'}</p>
+                  <p className="!my-0 text-muted-foreground">{[INTENSITY[contact.intensity], contact.region, plainPeriod(contact.timePeriod)].filter(Boolean).join('. ')}</p>
+                  {taken.length > 0 && <p className="!my-0"><span className="text-muted-foreground">What it took: </span>{taken.join('; ')}</p>}
+                  {contact.exampleFeatures && <p className="!my-0"><span className="text-muted-foreground">For example: </span>{contact.exampleFeatures}</p>}
                 </div>
               </div>
             </Popup>

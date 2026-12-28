@@ -1,6 +1,6 @@
 import React from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
-import { MUSIC_REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
+import { MUSIC_REGION_COLORS, INTERACTION_COLORS, kindColor } from '../../../lib/visualization/color-theme';
 
 export interface MusicTraditionFeature {
   id: string;
@@ -26,14 +26,7 @@ interface MusicTraditionLayerProps {
 }
 
 // Region-based color scheme (musical note inspired)
-const getRegionColor = (region: string): string => {
-  for (const [key, color] of Object.entries(MUSIC_REGION_COLORS)) {
-    if (region.toLowerCase().includes(key.toLowerCase())) {
-      return color;
-    }
-  }
-  return INTERACTION_COLORS.defaultFallback;
-};
+const getRegionColor = (region: string) => kindColor(MUSIC_REGION_COLORS, region);
 
 export function MusicTraditionLayer({
   traditions,
