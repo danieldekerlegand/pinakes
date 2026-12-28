@@ -101,6 +101,8 @@ export interface BuildReportOptions {
   media?: ReportMediaAsset[];
   socioCultural?: ReportSocioCulturalSummary;
   shareUrl?: string;
+  /** A drawing of where its settlements lie */
+  placesMap?: string;
   generatedAt?: Date;
 }
 
@@ -109,7 +111,7 @@ export const REPORT_CSS = `
   .report {
     --ink: var(--foreground, #1c2a2e); --soft: var(--muted-foreground, #56646a); --line: var(--border, #ddd8cc);
     --tint: var(--muted, #f0ebe2); --mark: var(--primary, #0f5e6b);
-    max-width: 860px; margin: 0 auto; padding: 48px clamp(16px, 5vw, 40px); color: var(--ink); line-height: 1.6;
+    max-width: 1152px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 24px); color: var(--ink); line-height: 1.6;
     font-family: var(--font-sans, system-ui, sans-serif);
   }
   .report *, .report *::before, .report *::after { box-sizing: border-box; }
@@ -122,7 +124,7 @@ export const REPORT_CSS = `
   .report .subtitle { color: var(--soft); margin: 0 0 16px; }
   .report .badges { color: var(--soft); margin: 0 0 16px; }
   .report .badge:not(:last-child)::after { content: " · "; }
-  .report .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; margin: 8px 0 24px; }
+  .report .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px 24px; margin: 8px 0 24px; }
   .report .stat-label { color: var(--soft); font-size: 14px; margin: 0; }
   .report .stat-value { font-size: 18px; font-weight: 600; margin: 0; }
   .report .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
@@ -138,9 +140,14 @@ export const REPORT_CSS = `
   .report .timeline-axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-top: 4px; }
   .report .timeline-axis { position: relative; }
   .report .timeline-axis span:nth-child(2) { position: absolute; transform: translateX(-50%); }
+  .report .places { display: block; width: 100%; max-width: 720px; border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; font-size: 14px; }
+  .report .places rect { fill: var(--map-water, #dfe8ea); }
+  .report .places path { fill: var(--map-land, #f7f5ef); stroke: var(--map-coast, #b5c4c8); }
+  .report .places circle { fill: var(--mark); stroke: var(--map-land, #fff); stroke-width: 2; }
+  .report .places text { fill: var(--ink); stroke: var(--map-land, #fff); stroke-width: 4; paint-order: stroke; }
   .report .footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
   .report .footer a { color: var(--mark); }
-  .report .no-print { text-align: right; }
+  .report .no-print { margin-top: 20px; }
   .report .no-print button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   @media print {
     .report { --ink: #000; --soft: #444; --line: #bbb; --tint: #eee; --mark: #0f5e6b; padding: 0; max-width: none; }
@@ -212,7 +219,7 @@ function renderGallery(media: ReportMediaAsset[] | undefined): string {
 }
 
 export function buildCultureProfileReportHtml(options: BuildReportOptions): string {
-  const { profile, media, socioCultural, shareUrl, generatedAt } = options;
+  const { profile, media, socioCultural, shareUrl, placesMap = "", generatedAt } = options;
   const generated = generatedAt ?? new Date();
 
   const timePeriod = formatReportTimePeriod(profile.timePeriodStart, profile.timePeriodEnd);
@@ -246,7 +253,6 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
 </head>
 <body>
   <div class="report" data-culture-id="${escapeHtml(profile.id)}">
-    <div class="no-print"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
     <header class="cover">
       <h1>${escapeHtml(profile.name)}</h1>
       ${alternateNames}
@@ -293,6 +299,7 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
     <section>
       <h2>Places</h2>
       <p>${escapeHtml(profile.region)}</p>
+      ${placesMap}
       ${renderPillList("Settlements", profile.notableSettlements)}
     </section>
 
@@ -302,6 +309,7 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
       <p>Generated ${escapeHtml(generated.toISOString().slice(0, 10))} by Pinakes.</p>
       ${sharePart}
     </footer>
+    <div class="no-print"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
   </div>
 </body>
 </html>`;

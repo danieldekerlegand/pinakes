@@ -23,7 +23,7 @@ export function SiteHeader() {
   return (
     <header className="border-b bg-card print:hidden">
       <a href="#page" className="skip-to-content">Skip to main content</a>
-      <div className="mx-auto flex h-12 max-w-7xl items-center gap-6 px-4">
+      <div className="mx-auto flex h-12 max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="font-serif text-lg font-semibold">Pinakes</Link>
         <nav aria-label="Site" className="hidden flex-1 gap-1 sm:flex">
           {PLACES.map(({ href, label }) => (

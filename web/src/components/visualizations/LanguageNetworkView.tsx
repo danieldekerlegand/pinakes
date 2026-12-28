@@ -80,7 +80,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
     const svg = select(svgRef.current);
     const group = groupRef.current;
     const labels = Array.from(group.querySelectorAll<SVGTextElement>('[data-branch]'), (el) => ({ el, at: place(drawn.names[Number(el.dataset.branch)]), half: 0 }));
-    for (const label of labels) label.half = (label.el.textContent!.length * 7.4) / 2 + 4;
+    for (const label of labels) label.half = (label.el.textContent!.length * Number(label.el.getAttribute('font-size')) * 0.57) / 2 + 4;
     const named = room / (drawn.radius + BEYOND);
     const fits = named * ROOM > 9;
     const start = Math.min(1.4, fits ? named : room / (drawn.radius + 6));
@@ -183,7 +183,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
                 return <text key={point.data.id} dy="0.32em" textAnchor={left ? 'end' : 'start'} transform={`rotate(${(point.x * 180) / Math.PI - 90}) translate(${point.y + 8},0)${left ? ' rotate(180)' : ''}`}>{point.data.name.length > 22 ? `${point.data.name.slice(0, 21)}…` : point.data.name}</text>;
               })}
             </g>
-            {drawn.names.map(({ data }, i) => <text key={data.id} data-branch={i} textAnchor="middle" dy="-0.5em" fontSize={13} fontWeight={600} fill="var(--foreground)" stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{data.name}</text>)}
+            {drawn.names.map(({ data }, i) => <text key={data.id} data-branch={i} textAnchor="middle" dy="-0.5em" fontSize={main.some(({ node }) => node.id === data.id) ? 15 : 12} fontWeight={main.some(({ node }) => node.id === data.id) ? 700 : 400} fill="var(--foreground)" stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{data.name}</text>)}
           </g>
         </svg>
         {near && (
@@ -192,7 +192,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
             <p className="text-muted-foreground">{near.point.data.branch ? `${near.point.data.branch.languages.toLocaleString('en')} languages` : near.point.parent?.data.name}</p>
           </div>
         )}
-        <div className="absolute bottom-3 right-3 flex flex-col gap-1">
+        <div className="absolute right-3 top-3 flex gap-1 lg:bottom-3 lg:top-auto lg:flex-col">
           <Button variant="outline" size="icon" className="h-11 w-11 bg-card" aria-label="Closer" onClick={() => by(1.6)}><Plus className="h-4 w-4" aria-hidden="true" /></Button>
           <Button variant="outline" size="icon" className="h-11 w-11 bg-card" aria-label="Further away" onClick={() => by(1 / 1.6)}><Minus className="h-4 w-4" aria-hidden="true" /></Button>
           <Button variant="outline" size="icon" className="h-11 w-11 bg-card" aria-label="The whole family again" onClick={() => { const svg = select(svgRef.current!); if (zoomRef.current) svg.call(zoomRef.current.transform, svg.property('home')); }}><RotateCcw className="h-4 w-4" aria-hidden="true" /></Button>

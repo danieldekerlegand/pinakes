@@ -32,7 +32,7 @@ const LANGUAGES: { id: string; name: string; presets: ConsolePreset[]; run: (que
 /** For people who write queries: Datalog with the atlas's own rules of descent and time, or Cypher. Neither can change anything. */
 export default function AdvancedToolsPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12" data-testid="advanced-tools-page">
+    <div className="page" data-testid="advanced-tools-page">
       <h1 className="text-4xl">Query the graph</h1>
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Ask the graph under the atlas your own questions. Datalog knows the rules of descent, time and place; Cypher reads the links as they are. A query can read everything and change nothing.</p>
       <Tabs defaultValue="datalog" className="mt-8">

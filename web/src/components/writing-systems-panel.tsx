@@ -74,7 +74,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
   }
   return (
     <div className="h-full overflow-y-auto bg-background" tabIndex={0} role="region" aria-label="Writing systems">
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-6">
+      <div className="page">
         <h1 className="text-3xl">Writing systems</h1>
         <p className="mt-2 max-w-prose text-muted-foreground">Which script came from which. Most of the world’s alphabets go back to Egyptian hieroglyphs.</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">

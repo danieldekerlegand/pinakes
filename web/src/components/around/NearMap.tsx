@@ -2,6 +2,7 @@ import { geoAzimuthalEquidistant, geoPath } from "d3-geo";
 import { useMemo } from "react";
 import { useWorldOutline } from "@/hooks/use-world-outline";
 import type { Site, Spot } from "@/lib/ar/around";
+import { placeLabels } from "@/lib/place-labels";
 
 const SIZE = 480;
 const REACH = SIZE / 2 - 18;
@@ -16,6 +17,9 @@ export function NearMap({ spot, reach, sites, chosen, onChoose }: { spot: Spot; 
   }, [world, spot, reach]);
   const told = sites.find(({ id }) => id === chosen);
   const [x, y] = told ? at(told) : [0, 0];
+  // The chosen site has its name first, then the nearest ones, as far as there is room
+  const named = [...(told ? [told] : []), ...sites.filter(({ id }) => id !== chosen)];
+  const names = placeLabels([...named.map((site) => ({ x: at(site)[0], y: at(site)[1], width: site.name.length * (site.id === chosen ? 8.6 : 6.6) + 4, height: 18 })), ...[0, REACH / 2 - 6, REACH - 6].flatMap((below) => [-22, 0, 22].map((beside) => ({ x: SIZE / 2 + beside, y: SIZE / 2 + below, width: 0, height: 0 })))], SIZE, SIZE, 10);
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Map of ${sites.length} sites within ${reach.toLocaleString("en")} km. The list has the same.`} className="w-full" data-testid="near-map">
       <defs><clipPath id="near-disc"><circle cx={SIZE / 2} cy={SIZE / 2} r={REACH} /></clipPath></defs>
@@ -33,9 +37,9 @@ export function NearMap({ spot, reach, sites, chosen, onChoose }: { spot: Spot; 
         <circle key={site.id} cx={at(site)[0]} cy={at(site)[1]} r={site.id === chosen ? 8 : 6} fill={site.id === chosen ? "var(--highlight)" : "var(--primary)"} stroke="var(--card)" strokeWidth={2} className="cursor-pointer" onClick={() => onChoose(site.id)} onMouseEnter={() => onChoose(site.id)} />
       ))}
       <circle cx={SIZE / 2} cy={SIZE / 2} r={5} fill="var(--foreground)" stroke="var(--card)" strokeWidth={2} />
-      {told && (
-        <text x={x} y={y + (y < 40 ? 26 : -14)} textAnchor={x < 130 ? "start" : x > SIZE - 130 ? "end" : "middle"} fontSize={16} fontWeight={600} fill="var(--foreground)" stroke="var(--map-land)" strokeWidth={4} paintOrder="stroke">{told.name}</text>
-      )}
+      {named.map((site, i) => names[i] && (
+        <text key={site.id} x={names[i].x} y={names[i].y + 14} fontSize={site.id === chosen ? 16 : 12.5} fontWeight={site.id === chosen ? 600 : 400} fill="var(--foreground)" stroke="var(--map-land)" strokeWidth={4} paintOrder="stroke" className="pointer-events-none">{site.name}</text>
+      ))}
     </svg>
   );
 }

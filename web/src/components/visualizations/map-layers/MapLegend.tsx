@@ -43,7 +43,7 @@ const TABLES: Partial<Record<LayerType, Record<string, string>>> = {
 };
 /** Layers in which each thing has a color of its own. */
 const EACH: Partial<Record<LayerType, string>> = {
-  civilizations: 'Each civilization has a color of its own. Choose one for its name.',
+  civilizations: 'Each civilization has a color of its own. Choose one to read about it.',
   'empires-timeline': 'Each empire has a color of its own. Choose one for its name.',
   'archaeological-cultures': 'Each culture has a color of its own. Choose one for its name.',
   settlements: 'Each settlement has the color of its civilization. Choose one for its name.',
@@ -69,12 +69,13 @@ function Rows({ rows, line }: { rows: Row[]; line?: boolean }) {
 }
 
 /** What the colors of the layers in view stand for. */
-export function MapLegend({ layerConfigs, activeLayers, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; onClose: () => void }) {
+export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; /** The kinds of a layer that are on the map now; a layer not named here shows all of its own */ present?: Partial<Record<LayerType, Set<string>>>; onClose: () => void }) {
   const { key, other } = useFamilyColors();
-  const layers = Array.from(layerConfigs.values()).filter(({ id }) => activeLayers.has(id));
+  const layers = Array.from(layerConfigs.values()).filter(({ id, type }) => activeLayers.has(id) && present[type]?.size !== 0);
+  const kindsOf = (type: LayerType) => Object.fromEntries(Object.entries(TABLES[type]!).filter(([kind]) => present[type]?.has(kind) ?? true));
   if (layers.length === 0) return null;
   return (
-    <section aria-label="Key" id="map-key" className="pointer-events-auto flex max-h-[min(20rem,var(--map-work-height,45vh))] w-60 max-w-[calc(100vw-2rem)] flex-col rounded-lg border bg-card text-sm text-card-foreground shadow-lg">
+    <section aria-label="Key" id="map-key" className="pointer-events-auto flex max-h-[min(26rem,var(--map-work-height,45vh))] w-60 max-w-[calc(100vw-2rem)] flex-col rounded-lg border bg-card text-sm text-card-foreground shadow-lg">
       <div className="flex items-center justify-between py-1 pl-3 pr-1">
         <h2 className="text-base">Key</h2>
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="Close Key" onClick={onClose}><X className="h-4 w-4" aria-hidden="true" /></Button>
@@ -87,7 +88,7 @@ export function MapLegend({ layerConfigs, activeLayers, onClose }: { layerConfig
         )}
         {layers.filter(({ type }) => TABLES[type] || EACH[type]).map(({ id, type, name }) => (
           <Group key={id} title={name}>
-            {TABLES[type] ? <Rows rows={rows(TABLES[type])} line={type === 'routes' || type === 'language-contacts'} /> : <p>{EACH[type]}</p>}
+            {TABLES[type] ? <Rows rows={rows(kindsOf(type))} line={type === 'routes' || type === 'language-contacts'} /> : <p>{type === 'civilizations' && activeLayers.has('routes') ? 'The gray areas. Choose one to read about it.' : EACH[type]}</p>}
             {type === 'routes' && <p className="mt-1 text-muted-foreground">A dashed line crosses the sea.</p>}
           </Group>
         ))}
@@ -99,5 +100,18 @@ export function MapLegend({ layerConfigs, activeLayers, onClose }: { layerConfig
         ))}
       </div>
     </section>
+  );
+}
+
+/** The colors of the largest families in one line, for a map with no room for the whole key. */
+export function FamilyStrip() {
+  const { key } = useFamilyColors();
+  if (key.length === 0) return null;
+  return (
+    <ul aria-label="Languages by family" tabIndex={0} className="pointer-events-auto flex w-fit max-w-full gap-3 overflow-x-auto rounded-md border bg-card/95 px-3 py-1.5 text-xs [scrollbar-width:none]">
+      {key.map(({ name, color }) => (
+        <li key={name} className="flex items-center gap-1.5 whitespace-nowrap"><span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden="true" />{name}</li>
+      ))}
+    </ul>
   );
 }

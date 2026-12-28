@@ -255,6 +255,12 @@ export function transformToNetworkData(
   return { nodes, links };
 }
 
+/** Whether a record shows that people speak the language: it counts them, says where, or how endangered it is. */
+export function stillSpoken({ timeEnd, status, endangermentStatus, nativeSpeakers, totalSpeakers, countries }: Partial<Language>): boolean {
+  if (timeEnd || [status, endangermentStatus].some((text) => /extinct|dormant/i.test(text ?? ""))) return false;
+  return Boolean(nativeSpeakers || totalSpeakers || countries?.length || endangermentStatus);
+}
+
 /**
  * Transform tree data for timeline visualization
  */
@@ -290,6 +296,7 @@ export function transformToTimelineData(
             status: lang.status,
             totalSpeakers: lang.totalSpeakers || undefined,
             historicalContext: lang.historicalContext || undefined,
+            spoken: stillSpoken(lang),
             isEstimate: false,
           });
         }

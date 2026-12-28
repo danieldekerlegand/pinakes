@@ -180,7 +180,7 @@ function LanguageFamilyVisualizationContent({
             {VIEW_LABELS[currentView] || currentView}
           </h1>
           {ofLanguages && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
-            <span>{networkData.nodes.filter((n) => n.type === 'family').length.toLocaleString()} families</span>
+            <span>{networkData.nodes.filter((n) => n.type === 'family').length.toLocaleString()} families and branches</span>
             <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
             {timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
             {mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}

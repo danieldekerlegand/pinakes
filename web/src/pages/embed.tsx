@@ -92,7 +92,7 @@ function EmbedContent() {
 
   return (
     <div className={`w-full h-full flex flex-col bg-card text-foreground ${isDark ? 'dark' : ''}`}>
-      <h1 className="sr-only">{TITLES[view]}</h1>
+      <h1 className="border-b px-4 py-2 text-lg">{TITLES[view]}</h1>
       <div className="flex-1 min-h-0">
         <Suspense
           fallback={
@@ -129,8 +129,9 @@ function EmbedContent() {
         </Suspense>
       </div>
       {/* Attribution bar */}
-      <div className={`flex items-center justify-end px-3 py-1.5 text-xs border-t ${isDark ? 'bg-card border-border text-muted-foreground' : 'bg-surface-variant border-border text-muted-foreground'}`}>
-        <a href="/" target="_blank" rel="noopener" className="py-1 underline-offset-4 hover:underline">Open in Pinakes</a>
+      <div className={`flex items-center justify-between gap-4 px-4 py-1.5 text-xs border-t ${isDark ? 'bg-card border-border text-muted-foreground' : 'bg-surface-variant border-border text-muted-foreground'}`}>
+        <span>{view === 'explorer' ? 'From the records of Pinakes' : 'Languages and families after Glottolog, with other sources named on each record'}</span>
+        <a href="/" target="_blank" rel="noopener" className="shrink-0 py-1 underline underline-offset-4">Open in Pinakes</a>
       </div>
     </div>
   );

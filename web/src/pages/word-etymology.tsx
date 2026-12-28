@@ -1,10 +1,11 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Search } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Etymologies, sourceColor, type Relation, type Word } from "@/lib/etymology";
+import { WordJourney } from "@/components/WordJourney";
+import { Etymologies, sourceColor, type Family, type Relation, type Word } from "@/lib/etymology";
 import { languageName } from "@/lib/language-name";
 import { recordPath } from "@/lib/record";
 import { cn } from "@/lib/utils";
@@ -26,18 +27,21 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
     const address = new URLSearchParams(embedded ? "" : window.location.search);
     return { word: initialWord || address.get("word") || EXAMPLES[0], language: initialLanguage || address.get("language") || undefined };
   });
-  const [typed, setTyped] = useState(initialWord || "");
+  const [typed, setTyped] = useState(asked.word);
   const { data, error, refetch } = useQuery<{ relations: Relation[] }>({ queryKey: ["/api/etymology-relations"], staleTime: Infinity });
   const { data: meanings } = useQuery<Meaning[]>({ queryKey: [`/api/translations?${new URLSearchParams({ word: asked.word })}`], staleTime: Infinity });
   const { data: languages } = useQuery<Language[]>({ queryKey: ["/api/languages"], staleTime: Infinity });
   const words = useMemo(() => data && new Etymologies(data.relations), [data]);
   const names = useMemo(() => new Map(languages?.map(({ id, name }) => [id, name])), [languages]);
+  const places = useMemo(() => new Map(languages?.map(({ id, coordinates }) => [id, coordinates])), [languages]);
+  const placeOf = useCallback((code: string) => places.get(code) ?? null, [places]);
   // The atlas has these under their linguists' names
   const nameOf = (code: string) => languageName(code, names.get(code));
   const family = useMemo(() => words?.trace(asked.word, asked.language), [words, asked]);
 
   const trace = (word: string, language?: string) => {
     setAsked({ word, language });
+    setTyped(word);
     if (!embedded) window.history.replaceState(null, "", `?${new URLSearchParams({ word, ...(language && { language }) })}`);
   };
   const submit = (event: FormEvent) => {
@@ -48,15 +52,15 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
 
   return (
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="page">
         <h1 className="text-3xl sm:text-4xl">Where words come from</h1>
         <form onSubmit={submit} className="mt-6 flex max-w-lg gap-2">
           <Input placeholder="Enter a word to trace..." aria-label="Word" value={typed} onChange={(event) => setTyped(event.target.value)} />
           <Button type="submit" disabled={!typed.trim()}><Search className="mr-2 h-4 w-4" aria-hidden="true" />Trace</Button>
         </form>
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <p className="mt-3 flex flex-wrap items-baseline gap-2 text-sm text-muted-foreground">
           Try
-          {EXAMPLES.map((example) => <button key={example} type="button" className="text-primary hover:underline" onClick={() => trace(example)}>{example}</button>)}
+          {EXAMPLES.map((example) => <button key={example} type="button" className="min-h-9 rounded-full border px-3 text-primary hover:bg-accent" onClick={() => trace(example)}>{example}</button>)}
         </p>
 
         {error ? (
@@ -70,8 +74,13 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
           </div>
         ) : (
           <article className="mt-10 space-y-10" data-testid="etymology" aria-label={`The history of ${family.word.word}`}>
+            <header>
+              <h2 className="break-words text-4xl sm:text-5xl">{family.word.word}</h2>
+              <p className="mt-1 text-lg text-muted-foreground">{summary(family, nameOf)}</p>
+            </header>
+            {languages && <WordJourney family={family} placeOf={placeOf} nameOf={nameOf} />}
             <section>
-              <h2 className="text-2xl">{family.origins.length > 0 ? "Its origin" : "The oldest form on record"}</h2>
+              <h3 className="text-2xl">{family.origins.length > 0 ? "Its origin" : "The word itself"}</h3>
               <div className="mt-4 space-y-4">
                 {family.origins.length === 0 && card(family.word, true)}
                 {family.origins.map((way, i) => (
@@ -137,10 +146,23 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
   );
 }
 
+/** "An English word that came by way of Spanish, Arabic and Persian from Sanskrit śarkarā." */
+function summary({ word, origins }: Family, nameOf: (code: string) => string): string {
+  const own = nameOf(word.language);
+  const what = `${/^[AEIOU]/.test(own) ? "An" : "A"} ${own} word`;
+  const way = [...origins].sort((a, b) => b.length - a.length)[0];
+  if (!way) return `${what}. Nothing older is on record.`;
+  const oldest = [...new Set(origins.map(([first]) => `${nameOf(first.language)} “${first.word}”`))];
+  if (oldest.length > 1) return `${what}. The records trace it to ${oldest.slice(0, -1).join(", ")} and to ${oldest.at(-1)}.`;
+  const between = [...new Set(way.slice(1, -1).reverse().map(({ language }) => nameOf(language)))].filter((name) => name !== own);
+  const list = between.length > 1 ? `${between.slice(0, -1).join(", ")} and ${between.at(-1)}` : between[0];
+  return `${what} that goes back to ${nameOf(way[0].language)} “${way[0].word}”${list ? `, by way of ${list}` : ""}.`;
+}
+
 function Words({ title, note, children }: { title: React.ReactNode; note?: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-2xl">{title}</h2>
+      <h3 className="text-2xl">{title}</h3>
       {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       <div className="mt-4 flex flex-wrap gap-3">{children}</div>
     </section>
@@ -148,7 +170,7 @@ function Words({ title, note, children }: { title: React.ReactNode; note?: strin
 }
 
 function WordCard({ word: { word, language: code }, language, main, onChoose }: { word: Word; language: string; main: boolean; onChoose: (word: string, language: string) => void }) {
-  const look = cn("block rounded-lg border bg-card px-4 py-3 text-left", main && "border-2 border-primary");
+  const look = cn("block w-fit max-w-full rounded-lg border bg-card px-4 py-3 text-left", main && "border-2 border-primary");
   const inside = (
     <>
       <span className={cn("block break-words font-serif font-semibold", main ? "text-2xl" : "text-xl")}>{word}</span>

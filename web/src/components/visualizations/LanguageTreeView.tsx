@@ -67,7 +67,7 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
           <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform motion-reduce:transition-none ${shut ? '' : 'rotate-90'}`} aria-hidden="true" />
           <span className={`min-w-0 break-words ${top ? 'font-serif text-lg' : ''}`}>{CLEARER[node.name] ?? node.name}</span>
           <span className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2 max-sm:mb-2" aria-hidden="true">
-            <span className={`block h-2 min-w-[2px] rounded-r ${top ? 'bg-primary' : 'bg-primary/50'}`} style={{ width: `${(languages / most) * 100}%` }} />
+            <span className={`block h-2 min-w-[2px] rounded-r ${top ? 'bg-primary' : 'bg-primary/50'}`} style={{ width: `calc(${languages / most} * var(--bar))` }} />
           </span>
           <span className="text-right text-sm tabular-nums text-muted-foreground">{n(languages)}<span className="sr-only">{languages === 1 ? ' language' : ' languages'}</span></span>
         </button>
@@ -88,7 +88,7 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
 
   return (
     <div className="h-full overflow-y-auto bg-background" data-testid="family-tree">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 py-6 [--bar:calc(100cqw-12rem)] [container-type:inline-size] sm:px-6 sm:[--bar:calc(100cqw-35rem)]">
         <p className="max-w-[65ch] text-muted-foreground">Languages that grew out of one older language form a family. Each bar shows how many languages a family has; open one to see its branches.</p>
         <div className="relative mt-4 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

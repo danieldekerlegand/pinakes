@@ -27,7 +27,7 @@ export function RouteThumbnail({ stops, shape = 0.5, className }: { stops: Stop[
   return (
     <svg viewBox={`${left} ${top} ${width} ${width * shape}`} preserveAspectRatio="xMidYMid slice" className={cn("h-44 w-full", className)} style={{ background: "var(--map-water)" }} aria-hidden="true">
       {[-1000, 0, 1000].map((x) => <use key={x} href="#story-land" x={x} fill="var(--map-land)" stroke="var(--map-coast)" strokeWidth={unit * 0.3} />)}
-      <path d={legs.map(([from, to]) => `M${place(from)}L${place(to)}`).join("")} fill="none" stroke="var(--highlight)" strokeWidth={unit * 0.6} strokeDasharray={`${unit * 1.6} ${unit * 1.2}`} />
+      <path d={legs.map(([from, to]) => `M${place(from)}L${place(to)}`).join("")} fill="none" stroke="var(--highlight)" strokeWidth={unit * 0.6} strokeLinecap="round" strokeDasharray={`0 ${unit * 1.6}`} />
       {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={unit * (i === 0 ? 1.8 : 1.2)} fill="var(--highlight)" stroke="var(--card)" strokeWidth={unit * 0.4} />)}
     </svg>
   );

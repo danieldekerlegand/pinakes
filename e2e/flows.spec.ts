@@ -7,7 +7,7 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
 async function correlate(request: APIRequestContext, data: Record<string, string>) {
   const response = await request.post("/api/cross-domain/correlate", { data });
   expect(response.ok(), "/api/cross-domain/correlate should answer 200").toBeTruthy();
-  return (await response.json()).correlations as { entityA: { name: string }; entityB: { name: string }; score: number }[];
+  return (await response.json()).correlations as { entityA: { name: string }; entityB: { name: string }; score: number; evidence: string[] }[];
 }
 
 test("every suggested question lists what it finds", async ({ page, request }) => {
@@ -20,8 +20,9 @@ test("every suggested question lists what it finds", async ({ page, request }) =
     await page.getByRole("button", { name }).click();
     const matches = page.getByTestId("matches").locator("[data-match]");
     await expect(matches).toHaveCount(found.length);
-    await expect(matches.first()).toContainText(found[0].entityB.name);
-    await expect(matches.first()).toContainText(`${Math.round(found[0].score * 100)}%`);
+    const { entityB, score, evidence } = found[0];
+    const languages = asked.relationshipType === "co-occurrence" && /(\d+)\/(\d+)$/.exec(evidence.find((line) => line.startsWith("Jaccard"))!);
+    await expect(matches.filter({ hasText: entityB.name }).filter({ hasText: languages ? `${languages[1]} of ${languages[2]} language` : `${Math.round(score * 100)}%` }).first()).toBeAttached();
   }
 });
 

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { scaleLinear } from 'd3';
+import { timeTicks } from '@/lib/time-ticks';
 import { formatYear } from '@/lib/data-explorer/format-year';
 import type { TimelineModel, View } from '@/lib/data-explorer/models';
 import { useTip, useWidth } from './chart';
@@ -13,14 +14,14 @@ export function TimelineChart({ view }: { view: View<TimelineModel> }) {
   const { rows } = view.model;
   const [ref, width] = useWidth();
   const { bind, node: tip } = useTip();
-  const label = width < 640 ? 120 : 220;
+  const label = width < 640 ? 104 : 220;
 
   const x = useMemo(() => {
     const first = Math.min(...rows.map((r) => r.start));
     const last = Math.max(...rows.map((r) => r.end ?? NOW));
     return scaleLinear().domain([first, last]).range([label + 8, Math.max(label + 60, width - 16)]);
   }, [rows, width, label]);
-  const ticks = x.ticks(Math.max(2, Math.floor((width - label) / 110)));
+  const ticks = timeTicks(x, width < 640 ? 52 : 90);
 
   return (
     <div ref={ref} className="text-xs">

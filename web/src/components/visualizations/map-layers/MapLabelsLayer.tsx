@@ -106,7 +106,7 @@ function extractRouteLabels(routes: HistoricalRouteFeature[]): MapLabel[] {
   });
 }
 
-const REGION_FONT = { size: 13, weight: 600, spacing: 1.5, family: 'system-ui, sans-serif' };
+const REGION_FONT = { size: 14, weight: 600, spacing: 0.3, family: '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif' };
 
 let ruler: CanvasRenderingContext2D | null = null;
 function regionTextWidth(text: string): number {
@@ -179,10 +179,11 @@ export function MapLabelsLayer({
           .filter((l) => l.curvePath && enabledLabelLayers.has(l.layerId))
           .map((l) => ({
             id: l.id,
-            text: l.text.toUpperCase(),
+            text: l.text,
             priority: l.priority,
             outline: l.curvePath!.map(([lng, lat]) => map.latLngToLayerPoint(L.latLng(lat, lng))),
-            textWidth: regionTextWidth(l.text.toUpperCase()),
+            textWidth: regionTextWidth(l.text),
+            overflows: l.layerId === 'civilization-labels',
           })),
       ),
     [allLabels, enabledLabelLayers, zoom, origin, map],

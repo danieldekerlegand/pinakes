@@ -83,7 +83,7 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
   const recent = useMemo(() => resolveProfilesByIds(profiles, recents).slice(0, 4), [profiles, recents]);
 
   if (isError) {
-    return <div className="mx-auto max-w-6xl space-y-4 px-4 py-16" role="alert"><p>The cultures could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+    return <div className="page space-y-4" role="alert"><p>The cultures could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
   }
   const areasOf = ({ civilizationId }: CultureProfile) => lands.get(civilizationId ?? "") ?? [];
   const cards = (some: CultureProfile[]) => (
@@ -97,7 +97,7 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
   return (
     <div className="h-full overflow-y-auto" data-testid="culture-discovery-feed">
       <LandShape />
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
+      <div className="page space-y-10">
         <header>
           <h1 className="text-3xl sm:text-4xl">Cultures</h1>
           <p className="mt-2 max-w-2xl text-lg text-muted-foreground">Where each people lived and when, what they spoke, believed, built and ate.</p>

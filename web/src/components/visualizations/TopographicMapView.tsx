@@ -2,18 +2,13 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { unwrapRoute } from '../../lib/visualization/terrain-route-utils';
 import { DeckGL } from '@deck.gl/react';
 import { Map as MapLibreMap } from 'react-map-gl/maplibre';
-import { GeoJsonLayer, ScatterplotLayer, PathLayer } from '@deck.gl/layers';
+import { GeoJsonLayer, ScatterplotLayer, PathLayer, TextLayer } from '@deck.gl/layers';
 import { WebMercatorViewport } from '@deck.gl/core';
 import { TerrainLayer } from '@deck.gl/geo-layers';
 import terrainWorkerUrl from '@loaders.gl/terrain/terrain-worker.js?url';
 import { useQuery } from '@tanstack/react-query';
 import {
   Loader2,
-  RotateCcw,
-  Mountain,
-  Compass,
-  ChevronUp,
-  ChevronDown,
   Maximize2,
   Minimize2,
 } from 'lucide-react';
@@ -29,6 +24,9 @@ import { TimeSlider } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
 import { TERRARIUM_TILE_URL } from '../../lib/geo/elevation-tiles';
 import { filterGeoJSONByTime, formatTimePeriod } from '../../lib/visualization/geospatial-transformers';
+import { heightOf, people } from '../../lib/visualization/civilization-height';
+import { polygonCentroid } from '../../lib/visualization/territorial-shading';
+import { formatYear } from '../../lib/data-explorer/format-year';
 import { boundsOverlap, featureBounds } from '../../lib/visualization/map-performance';
 import { escapeHtml } from '../../lib/culture-profile-report';
 import { MapDataNotice, type LayerQuery } from './MapDataNotice';
@@ -55,8 +53,6 @@ import type {
 // Types
 // ============================================================================
 
-export type ExtrusionMetric = 'population' | 'area' | 'speakers' | 'importance';
-
 export interface ViewState {
   longitude: number;
   latitude: number;
@@ -75,11 +71,12 @@ interface TopographicMapViewProps {
 // Constants
 // ============================================================================
 
+/** From the Atlantic to the Pacific, where most of the civilizations stood. */
 const INITIAL_VIEW_STATE: ViewState = {
-  longitude: 0,
-  latitude: 20,
-  zoom: 2,
-  pitch: 45,
+  longitude: window.innerWidth < 640 ? 75 : 55,
+  latitude: window.innerWidth < 640 ? 25 : 18,
+  zoom: window.innerWidth < 640 ? 1.5 : 2.3,
+  pitch: 50,
   bearing: 0,
 };
 
@@ -106,7 +103,7 @@ const reachable = (tiles: string) =>
     picture.src = tiles.replace(/\{\w\}/g, '0');
   });
 
-const MAX_EXTRUSION_HEIGHT = 500000; // meters
+
 
 // ============================================================================
 // Helpers
@@ -129,24 +126,8 @@ function getRouteColor(routeType: string): [number, number, number, number] {
   return hexToRgba(hex, 200);
 }
 
-function getExtrusionValue(
-  feature: CivilizationFeature,
-  metric: ExtrusionMetric,
-): number {
-  const props = feature.properties;
-  switch (metric) {
-    case 'population':
-      return props.population ? Math.min(props.population / 1e6, 100) : 5;
-    case 'area':
-      return 20;
-    case 'speakers':
-      return 10;
-    case 'importance':
-      return 30;
-    default:
-      return 10;
-  }
-}
+/** Names drawn at once, those with the most people first. */
+const NAMED = 16;
 
 // ============================================================================
 // Component
@@ -177,7 +158,6 @@ export function TopographicMapView({
     () => rasterStyle(showTerrain ? STREETS : plainTiles(theme.includes('dark')), canvasColors()('var(--map-water)')),
     [showTerrain, theme],
   );
-  const [extrusionMetric, setExtrusionMetric] = useState<ExtrusionMetric>('population');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [hoveredFeatureId, setHoveredFeatureId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -301,14 +281,6 @@ export function TopographicMapView({
     setViewState((prev) => ({
       ...prev,
       pitch: Math.max(0, Math.min(85, prev.pitch + delta)),
-      transitionDuration: 300,
-    }));
-  }, []);
-
-  const adjustBearing = useCallback((delta: number) => {
-    setViewState((prev) => ({
-      ...prev,
-      bearing: (prev.bearing + delta) % 360,
       transitionDuration: 300,
     }));
   }, []);
@@ -553,10 +525,7 @@ export function TopographicMapView({
             const color = getCivilizationColor(f.properties.civilizationId);
             return [...color.slice(0, 3), 220] as [number, number, number, number];
           },
-          getElevation: (f: any) => {
-            const value = getExtrusionValue(f as CivilizationFeature, extrusionMetric);
-            return (value / 100) * MAX_EXTRUSION_HEIGHT;
-          },
+          getElevation: heightOf,
           getLineWidth: 2,
           lineWidthUnits: 'pixels' as const,
           elevationScale: 1,
@@ -567,7 +536,6 @@ export function TopographicMapView({
           updateTriggers: {
             getFillColor: [opacity, selectedFeatureId],
             getLineColor: [selectedFeatureId],
-            getElevation: [extrusionMetric],
           },
         }),
       );
@@ -651,7 +619,6 @@ export function TopographicMapView({
     filteredCivilizations,
     filteredRoutes,
     selectedFeatureId,
-    extrusionMetric,
     handleClick,
     colorOf,
   ]);
@@ -710,6 +677,45 @@ export function TopographicMapView({
   ] satisfies LayerQuery[]).filter(([id]) => isLayerVisible(id));
   const isLoadingAnyLayer = layerQueries.some(([, loading]) => loading);
 
+  const names = useMemo(() => {
+    const { clientWidth: width = 0, clientHeight: height = 0 } = containerRef.current ?? {};
+    if (!width || !height || !isLayerVisible('civilizations')) return [];
+    const view = new WebMercatorViewport({ ...viewState, width, height });
+    const largest = filteredCivilizations.filter(({ geometry }) => geometry).sort((a, b) => (b.properties.population ?? 0) - (a.properties.population ?? 0));
+    const marks = largest.map((civilization) => {
+      const { type, coordinates } = civilization.geometry;
+      const [lng, lat] = polygonCentroid((type === 'MultiPolygon' ? coordinates[0][0] : coordinates[0]) as [number, number][]);
+      const position: [number, number, number] = [lng, lat, heightOf(civilization)];
+      const [x, y] = view.project(position);
+      return { position, x, y, name: civilization.properties.name, population: civilization.properties.population };
+    });
+    const taken: typeof marks = [];
+    for (const mark of marks) {
+      const near = taken.some(({ x, y, name }) => Math.abs(x - mark.x) < (name.length + mark.name.length) * 3.8 + 8 && Math.abs(y - mark.y) < 36);
+      if (!near && mark.x > 0 && mark.x < width && mark.y > 0 && mark.y < height && taken.length < NAMED) taken.push(mark);
+    }
+    return taken;
+  }, [viewState, filteredCivilizations, isLayerVisible]);
+  const ink = canvasColors();
+  const nameLayer = new TextLayer<(typeof names)[number]>({
+    id: 'civilization-names',
+    data: names,
+    getPosition: ({ position }) => position,
+    getText: ({ name, population }) => (population ? `${name}\n${people(population)}` : name),
+    getSize: 14,
+    getColor: hexToRgba(ink('var(--foreground)')),
+    getAlignmentBaseline: 'bottom',
+    getPixelOffset: [0, -4],
+    fontFamily: '"Source Sans 3 Variable", "Source Sans 3", sans-serif',
+    fontWeight: 600,
+    fontSettings: { sdf: true },
+    outlineWidth: 4,
+    outlineColor: hexToRgba(ink('var(--map-land)')),
+    characterSet: 'auto',
+    parameters: { depthCompare: 'always' },
+    updateTriggers: { getColor: theme },
+  });
+
   const { clientWidth: width = 0, clientHeight: height = 0 } = containerRef.current ?? {};
   let drawn: number | null = null;
   if (width > 0 && height > 0) {
@@ -726,7 +732,7 @@ export function TopographicMapView({
         viewState={viewState}
         onViewStateChange={({ viewState: vs }: any) => setViewState(vs)}
         controller={true}
-        layers={hasPictures === false ? [...land, ...deckLayers] : deckLayers}
+        layers={[...(hasPictures === false ? land : []), ...deckLayers, nameLayer]}
         getTooltip={getTooltip}
         style={{ position: 'absolute', top: '0', left: '0', right: '0', bottom: '0' }}
       >
@@ -759,57 +765,16 @@ export function TopographicMapView({
 
       {/* 3D Camera Controls */}
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
+        {isLayerVisible('civilizations') && (
+          <div className="max-w-[min(17rem,calc(100vw-9.5rem))] rounded-lg border bg-card px-3 py-2 shadow-lg">
+            <h2 className="text-base">Civilizations in {formatYear(currentYear)}</h2>
+            <p className="text-sm text-muted-foreground">The taller, the more people it had at its fullest, as far as is recorded.</p>
+          </div>
+        )}
         <div role="group" aria-label="Point of view" className="flex w-fit gap-1 rounded-lg border bg-card p-1 shadow-lg">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0"
-            title="Tilt further back"
-            aria-label="Tilt further back"
-            onClick={() => adjustPitch(10)}
-          >
-            <ChevronUp className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0"
-            title="Look from higher up"
-            aria-label="Look from higher up"
-            onClick={() => adjustPitch(-10)}
-          >
-            <ChevronDown className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0"
-            title="Turn"
-            aria-label="Turn"
-            onClick={() => adjustBearing(-15)}
-          >
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={isOrbiting ? 'default' : 'ghost'}
-            size="sm"
-            className="h-9 w-9 p-0"
-            title="Keep turning"
-            aria-label="Keep turning"
-            onClick={toggleOrbit}
-          >
-            <Compass className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0"
-            title="Back to the start"
-            aria-label="Back to the start"
-            onClick={resetView}
-          >
-            <Mountain className="h-4 w-4" />
-          </Button>
+          <Button variant="ghost" size="sm" className="min-h-9" onClick={() => adjustPitch(viewState.pitch > 60 ? -60 : 15)}>Tilt</Button>
+          <Button variant={isOrbiting ? 'default' : 'ghost'} size="sm" className="min-h-9" aria-pressed={isOrbiting} onClick={toggleOrbit}>Turn</Button>
+          <Button variant="ghost" size="sm" className="min-h-9" onClick={resetView}>Reset</Button>
         </div>
 
         {/* Terrain is read from pictures of the land, which some base maps have none of */}
@@ -825,31 +790,6 @@ export function TopographicMapView({
           </label>
         </div>}
 
-        {/* Extrusion metric selector */}
-        {isLayerVisible('civilizations') && (
-          <fieldset className="w-fit rounded-lg border bg-card px-3 py-2 text-sm shadow-lg">
-            <legend className="float-left mb-1 text-muted-foreground">Height shows</legend>
-            {(['population', 'area', 'importance'] as ExtrusionMetric[]).map(
-              (metric) => (
-                <label
-                  key={metric}
-                  className="clear-left flex cursor-pointer items-center gap-2 py-1"
-                >
-                  <input
-                    type="radio"
-                    name="extrusion-metric"
-                    checked={extrusionMetric === metric}
-                    onChange={() => setExtrusionMetric(metric)}
-                    className="h-4 w-4 accent-primary"
-                  />
-                  <span className="capitalize">
-                    {metric}
-                  </span>
-                </label>
-              ),
-            )}
-          </fieldset>
-        )}
       </div>
 
       {/* Layer Controls Panel */}

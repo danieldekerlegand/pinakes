@@ -43,7 +43,7 @@ export function SourcePanel({ provenance }: { provenance: Provenance }) {
         <dd className="mt-1">
           {sources.length > 0 || sourceUrl
             ? <ul className="space-y-1">{sources.map((source) => <li key={source}>{source}</li>)}</ul>
-            : 'None recorded yet'}
+            : 'None recorded for the record as a whole'}
           {sourceUrl && (
             <a className="mt-1 inline-flex items-center gap-1 break-all text-primary underline" href={sourceUrl} target="_blank" rel="noreferrer">
               {new URL(sourceUrl).hostname.replace(/^www\./, '')}

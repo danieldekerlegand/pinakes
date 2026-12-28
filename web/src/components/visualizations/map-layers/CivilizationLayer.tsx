@@ -23,6 +23,8 @@ interface CivilizationLayerProps {
   /** Use precise GeoJSON boundaries from boundary resolver when available */
   usePreciseBoundaries?: boolean;
   fillType?: TerritorialFillType;
+  /** All in one quiet ink, where colors stand for something else on the same map */
+  plain?: boolean;
 }
 
 export function CivilizationLayer({
@@ -34,9 +36,10 @@ export function CivilizationLayer({
   showGradientEdges = true,
   usePreciseBoundaries = true,
   fillType = 'solid',
+  plain = false,
 }: CivilizationLayerProps) {
   // Civilization colors (different from language family colors)
-  const getCivilizationColor = (civilizationId: string) => idColor(civilizationId);
+  const getCivilizationColor = (civilizationId: string) => (plain ? 'var(--muted-foreground)' : idColor(civilizationId));
 
   // Resolve precise GeoJSON boundaries where available
   const { resolvedFeatures } = useBoundaryResolver(features, {
@@ -301,7 +304,7 @@ export function CivilizationLayer({
       {/* Gradient edge layers (rendered behind main boundaries) */}
       {gradientEdgeData && gradientEdgeData.features.length > 0 && (
         <GeoJSON
-          key={`gradient-${shapesKey(processedFeatures)}`}
+          key={`gradient-${plain}-${shapesKey(processedFeatures)}`}
           data={gradientEdgeData as any}
           style={gradientEdgeStyle}
         />
@@ -309,14 +312,14 @@ export function CivilizationLayer({
       {/* Inward gradient rings for core-to-periphery fill */}
       {inwardGradientData && inwardGradientData.features.length > 0 && (
         <GeoJSON
-          key={`inward-gradient-${shapesKey(processedFeatures)}`}
+          key={`inward-gradient-${plain}-${shapesKey(processedFeatures)}`}
           data={inwardGradientData as any}
           style={inwardGradientStyle}
         />
       )}
       {/* Main boundary layer - precise GeoJSON where available, smoothed fallback */}
       <GeoJSON
-        key={shapesKey(processedFeatures)}
+        key={`${plain} ${shapesKey(processedFeatures)}`}
         data={geoJsonData}
         style={style}
         onEachFeature={onEachFeature}

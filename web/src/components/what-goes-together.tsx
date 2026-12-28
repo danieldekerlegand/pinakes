@@ -19,7 +19,7 @@ const KINDS: Record<string, [string, string]> = {
   civilization: ['civilizations', 'civilization'],
 };
 const TIES: Record<string, [string, string]> = {
-  'co-occurrence': ['share languages', 'Each bar is the part of their languages that both have in common.'],
+  'co-occurrence': ['share languages', 'Each bar shows how many of their languages the two have in common. Those that share the most come first.'],
   'temporal-correlation': ['overlap in time', 'Each bar is how much of the longer span the two share, with a little more for each language in common.'],
   'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. With only a region in common the bar is half full, and with only a continent a quarter. Languages in common add a little. A civilization is measured from the middle of its earliest borders, which can be far from its capital.'],
 };
@@ -34,6 +34,12 @@ const plain = (evidence: string) =>
     .replace(/^No end on record: (.*)$/, 'no end on record for $1, so counted to today')
     .replace(/^\d+/, (count) => Number(count).toLocaleString('en'))
     .replace(/\((-?\d+) to (-?\d+)\)/, (_, from, to) => `(${formatYear(+from)} to ${formatYear(+to)})`);
+
+/** Of how many languages between them, how many both have: `Jaccard similarity: 4/5`. */
+const languagesOf = ({ evidence }: Match): [number, number] | null => {
+  const found = /^Jaccard similarity: (\d+)\/(\d+)$/.exec(evidence.find((line) => line.startsWith('Jaccard')) ?? '');
+  return found && [Number(found[1]), Number(found[2])];
+};
 
 function Choice({ label, value, options, onChange, className }: { className?: string; label: string; value: string; options: [string, string][]; onChange: (value: string) => void }) {
   return (
@@ -64,7 +70,12 @@ export default function WhatGoesTogether() {
       return change.domainA ? { ...now, domainB: was.domainA } : { ...now, domainA: was.domainB };
     });
 
-  const groups = useMemo(() => [...Map.groupBy(data?.correlations ?? [], ({ entityA }) => entityA.id).values()], [data]);
+  // One language out of one says less than four out of five
+  const groups = useMemo(() => {
+    const weight = (match: Match) => { const [both, all] = languagesOf(match) ?? [match.score, 0]; return both / (all + 1); };
+    const matches = [...(data?.correlations ?? [])].sort((a, b) => weight(b) - weight(a));
+    return [...Map.groupBy(matches, ({ entityA }) => entityA.id).values()];
+  }, [data]);
   const kinds = Object.entries(KINDS).map(([id, [name]]): [string, string] => [id, name]);
   const found = data?.correlations.length ?? 0;
   const whole = Number(/^Showing the top \d+ of (?:at least )?([\d,]+)/.exec(data?.summary ?? '')?.[1].replace(/,/g, '') ?? found);
@@ -74,7 +85,7 @@ export default function WhatGoesTogether() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6" data-testid="what-goes-together">
+    <div className="page" data-testid="what-goes-together">
       <h1 className="text-3xl sm:text-4xl">What goes together</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">Match two parts of culture and see what the records have in common. It shows where to look, and proves nothing on its own.</p>
 
@@ -118,11 +129,11 @@ export default function WhatGoesTogether() {
                 <li key={matches[0].entityA.id} className="grid gap-x-6 gap-y-2 border-b py-4 sm:grid-cols-[13rem_1fr]">
                   {link(matches[0].entityA, 'text-lg font-medium leading-snug')}
                   <ul className="space-y-3">
-                    {matches.map(({ entityB, score, evidence }) => (
+                    {matches.map((match) => ({ ...match, languages: asked.relationshipType === 'co-occurrence' ? languagesOf(match) : null })).map(({ entityB, score, evidence, languages }) => (
                       <li key={entityB.id} data-match>
                         <div className="flex items-baseline justify-between gap-3">
                           {link(entityB, 'font-medium')}
-                          <span className="text-sm text-muted-foreground tabular-nums">{Math.round(score * 100)}%</span>
+                          <span className="text-sm text-muted-foreground tabular-nums">{languages ? `${languages[0]} of ${languages[1]} ${languages[1] === 1 ? 'language' : 'languages'}` : `${Math.round(score * 100)}%`}</span>
                         </div>
                         <div className="my-1 h-1.5 rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${score * 100}%` }} /></div>
                         <p className="text-sm text-muted-foreground">{evidence.filter((line) => !line.startsWith('Jaccard')).map(plain).join(' · ')}</p>

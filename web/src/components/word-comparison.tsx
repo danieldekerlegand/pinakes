@@ -60,7 +60,7 @@ export default function WordComparisonPanel() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="word-comparison">
+    <div className="page" data-testid="word-comparison">
       <h1 className="text-3xl sm:text-4xl">The same words, side by side</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">Words that sound alike in several languages are often one old word, or one that travelled. The most alike come first.</p>
       <div className="mt-6">

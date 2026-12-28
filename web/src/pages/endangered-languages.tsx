@@ -73,11 +73,18 @@ function pct(v: number): string {
 }
 
 const STATES = ["living", "endangered", "extinct"] as const;
+/** What the share of endangered languages is a share of */
+const SPOKEN = ["living", "endangered"] as const;
 const STATE_COLOR: Record<string, string> = {
   living: "var(--viz-3)",
   endangered: "var(--viz-4)",
   extinct: "var(--viz-neutral)",
+  unknown: "var(--muted)",
 };
+
+/** The regions Glottolog divides the world into. */
+const WORLD_REGIONS = new Set(["Africa", "Australia", "Eurasia", "North America", "Papunesia", "South America"]);
+const ABOUT: Record<string, string> = { Papunesia: "New Guinea and the Pacific islands" };
 
 /** 72,134,197 speakers is a sum of estimates, so it is given to the nearest million. */
 const approx = (n: number) => (n >= 1e6 ? `${Math.round(n / 1e6)} million` : n.toLocaleString("en-US"));
@@ -167,14 +174,17 @@ export default function EndangeredLanguagesPage() {
   // "Unknown" is said in words: as a bar it would dwarf every status that is recorded
   const recorded = data?.vitality.filter((v) => v.category !== "unknown") ?? [];
   const most = Math.max(1, ...recorded.map((v) => v.count));
-  // A region with a handful of languages would head any ranking by share
+  // The corpus also has regions as small as one state of Mexico: beside a continent they would not compare
   const regions = (data?.regions ?? [])
-    .map((r) => ({ ...r, known: r.living + r.endangered + r.extinct }))
-    .filter((r) => r.known >= 5)
+    .map((r) => ({ ...r, known: r.living + r.endangered }))
+    .filter((r) => WORLD_REGIONS.has(r.region) && r.known > 0)
     .sort((x, y) => y.endangered - x.endangered);
 
+  const widest = Math.max(1, ...regions.map(({ known }) => known));
+  const counts = data && ([...STATES, "unknown"] as const).map((state) => ({ state, count: data.byCategory[state] }));
+
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-12" data-testid="endangered-languages-page">
+    <div className="page space-y-10" data-testid="endangered-languages-page">
       <header>
         <h1 className="text-3xl font-semibold sm:text-4xl">Languages at risk</h1>
         {data && (
@@ -182,7 +192,7 @@ export default function EndangeredLanguagesPage() {
             <strong className="font-semibold text-foreground">{pct(data.endangermentRate)}</strong>{" "}
             <span>
               of the {(data.byCategory.living + data.byCategory.endangered).toLocaleString("en-US")} spoken languages with a
-              recorded status are endangered. {data.byCategory.unknown.toLocaleString("en-US")} have none recorded.
+              recorded status are endangered. For most of the {data.total.toLocaleString("en-US")} languages here, nobody has recorded one yet.
             </span>
           </p>
         )}
@@ -203,6 +213,21 @@ export default function EndangeredLanguagesPage() {
 
       {data && (
         <>
+          <section aria-labelledby="known">
+            <h2 id="known" className="text-xl font-semibold">How much is known</h2>
+            <div className="mt-4 flex h-8 gap-0.5" aria-hidden="true">
+              {counts!.map(({ state, count }) => <span key={state} className={`h-full first:rounded-l last:rounded-r ${state === "unknown" ? "border" : ""}`} style={{ flex: count, background: STATE_COLOR[state] }} />)}
+            </div>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {counts!.map(({ state, count }) => (
+                <li key={state} className="flex items-center gap-1.5">
+                  <span className={`h-3 w-3 rounded-sm ${state === "unknown" ? "border" : ""}`} style={{ background: STATE_COLOR[state] }} aria-hidden="true" />
+                  <strong className="font-semibold tabular-nums">{count.toLocaleString("en-US")}</strong> {state === "unknown" ? "with no status recorded" : state}
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section data-testid="preservation-summary">
             <h2 className="text-xl font-semibold">How many are in each state</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -224,11 +249,11 @@ export default function EndangeredLanguagesPage() {
           <section>
             <h2 className="text-xl font-semibold">Where they are</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Regions where five or more languages have a recorded status, the most endangered languages first. Each bar is
-              the whole of what is recorded there.
+              Spoken languages with a recorded status, by part of the world. The longer the bar, the more of them there are.
+              {" "}{(data.byCategory.living + data.byCategory.endangered - regions.reduce((sum, { known }) => sum + known, 0)).toLocaleString("en-US")} more are recorded under a smaller region or none, and are left out here.
             </p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Key">
-              {STATES.map((state) => (
+              {SPOKEN.map((state) => (
                 <li key={state} className="flex items-center gap-1.5 capitalize">
                   <span className="h-3 w-3 rounded-sm" style={{ background: STATE_COLOR[state] }} aria-hidden="true" />
                   {state}
@@ -238,9 +263,9 @@ export default function EndangeredLanguagesPage() {
             <ul className="mt-4 space-y-3">
               {regions.map((r) => (
                 <li key={r.region} className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[12rem_1fr_11rem] sm:items-center" data-testid={`region-${r.region}`}>
-                  <span className="font-medium">{r.region}</span>
-                  <span className="flex h-5 gap-0.5" aria-hidden="true">
-                    {STATES.map((state) => r[state] > 0 && (
+                  <span><span className="font-medium">{r.region}</span>{ABOUT[r.region] && <span className="block text-xs text-muted-foreground">{ABOUT[r.region]}</span>}</span>
+                  <span className="flex h-5 gap-0.5" style={{ width: `${(r.known / widest) * 100}%` }} aria-hidden="true">
+                    {SPOKEN.map((state) => r[state] > 0 && (
                       <span key={state} className="h-full first:rounded-l last:rounded-r" style={{ flex: r[state], background: STATE_COLOR[state] }} />
                     ))}
                   </span>

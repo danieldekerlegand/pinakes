@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { ExtrusionMetric, ViewState } from './TopographicMapView';
+import { heightOf } from '@/lib/visualization/civilization-height';
+import type { ViewState } from './TopographicMapView';
 
 // ============================================================================
 // TopographicMapView unit tests
@@ -53,17 +54,6 @@ describe('TopographicMapView types and helpers', () => {
     });
   });
 
-  describe('ExtrusionMetric', () => {
-    it('supports all valid metric types', () => {
-      const metrics: ExtrusionMetric[] = ['population', 'area', 'speakers', 'importance'];
-      expect(metrics).toHaveLength(4);
-      expect(metrics).toContain('population');
-      expect(metrics).toContain('area');
-      expect(metrics).toContain('speakers');
-      expect(metrics).toContain('importance');
-    });
-  });
-
   describe('hexToRgba conversion logic', () => {
     function hexToRgba(hex: string, alpha = 255): [number, number, number, number] {
       const r = parseInt(hex.slice(1, 3), 16);
@@ -89,44 +79,11 @@ describe('TopographicMapView types and helpers', () => {
     });
   });
 
-  describe('extrusion value calculation', () => {
-    function getExtrusionValue(
-      population: number | undefined,
-      metric: ExtrusionMetric,
-    ): number {
-      switch (metric) {
-        case 'population':
-          return population ? Math.min(population / 1e6, 100) : 5;
-        case 'area':
-          return 20;
-        case 'speakers':
-          return 10;
-        case 'importance':
-          return 30;
-        default:
-          return 10;
-      }
-    }
-
-    it('calculates population-based extrusion', () => {
-      expect(getExtrusionValue(50_000_000, 'population')).toBe(50);
-    });
-
-    it('caps population extrusion at 100', () => {
-      expect(getExtrusionValue(200_000_000, 'population')).toBe(100);
-    });
-
-    it('returns default 5 for undefined population', () => {
-      expect(getExtrusionValue(undefined, 'population')).toBe(5);
-    });
-
-    it('returns fixed value for area metric', () => {
-      expect(getExtrusionValue(50_000_000, 'area')).toBe(20);
-    });
-
-    it('returns fixed value for importance metric', () => {
-      expect(getExtrusionValue(undefined, 'importance')).toBe(30);
-    });
+  it('stands a civilization as high as its recorded people allow, and lays one without a number flat', () => {
+    const height = (population: number | null) => heightOf({ properties: { population } } as any);
+    expect(height(null)).toBe(0);
+    expect(height(4e6) / height(1e6)).toBeCloseTo(2);
+    expect(height(5e8)).toBeGreaterThan(height(1e8));
   });
 
   describe('deck.gl layer configuration', () => {

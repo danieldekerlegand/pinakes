@@ -63,7 +63,7 @@ export default function DataOverview() {
 
   return (
     <div className="h-full overflow-y-auto bg-background">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="data-overview">
+      <div className="page" data-testid="data-overview">
         <h1 className="text-3xl sm:text-4xl">What the atlas holds</h1>
         <p className="mt-2 max-w-[65ch] text-muted-foreground">
           {n(total)} records in {sets.length} sets. The page of each record gives its source and how it may be used.

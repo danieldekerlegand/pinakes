@@ -8,6 +8,7 @@ import { formatYear } from "@/lib/data-explorer/format-year";
 import { languageName } from "@/lib/language-name";
 import { recordPath } from "@/lib/record";
 import { cn } from "@/lib/utils";
+import { useCountryAt } from "@/hooks/use-country-at";
 
 const StoryMap = lazy(() => import("@/components/stories/StoryMap"));
 const STEP_SECONDS = 12;
@@ -34,7 +35,7 @@ const when = ({ steps }: Story) => {
 };
 
 function Message({ children, busy }: { children: React.ReactNode; busy?: boolean }) {
-  return <div className={cn("mx-auto max-w-6xl px-4 py-16 text-muted-foreground", busy && "animate-pulse")} role={busy ? "status" : "alert"}>{children}</div>;
+  return <div className={cn("page text-muted-foreground", busy && "animate-pulse")} role={busy ? "status" : "alert"}>{children}</div>;
 }
 
 function StoryList() {
@@ -42,7 +43,7 @@ function StoryList() {
   if (error) return <Message>The stories could not be loaded. Reload the page to try again.</Message>;
   if (!data) return <Message busy>Loading the stories…</Message>;
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="page">
       <LandShape />
       <h1 className="text-4xl">Stories</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted-foreground">How words, scripts and peoples moved, told place by place on the map.</p>
@@ -69,6 +70,9 @@ function StoryPlayer({ id }: { id: string }) {
   const [, navigate] = useLocation();
   const asked = Number(new URLSearchParams(useSearch()).get("step")) || 1;
   const [playing, setPlaying] = useState(false);
+  const here = story?.steps[Math.max(0, Math.min(story.steps.length, Math.trunc(asked)) - 1)];
+  // A step seen from far off is about more than the country in its middle
+  const country = useCountryAt(here && here.mapZoom >= 5 ? here.mapCenter : null);
   const last = (story?.steps.length ?? 1) - 1;
   const current = Math.max(0, Math.min(last, Math.trunc(asked) - 1));
   // Each step has an address, so Back goes one step back and a link opens where it was copied
@@ -118,6 +122,7 @@ function StoryPlayer({ id }: { id: string }) {
 
         <div className="flex-1" aria-live="polite">
           <p className="mt-2 font-serif text-3xl font-semibold text-highlight">{formatYear(step.timePoint)}</p>
+          {country && <p className="mt-1 text-muted-foreground">In what is now {country}</p>}
           <p className="mt-4 text-lg leading-relaxed">{step.text}</p>
           {step.highlightedEntities.length > 0 && (
             <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
@@ -134,6 +139,7 @@ function StoryPlayer({ id }: { id: string }) {
           <Button variant="outline" onClick={() => setPlaying(!playing)} disabled={current === last} aria-label={playing ? "Pause" : "Play the story by itself"}>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
         </div>
         <p className="mt-2 text-center text-sm text-muted-foreground">Step {current + 1} of {story.steps.length}</p>
+        <p className="mt-1 text-center text-xs text-muted-foreground">The dotted line joins the steps in order. It is not an exact route.</p>
         </div>
       </div>
     </article>

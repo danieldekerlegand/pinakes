@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import L from 'leaflet';
-import { CircleMarker, GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet';
+import { CircleMarker, GeoJSON, MapContainer, Pane, TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { BASE_MAP_TILES, DEFAULT_BASE_MAP_ID } from '@/lib/visualization/geospatial-types';
 import type { CorpusRecord, RecordArea } from '@/lib/record';
-import { LandBackdrop } from '../visualizations/map-layers/LandBackdrop';
+import { LandBackdrop, SeaOver } from '../visualizations/map-layers/LandBackdrop';
 
 const plain = BASE_MAP_TILES.find((tile) => tile.id === DEFAULT_BASE_MAP_ID)!;
 
@@ -27,7 +27,10 @@ export default function RecordMap({ areas, place, shown }: Pick<CorpusRecord, 'a
       <LandBackdrop />
       <TileLayer url={plain.url} attribution={plain.attribution} minZoom={plain.minZoom} maxZoom={plain.maxZoom} className="map-tiles" />
       {shown && <GeoJSON key={areas.indexOf(shown)} data={shown.geometry} style={{ ...style, ...(shown.geometry.type.endsWith('LineString') && { fill: false, weight: 3, dashArray: undefined }) }} />}
+      {shown?.geometry.type.endsWith('Polygon') && <SeaOver />}
+      <Pane name="place" style={{ zIndex: 450 }}>
       {place && <CircleMarker center={place} radius={7} pathOptions={{ color: 'var(--card)', weight: 2, fillColor: 'var(--highlight)', fillOpacity: 1 }} />}
+      </Pane>
       <Frame areas={areas} place={place} />
     </MapContainer>
   );

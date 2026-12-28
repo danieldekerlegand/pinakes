@@ -7,6 +7,7 @@ import {
   REPORT_CSS,
   type ReportSocioCulturalSummary,
 } from "@/lib/culture-profile-report";
+import { placesSvg } from "@/lib/places-svg";
 import { unmatchedName } from "@/components/language-names";
 
 interface EntityMedia {
@@ -21,6 +22,7 @@ interface EntityMedia {
 }
 
 type Named = { id: string; name?: string };
+type Settled = Named & { latitude: number | null; longitude: number | null };
 
 /** The records a profile names by id alone, from the list each is served in. */
 async function namedRecords(path: string, key: string): Promise<Map<string, string>> {
@@ -56,7 +58,7 @@ export default function CultureProfileReportPage() {
     },
   });
 
-  const { data: names, isLoading: namesLoading, isError: namesFailed } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[] }>({
+  const { data: names, isLoading: namesLoading, isError: namesFailed } = useQuery<{ summary: ReportSocioCulturalSummary; places: string[]; map: string }>({
     queryKey: ["/api/culture-profiles", cultureId, "socio-cultural"],
     enabled: !!profile,
     queryFn: async () => {
@@ -67,7 +69,10 @@ export default function CultureProfileReportPage() {
         namedRecords("architectural-styles", "styles"),
         namedRecords("literary-traditions", "traditions"),
         namedRecords("cuisines", "cuisines"),
-        namedRecords("settlements", "settlements"),
+        fetch("/api/settlements").then(async (served) => {
+          if (!served.ok) throw new Error("Could not load settlements");
+          return new Map(((await served.json()).settlements as Settled[]).map((row) => [row.id, row]));
+        }),
       ]);
       if (!res.ok) throw new Error("Could not load what the profile lists");
       const served: ReportSocioCulturalSummary = await res.json();
@@ -88,7 +93,11 @@ export default function CultureProfileReportPage() {
           literaryTraditions: named(literature, profile!.associatedLiteraryTraditionIds),
           cuisine: cuisine ? { id: cuisine, name: cuisines.get(cuisine) } : null,
         },
-        places: (profile!.notableSettlements ?? []).map((id) => settlements.get(id) ?? id),
+        places: (profile!.notableSettlements ?? []).map((id) => settlements.get(id)?.name ?? id),
+        map: placesSvg((profile!.notableSettlements ?? []).flatMap((id) => {
+          const { name, latitude, longitude } = settlements.get(id) ?? {};
+          return name && latitude != null && longitude != null ? [{ name, lat: latitude, lng: longitude }] : [];
+        })),
       };
     },
   });
@@ -101,6 +110,7 @@ export default function CultureProfileReportPage() {
       profile: names ? { ...profile, notableSettlements: names.places } : profile,
       media: mediaResponse?.assets,
       socioCultural: names?.summary,
+      placesMap: names?.map,
       shareUrl: `${origin}/culture-profile/${profile.id}/report`,
     });
   }, [profile, mediaResponse, names]);

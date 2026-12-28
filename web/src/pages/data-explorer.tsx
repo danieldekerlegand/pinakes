@@ -207,12 +207,15 @@ export default function DataExplorer() {
 
   return (
     <div className="flex h-[calc(100dvh-3.0625rem)] flex-col bg-surface-variant">
-      <h1 className="border-b bg-card px-4 py-2 text-lg">Data tables</h1>
+      <div className="flex items-center justify-between gap-4 border-b bg-card px-4 py-2">
+        <h1 className="text-lg">Data tables</h1>
+        <Button variant="outline" className="min-h-11 md:hidden" aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((prev) => !prev)}>{sidebarCollapsed ? "Choose a table" : "Close the list"}</Button>
+      </div>
 
       <div className="relative flex flex-1 overflow-hidden">
         {/* Left sidebar — dataset picker */}
         {!sidebarCollapsed && (
-          <aside className="absolute inset-y-0 left-5 z-40 w-64 shadow-lg md:static md:shadow-none flex-shrink-0 border-r border-border bg-card flex flex-col overflow-hidden">
+          <aside className="absolute inset-y-0 left-0 z-40 w-72 shadow-lg md:w-64 md:static md:shadow-none flex-shrink-0 border-r border-border bg-card flex flex-col overflow-hidden">
             <div className="p-3 border-b border-border space-y-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -261,7 +264,7 @@ export default function DataExplorer() {
         {/* Toggle sidebar button */}
         <button
           onClick={() => setSidebarCollapsed((prev) => !prev)}
-          className="flex-shrink-0 w-5 bg-muted hover:bg-accent border-r border-border flex items-center justify-center transition-colors"
+          className="flex-shrink-0 w-5 bg-muted hover:bg-accent border-r border-border hidden md:flex items-center justify-center transition-colors"
           aria-label={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
         >
           <ChevronRight className={`h-3 w-3 text-muted-foreground transition-transform ${sidebarCollapsed ? "" : "rotate-180"}`} />

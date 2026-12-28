@@ -31,12 +31,12 @@ const LENGTHS = [5, 10, 15, 20].map((value) => ({ value, label: String(value) })
 const plural = (n: number, word: string) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
 
 export default function QuizPage() {
-  const [setup, setSetup] = useState<Setup>({ category: "mixed", difficulty: "medium", count: 10 });
+  const [setup, setSetup] = useState<Setup>({ category: "mixed", difficulty: "easy", count: 10 });
   const [round, setRound] = useState(0);
   const [history, setHistory] = useState<QuizResult[]>(() => loadHistory(browserStorage()));
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="page [&>*]:max-w-3xl">
       {round === 0 ? (
         <Start setup={setup} onChange={setSetup} onStart={() => setRound(Date.now())} history={history} onForget={() => {
           clearHistory(browserStorage());

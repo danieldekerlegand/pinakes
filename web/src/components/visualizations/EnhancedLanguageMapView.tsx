@@ -28,7 +28,7 @@ import { ReligionLayer } from './map-layers/ReligionLayer';
 import type { ReligionFeature } from './map-layers/ReligionLayer';
 import { TimeSlider, type Period } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
-import { MapLegend } from './map-layers/MapLegend';
+import { FamilyStrip, MapLegend } from './map-layers/MapLegend';
 import { BattlesLayer } from './map-layers/BattlesLayer';
 import type { BattleFeature } from './map-layers/BattlesLayer';
 import { HaplogroupLayer } from './map-layers/HaplogroupLayer';
@@ -107,7 +107,7 @@ import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureS
 import type { FeatureLookupCollections } from './hooks/useMapFeatureSelection';
 import { aliveIn, filterGeoJSONByTime } from '../../lib/visualization/geospatial-transformers';
 import { useFamilyColors } from '../../hooks/use-family-colors';
-import { CORE_PALETTE, idColor } from '../../lib/visualization/color-theme';
+import { CORE_PALETTE, ROUTE_TYPE_COLORS, idColor } from '../../lib/visualization/color-theme';
 import { useMapPerformance, MapPerformanceTracker } from './hooks/useMapPerformance';
 import { viewportParams } from '../../lib/visualization/map-performance';
 import { useMapAccessibility } from './hooks/useMapAccessibility';
@@ -1587,6 +1587,7 @@ export function EnhancedLanguageMapView({
             onFeatureClick={(id) => handleFeatureClick(id, 'civilization')}
             selectedFeatureId={selectedIn('civilization')}
             fillType={territorialFillType}
+            plain={isLayerVisible('routes')}
           />
         )}
 
@@ -2008,7 +2009,7 @@ export function EnhancedLanguageMapView({
         <div className="h-0 w-full">
           <div className="w-fit"><div className="absolute bottom-0 left-0">
             {keyShown && (
-              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} onClose={() => setAsked(null)} />
+              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} present={comparison ? undefined : { civilizations: new Set(filteredCivilizations.map(({ properties }) => properties.civilizationId)), routes: new Set(filteredRoutes.map(({ properties }) => (properties.routeType in ROUTE_TYPE_COLORS ? properties.routeType : 'unknown'))) }} onClose={() => setAsked(null)} />
             )}
             {placed === 'measure' && <MeasurementCard measurement={measure} />}
             {importing && (
@@ -2143,6 +2144,7 @@ export function EnhancedLanguageMapView({
 
           </div>
         )}
+        {!keyShown && !toolsOpen && !toolInUse && panel === null && (isLayerVisible('language-points') || isLayerVisible('language-ranges')) && <div className="w-full"><FamilyStrip /></div>}
         <div className="flex w-full flex-wrap items-end gap-2">
         {/* Base Map Selector */}
         <BaseMapSelector

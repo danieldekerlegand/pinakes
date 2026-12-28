@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -44,7 +45,7 @@ export default function LivingDatasetPage() {
   const busy = fetching.isPending || releasing.isPending;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12" data-testid="living-dataset-page">
+    <div className="page" data-testid="living-dataset-page">
       <h1 className="text-4xl">The data behind the atlas</h1>
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">How much there is, under what licence, and how long ago its sources were read.</p>
       {isError ? (
@@ -116,7 +117,7 @@ function Licences({ rows, total, sets }: { rows: Record<string, number>; total: 
   return (
     <section className="mt-10" data-testid="licences">
       <p className="font-serif text-3xl font-semibold">{total.toLocaleString()} records</p>
-      <p className="mt-1 text-muted-foreground">in {sets} sets, by licence</p>
+      <p className="mt-1 max-w-[65ch] text-muted-foreground">in {sets} sets, by licence. “Not recorded” means that nobody has written down what the source allows: ask it before you reuse those. <Link href="/?panel=data-overview" className="text-primary underline underline-offset-4">See and download the sets</Link></p>
       <ul className="mt-5 space-y-3">
         {Object.entries(rows).map(([licence, count]) => (
           <li key={licence} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 sm:grid-cols-[14rem_minmax(0,1fr)_9rem] sm:items-center">

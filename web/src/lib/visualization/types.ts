@@ -74,6 +74,8 @@ export interface TimelineEvent {
   groupName: string; // For y-axis grouping
   startYear: number;
   endYear: number | null;
+  /** People still speak it, as far as its record shows */
+  spoken?: boolean;
   region?: string;
   status: string;
   totalSpeakers?: number;

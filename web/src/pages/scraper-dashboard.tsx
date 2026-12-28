@@ -73,9 +73,9 @@ export default function ScraperDashboard() {
   const active = sortJobs(jobs ?? []).active.length;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="page">
       <h1 className="text-4xl" data-testid="page-title">Fetch new records</h1>
-      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Look for records the atlas does not have yet. What is found keeps its source and waits for a person to review it; nothing goes straight into the atlas.</p>
+      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">For the people who look after the atlas: look for records it does not have yet. What is found keeps its source and waits for a person to review it; nothing goes straight into the atlas.</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Fetch name="From Wikidata" about="Peoples, places, people and goods." choose="What to fetch" most="500" address="/api/scraping/engine"

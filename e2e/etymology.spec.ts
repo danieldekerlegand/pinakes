@@ -17,9 +17,26 @@ test("a word gives its origin, its sisters and its cousins, and each leads on", 
   await expect(page).toHaveURL(/word=Wasser&language=deu/);
 });
 
+test("the way a word came is drawn, with every step named", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/word-etymology?word=sugar");
+    await expect(page.getByRole("heading", { level: 2, name: "sugar", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Word", { exact: true })).toHaveValue("sugar");
+    const names = page.getByTestId("word-journey").getByRole("listitem");
+    await expect(names.filter({ hasText: "Arabic" }).first()).toBeVisible();
+    await expect(names.filter({ hasText: "English" }).first()).toBeVisible();
+    const over = await names.evaluateAll((els) => {
+      const boxes = els.map((el) => el.getBoundingClientRect());
+      return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2)).length;
+    });
+    expect(over).toBe(0);
+  }
+});
+
 test("a long history is told in order", async ({ page }) => {
   await page.goto("/word-etymology?word=democracy");
-  await expect(page.getByRole("article").getByRole("list").first()).toContainText(/demokratia.*democratia.*democracy/);
+  await expect(page.getByRole("article").locator("ol").first()).toContainText(/demokratia.*democratia.*democracy/);
 });
 
 test("a word with no history says so", async ({ page }) => {

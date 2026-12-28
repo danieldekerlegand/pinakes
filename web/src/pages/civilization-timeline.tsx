@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LaneTimeline, NOT_RECORDED, groupSpans, type Span } from '@/components/visualizations/LaneTimeline';
 import { Button } from '@/components/ui/button';
+import { formatYear } from '@/lib/data-explorer/format-year';
 import { recordPath } from '@/lib/record';
 import type { CivilizationFeature } from '@/lib/visualization/geospatial-types';
 
@@ -68,9 +69,17 @@ export default function CivilizationTimeline() {
     })));
   }, [dated, grouping]);
 
+  /** What the chart shows at a glance, for one who does not want to read every bar. */
+  const telling = useMemo(() => {
+    const ended = dated.flatMap(({ civ, start, end }) => (end === null ? [] : [{ name: civ.name, years: end - start }])).sort((a, b) => b.years - a.years);
+    const centuries = Array.from({ length: 50 }, (_, i) => -3000 + i * 100).map((year) => ({ year, count: dated.filter(({ start, end }) => start <= year && (end ?? start) >= year).length }));
+    const fullest = centuries.reduce((most, each) => (each.count > most.count ? each : most), centuries[0]);
+    return ended.length > 1 && `${ended[0].name} lasted longest, about ${(Math.round(ended[0].years / 100) * 100).toLocaleString('en')} years. The most at one time, ${fullest.count}, stood around ${formatYear(fullest.year || 1)}.`;
+  }, [dated]);
+
   if (error) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-16">
+      <div className="page space-y-4">
         <p>The civilizations could not be loaded.</p>
         <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
       </div>
@@ -78,13 +87,13 @@ export default function CivilizationTimeline() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="page">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className="text-3xl sm:text-4xl">Civilizations through time</h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">
             {data
-              ? <>{dated.length} civilizations{all.length > dated.length && `, ${all.length - dated.length} more have no recorded date`}</>
+              ? <>{dated.length} civilizations{all.length > dated.length && `, and ${all.length - dated.length} more with no recorded date`}. {telling}</>
               : 'Loading the civilizations…'}
           </p>
         </div>

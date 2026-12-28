@@ -7,7 +7,7 @@ test("a story moves its map from place to place", async ({ page }) => {
   await page.getByRole("link", { name: /Silk Road Changed Languages/ }).click();
   await expect(page.getByText("200 BCE", { exact: true })).toBeVisible();
   await expect(page.getByText("Han Dynasty", { exact: true })).toBeVisible();
-  const pins = page.locator(".story-pin");
+  const pins = page.locator(".story-pin:not(.story-pin-next)");
   await expect(pins).toHaveCount(1);
   await page.getByRole("button", { name: "Next" }).click();
   await expect(pins).toHaveCount(2);

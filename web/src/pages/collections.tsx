@@ -113,7 +113,7 @@ function Editable({ value, label, placeholder, onSave, className }: { value: str
       onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }}
       aria-label={label}
       placeholder={placeholder}
-      className={`-mx-2 block w-[calc(100%+1rem)] resize-none rounded border border-transparent bg-transparent px-2 [field-sizing:content] placeholder:text-muted-foreground hover:border-input focus-visible:border-input focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${className}`}
+      className={`-mx-2 block w-[calc(100%+1rem)] resize-none rounded border border-dashed border-input bg-transparent px-2 [field-sizing:content] placeholder:text-muted-foreground hover:border-solid focus-visible:border-solid focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${className}`}
     />
   );
 }

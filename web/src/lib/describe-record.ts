@@ -1,0 +1,46 @@
+import type { CorpusRecord } from "@/lib/record";
+
+const a = (words: string) => `${/^[aeiou]/i.test(words) ? "An" : "A"} ${words}`;
+const list = new Intl.ListFormat("en", { type: "conjunction" });
+const n = (count: number, one: string, many: string) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
+
+/** One sentence on what a record is, put together from what it says, for the kinds nobody has written a summary of. */
+export function describeRecord({ domain, facts, links }: Pick<CorpusRecord, "domain" | "facts" | "links">): string | null {
+  const fact = (label: string) => facts.find((each) => each.label === label)?.values ?? [];
+  const linked = (...labels: string[]) => links.find(({ label }) => labels.includes(label));
+  const first = (...labels: string[]) => linked(...labels)?.items[0]?.name;
+  const civilization = first("Civilization");
+  switch (domain) {
+    case "language": {
+      const family = first("Language family");
+      if (!family) return null;
+      const gone = /extinct|dormant/i.test(fact("Status")[0] ?? "") ? "extinct " : "";
+      const countries = fact("Countries").length;
+      return `${a(`${gone}language`)} of the ${family} branch${countries > 1 ? `, recorded in ${countries} countries` : ""}.`;
+    }
+    case "language-family": {
+      const parent = first("Parent language family");
+      const holds = [["Languages", "language", "languages"], ["Branches", "branch", "branches"]].flatMap(([label, one, many]) => {
+        const total = linked(label, one[0].toUpperCase() + one.slice(1))?.total;
+        return total ? [n(total, one, many)] : [];
+      });
+      const what = parent ? `A branch of ${parent}` : "A family of languages";
+      return parent || holds.length > 0 ? `${what}${holds.length > 0 ? `, with ${list.format(holds)}` : ""}.` : null;
+    }
+    case "writing-system": {
+      const type = fact("Type")[0];
+      if (!type) return null;
+      const from = first("Derived from");
+      const languages = linked("Languages", "Language")?.total;
+      return `${a(type.replace(/[_-]/g, " "))}${from ? ` that grew out of ${from}` : ""}${languages ? `, used to write ${n(languages, "language", "languages")}` : ""}.`;
+    }
+    case "settlement": {
+      const type = fact("Type")[0];
+      const known = fact("Notable features").slice(0, 3);
+      if (!type) return null;
+      return `${a(type.replace(/[_-]/g, " "))}${civilization ? ` of the ${civilization}` : ""}${known.length > 0 ? `, known for ${list.format(known)}` : ""}.`;
+    }
+    default:
+      return null;
+  }
+}

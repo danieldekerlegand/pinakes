@@ -33,6 +33,14 @@ export function formLabel(form: string): string {
   return doneTo ? `${one(doer)} → ${OBJECT[doneTo] ?? one(doneTo).toLowerCase()}` : one(doer);
 }
 
+/** How many letters two forms begin with alike, whatever their accents. */
+export function sharedStart(a: string, b: string): number {
+  const [one, two] = [a, b].map((form) => Array.from(form.normalize('NFC'), (letter) => letter.normalize('NFD')[0].toLowerCase()));
+  let same = 0;
+  while (same < one.length && one[same] === two[same]) same++;
+  return Array.from(a.normalize('NFC')).slice(0, same).join('').length;
+}
+
 const rank = (form: string) => { const at = ORDER.indexOf(form.slice(0, 3)); return at < 0 ? ORDER.length : at; };
 
 /** The tenses of either table, those in both first, with the forms of each side by side. */

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Upload } from 'lucide-react';
 import { Link } from 'wouter';
@@ -6,7 +6,11 @@ import { LanguagePicker } from '@/components/shared/LanguagePicker';
 import { Button } from '@/components/ui/button';
 import { inferHaplogroups, parseDnaFile, type InferredHaplogroup } from '@/lib/dna';
 import { languageName } from '@/lib/language-name';
+import { formatYear } from '@/lib/data-explorer/format-year';
 import { recordPath } from '@/lib/record';
+import type { CivilizationFeature } from '@/lib/visualization/geospatial-types';
+
+const AreasMap = lazy(() => import('@/components/shared/AreasMap'));
 
 type Line = { id: string; name: string; geographicOrigin: string | null; timeOrigin: number | null };
 type Answer = {
@@ -60,12 +64,22 @@ export default function AncestryPage() {
       setReading({ file: file.name, snps: 0, found: null, problem: 'This file could not be read. It should be the raw data that 23andMe or AncestryDNA lets you download, unzipped.' });
     }
   };
+  const { data: lands } = useQuery<{ features: CivilizationFeature[] }>({ queryKey: ['/api/map/civilizations'], staleTime: Infinity });
+  const among = useMemo(() => {
+    const ids = new Set(data?.livedAmong.map(({ civilizationId }) => civilizationId));
+    return new Map((lands?.features ?? []).filter(({ properties }) => ids.has(properties.civilizationId)).map((land) => [land.properties.civilizationId, land]));
+  }, [data, lands]);
+  const areas = useMemo(() => [...among.values()].filter(({ geometry }) => geometry).map(({ geometry, properties }) => ({ id: properties.civilizationId, name: properties.name, geometry })), [among]);
   const line = data?.matchedHaplogroups[0];
+  const years = (id: string) => {
+    const { start, end } = among.get(id)?.properties.timePeriod ?? { start: null, end: null };
+    return start === null ? null : `${formatYear(start)} to ${end === null ? 'today' : formatYear(end)}`;
+  };
   const own = reading?.found?.haplogroupId === chosen ? reading.found : null;
   const nothing = data && data.spoke.length + data.livedAmong.length + data.ate.length === 0;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6" data-testid="ancestry-page">
+    <main className="page" data-testid="ancestry-page">
       <h1 className="text-3xl sm:text-4xl">One line of fathers</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         The Y chromosome passes from father to son almost unchanged, so men who share a mark on it share an ancestor. Follow a line to the peoples it is found among.
@@ -108,7 +122,14 @@ export default function AncestryPage() {
           <h2 className="text-3xl">{line?.name ?? chosen}{own && <span className="ml-3 align-middle font-sans text-sm font-normal text-highlight">your line</span>}</h2>
           {line && <p className="mt-1 text-lg">{[line.geographicOrigin && `Arose in ${line.geographicOrigin}`, line.timeOrigin !== null && yearsAgo(line.timeOrigin)].filter(Boolean).join(', ')}</p>}
           {nothing && <p className="mt-6 text-muted-foreground">No people, language or cuisine is tied to this line in the atlas.</p>}
-          <div className="mt-6 grid gap-8 sm:grid-cols-2">
+          <p className="mt-3 max-w-[65ch] text-muted-foreground">It is one line of ancestors among thousands, so it says little about who a person is or what their family spoke.</p>
+          {areas.length > 0 && (
+            <figure className="mt-6">
+              <div className="h-80 overflow-hidden rounded-lg border sm:h-96"><Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><AreasMap areas={areas} /></Suspense></div>
+              <figcaption className="mt-2 text-sm text-muted-foreground">Peoples and states it is found among, each at its own time. The outlines are rough.</figcaption>
+            </figure>
+          )}
+          <div className="mt-8 grid gap-8 sm:grid-cols-2">
             {data.spoke.length > 0 && (
               <div>
                 <h3 className="border-b pb-2 text-xl">Languages it is found with</h3>
@@ -125,7 +146,7 @@ export default function AncestryPage() {
             {data.livedAmong.length > 0 && (
               <div>
                 <h3 className="border-b pb-2 text-xl">Peoples and states</h3>
-                <ul>{data.livedAmong.map(({ civilizationId, name }) => <li key={civilizationId} className="border-b py-3"><Link href={recordPath('civilization', civilizationId)} className="font-medium text-primary underline-offset-4 hover:underline">{name}</Link></li>)}</ul>
+                <ul>{data.livedAmong.map(({ civilizationId, name }) => <li key={civilizationId} className="border-b py-3"><Link href={recordPath('civilization', civilizationId)} className="font-medium text-primary underline-offset-4 hover:underline">{name}</Link>{years(civilizationId) && <span className="block text-sm text-muted-foreground">{years(civilizationId)}</span>}</li>)}</ul>
               </div>
             )}
             {data.ate.length > 0 && (
@@ -141,7 +162,7 @@ export default function AncestryPage() {
               </div>
             )}
           </div>
-          <details className="mt-8 rounded-lg border bg-card p-4">
+          <details open className="mt-8 rounded-lg border bg-card p-4">
             <summary className="cursor-pointer font-medium">What this can and cannot tell you</summary>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground" data-testid="ancestry-caveats">{data.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
           </details>

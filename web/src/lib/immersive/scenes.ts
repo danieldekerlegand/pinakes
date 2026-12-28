@@ -270,7 +270,7 @@ export function buildFlyThroughPath(
         routeId: route.id,
         routeName: route.name,
         year: route.year,
-        label: `${route.name} — waypoint ${i + 1}/${sampled.length}`,
+        label: route.name,
         isRouteStart: i === 0,
       });
     });

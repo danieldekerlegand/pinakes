@@ -45,7 +45,7 @@ const shared = (attribute: string) =>
   attribute
     .replace(/^shared languages?: /, "")
     .replace(/^shared region: /, "")
-    .replace(/^temporal overlap: (\d+) years$/, (_, n) => `${Number(n).toLocaleString("en")} years side by side`);
+    .replace(/^temporal overlap: (\d+) years$/, (_, n) => `${Number(n) < 100 ? n : `about ${(Math.round(Number(n) / 100) * 100).toLocaleString("en")}`} years side by side`);
 
 /** Every culture record, and what else shares its languages, its region and its years. */
 export function CrossDomainExplorer() {
@@ -87,6 +87,7 @@ export function CrossDomainExplorer() {
     <div className="flex h-full min-h-0 w-full bg-background">
       <div className={cn("w-full min-w-0 flex-col border-r lg:flex lg:w-80 lg:shrink-0 xl:w-96", reading ? "hidden" : "flex")}>
         <div className="space-y-3 border-b p-4">
+          <p className="text-sm text-muted-foreground">Choose a faith, a cuisine, a music or a people and see what else shares its languages, its region and its years.</p>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input aria-label="Find a record" placeholder="Find a religion, cuisine, site…" value={search} onChange={(event) => setSearch(event.target.value)} className="pl-10" />
@@ -161,9 +162,9 @@ function Connections({ entity, onChoose, onBack }: { entity: Entity; onChoose: (
               <ul className="mt-2 divide-y rounded-lg border bg-card">
                 {relationships.map(({ target, strength, sharedAttributes }) => (
                   <li key={target.id}>
-                    <button type="button" onClick={() => onChoose(target)} className="grid w-full grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-4 px-4 py-3 text-left hover:bg-accent">
+                    <button type="button" onClick={() => onChoose(target)} className="grid w-full grid-cols-[minmax(0,1fr)_7rem] sm:grid-cols-[minmax(0,1fr)_12rem] items-center gap-x-4 px-4 py-3 text-left hover:bg-accent">
                       <span className="font-medium">{target.name}</span>
-                      <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(strength * 100)}%` }} /></span>
+                      <span className="flex items-center gap-2 text-sm text-muted-foreground"><span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(strength * 100)}%` }} /></span><span className="w-11 text-right">{strength >= 0.6 ? "Much" : strength >= 0.3 ? "Some" : "A little"}</span></span>
                       <span className="col-span-2 text-sm text-muted-foreground">{sharedAttributes.map(shared).join(" · ")}</span>
                     </button>
                   </li>

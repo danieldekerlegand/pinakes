@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
 import { Link } from 'wouter';
 import type { Language } from '@contracts/types';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,14 @@ const FEATURES: Record<string, [string, string]> = {
   relativeClauseStrategy: ['Relative clauses', 'How is “the woman who left” said?'],
   verbValencyChanges: ['Voices of the verb', 'How can a verb gain or lose a part, as in “was seen”?'],
   evidentiality: ['Evidence', 'Must a speaker say how they know?'],
+};
+/** What the commonest answers mean, for a reader who does not know the terms. */
+const MEANINGS: Record<string, string> = {
+  SVO: 'Subject, verb, object: “she eats rice”', SOV: 'Subject, object, verb: “she rice eats”', VSO: 'Verb, subject, object: “eats she rice”',
+  VOS: 'Verb, object, subject: “eats rice she”', OVS: 'Object, verb, subject: “rice eats she”', OSV: 'Object, subject, verb: “rice she eats”', free: 'No order is fixed',
+  isolating: 'Words stay as they are', agglutinative: 'Parts are strung on, one meaning to each', fusional: 'One ending says several things at once', polysynthetic: 'One word can hold a whole sentence',
+  'nominative-accusative': 'The one who sees is marked like the one who sleeps', 'ergative-absolutive': 'The one who is seen is marked like the one who sleeps',
+  split: 'Now one way, now the other', 'split-ergative': 'Now one way, now the other', 'multi-term': 'Yes, and in several ways', 'two-term': 'Yes, in two ways',
 };
 const BARS = 10;
 const NAMES = 40;
@@ -76,14 +85,26 @@ export default function GrammarPanel() {
     );
   }
 
-  const cell = (value: Value, other: Value) => {
+  const share = (key: string, value: string) => {
+    const part = data!.features.filter((profile) => valuesOf(profile[key]).includes(value)).length / total;
+    return part < 0.01 ? 'under 1%' : `${Math.round(part * 100)}%`;
+  };
+  const alike = left && right ? Object.keys(FEATURES).filter((key) => { const [x, y] = [left, right].map((side) => valuesOf(side[key]).slice().sort().join()); return x !== '' && x === y; }).length : 0;
+  const cell = (key: string, value: Value, other: Value) => {
     const [mine, theirs] = [valuesOf(value), new Set(valuesOf(other))];
     if (mine.length === 0) return <span className="text-muted-foreground">Not recorded</span>;
-    return mine.map((item, i) => <span key={item}>{i > 0 && ', '}<span className={theirs.has(item) ? 'font-medium text-primary' : ''}>{i === 0 ? said(item) : item.replace(/_/g, ' ')}</span></span>);
+    return (
+      <>
+        <ul className="flex flex-wrap gap-1.5">
+          {mine.map((item) => <li key={item} className={`flex items-center gap-1 rounded px-2 py-0.5 ${theirs.has(item) ? 'bg-primary/10 font-medium' : 'bg-muted'}`}>{theirs.has(item) && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="both" />}<span>{said(item)}</span></li>)}
+        </ul>
+        {mine.length === 1 && <p className="mt-1.5 text-muted-foreground">{MEANINGS[mine[0]] && `${MEANINGS[mine[0]]}. `}{share(key, mine[0])} of languages.</p>}
+      </>
+    );
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="grammar">
+    <div className="page" data-testid="grammar">
       <h1 className="text-3xl sm:text-4xl">How languages work</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         Set two grammars side by side, then see how common each way of doing things is{total > 0 && ` among the ${total.toLocaleString('en')} languages on record`}.
@@ -91,22 +112,25 @@ export default function GrammarPanel() {
 
       <section className="mt-6">
         <div className="sticky top-0 z-10 grid grid-cols-2 gap-3 bg-background py-3 md:grid-cols-[11rem_1fr_1fr]">
-          <span className="self-center text-sm text-muted-foreground max-md:col-span-2">What both do is in <span className="font-medium text-primary">this colour</span></span>
+          <span className="flex items-center gap-1 self-center text-sm text-muted-foreground max-md:col-span-2"><Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Both do this</span>
           <LanguagePicker label="First language" languages={choices} value={a} onChange={(id) => setPair(([, second]) => (id === second ? [id, a] : [id, second]))} />
           <LanguagePicker label="Second language" languages={choices} value={b} onChange={(id) => setPair(([first]) => (id === first ? [b, id] : [first, id]))} />
         </div>
         {!left || !right ? (
           <div className="h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the grammars" />
         ) : (
+          <>
+          <p className="pb-4 text-lg">{alike === 0 ? `${name(a)} and ${name(b)} do none of these things in quite the same way.` : `${name(a)} and ${name(b)} do ${alike} of these ${Object.keys(FEATURES).length} things the same way.`}</p>
           <dl className="border-t" data-testid="grammar-pair">
             {Object.entries(FEATURES).map(([key, [title]]) => (
               <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-1 border-b py-3 text-sm md:grid-cols-[11rem_1fr_1fr]">
                 <dt className="font-serif text-base max-md:col-span-2">{title}</dt>
-                <dd className="px-3 max-md:pl-0">{cell(left[key], right[key])}</dd>
-                <dd className="px-3 max-md:pl-0">{cell(right[key], left[key])}</dd>
+                <dd className="px-3 max-md:px-0">{cell(key, left[key], right[key])}</dd>
+                <dd className="px-3 max-md:px-0">{cell(key, right[key], left[key])}</dd>
               </div>
             ))}
           </dl>
+          </>
         )}
         <p className="mt-3 flex flex-wrap gap-x-5 text-sm">
           {[a, b].map((id) => <Link key={id} href={recordPath('language', id)} className="py-1 text-primary underline underline-offset-4">The full record of {name(id)}</Link>)}
@@ -143,6 +167,7 @@ export default function GrammarPanel() {
           {shown && (
             <div aria-live="polite">
               <h3 className="text-lg">{said(shown[0])}</h3>
+              {MEANINGS[shown[0]] && <p className="text-muted-foreground">{MEANINGS[shown[0]]}</p>}
               <p className="mt-2 text-sm leading-7">
                 {speakers.slice(0, allNames ? undefined : NAMES).map(({ id, name }, i) => <span key={id}>{i > 0 && ', '}<Link href={recordPath('language', id)} className="underline-offset-4 hover:text-primary hover:underline">{name}</Link></span>)}
               </p>

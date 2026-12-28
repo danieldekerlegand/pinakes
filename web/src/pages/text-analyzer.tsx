@@ -39,7 +39,7 @@ export default function TextAnalyzer({ embedded, onNavigateToEtymology }: TextAn
 
   return (
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
-      <div className={`mx-auto px-4 py-8 ${other === null ? "max-w-3xl" : "max-w-6xl"}`}>
+      <div className="page">
         <h1 className="text-3xl sm:text-4xl">Where a text’s words come from</h1>
         <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-sm">
           <label className="flex items-center gap-2">Written in
@@ -47,13 +47,13 @@ export default function TextAnalyzer({ embedded, onNavigateToEtymology }: TextAn
               {choices.map((each) => <option key={each.language} value={each.language}>{nameOf(each.language)}</option>)}
             </select>
           </label>
-          {language === "eng" && <span className="ml-auto text-muted-foreground">Try</span>}
+          {language === "eng" && <span className="text-muted-foreground sm:ml-6">Or read one of these:</span>}
           {language === "eng" && EXAMPLES.map((example) => <button key={example.name} type="button" className="text-primary hover:underline" onClick={() => setText(example.text)}>{example.name}</button>)}
         </div>
         {error ? (
           <div className="mt-10 space-y-3" role="alert"><p>The word histories could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
         ) : (
-          <div className={`mt-4 grid gap-10 ${other === null ? "" : "lg:grid-cols-2"}`}>
+          <div className={`mt-4 grid gap-10 ${other === null ? "max-w-3xl" : "lg:grid-cols-2"}`}>
             <Analysis label="Your text" text={text} onText={setText} words={words} language={language} nameOf={nameOf} onOpen={open} />
             {other !== null && <Analysis label="The other text" text={other} onText={setOther} words={words} language={language} nameOf={nameOf} onOpen={open} />}
           </div>

@@ -81,7 +81,7 @@ export default function PhonologyPanel() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="phonology">
+    <div className="page" data-testid="phonology">
       <h1 className="text-3xl sm:text-4xl">The sounds of two languages</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         Which sounds do they share, and which would a speaker of the other have to learn? {data ? `${data.inventories.length.toLocaleString('en')} languages are on record.` : ''}

@@ -241,6 +241,9 @@ export default function ImmersivePage() {
 
   const land = useLandLayers(mode !== "flat");
 
+  /** The migration being told, drawn over the rest */
+  const followed = playing && mode === "globe" ? flyThrough[frameIndex]?.label : undefined;
+
   // --- Layers ---------------------------------------------------------------
   const layers = useMemo(() => {
     if (mode === "museum") {
@@ -291,9 +294,10 @@ export default function ImmersivePage() {
         id: "migration-routes",
         data: routePaths,
         widthUnits: "pixels",
-        getWidth: 2.5,
+        getWidth: (d) => (d.name === followed ? 5 : 1.5),
         getPath: (d) => d.path,
-        getColor: rgb("var(--primary)", 190),
+        getColor: (d) => (d.name === followed ? rgb("var(--highlight)", 255) : rgb("var(--primary)", followed ? 60 : 130)),
+        updateTriggers: { getWidth: followed, getColor: followed },
         pickable: true,
         capRounded: true,
         jointRounded: true,
@@ -302,14 +306,14 @@ export default function ImmersivePage() {
         id: "civilizations",
         data: civPoints,
         radiusUnits: "pixels",
-        getRadius: 4,
+        getRadius: 3,
         radiusMinPixels: 2,
         getPosition: (d) => d.position,
         getFillColor: rgb("var(--highlight)", 230),
         pickable: true,
       }),
     ];
-  }, [mode, artifacts, routePaths, civPoints, selectedArtifact, land]);
+  }, [mode, artifacts, routePaths, civPoints, selectedArtifact, land, followed]);
 
   const deckView = mode === "flat" ? new MapView({ repeat: true }) : new GlobeView();
 
@@ -320,7 +324,7 @@ export default function ImmersivePage() {
     routesQ.isLoading || civsQ.isLoading || materialQ.isLoading || mediaManifestQ.isLoading;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6" data-testid="immersive-page" data-draws-3d={support ? support.canRender3d : undefined}>
+    <main className="page" data-testid="immersive-page" data-draws-3d={support ? support.canRender3d : undefined}>
       <h1 className="text-3xl sm:text-4xl">The world in the round</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
         Follow the great migrations around the globe, or see where things people made come from.
@@ -331,7 +335,7 @@ export default function ImmersivePage() {
           {(["globe", "flat", "museum"] as SceneMode[]).map((m) => {
             const { icon: Icon, label } = MODE_META[m];
             return (
-              <Button key={m} role="tab" className="min-h-11" aria-selected={mode === m} variant={mode === m ? "default" : "outline"} disabled={!available.includes(m)} onClick={() => setRequestedMode(m)} data-testid={`mode-${m}`}>
+              <Button key={m} role="tab" aria-selected={mode === m} variant="outline" className={`min-h-11 ${mode === m ? "border-primary bg-primary/10 text-primary" : ""}`} disabled={!available.includes(m)} onClick={() => setRequestedMode(m)} data-testid={`mode-${m}`}>
                 <Icon className="mr-2 h-4 w-4" aria-hidden="true" />
                 {label}
               </Button>
@@ -339,7 +343,7 @@ export default function ImmersivePage() {
           })}
         </div>
         {mode === "globe" && flyThrough.length > 0 && (
-          <Button variant="outline" className="min-h-11 sm:ml-auto" onClick={() => setPlaying((p) => !p)} data-testid="flythrough-toggle">
+          <Button className="min-h-11 sm:ml-auto" onClick={() => setPlaying((p) => !p)} data-testid="flythrough-toggle">
             {playing ? <Pause className="mr-2 h-4 w-4" aria-hidden="true" /> : <Play className="mr-2 h-4 w-4" aria-hidden="true" />}
             {playing ? "Pause" : "Follow the migrations"}
           </Button>

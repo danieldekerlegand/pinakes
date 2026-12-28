@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { scaleLinear } from 'd3';
 import { Link } from 'wouter';
 import { useTip, useWidth } from '@/components/data-explorer/chart';
+import { timeTicks } from '@/lib/time-ticks';
 import { formatYear } from '@/lib/data-explorer/format-year';
 import { packLanes } from '@/lib/pack-lanes';
 
@@ -12,6 +13,8 @@ export type Span = {
   start: number;
   /** null when none is recorded; the bar then fades towards today */
   end: number | null;
+  /** It has not ended, so its bar is whole up to today */
+  lasts?: boolean;
   lines?: (string | undefined)[];
   href?: string;
 };
@@ -23,7 +26,7 @@ const NOW = new Date().getFullYear();
 /** Groups drawn before the reader asks for the rest */
 const FIRST = 12;
 /** Room for a name in the 12px type of the chart, wide letters included. */
-const nameWidth = (name: string) => name.length * 6.6 + 10;
+const nameWidth = (name: string) => name.length * 6.6 + 18;
 
 /** The largest group first, what has none last. */
 export function groupSpans(spans: Span[]): SpanGroup[] {
@@ -37,10 +40,13 @@ export function LaneTimeline({ groups, onChoose }: { groups: SpanGroup[]; onChoo
   const [all, setAll] = useState(false);
   const { bind, node: tip } = useTip();
   const x = useMemo(() => {
-    const starts = groups.flatMap(({ spans }) => spans.map(({ start }) => start));
-    return scaleLinear().domain([Math.min(...starts), NOW]).nice().range([12, Math.max(60, width - 12)]);
+    const starts = groups.flatMap(({ spans }) => spans.map(({ start }) => start)).sort((a, b) => a - b);
+    // One or two far older than the rest would leave the chart half empty: they start at its edge
+    const usual = starts[Math.floor(starts.length * 0.005)];
+    const from = NOW - usual < (NOW - starts[0]) * 0.75 ? usual : starts[0];
+    return scaleLinear().domain([from, NOW]).clamp(true).range([12, Math.max(60, width - 12)]);
   }, [groups, width]);
-  const ticks = x.ticks(Math.max(3, Math.floor(width / 120))).filter((year) => x(year) < width - 40);
+  const ticks = timeTicks(x, width < 640 ? 60 : 100).filter((year) => x(year) < width - 24);
   const drawn = useMemo(() => (all ? groups : groups.slice(0, FIRST)).map(({ name, spans }) => {
     const bars = [...spans].sort((a, b) => a.start - b.start).map((span) => {
       const [left, right] = [x(span.start), Math.max(x(span.start) + 4, x(span.end ?? NOW))];
@@ -66,15 +72,15 @@ export function LaneTimeline({ groups, onChoose }: { groups: SpanGroup[]; onChoo
                 <h2 className="relative mb-1 inline-block bg-background pr-2 text-base">{name}{groups.length > FIRST && <span className="ml-2 font-sans text-xs text-muted-foreground">{count}</span>}</h2>
                 <ul className="relative" style={{ height: lanes * LANE }}>
                   {placed.map(({ span, left, right, place, lane }) => {
-                    const when = `${formatYear(span.start)} to ${span.end === null ? 'no recorded end' : formatYear(span.end)}`;
+                    const when = `${formatYear(span.start)} to ${span.end !== null ? formatYear(span.end) : span.lasts ? 'today' : 'no recorded end'}`;
                     const { onPointerDown: _tap, ...hover } = bind({ title: span.name, lines: [when, ...(span.lines ?? [])] });
                     const mark = {
                       'data-mark': true, 'aria-label': `${span.name}, ${when}`, ...hover,
                       className: 'group block h-5 w-full rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                       children: (
                         <>
-                          <span className="block h-full rounded" style={{ background: span.end === null ? 'linear-gradient(to right, var(--primary) 60%, transparent)' : 'var(--primary)' }} />
-                          <span className={`absolute top-0 whitespace-nowrap px-1.5 leading-5 group-hover:underline ${place === 'in' ? 'left-0 text-primary-foreground' : place === 'after' ? 'left-full text-foreground' : 'right-full text-foreground'}`}>{span.name}</span>
+                          <span className="block h-full rounded" style={{ background: span.end === null && !span.lasts ? 'linear-gradient(to right, var(--primary) 60%, transparent)' : 'var(--primary)' }} />
+                          <span className={`absolute top-0 whitespace-nowrap px-1.5 leading-5 group-hover:underline ${place === 'in' ? 'left-0 text-primary-foreground' : place === 'after' ? 'left-full text-foreground' : 'right-full text-foreground'}`}>{span.start < x.domain()[0] && '‹ '}{span.name}</span>
                         </>
                       ),
                     };

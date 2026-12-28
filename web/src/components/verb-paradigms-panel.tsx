@@ -6,9 +6,15 @@ import { Button } from '@/components/ui/button';
 import { LanguagePicker } from '@/components/shared/LanguagePicker';
 import { languageName } from '@/lib/language-name';
 import { recordPath } from '@/lib/record';
-import { formLabel, matchTenses, tenseLabel, type Table } from '@/lib/verb-tables';
+import { formLabel, matchTenses, sharedStart, tenseLabel, type Table } from '@/lib/verb-tables';
 
 type Paradigm = { id: string; languageId: string; verbConcept: string; infinitiveForm: string; conjugationTable: Table; irregular: boolean; notes: string };
+
+/** A form with what it begins with in both languages marked. */
+function Kept({ word, other }: { word: string; other?: string }) {
+  const same = sharedStart(word, other ?? '');
+  return same ? <><b className="font-semibold text-primary">{word.slice(0, same)}</b>{word.slice(same)}</> : word;
+}
 
 /** One verb in two languages, tense by tense. */
 export default function VerbParadigmsPanel() {
@@ -38,7 +44,7 @@ export default function VerbParadigmsPanel() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6" data-testid="verbs">
+    <div className="page" data-testid="verbs">
       <h1 className="text-3xl sm:text-4xl">One verb, two languages</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">The commonest verbs are often the oddest, and the slowest to change. Set two languages side by side to see what a relative has kept.</p>
 
@@ -50,20 +56,20 @@ export default function VerbParadigmsPanel() {
         ))}
       </div>
 
-      <div className="sticky top-0 z-10 mt-3 grid grid-cols-2 gap-3 bg-background py-3 sm:grid-cols-[10rem_1fr_1fr]">
-        <span className="max-sm:hidden" />
-        <LanguagePicker label="First language" languages={choices} fallback={name(a)} value={a} onChange={(id) => setPair(([, second]) => (id === second ? [id, a] : [id, second]))} />
-        <LanguagePicker label="Second language" languages={choices} fallback={name(b)} value={b} onChange={(id) => setPair(([first]) => (id === first ? [b, id] : [first, id]))} />
+      <div className="sticky top-0 z-10 mt-3 grid grid-cols-[6rem_1fr_1fr] bg-background py-3 sm:grid-cols-[10rem_1fr_1fr]">
+        <span />
+        <div className="min-w-0 pl-1 pr-1.5"><LanguagePicker label="First language" languages={choices} fallback={name(a)} value={a} onChange={(id) => setPair(([, second]) => (id === second ? [id, a] : [id, second]))} /></div>
+        <div className="min-w-0 pl-1.5"><LanguagePicker label="Second language" languages={choices} fallback={name(b)} value={b} onChange={(id) => setPair(([first]) => (id === first ? [b, id] : [first, id]))} /></div>
       </div>
 
       {!data ? (
         <div className="h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the verbs" />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 border-y py-4 sm:grid-cols-[10rem_1fr_1fr]">
-            <span className="self-center text-sm text-muted-foreground max-sm:hidden">The verb itself</span>
+          <div className="grid grid-cols-[6rem_1fr_1fr] border-y py-4 sm:grid-cols-[10rem_1fr_1fr]">
+            <span className="self-center pr-2 text-sm text-muted-foreground">The verb itself</span>
             {pair.map((paradigm, i) => (
-              <div key={i} className="min-w-0 px-3 max-sm:px-0">
+              <div key={i} className="min-w-0 px-3">
                 {paradigm ? (
                   <>
                     <p className="break-words font-serif text-2xl">{paradigm.infinitiveForm}</p>
@@ -82,20 +88,20 @@ export default function VerbParadigmsPanel() {
               <h2 className="text-xl">{tenseLabel(key)}</h2>
               <table className="mt-2 w-full table-fixed border-t text-base">
                 <caption className="sr-only">{tenseLabel(key)} of “{verb}” in {name(a)} and {name(b)}</caption>
-                <colgroup><col className="w-24 sm:w-[10.75rem]" /><col /><col /></colgroup>
+                <colgroup><col className="w-24 sm:w-40" /><col /><col /></colgroup>
                 <thead className="sr-only"><tr><th scope="col">Form</th><th scope="col">{name(a)}</th><th scope="col">{name(b)}</th></tr></thead>
                 <tbody>
                   {rows.map(({ form, words }) => (
                     <tr key={form} className="border-b">
                       <th scope="row" className="py-2 pr-2 text-left text-sm font-normal text-muted-foreground">{formLabel(form)}</th>
-                      {words.map((word, i) => <td key={i} className={`break-words px-3 py-2 ${word && word === words[1 - i] ? 'font-semibold text-primary' : ''}`}>{word ?? <span className="text-muted-foreground" aria-label="not recorded">·</span>}</td>)}
+                      {words.map((word, i) => <td key={i} className="break-words px-3 py-2">{word ? <Kept word={word} other={words[1 - i]} /> : <span className="text-muted-foreground" aria-label="not recorded">·</span>}</td>)}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </section>
           ))}
-          <p className="mt-6 text-sm text-muted-foreground">A dot stands where no form is recorded. Forms spelt alike in both are in bold.</p>
+          <p className="mt-6 text-sm text-muted-foreground">A dot stands where no form is recorded. The letters that both forms begin with are in bold: in a relative they are often what was kept, but some are chance.</p>
           <p className="mt-2 flex flex-wrap gap-x-5 text-sm">
             {[a, b].map((id) => <Link key={id} href={recordPath('language', id)} className="py-1 text-primary underline underline-offset-4">The full record of {name(id)}</Link>)}
           </p>

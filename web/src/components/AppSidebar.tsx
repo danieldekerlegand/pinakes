@@ -72,7 +72,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
     items: [
       { section: "word-etymology", label: "Word origins", icon: BookOpen },
       { section: "comparison", label: "Words compared", icon: Scale },
-      { section: "distance", label: "How far apart", icon: Ruler },
+      { section: "distance", label: "Nearest languages", icon: Ruler },
       { section: "text-analyzer", label: "Origins of a text", icon: FileText },
     ],
   },

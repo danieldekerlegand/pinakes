@@ -58,7 +58,7 @@ test("a visitor corrects a record from its page, and the correction waits to be 
   await page.getByLabel("Title of the source").fill("Pausanias, Description of Greece");
   await page.getByRole("button", { name: "Send it in" }).click();
   await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
-  await page.getByRole("tab", { name: /^Check others/ }).click();
+  await page.getByRole("tab", { name: /^Review what others sent/ }).click();
   const mine = page.getByRole("listitem").filter({ hasText: value });
   await expect(mine).toContainText("Pausanias");
   await mine.getByRole("button", { name: "Turn it down" }).click();
@@ -256,7 +256,8 @@ test("endangered dashboard gives the share served and what it leaves out", async
   const { byCategory: n, endangermentRate } = await json(request, "/api/languages/preservation");
   const spoken = (n.living + n.endangered).toLocaleString("en-US");
   await page.goto("/endangered-languages");
-  await expect(page.getByText(`of the ${spoken} spoken languages with a recorded status are endangered. ${n.unknown.toLocaleString("en-US")} have none recorded.`)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`of the ${spoken} spoken languages with a recorded status are endangered.`)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${n.unknown.toLocaleString("en-US")} with no status recorded`)).toBeVisible();
   expect(endangermentRate).toBeCloseTo(n.endangered / (n.living + n.endangered), 6);
   await expect(page.getByText(new RegExp(`^${Math.round(endangermentRate * 100)}(\\.\\d+)?%$`)).first()).toBeVisible();
 });

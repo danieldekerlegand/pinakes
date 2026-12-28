@@ -154,7 +154,7 @@ describe('buildFlyThroughPath', () => {
     expect(frames.map((f) => [f.longitude, f.latitude])).toEqual([[0, 0], [5, 5], [10, 10]]);
     expect(frames[0].isRouteStart).toBe(true);
     expect(frames[1].isRouteStart).toBe(false);
-    expect(frames[0].label).toContain('waypoint 1/3');
+    expect(frames[0].label).toBe('r');
   });
 
   it('samples long routes down to maxPointsPerRoute, keeping the endpoints', () => {

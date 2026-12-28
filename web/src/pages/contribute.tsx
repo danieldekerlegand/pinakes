@@ -13,12 +13,12 @@ export default function ContributePage() {
   });
   const { data: stats } = useQuery<{ pending: number }>({ queryKey: ["/api/contributions/stats"] });
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="page">
       <h1 className="text-4xl">Help the atlas get it right</h1>
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Tell us what is missing or wrong, and where you read it. Someone checks each one before it counts.</p>
-      <Tabs defaultValue="send" className="mt-8">
+      <Tabs defaultValue="send" className="mt-8 max-w-2xl">
         <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
-          {[["send", "Send one in"], ["check", stats?.pending ? `Check others' (${stats.pending})` : "Check others'"], ["look-after", "Look after a subject"]].map(([value, label]) => (
+          {[["send", "Add or correct"], ["check", stats?.pending ? `Review what others sent (${stats.pending})` : "Review what others sent"], ["look-after", "Look after a subject"]].map(([value, label]) => (
             <TabsTrigger key={value} value={value} className="rounded-none border-b-2 border-transparent px-0 pb-2.5 pt-2 text-base data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none">{label}</TabsTrigger>
           ))}
         </TabsList>

@@ -197,7 +197,11 @@
 }
 
 /* Reduced motion: respect OS preference */
+.journey-leg { stroke-dasharray: 1; animation: journey-leg 0.7s ease-in-out both; }
+@keyframes journey-leg { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .journey-leg { animation: none; }
   *,
   *::before,
   *::after {
@@ -337,6 +341,11 @@
   background: var(--highlight);
   color: var(--card);
 }
+.story-pin-next {
+  border-style: dashed;
+  border-color: var(--muted-foreground);
+  color: var(--muted-foreground);
+}
 .leaflet-tooltip.story-territory {
   border: 0;
   background: none;
@@ -344,4 +353,16 @@
   color: var(--primary);
   font: 600 12px var(--font-sans);
   text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 3px var(--map-land);
+}
+
+/** Every page of text and charts starts at the same edge, under the name of the site. */
+.page {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
+@media (min-width: 640px) {
+  .page {
+    padding: 3rem 1.5rem;
+  }
 }

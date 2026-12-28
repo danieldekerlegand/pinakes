@@ -88,6 +88,7 @@ export function CulturalLineageExplorer() {
   return (
     <div className="relative flex h-full flex-col bg-background">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-4 py-3">
+        <p className="w-full max-w-[75ch] text-muted-foreground">Which peoples and languages came out of which. A dot stands at the year one had formed, by the dates on record, and not where it was at its height.</p>
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="Find a culture or language" placeholder="Find a culture or language" value={search} onChange={(event) => { setSearch(event.target.value); setChosen(null); }} className="pl-10" />

@@ -31,7 +31,7 @@ export default function HypothesesPage() {
   const routes = [...Map.groupBy(gaps, ({ basedOn }) => basedOn.corridorId)].map(([id, these]) => ({ id, name: these[0].basedOn.corridorName, count: these.length, far: Math.max(...these.map(({ nearestKnownKm }) => nearestKnownKm)) }));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-testid="hypotheses-page">
+    <main className="page" data-testid="hypotheses-page">
       <h1 className="text-3xl sm:text-4xl">Open questions</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">Gaps and echoes that a computer found in the atlas’s own records. They are places to start looking, not findings.</p>
 
@@ -58,7 +58,7 @@ export default function HypothesesPage() {
                     const dim = route !== null && route !== basedOn.corridorId;
                     const color = dim ? 'var(--muted-foreground)' : 'var(--highlight)';
                     return [
-                      <Circle key={`${id}-${dim}`} center={center} radius={uncertaintyRadiusKm * 1000} pathOptions={{ color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: dim ? 0.03 : 0.12 }}>
+                      route === basedOn.corridorId && <Circle key={`${id}-${dim}`} center={center} radius={uncertaintyRadiusKm * 1000} pathOptions={{ color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: 0.12 }}>
                         <Tooltip><strong>{basedOn.corridorName}</strong><br />{km(nearestKnownKm)} to the nearest site on record</Tooltip>
                       </Circle>,
                       <CircleMarker key={`${id}-dot-${dim}`} center={center} radius={4} pathOptions={{ color: 'var(--card)', weight: 1, fillColor: color, fillOpacity: 1 }}>
@@ -79,7 +79,7 @@ export default function HypothesesPage() {
                 ))}
               </ul>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">A dashed ring shows how loosely the place is known. Choose a route to pick out its gaps.</p>
+            <p className="mt-3 text-sm text-muted-foreground">Choose a route to pick out its gaps. A dashed ring then shows how loosely each place is known.</p>
           </section>
 
           <section className="mt-14">

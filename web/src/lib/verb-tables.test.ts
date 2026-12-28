@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formLabel, matchTenses } from './verb-tables';
+import { formLabel, matchTenses, sharedStart } from './verb-tables';
 
 test('a tense named in its own language stands beside its English name', () => {
   const [present, future, past] = matchTenses(
@@ -17,4 +17,8 @@ test('no tense is lost when a table has both names, nor a form that serves for a
 
 test('the shorthand of a table is put into words', () => {
   expect(['1sg', '2sg_m', '1sg>3sg', '1du', 'give_up', ''].map(formLabel)).toEqual(['I', 'You, masculine', 'I → him, her or it', 'We two', 'Give up', 'All persons']);
+});
+
+test('counts the letters two forms begin with alike, accents aside', () => {
+  expect([sharedStart('sum', 'sono'), sharedStart('est', 'è'), sharedStart('sumus', 'siamo'), sharedStart('am', 'sum'), sharedStart('être', 'est'), sharedStart('sein', 'sein')]).toEqual([1, 1, 1, 0, 1, 4]);
 });

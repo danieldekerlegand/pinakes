@@ -28,7 +28,7 @@ export const SCREENS: Record<string, string> = {
   explore: "/explore?ds=civilizations&viz=timeline",
   embed: "/embed",
   "text-analyzer": "/text-analyzer",
-  "word-etymology": "/word-etymology?word=modor",
+  "word-etymology": "/word-etymology?word=sugar",
   stories: "/stories",
   story: "/stories/sugar_journey",
   quiz: "/quiz",

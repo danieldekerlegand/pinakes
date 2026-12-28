@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,9 @@ const POWERS = [
 const EVENT_NAMES: Record<string, string> = { founding: 'Begins', peak_extent: 'At its height', fall: 'Ends' };
 const sentence = (text: string) => (text ? text[0].toUpperCase() + text.slice(1).replace(/-/g, ' ') : '');
 
+const PHONE = window.matchMedia('(max-width: 639px)');
+const watchPhone = (changed: () => void) => { PHONE.addEventListener('change', changed); return () => PHONE.removeEventListener('change', changed); };
+
 type Power = { id: string; name: string; from: number; to: number; events: EmpireEvent[] };
 
 /** Each power on one scale of years, with what is recorded of the chosen one beneath it. */
@@ -36,10 +39,11 @@ function Powers({ powers }: { powers: Power[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const [first, last] = [Math.min(...powers.map((p) => p.from)), Math.max(...powers.map((p) => p.to))];
   const at = (year: number) => `${((year - first) / (last - first)) * 100}%`;
-  const ticks = [-3500, -3000, -2500, -2000, -1500, -1000, -500].filter((year) => year >= first && year <= last);
+  const phone = useSyncExternalStore(watchPhone, () => PHONE.matches);
+  const ticks = (phone ? [-3500, -2500, -1500, -500] : [-3500, -3000, -2500, -2000, -1500, -1000, -500]).filter((year) => year >= first && year <= last);
   return (
     <div className="mt-4 sm:grid sm:grid-cols-[11rem_1fr]">
-      <div className="relative h-6 text-xs text-muted-foreground max-sm:hidden sm:col-start-2" aria-hidden="true">
+      <div className="relative h-6 text-xs text-muted-foreground sm:col-start-2" aria-hidden="true">
         {ticks.map((year) => <span key={year} className="absolute -translate-x-1/2 whitespace-nowrap first:translate-x-0" style={{ left: at(year) }}>{formatYear(year)}</span>)}
       </div>
       <ul className="border-t sm:col-span-2">
@@ -62,7 +66,7 @@ function Powers({ powers }: { powers: Power[] }) {
                   {ticks.map((year) => <span key={year} className="absolute inset-y-0 w-px bg-border" style={{ left: at(year) }} />)}
                   <span className={`absolute inset-y-0 rounded ${shown ? 'bg-highlight' : 'bg-primary'}`} style={{ left: at(power.from), right: `calc(100% - ${at(power.to)})` }} />
                   <span
-                    className="absolute whitespace-nowrap px-2 text-xs leading-5 text-muted-foreground tabular-nums max-sm:hidden"
+                    className="absolute whitespace-nowrap bg-background px-2 text-xs leading-5 text-muted-foreground tabular-nums max-sm:hidden"
                     style={power.to < (first + last) / 2 ? { left: at(power.to) } : { right: `calc(100% - ${at(power.from)})` }}
                   >
                     {formatYear(power.from)} to {formatYear(power.to)}
@@ -117,7 +121,7 @@ export default function MesopotamiaPage() {
 
   if (cities.isError || empires.isError) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-16" role="alert">
+      <div className="page space-y-4" role="alert">
         <p>The cities and empires could not be loaded.</p>
         <Button variant="outline" onClick={() => { void cities.refetch(); void empires.refetch(); }}>Try again</Button>
       </div>
@@ -125,7 +129,7 @@ export default function MesopotamiaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12" data-testid="mesopotamia">
+    <div className="page space-y-12" data-testid="mesopotamia">
       <header>
         <h1 className="text-3xl sm:text-4xl">Mesopotamia</h1>
         <p className="mt-3 max-w-[65ch] text-lg text-muted-foreground">

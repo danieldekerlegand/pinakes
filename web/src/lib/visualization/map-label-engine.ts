@@ -194,6 +194,8 @@ export interface RegionLabel {
   outline: { x: number; y: number }[];
   /** How long the text runs, in pixels. */
   textWidth: number;
+  /** Written level over a region that is too small to hold it, where there is room around */
+  overflows?: boolean;
 }
 
 export interface PlacedRegionLabel {
@@ -220,8 +222,10 @@ export function placeRegionLabels(labels: RegionLabel[]): PlacedRegionLabel[] {
     .map((label) => ({ label, ...longestAxis(label.outline) }))
     .sort((a, b) => b.label.priority - a.label.priority || b.reach - a.reach);
 
-  for (const { label, center, angle, reach } of measured) {
-    if (label.textWidth > reach * 2 || placed.some((other) => other.text === label.text)) continue;
+  for (const { label, center, angle: along, reach } of measured) {
+    const fits = label.textWidth <= reach * 2;
+    const angle = fits ? along : 0;
+    if ((!fits && !label.overflows) || placed.some((other) => other.text === label.text)) continue;
     const half = label.textWidth / 2 + PATH_SLACK;
     const [dx, dy] = [Math.cos(angle) * half, Math.sin(angle) * half];
     const width = 2 * Math.abs(dx) + REGION_TEXT_HEIGHT;

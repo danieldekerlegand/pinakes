@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatYear } from "@/lib/data-explorer/format-year";
 import { languageName } from "@/lib/language-name";
+import { describeRecord } from "@/lib/describe-record";
 import { atlasPath, recordPath, type CorpusRecord, type LineageEnd } from "@/lib/record";
 
 const RecordMap = lazy(() => import("@/components/shared/RecordMap"));
@@ -60,7 +61,7 @@ export default function EntityPage() {
   }, [record, id, navigate]);
 
   return (
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <div className="page">
         {record ? <Record key={`${domain}/${id}`} record={record} /> : error ? (
           <div className="max-w-xl space-y-4" data-testid="entity-not-found">
             <h1 className="text-3xl">{error instanceof NotFound ? "There is no such record" : "This record could not be loaded"}</h1>
@@ -92,6 +93,7 @@ function Record({ record }: { record: CorpusRecord }) {
   const signs = facts.find(({ label }) => label === "Sample characters")?.values.join(" ").split(/\s+/);
   const when = gone ? `From ${formatYear(years.start!)}, with no end recorded` : span(years.start, years.end);
   const atlas = atlasPath(record, shown?.start ?? years.start, shown?.end ?? years.end, shown?.geometry);
+  const summary = record.summary ?? describeRecord(record);
   const located = areas.length > 0 || place !== null;
 
   return (
@@ -110,7 +112,7 @@ function Record({ record }: { record: CorpusRecord }) {
         {record.nativeName && record.nativeName !== record.name && <span>{record.nativeName}</span>}
         {when && <span>{when}</span>}
       </p>
-      {record.summary && <p className="mt-5 max-w-3xl font-serif text-xl leading-relaxed">{record.summary}</p>}
+      {summary && <p className="mt-5 max-w-3xl font-serif text-xl leading-relaxed">{summary}</p>}
       {(years.start !== null || years.end !== null) && <Lifespan record={record} gone={gone} />}
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -131,7 +133,7 @@ function Record({ record }: { record: CorpusRecord }) {
                   ))}
                 </div>
               )}
-              {shown && shown.geometry.type.endsWith("Polygon") && <p className="mt-3 text-sm text-muted-foreground">A rough outline: the edge was never this exact.</p>}
+              {shown && shown.geometry.type.endsWith("Polygon") && <p className="mt-3 text-sm text-muted-foreground">A rough outline, drawn on the land it covers: the edge was never this exact.</p>}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 {shown ? <SourceNote provenance={shown.provenance} /> : <span className="text-xs text-muted-foreground">One place is recorded, and no area.</span>}
                 {atlas && <Link href={atlas} className="inline-flex items-center gap-1 text-sm text-primary hover:underline" data-testid="entity-view-atlas">See it on the atlas<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
@@ -197,6 +199,7 @@ function Record({ record }: { record: CorpusRecord }) {
           <section className="rounded-lg border bg-card p-5" aria-labelledby="sources">
             <h2 id="sources" className="mb-4 text-lg">Where this comes from</h2>
             <SourcePanel provenance={provenance} />
+            {provenance.sources.length === 0 && !provenance.sourceUrl && [...areas, ...lineage].some(({ provenance: { sources } }) => sources.length > 0) && <p className="mt-4 text-sm text-muted-foreground">What this page says of its {[areas.length > 0 && "areas", lineage.length > 0 && "descent"].filter(Boolean).join(" and ")} has a source of its own, named beside it.</p>}
           </section>
           <Permalink stableId={record.stableId} />
           <p className="text-sm text-muted-foreground">Something wrong here? <Link href={`/contribute?record=${domain}:${encodeURIComponent(id)}`} className="text-primary underline underline-offset-2">Correct it</Link></p>

@@ -56,14 +56,14 @@ export default function AroundPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="page">
       <h1 className="text-4xl">What once stood here</h1>
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Choose a place, or stand in it, and see the ancient sites around it and whose land it was.</p>
 
       <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-6">
-        <Choice title="Around" options={[...PLACES.map(({ name }) => ({ value: name, label: name })), ...(here ? [{ value: HERE, label: "Where I am" }] : [])]} value={place} onChange={(next) => { setPlace(next); setCamera(false); }} />
+        <Choice oneRow title="Around" options={[...PLACES.map(({ name }) => ({ value: name, label: name })), ...(here ? [{ value: HERE, label: "Where I am" }] : [])]} value={place} onChange={(next) => { setPlace(next); setCamera(false); }} />
         {!here && <Button variant="outline" size="lg" onClick={locate} disabled={locating === "asking"}><LocateFixed />{locating === "asking" ? "Finding you" : "Where I am"}</Button>}
-        <Choice title="In the year" options={YEARS} value={era} onChange={setEra} />
+        <Choice oneRow title="In the year" options={YEARS} value={era} onChange={setEra} />
       </div>
       {locating === "failed" && <p role="alert" className="mt-3 text-destructive">Your place could not be read. Allow it for this page, or choose a city.</p>}
       {place === HERE && <p className="mt-3 text-sm text-muted-foreground">Your place stays in this browser. It is not sent anywhere.</p>}

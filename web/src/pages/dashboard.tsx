@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Search,
   X,
-  Moon,
+  Moon, Sun,
   Filter,
   ChevronDown,
   PanelLeftClose,
@@ -247,7 +247,7 @@ export default function Dashboard() {
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               title={t("settings.darkMode")}
             >
-              <Moon className="h-4 w-4" aria-hidden="true" />
+              {darkMode ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </button>
           </div>
         </div>
