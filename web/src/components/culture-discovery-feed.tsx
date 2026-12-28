@@ -69,10 +69,14 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
   const recents = recentlyViewedIds ?? stored;
 
   const { data, isError, refetch } = useQuery<{ profiles: CultureProfile[] }>({ queryKey: ["/api/culture-profiles"] });
-  const { data: territories } = useQuery<{ features: Territory[] }>({ queryKey: ["/api/map/civilizations"], staleTime: Infinity });
+  const { data: territories, isPending: mapping } = useQuery<{ features: Territory[] }>({ queryKey: ["/api/map/civilizations"], staleTime: Infinity });
   const profiles = useMemo(() => data?.profiles ?? [], [data]);
   const lands = useMemo(() => Map.groupBy(territories?.features ?? [], ({ properties }) => properties.civilizationId), [territories]);
-  const today = useMemo(() => pickCultureOfTheDay(profiles), [profiles]);
+  // One with a map, as the picture is most of what the day's card is
+  const today = useMemo(() => {
+    const mapped = profiles.filter(({ civilizationId }) => lands.has(civilizationId ?? ""));
+    return mapping ? null : pickCultureOfTheDay(mapped.length > 0 ? mapped : profiles);
+  }, [profiles, lands, mapping]);
   const groups = useMemo(() => CURATED_COLLECTIONS.map((theme) => ({ theme, found: getCollectionProfiles(profiles, theme, 8) })).filter(({ found }) => found.length > 0), [profiles]);
   const byName = useMemo(() => [...profiles].sort((a, b) => a.name.localeCompare(b.name)), [profiles]);
   const found = useMemo(() => filterProfilesBySearch(profiles, sought), [profiles, sought]);
@@ -115,6 +119,7 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
           </section>
         ) : (
           <>
+            {!today && mapping && <div className="mt-8 h-80 animate-pulse rounded-xl bg-muted" aria-hidden="true" />}
             {today && (
               <button type="button" onClick={() => onSelectCulture(today.id)} data-testid="culture-of-the-day"
                 className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left transition-shadow hover:shadow-lg md:flex-row">
