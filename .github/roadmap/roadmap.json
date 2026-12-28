@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T04:39:44+00:00",
+  "updated": "2026-12-28T04:50:39+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2363,6 +2363,13 @@
           "blockers": 1,
           "majors": 5,
           "note": "Every non-word hit opens its page (2,733 checked), but 680 of 1,016 words open an empty etymology page. Place search swaps latitude and longitude for battles; question results lose the minus sign of years and ignore the year for civilizations; five kinds of record are never found; same-named places cannot be told apart."
+        },
+        {
+          "at": "2026-12-28T04:50:39+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 5,
+          "note": "Every hit of every kind opens its page. Questions still go wrong: 1,200 CE is read as 200, a year or place it cannot read is dropped in silence, leftover words become a name search, place questions without a year never reach the question search, and some kinds are not known to it."
         }
       ]
     },
@@ -2673,6 +2680,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Continents fixed and held by tests. 843 matches by nearness give a distance and no place name, though the done-when says a tie by place always names one."
+        },
+        {
+          "at": "2026-12-28T04:50:39+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "No false none in 90 pairs and ties. Civilizations have a capital on record that is not named, and where only one side has a place it reads as the place of both."
         }
       ]
     },
