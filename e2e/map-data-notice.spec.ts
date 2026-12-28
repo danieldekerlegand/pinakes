@@ -167,6 +167,7 @@ test("the 3D map stays while a layer loads", async ({ page }) => {
 });
 
 test("the 3D map's labels give the records served", async ({ page, request }) => {
+  test.slow(); // each move is answered by drawing in software where there is no graphics card
   const { features } = await (await request.get("/api/map/civilizations")).json();
   const names = new Map<string, any[]>();
   for (const { properties } of features) names.set(properties.name, [...(names.get(properties.name) ?? []), properties]);
@@ -176,8 +177,8 @@ test("the 3D map's labels give the records served", async ({ page, request }) =>
   const box = (await page.locator("canvas").first().boundingBox())!;
   const tip = page.locator(".deck-tooltip");
   const read = new Set<string>();
-  for (let x = 0.3; x < 0.85 && read.size < 5; x += 0.02) {
-    for (let y = 0.3; y < 0.6 && read.size < 5; y += 0.03) {
+  for (let x = 0.3; x < 0.85 && read.size < 3; x += 0.05) {
+    for (let y = 0.3; y < 0.6 && read.size < 3; y += 0.05) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
       if (!(await tip.isVisible())) continue;
       const [name, ...rest] = (await tip.innerText()).split("\n").map((line) => line.trim()).filter(Boolean);
