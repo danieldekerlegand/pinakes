@@ -19,13 +19,17 @@ export function PageStatus() {
   const [status, setStatus] = useState<"loading" | "lost" | null>(null);
   useEffect(() => {
     let timer: number | undefined;
+    let waited = false;
     const look = () => {
       timer = undefined;
       const queries = client.getQueryCache().getAll();
       const lost = queries.some(isLost);
-      // The page may take longer than this to say it, and then this gives way
-      if (lost) timer = window.setTimeout(look, 500);
-      setStatus(lost && !isTold() ? "lost" : queries.some((query) => isSeen(query) && query.state.fetchStatus === "fetching") ? "loading" : null);
+      const untold = lost && !isTold();
+      // The page may take longer than this to say it: this speaks only at the second look, and gives way later
+      if (lost) timer = window.setTimeout(look, 750);
+      const speak = untold && waited;
+      waited = untold;
+      setStatus(speak ? "lost" : queries.some((query) => isSeen(query) && query.state.fetchStatus === "fetching") ? "loading" : null);
     };
     // A moment later, when the page has drawn what it was told
     const soon = () => void (timer ??= window.setTimeout(look, 250));
