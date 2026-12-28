@@ -7,7 +7,7 @@ const BUDGET: Record<string, { all: number; scripts: number }> = {
   ...Object.fromEntries(Object.values(SCREENS).map((address) => [address, EVERY])),
   "/?view=map": { all: 3200, scripts: 800 },
   "/?view=map&layers=civilizations,routes&year=1000": { all: 2000, scripts: 800 },
-  "/?view=map-3d&layers=civilizations&year=1000": { all: 2400, scripts: 1200 },
+  "/?view=map-3d&layers=civilizations&year=1000": { all: 1900, scripts: 1200 },
   "/": { all: 3200, scripts: 800 },
   "/stories": { all: 700, scripts: 250 },
   "/entity/language/lat": { all: 900, scripts: 500 },

@@ -30,8 +30,10 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
   const [embedCopied, setEmbedCopied] = useState(false);
   const { toast } = useToast();
 
+  const address = new URLSearchParams(window.location.search);
   const embedCode = generateEmbedCode(window.location.origin, {
     view: currentView,
+    keep: Object.fromEntries(['layers', 'year'].flatMap((key) => (address.has(key) ? [[key, address.get(key)!]] : []))),
     width: '100%',
     height: 500,
     theme: 'light',
@@ -41,16 +43,18 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
     const success = await copyToClipboard(embedCode);
     if (success) {
       setEmbedCopied(true);
-      toast({ title: 'Copied', description: 'Embed code copied to clipboard' });
+      toast({ title: 'Copied', description: 'The code is ready to paste.' });
       setTimeout(() => setEmbedCopied(false), 2000);
+    } else {
+      toast({ title: 'It could not be copied', description: 'Select the code and copy it by hand.', variant: 'destructive' });
     }
   };
 
   const handleExportSVG = async () => {
     if (!svgRef?.current) {
       toast({
-        title: 'Export Failed',
-        description: 'SVG element not found',
+        title: 'It could not be saved',
+        description: 'The picture is not drawn yet. Try again in a moment.',
         variant: 'destructive',
       });
       return;
@@ -62,13 +66,13 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
 
     if (success) {
       toast({
-        title: 'Export Successful',
-        description: `Visualization exported as ${filename}`,
+        title: 'Saved',
+        description: filename,
       });
     } else {
       toast({
-        title: 'Export Failed',
-        description: 'Could not export SVG file',
+        title: 'It could not be saved',
+        description: 'The picture could not be made. Try again.',
         variant: 'destructive',
       });
     }
@@ -79,8 +83,8 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
   const handleExportPNG = async () => {
     if (!svgRef?.current) {
       toast({
-        title: 'Export Failed',
-        description: 'SVG element not found',
+        title: 'It could not be saved',
+        description: 'The picture is not drawn yet. Try again in a moment.',
         variant: 'destructive',
       });
       return;
@@ -92,13 +96,13 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
 
     if (success) {
       toast({
-        title: 'Export Successful',
-        description: `Visualization exported as ${filename}`,
+        title: 'Saved',
+        description: filename,
       });
     } else {
       toast({
-        title: 'Export Failed',
-        description: 'Could not export PNG file',
+        title: 'It could not be saved',
+        description: 'The picture could not be made. Try again.',
         variant: 'destructive',
       });
     }
@@ -109,8 +113,8 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
   const handleExportCSV = () => {
     if (!data || (Array.isArray(data) && data.length === 0)) {
       toast({
-        title: 'Export Failed',
-        description: 'No data available to export',
+        title: 'It could not be saved',
+        description: 'There is nothing to save yet.',
         variant: 'destructive',
       });
       return;
@@ -122,13 +126,13 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
 
     if (success) {
       toast({
-        title: 'Export Successful',
-        description: `Data exported as ${filename}`,
+        title: 'Saved',
+        description: filename,
       });
     } else {
       toast({
-        title: 'Export Failed',
-        description: 'Could not export CSV file',
+        title: 'It could not be saved',
+        description: 'The table could not be made. Try again.',
         variant: 'destructive',
       });
     }
@@ -139,8 +143,8 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
   const handleExportJSON = () => {
     if (!data) {
       toast({
-        title: 'Export Failed',
-        description: 'No data available to export',
+        title: 'It could not be saved',
+        description: 'There is nothing to save yet.',
         variant: 'destructive',
       });
       return;
@@ -152,13 +156,13 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
 
     if (success) {
       toast({
-        title: 'Export Successful',
-        description: `Data exported as ${filename}`,
+        title: 'Saved',
+        description: filename,
       });
     } else {
       toast({
-        title: 'Export Failed',
-        description: 'Could not export JSON file',
+        title: 'It could not be saved',
+        description: 'The file could not be made. Try again.',
         variant: 'destructive',
       });
     }
@@ -172,7 +176,7 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" disabled={isExporting}>
             <Download className="h-4 w-4 mr-2" />
-            {isExporting ? 'Exporting...' : 'Export'}
+            {isExporting ? 'Saving…' : 'Export'}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -180,31 +184,31 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
             <>
               <DropdownMenuItem onClick={handleExportSVG}>
                 <FileImage className="h-4 w-4 mr-2" />
-                Export as SVG
+                Picture to edit (SVG)
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleExportPNG}>
                 <FileImage className="h-4 w-4 mr-2" />
-                Export as PNG (with watermark)
+                Picture (PNG)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           )}
-          {data && (
+          {data?.length > 0 && (
             <>
               <DropdownMenuItem onClick={handleExportCSV}>
                 <FileText className="h-4 w-4 mr-2" />
-                Export Data as CSV
+                Table (CSV)
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleExportJSON}>
                 <FileDown className="h-4 w-4 mr-2" />
-                Export Data as JSON
+                Data (JSON)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           )}
           <DropdownMenuItem onClick={() => setEmbedDialogOpen(true)}>
             <Code className="h-4 w-4 mr-2" />
-            Get Embed Code
+            Put it on your own page
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -212,9 +216,9 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
       <Dialog open={embedDialogOpen} onOpenChange={setEmbedDialogOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Embed Visualization</DialogTitle>
+            <DialogTitle>Put it on your own page</DialogTitle>
             <DialogDescription>
-              Copy the code below to embed this {currentView} visualization on your website.
+              Copy this code into a web page, and what you see here appears there.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -226,13 +230,14 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
                 variant="outline"
                 size="sm"
                 className="absolute top-2 right-2"
+                aria-label="Copy the code"
                 onClick={handleCopyEmbed}
               >
                 {embedCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              The embed is responsive and will adapt to its container width. Adjust the height value in the code as needed.
+              It takes the width of the page around it. Change the height in the code if you need to.
             </p>
           </div>
         </DialogContent>

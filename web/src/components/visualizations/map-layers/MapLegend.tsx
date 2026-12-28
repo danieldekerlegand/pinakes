@@ -75,7 +75,7 @@ function Rows({ rows, line }: { rows: Row[]; line?: boolean }) {
 
 /** What the colors of the layers in view stand for. */
 export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; /** The kinds of a layer that are on the map now; a layer not named here shows all of its own */ present?: Partial<Record<LayerType, Set<string>>>; onClose: () => void }) {
-  const { key } = useFamilyColors();
+  const { key } = useFamilyColors(LANGUAGES.some((id) => activeLayers.has(id)));
   const layers = Array.from(layerConfigs.values()).filter(({ id, type }) => activeLayers.has(id) && present[type]?.size !== 0);
   const kindsOf = (type: LayerType) => {
     const colors = present[type]?.has('unknown') ? { unknown: INTERACTION_COLORS.defaultFallback, ...TABLES[type]! } : TABLES[type]!;

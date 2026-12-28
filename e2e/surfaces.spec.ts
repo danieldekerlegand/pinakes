@@ -610,3 +610,18 @@ test("a question's answer says what it could not use", async ({ page }) => {
   await expect(answers.getByRole("status")).toContainText("within 50 years of it");
   await expect(answers.getByRole("option").first()).toHaveAccessibleName(/^Battle of Midway/);
 });
+
+for (const view of ["map", "map-3d"]) {
+  test(`the code for another page keeps the layers and the year of ${view}`, async ({ page }) => {
+    await page.goto(`/?view=${view}&layers=civilizations&year=1000`);
+    await page.getByRole("button", { name: "Export" }).click();
+    // A map of civilizations has no table of languages to save
+    await expect(page.getByRole("menuitem")).toHaveText(["Put it on your own page"]);
+    await page.getByRole("menuitem").click();
+    const code = await page.getByRole("dialog").locator("pre").innerText();
+    await page.setContent(code);
+    const inside = page.frameLocator("iframe");
+    await expect(inside.getByRole("heading", { level: 1 })).toHaveText("Map");
+    await expect(inside.getByText("1000 CE").first()).toBeVisible({ timeout: 30_000 });
+  });
+}

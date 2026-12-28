@@ -155,7 +155,6 @@ export function TopographicMapView() {
   const showTerrain = terrainWanted && hasPictures === true;
   const theme = useTheme();
   const land = useLandLayers();
-  const { colorOf } = useFamilyColors();
   const mapStyle = useMemo(
     () => rasterStyle(showTerrain ? STREETS : plainTiles(theme.includes('dark')), canvasColors()('var(--map-water)')),
     [showTerrain, theme],
@@ -178,6 +177,7 @@ export function TopographicMapView() {
     applyPreset,
     activePresetId,
   } = useMapLayers();
+  const { colorOf } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
 
   const [layersOpen, setLayersOpen] = useState(false);
   const time = useTimeSlider(DEFAULT_NARRATION_POINTS);

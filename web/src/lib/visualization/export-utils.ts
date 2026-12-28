@@ -421,6 +421,8 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export interface EmbedOptions {
+  /** What of the address is to be shown again: the layers and the year of a map */
+  keep?: Record<string, string>;
   view: string;
   width?: number | string;
   height?: number | string;
@@ -431,11 +433,11 @@ export interface EmbedOptions {
  * Generate an HTML embed snippet for a visualization
  */
 export function generateEmbedCode(baseUrl: string, options: EmbedOptions): string {
-  const { view, width = '100%', height = 500, theme = 'light' } = options;
-  const params = new URLSearchParams({ view, theme });
+  const { view, width = '100%', height = 500, theme = 'light', keep = {} } = options;
+  const params = new URLSearchParams({ view, theme, ...keep });
   const src = `${baseUrl}/embed?${params.toString()}`;
   const widthAttr = typeof width === 'number' ? `${width}px` : width;
   const heightAttr = typeof height === 'number' ? `${height}px` : height;
 
-  return `<iframe src="${src}" style="width:${widthAttr};height:${heightAttr};border:none;border-radius:8px;" loading="lazy" title="pinakes - ${view} visualization"></iframe>`;
+  return `<iframe src="${src.replace(/&/g, '&amp;')}" style="width:${widthAttr};height:${heightAttr};border:none;border-radius:8px;" loading="lazy" title="From Pinakes"></iframe>`;
 }

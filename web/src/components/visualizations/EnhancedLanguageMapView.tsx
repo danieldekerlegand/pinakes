@@ -1192,7 +1192,7 @@ export function EnhancedLanguageMapView({
       if (mode !== 'none' || hidden) setAsked('measure');
     },
   };
-  const { colorOf } = useFamilyColors();
+  const { colorOf } = useFamilyColors(isLayerVisible('language-ranges'));
   // Collect active polygon territories for overlap detection
   const overlapTerritories = useMemo((): TerritoryFeature[] => {
     const territories: TerritoryFeature[] = [];

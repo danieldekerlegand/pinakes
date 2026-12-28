@@ -71,16 +71,27 @@ function LanguageFamilyVisualizationContent({
   const networkViewSvgRef = useRef<SVGSVGElement>(null);
   const timelineViewSvgRef = useRef<SVGSVGElement>(null);
 
+  const { currentView } = state;
+  const ofMap = currentView.startsWith('map');
+  const search = useSearch();
+  const ofLanguages = !['explorer', 'lineage'].includes(currentView);
+  // A map of civilizations alone is no map of languages
+  const layers = new URLSearchParams(search).get('layers')?.split(',');
+  const ofOthers = ofMap && !!layers && !layers.some((layer) => /^language-(points|range)/.test(layer));
+  const ofCivilizations = ofOthers && layers.includes('civilizations');
+  // Only what counts or draws the families waits for them; a map loads its own layers
+  const enabled = ofLanguages && !ofOthers && currentView !== 'map-3d';
+
   // Fetch language families data
   const { data: families, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
+    enabled,
   });
-  const { data: languages, isPending, errorUpdateCount } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  const { data: languages, isPending, errorUpdateCount } = useQuery<Language[]>({ queryKey: ['/api/languages'], enabled });
   // Once it has failed, asking again goes on beside what is drawn
-  const counting = isPending && errorUpdateCount === 0;
+  const counting = enabled && isPending && errorUpdateCount === 0;
   const familyTree = useMemo(() => families && withFamilyless(families, languages ?? []), [families, languages]);
 
-  const search = useSearch();
   // Transform data for each view (memoized for performance)
   const treeData = useMemo(() => {
     if (!familyTree) return [];
@@ -112,7 +123,8 @@ function LanguageFamilyVisualizationContent({
     }
   };
 
-  if (isLoading || counting) {
+  const drawn = enabled && !ofMap;
+  if (drawn && (isLoading || counting)) {
     return (
       <div className="w-full h-full flex items-center justify-center" role="status">
         <div className="flex flex-col items-center gap-3">
@@ -123,13 +135,13 @@ function LanguageFamilyVisualizationContent({
     );
   }
 
-  if (error) {
+  if (drawn && error) {
     return (
       <LoadFailed page what="The language families" retry={refetch} className="h-full" />
     );
   }
 
-  if (!familyTree || familyTree.length === 0) {
+  if (drawn && (!familyTree || familyTree.length === 0)) {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <p className="p-8 text-muted-foreground">There are no languages to show.</p>
@@ -137,16 +149,10 @@ function LanguageFamilyVisualizationContent({
     );
   }
 
-  const currentView = state.currentView;
   const svgRef = currentView === 'network' ? networkViewSvgRef
     : currentView === 'timeline' ? timelineViewSvgRef
     : undefined;
 
-  const ofLanguages = !['explorer', 'lineage'].includes(currentView);
-  // A map of civilizations alone is no map of languages
-  const layers = new URLSearchParams(search).get('layers')?.split(',');
-  const ofOthers = currentView.startsWith('map') && !!layers && !layers.some((layer) => /^language-(points|range)/.test(layer));
-  const ofCivilizations = ofOthers && layers.includes('civilizations');
   const exportData = currentView === 'tree' ? treeData
     : currentView === 'network' ? networkData
     : currentView === 'timeline' ? timelineData
@@ -161,7 +167,7 @@ function LanguageFamilyVisualizationContent({
           <h1 className="text-base text-foreground">
             {ofCivilizations ? (currentView === 'map' ? 'Civilizations' : 'Civilizations in 3D') : VIEW_LABELS[currentView] || currentView}
           </h1>
-          {ofLanguages && !ofOthers && currentView !== 'map-3d' && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
+          {ofLanguages && !ofOthers && currentView !== 'map-3d' && familyTree && !counting && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
             {currentView === 'timeline' && timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
             {currentView === 'map' && mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}

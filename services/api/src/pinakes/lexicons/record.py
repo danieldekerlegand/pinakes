@@ -354,7 +354,8 @@ DESCENDING = {
 PERIOD = re.compile(r"(-?\d+) to (-?\d+|present)")
 #: How a cell's source was reached, which tells a reader nothing about the source
 REACHED = re.compile(
-    r" \((?:via Wikidata P\d+|exact-label reconciliation[^)]*)\)|; glottocode joined via .*| \(glottocode joined via .*\)"
+    r" \((?:via Wikidata P\d+|exact-label reconciliation[^)]*)\)"
+    r"|; glottocode joined via .*| \(glottocode joined via .*\)"
 )
 
 #: Cells that arrange the corpus and say nothing about the record.
