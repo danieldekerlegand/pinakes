@@ -89,7 +89,7 @@ import { TimelineEventsSidebar } from './map-layers/TimelineEventsSidebar';
 import { BoundaryDrawingLayer } from './map-layers/BoundaryDrawingLayer';
 import { BaseMapSelector } from './map-layers/BaseMapSelector';
 import { useBaseMap } from './hooks/useBaseMap';
-import { SpreadMarks } from './map-layers/SpreadMarks';
+import { MarksOutOfTabOrder, SpreadMarks } from './map-layers/SpreadMarks';
 import { MapLabelsLayer } from './map-layers/MapLabelsLayer';
 import { useDrawingTool } from './hooks/useDrawingTool';
 import { useImageGeoreference } from './hooks/useImageGeoreference';
@@ -1508,6 +1508,7 @@ export function EnhancedLanguageMapView({
         <PopupsStayInView />
         <PopupsTakeOver />
         <SpreadMarks />
+        <MarksOutOfTabOrder />
         {walking && focusedNavFeature && (
           <CircleMarker center={[focusedNavFeature.lat, focusedNavFeature.lng]} radius={18} interactive={false} pathOptions={{ className: 'map-walk-ring', fill: false, weight: 4 }} />
         )}

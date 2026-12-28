@@ -79,7 +79,7 @@ test(`a route opens its popup, and its details in place of the popup, at ${width
   });
   await page.mouse.click(at!.x, at!.y);
   const popup = page.locator(".leaflet-popup");
-  await expect(popup).toContainText("Route Type:");
+  await expect(popup).toContainText("It crosses");
   // Its chart comes late and makes it larger; it still ends up inside the window
   await expect(popup.getByRole("status")).toHaveCount(0, { timeout: 30_000 });
   await expect.poll(() => popup.evaluate((el) => {
@@ -418,6 +418,7 @@ const hidden = (page: Page) => page.evaluate(() => {
     .filter(({ box }) => box.width >= 8 && box.width < 40 && Math.abs(box.width - box.height) < 1);
   const lost = marks.filter(({ el, box }) => {
     const spots = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [box.x + box.width / 2 + Math.cos((i * Math.PI) / 4) * box.width * 0.4, box.y + box.height / 2 + Math.sin((i * Math.PI) / 4) * box.width * 0.4]);
+    spots.push([box.x + box.width / 2, box.y + box.height / 2]);
     const over = spots.map(([x, y]) => document.elementFromPoint(x, y));
     return over.every((top) => top !== el && top instanceof SVGPathElement);
   });

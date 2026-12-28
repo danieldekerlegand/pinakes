@@ -25,7 +25,7 @@ function SiteNav({ className }: { className?: string }) {
   return (
     <nav aria-label="Site" className={cn("gap-1", className)}>
       {PLACES.map(({ href, label }) => (
-        <Link key={label} href={href} aria-current={isHere(href) ? "page" : undefined} className={cn("whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-accent", isHere(href) ? "font-medium text-foreground" : "text-muted-foreground")}>{label}</Link>
+        <Link key={label} href={href} aria-current={isHere(href) ? "page" : undefined} className={cn("whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-accent", isHere(href) ? "bg-accent text-foreground" : "text-muted-foreground")}>{label}</Link>
       ))}
     </nav>
   );
@@ -85,7 +85,7 @@ export function SiteHeader({ docked, onDock }: { docked: boolean; onDock: (docke
           </Dialog.Portal>
         </Dialog.Root>
         <Link href="/" className="font-serif text-lg font-semibold sm:mr-2" data-testid="text-app-title">Pinakes</Link>
-        <SiteNav className="hidden sm:flex" />
+        <SiteNav className="hidden md:flex" />
         <div className="ml-auto flex items-center gap-1">
           <SiteSearch />
           <button type="button" className={icon} onClick={toggleDarkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title="Light or dark">

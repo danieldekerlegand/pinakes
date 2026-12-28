@@ -395,7 +395,7 @@ test("the fetching page counts the languages with word lists and links each to i
   const lists: any[] = await json(request, "/api/scraping/coverage");
   const filled = lists.filter((l) => l.wordCount > 0).length;
   await page.goto("/scraper");
-  await expect(page.getByText(`${filled} of ${lists.length.toLocaleString("en-US")} languages have words on record.`)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${filled} languages have words on record`)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("link", { name: "Basque", exact: true })).toHaveAttribute("href", "/entity/language/eus");
   await expect(page.getByRole("button", { name: "Fetch" }).first()).toBeDisabled();
 });

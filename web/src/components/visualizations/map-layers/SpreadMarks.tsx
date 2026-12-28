@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 
 /** How much of a mark at least stays clear of the others, as a share of its radius */
-const CLEAR = 0.8;
+const CLEAR = 0.9;
 
 interface Placed extends SimulationNodeDatum { mark: L.CircleMarker; home: L.Point; room: number }
 
@@ -55,6 +55,19 @@ export function SpreadMarks() {
       window.clearTimeout(timer);
       map.off('layeradd zoomend', later);
     };
+  }, [map]);
+  return null;
+}
+
+/** Browsers stop the Tab key at every mark that listens for the focus, as Leaflet's tooltips do. The marks are walked with the arrow keys instead. */
+export function MarksOutOfTabOrder() {
+  const map = useMap();
+  useEffect(() => {
+    const skip = (mark: L.Layer) => mark instanceof L.Path && mark.getElement()?.setAttribute('tabindex', '-1');
+    const added = ({ layer }: L.LayerEvent) => void skip(layer);
+    map.eachLayer(skip);
+    map.on('layeradd', added);
+    return () => void map.off('layeradd', added);
   }, [map]);
   return null;
 }
