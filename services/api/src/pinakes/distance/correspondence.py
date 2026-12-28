@@ -204,7 +204,12 @@ def compare(
         for concept in sorted(first)
         if concept in second
     }
-    concepts = [concept for concept, (x, y) in whole_words.items() if x and y]
+    # Two words that serve for several meanings alike are one pair, and count once
+    once: dict[tuple[tuple[str, ...], tuple[str, ...]], str] = {}
+    for concept, (x, y) in whole_words.items():
+        if x and y:
+            once.setdefault((tuple(x), tuple(y)), concept)
+    concepts = sorted(once.values())
     cuts = [_endings({c: whole_words[c][side] for c in concepts}) for side in (0, 1)]
     words = {
         c: [
@@ -327,6 +332,11 @@ def compare(
     )
 
 
+#: More words than this many times chance, and two languages are said to share them. Of
+#: 100 pairs with no known contact, 3 pass it, one of which has loans from a third
+#: language; the most of :data:`SHUFFLES` shufflings let 13 pass.
+CLEARLY = 4
+
 #: How many of the meanings at either end of the ranking are counted apart.
 BASIC = 100
 
@@ -346,6 +356,47 @@ def meanings(lexicons: Path) -> dict[str, tuple[str, int]]:
                     int(place),
                 )
     return found
+
+
+def _by_id(path: Path) -> dict[str, dict[str, str]]:
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8", newline="") as handle:
+        rows = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
+        return {row["id"]: row for row in rows}
+
+
+def kinship(lexicons: Path, first: str, second: str) -> dict[str, Any]:
+    """The family of each language, and whether it is one, as far as is on record.
+
+    A language without a classification is looked up by its branch. That can show it to
+    be kin, but not that it is not: a few of those branches are wrong.
+    """
+    families = _by_id(lexicons / "families.tsv")
+    languages = _by_id(lexicons / "languages.tsv")
+    names = {
+        f.get("glottocode") or f["id"]: f["name"]
+        for f in families.values()
+        if not f.get("parent_id")
+    }
+
+    def root(language: dict[str, str]) -> str | None:
+        family = families.get(language.get("family_id") or "")
+        passed: set[str] = set()
+        while family and family.get("parent_id") and family["id"] not in passed:
+            passed.add(family["id"])
+            family = families.get(family["parent_id"])
+        return (family.get("glottocode") or family["id"]) if family else None
+
+    pair = [languages.get(i, {}) for i in (first, second)]
+    sure = [language.get("classification") or None for language in pair]
+    tops = [known or root(x) for known, x in zip(sure, pair, strict=True)]
+    if tops[0] and tops[0] == tops[1] and tops[0] in names:
+        return {"related": True, "families": [names[tops[0]]] * 2}
+    # An isolate is its own family, and has no name as one
+    if sure[0] and sure[1] and sure[0] != sure[1]:
+        return {"related": False, "families": [names.get(top or "") for top in sure]}
+    return {"related": None, "families": [None, None]}
 
 
 def explain(lexicons: Path, first: str, second: str) -> dict[str, Any] | None:
@@ -387,7 +438,9 @@ def explain(lexicons: Path, first: str, second: str) -> dict[str, Any] | None:
     ]
     return {
         "languages": [first, second],
+        "kinship": kinship(lexicons, first, second),
         "compared": result.compared,
+        "beyondChance": len(words) > CLEARLY * result.by_chance,
         "related": words,
         "byChance": result.by_chance,
         "mostByChance": result.most_by_chance,

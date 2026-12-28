@@ -122,7 +122,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
     return () => { svg.on('.zoom', null); };
   }, [drawn, width, height, room]);
 
-  if (!root || !drawn) return <p className="p-10 text-center text-muted-foreground">No family fits your choices.</p>;
+  if (!root || !drawn) return <p className="p-10 text-center text-muted-foreground">{treeData.length === 0 ? 'No language fits your choices.' : 'None of the languages that fit your choices has a relative among them, so there is no network to draw.'}</p>;
 
   const nearest = (event: React.PointerEvent | React.MouseEvent) => {
     const [px, py] = pointer(event, groupRef.current);

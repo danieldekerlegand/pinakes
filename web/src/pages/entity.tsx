@@ -44,7 +44,7 @@ export default function EntityPage() {
     queryFn: async () => {
       const response = await fetch(`/api/record/${encodeURIComponent(domain)}/${encodeURIComponent(id)}`);
       if (response.status === 404) throw new NotFound();
-      if (!response.ok) throw new Error(`The service answered ${response.status}`);
+      if (!response.ok) throw new Error("The service failed");
       return response.json();
     },
   });

@@ -107,3 +107,20 @@ test.describe("a phone held sideways", () => {
     expect((await wheel.boundingBox())!.height).toBeGreaterThan(200);
   });
 });
+
+test("a link is suggested without a mouse", async ({ page }) => {
+  // Nothing is sent from a test
+  await page.route("**/api/relationships/edge", (route) => route.fulfill({ status: 500, body: "oops" }));
+  await page.goto("/?view=lineage");
+  await page.getByRole("button", { name: "Suggest a link" }).press("Enter");
+  for (const [side, name] of [["From", "Proto-Germanic"], ["To", "Old Norse"]]) {
+    await page.getByRole("button", { name: new RegExp(`^${side}:`) }).press("Enter");
+    await page.keyboard.type(name);
+    await expect(page.getByRole("option", { name }).first()).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: `${side}: ${name}` })).toBeVisible();
+  }
+  await page.getByLabel("How they are linked").last().selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Send it for review" }).press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("It could not be sent. What you wrote is still here: try again.");
+});

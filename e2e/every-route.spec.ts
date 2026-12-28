@@ -11,6 +11,10 @@ const ROUTES = [
 /** What opens over a page. */
 const OPENED: Record<string, [address: string, open: (page: Page) => Promise<unknown>]> = {
   "the layers of the map": ["/", (page) => page.getByRole("button", { name: "Layers", exact: true }).click()],
+  "a link to suggest": ["/?view=lineage", async (page) => {
+    await page.getByRole("button", { name: "Suggest a link" }).click();
+    await page.getByRole("button", { name: /^From/ }).waitFor();
+  }],
   "a picker of languages": ["/?panel=phonology", (page) => page.getByRole("button", { name: /^First language/ }).click()],
   "the search": ["/stories", async (page) => {
     await page.getByRole("button", { name: /^Search/ }).first().click();

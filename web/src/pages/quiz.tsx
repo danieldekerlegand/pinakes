@@ -115,13 +115,13 @@ function Round({ id, setup, onLeave, onAgain, onDone }: { id: number; setup: Set
     return (
       <div className="space-y-4">
         {leave}
-        <p>{error ? "The questions could not be loaded." : "The atlas has no questions of this kind yet."}</p>
+        <h1 className="text-2xl">{error ? "The questions could not be loaded." : "The atlas has no questions of this kind yet."}</h1>
         {error && <Button variant="outline" onClick={() => void refetch()}>Try again</Button>}
       </div>
     );
   }
   if (!data) {
-    return <div className="space-y-4" role="status" aria-label="Drawing the questions">{["h-6 w-40", "h-10", "h-14", "h-14", "h-14", "h-14"].map((size, i) => <div key={i} className={`${size} animate-pulse rounded-lg bg-muted`} />)}</div>;
+    return <div className="space-y-4" role="status" aria-label="Drawing the questions"><h1 className="sr-only">Test yourself</h1>{["h-6 w-40", "h-10", "h-14", "h-14", "h-14", "h-14"].map((size, i) => <div key={i} className={`${size} animate-pulse rounded-lg bg-muted`} />)}</div>;
   }
   const { questions } = data;
   if (result) return <Score result={result} questions={questions} marks={marks} onLeave={onLeave} onAgain={onAgain} />;

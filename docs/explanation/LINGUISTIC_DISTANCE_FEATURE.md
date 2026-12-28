@@ -276,7 +276,9 @@ This implementation is based on published computational linguistics research fro
 `GET /api/linguistic-distance/shared/{first}/{second}` (`pinakes/distance/correspondence.py`) says why two
 languages are near. It learns which sound of one answers to which of the other from their shared meanings,
 after LexStat (List 2012), and counts the words that then fit. The same is done with the meanings shuffled,
-100 times, so the count for chance is measured. Set beside this are the 100 most basic and the 100 least
+100 times, so the count for chance is measured. More than four times chance is asked for before two languages are said to share words: of 100 pairs with no known
+contact 3 pass that, and with the most of the shufflings 13 did. Kinship is read from the record and never
+concluded from the count. Set beside this are the 100 most basic and the 100 least
 basic meanings of the NorthEuraLex ranking: kin share most in the first, neighbors in the second.
 
 It gives likely origins and not proven ones, and does not mark single words as borrowed: hardly any word of

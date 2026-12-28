@@ -24,13 +24,25 @@ const NEAREST = 15;
 /** The distance the service gives, turned about: 100 the same, and 0 for all that is no nearer than chance. */
 const alike = (distance: number) => Math.max(0, Math.round((1 - distance) * 100));
 
+/** The pair in the address, as in `pair=eng-deu`. */
+function asked(): [string, string] {
+  const [first, second] = new URLSearchParams(window.location.search).get('pair')?.split('-') ?? [];
+  return first && second && first !== second ? [first, second] : ['eng', 'deu'];
+}
+
 /** Which languages stand nearest to one, and how near each of a few stands to the others. */
 export default function LinguisticDistanceAnalyzer() {
   const [centre, setCentre] = useState('eng');
   const [kind, setKind] = useState<Kind>('vocabulary');
-  const [pair, setPair] = useState<[string, string]>(['eng', 'deu']);
+  const [pair, setPair] = useState(asked);
+  const share = (next: [string, string]) => {
+    setPair(next);
+    const address = new URLSearchParams(window.location.search);
+    address.set('pair', next.join('-'));
+    window.history.replaceState(null, '', `?${address}`);
+  };
   const compare = (first: string, second: string) => {
-    setPair([first, second]);
+    share([first, second]);
     document.getElementById('shared')?.scrollIntoView({ behavior: prefersStill() ? 'auto' : 'smooth' });
   };
   const [chosen, setChosen] = useState(['eng', 'deu', 'nld', 'swe', 'fra', 'ita', 'spa', 'rus']);
@@ -102,7 +114,7 @@ export default function LinguisticDistanceAnalyzer() {
         )}
       </section>
 
-      <SharedWords languages={choices} pair={pair} onPair={setPair} />
+      <SharedWords languages={choices} pair={pair} onPair={share} />
 
       <section className="mt-12">
         <h2 className="text-2xl">Each against each</h2>

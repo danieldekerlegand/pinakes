@@ -108,15 +108,15 @@ export function CulturalLineageExplorer() {
         {[["Descent", undefined], ["Influence or association", "3 4"]].map(([name, dash]) => (
           <span key={name} className="flex items-center gap-2 text-sm text-muted-foreground"><svg width="24" height="2" aria-hidden="true"><path d="M0,1H24" className="stroke-muted-foreground" strokeWidth="2" strokeDasharray={dash} /></svg>{name}</span>
         ))}
-        <button type="button" onClick={() => setBuilding(!building)} className="hidden items-center gap-1.5 text-sm text-primary hover:underline sm:ml-auto sm:flex" data-testid="relationship-builder-toggle">
+        <button type="button" onClick={() => setBuilding(!building)} aria-expanded={building} className="flex min-h-9 items-center gap-1.5 text-sm text-primary hover:underline sm:ml-auto" data-testid="relationship-builder-toggle">
           <Link2 className="h-4 w-4" aria-hidden="true" />{building ? "Close" : "Suggest a link"}
         </button>
       </div>
-      {building && <div className="max-h-[50%] shrink-0 overflow-y-auto border-b bg-surface-variant"><RelationshipBuilderPanel entities={nodes} /></div>}
+      {building && <div className="max-h-[60%] shrink-0 overflow-y-auto border-b bg-surface-variant"><RelationshipBuilderPanel entities={nodes} /></div>}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24" tabIndex={0} role="region" aria-label="Lineages">
         {!lineages ? <div className="mt-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the lineages" />
-          : shown.length === 0 ? <p className="py-16 text-center text-muted-foreground">Nothing on record matches “{search}”.</p>
+          : shown.length === 0 ? <p className="py-16 text-center text-muted-foreground">{search ? `Nothing on record matches “${search}”.` : 'No lineages are on record yet.'}</p>
           : <DescentChart nodes={shown} ties={ties} lit={lit} chosen={chosen} onChoose={(id) => setChosen(chosen === id ? null : id)} label="Lineages through time" />}
       </div>
 

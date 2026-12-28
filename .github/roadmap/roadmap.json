@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T15:21:55+00:00",
+  "updated": "2026-12-28T15:44:36+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -971,12 +971,12 @@
     {
       "id": "ui-viz-states",
       "title": "Working visualisations, temporal animation, real loading/empty/error states",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Done when: every screen that reads from the service says so while it loads, says what could not be loaded and offers to ask again, says when there is nothing to show, and each is kept so by a test; the year can be played on the map, and the timelines and the network draw real data.",
+      "note": "Five rounds: 5, 5, 4, 8, 9. The last found nothing serious, but two such rounds in a row are asked for. Your decision: accept, or another round.",
       "rounds": [
         {
           "at": "2026-12-28T08:01:13+00:00",
@@ -1005,18 +1005,25 @@
           "blockers": 0,
           "majors": 1,
           "note": "No failure went unspoken; a map with every layer off said nothing; a search failure was told twice"
+        },
+        {
+          "at": "2026-12-28T15:39:45+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every screen names what failed, loads or is empty, and Try again brings it back. First passing round."
         }
       ]
     },
     {
       "id": "ui-responsive-a11y",
       "title": "Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle)",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "rosetta gauntlet-loops/pinakes.md",
       "target": 9,
       "wave": 5,
-      "note": "Done when: no route scrolls sideways at 390; axe finds nothing serious on any route, light and dark; a first visit stays within a set weight, each kept so by a test. Pages now come one by one and answers are packed: the map's first visit went from about 18 MB to 2.7, a story's page from 830 KB to 360.",
+      "note": "Five rounds: 5, 7, 5, 5, 9. The last found nothing serious, but two such rounds in a row are asked for. Left: the 3D map cannot be worked by keyboard. Your decision: accept, or another round.",
       "rounds": [
         {
           "at": "2026-12-28T08:01:13+00:00",
@@ -1045,6 +1052,13 @@
           "blockers": 1,
           "majors": 6,
           "note": "The map's keyboard mode takes Tab and Enter from the whole page; drawers and dialogs lose focus; most layers cannot be walked; forced colors erase bars; a phone on its side has no room; orange text too pale"
+        },
+        {
+          "at": "2026-12-28T15:44:36+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "49 routes clean at three sizes, weights inside their limits, map worked by keyboard. First passing round."
         }
       ]
     },
@@ -1160,7 +1174,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "LINGUISTIC_DISTANCE_FEATURE.md",
-      "note": "Done when: for any two of the 108 languages with a word list, the page shows how many words are likely of one origin, how many chance would give, which sounds answer to which and the words aligned; whether the basic or the easily borrowed words lead; and tests hold it to known kin, known neighbors and pairs with nothing in common. Built and in use; no critic yet."
+      "note": "Done when: for any two of the 108 languages with a word list, the page shows how many words are likely of one origin, how many chance would give, which sounds answer to which and the words aligned; whether the basic or the easily borrowed words lead; and tests hold it to known kin, known neighbors and pairs with nothing in common. Built and in use; no critic yet.",
+      "rounds": [
+        {
+          "at": "2026-12-28T15:36:52+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 4,
+          "note": "Unrelated pairs told of a common ancestor (Basque and Tamil); chance bar noisy; no difference read as borrowing; chance not taken off the headline."
+        }
+      ]
     },
     {
       "wave": 6,
@@ -2572,10 +2595,10 @@
       "wave": 5,
       "id": "ui-one-shell",
       "title": "One header and way home on every page; three pages called Explore get names that differ",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Done when: every public route has the same header and one h1, and passes axe with nothing serious at 390 and 1440 in both themes. Header built and pushed.",
+      "note": "Five rounds: 6, 8, 7, 5, 8. The last major (Suggest a link by keyboard) is fixed since and has a test. Left: some pages have no heading while they load; the header moves by a scrollbar's width between pages where scrollbars take room. Your decision: accept, or more rounds.",
       "rounds": [
         {
           "at": "2026-12-28T08:01:13+00:00",
@@ -2604,6 +2627,13 @@
           "blockers": 1,
           "majors": 5,
           "note": "The links on the Data page changed the address and not the page; two headers; Back left the atlas; Cultures named two pages; the Key button without a key; focus lost on Escape at 390"
+        },
+        {
+          "at": "2026-12-28T15:39:45+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "300 page loads consistent, all 31 menu links right. Suggest a link cannot be used by keyboard."
         }
       ]
     },
@@ -3073,6 +3103,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "Marks a few pixels apart still cover one another; small marks are never parted; three keys promise colors that repeat; the 3D map has no key for routes, sites and cultures"
+        },
+        {
+          "at": "2026-12-28T15:44:36+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 3,
+          "note": "Areas under a larger area cannot be clicked; dots on one spot hide one another; overlaps drawn black; 3D key for sites wrong."
         }
       ]
     },

@@ -818,22 +818,47 @@ def shared() -> Any:
     return ask
 
 
-@pytest.mark.parametrize("pair", [("eng", "cmn"), ("tur", "jpn")])
-def test_languages_with_nothing_in_common_share_no_more_than_chance(
-    shared: Any, pair: tuple[str, str]
-) -> None:
-    found = shared(*pair)
-    assert len(found["related"]) <= found["mostByChance"]
+#: Languages with no family in common, and no contact on record.
+STRANGERS = [
+    ("eng", "cmn"), ("tur", "jpn"), ("eus", "tam"), ("cmn", "tam"), ("ykg", "kan"),
+    ("niv", "mal"), ("ykg", "mal"), ("ain", "sqi"), ("fin", "tam"), ("cym", "kor"),
+    ("ket", "tel"), ("abk", "jpn"), ("eus", "cmn"), ("isl", "tam"), ("lez", "kor"),
+    ("sel", "kan"), ("gle", "ain"), ("kat", "cmn"), ("ess", "eus"), ("ckt", "tel"),
+]  # fmt: skip
+
+
+def test_languages_with_nothing_in_common_are_told_so(shared: Any) -> None:
+    passed = [pair for pair in STRANGERS if shared(*pair)["beyondChance"]]
+    assert passed == []
+
+
+def test_kinship_is_what_is_on_record_and_never_guessed() -> None:
+    def kin(first: str, second: str) -> Any:
+        return correspondence.kinship(LIVE_LEXICONS, first, second)
+
+    assert kin("eng", "hin") == {"related": True, "families": ["Indo-European"] * 2}
+    # Latin has no classification, only a branch
+    assert kin("lat", "ell")["related"] is True
+    assert kin("eus", "tam")["related"] is not True
+    assert kin("kor", "jpn")["related"] is False
+    # The branch on record for Arabic is wrong: it must not be called a stranger
+    assert kin("arb", "heb")["related"] is None
 
 
 @pytest.mark.parametrize(
     ("pair", "least"),
-    [(("eng", "deu"), 300), (("eng", "rus"), 40), (("arb", "heb"), 200)],
+    [
+        (("eng", "deu"), 300),
+        (("eng", "rus"), 40),
+        (("arb", "heb"), 200),
+        (("fin", "hun"), 70),
+    ],
 )
 def test_kin_share_far_more_than_chance(
     shared: Any, pair: tuple[str, str], least: int
 ) -> None:
     found = shared(*pair)
+    assert found["beyondChance"]
     assert len(found["related"]) > max(least, 2 * found["mostByChance"])
 
 

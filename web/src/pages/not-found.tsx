@@ -16,7 +16,7 @@ export default function NotFound() {
         <Button asChild><Link href="/">Open the atlas</Link></Button>
         <Button variant="outline" onClick={openSearch}>Search</Button>
         <Button asChild variant="outline"><Link href="/stories">Read a story</Link></Button>
-        <Button asChild variant="outline"><Link href="/?view=explorer">Browse cultures</Link></Button>
+        <Button asChild variant="outline"><Link href="/?panel=discover">Browse cultures</Link></Button>
       </div>
       {data && (
         <section className="pt-8">
