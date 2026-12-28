@@ -22,7 +22,10 @@ export function PageStatus() {
     const look = () => {
       timer = undefined;
       const queries = client.getQueryCache().getAll();
-      setStatus(queries.some(isLost) && !isTold() ? "lost" : queries.some((query) => isSeen(query) && query.state.fetchStatus === "fetching") ? "loading" : null);
+      const lost = queries.some(isLost);
+      // The page may take longer than this to say it, and then this gives way
+      if (lost) timer = window.setTimeout(look, 500);
+      setStatus(lost && !isTold() ? "lost" : queries.some((query) => isSeen(query) && query.state.fetchStatus === "fetching") ? "loading" : null);
     };
     // A moment later, when the page has drawn what it was told
     const soon = () => void (timer ??= window.setTimeout(look, 250));
