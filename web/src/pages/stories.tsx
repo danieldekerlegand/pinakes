@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Link, useLocation, useRoute, useSearch } from "wouter";
 import { LandShape, RouteThumbnail } from "@/components/stories/RouteThumbnail";
@@ -39,8 +40,8 @@ function Message({ children, busy }: { children: React.ReactNode; busy?: boolean
 }
 
 function StoryList() {
-  const { data, error } = useQuery<{ narratives: Story[] }>({ queryKey: ["/api/narratives"] });
-  if (error) return <Message>The stories could not be loaded. Reload the page to try again.</Message>;
+  const { data, error, refetch } = useQuery<{ narratives: Story[] }>({ queryKey: ["/api/narratives"] });
+  if (error) return <LoadFailed what="The stories" retry={refetch} className="mt-10" />;
   if (!data) return <Message busy>Loading the stories…</Message>;
   return (
     <div className="page">
@@ -67,7 +68,7 @@ function StoryList() {
 }
 
 function StoryPlayer({ id }: { id: string }) {
-  const { data: story, error } = useQuery<Story>({ queryKey: ["/api/narratives", id] });
+  const { data: story, error, refetch } = useQuery<Story>({ queryKey: ["/api/narratives", id] });
   const [, navigate] = useLocation();
   const asked = Number(new URLSearchParams(useSearch()).get("step")) || 1;
   const [playing, setPlaying] = useState(false);
@@ -86,6 +87,7 @@ function StoryPlayer({ id }: { id: string }) {
     return () => window.clearTimeout(next);
   }, [playing, current, last]);
 
+  if (error && !error.message.startsWith("404")) return <LoadFailed what="The story" retry={refetch} className="mt-10" />;
   if (error) return <Message>There is no such story. <Link href="/stories" className="text-primary underline">See all stories</Link></Message>;
   if (!story) return <Message busy>Loading the story…</Message>;
   const step = story.steps[current];

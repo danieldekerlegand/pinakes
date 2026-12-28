@@ -16,6 +16,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { rgb, useLandLayers } from "@/hooks/use-land-layers";
 import { DeckGL } from "@deck.gl/react";
 import { MapView, _GlobeView as GlobeView, FlyToInterpolator } from "@deck.gl/core";
@@ -393,6 +394,8 @@ export default function ImmersivePage() {
             object ? { text: (object as { name?: string }).name ?? "" } : null
           }
         />
+        {routesQ.isError && mode !== "museum" && <div className="absolute inset-0 flex items-center justify-center"><LoadFailed what="The migrations" retry={routesQ.refetch} className="rounded-lg border bg-card" /></div>}
+        {materialQ.isError && mode === "museum" && <div className="absolute inset-0 flex items-center justify-center"><LoadFailed what="The objects" retry={materialQ.refetch} className="rounded-lg border bg-card" /></div>}
         {loading && (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">Loading the globe</p>
         )}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import {
   ChevronRight,
   BarChart3,
@@ -11,7 +12,6 @@ import {
   Layers,
   Search,
   Loader2,
-  AlertCircle,
   ArrowLeftRight,
   Aperture,
   LayoutGrid,
@@ -109,8 +109,8 @@ function TableRenderer({ data }: { data: Row[] }) {
 
 function Loading({ what }: { what: string }) {
   return (
-    <div className="flex items-center justify-center h-64 gap-2 text-muted-foreground">
-      <Loader2 className="h-5 w-5 animate-spin" />
+    <div className="flex items-center justify-center h-64 gap-2 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
       <span>Loading {what}...</span>
     </div>
   );
@@ -184,6 +184,7 @@ export default function DataExplorer() {
     data: rawData,
     isLoading,
     error,
+    refetch,
   } = useQuery({
     queryKey: ["data-explorer", selectedDataset?.endpoint],
     queryFn: () => fetchJson(selectedDataset!.endpoint),
@@ -317,10 +318,7 @@ export default function DataExplorer() {
               <div className="flex-1 overflow-auto p-4">
                 {(isLoading || (namesFrom && namesPending)) && <Loading what={selectedDataset.name} />}
                 {error && (
-                  <div className="flex items-center justify-center h-64 gap-2 text-destructive">
-                    <AlertCircle className="h-5 w-5" />
-                    <span>This table could not be loaded. Try again in a moment.</span>
-                  </div>
+                  <LoadFailed what="This table" retry={refetch} className="h-64" />
                 )}
                 {!error && rawData && !(namesFrom && namesPending) && (
                   <Card className="overflow-clip">

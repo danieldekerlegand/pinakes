@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -64,8 +65,8 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 export default function ScraperDashboard() {
   const [filter, setFilter] = useState<"all" | "scraped" | "unscraped">("scraped");
   const [all, setAll] = useState(false);
-  const { data: jobs, isError: noJobs } = useQuery<ScrapingJob[]>({ queryKey: ["/api/scraping-jobs"], refetchInterval: 2000, staleTime: STALE_TIMES.realtime });
-  const { data: lists, isError: noLists } = useQuery<WordList[]>({ queryKey: ["/api/scraping/coverage"], staleTime: STALE_TIMES.derived });
+  const { data: jobs, isError: noJobs, refetch: askJobs } = useQuery<ScrapingJob[]>({ queryKey: ["/api/scraping-jobs"], refetchInterval: 2000, staleTime: STALE_TIMES.realtime });
+  const { data: lists, isError: noLists, refetch: askLists } = useQuery<WordList[]>({ queryKey: ["/api/scraping/coverage"], staleTime: STALE_TIMES.derived });
   const { data: wikidata } = useQuery<{ categories: (Omit<Choice, "id"> & { domain: string })[] }>({ queryKey: ["/api/scraping/engine/categories"], staleTime: STALE_TIMES.static });
   const { data: archives } = useQuery<{ sources: Choice[] }>({ queryKey: ["/api/scraping/archaeology/sources"], staleTime: STALE_TIMES.static });
 
@@ -86,7 +87,7 @@ export default function ScraperDashboard() {
       </div>
 
       <Section title="What was fetched">
-        {noJobs ? <p className="mt-3" role="alert">The list could not be loaded.</p> : !jobs ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : jobs.length === 0 ? (
+        {noJobs ? <LoadFailed what="The list" retry={askJobs} /> : !jobs ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : jobs.length === 0 ? (
           <p className="mt-3 text-muted-foreground">Nothing since the atlas was last started.</p>
         ) : (
           <>
@@ -106,7 +107,7 @@ export default function ScraperDashboard() {
       </Section>
 
       <Section title="Word lists">
-        {noLists ? <p className="mt-3" role="alert">The word lists could not be loaded.</p> : !lists ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : (
+        {noLists ? <LoadFailed what="The word lists" retry={askLists} /> : !lists ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : (
           <>
             <p className="mt-1 text-muted-foreground">{scraped.toLocaleString()} of {total.toLocaleString()} languages have words on record.</p>
             <Select value={filter} onValueChange={(value) => { setFilter(value as typeof filter); setAll(false); }}>

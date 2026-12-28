@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useVisualization } from "@/contexts/VisualizationContext";
 import {
   ADAPTERS,
@@ -154,7 +155,7 @@ export default function UnifiedExplorer({
     return () => clearExplorerUrlState();
   }, [hidePicker]);
 
-  const { data: rawData, isLoading, error } = useQuery({
+  const { data: rawData, isLoading, error, refetch } = useQuery({
     queryKey: [adapter.endpoint],
     queryFn: async () => {
       const res = await fetch(adapter.endpoint);
@@ -285,19 +286,17 @@ export default function UnifiedExplorer({
       <div className="relative flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0">
           {isLoading && (
-            <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground" role="status">
               Loading {adapter.name}…
             </div>
           )}
           {error && (
-            <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-red-600">
-              This dataset could not be loaded.
-            </div>
+            <LoadFailed what="This dataset" retry={refetch} className="h-full min-h-[240px]" />
           )}
           {!isLoading && !error && projections && Component && (
             <Suspense
               fallback={
-                <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground">
+                <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground" role="status">
                   Loading visualization…
                 </div>
               }

@@ -136,7 +136,7 @@ export default function MesopotamiaPage() {
         <p className="mt-3 max-w-[65ch] text-lg text-muted-foreground">
           {city && powers.length > 0
             ? `Between the Tigris and the Euphrates, ${powers.length === 9 ? 'nine' : powers.length} powers rose and fell over three thousand years, some of them side by side. Here they are, with ${places.length} cities of the land.`
-            : 'Loading the cities and empires…'}
+            : <span role="status">Loading the cities and empires…</span>}
         </p>
       </header>
 

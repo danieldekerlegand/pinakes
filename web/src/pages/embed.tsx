@@ -1,6 +1,7 @@
 import { useMemo, Suspense, lazy } from 'react';
 import { recordPath } from '@/lib/record';
 import { useQuery } from '@tanstack/react-query';
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { Loader2 } from 'lucide-react';
 import { VisualizationProvider, useVisualization } from '../contexts/VisualizationContext';
 import {
@@ -56,7 +57,7 @@ function EmbedContent() {
     }
   }, [view]);
 
-  const { data: families, isLoading, error } = useQuery<LanguageFamilyWithChildren[]>({
+  const { data: families, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
   });
   const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
@@ -76,16 +77,17 @@ function EmbedContent() {
 
   if (isLoading) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="w-full h-full flex items-center justify-center" role="status" aria-label="Loading the languages">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
       </div>
     );
   }
 
-  if (error || !familyTree || familyTree.length === 0) {
+  if (error) return <LoadFailed what="The languages" retry={refetch} className="h-full" />;
+  if (!familyTree || familyTree.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
-        {error ? 'Error loading data' : 'No data available'}
+        There are no languages to show.
       </div>
     );
   }

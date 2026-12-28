@@ -105,7 +105,7 @@ export default function CivilizationTimeline() {
       </div>
 
       <div className="mt-6" data-testid="civilization-chart">
-        {data ? <LaneTimeline groups={telling ? groups.map((group) => ({ ...group, spans: group.spans.map((span) => ({ ...span, told: span.id === telling.longest })) })) : groups} counts={telling ? telling.centuries : undefined} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" />}
+        {data ? <LaneTimeline groups={telling ? groups.map((group) => ({ ...group, spans: group.spans.map((span) => ({ ...span, told: span.id === telling.longest })) })) : groups} counts={telling ? telling.centuries : undefined} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the civilizations" />}
       </div>
     </div>
   );

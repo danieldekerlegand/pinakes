@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 const ground = (page: import("@playwright/test").Page) =>
   page.evaluate(() => {
     let lightest = 0;
-    for (const at of [[5, 5], [innerWidth - 5, 5], [innerWidth / 2, innerHeight - 5]]) {
+    for (const at of [[5, 5], [innerWidth - 5, 5], [5, innerHeight - 5]]) {
       let el = document.elementFromPoint(at[0], at[1]);
       if (el === document.documentElement) el = document.body; // below a short page its ground carries on
       while (el && getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)") el = el.parentElement;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import type { CultureProfile } from "@contracts/types";
 import {
   buildCultureProfileReportHtml,
@@ -36,7 +37,7 @@ export default function CultureProfileReportPage() {
   const [, params] = useRoute("/culture-profile/:id/report");
   const cultureId = params?.id;
 
-  const { data: profile, isLoading, isError } = useQuery<CultureProfile>({
+  const { data: profile, isLoading, isError, refetch } = useQuery<CultureProfile>({
     queryKey: ["/api/culture-profiles", cultureId],
     enabled: !!cultureId,
     queryFn: async () => {
@@ -124,25 +125,21 @@ export default function CultureProfileReportPage() {
   if (!cultureId) {
     return (
       <div className="p-8 text-center text-muted-foreground">
-        Missing culture profile ID in URL.
+        This address names no culture.
       </div>
     );
   }
 
   if (isLoading || namesLoading) {
     return (
-      <div className="p-8 text-center text-muted-foreground" data-testid="report-loading">
-        Loading culture profile report...
+      <div className="p-8 text-center text-muted-foreground" role="status" data-testid="report-loading">
+        Loading
       </div>
     );
   }
 
   if (isError || !profile) {
-    return (
-      <div className="p-8 text-center text-destructive" data-testid="report-error">
-        Unable to load this culture profile report.
-      </div>
-    );
+    return <LoadFailed what="This culture" retry={refetch} className="mt-10" />;
   }
 
   return (
