@@ -10,8 +10,8 @@ export type CuratedCollection = {
 export const CURATED_COLLECTIONS: CuratedCollection[] = [
   {
     id: "river-civilizations",
-    name: "Ancient River Civilizations",
-    description: "Societies that arose along the great rivers of the ancient world.",
+    name: "Along the great rivers",
+    description: "States fed by the Tigris, the Nile, the Indus and the Yellow River.",
     matches: (p) => {
       const riverRegions = new Set([
         "Mesopotamia",
@@ -38,14 +38,14 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
   },
   {
     id: "mesoamerican",
-    name: "Mesoamerican Cultures",
-    description: "Civilizations of ancient and classical Mesoamerica.",
+    name: "Mesoamerica",
+    description: "From the Olmec to the Aztec.",
     matches: (p) => p.region === "Mesoamerica",
   },
   {
     id: "steppe-empires",
-    name: "Steppe Empires",
-    description: "Nomadic and post-nomadic powers of the Eurasian steppe.",
+    name: "The steppe",
+    description: "Herders and riders of the high grasslands of Asia.",
     matches: (p) => {
       const steppeIds = new Set([
         "cp-scythian",
@@ -63,20 +63,20 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
   },
   {
     id: "maritime-cultures",
-    name: "Maritime Cultures",
-    description: "Seafaring societies built around trade and coastal life.",
+    name: "Peoples of the sea",
+    description: "Lives made by fishing, sailing and trade along the coast.",
     matches: (p) => p.subsistenceType === "maritime",
   },
   {
     id: "great-empires",
-    name: "Great Empires",
-    description: "States that ruled vast, multi-ethnic territories.",
+    name: "Great empires",
+    description: "States that ruled many peoples at once.",
     matches: (p) => p.socialOrganization === "empire",
   },
   {
     id: "bronze-age",
-    name: "Bronze Age Cultures",
-    description: "Societies of the metalworking revolution.",
+    name: "The Bronze Age",
+    description: "Those who worked copper and tin before iron.",
     matches: (p) => p.technologyLevel === "bronze",
   },
 ];

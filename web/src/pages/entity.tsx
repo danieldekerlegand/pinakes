@@ -88,7 +88,8 @@ function Record({ record }: { record: CorpusRecord }) {
   // The areas can begin before the record does: the Roman Empire's do with the Republic
   const [area, setArea] = useState(() => Math.max(0, areas.findIndex((each) => (each.start ?? -Infinity) >= (years.start ?? -Infinity))));
   const shown = areas[area];
-  const gone = years.start !== null && years.end === null && facts.some(({ label, values }) => label === "Status" && /extinct|dormant/i.test(values[0]));
+  const gone = years.start !== null && years.end === null && facts.some(({ label, values }) => (label === "Status" && /extinct|dormant/i.test(values[0])) || (label === "Still in use" && values[0] === "no"));
+  const signs = facts.find(({ label }) => label === "Sample characters")?.values.join(" ").split(/\s+/);
   const when = gone ? `From ${formatYear(years.start!)}, with no end recorded` : span(years.start, years.end);
   const atlas = atlasPath(record, shown?.start ?? years.start, shown?.end ?? years.end, shown?.geometry);
   const located = areas.length > 0 || place !== null;
@@ -138,11 +139,19 @@ function Record({ record }: { record: CorpusRecord }) {
             </section>
           )}
 
+          {signs && (
+            <section aria-label="Some of its signs">
+              <ul className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg border bg-card px-6 py-8 text-5xl leading-tight sm:gap-x-10 sm:text-6xl">
+                {signs.map((sign) => <li key={sign}>{sign}</li>)}
+              </ul>
+            </section>
+          )}
+
           {facts.length > 0 && (
             <section aria-labelledby="facts">
               <h2 id="facts" className="text-2xl">What is recorded</h2>
               <dl className="mt-4 divide-y border-y">
-                {facts.map(({ label, values }) => (
+                {facts.filter(({ label }) => label !== "Sample characters").map(({ label, values }) => (
                   <div key={label} className="grid gap-1 py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
                     <dt className="text-sm text-muted-foreground">{label}</dt>
                     <dd className={cn("break-words", !/code/i.test(label) && "first-letter:uppercase")}>{values.map((value) => (label === "Countries" ? country(value) : readable(value))).join(", ")}</dd>

@@ -1,325 +1,146 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Search,
-  Shuffle,
-  Clock,
-  MapPin,
-  Sparkles,
-  Landmark,
-  X,
-} from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { geoIdentity, geoPath } from "d3-geo";
+import { Search, Shuffle } from "lucide-react";
+import { LandShape } from "@/components/stories/RouteThumbnail";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import type { CultureProfile } from "@contracts/types";
+import { Input } from "@/components/ui/input";
 import {
-  CURATED_COLLECTIONS,
-  filterProfilesBySearch,
-  getCollectionProfiles,
-  loadRecentlyViewed,
-  pickCultureOfTheDay,
-  pickRandomCulture,
-  resolveProfilesByIds,
+  CURATED_COLLECTIONS, filterProfilesBySearch, getCollectionProfiles, loadRecentlyViewed, pickCultureOfTheDay, pickRandomCulture, resolveProfilesByIds,
 } from "@/lib/culture-discovery-utils";
+import { formatYear } from "@/lib/data-explorer/format-year";
+import { smoothFeature } from "@/lib/visualization/spline-interpolation";
+import { cn } from "@/lib/utils";
+import type { CultureProfile } from "@contracts/types";
 
-interface CultureDiscoveryFeedProps {
-  onSelectCulture: (cultureId: string) => void;
-  recentlyViewedIds?: string[];
-}
+type Territory = GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon | null, { civilizationId: string }>;
 
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
-}
+// Flat, as the outlines were drawn: on a sphere, one drawn the other way round is the rest of the world
+const outline = geoPath(geoIdentity().reflectY(true).scale(1000 / 360).translate([500, 250]));
+/** The years the strip under each picture runs over: before them nearly nothing is on record. */
+const [FIRST, LAST] = [-5000, 2000];
+const at = (year: number) => ((Math.max(FIRST, Math.min(LAST, year)) - FIRST) / (LAST - FIRST)) * 100;
 
-function formatTimePeriod(start: number, end: number): string {
-  return `${formatYear(start)} – ${formatYear(end)}`;
-}
-
-function CultureCard({
-  profile,
-  onClick,
-  compact = false,
-}: {
-  profile: CultureProfile;
-  onClick: () => void;
-  compact?: boolean;
-}) {
+/** The land a culture lay on, seen from far enough off to know it. */
+function Lands({ areas, className }: { areas: Territory[]; className?: string }) {
+  const drawn = areas.flatMap(({ geometry }) => (geometry ? [smoothFeature({ type: "Feature", properties: {}, geometry }).geometry] : []));
+  if (drawn.length === 0) return <div className={cn("flex items-center justify-center bg-muted text-sm text-muted-foreground", className)}>Not mapped yet</div>;
+  const [[left, top], [right, bottom]] = outline.bounds({ type: "GeometryCollection", geometries: drawn });
+  const width = Math.max(130, (right - left) * 1.8, (bottom - top) * 3.4);
+  const [x, y] = [(left + right) / 2, (top + bottom) / 2];
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="text-left group"
-      data-testid={`culture-card-${profile.id}`}
-    >
-      <Card className="h-full p-4 transition-colors hover:border-primary hover:shadow-md">
-        <div className="flex items-start gap-2">
-          <Landmark className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-sm text-foreground group-hover:text-primary truncate">
-              {profile.name}
-            </h4>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              {profile.region}
-            </p>
-          </div>
-        </div>
-        {!compact && (
-          <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
-            {profile.summaryDescription}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-1 mt-2">
-          <Badge variant="outline" className="text-[10px] py-0">
-            <Clock className="h-2.5 w-2.5 mr-1" />
-            {formatTimePeriod(profile.timePeriodStart, profile.timePeriodEnd)}
-          </Badge>
-          <Badge variant="outline" className="text-[10px] py-0 capitalize">
-            {profile.technologyLevel}
-          </Badge>
-        </div>
-      </Card>
+    <svg viewBox={`${x - width / 2} ${y - width / 4} ${width} ${width / 2}`} preserveAspectRatio="xMidYMid slice" className={className} style={{ background: "var(--map-water)" }} aria-hidden="true">
+      {[-1000, 0, 1000].map((shift) => <use key={shift} href="#story-land" x={shift} fill="var(--map-land)" stroke="var(--map-coast)" strokeWidth={width / 600} />)}
+      {drawn.map((geometry, i) => <path key={i} d={outline(geometry) ?? ""} fill="var(--highlight)" fillOpacity={0.35 / Math.sqrt(drawn.length)} stroke="var(--highlight)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />)}
+    </svg>
+  );
+}
+
+const Years = ({ profile: { timePeriodStart: start, timePeriodEnd: end } }: { profile: CultureProfile }) => (
+  <>
+    <span className="block text-sm text-highlight">{formatYear(start)} to {formatYear(end)}</span>
+    <span className="relative mt-2 block h-1 rounded-full bg-muted" aria-hidden="true">
+      <span className="absolute inset-y-0 rounded-full bg-highlight" style={{ left: `${at(start)}%`, width: `max(${at(end) - at(start)}%, 0.25rem)` }} />
+    </span>
+  </>
+);
+
+function CultureCard({ profile, areas, onClick }: { profile: CultureProfile; areas: Territory[]; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} data-testid={`culture-card-${profile.id}`}
+      className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left transition-shadow hover:shadow-lg">
+      <Lands areas={areas} className="h-32 w-full" />
+      <span className="flex flex-1 flex-col p-4">
+        <span className="font-serif text-lg font-semibold leading-snug group-hover:text-primary">{profile.name}</span>
+        <span className="mb-3 mt-1 flex-1 text-sm text-muted-foreground">{profile.region}</span>
+        <Years profile={profile} />
+      </span>
     </button>
   );
 }
 
-function CultureOfDayHero({
-  profile,
-  onClick,
-}: {
-  profile: CultureProfile;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="block w-full text-left"
-      data-testid="culture-of-the-day"
-    >
-      <Card className="p-6 border-l-4 border-l-highlight hover:border-l-primary transition-colors">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-highlight">
-          <Sparkles className="h-3.5 w-3.5" />
-          Culture of the Day
-        </div>
-        <h2 className="text-2xl font-semibold mt-2" data-testid="culture-of-day-name">
-          {profile.name}
-        </h2>
-        <div className="flex flex-wrap gap-2 mt-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3 w-3" />
-            {profile.region}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {formatTimePeriod(profile.timePeriodStart, profile.timePeriodEnd)}
-          </span>
-        </div>
-        <p className="text-sm mt-3 leading-relaxed line-clamp-4">
-          {profile.summaryDescription}
-        </p>
-        <p className="mt-4 text-xs font-medium text-primary underline underline-offset-4">
-          Explore the full profile →
-        </p>
-      </Card>
-    </button>
+const Grid = ({ children }: { children: React.ReactNode }) => <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</div>;
+
+/** Every culture with a profile: one for the day, some by theme, and all of them by name. */
+export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedIds }: { onSelectCulture: (cultureId: string) => void; recentlyViewedIds?: string[] }) {
+  const [sought, setSought] = useState("");
+  const [stored, setStored] = useState<string[]>([]);
+  useEffect(() => setStored(loadRecentlyViewed()), []);
+  const recents = recentlyViewedIds ?? stored;
+
+  const { data, isError, refetch } = useQuery<{ profiles: CultureProfile[] }>({ queryKey: ["/api/culture-profiles"] });
+  const { data: territories } = useQuery<{ features: Territory[] }>({ queryKey: ["/api/map/civilizations"], staleTime: Infinity });
+  const profiles = useMemo(() => data?.profiles ?? [], [data]);
+  const lands = useMemo(() => Map.groupBy(territories?.features ?? [], ({ properties }) => properties.civilizationId), [territories]);
+  const today = useMemo(() => pickCultureOfTheDay(profiles), [profiles]);
+  const groups = useMemo(() => CURATED_COLLECTIONS.map((theme) => ({ theme, found: getCollectionProfiles(profiles, theme, 8) })).filter(({ found }) => found.length > 0), [profiles]);
+  const byName = useMemo(() => [...profiles].sort((a, b) => a.name.localeCompare(b.name)), [profiles]);
+  const found = useMemo(() => filterProfilesBySearch(profiles, sought), [profiles, sought]);
+  const recent = useMemo(() => resolveProfilesByIds(profiles, recents).slice(0, 4), [profiles, recents]);
+
+  if (isError) {
+    return <div className="mx-auto max-w-6xl space-y-4 px-4 py-16" role="alert"><p>The cultures could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+  }
+  const areasOf = ({ civilizationId }: CultureProfile) => lands.get(civilizationId ?? "") ?? [];
+  const cards = (some: CultureProfile[]) => (
+    <Grid>{some.map((profile) => <CultureCard key={profile.id} profile={profile} areas={areasOf(profile)} onClick={() => onSelectCulture(profile.id)} />)}</Grid>
   );
-}
-
-export default function CultureDiscoveryFeed({
-  onSelectCulture,
-  recentlyViewedIds,
-}: CultureDiscoveryFeedProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [storedRecents, setStoredRecents] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!recentlyViewedIds) {
-      setStoredRecents(loadRecentlyViewed());
-    }
-  }, [recentlyViewedIds]);
-
-  const recents = recentlyViewedIds ?? storedRecents;
-
-  const { data, isLoading, isError } = useQuery<{ profiles: CultureProfile[]; count: number }>({
-    queryKey: ["/api/culture-profiles"],
-    queryFn: async () => {
-      const response = await fetch("/api/culture-profiles");
-      if (!response.ok) throw new Error("Failed to fetch culture profiles");
-      return response.json();
-    },
-  });
-
-  const profiles = data?.profiles ?? [];
-
-  const cultureOfDay = useMemo(() => pickCultureOfTheDay(profiles), [profiles]);
-
-  const searchResults = useMemo(
-    () => filterProfilesBySearch(profiles, searchQuery),
-    [profiles, searchQuery],
-  );
-
-  const collectionGroups = useMemo(
-    () =>
-      CURATED_COLLECTIONS.map((collection) => ({
-        collection,
-        matches: getCollectionProfiles(profiles, collection, 8),
-      })).filter((g) => g.matches.length > 0),
-    [profiles],
-  );
-
-  const recentProfiles = useMemo(
-    () => resolveProfilesByIds(profiles, recents),
-    [profiles, recents],
-  );
-
-  const handleSurpriseMe = () => {
-    const exclude = cultureOfDay ? [cultureOfDay.id, ...recents] : recents;
-    const pick = pickRandomCulture(profiles, exclude);
+  const surprise = () => {
+    const pick = pickRandomCulture(profiles, today ? [today.id, ...recents] : recents);
     if (pick) onSelectCulture(pick.id);
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-6" data-testid="culture-discovery-loading">
-        <div className="animate-pulse space-y-4">
-          <div className="h-32 bg-muted rounded-lg" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-28 bg-muted rounded-lg" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (isError || profiles.length === 0) {
-    return (
-      <div className="p-6 text-center text-muted-foreground" data-testid="culture-discovery-empty">
-        <Landmark className="h-8 w-8 mx-auto mb-2 opacity-50" />
-        <p className="text-sm">No culture profiles available.</p>
-      </div>
-    );
-  }
-
-  const showingSearch = searchQuery.trim().length > 0;
-
   return (
     <div className="h-full overflow-y-auto" data-testid="culture-discovery-feed">
-      <div className="max-w-5xl mx-auto p-6 space-y-6">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-semibold text-foreground">
-              Discover Cultures
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Explore {profiles.length} culture profiles from across human history.
-            </p>
+      <LandShape />
+      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
+        <header>
+          <h1 className="text-3xl sm:text-4xl">Cultures</h1>
+          <p className="mt-2 max-w-2xl text-lg text-muted-foreground">Where each people lived and when, what they spoke, believed, built and ate.</p>
+          <div className="mt-5 flex max-w-xl gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input type="search" aria-label="Find a culture" placeholder="Find a culture or a region" value={sought} onChange={(event) => setSought(event.target.value)} className="bg-card pl-9" data-testid="input-culture-search" />
+            </div>
+            <Button variant="outline" onClick={surprise} disabled={profiles.length === 0} data-testid="button-random-culture"><Shuffle className="mr-2 h-4 w-4" aria-hidden="true" />Surprise me</Button>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleSurpriseMe}
-            data-testid="button-random-culture"
-            aria-label="Surprise me with a random culture"
-          >
-            <Shuffle className="h-4 w-4 mr-2" />
-            Surprise me
-          </Button>
-        </div>
+        </header>
 
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          <Input
-            type="search"
-            placeholder="Search cultures by name, region, or description..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9"
-            data-testid="input-culture-search"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
-              aria-label="Clear search"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        {showingSearch ? (
-          <section data-testid="search-results-section">
-            <h3 className="text-sm font-medium text-foreground mb-3">
-              {searchResults.length} result{searchResults.length === 1 ? "" : "s"} for “{searchQuery}”
-            </h3>
-            {searchResults.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No cultures match your search.</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {searchResults.map((profile) => (
-                  <CultureCard
-                    key={profile.id}
-                    profile={profile}
-                    onClick={() => onSelectCulture(profile.id)}
-                  />
-                ))}
-              </div>
-            )}
+        {!data ? (
+          <div className="space-y-6" role="status" aria-label="Loading the cultures"><div className="h-72 animate-pulse rounded-lg bg-muted" /><div className="h-48 animate-pulse rounded-lg bg-muted" /></div>
+        ) : sought.trim() ? (
+          <section>
+            <h2 className="text-2xl" aria-live="polite">{found.length === 0 ? `No culture answers to “${sought.trim()}”` : `${found.length} for “${sought.trim()}”`}</h2>
+            {cards(found)}
           </section>
         ) : (
           <>
-            {cultureOfDay && (
-              <CultureOfDayHero
-                profile={cultureOfDay}
-                onClick={() => onSelectCulture(cultureOfDay.id)}
-              />
+            {today && (
+              <button type="button" onClick={() => onSelectCulture(today.id)} data-testid="culture-of-the-day"
+                className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left transition-shadow hover:shadow-lg md:flex-row">
+                <Lands areas={areasOf(today)} className="h-52 w-full md:h-auto md:min-h-72 md:w-3/5" />
+                <span className="flex flex-1 flex-col p-6">
+                  <span className="text-sm text-muted-foreground">Today’s culture</span>
+                  <span className="mt-1 font-serif text-3xl font-semibold group-hover:text-primary" data-testid="culture-of-day-name">{today.name}</span>
+                  <span className="mb-6 mt-3 flex-1 leading-relaxed">{today.summaryDescription}</span>
+                  <Years profile={today} />
+                </span>
+              </button>
             )}
-
-            {recentProfiles.length > 0 && (
-              <section data-testid="recently-viewed-section">
-                <h3 className="text-sm font-medium text-foreground mb-3">
-                  Recently Viewed
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {recentProfiles.map((profile) => (
-                    <CultureCard
-                      key={profile.id}
-                      profile={profile}
-                      compact
-                      onClick={() => onSelectCulture(profile.id)}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {collectionGroups.map(({ collection, matches }) => (
-              <section key={collection.id} data-testid={`collection-${collection.id}`}>
-                <div className="mb-3">
-                  <h3 className="text-sm font-medium text-foreground">
-                    {collection.name}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {collection.description}
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {matches.map((profile) => (
-                    <CultureCard
-                      key={profile.id}
-                      profile={profile}
-                      onClick={() => onSelectCulture(profile.id)}
-                    />
-                  ))}
-                </div>
+            {recent.length > 0 && <section data-testid="recently-viewed-section"><h2 className="text-2xl">You looked at</h2>{cards(recent)}</section>}
+            {groups.map(({ theme, found: some }) => (
+              <section key={theme.id} data-testid={`collection-${theme.id}`}>
+                <h2 className="text-2xl">{theme.name}</h2>
+                <p className="mt-1 text-muted-foreground">{theme.description}</p>
+                {cards(some)}
               </section>
             ))}
+            <section>
+              <h2 className="text-2xl">All {profiles.length}, by name</h2>
+              <ul className="mt-4 columns-2 gap-6 md:columns-3 lg:columns-4">
+                {byName.map(({ id, name }) => <li key={id} className="break-inside-avoid"><button type="button" onClick={() => onSelectCulture(id)} className="py-1 text-left text-primary hover:underline">{name}</button></li>)}
+              </ul>
+            </section>
           </>
         )}
       </div>

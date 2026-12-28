@@ -373,26 +373,41 @@ test("hypotheses are all on the map when it opens", async ({ page, request }) =>
   expect(outside).toBe(0);
 });
 
-test("scraper counts the languages with word lists", async ({ page, request }) => {
+test("the fetching page counts the languages with word lists and links each to its record", async ({ page, request }) => {
   const lists: any[] = await json(request, "/api/scraping/coverage");
   const filled = lists.filter((l) => l.wordCount > 0).length;
   await page.goto("/scraper");
-  await expect(page.getByText(`${filled} / ${lists.length}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${filled} of ${lists.length.toLocaleString("en-US")} languages have words on record.`)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("link", { name: "Basque", exact: true })).toHaveAttribute("href", "/entity/language/eus");
+  await expect(page.getByRole("button", { name: "Fetch" }).first()).toBeDisabled();
 });
 
-test("living dataset dates each file by its sources and claims no release", async ({ page, request }) => {
+test("the data page dates each set by its sources, counts the licences and releases nothing unasked", async ({ page, request }) => {
   const { freshness, currentRelease } = await json(request, "/api/living-dataset/status");
+  const sent: string[] = [];
+  page.on("request", (r) => { if (r.method() === "POST") sent.push(r.url()); });
   await page.goto("/living-dataset");
-  await expect(page.getByText(new RegExp(`records across ${freshness.datasets.length} files`))).toBeVisible({ timeout: 20_000 });
-  for (const grade of ["fresh", "aging", "stale", "undated"]) {
-    await expect(page.getByText(`${freshness[`${grade}Count`]} ${grade}`, { exact: true })).toBeVisible();
-  }
+  await expect(page.getByText(`${freshness.totalRecords.toLocaleString("en-US")} records`, { exact: true })).toBeVisible({ timeout: 20_000 });
   expect(freshness.undatedCount).toBeLessThan(freshness.totalDatasets);
-  const { file, datedRecords } = freshness.datasets.find((d: any) => d.file === "languages.tsv");
-  expect([file, datedRecords > 0]).toEqual(["languages.tsv", true]);
+  const { datedRecords } = freshness.datasets.find((d: any) => d.file === "languages.tsv");
+  expect(datedRecords).toBeGreaterThan(0);
   await expect(page.getByRole("row", { name: /^Languages / })).toContainText(datedRecords.toLocaleString("en-US"));
-  await expect(page.getByTestId("licences")).toContainText(`unknown ${freshness.licences.unknown.toLocaleString("en-US")}`);
+  await expect(page.getByTestId("licences").getByRole("listitem").filter({ hasText: "Not recorded" })).toContainText(freshness.licences.unknown.toLocaleString("en-US"));
   await expect(page.getByText("Nothing released yet")).toHaveCount(currentRelease.released ? 0 : 1);
+  await page.getByRole("button", { name: "Release a version" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("cannot be taken back");
+  await page.getByRole("button", { name: "Not now" }).click();
+  expect(sent.filter((url) => url.includes("living-dataset"))).toEqual([]);
+});
+
+test("the cultures show where they lay, are found by name, and lead to their profile", async ({ page }) => {
+  await page.goto("/?panel=discover");
+  await expect(page.getByTestId("collection-mesoamerican").getByTestId("culture-card-cp-olmec")).toContainText("1500 BCE to 400 BCE", { timeout: 20_000 });
+  await expect(page.getByTestId("culture-card-cp-olmec").locator("svg path").first()).toBeAttached();
+  await page.getByRole("searchbox", { name: "Find a culture" }).fill("roman");
+  await expect(page.getByRole("heading", { name: /for “roman”/ })).toBeVisible();
+  await page.getByTestId("culture-card-cp-roman").click();
+  await expect(page.getByRole("heading", { name: "Roman Culture" }).first()).toBeVisible();
 });
 
 test("the nearest languages are at the distance the pair view gives", async ({ page, request }) => {

@@ -1,0 +1,61 @@
+/* Signs few devices can draw. Each file is fetched only by a page that shows one of its signs. */
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-cuneiform/files/noto-sans-cuneiform-cuneiform-400-normal.woff2) format('woff2');
+  unicode-range: U+12000-123FF,U+12400-1246E,U+12470-12474,U+12480-12543;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-egyptian-hieroglyphs/files/noto-sans-egyptian-hieroglyphs-egyptian-hieroglyphs-400-normal.woff2) format('woff2');
+  unicode-range: U+13000-13455,U+13460-143FA;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-phoenician/files/noto-sans-phoenician-phoenician-400-normal.woff2) format('woff2');
+  unicode-range: U+10900-1091B,U+1091F;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-imperial-aramaic/files/noto-sans-imperial-aramaic-imperial-aramaic-400-normal.woff2) format('woff2');
+  unicode-range: U+10840-1085F;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-gothic/files/noto-sans-gothic-gothic-400-normal.woff2) format('woff2');
+  unicode-range: U+10330-1034A;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-old-turkic/files/noto-sans-old-turkic-old-turkic-400-normal.woff2) format('woff2');
+  unicode-range: U+10C00-10C48;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-old-persian/files/noto-sans-old-persian-old-persian-400-normal.woff2) format('woff2');
+  unicode-range: U+103A0-103DF;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-brahmi/files/noto-sans-brahmi-brahmi-400-normal.woff2) format('woff2');
+  unicode-range: U+11000-1107F;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-runic/files/noto-sans-runic-runic-400-normal.woff2) format('woff2');
+  unicode-range: U+16A0-16F8;
+}
+@font-face {
+  font-family: 'Ancient scripts';
+  font-display: swap;
+  src: url(@fontsource/noto-sans-ogham/files/noto-sans-ogham-ogham-400-normal.woff2) format('woff2');
+  unicode-range: U+1680-169C;
+}

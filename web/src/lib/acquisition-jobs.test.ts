@@ -1,57 +1,5 @@
 import { describe, it, expect } from "vitest";
-
-/**
- * Unit tests for scraper dashboard utility logic.
- * These test the pure functions used by the dashboard component.
- */
-
-// Replicate the formatDuration function from the dashboard
-function formatDuration(
-  startedAt: string | null | undefined,
-  completedAt: string | null | undefined
-): string {
-  if (!startedAt) return "-";
-  const start = new Date(startedAt).getTime();
-  const end = completedAt ? new Date(completedAt).getTime() : Date.now();
-  const seconds = Math.round((end - start) / 1000);
-  if (seconds < 60) return `${seconds}s`;
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}m ${secs}s`;
-}
-
-// Replicate coverage summary logic
-function computeCoverageSummary(
-  coverage: Array<{ wordCount: number }>
-): { scraped: number; total: number; percent: number } {
-  const scraped = coverage.filter((c) => c.wordCount > 0).length;
-  const total = coverage.length;
-  return {
-    scraped,
-    total,
-    percent: total > 0 ? Math.round((scraped / total) * 100) : 0,
-  };
-}
-
-// Replicate coverage filter logic
-function filterCoverage(
-  coverage: Array<{ wordCount: number; languageName: string }>,
-  filter: "all" | "scraped" | "unscraped"
-): Array<{ wordCount: number; languageName: string }> {
-  if (filter === "scraped") return coverage.filter((c) => c.wordCount > 0);
-  if (filter === "unscraped") return coverage.filter((c) => c.wordCount === 0);
-  return coverage;
-}
-
-// Replicate job categorization logic
-type JobStatus = "running" | "pending" | "completed" | "failed";
-function categorizeJobs(jobs: Array<{ status: string }>) {
-  return {
-    active: jobs.filter((j) => j.status === "running" || j.status === "pending"),
-    completed: jobs.filter((j) => j.status === "completed"),
-    failed: jobs.filter((j) => j.status === "failed"),
-  };
-}
+import { coverageSummary, filterCoverage, formatDuration, sortJobs } from "./acquisition-jobs";
 
 describe("formatDuration", () => {
   it("returns '-' when startedAt is null", () => {
@@ -94,9 +42,9 @@ describe("formatDuration", () => {
   });
 });
 
-describe("computeCoverageSummary", () => {
+describe("coverageSummary", () => {
   it("returns zeros for empty coverage", () => {
-    expect(computeCoverageSummary([])).toEqual({
+    expect(coverageSummary([])).toEqual({
       scraped: 0,
       total: 0,
       percent: 0,
@@ -109,7 +57,7 @@ describe("computeCoverageSummary", () => {
       { wordCount: 0 },
       { wordCount: 50 },
     ];
-    expect(computeCoverageSummary(coverage)).toEqual({
+    expect(coverageSummary(coverage)).toEqual({
       scraped: 2,
       total: 3,
       percent: 67,
@@ -121,7 +69,7 @@ describe("computeCoverageSummary", () => {
       { wordCount: 100 },
       { wordCount: 200 },
     ];
-    expect(computeCoverageSummary(coverage)).toEqual({
+    expect(coverageSummary(coverage)).toEqual({
       scraped: 2,
       total: 2,
       percent: 100,
@@ -133,7 +81,7 @@ describe("computeCoverageSummary", () => {
       { wordCount: 0 },
       { wordCount: 0 },
     ];
-    expect(computeCoverageSummary(coverage)).toEqual({
+    expect(coverageSummary(coverage)).toEqual({
       scraped: 0,
       total: 2,
       percent: 0,
@@ -165,7 +113,7 @@ describe("filterCoverage", () => {
   });
 });
 
-describe("categorizeJobs", () => {
+describe("sortJobs", () => {
   const jobs = [
     { status: "running" },
     { status: "pending" },
@@ -175,19 +123,19 @@ describe("categorizeJobs", () => {
   ];
 
   it("categorizes active jobs (running + pending)", () => {
-    expect(categorizeJobs(jobs).active).toHaveLength(2);
+    expect(sortJobs(jobs).active).toHaveLength(2);
   });
 
   it("categorizes completed jobs", () => {
-    expect(categorizeJobs(jobs).completed).toHaveLength(2);
+    expect(sortJobs(jobs).completed).toHaveLength(2);
   });
 
   it("categorizes failed jobs", () => {
-    expect(categorizeJobs(jobs).failed).toHaveLength(1);
+    expect(sortJobs(jobs).failed).toHaveLength(1);
   });
 
   it("handles empty job list", () => {
-    const result = categorizeJobs([]);
+    const result = sortJobs([]);
     expect(result.active).toHaveLength(0);
     expect(result.completed).toHaveLength(0);
     expect(result.failed).toHaveLength(0);

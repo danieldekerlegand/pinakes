@@ -23,20 +23,29 @@ export function DescentChart({ nodes, ties, lit, chosen, onChoose, label }: {
   const [ref, width] = useWidth();
   const { bind, node: tip } = useTip();
   const families = useMemo(() => descentRows(nodes, ties), [nodes, ties]);
-  const x = useMemo(() => {
-    const years = nodes.map(({ year }) => year);
-    const [first, last] = [Math.min(...years), Math.max(...years, Math.min(...years) + 1)];
+  const { x, squeezed } = useMemo(() => {
+    const years = nodes.map(({ year }) => year).sort((a, b) => a - b);
+    const [first, last] = [years[0] ?? 0, Math.max(years.at(-1) ?? 0, (years[0] ?? 0) + 1)];
+    // A handful far older than the rest would leave them half the width, so the years before the rest are squeezed
+    const rest = Math.floor((years[Math.ceil(years.length * 0.05)] ?? first) / 1000) * 1000;
+    if (width >= 600 && rest - first > (last - first) * 0.3) {
+      const strip = width * 0.14;
+      const right = Math.min(...nodes.filter(({ year }) => year > rest).map((node) => strip + (width - roomFor(node) - strip) / Math.max(0.05, (node.year - rest) / (last - rest))));
+      return { x: scaleLinear().domain([first, rest, last]).range([10, strip, Math.max(width / 2, Math.min(width - 24, right))]), squeezed: rest };
+    }
     // As wide as leaves room for the name after each dot; a phone keeps a third of its width for the scale
     const right = Math.min(...nodes.map((node) => 10 + (width - roomFor(node) - 10) / Math.max(0.05, (node.year - first) / (last - first))));
-    return scaleLinear().domain([first, last]).range([10, Math.max(width / 3, Math.min(width - 24, right))]);
+    return { x: scaleLinear().domain([first, last]).range([10, Math.max(width / 3, Math.min(width - 24, right))]), squeezed: null };
   }, [nodes, width]);
-  const ticks = x.ticks(Math.max(2, Math.floor(width / 110))).filter((year) => x(year) >= 0 && x(year) < width - 36);
+  const steps = Math.max(2, Math.floor(width / 110));
+  const ticks = (squeezed === null ? x.ticks(steps) : [Math.ceil(x.domain()[0] / 1000) * 1000, ...scaleLinear().domain([squeezed, x.domain()[2]]).ticks(steps - 2)]).filter((year) => x(year) >= 0 && x(year) < width - 36);
   const looseTies = useMemo(() => new Set(ties.filter(({ loose }) => loose).map(({ from, to }) => `${from}>${to}`)), [ties]);
 
   return (
     <div ref={ref} className="text-[13px]" data-testid="descent-chart">
       {width > 0 && nodes.length > 0 && (
         <>
+          {squeezed !== null && <p className="py-2 text-sm text-muted-foreground">The shaded years, before {formatYear(squeezed)}, are drawn closer together than the rest.</p>}
           <div className="sticky top-0 z-10 h-7 border-b bg-background text-xs" aria-hidden="true">
             {ticks.map((year, i) => (
               <span key={year} className={cn("absolute top-1.5 whitespace-nowrap text-muted-foreground", !(i === 0 && x(year) < 36) && "-translate-x-1/2")} style={{ left: i === 0 && x(year) < 36 ? 0 : x(year) }}>
@@ -45,6 +54,7 @@ export function DescentChart({ nodes, ties, lit, chosen, onChoose, label }: {
             ))}
           </div>
           <div className="relative" role="group" aria-label={label}>
+            {squeezed !== null && <div className="absolute inset-y-0 left-0 bg-muted/70" style={{ width: x(squeezed) }} aria-hidden="true" />}
             <div aria-hidden="true">{ticks.map((year) => <span key={year} className="absolute inset-y-0 w-px bg-border/60" style={{ left: x(year) }} />)}</div>
             {families.map(({ rows, extra }) => {
               const at = new Map(rows.map(({ node, row }) => [node.id, { left: x(node.year), y: row * ROW + ROW / 2 }]));

@@ -1,659 +1,130 @@
-import { useState, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest, STALE_TIMES } from "@/lib/queryClient";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { coverageSummary, filterCoverage, formatDuration, sortJobs } from "@/lib/acquisition-jobs";
+import { recordPath } from "@/lib/record";
+import { apiRequest, STALE_TIMES } from "@/lib/queryClient";
 import type { ScrapingJob } from "@contracts/types";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Play,
-  Loader2,
-  CheckCircle,
-  AlertCircle,
-  Clock,
-  Activity,
-  Database,
-  BarChart3,
-  RefreshCw,
-  Boxes,
-} from "lucide-react";
+type WordList = { languageId: string; languageName: string; wordCount: number; totalBaseWords: number; coveragePercent: number };
+type Choice = { id: string; label: string; description: string };
 
-type WordCoverage = {
-  languageId: string;
-  languageName: string;
-  familyId: string;
-  wordCount: number;
-  totalBaseWords: number;
-  coveragePercent: number;
-};
+const STATUS: Record<string, string> = { running: "Running", pending: "Waiting", completed: "Done", failed: "Failed" };
+const SHOWN = 60;
 
-type EngineCategory = {
-  domain: string;
-  id: string;
-  label: string;
-  description: string;
-  entityType: string;
-  wikidataClass: string;
-};
-
-type ArchaeologySource = {
-  id: string;
-  label: string;
-  description: string;
-  homepage: string;
-};
-
-function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, { className: string; label: string }> = {
-    running: { className: "bg-blue-700 text-white", label: "Running" },
-    completed: { className: "bg-green-700 text-white", label: "Completed" },
-    failed: { className: "bg-red-700 text-white", label: "Failed" },
-    pending: { className: "bg-yellow-700 text-white", label: "Pending" },
-  };
-  const v = variants[status] ?? { className: "bg-muted-foreground text-white", label: status };
-  return <Badge className={v.className}>{v.label}</Badge>;
-}
-
-function StatusIcon({ status }: { status: string }) {
-  switch (status) {
-    case "running":
-      return <Loader2 className="h-4 w-4 animate-spin text-primary" />;
-    case "completed":
-      return <CheckCircle className="h-4 w-4 text-green-500" />;
-    case "failed":
-      return <AlertCircle className="h-4 w-4 text-red-500" />;
-    case "pending":
-      return <Clock className="h-4 w-4 text-yellow-500" />;
-    default:
-      return <Activity className="h-4 w-4 text-muted-foreground" />;
-  }
-}
-
-function formatDuration(startedAt: string | null | undefined, completedAt: string | null | undefined): string {
-  if (!startedAt) return "-";
-  const start = new Date(startedAt).getTime();
-  const end = completedAt ? new Date(completedAt).getTime() : Date.now();
-  const seconds = Math.round((end - start) / 1000);
-  if (seconds < 60) return `${seconds}s`;
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}m ${secs}s`;
-}
-
-export default function ScraperDashboard() {
+/** One source to fetch from: what to fetch, how many, go. */
+function Fetch({ name, about, choose, choices, most, seek, address, body }: {
+  name: string; about: string; choose: string; choices: Choice[]; most: string; seek?: string; address: string;
+  body: (choice: string, limit: number | undefined, query: string | undefined) => object;
+}) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-
-  const [coverageFilter, setCoverageFilter] = useState<"all" | "scraped" | "unscraped">("all");
-  const [selectedCsDomain, setSelectedCsDomain] = useState("");
-  const [csLimit, setCsLimit] = useState("500");
-  const [selectedArchSource, setSelectedArchSource] = useState("");
-  const [archQuery, setArchQuery] = useState("");
-  const [archLimit, setArchLimit] = useState("50");
-
-  // Queries
-  const { data: jobs = [], isLoading: jobsLoading } = useQuery<ScrapingJob[]>({
-    queryKey: ["/api/scraping-jobs"],
-    refetchInterval: 2000,
-    staleTime: STALE_TIMES.realtime,
-  });
-
-  const { data: coverage = [], isLoading: coverageLoading } = useQuery<WordCoverage[]>({
-    queryKey: ["/api/scraping/coverage"],
-    staleTime: STALE_TIMES.derived,
-  });
-
-  const { data: stats } = useQuery<{
-    totalLanguages: number;
-    baseWords: number;
-    totalFamilies: number;
-    totalSubfamilies: number;
-  }>({
-    queryKey: ["/api/stats"],
-    staleTime: STALE_TIMES.static,
-  });
-
-  const { data: csCategoriesData } = useQuery<{ categories: EngineCategory[] }>({
-    queryKey: ["/api/scraping/engine/categories"],
-    staleTime: STALE_TIMES.static,
-  });
-  const engineCategories = csCategoriesData?.categories ?? [];
-
-  const { data: archSourcesData } = useQuery<{ sources: ArchaeologySource[] }>({
-    queryKey: ["/api/scraping/archaeology/sources"],
-    staleTime: STALE_TIMES.static,
-  });
-  const archaeologySources = archSourcesData?.sources ?? [];
-
-  // Mutations
-  const engineMutation = useMutation({
-    mutationFn: async ({ domain, limit }: { domain: string; limit?: number }) => {
-      const res = await apiRequest("POST", "/api/scraping/engine", { domain, limit });
-      return res.json();
+  const [choice, setChoice] = useState("");
+  const [limit, setLimit] = useState(most);
+  const [query, setQuery] = useState("");
+  const count = Number(limit);
+  const start = useMutation({
+    mutationFn: () => apiRequest("POST", address, body(choice, count > 0 ? Math.floor(count) : undefined, query.trim() || undefined)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["/api/scraping-jobs"] });
+      toast({ title: "Started", description: "What it finds will wait for review." });
     },
-    onSuccess: (_data, { domain }) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/scraping-jobs"] });
-      toast({
-        title: "Acquisition Started",
-        description: `pinakes-engine Wikidata acquisition queued for ${domain}.`,
-      });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to start pinakes-engine acquisition.", variant: "destructive" });
-    },
+    onError: (error) => toast({ title: "It could not be started", description: error.message, variant: "destructive" }),
   });
+  const chosen = choices.find(({ id }) => id === choice);
+  return (
+    <form className="flex flex-col rounded-lg border bg-card p-6" onSubmit={(event) => { event.preventDefault(); start.mutate(); }}>
+      <h2 className="text-2xl">{name}</h2>
+      <p className="mt-1 text-muted-foreground">{about}</p>
+      <div className="mt-5 flex-1 space-y-4">
+        <div>
+          <span className="mb-1.5 block text-sm font-medium">{choose}</span>
+          <Select value={choice} onValueChange={setChoice}>
+            <SelectTrigger aria-label={choose}><SelectValue placeholder="Choose one" /></SelectTrigger>
+            <SelectContent>{choices.map(({ id, label }) => <SelectItem key={id} value={id}>{label}</SelectItem>)}</SelectContent>
+          </Select>
+          {chosen && <p className="mt-1.5 text-sm text-muted-foreground">{chosen.description}</p>}
+        </div>
+        {seek && <label className="block text-sm font-medium">Only about<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={seek} className="mt-1.5" /></label>}
+        <label className="block text-sm font-medium">At most<Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} className="mt-1.5 w-32" /></label>
+      </div>
+      <Button type="submit" className="mt-6 self-start" disabled={!choice || start.isPending}>{start.isPending ? "Starting…" : "Fetch"}</Button>
+    </form>
+  );
+}
 
-  const archaeologyScrapeMutation = useMutation({
-    mutationFn: async ({ source, query, limit }: { source: string; query?: string; limit?: number }) => {
-      const res = await apiRequest("POST", "/api/scraping/archaeology", { source, query, limit });
-      return res.json();
-    },
-    onSuccess: (_data, { source }) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/scraping-jobs"] });
-      toast({
-        title: "Acquisition Started",
-        description: `Archaeological site acquisition queued for ${source}.`,
-      });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to start archaeological acquisition.", variant: "destructive" });
-    },
-  });
+const Section = ({ title, children }: { title: string; children: ReactNode }) => <section className="mt-12"><h2 className="text-2xl">{title}</h2>{children}</section>;
 
-  // Derived data
-  const activeJobs = jobs.filter((j) => j.status === "running" || j.status === "pending");
-  const completedJobs = jobs.filter((j) => j.status === "completed");
-  const failedJobs = jobs.filter((j) => j.status === "failed");
+/** For those who keep the atlas: fetch new records, see what was fetched, and which languages have word lists. */
+export default function ScraperDashboard() {
+  const [filter, setFilter] = useState<"all" | "scraped" | "unscraped">("scraped");
+  const [all, setAll] = useState(false);
+  const { data: jobs, isError: noJobs } = useQuery<ScrapingJob[]>({ queryKey: ["/api/scraping-jobs"], refetchInterval: 2000, staleTime: STALE_TIMES.realtime });
+  const { data: lists, isError: noLists } = useQuery<WordList[]>({ queryKey: ["/api/scraping/coverage"], staleTime: STALE_TIMES.derived });
+  const { data: wikidata } = useQuery<{ categories: (Omit<Choice, "id"> & { domain: string })[] }>({ queryKey: ["/api/scraping/engine/categories"], staleTime: STALE_TIMES.static });
+  const { data: archives } = useQuery<{ sources: Choice[] }>({ queryKey: ["/api/scraping/archaeology/sources"], staleTime: STALE_TIMES.static });
 
-  const filteredCoverage = useMemo(() => {
-    let items = coverage;
-    if (coverageFilter === "scraped") items = items.filter((c) => c.wordCount > 0);
-    if (coverageFilter === "unscraped") items = items.filter((c) => c.wordCount === 0);
-    return items;
-  }, [coverage, coverageFilter]);
-
-  const coverageSummary = useMemo(() => {
-    const scraped = coverage.filter((c) => c.wordCount > 0).length;
-    const total = coverage.length;
-    return { scraped, total, percent: total > 0 ? Math.round((scraped / total) * 100) : 0 };
-  }, [coverage]);
-
-  const handleStartEngineAcquisition = () => {
-    if (!selectedCsDomain) return;
-    const parsed = Number(csLimit);
-    const limit = Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : undefined;
-    engineMutation.mutate({ domain: selectedCsDomain, limit });
-  };
-
-  const handleStartArchaeology = () => {
-    if (!selectedArchSource) return;
-    const parsed = Number(archLimit);
-    const limit = Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : undefined;
-    const query = archQuery.trim() || undefined;
-    archaeologyScrapeMutation.mutate({ source: selectedArchSource, query, limit });
-  };
+  const { scraped, total } = coverageSummary(lists ?? []);
+  const shown = filterCoverage(lists ?? [], filter).sort((a, b) => b.wordCount - a.wordCount || a.languageName.localeCompare(b.languageName));
+  const active = sortJobs(jobs ?? []).active.length;
 
   return (
-    <div className="bg-surface-variant">
-      {/* Header */}
-      <div className="px-6 pt-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-4 flex-wrap">
-            <div>
-              <h1 className="text-xl font-semibold" data-testid="page-title">Scraper Orchestration</h1>
-              <p className="text-sm text-muted-foreground">Manage and monitor data scraping operations</p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              queryClient.invalidateQueries({ queryKey: ["/api/scraping-jobs"] });
-              queryClient.invalidateQueries({ queryKey: ["/api/scraping/coverage"] });
-            }}
-            data-testid="refresh-button"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
-        </div>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-4xl" data-testid="page-title">Fetch new records</h1>
+      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Look for records the atlas does not have yet. What is found keeps its source and waits for a person to review it; nothing goes straight into the atlas.</p>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <Fetch name="From Wikidata" about="Peoples, places, people and goods." choose="What to fetch" most="500" address="/api/scraping/engine"
+          choices={(wikidata?.categories ?? []).map(({ domain, label, description }) => ({ id: domain, label, description }))} body={(domain, limit) => ({ domain, limit })} />
+        <Fetch name="From archaeology archives" about="Sites, with where they lie and when they were lived in." choose="Archive" most="50" seek="Neolithic Anatolia" address="/api/scraping/archaeology"
+          choices={archives?.sources ?? []} body={(source, limit, query) => ({ source, limit, query })} />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4" data-testid="summary-cards">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Active Jobs</CardDescription>
-              <CardTitle className="text-2xl" data-testid="active-jobs-count">
-                {activeJobs.length}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center text-sm text-muted-foreground">
-                <Activity className="h-4 w-4 mr-1 text-primary" />
-                {activeJobs.length > 0 ? "Scraping in progress" : "No active jobs"}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Languages Scraped</CardDescription>
-              <CardTitle className="text-2xl" data-testid="scraped-count">
-                {coverageSummary.scraped} / {coverageSummary.total}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Progress aria-label="Coverage" value={coverageSummary.percent} className="h-2" />
-              <p className="text-sm text-muted-foreground mt-1">{coverageSummary.percent}% coverage</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Completed Jobs</CardDescription>
-              <CardTitle className="text-2xl" data-testid="completed-count">
-                {completedJobs.length}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center text-sm text-muted-foreground">
-                <CheckCircle className="h-4 w-4 mr-1 text-green-500" />
-                {failedJobs.length} failed
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Base Words</CardDescription>
-              <CardTitle className="text-2xl" data-testid="base-words-count">
-                {stats?.baseWords ?? 0}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center text-sm text-muted-foreground">
-                <Database className="h-4 w-4 mr-1" />
-                {stats?.totalFamilies ?? 0} language families
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Active Jobs */}
-        {activeJobs.length > 0 && (
-          <Card data-testid="active-jobs-section">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                Active Jobs
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {activeJobs.map((job) => {
-                const pct =
-                  job.completedWords && job.totalWords
-                    ? Math.round((job.completedWords / job.totalWords) * 100)
-                    : 0;
-                return (
-                  <div key={job.id} className="border rounded-lg p-4 space-y-3" data-testid={`active-job-${job.id}`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <StatusIcon status={job.status} />
-                        <span className="font-medium">{job.languageId}</span>
-                        <StatusBadge status={job.status} />
-                      </div>
-                      <span className="text-sm text-muted-foreground">
-                        {job.completedWords ?? 0} / {job.totalWords ?? 0} words
-                      </span>
-                    </div>
-                    {job.statusMessage && (
-                      <p className="text-sm text-muted-foreground italic">{job.statusMessage}</p>
-                    )}
-                    <div className="flex items-center gap-3">
-                      <Progress aria-label="Coverage" value={pct} className="h-2 flex-1" />
-                      <span className="text-sm font-medium w-12 text-right">{pct}%</span>
-                    </div>
-                    <div className="flex gap-4 text-xs text-muted-foreground">
-                      <span>Duration: {formatDuration(job.startedAt, job.completedAt)}</span>
-                      {job.dataSource && <span>Source: {job.dataSource}</span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
+      <Section title="What was fetched">
+        {noJobs ? <p className="mt-3" role="alert">The list could not be loaded.</p> : !jobs ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : jobs.length === 0 ? (
+          <p className="mt-3 text-muted-foreground">Nothing since the atlas was last started.</p>
+        ) : (
+          <>
+            <p className="mt-1 text-muted-foreground" role="status">{active > 0 ? `${active} running now` : "Nothing is running now"}</p>
+            <ul className="mt-4 divide-y border-y">
+              {jobs.map((job) => (
+                <li key={job.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3" data-testid={`job-row-${job.id}`}>
+                  <span className="font-medium">{job.languageId}</span>
+                  <span className="flex-1 text-muted-foreground">{job.errorMessage ?? job.statusMessage}</span>
+                  <span>{job.completedWords ?? 0} of {job.totalWords ?? 0}</span>
+                  <span className={job.status === "failed" ? "text-destructive" : "text-muted-foreground"}>{STATUS[job.status] ?? job.status}{job.startedAt ? `, ${formatDuration(job.startedAt, job.completedAt)}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
+      </Section>
 
-        <Tabs defaultValue="trigger" className="space-y-4">
-          <TabsList className="h-auto flex-wrap justify-start" data-testid="dashboard-tabs">
-            <TabsTrigger value="trigger" data-testid="tab-trigger">
-              <Play className="h-4 w-4 mr-2" />
-              Start Scraping
-            </TabsTrigger>
-            <TabsTrigger value="coverage" data-testid="tab-coverage">
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Data Coverage
-            </TabsTrigger>
-            <TabsTrigger value="history" data-testid="tab-history">
-              <Clock className="h-4 w-4 mr-2" />
-              Job History
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Trigger Tab */}
-          <TabsContent value="trigger">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* pinakes-engine Wikidata Acquisition (US-005) */}
-              <Card data-testid="engine-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Boxes className="h-5 w-5" />
-                    Wikidata Bulk Acquisition
-                  </CardTitle>
-                  <CardDescription>
-                    Trigger pinakes-engine's Wikidata SPARQL acquisition of civilizations,
-                    sites, figures, and trade goods. Records enter the contribution review
-                    queue with provenance — never the live dataset directly.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Domain</label>
-                    <Select value={selectedCsDomain} onValueChange={setSelectedCsDomain}>
-                      <SelectTrigger aria-label="Domain" data-testid="engine-domain-select">
-                        <SelectValue placeholder="Choose a domain..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {engineCategories.map((cat) => (
-                          <SelectItem key={cat.domain} value={cat.domain}>
-                            {cat.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {selectedCsDomain && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {engineCategories.find((c) => c.domain === selectedCsDomain)?.description}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Max records (limit)</label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={csLimit}
-                      onChange={(e) => setCsLimit(e.target.value)}
-                      placeholder="e.g. 500"
-                      data-testid="engine-limit"
-                    />
-                  </div>
-                  <Button
-                    onClick={handleStartEngineAcquisition}
-                    disabled={!selectedCsDomain || engineMutation.isPending}
-                    className="w-full"
-                    data-testid="start-engine"
-                  >
-                    {engineMutation.isPending ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Starting...
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Wikidata Acquisition
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Open Context / tDAR archaeological acquisition (US-007) */}
-              <Card data-testid="archaeology-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Boxes className="h-5 w-5" />
-                    Archaeological Sites (Open Context / tDAR)
-                  </CardTitle>
-                  <CardDescription>
-                    Acquire archaeological sites — coordinates, time ranges, and associated
-                    cultures — from Open Context or tDAR. Records enter the contribution
-                    review queue with provenance — never the live dataset directly.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Source</label>
-                    <Select value={selectedArchSource} onValueChange={setSelectedArchSource}>
-                      <SelectTrigger aria-label="Source" data-testid="archaeology-source-select">
-                        <SelectValue placeholder="Choose a source..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {archaeologySources.map((src) => (
-                          <SelectItem key={src.id} value={src.id}>
-                            {src.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {selectedArchSource && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {archaeologySources.find((s) => s.id === selectedArchSource)?.description}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Search query (optional)</label>
-                    <Input
-                      value={archQuery}
-                      onChange={(e) => setArchQuery(e.target.value)}
-                      placeholder="e.g. Neolithic Anatolia"
-                      data-testid="archaeology-query"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Max records (limit)</label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={archLimit}
-                      onChange={(e) => setArchLimit(e.target.value)}
-                      placeholder="e.g. 50"
-                      data-testid="archaeology-limit"
-                    />
-                  </div>
-                  <Button
-                    onClick={handleStartArchaeology}
-                    disabled={!selectedArchSource || archaeologyScrapeMutation.isPending}
-                    className="w-full"
-                    data-testid="start-archaeology"
-                  >
-                    {archaeologyScrapeMutation.isPending ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Starting...
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Archaeological Acquisition
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          {/* Coverage Tab */}
-          <TabsContent value="coverage">
-            <Card data-testid="coverage-section">
-              <CardHeader>
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div>
-                    <CardTitle>Word Data Coverage</CardTitle>
-                    <CardDescription>
-                      {coverageSummary.scraped} of {coverageSummary.total} languages have word data
-                    </CardDescription>
-                  </div>
-                  <Select
-                    value={coverageFilter}
-                    onValueChange={(v) => setCoverageFilter(v as "all" | "scraped" | "unscraped")}
-                  >
-                    <SelectTrigger aria-label="Show" className="w-40" data-testid="coverage-filter">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Languages</SelectItem>
-                      <SelectItem value="scraped">With Data</SelectItem>
-                      <SelectItem value="unscraped">No Data</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {coverageLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  </div>
-                ) : (
-                  <div className="max-h-[500px] overflow-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Language</TableHead>
-                          <TableHead>Family</TableHead>
-                          <TableHead className="text-right">Words</TableHead>
-                          <TableHead className="text-right">Coverage</TableHead>
-                          <TableHead className="w-32">Progress</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredCoverage.map((item) => (
-                          <TableRow key={item.languageId} data-testid={`coverage-row-${item.languageId}`}>
-                            <TableCell className="font-medium">
-                              {item.languageName}
-                              <span className="text-xs text-muted-foreground ml-1">({item.languageId})</span>
-                            </TableCell>
-                            <TableCell className="text-sm text-muted-foreground">{item.familyId}</TableCell>
-                            <TableCell className="text-right">
-                              {item.wordCount} / {item.totalBaseWords}
-                            </TableCell>
-                            <TableCell className="text-right">{item.coveragePercent}%</TableCell>
-                            <TableCell>
-                              <Progress aria-label="Coverage" value={item.coveragePercent} className="h-2" />
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                        {filteredCoverage.length === 0 && (
-                          <TableRow>
-                            <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                              No languages match the current filter
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* History Tab */}
-          <TabsContent value="history">
-            <Card data-testid="history-section">
-              <CardHeader>
-                <CardTitle>Job History</CardTitle>
-                <CardDescription>
-                  {jobs.length} total jobs ({completedJobs.length} completed, {failedJobs.length} failed)
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {jobsLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  </div>
-                ) : jobs.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    No scraping jobs yet. Start one from the "Start Scraping" tab.
-                  </div>
-                ) : (
-                  <div className="max-h-[500px] overflow-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Language</TableHead>
-                          <TableHead>Source</TableHead>
-                          <TableHead className="text-right">Words</TableHead>
-                          <TableHead>Duration</TableHead>
-                          <TableHead>Started</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {jobs.map((job) => (
-                          <TableRow key={job.id} data-testid={`job-row-${job.id}`}>
-                            <TableCell>
-                              <div className="flex items-center gap-2">
-                                <StatusIcon status={job.status} />
-                                <StatusBadge status={job.status} />
-                              </div>
-                            </TableCell>
-                            <TableCell className="font-medium">{job.languageId}</TableCell>
-                            <TableCell className="text-sm text-muted-foreground">
-                              {job.dataSource ?? "-"}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {job.completedWords ?? 0} / {job.totalWords ?? 0}
-                              {(job.failedWords ?? 0) > 0 && (
-                                <span className="text-red-500 text-xs ml-1">({job.failedWords} failed)</span>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-sm">
-                              {formatDuration(job.startedAt, job.completedAt)}
-                            </TableCell>
-                            <TableCell className="text-sm text-muted-foreground">
-                              {job.startedAt
-                                ? new Date(job.startedAt).toLocaleString()
-                                : job.createdAt
-                                  ? new Date(job.createdAt).toLocaleString()
-                                  : "-"}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
+      <Section title="Word lists">
+        {noLists ? <p className="mt-3" role="alert">The word lists could not be loaded.</p> : !lists ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : (
+          <>
+            <p className="mt-1 text-muted-foreground">{scraped.toLocaleString()} of {total.toLocaleString()} languages have words on record.</p>
+            <Select value={filter} onValueChange={(value) => { setFilter(value as typeof filter); setAll(false); }}>
+              <SelectTrigger aria-label="Languages to show" className="mt-4 w-56" data-testid="coverage-filter"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="scraped">With words</SelectItem><SelectItem value="unscraped">Without words</SelectItem><SelectItem value="all">All languages</SelectItem></SelectContent>
+            </Select>
+            <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
+              {(all ? shown.slice(0, 1000) : shown.slice(0, SHOWN)).map(({ languageId, languageName, wordCount, totalBaseWords, coveragePercent }) => (
+                <li key={languageId} className="grid grid-cols-[minmax(0,1fr)_6rem_5rem] items-center gap-4 border-b py-2">
+                  <Link href={recordPath("language", languageId)} className="truncate text-primary hover:underline">{languageName}</Link>
+                  <span className="h-1.5 rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${coveragePercent}%` }} /></span>
+                  <span className="text-right tabular-nums text-muted-foreground" title={`of ${totalBaseWords.toLocaleString()} looked for`}>{wordCount.toLocaleString()}</span>
+                </li>
+              ))}
+            </ul>
+            {shown.length > SHOWN && !all && <Button variant="outline" className="mt-4" onClick={() => setAll(true)}>{shown.length > 1000 ? "Show the first 1,000" : `Show all ${shown.length}`}</Button>}
+          </>
+        )}
+      </Section>
     </div>
   );
 }

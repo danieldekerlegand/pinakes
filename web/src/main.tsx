@@ -3,6 +3,7 @@ import App from "./App";
 import "@fontsource-variable/source-sans-3/wght.css";
 import "@fontsource-variable/source-sans-3/wght-italic.css";
 import "@fontsource-variable/source-serif-4/opsz.css";
+import "./ancient-scripts.css";
 import "./index.css";
 import "./components/data-explorer/viz.css";
 import { startTheme } from "@/hooks/use-dark-mode";

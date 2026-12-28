@@ -33,8 +33,8 @@
   --map-water: #dfe8ea;
   --map-land: #f8f6f1;
   --map-coast: #a9b8ba;
-  --font-sans: 'Source Sans 3 Variable', 'Noto Sans', system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', 'Noto Serif', Georgia, serif;
+  --font-sans: 'Source Sans 3 Variable', 'Noto Sans', 'Ancient scripts', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Noto Serif', 'Ancient scripts', Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --radius: 0.5rem;
 }

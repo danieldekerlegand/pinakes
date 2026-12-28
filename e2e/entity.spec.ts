@@ -79,3 +79,13 @@ for (const width of [1440, 1100, 390]) {
     }
   });
 }
+
+test("a script shows its signs, drawn by a font the site brings", async ({ page }) => {
+  await page.goto("/entity/writing-system/ws_026");
+  await expect(page.getByRole("region", { name: "Some of its signs" }).getByRole("listitem").first()).toHaveText("\u{12000}", { timeout: 20_000 });
+  const fonts = () => page.evaluate(() => [...document.fonts].filter((font) => font.family.includes("Ancient scripts") && font.status === "loaded").length);
+  await expect.poll(fonts).toBe(1);
+  await page.goto("/entity/language/lat");
+  await expect(page.getByTestId("entity-name")).toHaveText("Latin");
+  expect(await fonts()).toBe(0);
+});
