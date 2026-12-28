@@ -54,7 +54,7 @@ function About({ entity: { type, id } }: { entity: CollectionEntityRef }) {
   return (
     <>
       {signs && <p className="my-1 text-3xl leading-snug" lang="und">{signs}</p>}
-      <p className="text-muted-foreground">{[start !== null && `${formatYear(start)} to ${end === null ? "no recorded end" : formatYear(end)}`, about].filter(Boolean).join(". ")}</p>
+      <p className="text-muted-foreground">{[start !== null && (end === null ? `From about ${formatYear(start)}` : `${formatYear(start)} to ${formatYear(end)}`), about].filter(Boolean).join(". ")}</p>
     </>
   );
 }

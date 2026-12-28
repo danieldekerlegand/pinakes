@@ -25,6 +25,13 @@ export function DescentChart({ nodes: given, ties, lit, chosen, onChoose, label 
   // A phone has no room for a scale fine enough to read a year from, so each name brings its own
   const nodes = useMemo(() => (width > 0 && width < 640 ? given.map((node) => ({ ...node, aside: node.aside ?? <span className="text-xs text-muted-foreground">{formatYear(node.year)}</span> })) : given), [given, width]);
   const families = useMemo(() => descentRows(nodes, ties), [nodes, ties]);
+  // How far each stands from the first of its line: on a phone the names step in by this, and bring their years
+  const depths = useMemo(() => {
+    const depth = new Map<string, number>();
+    for (const { rows } of families) for (const { node, parent } of rows) depth.set(node.id, parent ? (depth.get(parent) ?? 0) + 1 : 0);
+    return depth;
+  }, [families]);
+  const stepped = width > 0 && width < 640;
   const { x, squeezed } = useMemo(() => {
     const years = nodes.map(({ year }) => year).sort((a, b) => a - b);
     const [first, last] = [years[0] ?? 0, Math.max(years.at(-1) ?? 0, (years[0] ?? 0) + 1)];
@@ -40,7 +47,8 @@ export function DescentChart({ nodes: given, ties, lit, chosen, onChoose, label 
     return { x: scaleLinear().domain([first, last]).range([10, Math.max(width / 3, Math.min(width - 24, right))]), squeezed: null };
   }, [nodes, width]);
   const steps = Math.max(2, Math.floor(width / 110));
-  const ticks = (squeezed === null ? x.ticks(steps) : [Math.ceil(x.domain()[0] / 1000) * 1000, ...scaleLinear().domain([squeezed, x.domain()[2]]).ticks(steps - 2)]).filter((year) => x(year) >= 0 && x(year) < width - 36)
+  const across = (node: ChartNode) => (stepped ? 10 + (depths.get(node.id) ?? 0) * 18 : x(node.year));
+  const ticks = stepped ? [] : (squeezed === null ? x.ticks(steps) : [Math.ceil(x.domain()[0] / 1000) * 1000, ...scaleLinear().domain([squeezed, x.domain()[2]]).ticks(steps - 2)]).filter((year) => x(year) >= 0 && x(year) < width - 36)
     // From the latest back, so that where years lie close the crowded early ones go without
     .reduceRight<number[]>((kept, year) => (kept.length === 0 || x(kept[0]) - x(year) >= 64 ? [year, ...kept] : kept), []);
   const looseTies = useMemo(() => new Set(ties.filter(({ loose }) => loose).map(({ from, to }) => `${from}>${to}`)), [ties]);
@@ -50,18 +58,18 @@ export function DescentChart({ nodes: given, ties, lit, chosen, onChoose, label 
       {width > 0 && nodes.length > 0 && (
         <>
           {squeezed !== null && <p className="py-2 text-sm text-muted-foreground">The shaded years, before {formatYear(squeezed)}, are drawn closer together than the rest.</p>}
-          <div className="sticky top-0 z-10 h-7 border-b bg-background text-xs" aria-hidden="true">
+          {!stepped && <div className="sticky top-0 z-10 h-7 border-b bg-background text-xs" aria-hidden="true">
             {ticks.map((year, i) => (
               <span key={year} className={cn("absolute top-1.5 whitespace-nowrap text-muted-foreground", !(i === 0 && x(year) < 36) && "-translate-x-1/2")} style={{ left: i === 0 && x(year) < 36 ? 0 : x(year) }}>
                 {year === 0 ? "1 CE" : formatYear(year)}
               </span>
             ))}
-          </div>
+          </div>}
           <div className="relative" role="group" aria-label={label}>
             {squeezed !== null && <div className="absolute inset-y-0 left-0 bg-muted/70" style={{ width: x(squeezed) }} aria-hidden="true" />}
             <div aria-hidden="true">{ticks.map((year) => <span key={year} className="absolute inset-y-0 w-px bg-border/60" style={{ left: x(year) }} />)}</div>
             {families.map(({ rows, extra }) => {
-              const at = new Map(rows.map(({ node, row }) => [node.id, { left: x(node.year), y: row * ROW + ROW / 2 }]));
+              const at = new Map(rows.map(({ node, row }) => [node.id, { left: across(node), y: row * ROW + ROW / 2 }]));
               const line = (from: string, to: string, extraTie = false) => {
                 const [a, b] = [at.get(from)!, at.get(to)!];
                 const faint = lit && !(lit.has(from) && lit.has(to));
@@ -79,7 +87,7 @@ export function DescentChart({ nodes: given, ties, lit, chosen, onChoose, label 
                   </svg>
                   {rows.map(({ node }) => {
                     const { left } = at.get(node.id)!;
-                    const before = left + roomFor(node) > width + 1;
+                    const before = !stepped && left + roomFor(node) > width + 1;
                     const { onPointerDown: _tap, ...hover } = bind({ title: node.name, lines: node.lines });
                     return (
                       <li key={node.id} className="relative" style={{ height: ROW }}>

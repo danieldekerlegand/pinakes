@@ -87,7 +87,7 @@ function Analysis({ label, text, onText, words, language, nameOf, onOpen }: {
 
   return (
     <section aria-label={label} className="min-w-0">
-      <Textarea aria-label={label} placeholder="Paste your text here..." value={text} onChange={(event) => onText(event.target.value)} rows={4} className="resize-y bg-card text-base" />
+      <Textarea aria-label={label} placeholder="Paste your text here..." value={text} onChange={(event) => onText(event.target.value)} rows={2} className="min-h-0 resize-y bg-card text-base text-muted-foreground" />
       {!words ? <div className="mt-6 h-48 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the word histories" /> : traced === 0 ? (
         total > 0 && <p className="mt-6 text-muted-foreground">None of these {total} words has an origin on record. Everyday nouns do best.</p>
       ) : (

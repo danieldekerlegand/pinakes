@@ -34,11 +34,11 @@ export function SourceNote({ provenance, className }: { provenance: Provenance; 
 }
 
 /** The same, given the room of a panel of its own. */
-export function SourcePanel({ provenance }: { provenance: Provenance }) {
+export function SourcePanel({ provenance, elsewhere = false }: { provenance: Provenance; /** Its parts name their own, above */ elsewhere?: boolean }) {
   const { sources, sourceUrl, retrievedAt, confidence, licenseTier } = provenance;
   return (
     <dl className="space-y-4 text-sm" data-testid="record-sources">
-      <div>
+      {!elsewhere && <div>
         <dt className="text-muted-foreground">Sources</dt>
         <dd className="mt-1">
           {sources.length > 0 || sourceUrl
@@ -52,7 +52,7 @@ export function SourcePanel({ provenance }: { provenance: Provenance }) {
           )}
           {retrievedAt && <p className="text-muted-foreground">Read on {retrievedAt}</p>}
         </dd>
-      </div>
+      </div>}
       {confidence !== null && (
         <div>
           <dt className="text-muted-foreground">Confidence</dt>

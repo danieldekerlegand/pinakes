@@ -36,7 +36,7 @@ export default function QuizPage() {
   const [history, setHistory] = useState<QuizResult[]>(() => loadHistory(browserStorage()));
 
   return (
-    <div className="page [&>*]:max-w-3xl">
+    <div className="page [&>*]:mx-auto [&>*]:max-w-3xl">
       {round === 0 ? (
         <Start setup={setup} onChange={setSetup} onStart={() => setRound(Date.now())} history={history} onForget={() => {
           clearHistory(browserStorage());
@@ -104,6 +104,8 @@ function Round({ id, setup, onLeave, onAgain, onDone }: { id: number; setup: Set
   const { data, error, refetch } = useQuery<Session>({
     queryKey: ["/api/quiz", id],
     queryFn: async () => (await apiRequest("GET", `/api/quiz?${new URLSearchParams({ ...setup, count: String(setup.count) })}`)).json(),
+    // One to point at on the map comes first: it needs no terms
+    select: (session) => ({ ...session, questions: [...session.questions].sort((a, b) => Number(b.type === "map_click") - Number(a.type === "map_click")).filter((question, i, all) => i === 0 || question !== all[0]) }),
     staleTime: Infinity,
     gcTime: 0,
   });

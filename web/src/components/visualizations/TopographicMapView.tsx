@@ -767,8 +767,8 @@ export function TopographicMapView({
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
         {isLayerVisible('civilizations') && (
           <div className="max-w-[min(17rem,calc(100vw-9.5rem))] rounded-lg border bg-card px-3 py-2 shadow-lg">
-            <h2 className="text-base">Civilizations in {formatYear(currentYear)}</h2>
-            <p className="text-sm text-muted-foreground">Height and number are the most people it ever had, not its people that year.</p>
+            <h2 className="text-base">How large they ever grew</h2>
+            <p className="text-sm text-muted-foreground">The civilizations of {formatYear(currentYear)}, each as high as the most people it had at any time.</p>
           </div>
         )}
         <div role="group" aria-label="Point of view" className="flex w-fit gap-1 rounded-lg border bg-card p-1 shadow-lg">

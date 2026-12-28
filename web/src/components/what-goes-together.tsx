@@ -19,7 +19,7 @@ const KINDS: Record<string, [string, string]> = {
   civilization: ['civilizations', 'civilization'],
 };
 const TIES: Record<string, [string, string]> = {
-  'co-occurrence': ['share languages', 'Each bar shows how many of their languages the two have in common. Those that share the most come first.'],
+  'co-occurrence': ['share languages', 'Each dot is a language that one of the two is found with, and a filled one is shared by both. Those that share the most come first.'],
   'temporal-correlation': ['overlap in time', 'Each bar is how much of the longer span the two share, with a little more for each language in common.'],
   'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. With only a region in common the bar is half full, and with only a continent a quarter. Languages in common add a little. A civilization is measured from the middle of its earliest borders, which can be far from its capital.'],
 };
@@ -72,7 +72,7 @@ export default function WhatGoesTogether() {
 
   // One language out of one says less than four out of five
   const groups = useMemo(() => {
-    const weight = (match: Match) => { const [both, all] = languagesOf(match) ?? [match.score, 0]; return both / (all + 1); };
+    const weight = (match: Match) => { const [both, all] = languagesOf(match) ?? [match.score, 0]; return all ? both + both / (all + 1) : both; };
     const matches = [...(data?.correlations ?? [])].sort((a, b) => weight(b) - weight(a));
     return [...Map.groupBy(matches, ({ entityA }) => entityA.id).values()];
   }, [data]);
@@ -135,7 +135,9 @@ export default function WhatGoesTogether() {
                           {link(entityB, 'font-medium')}
                           <span className="text-sm text-muted-foreground tabular-nums">{languages ? `${languages[0]} of ${languages[1]} ${languages[1] === 1 ? 'language' : 'languages'}` : `${Math.round(score * 100)}%`}</span>
                         </div>
-                        <div className="my-1 h-1.5 rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${score * 100}%` }} /></div>
+                        {languages && languages[1] <= 24
+                          ? <div className="my-1.5 flex flex-wrap gap-1" aria-hidden="true">{Array.from({ length: languages[1] }, (_, i) => <span key={i} className={`h-3 w-3 rounded-full border-2 border-primary ${i < languages[0] ? 'bg-primary' : 'opacity-40'}`} />)}</div>
+                          : <div className="my-1 h-1.5 rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${score * 100}%` }} /></div>}
                         <p className="text-sm text-muted-foreground">{evidence.filter((line) => !line.startsWith('Jaccard')).map(plain).join(' · ')}</p>
                       </li>
                     ))}

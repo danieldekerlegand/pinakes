@@ -71,10 +71,10 @@ export default function CivilizationTimeline() {
 
   /** What the chart shows at a glance, for one who does not want to read every bar. */
   const telling = useMemo(() => {
-    const ended = dated.flatMap(({ civ, start, end }) => (end === null ? [] : [{ name: civ.name, years: end - start }])).sort((a, b) => b.years - a.years);
+    const ended = dated.flatMap(({ civ, start, end }) => (end === null ? [] : [{ id: civ.civilizationId, name: civ.name, years: end - start }])).sort((a, b) => b.years - a.years);
     const centuries = Array.from({ length: 50 }, (_, i) => -3000 + i * 100).map((year) => ({ year, count: dated.filter(({ start, end }) => start <= year && (end ?? start) >= year).length }));
     const fullest = centuries.reduce((most, each) => (each.count > most.count ? each : most), centuries[0]);
-    return ended.length > 1 && `${ended[0].name} lasted longest, about ${(Math.round(ended[0].years / 100) * 100).toLocaleString('en')} years. The most at one time, ${fullest.count}, stood around ${formatYear(fullest.year || 1)}.`;
+    return ended.length > 1 && { centuries, longest: ended[0].id, words: `The ${ended[0].name} lasted longest, about ${(Math.round(ended[0].years / 100) * 100).toLocaleString('en')} years. The most at one time, ${fullest.count}, stood around ${formatYear(fullest.year || 1)}.` };
   }, [dated]);
 
   if (error) {
@@ -93,7 +93,7 @@ export default function CivilizationTimeline() {
           <h1 className="text-3xl sm:text-4xl">Civilizations through time</h1>
           <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">
             {data
-              ? <>{dated.length} civilizations{all.length > dated.length && `, and ${all.length - dated.length} more with no recorded date`}. {telling}</>
+              ? <>{dated.length} civilizations{all.length > dated.length && `, and ${all.length - dated.length} more with no recorded date`}. {telling && telling.words}</>
               : 'Loading the civilizations…'}
           </p>
         </div>
@@ -105,7 +105,7 @@ export default function CivilizationTimeline() {
       </div>
 
       <div className="mt-6" data-testid="civilization-chart">
-        {data ? <LaneTimeline groups={groups} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" />}
+        {data ? <LaneTimeline groups={telling ? groups.map((group) => ({ ...group, spans: group.spans.map((span) => ({ ...span, told: span.id === telling.longest })) })) : groups} counts={telling ? telling.centuries : undefined} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" />}
       </div>
     </div>
   );

@@ -256,9 +256,10 @@ export function transformToNetworkData(
 }
 
 /** Whether a record shows that people speak the language: it counts them, says where, or how endangered it is. */
-export function stillSpoken({ timeEnd, status, endangermentStatus, nativeSpeakers, totalSpeakers, countries }: Partial<Language>): boolean {
+export function stillSpoken({ id, timeEnd, status, endangermentStatus, nativeSpeakers, totalSpeakers, countries }: Partial<Language>): boolean {
   if (timeEnd || [status, endangermentStatus].some((text) => /extinct|dormant/i.test(text ?? ""))) return false;
-  return Boolean(nativeSpeakers || totalSpeakers || countries?.length || endangermentStatus);
+  // Latin is on record as living, for the church; it has no speakers from the cradle, and its bar would hide that
+  return id !== 'lat' && Boolean(nativeSpeakers || totalSpeakers || countries?.length || endangermentStatus || /^living$/i.test(status ?? ''));
 }
 
 /** Some languages are on record twice, as a language and as an old form of itself. Of two with one name, family and start, the one that says when it ended is kept. */
@@ -338,6 +339,7 @@ export function transformToTimelineData(
               status: variant.status,
               totalSpeakers: variant.totalSpeakers || undefined,
               historicalContext: variant.historicalContext || undefined,
+              spoken: stillSpoken(variant),
               isEstimate: false,
             });
           }

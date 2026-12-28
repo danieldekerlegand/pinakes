@@ -14,6 +14,20 @@ const FEW = 40;
 const FOUND = 60;
 const n = (count: number) => count.toLocaleString('en');
 
+/** Branches that head a tree of their own only because their family's record names no Glottolog id to join them by. */
+const UNLINKED: Record<string, string> = { austronesian__malayo_polynesian: 'Austronesian', burm1265: 'Sino-Tibetan', sino_tibetan__kuki_chin_naga: 'Sino-Tibetan', bodi1256: 'Sino-Tibetan', brah1260: 'Sino-Tibetan', hima1249: 'Sino-Tibetan', east2557: 'Otomanguean' };
+/** A few of its languages that a reader may have heard of. */
+const HEARD_OF = new Set('eng spa hin rus swh yor zul ibo wol arb heb amh hau som ind msa tgl mri haw mlg fij mya bod tha lao tam tel kan mal fin hun est nav cre que aym grn nah nci yua mix zap khm vie kat tur kaz uzb mon jpn kor cmn yue eus'.split(' '));
+const known = (node: TreeNode): string[] => {
+  const found: string[] = [];
+  const visit = ({ id, name, type, children }: TreeNode) => {
+    if (type === 'language' && HEARD_OF.has(id)) found.push(name);
+    children?.forEach(visit);
+  };
+  visit(node);
+  return found.slice(0, 4);
+};
+
 /** The families of languages, largest first, each opening into its branches and its languages. */
 export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProps) {
   const { isLanguageSelected } = useVisualization();
@@ -68,7 +82,9 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
           className="grid min-h-11 w-full grid-cols-[1.25rem_1fr_3rem] items-center gap-x-2 rounded px-1 text-left hover:bg-accent sm:grid-cols-[1.25rem_max(6rem,calc(18rem-var(--in)))_1fr_3rem]"
         >
           <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform motion-reduce:transition-none ${shut ? '' : 'rotate-90'}`} aria-hidden="true" />
-          <span className={`min-w-0 break-words ${top ? 'font-serif text-lg' : ''}`}>{CLEARER[node.name] ?? node.name}</span>
+          <span className={`min-w-0 break-words ${top ? 'font-serif text-lg' : ''}`}>{CLEARER[node.name] ?? node.name}
+            {top && (UNLINKED[node.id] || known(node).length > 0) && <span className="block font-sans text-sm font-normal text-muted-foreground">{[UNLINKED[node.id] && `A branch of ${UNLINKED[node.id]}, not linked to it here yet`, known(node).join(', ')].filter(Boolean).join('. ')}</span>}
+          </span>
           <span className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2 max-sm:mb-2 max-sm:-ml-[var(--in)]" aria-hidden="true">
             <span className={`block h-2 min-w-[2px] rounded-r ${top ? 'bg-primary' : 'bg-primary/50'}`} style={{ width: `calc(${languages / most} * var(--bar))` }} />
           </span>
@@ -92,7 +108,7 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
   return (
     <div className="h-full overflow-y-auto bg-background" data-testid="family-tree">
       <div className="mx-auto max-w-5xl px-4 py-6 [--bar:calc(100cqw-12rem)] [container-type:inline-size] sm:px-6 sm:[--bar:calc(100cqw-35rem)]">
-        <p className="max-w-[65ch] text-muted-foreground">Languages that grew out of one older language form a family. Each bar shows how many languages a family has; open one to see its branches. Some branches, such as Malayo-Polynesian, stand on their own because the record does not yet link them to their family.</p>
+        <p className="max-w-[65ch] text-muted-foreground">Languages that grew out of one older language form a family. Each bar shows how many languages a family has; open one to see its branches.</p>
         <div className="relative mt-4 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Find a language or a family" aria-label="Find a language or a family" className="h-11 pl-9" />

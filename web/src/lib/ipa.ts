@@ -61,3 +61,17 @@ export function shareSounds(a: string[], b: string[]) {
     onlyB: once(b).filter((s) => !inA.has(sameSound(s))),
   };
 }
+
+/** Where a reader of English has heard a sound, its letters in capitals. */
+const HEARD: Record<string, string> = {
+  p: 'as in sPin', b: 'as in Bed', t: 'as in sTop', d: 'as in Dog', k: 'as in sKy', ɡ: 'as in Go', ʔ: 'the catch in “uh-oh”', m: 'as in Man', n: 'as in Net', ŋ: 'as in siNG', ɲ: 'as ñ in Spanish “seÑor”',
+  f: 'as in Fan', v: 'as in Van', θ: 'as in THin', ð: 'as in THis', s: 'as in Sun', z: 'as in Zoo', ʃ: 'as in SHip', ʒ: 'as in meaSure', h: 'as in Hat', x: 'as in Scottish “loCH”', ç: 'as at the start of “Huge”',
+  ɕ: 'like SH in “SHe”, with the tongue flatter', ʑ: 'like the middle of “viSIOn”, with the tongue flatter', ɸ: 'like F, blown between the lips', β: 'like V, between the lips', ɣ: 'like G, let through softly', ʁ: 'the R of French “RouGe”', r: 'a rolled R, as in Spanish “peRRo”', ɾ: 'as the TT in American “buTTer”', ɹ: 'as in Red',
+  l: 'as in Let', ʎ: 'as GLI in Italian “fiGLIo”', j: 'as in Yes', w: 'as in Wet', ɰ: 'like W, with the lips spread', tʃ: 'as in CHin', dʒ: 'as in Jam', ts: 'as in caTS', dz: 'as in beDS', tɕ: 'like CH in “CHeap”', dʑ: 'like J in “Jeep”', ɴ: 'like NG, further back',
+  i: 'as in sEE', ɪ: 'as in sIt', e: 'as in French “cafÉ”', ɛ: 'as in bEd', æ: 'as in cAt', a: 'as in Spanish “cAsa”', ɑ: 'as in fAther', ɒ: 'as in British “hOt”', ɔ: 'as in lAW', o: 'as in Spanish “nO”', ʊ: 'as in pUt', u: 'as in tOO', ɯ: 'like OO, with the lips spread', ʌ: 'as in cUp', ə: 'as in About', ɜ: 'as in bIRd', y: 'as in French “tU”', ø: 'as in French “pEU”', œ: 'as in French “pEUr”',
+};
+export function heardIn(sound: string): string | null {
+  const plain = sameSound(sound);
+  const said = HEARD[plain] ?? HEARD[plain.replace(/[ː]/g, '')];
+  return said ? said + (plain.includes('ː') && !HEARD[plain] ? ', held longer' : '') : null;
+}

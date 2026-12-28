@@ -86,21 +86,22 @@ word-etymology, around, not-found; 7.5 discover, explorer, network, story, dista
 The redesign preferred on all 36 pairs; 6 to 8.5 (not-found 8.5; contribute, embed, mesopotamia, stories, phonology, text-analyzer, word-comparison, word-etymology, civilization-timeline 8).
 
 Misleading:
-- [ ] ancestry: R1b's dots cover creoles in the Caribbean and look like the spread of the line
-- [ ] endangered-languages: "the darker" is the wrong way round in dark
-- [ ] story at 390: "Persian" beside stop 3
-- [ ] timeline: Croatian fades among living neighbours
+- [x] ancestry: R1b's dots cover creoles in the Caribbean and look like the spread of the line
+- [x] endangered-languages: "the darker" is the wrong way round in dark
+- [x] story at 390: "Persian" beside stop 3
+- [x] timeline: Croatian fades among living neighbours
 - [ ] culture-report: Rome's religion and food (needs Wikibase)
 
 Most asked for:
 - [ ] one frame for every page (waits on op-ui-scope for which screens the menu holds)
-- [ ] lineage: a color for Celtic; no axis on phones. writing: the same
-- [ ] network: the middle named. entity: one answer about sources, a frame that fits the area
-- [ ] map: the year beside "all languages on record"; areas explained
+- [x] lineage: a color for Celtic; no axis on phones. writing: the same
+- [x] network: the middle named. entity: one answer about sources, a frame that fits the area
+- [x] map: the year beside "all languages on record"; areas explained
 - [ ] map-3d and map-civilizations: every shape named; heights of one time; the Pacific spike
-- [ ] distance: a scale to 100. correlation: small counts first. word-comparison: numbers
-- [ ] civilization-timeline: longest and fullest marked. quiz: familiar first, centered
-- [ ] verbs: notes last. text-analyzer: one box. writing, word-etymology: labels clear of lines
-- [ ] collections: a page to read, not a form. hypotheses: names on routes. immersive: globe fills the page
-- [ ] grammar: marks on pronouns said to be on nouns
+- [x] distance: a scale to 100. correlation: small counts first. word-comparison: numbers
+- [x] civilization-timeline: longest and fullest marked. quiz: familiar first, centered
+- [x] verbs: notes last. text-analyzer: one box. writing, word-etymology: labels clear of lines
+- [x] collections: a page to read, not a form. hypotheses: names on routes. immersive: globe fills the page
+- [x] grammar: marks on pronouns said to be on nouns
 - [ ] photographs, objects, voices (needs media)
+- [ ] the Pacific spike is the order of points on the route itself (needs Wikibase)

@@ -164,7 +164,7 @@ function Connections({ entity, onChoose, onBack }: { entity: Entity; onChoose: (
                   <li key={target.id}>
                     <button type="button" onClick={() => onChoose(target)} className="grid w-full grid-cols-[minmax(0,1fr)_7rem] sm:grid-cols-[minmax(0,1fr)_12rem] items-center gap-x-4 px-4 py-3 text-left hover:bg-accent">
                       <span className="font-medium">{target.name}</span>
-                      <span className="flex items-center gap-2 text-sm text-muted-foreground"><span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(strength * 100)}%` }} /></span><span className="w-11 text-right">{strength >= 0.6 ? "Much" : strength >= 0.3 ? "Some" : "A little"}</span></span>
+                      <span className="flex items-center gap-2 text-sm text-muted-foreground"><span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(strength * 100)}%` }} /></span><span className="sr-only">{strength >= 0.6 ? "Much" : strength >= 0.3 ? "Some" : "A little"}</span></span>
                       <span className="col-span-2 text-sm text-muted-foreground">{sharedAttributes.map(shared).join(" · ")}</span>
                     </button>
                   </li>

@@ -8,15 +8,14 @@ import { LandBackdrop, SeaOver } from '../visualizations/map-layers/LandBackdrop
 
 const plain = BASE_MAP_TILES.find((tile) => tile.id === DEFAULT_BASE_MAP_ID)!;
 
-/** Keeps every area in view, so that stepping from one to the next shows how it changed. */
-function Frame({ areas, place }: Pick<CorpusRecord, 'areas' | 'place'>) {
+/** As near as shows the whole of the area drawn. */
+function Frame({ shown, place }: Pick<CorpusRecord, 'place'> & { shown: RecordArea | undefined }) {
   const map = useMap();
   useEffect(() => {
-    const bounds = L.latLngBounds([]);
-    for (const { geometry } of areas) bounds.extend(L.geoJSON(geometry).getBounds());
-    if (bounds.isValid()) map.fitBounds(bounds.pad(0.1), { maxZoom: 6, animate: false });
+    const bounds = shown && L.geoJSON(shown.geometry).getBounds();
+    if (bounds?.isValid()) map.fitBounds(bounds.pad(0.2), { maxZoom: 6, animate: false });
     else if (place) map.setView(place, 3, { animate: false });
-  }, [map, areas, place]);
+  }, [map, shown, place]);
   return null;
 }
 
@@ -31,7 +30,7 @@ export default function RecordMap({ areas, place, shown }: Pick<CorpusRecord, 'a
       <Pane name="place" style={{ zIndex: 450 }}>
       {place && <CircleMarker center={place} radius={7} pathOptions={{ color: 'var(--card)', weight: 2, fillColor: 'var(--highlight)', fillOpacity: 1 }} />}
       </Pane>
-      <Frame areas={areas} place={place} />
+      <Frame shown={shown} place={place} />
     </MapContainer>
   );
 }

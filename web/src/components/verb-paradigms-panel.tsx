@@ -32,6 +32,7 @@ export default function VerbParadigmsPanel() {
   const names = useMemo(() => new Map(languages?.map(({ id, name }) => [id, languageName(id, name)])), [languages]);
   const name = (id: string) => names.get(id) ?? id;
   const pair = [a, b].map((id) => data?.paradigms.find((p) => p.languageId === id && p.verbConcept === verb));
+  const mixed = pair.filter((paradigm) => /suppleti/i.test(paradigm?.notes ?? ''));
   const tenses = useMemo(() => matchTenses(pair[0]?.conjugationTable ?? {}, pair[1]?.conjugationTable ?? {}), [data, a, b, verb]);
 
   if (error) {
@@ -74,8 +75,6 @@ export default function VerbParadigmsPanel() {
                   <>
                     <p className="break-words font-serif text-2xl">{paradigm.infinitiveForm}</p>
                     <p className="text-sm text-muted-foreground">{paradigm.irregular ? 'Irregular' : 'Regular'}</p>
-                    {/suppleti/i.test(paradigm.notes) && <p className="mt-2 text-sm">Built from several older verbs, which is why its forms look unrelated.</p>}
-                    {paradigm.notes && <p className="mt-2 break-words text-sm">{paradigm.notes}</p>}
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground">“{verb}” is not on record for {name([a, b][i])}. Choose another language, or another verb.</p>
@@ -84,7 +83,8 @@ export default function VerbParadigmsPanel() {
             ))}
           </div>
 
-          <p className="mt-6 text-sm text-muted-foreground">Letters that both forms begin with are <b className="font-semibold text-primary">in color</b>: in a relative they are often what was kept, but some are chance. A dot stands where no form is recorded.</p>
+          {mixed.length > 0 && <p className="mt-4 max-w-[65ch]">{mixed.length === 2 ? 'Both are' : `The one in ${name(mixed[0]!.languageId)} is`} built from several older verbs, which is why {mixed.length === 2 ? 'their' : 'its'} forms look unrelated.</p>}
+          <p className="mt-4 text-sm text-muted-foreground">Letters that both forms begin with are <b className="font-semibold text-primary">in color</b>: in a relative they are often what was kept, but some are chance. A dot stands where no form is recorded.</p>
           {tenses.map(({ key, rows }) => (
             <section key={key} className="mt-8">
               <h2 className="text-xl">{tenseLabel(key)}</h2>
@@ -103,6 +103,12 @@ export default function VerbParadigmsPanel() {
               </table>
             </section>
           ))}
+          {pair.some((paradigm) => paradigm?.notes) && (
+            <details className="mt-8 text-sm">
+              <summary className="min-h-11 cursor-pointer py-2 text-primary">Notes for those who study them</summary>
+              {pair.map((paradigm) => paradigm?.notes && <p key={paradigm.id} className="mt-1 break-words text-muted-foreground">{name(paradigm.languageId)}: {paradigm.notes}</p>)}
+            </details>
+          )}
           <p className="mt-2 flex flex-wrap gap-x-5 text-sm">
             {[a, b].map((id) => <Link key={id} href={recordPath('language', id)} className="py-1 text-primary underline underline-offset-4">The full record of {name(id)}</Link>)}
           </p>

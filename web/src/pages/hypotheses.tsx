@@ -24,7 +24,7 @@ const path = ({ id, domain }: { id: string; domain: string }) => recordPath(doma
  * Having a voice or a scale in common says nothing of descent, so only the fact is given.
  */
 export default function HypothesesPage() {
-  const [route, setRoute] = useState<string | null>(null);
+  const [picked, setRoute] = useState<string | null | undefined>(undefined);
   const { data, error, refetch } = useQuery<Answer>({ queryKey: ['/api/hypotheses'] });
   const gaps = useMemo(() => joinAcrossDateLine(data?.sitePredictions ?? []), [data]);
   const bounds = useMemo(() => overlayBounds(gaps), [gaps]);
@@ -43,6 +43,9 @@ export default function HypothesesPage() {
     });
   }, [known, gaps, bounds]);
   const routes = [...Map.groupBy(gaps, ({ basedOn }) => basedOn.corridorId)].map(([id, these]) => ({ id, name: these[0].basedOn.corridorName, count: these.length, far: Math.max(...these.map(({ nearestKnownKm }) => nearestKnownKm)) }));
+
+  // The one with the most gaps is picked out until the reader chooses, to show what choosing does
+  const route = picked === undefined ? routes.toSorted((a, b) => b.count - a.count)[0]?.id ?? null : picked;
 
   return (
     <main className="page" data-testid="hypotheses-page">
@@ -68,7 +71,7 @@ export default function HypothesesPage() {
                 <MapContainer key={bounds.join()} bounds={bounds} zoomSnap={0.25} scrollWheelZoom={false} className="record-map z-0 h-full w-full">
                   <LandBackdrop beyond={bounds[1][1] > 180} />
                   <TileLayer url={plain.url} attribution={plain.attribution} className="map-tiles" />
-                  {tracks.map(({ id, legs }) => <Polyline key={`${id}-${route}`} positions={legs} interactive={false} pathOptions={{ color: route === id ? 'var(--highlight)' : 'var(--muted-foreground)', weight: route === id ? 3 : 1.5, opacity: route === null || route === id ? 0.8 : 0.3 }} />)}
+                  {tracks.map(({ id, legs }) => <Polyline key={`${id}-${route}`} positions={legs} interactive={false} pathOptions={{ color: route === id ? 'var(--highlight)' : 'var(--muted-foreground)', weight: route === id ? 3 : 1.5, opacity: route === null || route === id ? 0.8 : 0.3 }} >{route === id && <Tooltip key={id} permanent direction="top" className="story-territory story-spoken">{routes.find((each) => each.id === id)?.name}</Tooltip>}</Polyline>)}
                   {gaps.map(({ id, center, uncertaintyRadiusKm, nearestKnownKm, basedOn }) => {
                     const dim = route !== null && route !== basedOn.corridorId;
                     const color = dim ? 'var(--muted-foreground)' : 'var(--highlight)';
@@ -88,13 +91,13 @@ export default function HypothesesPage() {
                   <li key={id} className="border-b">
                     <button type="button" aria-pressed={route === id} onClick={() => setRoute(route === id ? null : id)} className={`w-full px-2 py-3 text-left hover:bg-accent ${route === id ? 'bg-accent' : ''}`}>
                       <span className="block font-medium text-primary">{name}</span>
-                      <span className="block text-sm text-muted-foreground">{count === 1 ? `One gap, ${km(far)} from a site` : `${count} gaps, up to ${km(far)} from a site`}</span>
+                      <span className="block text-sm text-muted-foreground">{count === 1 ? `One gap, ${km(far)} from the nearest site in the atlas` : `${count} gaps, up to ${km(far)} from the nearest site`}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">Choose a route to pick out its gaps. A dashed ring then shows how loosely each place is known.</p>
+            <p className="mt-3 text-sm text-muted-foreground">Choose a route to pick out its gaps. The lines run straight between the few points on record, and are no track that anyone took. A dashed ring then shows how loosely each place is known.</p>
           </section>
 
           <section className="mt-14">

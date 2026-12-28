@@ -16,7 +16,7 @@ type Territories = GeoJSON.FeatureCollection<GeoJSON.Geometry | null, { civiliza
 const pin = (label: number, state: "" | " story-pin-current" | " story-pin-next") =>
   L.divIcon({ className: "", iconSize: [28, 28], html: `<span class="story-pin${state}">${label}</span>` });
 
-function Camera({ step, at, next }: { step: StoryStep; at?: Stop; /** Where it goes from here, when the story has only begun */ next?: Stop }) {
+function Camera({ step, at, whole }: { step: StoryStep; at?: Stop; /** All its stops, when the story has only begun */ whole?: Stop[] }) {
   const map = useMap();
   useEffect(() => {
     if (!at) return;
@@ -25,8 +25,8 @@ function Camera({ step, at, next }: { step: StoryStep; at?: Stop; /** Where it g
     const { x: width } = map.getSize();
     // Nor so far that the world no longer fills the window
     const fills = Math.ceil(Math.log2(width / 256));
-    if (next) {
-      map.flyToBounds(L.latLngBounds([at, next]), { padding: [70, 70], maxZoom: 5, animate: !still, duration: 1.6 });
+    if (whole) {
+      map.flyToBounds(L.latLngBounds(whole), { padding: width < 640 ? [30, 30] : [60, 60], maxZoom: 5, animate: !still, duration: 1.6 });
       return;
     }
     map.flyTo(at, Math.max(fills, step.mapZoom - (width < 640 ? 2 : 1)), { animate: !still, duration: 1.6 });
@@ -59,7 +59,8 @@ export default function StoryMap({ steps, current, onChoose }: { steps: StorySte
       <TileLayer url={plain.url} attribution={plain.attribution} minZoom={plain.minZoom} maxZoom={plain.maxZoom} className="map-tiles" />
       {around.filter(named).map((territory) => (
         <GeoJSON key={`${territory.properties.civilizationId} ${current}`} data={territory as GeoJSON.Feature} interactive={false} style={{ color: "var(--primary)", weight: 1, opacity: 0.7, dashArray: "5 5", fillColor: "var(--primary)", fillOpacity: 0.16 }}>
-          <Tooltip permanent direction="center" className="story-territory">{territory.properties.name}</Tooltip>
+          {/* Under the stop, whose language stands over it; a phone has no room for both */}
+          {window.innerWidth >= 640 && <Tooltip permanent direction="bottom" offset={[0, 18]} className="story-territory">{territory.properties.name}</Tooltip>}
         </GeoJSON>
       ))}
       <SeaOver />
@@ -69,11 +70,11 @@ export default function StoryMap({ steps, current, onChoose }: { steps: StorySte
       </Pane>
       {reached.map(({ i, at }) => (
         <Marker key={i} position={at} icon={pin(i + 1, i === current ? " story-pin-current" : i > current ? " story-pin-next" : "")} zIndexOffset={i === current ? 1000 : i} title={`Step ${i + 1}`} eventHandlers={{ click: () => onChoose(i) }}>
-          {/* What was spoken at a stop, once the story has come to it or is about to */}
-          {i <= current + 1 && steps[i].highlightedEntities.length > 0 && <Tooltip key={`${i} ${current}`} permanent direction={i === current ? "top" : !here || at[1] >= here[1] ? "right" : "left"} offset={i === current ? [0, -12] : !here || at[1] >= here[1] ? [14, 0] : [-14, 0]} className={i === current ? "story-territory story-spoken" : "story-territory"}>{steps[i].highlightedEntities.slice(0, i === current ? 2 : 1).map((code) => languageName(code)).join(", ")}</Tooltip>}
+          {/* What is spoken at the stop it has come to; where there is room, at those before it too */}
+          {(i === current || (i < current && window.innerWidth >= 1024)) && steps[i].highlightedEntities.length > 0 && <Tooltip key={`${i} ${current}`} permanent direction={i === current ? "top" : !here || at[1] >= here[1] ? "right" : "left"} offset={i === current ? [0, -12] : !here || at[1] >= here[1] ? [14, 0] : [-14, 0]} className={i === current ? "story-territory story-spoken" : "story-territory"}>{steps[i].highlightedEntities.slice(0, i === current ? 2 : 1).map((code) => languageName(code)).join(", ")}</Tooltip>}
         </Marker>
       ))}
-      <Camera step={step} at={reached.find(({ i }) => i === current)?.at} next={current === 0 ? reached.find(({ i }) => i > 0)?.at : undefined} />
+      <Camera step={step} at={reached.find(({ i }) => i === current)?.at} whole={current === 0 && at.length > 1 ? at : undefined} />
     </MapContainer>
   );
 }

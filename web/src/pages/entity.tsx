@@ -205,7 +205,7 @@ function Record({ record }: { record: CorpusRecord }) {
                 <ul className="mt-1 space-y-1">{parts.map((source) => <li key={source}>{source}</li>)}</ul>
               </div>
             )}
-            <SourcePanel provenance={provenance} />
+            <SourcePanel provenance={provenance} elsewhere={parts.length > 0} />
           </section>
           <Permalink stableId={record.stableId} />
           <p className="text-sm text-muted-foreground">Something wrong here? <Link href={`/contribute?record=${domain}:${encodeURIComponent(id)}`} className="text-primary underline underline-offset-2">Correct it</Link></p>

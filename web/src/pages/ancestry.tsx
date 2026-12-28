@@ -79,6 +79,8 @@ export default function AncestryPage() {
     const spoke = new Set(data?.spoke.map(({ familyName }) => familyName));
     const within = new Set<string>();
     const walk = (family: LanguageFamilyWithChildren, inside: boolean) => {
+      // Creoles grew far from the line, among people who mostly are not of it
+      if (/creole|pidgin/i.test(family.name)) return;
       const here = inside || spoke.has(family.name);
       if (here) within.add(family.id);
       for (const child of family.children ?? []) walk(child, here);
@@ -98,13 +100,13 @@ export default function AncestryPage() {
     <main className="page" data-testid="ancestry-page">
       <h1 className="text-3xl sm:text-4xl">One line of fathers</h1>
       <p className="mt-2 max-w-[65ch] text-muted-foreground">
-        The Y chromosome passes from father to son almost unchanged, so men who share a mark on it share an ancestor. Follow a line to the peoples it is found among.
+        The Y chromosome passes from father to son almost unchanged, so men who share a mark on it share an ancestor. Follow a line to the peoples and languages the atlas ties it to.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div>
           <p className="mb-1.5 text-sm font-medium">Choose a line</p>
-          <LanguagePicker label="Line" what="line" languages={lines?.haplogroups ?? []} fallback={line?.name ?? 'R1b'} value={chosen} onChange={setChosen} />
+          <LanguagePicker label="Line" what="line" languages={(lines?.haplogroups ?? []).map(({ id, name, geographicOrigin }) => ({ id, name: geographicOrigin ? `${name}, from ${geographicOrigin}` : name }))} fallback={line?.name ?? 'R1b'} value={chosen} onChange={setChosen} />
         </div>
         <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void take(e.dataTransfer.files[0]); }} data-testid="ancestry-dropzone">
           <p className="mb-1.5 text-sm font-medium">Or find your own</p>
@@ -141,8 +143,9 @@ export default function AncestryPage() {
           <p className="mt-3 max-w-[65ch] text-muted-foreground">It is one line of ancestors among thousands, so it says little about who a person is or what their family spoke.</p>
           {areas.length + dots.length > 0 && (
             <figure className="mt-6">
+              <h3 className="mb-2 text-xl">{dots.length > 0 ? 'Where its languages are spoken' : 'Its peoples and states'}</h3>
               <div className="h-80 overflow-hidden rounded-lg border sm:h-96"><Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><AreasMap areas={areas} dots={dots} /></Suspense></div>
-              <figcaption className="mt-2 text-sm text-muted-foreground">{[dots.length > 0 && 'Each dot is a language of a family it is found with.', areas.length > 0 && 'The areas are peoples and states it is found among, each at its own time, outlined roughly.'].filter(Boolean).join(' ')}</figcaption>
+              <figcaption className="mt-2 text-sm text-muted-foreground">{[dots.length > 0 && `Each dot is one of ${dots.length.toLocaleString('en')} languages of the families named below. It is not a count of the people who carry the line, and creoles are left out.`, areas.length > 0 && 'The areas are peoples and states it is found among, each at its own time, outlined roughly.'].filter(Boolean).join(' ')}</figcaption>
             </figure>
           )}
           <div className="mt-8 grid gap-8 sm:grid-cols-2">

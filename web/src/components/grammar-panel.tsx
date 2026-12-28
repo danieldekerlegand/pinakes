@@ -15,8 +15,8 @@ type Profile = { id: string; languageId: string } & Record<string, Value>;
 const FEATURES: Record<string, [string, string]> = {
   wordOrder: ['Word order', 'In what order do the subject (S), verb (V) and object (O) come?'],
   morphologicalType: ['How words are built', 'Do words take on many parts, or stay as they are?'],
-  caseSystem: ['Cases', 'Which jobs in a sentence are marked on the noun?'],
-  genderSystem: ['Genders', 'Into which genders do nouns fall?'],
+  caseSystem: ['Cases', 'Which jobs in a sentence are marked on nouns or pronouns, as in “she” and “her”?'],
+  genderSystem: ['Genders', 'Which genders do nouns or pronouns tell apart?'],
   nounClassCount: ['Noun classes', 'How many classes of noun are there?'],
   numberSystem: ['Number', 'Is one told from two, and two from many?'],
   tenseAspectMood: ['Tense, aspect and mood', 'What does a verb say of when and how?'],
@@ -93,6 +93,7 @@ export default function GrammarPanel() {
     return `${part < 0.01 ? 'Under 1%' : `${Math.round(part * 100)}%`}${of}`;
   };
   const alike = left && right ? Object.keys(FEATURES).filter((key) => { const [x, y] = [left, right].map((side) => valuesOf(side[key]).slice().sort().join()); return x !== '' && x === y; }).length : 0;
+  const partly = left && right ? Object.keys(FEATURES).filter((key) => { const [x, y] = [left, right].map((side) => valuesOf(side[key])); return x.some((value) => y.includes(value)); }).length - alike : 0;
   const cell = (key: string, value: Value, other: Value) => {
     const [mine, theirs] = [valuesOf(value), new Set(valuesOf(other))];
     if (mine.length === 0) return <span className="text-muted-foreground">Not recorded</span>;
@@ -123,7 +124,7 @@ export default function GrammarPanel() {
           <div className="h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the grammars" />
         ) : (
           <>
-          <p className="pb-4 text-lg">{alike === 0 ? `${name(a)} and ${name(b)} do none of these things in quite the same way.` : `${name(a)} and ${name(b)} do ${alike} of these ${Object.keys(FEATURES).length} things the same way.`}</p>
+          <p className="pb-4 text-lg">{alike === 0 ? `${name(a)} and ${name(b)} do none of these things in quite the same way.` : `${name(a)} and ${name(b)} do ${alike} of these ${Object.keys(FEATURES).length} things the same way${partly > 0 ? `, and ${partly} more in part` : ''}.`}</p>
           <dl className="border-t" data-testid="grammar-pair">
             {Object.entries(FEATURES).map(([key, [title, question]]) => (
               <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-1 border-b py-3 text-sm md:grid-cols-[11rem_1fr_1fr]">

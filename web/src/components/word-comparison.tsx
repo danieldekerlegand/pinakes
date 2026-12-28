@@ -101,7 +101,7 @@ export default function WordComparisonPanel() {
                 <tr key={word.conceptId ?? word.baseWord} className="border-b align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:py-3">
                   <th scope="row" className="py-3 pr-3 text-sm font-normal text-muted-foreground max-sm:col-span-2 max-sm:pb-1 max-sm:pt-0">
                     {word.baseWord}
-                    {score >= 0 && <span className="mt-1.5 block h-1 max-w-20 rounded-full bg-muted" title={`${Math.round(score * 100)}% alike`}><span className="block h-full rounded-full bg-primary" style={{ width: `${score * 100}%` }} /><span className="sr-only">{Math.round(score * 100)}% alike</span></span>}
+                    {score >= 0 && <span className="mt-1 flex items-center gap-2 whitespace-nowrap text-xs"><span className="h-1 w-12 shrink-0 rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${score * 100}%` }} /></span>{Math.round(score * 100)}% alike</span>}
                   </th>
                   {columns.map(({ id, name, record }) => {
                     const form = formOf(word, id);

@@ -5,7 +5,7 @@ import type { Language } from '@contracts/types';
 import { Button } from '@/components/ui/button';
 import { LanguagePicker } from '@/components/shared/LanguagePicker';
 import { useSpeechController } from '@/lib/audio/use-speech-controller';
-import { MANNERS, PLACES, placeOf, sameSound, shareSounds, vowelAt } from '@/lib/ipa';
+import { heardIn, MANNERS, PLACES, placeOf, sameSound, shareSounds, vowelAt } from '@/lib/ipa';
 import { languageName } from '@/lib/language-name';
 import { recordPath } from '@/lib/record';
 
@@ -45,6 +45,7 @@ export default function PhonologyPanel() {
     return { consonants, vowels, places, rows, groups, unplaced: [...consonants.filter(({ text }) => !placeOf(text)), ...vowels.filter(({ text }) => !vowelAt(text))] };
   }, [left, right]);
 
+  const [picked, setPicked] = useState<string | null>(null);
   const play = ({ text, owner }: Sound) => speech.play({ ipa: text, lang: known.get(owner === 'b' ? b : a)?.iso639_1 ?? undefined });
   const whose = { both: 'both', a: `only ${name(a)}`, b: `only ${name(b)}` };
   const chip = (sound: Sound) => (
@@ -52,11 +53,11 @@ export default function PhonologyPanel() {
       key={sameSound(sound.text)}
       type="button"
       disabled={!speech.supported}
-      onClick={() => play(sound)}
+      onClick={() => { setPicked(sound.text); play(sound); }}
       aria-label={`${sound.text}, ${whose[sound.owner]}`}
-      title={`${sound.text}, ${whose[sound.owner]}`}
+      title={[`${sound.text}, ${whose[sound.owner]}`, heardIn(sound.text)].filter(Boolean).join(': ')}
       data-owner={sound.owner}
-      className={`min-w-8 rounded border-b-[3px] px-1.5 py-0.5 text-center text-lg leading-snug enabled:hover:bg-accent ${sound.owner === 'both' ? 'bg-muted text-foreground' : 'bg-card'}`}
+      className={`min-h-11 min-w-11 rounded border-b-[3px] px-1.5 py-0.5 text-center text-lg leading-snug enabled:hover:bg-accent ${sound.owner === 'both' ? 'bg-muted text-foreground' : 'bg-card'}`}
       style={{ borderColor: sound.owner === 'both' ? 'transparent' : COLOR[sound.owner] }}
     >
       {sound.text}
@@ -104,8 +105,9 @@ export default function PhonologyPanel() {
             {(['a', 'b'] as const).map((owner) => (
               <li key={owner} className="flex items-center gap-2"><span className="h-4 w-6 rounded border-b-[3px] bg-card" style={{ borderColor: COLOR[owner] }} aria-hidden="true" />Only {name(owner === 'a' ? a : b)}</li>
             ))}
-            {speech.supported && <li className="text-muted-foreground">Choose a sound to hear your browser try it</li>}
+            {speech.supported && <li className="text-muted-foreground">Choose a sound to hear it said and see a word with it</li>}
           </ul>
+          {picked && <p className="sticky bottom-3 z-10 mt-3 w-fit rounded-lg border bg-card px-4 py-2 shadow-md" aria-live="polite"><strong className="text-xl">{picked}</strong><span className="ml-3">{heardIn(picked) ?? 'No everyday English word has it.'}</span></p>}
 
           <section className="mt-8">
             <h2 className="text-xl">Consonants</h2>

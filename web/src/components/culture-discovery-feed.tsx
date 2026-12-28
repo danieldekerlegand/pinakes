@@ -104,7 +104,7 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
           <div className="mt-5 flex max-w-xl gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input type="search" aria-label="Find a culture" placeholder="Find a culture or a region" value={sought} onChange={(event) => setSought(event.target.value)} className="bg-card pl-9" data-testid="input-culture-search" />
+              <Input type="search" aria-label="Find a culture" placeholder="Culture or region" value={sought} onChange={(event) => setSought(event.target.value)} className="bg-card pl-9" data-testid="input-culture-search" />
             </div>
             <Button variant="outline" onClick={surprise} disabled={profiles.length === 0} data-testid="button-random-culture"><Shuffle className="mr-2 h-4 w-4" aria-hidden="true" />Surprise me</Button>
           </div>

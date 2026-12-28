@@ -13,7 +13,7 @@ export type Area = { id: string; name: string; geometry: GeoJSON.Geometry };
 function middle(at: [number, number][]): [number, number][] {
   if (at.length < 10) return at;
   const [lats, lngs] = [0, 1].map((i) => at.map((point) => point[i]).sort((a, b) => a - b));
-  const [low, high] = [Math.floor(at.length * 0.1), Math.ceil(at.length * 0.9) - 1];
+  const [low, high] = [Math.floor(at.length * 0.15), Math.ceil(at.length * 0.85) - 1];
   return [[lats[low], lngs[low]], [lats[high], lngs[high]]];
 }
 

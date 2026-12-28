@@ -75,6 +75,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
     const points = tree.descendants();
     const branches = points.filter(({ data, parent }) => data.branch && parent).sort((a, b) => b.data.branch!.languages - a.data.branch!.languages);
     return { radius, points, color, links: tree.links(), names: [
+      points[0],
       ...branches.filter(({ data }) => colors.has(data.id)), ...points.filter(({ data }) => !data.branch && KNOWN.has(data.id)), ...branches.filter(({ data }) => !colors.has(data.id)),
     ] };
   }, [root, main, room]);
@@ -95,7 +96,11 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
       group.style.setProperty('--dot', String(Math.min(4, 2.5 / k)));
       group.toggleAttribute('data-named', languagesNamed);
       const kept: { x: number; y: number; half: number }[] = [];
-      for (const { el, at, half } of labels) {
+      for (const { el, at: own, half } of labels) {
+        // Where its own place is taken, a name moves out along its branch
+        const from = Math.hypot(own[0], own[1]);
+        for (const out of Number(el.getAttribute('font-size')) > 12 && from > 0 ? [from, 0.2, 0.3, 0.4, 0.5, 0.6].map((share, i) => (i ? share * drawn.radius : share)) : [from]) {
+        const at = from > 0 ? [(own[0] / from) * out, (own[1] / from) * out] : own;
         const [sx, sy] = [at[0] * k + x, at[1] * k + y];
         const inside = sx > half && sx < width - half && sy > 14 && sy < height - 6;
         const reach = Math.hypot(Math.abs(at[0]) * k + half, Math.max(Math.abs(at[1] * k - 21), Math.abs(at[1] * k)));
@@ -104,6 +109,8 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
         if (!free) continue;
         el.setAttribute('transform', `translate(${at[0]},${at[1]}) scale(${1 / k})`);
         kept.push({ x: sx, y: sy, half });
+        break;
+        }
       }
     };
     const home = zoomIdentity.translate(width / 2, height / 2).scale(start);
@@ -188,7 +195,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
                 return <text key={point.data.id} dy="0.32em" textAnchor={left ? 'end' : 'start'} transform={`rotate(${(point.x * 180) / Math.PI - 90}) translate(${point.y + 8},0)${left ? ' rotate(180)' : ''}`}>{point.data.name.length > 22 ? `${point.data.name.slice(0, 21)}…` : point.data.name}</text>;
               })}
             </g>
-            {drawn.names.map(({ data }, i) => <text key={data.id} data-branch={i} textAnchor="middle" dy="-0.5em" fontSize={main.some(({ node }) => node.id === data.id) ? 15 : 12} fontWeight={main.some(({ node }) => node.id === data.id) ? 700 : 400} fill={data.branch ? 'var(--muted-foreground)' : 'var(--foreground)'} className={main.some(({ node }) => node.id === data.id) ? '[fill:var(--foreground)]' : undefined} stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{data.name}</text>)}
+            {drawn.names.map(({ data }, i) => <text key={data.id} data-branch={i} textAnchor="middle" dy="-0.5em" fontSize={i === 0 ? 17 : main.some(({ node }) => node.id === data.id) ? 15 : 12} fontWeight={i === 0 || main.some(({ node }) => node.id === data.id) ? 700 : 400} fill={data.branch ? 'var(--muted-foreground)' : 'var(--foreground)'} className={main.some(({ node }) => node.id === data.id) ? '[fill:var(--foreground)]' : undefined} stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{data.name}</text>)}
           </g>
         </svg>
         {near && (

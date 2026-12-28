@@ -75,7 +75,7 @@ function pct(v: number): string {
 const STATES = ["living", "endangered", "extinct"] as const;
 /** What the share of endangered languages is a share of */
 const SPOKEN = ["living", "endangered"] as const;
-/** The nearer a language is to being lost, the darker its bar. */
+/** The nearer a language is to being lost, the stronger the color of its bar, on paper and on the dark page. */
 const DEGREES = ["vulnerable", "endangered", "definitely endangered", "severely endangered", "critically endangered", "moribund"];
 const shade = ({ label, category }: VitalityBucket) => {
   const degree = DEGREES.indexOf(label.toLowerCase());
@@ -84,7 +84,7 @@ const shade = ({ label, category }: VitalityBucket) => {
 const SAID: Record<string, string> = { living: "Living, no risk recorded", endangered: "Endangered, degree not given" };
 const STATE_NAME: Record<string, string> = { living: "with no risk recorded", endangered: "endangered", extinct: "extinct", unknown: "with no status recorded" };
 const STATE_COLOR: Record<string, string> = {
-  living: "var(--viz-3)",
+  living: "color-mix(in oklab, var(--primary) 60%, var(--card))",
   endangered: "color-mix(in oklab, var(--highlight) 75%, var(--card))",
   extinct: "var(--viz-neutral)",
   unknown: "var(--muted)",
@@ -200,7 +200,7 @@ export default function EndangeredLanguagesPage() {
             <strong className="font-semibold text-foreground">{pct(data.endangermentRate)}</strong>{" "}
             <span>
               of the {(data.byCategory.living + data.byCategory.endangered).toLocaleString("en-US")} spoken languages with a
-              recorded status are endangered. For most of the {data.total.toLocaleString("en-US")} languages here, nobody has recorded one yet.
+              recorded status are endangered. For most of the {data.total.toLocaleString("en-US")} languages here, the atlas has no status yet, so the share of all may well be another.
             </span>
           </p>
         )}
@@ -239,7 +239,7 @@ export default function EndangeredLanguagesPage() {
           <section data-testid="preservation-summary">
             <h2 className="text-xl font-semibold">How close they are to being lost</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Languages by recorded status. The darker the bar, the nearer to being lost. About {approx(data.speakersAtRisk)} people speak an endangered one.
+              Languages by recorded status. The stronger the color, the nearer to being lost. About {approx(data.speakersAtRisk)} people speak an endangered one.
             </p>
             <dl className="mt-4 space-y-2">
               {recorded.map((v) => (

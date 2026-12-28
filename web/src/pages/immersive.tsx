@@ -304,7 +304,7 @@ export default function ImmersivePage() {
         widthUnits: "pixels",
         getWidth: (d) => (d.name === followed ? 5 : d.id in TOLD ? 3 : 1),
         getPath: (d) => d.path,
-        getColor: (d) => (d.name === followed ? rgb("var(--highlight)", 255) : d.id in TOLD ? rgb(TOLD[d.id], followed ? 90 : 255) : rgb("var(--muted-foreground)", 45)),
+        getColor: (d) => (d.name === followed ? rgb("var(--highlight)", 255) : d.id in TOLD ? rgb(TOLD[d.id], followed ? 90 : 255) : rgb("var(--muted-foreground)", d.name === followed ? 255 : 18)),
         updateTriggers: { getWidth: followed, getColor: followed },
         pickable: true,
         capRounded: true,
@@ -378,7 +378,7 @@ export default function ImmersivePage() {
         </p>
       )}
 
-      <div className="relative mt-4 h-[min(620px,70vh)] max-sm:h-[min(90vw,60vh)] w-full overflow-hidden rounded-lg border bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
+      <div className="relative mt-4 h-[max(20rem,calc(100dvh-24rem))] max-sm:h-[min(90vw,60vh)] w-full overflow-hidden rounded-lg border bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
         <DeckGL
           key={mode === "flat" ? "flat" : "round"}
           views={deckView}

@@ -130,6 +130,7 @@ function Owned({ collection }: { collection: Collection }) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(items.length === 0);
   const open = visibility === "public";
   const onError = () => toast({ title: "That could not be saved. Try again.", variant: "destructive" });
   const copy = async () => {
@@ -146,6 +147,17 @@ function Owned({ collection }: { collection: Collection }) {
   return (
     <div className={PAGE}>
       <Link href="/collections" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Collections</Link>
+      {!editing && (
+        <>
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+            <h1 className="text-4xl">{title}</h1>
+            <Button variant="outline" onClick={() => setEditing(true)}><Pencil />Change it</Button>
+          </div>
+          {description && <p className="mt-2 max-w-[65ch] text-lg">{description}</p>}
+          <p className="mt-1 text-muted-foreground">{held(items.length)}{open && ", shared by link"}</p>
+        </>
+      )}
+      {editing && <>
       <h1 className="sr-only">{title}</h1>
       <Editable value={title} label="Name of the collection" onSave={(title) => update.mutate({ id, title }, { onError })} className="mt-3 font-serif text-4xl" />
       <Editable value={description} label="What it is about" placeholder="Say what it is about" onSave={(description) => update.mutate({ id, description }, { onError })} className="mt-1 text-lg" />
@@ -172,9 +184,11 @@ function Owned({ collection }: { collection: Collection }) {
       </div>
 
       <div className="mt-6"><AddRecords collection={collection} onAdd={(ref) => add.mutate({ id, ref }, { onError })} /></div>
+      {items.length > 0 && <Button className="mt-4" onClick={() => setEditing(false)}><Check />Done</Button>}
+      </>}
       <div className="mt-8">
         {items.length > 0 ? (
-          <CollectionItems items={items} onRemove={({ stableId }) => takeOut.mutate({ id, stableId }, { onError })} onNote={({ ref }, note) => add.mutate({ id, ref, note }, { onError })} />
+          <CollectionItems items={items} onRemove={editing ? ({ stableId }) => takeOut.mutate({ id, stableId }, { onError }) : undefined} onNote={editing ? ({ ref }, note) => add.mutate({ id, ref, note }, { onError }) : undefined} />
         ) : (
           <p className="text-muted-foreground">Nothing in it yet. Search above, or press Collect on the page of any record.</p>
         )}

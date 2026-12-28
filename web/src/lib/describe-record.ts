@@ -40,7 +40,8 @@ export function describeRecord({ domain, facts, links, lineage = [] }: Pick<Corp
       if (!type) return null;
       const from = first("Derived from");
       const languages = linked("Languages", "Language")?.total;
-      return `${a(type.replace(/[_-]/g, " "))}${from ? ` that grew out of ${from}` : ""}${languages ? `, used to write ${n(languages, "language", "languages")}` : ""}.`;
+      const kind = { alphabet: "An alphabet", abjad: "A script that writes the consonants", abugida: "A script of consonants that carry a vowel", syllabary: "A script with a sign for each syllable", logographic: "A script whose signs stand for words", featural: "A script whose shapes show how sounds are made" }[type.toLowerCase()] ?? a(type.replace(/[_-]/g, " "));
+      return `${kind}${from ? ` that grew out of ${from}` : ""}${languages ? `, used to write ${n(languages, "language", "languages")}` : ""}.`;
     }
     case "settlement": {
       const type = fact("Type")[0];

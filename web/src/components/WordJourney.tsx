@@ -55,13 +55,21 @@ function JourneyMap({ stops, legs, nameOf }: { stops: Map<string, Stop>; legs: L
   const corner = [(left + right - across) / 2, (top + bottom - height / scale) / 2];
   const put = ([x, y]: readonly [number, number]) => ({ x: (x - corner[0]) * scale, y: (y - corner[1]) * scale });
   const drawn = Array.from(stops, ([id, { word, at, main, order }]) => ({ id, word, main, order, ...put(at) })).sort((a, b) => Number(b.main) - Number(a.main));
-  const labels = placeLabels(drawn.map(({ word, main, x, y }) => ({ x, y, width: Math.max(word.word.length * (main ? 10 : 8), nameOf(word.language).length * 6.2) + 8, height: main ? 40 : 34 })), width, height);
-  const curve = (from: string, to: string) => {
+  const bend = (from: string, to: string) => {
     const [a, b] = [put(stops.get(from)!.at), put(stops.get(to)!.at)];
     const [dx, dy] = [b.x - a.x, b.y - a.y];
     // Bent to the north, as a way over the globe is
     const side = dx >= 0 ? 1 : -1;
-    return `M${a.x},${a.y}Q${(a.x + b.x) / 2 + dy * 0.18 * side},${(a.y + b.y) / 2 - dx * 0.18 * side} ${b.x},${b.y}`;
+    return { a, b, by: { x: (a.x + b.x) / 2 + dy * 0.18 * side, y: (a.y + b.y) / 2 - dx * 0.18 * side } };
+  };
+  const along = legs.filter(({ main }) => main).flatMap(({ from, to }) => {
+    const { a, b, by } = bend(from, to);
+    return Array.from({ length: 41 }, (_, i) => i / 40).map((t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * by.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * by.y + t * t * b.y }));
+  });
+  const labels = placeLabels(drawn.map(({ word, main, x, y }) => ({ x, y, width: Math.max(word.word.length * (main ? 10 : 8), nameOf(word.language).length * 6.2) + 8, height: main ? 40 : 34 })), width, height, 8, along);
+  const curve = (from: string, to: string) => {
+    const { a, b, by } = bend(from, to);
+    return `M${a.x},${a.y}Q${by.x},${by.y} ${b.x},${b.y}`;
   };
 
   return (

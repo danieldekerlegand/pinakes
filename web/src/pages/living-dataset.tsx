@@ -21,7 +21,7 @@ type Status = {
   ingestion: { intervalDays: number; entries: { domain: string; label: string; lastIngested: string | null }[]; dueCount: number };
 };
 
-const LICENCES: Record<string, string> = { unknown: "Not recorded", "CC0-1.0": "CC0: free for any use" };
+const LICENCES: Record<string, string> = { few: "Other licences", unknown: "Not recorded", "CC0-1.0": "CC0: free for any use" };
 const day = (date: string) => new Date(date).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
 export default function LivingDatasetPage() {
@@ -114,13 +114,15 @@ export default function LivingDatasetPage() {
 
 /** What share of the records may be used how: unrecorded licences are the finding, so they come first and in the plain colour of a gap. */
 function Licences({ rows, total, sets }: { rows: Record<string, number>; total: number; sets: number }) {
+  const few = Object.entries(rows).filter(([, count]) => count < total * 0.001);
+  const shown: [string, number][] = few.length > 1 ? [...Object.entries(rows).filter(([licence]) => !few.some(([other]) => other === licence)), ["few", few.reduce((sum, [, count]) => sum + count, 0)]] : Object.entries(rows);
   return (
     <section className="mt-10" data-testid="licences">
       <p className="font-serif text-3xl font-semibold">{total.toLocaleString()} records</p>
-      <p className="mt-1 max-w-[65ch] text-muted-foreground">in {sets} sets, by licence. “Not recorded” means that nobody has written down what the source allows: check with the source before you reuse those.</p>
+      <p className="mt-1 max-w-[65ch] text-muted-foreground">in {sets} sets. For {Math.round(((rows.unknown ?? 0) / total) * 100)}% of them nobody has written down yet what the source allows: check with the source before you reuse those. The rest are free to use, most with credit.</p>
       <Button asChild className="mt-4"><Link href="/?panel=data-overview">See and download the sets</Link></Button>
       <ul className="mt-5 space-y-3">
-        {Object.entries(rows).map(([licence, count]) => (
+        {shown.map(([licence, count]) => (
           <li key={licence} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 sm:grid-cols-[14rem_minmax(0,1fr)_9rem] sm:items-center">
             <span>{LICENCES[licence] ?? licence.replace(/-(?=\d)/, " ")}{licence.startsWith("CC-BY") && <span className="block text-sm text-muted-foreground">{licence.startsWith("CC-BY-SA") ? "Free with credit, shared alike" : "Free with credit"}</span>}</span>
             <span className="order-last col-span-2 h-2 rounded-full bg-muted sm:order-none sm:col-span-1" aria-hidden="true"><span className={`block h-full min-w-1 rounded-full ${licence === "unknown" ? "bg-muted-foreground" : "bg-primary"}`} style={{ width: `${(count / total) * 100}%` }} /></span>

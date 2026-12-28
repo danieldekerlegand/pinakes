@@ -84,6 +84,7 @@ export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }:
         {layers.some(({ type }) => LANGUAGES.includes(type)) && key.length > 0 && (
           <Group title="All languages on record, by family">
             <Rows rows={[...key.map(({ name, color, languages }) => ({ label: name, color, count: languages })), { label: 'Smaller families, each in a quiet color', color: QUIET }]} />
+            <p className="mt-1.5 text-muted-foreground">Living and extinct. One with no date on record shows in every year. {layers.some(({ type }) => type !== 'language-points' && LANGUAGES.includes(type)) && 'Shaded areas are published outlines, and only some languages have one.'}</p>
           </Group>
         )}
         {layers.filter(({ type }) => TABLES[type] || EACH[type]).map(({ id, type, name }) => (
