@@ -140,6 +140,10 @@ export const REPORT_CSS = `
   .report .timeline-axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-top: 4px; }
   .report .timeline-axis { position: relative; }
   .report .timeline-axis span:nth-child(2) { position: absolute; transform: translateX(-50%); }
+  .report .columns { columns: 3 220px; column-gap: 32px; }
+  .report .columns h3 { break-after: avoid; }
+  .report .columns h3:first-child { margin-top: 0; }
+  .report .columns ul, .report .columns p { break-inside: avoid; }
   .report .places { display: block; width: 100%; max-width: 720px; border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; font-size: 14px; }
   .report .places rect { fill: var(--map-water, #dfe8ea); }
   .report .places path { fill: var(--map-land, #f7f5ef); stroke: var(--map-coast, #b5c4c8); }
@@ -280,6 +284,7 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
 
     <section>
       <h2>Culture</h2>
+      <div class="columns">
       ${renderNamedPillList("Languages", socioCultural?.languages) || renderPillList("Languages", profile.associatedLanguageIds)}
       ${renderNamedPillList("Writing Systems", socioCultural?.writingSystems) || renderPillList("Writing Systems", profile.associatedWritingSystemIds)}
       ${renderNamedPillList("Religions", socioCultural?.religions) || renderPillList("Religions", profile.associatedReligionIds)}
@@ -294,6 +299,7 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
             ? `<h3>Cuisine</h3><p>${escapeHtml(nameFromId(profile.associatedCuisineId) || "Not recorded")}</p>`
             : ""
       }
+      </div>
     </section>
 
     <section>

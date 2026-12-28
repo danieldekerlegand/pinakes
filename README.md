@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**61 of 100 items done** — 8 todo · 8 in-progress · 6 decision owed · 15 blocked · 2 parked · 61 done. *Updated 2026-12-28 05:33.*
+**61 of 100 items done** — 8 todo · 8 in-progress · 6 decision owed · 15 blocked · 2 parked · 61 done. *Updated 2026-12-28 05:52.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="61 of 100 items done">
 
@@ -26,7 +26,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ▶ active | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-25 01:43 | CI is accepted and the UI track is open. 264 baseline pictures taken of 44 screens. Critics' findings on search, distance and maps are fixed and await a fresh round; the design system is being built. |
+| pinakes backlog and UI gauntlet | ▶ active | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-28 05:52 | Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges. |
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules · `op-draft-review-key` Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?
 

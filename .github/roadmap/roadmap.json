@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T05:33:19+00:00",
+  "updated": "2026-12-28T05:52:31+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2773,8 +2773,8 @@
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-25T01:43:41+00:00",
-      "summary": "CI is accepted and the UI track is open. 264 baseline pictures taken of 44 screens. Critics' findings on search, distance and maps are fixed and await a fresh round; the design system is being built.",
+      "updatedAt": "2026-12-28T05:52:31+00:00",
+      "summary": "Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges.",
       "stage": "critic round"
     }
   ]
