@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T15:48:00+00:00",
+  "updated": "2026-12-28T16:53:31+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -98,34 +98,38 @@
       "wave": 1,
       "id": "op-ui-scope",
       "title": "Which experimental screens stay primary and which move to a lab area",
-      "status": "decision",
+      "status": "in-progress",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
-      "note": "AR, ancestry/DNA, immersive, hypotheses, quiz, scraper, AI review"
+      "note": "Decided 2026-12-28. Quiz, Around you and Open questions stay. Ancestry, the immersive view, word lists and AI review move to a Lab section of the menu. Done when: the menu has a Lab section with those four, every one still opens at its own address, and tests hold it."
     },
     {
       "wave": 1,
       "id": "op-public-hosting",
       "title": "Host a public instance? (gates launch, SEO, community)",
-      "status": "decision",
+      "status": "done",
       "category": "feature",
-      "source": "PRD §17"
+      "source": "PRD §17",
+      "doneAt": "2026-12-28T16:53:31+00:00",
+      "note": "Decided 2026-12-28: host a public site, once the first corrections are in Wikibase."
     },
     {
       "wave": 1,
       "id": "op-wikibase-ops",
       "title": "Where Wikibase runs and the MariaDB backup schedule",
-      "status": "decision",
+      "status": "blocked",
       "category": "unblock",
-      "source": "D4B §6"
+      "source": "D4B §6",
+      "note": "Decided 2026-12-28: one small always-on server, a nightly database backup kept elsewhere, and corrections written in batches with sources, each approved by the operator first. Waits on the operator for the server and a bot login. Meanwhile the batches can be prepared."
     },
     {
       "wave": 1,
       "id": "op-translate-proxy",
       "title": "Keep the Google Translate proxy or route text translation through agora",
-      "status": "decision",
+      "status": "in-progress",
       "category": "replace",
-      "source": "routers/translate.py"
+      "source": "routers/translate.py",
+      "note": "Decided 2026-12-28: remove the route."
     },
     {
       "wave": 1,
@@ -619,10 +623,10 @@
       "wave": 3,
       "id": "dead-routes",
       "title": "Decide on 98 uncalled API routes and 37 test-only modules",
-      "status": "decision",
+      "status": "in-progress",
       "category": "unblock",
       "source": "dead-code-undecidable-us3.md",
-      "note": "Which of the 98 routes with no caller here are used from outside? Recommended: keep the routes, since the frozen API lists them, and delete the modules only tests import."
+      "note": "Decided 2026-12-28: keep the routes, delete the modules only tests import."
     },
     {
       "wave": 4,
@@ -814,10 +818,10 @@
     {
       "id": "ui-design-system",
       "title": "One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
-      "note": "Five rounds without a pass (6, 7, 7, 7, 7), always preferred to the old. What is left: one frame for navigation (op-ui-scope), photographs and objects, facts that need Wikibase, one map standard. The operator decides.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "target": 9,
       "wave": 5,
       "shots": [
@@ -864,17 +868,18 @@
           "majors": 76,
           "note": "Fifth blind round, three fresh judges, 38 screens: the new version preferred on every one with an old version. Scores 6 to 8.5; eight screens at 8 or more (story 8.5; discover, network, stories, sounds, word origins, writing, text analyzer, languages at risk, Mesopotamia, not-found at 8). Both blockers are facts that need Wikibase: where R1b arose, and Rome's religion."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "id": "ui-atlas-home",
       "title": "Atlas-first home: map plus time slider; consolidated navigation; lab screens separated",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "PRD (time slider is the most-used control)",
       "target": 9,
       "wave": 5,
-      "note": "Five rounds at 7 to 7.5 without passing, so by LOOP.md it is the operator's to judge. The new home was preferred to the old in every blind round. Gaps: areas with straight edges (data), living and extinct languages not told apart, many controls on a phone. Work on these goes on under ui-design-system.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "shots": [
         {
           "before": ".github/roadmap/shots/ui-atlas-home/map-before.jpg",
@@ -919,17 +924,18 @@
           "majors": 3,
           "note": "Fourth blind round: 7.5. 2026 beside 'all languages on record', unexplained areas, seven floating controls on a phone."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "id": "ui-entity-pages",
       "title": "Entity and culture profiles as the centrepiece: sources, confidence, licence tier on every claim",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Five rounds without a pass (6, 7, 7, 7, 7.5), always preferred to the old. What is left: Latin's area, which needs Wikibase, and what fills the side column. The operator decides.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-25T10:37:46+00:00",
@@ -966,17 +972,18 @@
           "majors": 2,
           "note": "Fifth blind round: 7.5. Latin's area is a clipped rectangle (needs Wikibase); the side column gives prime space to addresses and ids."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "id": "ui-viz-states",
       "title": "Working visualisations, temporal animation, real loading/empty/error states",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Five rounds: 5, 5, 4, 8, 9. The last found nothing serious, but two such rounds in a row are asked for. Your decision: accept, or another round.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-28T08:01:13+00:00",
@@ -1013,17 +1020,18 @@
           "majors": 0,
           "note": "Every screen names what failed, loads or is empty, and Try again brings it back. First passing round."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "id": "ui-responsive-a11y",
       "title": "Responsive and mobile layout, WCAG pass, performance budget (2.7 MB bundle)",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "rosetta gauntlet-loops/pinakes.md",
       "target": 9,
       "wave": 5,
-      "note": "Five rounds: 5, 7, 5, 5, 9. The last found nothing serious, but two such rounds in a row are asked for. Left: the 3D map cannot be worked by keyboard. Your decision: accept, or another round.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-28T08:01:13+00:00",
@@ -1060,17 +1068,18 @@
           "majors": 0,
           "note": "49 routes clean at three sizes, weights inside their limits, map worked by keyboard. First passing round."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "id": "ui-screenshot-baselines",
       "title": "Playwright screenshot baselines for every route and view, for blind A/B judging",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Five rounds: 5, 7, 9, 5, 7. The last major is fixed since and not judged again: pictures wait until nothing is loading. The baselines are taken and in use. The operator decides whether that will do.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-25T02:01:13+00:00",
@@ -1107,7 +1116,8 @@
           "majors": 1,
           "note": "Two of 282 pictures were taken while the land was still loading"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "id": "ui-atlas-wow",
@@ -1189,10 +1199,10 @@
       "wave": 6,
       "id": "public-launch",
       "title": "Performance and SEO, onboarding, a full WCAG audit",
-      "status": "todo",
+      "status": "blocked",
       "category": "feature",
       "source": "PRD §17",
-      "note": "Waits on op-public-hosting"
+      "note": "Waits on the first Wikibase corrections (op-wikibase-ops), as decided 2026-12-28."
     },
     {
       "wave": 6,
@@ -2595,10 +2605,10 @@
       "wave": 5,
       "id": "ui-one-shell",
       "title": "One header and way home on every page; three pages called Explore get names that differ",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Five rounds: 6, 8, 7, 5, 8. The last major (Suggest a link by keyboard) is fixed since and has a test. Left: some pages have no heading while they load; the header moves by a scrollbar's width between pages where scrollbars take room. Your decision: accept, or more rounds.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-28T08:01:13+00:00",
@@ -2635,16 +2645,17 @@
           "majors": 1,
           "note": "300 page loads consistent, all 31 menu links right. Suggest a link cannot be used by keyboard."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "wave": 5,
       "id": "ui-story-maps",
       "title": "Stories: each step beside its map, places and languages by name",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Five rounds without a pass (6, 7, 7, 7, 8), always preferred to the old. What is left: pictures on the covers, and more room for the text on phones. The operator decides.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-25T10:37:46+00:00",
@@ -2681,16 +2692,17 @@
           "majors": 2,
           "note": "Fifth blind round: story 8.5, the best screen of all, and stories 8. Wanted: pictures on the covers, and a shorter map and footer on phones."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "wave": 5,
       "id": "ui-plain-copy",
       "title": "No file names, codes, field names or programmer's text on public pages",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Five rounds, best 7. The last critic's three majors are fixed since and not judged again: old words in the map's popups, the contacts key and the what-if tools, and the raw kinds on /advanced-tools. Open: names that come from the data itself, such as 'Eskimo' for three systems. The operator decides whether that will do.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-28T07:58:15+00:00",
@@ -2727,16 +2739,17 @@
           "majors": 3,
           "note": "Older words in the map's popups, the contacts key, the what-if tools and the kinds of /advanced-tools"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "wave": 5,
       "id": "ui-first-look",
       "title": "Every tool opens with a result to look at: samples, readable defaults, results before settings",
-      "status": "review",
+      "status": "done",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Five rounds: 6, 7, 7, 9, 8. The last major is fixed since and not judged again: the scraper page now opens on the languages with words. Open: Connections at 390 shows only its list. The operator decides whether that will do.",
+      "note": "Accepted by the operator, 2026-12-28. What is left has items of its own.",
       "rounds": [
         {
           "at": "2026-12-28T07:58:15+00:00",
@@ -2773,15 +2786,17 @@
           "majors": 1,
           "note": "The scraper opens on two empty forms"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T16:53:15+00:00"
     },
     {
       "wave": 1,
       "id": "op-draft-review-key",
       "title": "Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?",
-      "status": "decision",
+      "status": "in-progress",
       "category": "operator",
-      "source": "code critic, 2026-12-25"
+      "source": "code critic, 2026-12-25",
+      "note": "Decided 2026-12-28: ask for the key. Done when: approving or rejecting an AI draft without the key is refused as for any other contribution, and the review screen says so and takes the key."
     },
     {
       "wave": 1,
