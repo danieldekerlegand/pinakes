@@ -52,23 +52,31 @@ word-etymology, around, not-found; 7.5 discover, explorer, network, story, dista
 6.5 timeline, ancestry, collections, immersive; 6 map-3d, map-civilizations, culture-report.
 
 ## Blockers
-- [ ] lineage, timeline, entity: three dates for Latin, Proto-Germanic and Proto-Slavic
-- [ ] tree, embed: branch bars start further right than their parent's
-- [ ] grammar: shares counted over languages with nothing recorded
-- [ ] map-civilizations: no key to the routes at 1100 and 390
-- [ ] ancestry: "your raw genetic data was processed" before any file is given
-- [ ] hypotheses: "nobody has dug there"
+- [x] lineage, timeline, entity: three dates for Latin, Proto-Germanic and Proto-Slavic
+- [x] tree, embed: branch bars start further right than their parent's
+- [x] grammar: shares counted over languages with nothing recorded
+- [x] map-civilizations: no key to the routes at 1100 and 390
+- [x] ancestry: "your raw genetic data was processed" before any file is given
+- [x] hypotheses: "nobody has dug there"
 
 ## Major
-- [ ] map: key leaves out grey, and rings are louder than dots in the dark
-- [ ] map-3d: heights are peaks, names missing; map-civilizations: headed Map, names collide
-- [ ] entity: the first screen says too little; "None recorded" opens the sources
-- [ ] story: words at the stops, first and second stop together; stories: no action on the lead card; discover: the same, and ends of the time strip
-- [ ] timeline: Latin and Gothic twice, order hard to read, two labels at 390; civilization-timeline, writing: axis stops at 1000 CE
-- [ ] network: known languages not named; lineage: one colour, no years at 390
-- [ ] word-etymology: no order to the way, names away from their dots at 390
-- [ ] distance: how many languages were compared; correlation: a language and its dialect count twice
-- [ ] writing, grammar, verbs, licences: terms and marks unexplained
-- [ ] explore, data-overview: chosen table out of sight, rows with no link
-- [ ] quiz: land and sea alike in the dark, content hugs the left; text-analyzer: does not say you can paste your own
-- [ ] around, collections, contribute, culture-report, endangered-languages, immersive, living-dataset, mesopotamia, scraper: see the round's notes
+- [x] map: key leaves out grey, and rings are louder than dots in the dark
+- [x] map-3d: heights are peaks, names missing; map-civilizations: headed Map, names collide
+- [x] entity: the first screen says too little; "None recorded" opens the sources
+- [x] story: words at the stops, first and second stop together; stories: no action on the lead card; discover: the same, and ends of the time strip
+- [x] timeline: Latin and Gothic twice, order hard to read, two labels at 390; civilization-timeline, writing: axis stops at 1000 CE
+- [x] network: known languages not named; lineage: one colour, no years at 390
+- [x] word-etymology: no order to the way, names away from their dots at 390
+- [x] distance: how many languages were compared; correlation: a language and its dialect count twice
+- [x] writing, grammar, verbs, licences: terms and marks unexplained
+- [x] explore, data-overview: chosen table out of sight, rows with no link
+- [x] quiz: land and sea alike in the dark, content hugs the left; text-analyzer: does not say you can paste your own
+- [x] around, collections, contribute, culture-report, endangered-languages, immersive, living-dataset, mesopotamia, scraper: see the round's notes
+
+## Left from this round
+- [ ] map-3d: more names, equal blocks; map-civilizations: names that touch
+- [ ] correlation: a language and its dialect count twice (the service counts them)
+- [ ] quiz: content hugs the left; explorer: no picture of the connections
+- [ ] writing: the axis stops at the last script; civilization-timeline: 25 at one time, not marked on the chart
+- Needs Wikibase: Rome's religion and cuisine, sugarcane's origin, R1b's origin, runes from Proto-Sinaitic, Latin's box, top families (`fix-family-roots`)
+- Needs media: photographs, objects, voices
