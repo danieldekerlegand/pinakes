@@ -39,7 +39,7 @@ export function CivilizationLayer({
   plain = false,
 }: CivilizationLayerProps) {
   // Civilization colors (different from language family colors)
-  const getCivilizationColor = (civilizationId: string) => (plain ? 'var(--muted-foreground)' : idColor(civilizationId));
+  const getCivilizationColor = (civilizationId: string) => (plain ? 'var(--foreground)' : idColor(civilizationId));
 
   // Resolve precise GeoJSON boundaries where available
   const { resolvedFeatures } = useBoundaryResolver(features, {
@@ -158,7 +158,7 @@ export function CivilizationLayer({
 
     return {
       fillColor: isSelected ? INTERACTION_COLORS.selected : civColor,
-      fillOpacity: isSelected ? 0.3 : fillType === 'gradient' ? opacity * 0.15 : opacity * 0.4,
+      fillOpacity: isSelected ? 0.3 : fillType === 'gradient' ? opacity * 0.15 : opacity * (plain ? 0.6 : 0.4),
       color: isSelected ? INTERACTION_COLORS.selectedBorder : civColor,
       weight: isSelected ? 3 : (isPrecise ? 2.5 : 2),
       opacity: isSelected ? 1 : 0.7,

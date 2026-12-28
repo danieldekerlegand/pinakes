@@ -75,7 +75,8 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
     const made = page.getByRole("link", { name: /^The first scripts/ });
     const start = page.getByRole("button", { name: /^The first scripts/ });
     await made.or(start).first().click();
-    await page.getByLabel(/^Note on Cuneiform/).waitFor();
+    await page.getByRole("heading", { name: "Writing systems" }).waitFor();
+    await page.getByText("used to write").first().waitFor();
   },
 };
 

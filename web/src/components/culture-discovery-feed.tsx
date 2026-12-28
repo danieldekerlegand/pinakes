@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useId, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { geoIdentity, geoPath } from "d3-geo";
 import { Search, Shuffle } from "lucide-react";
@@ -23,6 +23,7 @@ const at = (year: number) => ((Math.max(FIRST, Math.min(LAST, year)) - FIRST) / 
 
 /** The land a culture lay on, seen from far enough off to know it. */
 function Lands({ areas, className }: { areas: Territory[]; className?: string }) {
+  const land = useId();
   const drawn = areas.flatMap(({ geometry }) => (geometry ? [smoothFeature({ type: "Feature", properties: {}, geometry }).geometry] : []));
   if (drawn.length === 0) return <div className={cn("flex items-center justify-center bg-muted text-sm text-muted-foreground", className)}>Not mapped yet</div>;
   const [[left, top], [right, bottom]] = outline.bounds({ type: "GeometryCollection", geometries: drawn });
@@ -31,7 +32,9 @@ function Lands({ areas, className }: { areas: Territory[]; className?: string })
   return (
     <svg viewBox={`${x - width / 2} ${y - width / 4} ${width} ${width / 2}`} preserveAspectRatio="xMidYMid slice" className={className} style={{ background: "var(--map-water)" }} aria-hidden="true">
       {[-1000, 0, 1000].map((shift) => <use key={shift} href="#story-land" x={shift} fill="var(--map-land)" stroke="var(--map-coast)" strokeWidth={width / 600} />)}
-      {drawn.map((geometry, i) => <path key={i} d={outline(geometry) ?? ""} fill="var(--highlight)" fillOpacity={0.35 / Math.sqrt(drawn.length)} stroke="var(--highlight)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />)}
+      {/* The outlines are rough, and nobody lived on the sea that they run over */}
+      <clipPath id={land}>{[-1000, 0, 1000].map((shift) => <use key={shift} href="#story-land" x={shift} />)}</clipPath>
+      {drawn.map((geometry, i) => <path key={i} clipPath={`url(#${land})`} d={outline(geometry) ?? ""} fill="var(--highlight)" fillOpacity={0.35 / Math.sqrt(drawn.length)} stroke="var(--highlight)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />)}
     </svg>
   );
 }

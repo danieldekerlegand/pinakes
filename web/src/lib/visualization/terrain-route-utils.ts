@@ -246,6 +246,6 @@ export interface TerrainRouteStyle {
 /** Dashed over water, solid over land. */
 export function getTerrainStyle(terrainType: RouteTerrain): TerrainRouteStyle {
   return terrainType === 'maritime'
-    ? { dashArray: '8, 6', weight: 3, opacity: 0.8, lineCap: 'round' }
-    : { weight: 3, opacity: 0.85, lineCap: 'round' };
+    ? { dashArray: '6, 5', weight: 2, opacity: 0.75, lineCap: 'round' }
+    : { weight: 2, opacity: 0.8, lineCap: 'round' };
 }
