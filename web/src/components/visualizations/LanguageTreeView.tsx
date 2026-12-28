@@ -92,7 +92,7 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
   return (
     <div className="h-full overflow-y-auto bg-background" data-testid="family-tree">
       <div className="mx-auto max-w-5xl px-4 py-6 [--bar:calc(100cqw-12rem)] [container-type:inline-size] sm:px-6 sm:[--bar:calc(100cqw-35rem)]">
-        <p className="max-w-[65ch] text-muted-foreground">Languages that grew out of one older language form a family. Each bar shows how many languages a family has; open one to see its branches.</p>
+        <p className="max-w-[65ch] text-muted-foreground">Languages that grew out of one older language form a family. Each bar shows how many languages a family has; open one to see its branches. Some branches, such as Malayo-Polynesian, stand on their own because the record does not yet link them to their family.</p>
         <div className="relative mt-4 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Find a language or a family" aria-label="Find a language or a family" className="h-11 pl-9" />

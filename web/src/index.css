@@ -355,6 +355,14 @@
   text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 3px var(--map-land);
 }
 
+.leaflet-tooltip.story-territory::before {
+  display: none;
+}
+.leaflet-tooltip.story-spoken {
+  color: var(--highlight);
+  font: 600 17px var(--font-serif);
+}
+
 /** Every page of text and charts starts at the same edge, under the name of the site. */
 .page {
   max-width: 72rem;

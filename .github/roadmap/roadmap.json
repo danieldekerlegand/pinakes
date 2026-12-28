@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T06:08:50+00:00",
+  "updated": "2026-12-28T06:27:02+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2790,6 +2790,15 @@
       "category": "fix",
       "source": "found by the search critic",
       "note": "Waits on op-wikibase-ops: a correction to canonical data. 82 settlement names stand twice within a few km (Nineveh is abandoned in 612 CE in one row and 612 BCE in the other). battle-hastings has longitude -0.4856, and the field is at +0.4856. Until then search lists each once and the page says it is recorded twice."
+    },
+    {
+      "wave": 2,
+      "id": "fix-family-roots",
+      "title": "100 branches stand as families because their top family lost its Glottolog link: Malayo-Polynesian apart from Austronesian, Burmo-Qiangic from Sino-Tibetan",
+      "status": "blocked",
+      "category": "fix",
+      "source": "third blind round: tree, map and embed",
+      "note": "Waits on op-wikibase-ops. The curated rows austronesian, sino_tibetan and their like carry no glottocode, so branches read from Glottolog under aust1307 or sino1245 have an empty parent_id. Done when: every family Glottolog calls a branch has its parent, and Austronesian and Sino-Tibetan head the tree."
     }
   ],
   "loops": [

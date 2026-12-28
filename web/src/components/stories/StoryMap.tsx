@@ -6,6 +6,7 @@ import { GeoJSON, MapContainer, Marker, Pane, Polyline, TileLayer, Tooltip, useM
 import "leaflet/dist/leaflet.css";
 import { LandBackdrop, SeaOver } from "@/components/visualizations/map-layers/LandBackdrop";
 import { BASE_MAP_TILES, DEFAULT_BASE_MAP_ID } from "@/lib/visualization/geospatial-types";
+import { languageName } from "@/lib/language-name";
 import { storyPath, type Stop } from "@/lib/story-path";
 import type { StoryStep } from "@/pages/stories";
 
@@ -47,6 +48,7 @@ export default function StoryMap({ steps, current, onChoose }: { steps: StorySte
   const { at, legs: ahead } = storyPath(placed.map(({ mapCenter }) => mapCenter));
   const { legs } = storyPath(placed.filter(({ i }) => i <= current).map(({ mapCenter }) => mapCenter));
   const reached = placed.map(({ i }, n) => ({ i, at: at[n] }));
+  const here = reached.find(({ i }) => i === current)?.at as [number, number] | undefined;
   /** A land is drawn when the step speaks of it, or happens in it. */
   const named = ({ geometry, properties: { name } }: Territories["features"][number]) =>
     step.text.includes(name) || step.text.includes(name.replace(/ (Empire|Dynasty|Civilization|Kingdom|Caliphate)$/, "")) ||
@@ -66,7 +68,10 @@ export default function StoryMap({ steps, current, onChoose }: { steps: StorySte
         <Polyline positions={legs} pathOptions={{ color: "var(--highlight)", weight: 3, lineCap: "round", dashArray: "0 9" }} />
       </Pane>
       {reached.map(({ i, at }) => (
-        <Marker key={i} position={at} icon={pin(i + 1, i === current ? " story-pin-current" : i > current ? " story-pin-next" : "")} zIndexOffset={i === current ? 1000 : i} title={`Step ${i + 1}`} eventHandlers={{ click: () => onChoose(i) }} />
+        <Marker key={i} position={at} icon={pin(i + 1, i === current ? " story-pin-current" : i > current ? " story-pin-next" : "")} zIndexOffset={i === current ? 1000 : i} title={`Step ${i + 1}`} eventHandlers={{ click: () => onChoose(i) }}>
+          {/* What was spoken at a stop, once the story has come to it or is about to */}
+          {i <= current + 1 && steps[i].highlightedEntities.length > 0 && <Tooltip key={`${i} ${current}`} permanent direction={i === current ? "top" : !here || at[1] >= here[1] ? "right" : "left"} offset={i === current ? [0, -12] : !here || at[1] >= here[1] ? [14, 0] : [-14, 0]} className={i === current ? "story-territory story-spoken" : "story-territory"}>{steps[i].highlightedEntities.slice(0, i === current ? 2 : 1).map((code) => languageName(code)).join(", ")}</Tooltip>}
+        </Marker>
       ))}
       <Camera step={step} at={reached.find(({ i }) => i === current)?.at} next={current === 0 ? reached.find(({ i }) => i > 0)?.at : undefined} />
     </MapContainer>

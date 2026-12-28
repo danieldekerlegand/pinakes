@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useFamilyColors } from '@/hooks/use-family-colors';
+import { QUIET, useFamilyColors } from '@/hooks/use-family-colors';
 import {
   ARCHAEOLOGICAL_SITE_COLORS, ARCHITECTURE_REGION_COLORS, BATTLE_COLORS, COOKING_TECHNIQUE_COLORS, DANCE_TYPE_COLORS, FOODWAY_MECHANISM_COLORS,
   GENETIC_CORRELATION_COLORS, HAPLOGROUP_COLORS, INTERACTION_COLORS, KINSHIP_SYSTEM_COLORS, LANGUAGE_CONTACT_COLORS, MATERIAL_CULTURE_COLORS,
@@ -70,7 +70,7 @@ function Rows({ rows, line }: { rows: Row[]; line?: boolean }) {
 
 /** What the colors of the layers in view stand for. */
 export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; /** The kinds of a layer that are on the map now; a layer not named here shows all of its own */ present?: Partial<Record<LayerType, Set<string>>>; onClose: () => void }) {
-  const { key, other } = useFamilyColors();
+  const { key } = useFamilyColors();
   const layers = Array.from(layerConfigs.values()).filter(({ id, type }) => activeLayers.has(id) && present[type]?.size !== 0);
   const kindsOf = (type: LayerType) => Object.fromEntries(Object.entries(TABLES[type]!).filter(([kind]) => present[type]?.has(kind) ?? true));
   if (layers.length === 0) return null;
@@ -83,7 +83,7 @@ export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }:
       <div className="min-h-0 space-y-3 overflow-y-auto px-3 pb-3" tabIndex={0} role="group" aria-label="Colors">
         {layers.some(({ type }) => LANGUAGES.includes(type)) && key.length > 0 && (
           <Group title="All languages on record, by family">
-            <Rows rows={[...key.map(({ name, color, languages }) => ({ label: name, color, count: languages })), { label: 'All other families', color: other }]} />
+            <Rows rows={[...key.map(({ name, color, languages }) => ({ label: name, color, count: languages })), { label: 'Smaller families, each in a quiet color', color: QUIET }]} />
           </Group>
         )}
         {layers.filter(({ type }) => TABLES[type] || EACH[type]).map(({ id, type, name }) => (
@@ -105,8 +105,8 @@ export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }:
 
 /** The colors of the largest families in one line, for a map with no room for the whole key. */
 export function FamilyStrip() {
-  const { key, other } = useFamilyColors();
-  return key.length === 0 ? null : <Strip label="Languages by family" rows={[...key.map(({ name, color }) => ({ label: name, color })), { label: 'Other families', color: other }]} />;
+  const { key } = useFamilyColors();
+  return key.length === 0 ? null : <Strip label="Languages by family" rows={[...key.map(({ name, color }) => ({ label: name, color })), { label: 'Smaller families', color: QUIET }]} />;
 }
 
 /** The same for the kinds of route that are on the map. */
