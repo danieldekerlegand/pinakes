@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Route, Redirect, Switch, useLocation, useSearch } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { queryClient } from "./lib/queryClient";
@@ -7,32 +8,35 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { VisualizationProvider } from "@/contexts/VisualizationContext";
 import { I18nProvider } from "@/contexts/I18nContext";
 import NotFound from "@/pages/not-found";
-import Dashboard from "@/pages/dashboard";
-import TextAnalyzer from "@/pages/text-analyzer";
-import WordEtymology from "@/pages/word-etymology";
-import StoriesPage from "@/pages/stories";
-import EmbedPage from "@/pages/embed";
-import ContributePage from "@/pages/contribute";
-import QuizPage from "@/pages/quiz";
-import SharedQuizResultPage from "@/pages/shared-quiz-result";
-import ScraperDashboard from "@/pages/scraper-dashboard";
-import DataExplorer from "@/pages/data-explorer";
-import CivilizationTimeline from "@/pages/civilization-timeline";
-import MesopotamiaPage from "@/pages/mesopotamia";
-import CultureProfileReportPage from "@/pages/culture-profile-report";
-import EntityPage from "@/pages/entity";
+import { OfflineIndicator } from "@/components/OfflineIndicator";
+
+// Each page comes when it is asked for, so that nobody waits for all of them
+const Dashboard = lazy(() => import("@/pages/dashboard"));
+const TextAnalyzer = lazy(() => import("@/pages/text-analyzer"));
+const WordEtymology = lazy(() => import("@/pages/word-etymology"));
+const StoriesPage = lazy(() => import("@/pages/stories"));
+const EmbedPage = lazy(() => import("@/pages/embed"));
+const ContributePage = lazy(() => import("@/pages/contribute"));
+const QuizPage = lazy(() => import("@/pages/quiz"));
+const SharedQuizResultPage = lazy(() => import("@/pages/shared-quiz-result"));
+const ScraperDashboard = lazy(() => import("@/pages/scraper-dashboard"));
+const DataExplorer = lazy(() => import("@/pages/data-explorer"));
+const CivilizationTimeline = lazy(() => import("@/pages/civilization-timeline"));
+const MesopotamiaPage = lazy(() => import("@/pages/mesopotamia"));
+const CultureProfileReportPage = lazy(() => import("@/pages/culture-profile-report"));
+const EntityPage = lazy(() => import("@/pages/entity"));
 // Advanced/experimental graph research console — intentionally NOT linked from the
 // primary navigation; reachable only via its direct route (US-011).
-import AdvancedToolsPage from "@/pages/advanced-tools";
-import CollectionsPage, { SharedCollectionPage } from "@/pages/collections";
-import AiReviewPage from "@/pages/ai-review";
-import AncestryPage from "@/pages/ancestry";
-import HypothesesPage from "@/pages/hypotheses";
-import AroundPage from "@/pages/around";
-import ImmersivePage from "@/pages/immersive";
-import EndangeredLanguagesPage from "@/pages/endangered-languages";
-import LivingDatasetPage from "@/pages/living-dataset";
-import { OfflineIndicator } from "@/components/OfflineIndicator";
+const AdvancedToolsPage = lazy(() => import("@/pages/advanced-tools"));
+const CollectionsPage = lazy(() => import("@/pages/collections"));
+const SharedCollectionPage = lazy(() => import("@/pages/collections").then((page) => ({ default: page.SharedCollectionPage })));
+const AiReviewPage = lazy(() => import("@/pages/ai-review"));
+const AncestryPage = lazy(() => import("@/pages/ancestry"));
+const HypothesesPage = lazy(() => import("@/pages/hypotheses"));
+const AroundPage = lazy(() => import("@/pages/around"));
+const ImmersivePage = lazy(() => import("@/pages/immersive"));
+const EndangeredLanguagesPage = lazy(() => import("@/pages/endangered-languages"));
+const LivingDatasetPage = lazy(() => import("@/pages/living-dataset"));
 
 /** The atlas has a bar of its own, and an embed sits in someone else's page. */
 const BARE = new Set(["/", "/embed"]);
@@ -53,6 +57,7 @@ function Router() {
 
 function Pages() {
   return (
+    <Suspense fallback={<div className="min-h-[60dvh]" role="status" aria-label="Loading the page" />}>
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/explore" component={DataExplorer} />
@@ -103,6 +108,7 @@ function Pages() {
       <Route path="/living-dataset" component={LivingDatasetPage} />
       <Route component={NotFound} />
     </Switch>
+    </Suspense>
   );
 }
 

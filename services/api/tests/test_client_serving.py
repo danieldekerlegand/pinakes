@@ -79,3 +79,20 @@ def test_a_dist_without_index_html_counts_as_unbuilt(tmp_path: Path) -> None:
     (tmp_path / "assets").mkdir()
     app = create_app(client_directory=tmp_path)
     assert app.state.client_built is False
+
+
+def test_a_missing_asset_is_not_the_page(built_client: TestClient) -> None:
+    """A page left open over a release asks for scripts that are gone; HTML in
+    their place would be kept by the service worker as if it were the script."""
+    assert built_client.get("/assets/index-gone.js").status_code == 404
+
+
+def test_only_hashed_files_are_kept_by_the_browser(built_client: TestClient) -> None:
+    assert built_client.get("/").headers["cache-control"] == "no-cache"
+    assert built_client.get("/stories").headers["cache-control"] == "no-cache"
+
+
+def test_large_answers_are_packed(built_client: TestClient) -> None:
+    answer = built_client.get("/openapi.json", headers={"Accept-Encoding": "gzip"})
+    assert answer.headers["content-encoding"] == "gzip"
+    assert int(answer.headers["content-length"]) < len(answer.content) / 4

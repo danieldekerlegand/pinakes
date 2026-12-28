@@ -22,6 +22,7 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 from fastapi import FastAPI
+from starlette.middleware.gzip import GZipMiddleware
 
 from pinakes.client import mount_client
 from pinakes.not_implemented import register_not_implemented
@@ -92,6 +93,9 @@ def create_app(
     honours ``$PINAKES_CLIENT_DIST`` / ``$PINAKES_PARITY_SPEC``).
     """
     app = FastAPI(title=TITLE, description=DESCRIPTION, version="0.1.0")
+    # The languages alone are ten megabytes of JSON, and a tenth of that packed.
+    # Event streams are left as they are by the middleware itself.
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 
     discovered = discover_routers()
     for entry in discovered:

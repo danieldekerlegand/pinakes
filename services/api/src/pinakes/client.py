@@ -30,6 +30,12 @@ from starlette.types import Scope
 BACKEND_PREFIXES = ("api", "mcp", ".well-known")
 
 
+#: Where the build puts its scripts and styles, each with a hash of its content in
+#: its name: one that is missing belongs to another release and is no page, and one
+#: that is there never changes.
+ASSETS = "assets"
+
+
 def _is_backend_path(path: str) -> bool:
     return path.split("/", 1)[0] in BACKEND_PREFIXES
 
@@ -38,12 +44,17 @@ class SpaStaticFiles(StaticFiles):
     """`StaticFiles` that falls back to `index.html` for client-side routes."""
 
     async def get_response(self, path: str, scope: Scope) -> Any:
+        asset = Path(path).parts[:1] == (ASSETS,)
         try:
-            return await super().get_response(path, scope)
+            response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:
-            if exc.status_code != 404 or _is_backend_path(path):
+            if exc.status_code != 404 or asset or _is_backend_path(path):
                 raise
-            return await super().get_response("index.html", scope)
+            response = await super().get_response("index.html", scope)
+        response.headers["Cache-Control"] = (
+            "public, max-age=31536000, immutable" if asset else "no-cache"
+        )
+        return response
 
 
 def mount_client(app: FastAPI, dist: Path) -> bool:

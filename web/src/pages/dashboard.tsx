@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { Suspense, lazy, useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -21,34 +21,36 @@ import { useI18n } from "@/contexts/I18nContext";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { LanguageFamilyVisualization } from "@/components/LanguageFamilyVisualization";
 import { AppSidebar } from "@/components/AppSidebar";
-import LanguageDetailPanel from "@/components/language-detail-panel";
-import WordComparisonPanel from "@/components/word-comparison";
-import LinguisticDistanceAnalyzer from "@/components/linguistic-distance-analyzer";
-import PhonologyPanel from "@/components/phonology-panel";
-import GrammarPanel from "@/components/grammar-panel";
-import WritingSystemsPanel from "@/components/writing-systems-panel";
-import VerbParadigmsPanel from "@/components/verb-paradigms-panel";
-import WhatGoesTogether from "@/components/what-goes-together";
-import DataOverview from "@/pages/data-overview";
-import MesopotamiaPage from "@/pages/mesopotamia";
-import CultureDiscoveryFeed from "@/components/culture-discovery-feed";
-import CultureProfilePanel from "@/components/culture-profile-panel";
 import {
   loadRecentlyViewed,
   recordRecentlyViewed,
   saveRecentlyViewed,
 } from "@/lib/culture-discovery-utils";
-import UnifiedExplorer from "@/components/explorer/UnifiedExplorer";
 import { ADAPTERS, getVisualization } from "@/lib/visualization/adapters/registry";
 import { compatibleAdapters } from "@/lib/visualization/adapters/compatibility";
 import GlobalSearchDialog from "@/components/global-search-dialog";
 import RealTimeProgress from "@/components/real-time-progress";
 import { recordPath } from "@/lib/record";
 import ScrapingStatusBar, { pollJobs } from "@/components/scraping-status-bar";
-import TextAnalyzer from "@/pages/text-analyzer";
-import WordEtymology from "@/pages/word-etymology";
 import type { ScrapingJob } from "@contracts/types";
 import type { ViewMode } from "@/lib/visualization/types";
+
+// Each tool comes when it is opened
+const LanguageDetailPanel = lazy(() => import("@/components/language-detail-panel"));
+const WordComparisonPanel = lazy(() => import("@/components/word-comparison"));
+const LinguisticDistanceAnalyzer = lazy(() => import("@/components/linguistic-distance-analyzer"));
+const PhonologyPanel = lazy(() => import("@/components/phonology-panel"));
+const GrammarPanel = lazy(() => import("@/components/grammar-panel"));
+const WritingSystemsPanel = lazy(() => import("@/components/writing-systems-panel"));
+const VerbParadigmsPanel = lazy(() => import("@/components/verb-paradigms-panel"));
+const WhatGoesTogether = lazy(() => import("@/components/what-goes-together"));
+const DataOverview = lazy(() => import("@/pages/data-overview"));
+const MesopotamiaPage = lazy(() => import("@/pages/mesopotamia"));
+const CultureDiscoveryFeed = lazy(() => import("@/components/culture-discovery-feed"));
+const CultureProfilePanel = lazy(() => import("@/components/culture-profile-panel"));
+const UnifiedExplorer = lazy(() => import("@/components/explorer/UnifiedExplorer"));
+const TextAnalyzer = lazy(() => import("@/pages/text-analyzer"));
+const WordEtymology = lazy(() => import("@/pages/word-etymology"));
 
 /** The views that the status and region filters act on. */
 const FILTERED_VIEWS = new Set<ViewMode>(["tree", "network", "timeline"]);
@@ -406,6 +408,7 @@ export default function Dashboard() {
 
           {/* Content area — render active section, panel, or visualization */}
           <div className="flex-1 min-h-0">
+            <Suspense fallback={<div role="status" aria-label="Loading" />}>
             {activeSection === 'text-analyzer' ? (
               <TextAnalyzer embedded onNavigateToEtymology={handleNavigateToEtymology} />
             ) : activeSection === 'word-etymology' ? (
@@ -448,10 +451,12 @@ export default function Dashboard() {
                 hidePicker
               />
             )}
+            </Suspense>
           </div>
         </main>
       </div>
 
+      <Suspense fallback={null}>
       {/* Language Detail Panel */}
       {selectedLanguageId && (
         <LanguageDetailPanel
@@ -467,6 +472,8 @@ export default function Dashboard() {
           onClose={() => setSelectedCultureId(null)}
         />
       )}
+
+      </Suspense>
 
       {/* Panels are now rendered inline in the main content area above */}
 
