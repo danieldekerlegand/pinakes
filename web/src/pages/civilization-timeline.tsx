@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LaneTimeline, NOT_RECORDED, groupSpans, type Span } from '@/components/visualizations/LaneTimeline';
@@ -79,10 +80,7 @@ export default function CivilizationTimeline() {
 
   if (error) {
     return (
-      <div className="page space-y-4">
-        <p>The civilizations could not be loaded.</p>
-        <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
-      </div>
+      <LoadFailed page what="The civilizations" retry={refetch} />
     );
   }
 
@@ -105,7 +103,7 @@ export default function CivilizationTimeline() {
       </div>
 
       <div className="mt-6" data-testid="civilization-chart">
-        {data ? <LaneTimeline groups={telling ? groups.map((group) => ({ ...group, spans: group.spans.map((span) => ({ ...span, told: span.id === telling.longest })) })) : groups} counts={telling ? telling.centuries : undefined} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the civilizations" />}
+        {data && dated.length === 0 ? <p>There are no dated civilizations to draw yet.</p> : data ? <LaneTimeline groups={telling ? groups.map((group) => ({ ...group, spans: group.spans.map((span) => ({ ...span, told: span.id === telling.longest })) })) : groups} counts={telling ? telling.centuries : undefined} /> : <div className="h-[60dvh] animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the civilizations" />}
       </div>
     </div>
   );

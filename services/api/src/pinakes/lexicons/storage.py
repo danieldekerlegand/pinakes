@@ -536,7 +536,10 @@ def load_myth_motifs(lexicons: Path) -> list[Record]:
     mythology_index = tsv.index_of(header, "mythology_ids")
     deity_index = tsv.index_of(header, "associated_deity_ids")
     region_index = tsv.index_of(header, "region")
+    distribution_index = tsv.index_of(header, "geographic_distribution")
     origin_index = tsv.index_of(header, "time_origin")
+    if origin_index == -1:
+        origin_index = tsv.index_of(header, "time_depth")
     end_index = tsv.index_of(header, "time_end")
     related_index = tsv.index_of(header, "related_motif_ids")
     description_index = tsv.index_of(header, "description")
@@ -554,6 +557,7 @@ def load_myth_motifs(lexicons: Path) -> list[Record]:
             "timeOrigin": _int(row, origin_index),
             "timeEnd": _int(row, end_index),
             "relatedMotifIds": tsv.json_array(row, related_index),
+            "regions": tsv.json_array(row, distribution_index),
             "description": tsv.text_cell(row, description_index),
             "sources": tsv.json_array(row, sources_index),
         }
@@ -857,6 +861,15 @@ def load_innovations(lexicons: Path) -> list[Record]:
     ]
 
 
+def _percent(row: list[str], index: int) -> int:
+    """A share out of a hundred. The table writes it from 0 to 1."""
+    try:
+        share = float(tsv.text_cell(row, index))
+    except ValueError:
+        return 0
+    return round(share * 100 if share <= 1 else share)
+
+
 def load_urheimat_hypotheses(lexicons: Path) -> list[Record]:
     """`urheimat-hypotheses.tsv` → the hypothesis records (``loadUrheimatHypotheses``).
 
@@ -897,7 +910,7 @@ def load_urheimat_hypotheses(lexicons: Path) -> list[Record]:
                 {"linguistic": [], "archaeological": [], "genetic": []},
             ),
             "competingHypotheses": tsv.json_array(row, competing_index),
-            "scholarlyConsensusLevel": tsv.int_or_zero(row, consensus_index),
+            "scholarlyConsensusLevel": _percent(row, consensus_index),
             "keyProponents": tsv.json_array(row, proponents_index),
             "sources": tsv.json_array(row, sources_index),
         }

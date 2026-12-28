@@ -318,16 +318,15 @@ def compute_correlations(
 ANCESTRY_CAVEATS: tuple[str, ...] = (
     "Your raw genetic data was processed entirely in your browser and was never "
     "uploaded or stored.",
-    "Haplogroups trace only your deep paternal (Y-DNA) line — a single thread of "
-    "your ancestry, not your whole genome or recent family history.",
-    "A shared haplogroup reflects broad population-genetic patterns; it does not "
-    "mean you descend directly from, or belong to, any of these cultures.",
-    "Language, cuisine, and culture are learned and shared, not inherited in DNA "
-    "— these associations are exploratory prompts for research, not statements "
-    "about your identity.",
-    "Genetics and language often diverge (populations adopt new languages without "
-    "replacing their genes), so treat every match as a starting point for further "
-    "reading.",
+    "This follows only your father's father's line, back through the centuries: "
+    "one thread of your ancestry, not all of it, and not your recent family.",
+    "Sharing a line with a people does not mean that you descend from them or "
+    "belong to their culture.",
+    "Language, cuisine, and culture are learned and shared, not inherited "
+    "in DNA. What is listed here is a place to start reading, not a statement of "
+    "who you are.",
+    "Peoples often take up a new language without anyone moving, so a line of "
+    "descent and a language need not have traveled together.",
 )
 
 #: How many sample languages a language-family association lists.

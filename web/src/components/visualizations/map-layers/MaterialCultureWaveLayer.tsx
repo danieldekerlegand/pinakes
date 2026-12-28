@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { CircleMarker, Popup, Circle, useMap } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
@@ -33,11 +34,6 @@ interface MaterialCultureWaveLayerProps {
 
 const getCategoryColor = (category: string): string => {
   return MATERIAL_CULTURE_COLORS[category] || MATERIAL_CULTURE_COLORS.unknown || INTERACTION_COLORS.defaultFallback;
-};
-
-const formatYear = (year: number): string => {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
 };
 
 export function MaterialCultureWaveLayer({

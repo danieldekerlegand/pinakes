@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { FIRST_STEP, SCREENS, SIZES, THEMES } from "./screens";
+import { FIRST_STEP, LAST_STEP, SCREENS, SIZES, THEMES } from "./screens";
 
 /**
  * Photographs every screen, for judging a design before and after a change.
@@ -30,6 +30,8 @@ for (const [name, address] of Object.entries(SCREENS)) {
     await mkdir(OUT, { recursive: true });
     for (const theme of THEMES) {
       const page = await browser.newPage({ colorScheme: theme, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+      // One culture stands out each day
+      await page.clock.setFixedTime(new Date("2026-06-01T12:00:00Z"));
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height });
         await page.goto(address);
@@ -40,6 +42,7 @@ for (const [name, address] of Object.entries(SCREENS)) {
         }
         await writeFile(path.join(OUT, `${name}-${width}-${theme}.jpg`), await settled(page));
       }
+      await LAST_STEP[name]?.(page);
       await page.close();
     }
   });

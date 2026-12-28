@@ -732,6 +732,26 @@ def test_a_myth_motif_reads_every_optional_column_through_index_of(
     assert (motif["motifType"], motif["region"], motif["thompsonIndex"]) == ("", "", "")
 
 
+def test_a_myth_motif_is_dated_by_the_column_the_table_has(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        "myth-motifs.tsv",
+        "id\tname\tgeographic_distribution\ttime_depth",
+        'm1\tGreat Flood\t["Global"]\t-3000',
+    )
+    motif = storage.load_myth_motifs(tmp_path)[0]
+    assert (motif["timeOrigin"], motif["regions"]) == (-3000, ["Global"])
+
+
+def test_what_scholars_make_of_a_homeland_is_not_rounded_away() -> None:
+    levels = {
+        each["scholarlyConsensusLevel"]
+        for each in storage.load_urheimat_hypotheses(LIVE_LEXICONS)
+    }
+    assert 85 in levels
+    assert levels != {0}
+
+
 # ── The pinakes:80 US-1 slice-four loaders' own dialect decisions ────────────
 
 

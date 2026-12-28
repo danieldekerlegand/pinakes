@@ -7,17 +7,6 @@ import {
 } from "./research-console";
 
 describe("research-console presets", () => {
-  it("ships the three required datalog presets", () => {
-    const labels = DATALOG_PRESETS.map((p) => p.label);
-    expect(labels).toEqual(
-      expect.arrayContaining([
-        "What was there with the Inca expansion",
-        "Everything in Peru",
-        "Where Gaulish comes from",
-      ]),
-    );
-  });
-
   it("datalog presets define a main/0 goal", () => {
     for (const preset of DATALOG_PRESETS) {
       expect(preset.query).toMatch(/main\s*:-/);

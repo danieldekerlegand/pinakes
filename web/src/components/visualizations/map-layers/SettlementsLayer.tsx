@@ -1,8 +1,6 @@
 import React, { useMemo, useRef } from 'react';
-import { escapeHtml } from '@/lib/culture-profile-report';
-import { CircleMarker, Popup } from 'react-leaflet';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import type { Path } from 'leaflet';
-import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import {
   INTERACTION_COLORS,
   idColor,
@@ -12,9 +10,7 @@ import {
   capitalPulse,
   type SettlementLifecyclePhase,
 } from '../../../lib/visualization/settlement-lifecycle';
-import { Badge } from '../../ui/badge';
 import { MarkerClusterGroup } from './MarkerClusterGroup';
-import { LanguageName } from '../../language-names';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -84,13 +80,6 @@ function getBaseRadius(peakPopulation: number | null): number {
   return 5;
 }
 
-function formatPopulation(pop: number | null): string {
-  if (!pop) return 'unknown';
-  if (pop >= 1_000_000) return `~${(pop / 1_000_000).toFixed(1)}M`;
-  if (pop >= 1_000) return `~${(pop / 1_000).toFixed(0)}K`;
-  return `~${pop}`;
-}
-
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
@@ -124,7 +113,7 @@ export function SettlementsLayer({
   // For large datasets use marker clustering
   const useCluster = visibleSettlements.length >= CLUSTER_THRESHOLD;
 
-  // The same array until the settlements change: a new one builds every marker again, and shuts an open popup
+  // The same array until the settlements change: a new one builds every marker again
   const clicked = useRef(onSettlementClick);
   clicked.current = onSettlementClick;
   const markers = useMemo(
@@ -134,7 +123,7 @@ export function SettlementsLayer({
             position: [s.latitude, s.longitude] as [number, number],
             color: getSettlementColor(s.type, s.civilizationId),
             radius: getBaseRadius(s.peakPopulation),
-            popupContent: `<strong>${escapeHtml(s.name)}</strong><br/>${escapeHtml(s.type)}${s.foundedYear != null ? `, ${formatTimePeriod(s.foundedYear, s.abandonedYear)}` : ''}`,
+            name: s.name,
             onClick: () => clicked.current?.(s.id),
           }))
         : [],
@@ -200,132 +189,7 @@ export function SettlementsLayer({
               },
             }}
           >
-            <Popup>
-              <div className="p-2 min-w-[240px]">
-                <h3 className="font-bold text-base mb-0.5">{s.name}</h3>
-                {s.alternateNames.length > 0 && (
-                  <p className="text-xs text-muted-foreground mb-1 italic">
-                    aka {s.alternateNames.join(', ')}
-                  </p>
-                )}
-                {s.modernName && (
-                  <p className="text-sm text-muted-foreground mb-2">Modern: {s.modernName}</p>
-                )}
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Type:</span>
-                    <Badge variant="outline" className="text-xs capitalize">
-                      {s.type}
-                    </Badge>
-                  </div>
-
-                  {s.civilizationId && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Civilization:</span>
-                      <span className="font-medium">{s.civilizationId}</span>
-                    </div>
-                  )}
-                  {s.cultureId && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Culture:</span>
-                      <span className="font-medium">{s.cultureId}</span>
-                    </div>
-                  )}
-
-                  {s.foundedYear != null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Period:</span>
-                      <span className="font-medium text-right">
-                        {formatTimePeriod(s.foundedYear, s.abandonedYear)}
-                      </span>
-                    </div>
-                  )}
-
-                  {s.peakPopulation != null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Peak Pop.:</span>
-                      <span className="font-medium">
-                        {formatPopulation(s.peakPopulation)}
-                      </span>
-                    </div>
-                  )}
-
-                  {s.region && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Region:</span>
-                      <span className="font-medium">{s.region}</span>
-                    </div>
-                  )}
-
-                  {phase === 'founding' && (
-                    <div className="pt-2 border-t">
-                      <div className="flex items-center gap-2">
-                        <span className="text-green-600 text-xs font-medium">Founding...</span>
-                        <div className="flex-1 bg-muted rounded-full h-1.5">
-                          <div
-                            className="bg-green-500 h-1.5 rounded-full"
-                            style={{ width: `${Math.round(visibility * 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {phase === 'abandoning' && (
-                    <div className="pt-2 border-t">
-                      <div className="flex items-center gap-2">
-                        <span className="text-amber-600 text-xs font-medium">Declining...</span>
-                        <div className="flex-1 bg-muted rounded-full h-1.5">
-                          <div
-                            className="bg-amber-500 h-1.5 rounded-full"
-                            style={{ width: `${Math.round(visibility * 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {phase === 'destroyed' && (
-                    <div className="pt-2 border-t">
-                      <span className="text-red-600 text-xs font-medium">Destroyed / Abandoned</span>
-                    </div>
-                  )}
-
-                  {s.notableFeatures.length > 0 && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Notable:</span>
-                      <ul className="text-xs mt-1 space-y-0.5">
-                        {s.notableFeatures.slice(0, 3).map((f, i) => (
-                          <li key={i} className="text-foreground">• {f}</li>
-                        ))}
-                        {s.notableFeatures.length > 3 && (
-                          <li className="text-muted-foreground">
-                            +{s.notableFeatures.length - 3} more
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-                  )}
-
-                  {s.associatedLanguages.length > 0 && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Languages:</span>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {s.associatedLanguages.map((lang, i) => (
-                          <span
-                            key={i}
-                            className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded"
-                          >
-                            <LanguageName id={lang} />
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </Popup>
+            <Tooltip>{s.name}</Tooltip>
           </CircleMarker>
         );
       })}

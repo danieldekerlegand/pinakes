@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { Suspense, lazy, useMemo, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
@@ -122,10 +123,7 @@ export default function MesopotamiaPage() {
 
   if (cities.isError || empires.isError) {
     return (
-      <div className="page space-y-4" role="alert">
-        <p>The cities and empires could not be loaded.</p>
-        <Button variant="outline" onClick={() => { void cities.refetch(); void empires.refetch(); }}>Try again</Button>
-      </div>
+      <LoadFailed page what="The cities and empires" retry={() => { void cities.refetch(); void empires.refetch(); }} />
     );
   }
 

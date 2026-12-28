@@ -25,7 +25,7 @@ export function LanguagePicker({ label, what = 'language', languages, value, fal
         <span className="min-w-0 flex-1 truncate">{chosen}</span>
         <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
+      <PopoverContent aria-label={label} align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
         <Command shouldFilter={false}>
           <CommandInput placeholder={`Find a ${what}`} value={typed} onValueChange={setTyped} />
           <CommandList>

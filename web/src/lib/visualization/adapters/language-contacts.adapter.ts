@@ -9,8 +9,6 @@ import type {
 import { parseYearRange } from "./project-helpers";
 import { languageOf, valueInWords } from "@/lib/data-explorer/columns";
 
-const name = (id: string) => languageOf(id, () => undefined);
-
 interface LanguageContact {
   id: string;
   sourceLanguageId: string;
@@ -51,6 +49,7 @@ function project(
   rows: LanguageContact[],
   opts: ProjectionOptions
 ): DimensionProjections {
+  const name = (id: string) => languageOf(id, opts.names ?? (() => undefined));
   const facets = opts.facetFilters ?? {};
   const filtered = rows.filter((c) => {
     if (facets.contactType && c.contactType !== facets.contactType) return false;
@@ -67,7 +66,6 @@ function project(
       languageNodes.set(id, {
         id,
         label: name(id),
-        group: name(id),
         magnitude: 0,
         payload: { languageId: id },
       });
@@ -137,6 +135,7 @@ export const languageContactsAdapter: DatasetAdapter<LanguageContact> = {
   name: "Contacts between languages",
   category: "Languages",
   endpoint: "/api/language-contacts",
+  names: ["/api/languages"],
   unwrap: (resp) => (resp as { contacts?: LanguageContact[] })?.contacts ?? [],
   dimensions: ["temporal", "relational", "categorical"],
   filterableFacets: [

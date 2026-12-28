@@ -1,6 +1,8 @@
+import { NamesMissing } from "@/components/shared/NamesMissing";
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useSearch } from 'wouter';
 import React, { useMemo, useRef, Suspense, lazy } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from './ui/button';
 import { Loader2 } from 'lucide-react';
 import { useVisualization } from '../contexts/VisualizationContext';
@@ -73,19 +75,12 @@ function LanguageFamilyVisualizationContent({
   const { data: families, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
   });
-  const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  const { data: languages, isPending, errorUpdateCount } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  // Once it has failed, asking again goes on beside what is drawn
+  const counting = isPending && errorUpdateCount === 0;
   const familyTree = useMemo(() => families && withFamilyless(families, languages ?? []), [families, languages]);
 
   const search = useSearch();
-  // Prefetch cultural lineages so data is ready when the Lineage tab is opened
-  const queryClient = useQueryClient();
-  React.useEffect(() => {
-    queryClient.prefetchQuery({
-      queryKey: ['/api/cultural-lineages'],
-      staleTime: 60 * 1000,
-    });
-  }, [queryClient]);
-
   // Transform data for each view (memoized for performance)
   const treeData = useMemo(() => {
     if (!familyTree) return [];
@@ -117,7 +112,7 @@ function LanguageFamilyVisualizationContent({
     }
   };
 
-  if (isLoading) {
+  if (isLoading || counting) {
     return (
       <div className="w-full h-full flex items-center justify-center" role="status">
         <div className="flex flex-col items-center gap-3">
@@ -130,24 +125,14 @@ function LanguageFamilyVisualizationContent({
 
   if (error) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <div className="text-center p-8">
-          <p role="alert" className="mb-3 text-destructive">Could not load the language families.</p>
-          <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
-        </div>
-      </div>
+      <LoadFailed page what="The language families" retry={refetch} className="h-full" />
     );
   }
 
   if (!familyTree || familyTree.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="text-center p-8">
-          <p className="text-muted-foreground mb-2">No language families found</p>
-          <p className="text-sm text-muted-foreground">
-            Import language family data to get started.
-          </p>
-        </div>
+        <p className="p-8 text-muted-foreground">There are no languages to show.</p>
       </div>
     );
   }
@@ -186,6 +171,7 @@ function LanguageFamilyVisualizationContent({
         </div>
         {ofLanguages && <ExportMenu svgRef={svgRef} data={exportData} currentView={currentView} />}
       </div>
+      {ofLanguages && !currentView.startsWith("map") && <NamesMissing what="The languages with no known family" />}
 
       {/* Visualization content — fills remaining space */}
       <div className="flex-1 min-h-0">

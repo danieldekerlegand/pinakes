@@ -2,7 +2,6 @@ import type {
   DatasetAdapter,
   DimensionProjections,
   ProjectionOptions,
-  RelationalLink,
 } from "./types";
 
 interface MythMotif {
@@ -12,10 +11,9 @@ interface MythMotif {
   thompsonIndex: string;
   mythologyIds: string[];
   associatedDeityIds: string[];
-  region: string;
+  regions: string[];
   timeOrigin: number | null;
   timeEnd: number | null;
-  relatedMotifIds: string[];
   description: string;
   sources: string[];
 }
@@ -26,7 +24,7 @@ function matchesQuery(m: MythMotif, q: string): boolean {
   return (
     m.name.toLowerCase().includes(ql) ||
     m.motifType?.toLowerCase().includes(ql) ||
-    m.region?.toLowerCase().includes(ql) ||
+    m.regions.some((region) => region.toLowerCase().includes(ql)) ||
     m.thompsonIndex?.toLowerCase().includes(ql)
   );
 }
@@ -35,12 +33,9 @@ function project(rows: MythMotif[], opts: ProjectionOptions): DimensionProjectio
   const facets = opts.facetFilters ?? {};
   const filtered = rows.filter((m) => {
     if (facets.motifType && m.motifType !== facets.motifType) return false;
-    if (facets.region && m.region !== facets.region) return false;
     if (!matchesQuery(m, opts.searchQuery ?? "")) return false;
     return true;
   });
-
-  const filteredIds = new Set(filtered.map((m) => m.id));
 
   const temporal = filtered
     .filter((m) => m.timeOrigin !== null && Number.isFinite(m.timeOrigin))
@@ -53,44 +48,20 @@ function project(rows: MythMotif[], opts: ProjectionOptions): DimensionProjectio
       payload: m,
     }));
 
-  const relationalLinks: RelationalLink[] = [];
-  const seen = new Set<string>();
-  for (const m of filtered) {
-    for (const otherId of m.relatedMotifIds) {
-      if (!filteredIds.has(otherId)) continue;
-      const [a, b] = m.id < otherId ? [m.id, otherId] : [otherId, m.id];
-      const key = `${a}|${b}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      relationalLinks.push({ source: a, target: b, kind: "related" });
-    }
-  }
-
-  const relational = {
-    nodes: filtered.map((m) => ({
-      id: m.id,
-      label: m.name,
-      group: m.motifType ?? "Other",
-      magnitude: m.relatedMotifIds.length,
-      payload: m,
-    })),
-    links: relationalLinks,
-  };
-
   const categorical = filtered.map((m) => ({
     id: m.id,
     label: m.name,
     facets: {
       motifType: m.motifType,
       thompsonIndex: m.thompsonIndex,
-      region: m.region,
+      regions: m.regions,
       mythologies: m.mythologyIds,
       associatedDeities: m.associatedDeityIds,
     },
     payload: m,
   }));
 
-  return { temporal, relational, categorical };
+  return { temporal, categorical };
 }
 
 export const mythMotifsAdapter: DatasetAdapter<MythMotif> = {
@@ -99,10 +70,9 @@ export const mythMotifsAdapter: DatasetAdapter<MythMotif> = {
   category: "Religion",
   endpoint: "/api/myth-motifs",
   unwrap: (resp) => (resp as { motifs?: MythMotif[] })?.motifs ?? [],
-  dimensions: ["temporal", "relational", "categorical"],
+  dimensions: ["temporal", "categorical"],
   filterableFacets: [
     { key: "motifType", label: "Kind" },
-    { key: "region", label: "Region" },
   ],
   project,
 };

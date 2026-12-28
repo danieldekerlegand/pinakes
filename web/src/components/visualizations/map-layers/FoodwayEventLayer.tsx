@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Polyline, CircleMarker, Popup } from 'react-leaflet';
+import { Polyline, CircleMarker, Tooltip } from 'react-leaflet';
 import type { LatLngExpression, Path } from 'leaflet';
 import { FOODWAY_MECHANISM_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { Badge } from '../../ui/badge';
 
 export interface FoodwayEventFeature {
   id: string;
@@ -39,11 +38,6 @@ function getMechanismColor(mechanism: string): string {
 
 function getMechanismDash(mechanism: string): string | undefined {
   return MECHANISM_DASH[mechanism];
-}
-
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
 }
 
 export function FoodwayEventLayer({
@@ -118,54 +112,13 @@ export function FoodwayEventLayer({
                 },
               }}
             >
-              <Popup>
-                <div className="p-2 min-w-[240px]">
-                  <h3 className="font-bold text-base mb-1">{event.name}</h3>
-                  <div className="space-y-1.5 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Food:</span>
-                      <span className="font-medium capitalize">{event.foodItem}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Mechanism:</span>
-                      <Badge variant="outline" className="text-xs capitalize">{event.mechanism}</Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Date:</span>
-                      <span className="font-medium">{formatYear(event.date)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">From:</span>
-                      <span className="font-medium text-right">{event.originRegion}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">To:</span>
-                      <span className="font-medium text-right">{event.destinationRegion}</span>
-                    </div>
-                    {event.description && (
-                      <div className="pt-2 border-t">
-                        <p className="text-xs text-foreground">{event.description}</p>
-                      </div>
-                    )}
-                    {event.culturalImpact && (
-                      <div className="pt-2 border-t">
-                        <span className="text-muted-foreground text-xs font-medium">Cultural Impact:</span>
-                        <p className="text-xs mt-1 text-foreground">{event.culturalImpact}</p>
-                      </div>
-                    )}
-                    {event.associatedRouteId && (
-                      <div className="pt-2 border-t">
-                        <span className="text-xs text-muted-foreground">Route: {event.associatedRouteId}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Popup>
+              <Tooltip>{event.name}</Tooltip>
             </Polyline>
 
             {/* Origin marker */}
             <CircleMarker
               center={originPos}
+              eventHandlers={{ click: () => onEventClick?.(event.id) }}
               radius={isSelected ? 7 : 5}
               pathOptions={{
                 color: isSelected ? INTERACTION_COLORS.selectedBorder : color,
@@ -178,6 +131,7 @@ export function FoodwayEventLayer({
             {/* Destination marker */}
             <CircleMarker
               center={destPos}
+              eventHandlers={{ click: () => onEventClick?.(event.id) }}
               radius={isSelected ? 7 : 5}
               pathOptions={{
                 color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,

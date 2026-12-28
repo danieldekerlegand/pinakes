@@ -35,7 +35,7 @@ describe('formatYear', () => {
   });
 
   it('formats year 0 as CE', () => {
-    expect(formatYear(0)).toBe('0 CE');
+    expect(formatYear(0)).toBe('1 CE');
   });
 });
 
@@ -335,7 +335,7 @@ describe('comparison layer constants', () => {
   it('has readable label names', () => {
     expect(COMPARISON_LAYER_LABELS['civilizations']).toBe('Civilizations');
     expect(COMPARISON_LAYER_LABELS['language-range-polygons']).toBe('Language Areas');
-    expect(COMPARISON_LAYER_LABELS['language-ranges']).toBe('Approximate Ranges');
+    expect(COMPARISON_LAYER_LABELS['language-ranges']).toBe('Language Areas, Roughly Drawn');
   });
 });
 

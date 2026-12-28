@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 // ============================================================================
 // Time-Based Filtering
 // ============================================================================
@@ -32,13 +33,6 @@ export function filterGeoJSONByTime<T extends { properties: { timePeriod: { star
  * Format time period for display. A period with no recorded start says so.
  */
 export function formatTimePeriod(start: number | null, end: number | null): string {
-  const formatYear = (year: number) => {
-    if (year < 0) {
-      return `${Math.abs(year)} BCE`;
-    }
-    return `${year} CE`;
-  };
-
   if (start === null) return end === null ? 'Not dated' : `Until ${formatYear(end)}`;
 
   const startStr = formatYear(start);

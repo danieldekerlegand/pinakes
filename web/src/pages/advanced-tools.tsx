@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +20,8 @@ const LANGUAGES: { id: string; name: string; presets: ConsolePreset[]; run: (que
     id: "datalog", name: "Datalog", presets: DATALOG_PRESETS,
     run: async (goal) => {
       const answer = await ask<DatalogResult>("/api/graph/datalog", { goal });
-      return { table: datalogToTable(answer), trouble: answer.ran ? null : answer.error ?? answer.reason ?? "The query did not run.", warnings: answer.problems };
+      const table = datalogToTable(answer);
+      return { table: { ...table, columns: DATALOG_PRESETS.find(({ query }) => query === goal)?.columns ?? table.columns }, trouble: answer.ran ? null : answer.error ?? answer.reason ?? "The query did not run.", warnings: answer.problems.filter((problem) => !/explanatory comment/.test(problem)) }; // that one is for whoever adds a query to the library
     },
   },
   {
@@ -50,13 +51,15 @@ function Console({ name, presets, run }: (typeof LANGUAGES)[number]) {
   const graph = useGraphAvailability();
   const open = graph.isEnabled("sidecar");
   const { mutate, data, error, isPending } = useMutation({ mutationFn: run });
+  // The first example answers by itself, so that a reader sees what an answer looks like
+  useEffect(() => { if (open) mutate(presets[0].query); }, [open, mutate, presets]);
   const trouble = error?.message ?? data?.trouble;
   return (
     <div>
       <p className="mb-2 font-medium" id={`${name}-examples`}>Start from an example</p>
       <ul className="flex flex-wrap gap-2" aria-labelledby={`${name}-examples`}>
         {presets.map((preset) => (
-          <li key={preset.label}><button type="button" onClick={() => setQuery(preset.query)} aria-pressed={query === preset.query} className="rounded-full border border-input px-4 py-2 text-left hover:border-primary aria-pressed:border-primary aria-pressed:bg-accent">{preset.label}</button></li>
+          <li key={preset.label}><button type="button" onClick={() => { setQuery(preset.query); if (open) mutate(preset.query); }} aria-pressed={query === preset.query} className="rounded-full border border-input px-4 py-2 text-left hover:border-primary aria-pressed:border-primary aria-pressed:bg-accent">{preset.label}</button></li>
         ))}
       </ul>
       <label className="mt-6 block font-medium">Your query
@@ -66,8 +69,11 @@ function Console({ name, presets, run }: (typeof LANGUAGES)[number]) {
         <Button size="lg" onClick={() => mutate(query)} disabled={!open || isPending || !query.trim()}>{isPending ? "Running" : "Run it"}</Button>
         {!open && <p role="status">{graph.unavailableReason("sidecar")}</p>}
       </div>
-      {trouble ? (
-        <p role="alert" className="mt-6 break-words border-l-2 border-destructive pl-3 font-mono text-sm text-destructive">{trouble}</p>
+      {isPending ? <p role="status" className="mt-8 text-muted-foreground">Loading the answer</p> : trouble ? (
+        <div role="alert" className="mt-6">
+          <p className="break-words border-l-2 border-destructive pl-3 font-mono text-sm text-destructive">{trouble}</p>
+          {error && <Button variant="outline" className="mt-3" onClick={() => mutate(query)}>Try again</Button>}
+        </div>
       ) : data && (
         <section className="mt-8" aria-label="Answer">
           {data.warnings.map((warning) => <p key={warning} className="mb-2 border-l-2 border-highlight pl-3 text-sm">{warning}</p>)}

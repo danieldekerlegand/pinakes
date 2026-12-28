@@ -63,6 +63,12 @@ const DRAFT = {
   relationships: [], promotable: true,
 };
 
+const QUESTION = {
+  id: "first", type: "map_click", category: "cuisine", difficulty: "medium", question: "Where does the dish Mollejitas come from?",
+  answer: { lat: -9.19, lng: -75.02 }, hint: "The region is South America.",
+  explanation: "Mollejitas is a dish of Peruvian cooking (South America). The mark is the middle of that cuisine's area.",
+};
+
 /** What a visitor does first on a screen that opens empty, so that its picture holds real data. */
 export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
   // A draft is answered here, not saved: these pictures leave no data behind.
@@ -70,7 +76,11 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
     await page.route("**/api/ai-review*", (route) => route.fulfill({ json: { drafts: [DRAFT], total: 1 } }));
     await page.reload();
   },
-  quiz: (page) => page.getByRole("button", { name: "Start the quiz" }).click(),
+  // The questions are drawn at random, and two pictures of the same screen should differ by its design alone
+  quiz: async (page) => {
+    await page.route(/\/api\/quiz\?/, (route) => route.fulfill({ json: { questions: [QUESTION, { ...QUESTION, id: "second" }], category: "mixed", difficulty: "medium" } }));
+    await page.getByRole("button", { name: "Start the quiz" }).click();
+  },
   collections: async (page) => {
     const made = page.getByRole("link", { name: /^The first scripts/ });
     const start = page.getByRole("button", { name: /^The first scripts/ });
@@ -78,6 +88,14 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole("heading", { name: "Writing systems" }).waitFor();
     await page.getByText("used to write").first().waitFor();
   },
+};
+
+/** What a picture leaves behind in the service, taken away again. */
+export const LAST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
+  collections: (page) => page.evaluate(async () => {
+    const owner = localStorage.getItem("pinakes.collections.ownerId");
+    await fetch(`/api/collections/${location.pathname.split("/").pop()}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ owner }) });
+  }),
 };
 
 /** Routes with no screen of their own here, and why. */

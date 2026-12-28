@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 import React from 'react';
 import { Polyline, CircleMarker, Tooltip, Popup } from 'react-leaflet';
 import type { LatLngExpression } from 'leaflet';
@@ -16,10 +17,6 @@ const SPECULATIVE_DASH = '2 8';
 // GeoJSON stores [lng, lat]; Leaflet wants [lat, lng].
 function toLatLng(pos: number[]): LatLngExpression {
   return [pos[1], pos[0]];
-}
-
-function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
 }
 
 function timeRangeLabel(route: CounterfactualTradeRoute): string | null {

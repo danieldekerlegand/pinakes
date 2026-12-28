@@ -1,3 +1,4 @@
+import { ABOUT } from "@/lib/data-explorer/about";
 import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DataTable } from "@/components/data-explorer/DataTable";
@@ -231,12 +232,10 @@ export default function DataExplorer() {
               {/* Visualization picker toolbar */}
               <div className="flex-shrink-0 border-b border-border bg-card px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-sm font-semibold text-foreground truncate">
-                    {selectedDataset.name}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {selectedDataset.category}
-                    {records.length > 0 && ` \u00B7 ${records.length.toLocaleString()} records`}
+                  <h2 className="truncate text-lg">{selectedDataset.name}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {ABOUT[selectedDataset.id]}
+                    {records.length > 0 && ` ${records.length.toLocaleString("en")} records.`}
                   </p>
                 </div>
 

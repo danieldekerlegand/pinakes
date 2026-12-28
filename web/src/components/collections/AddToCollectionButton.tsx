@@ -86,7 +86,7 @@ export function AddToCollectionButton({
           {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-2" align="start">
+      <PopoverContent aria-label="Your collections" className="w-72 p-2" align="start">
         <div className="mb-2 px-1 text-xs font-medium text-muted-foreground">
           Your collections
         </div>

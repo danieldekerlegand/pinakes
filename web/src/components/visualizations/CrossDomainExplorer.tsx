@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -27,7 +28,7 @@ const KINDS: Record<string, [one: string, many: string]> = {
   cuisine: ["Cuisine", "Cuisines"],
   "music-tradition": ["Music tradition", "Music"],
   "archaeological-site": ["Archaeological site", "Archaeological sites"],
-  haplogroup: ["Haplogroup", "Haplogroups"],
+  haplogroup: ["Genetic lineage", "Genetic lineages"],
 };
 const order = ({ entityType }: Entity) => Object.keys(KINDS).indexOf(entityType);
 const kindOf = ({ entityType }: Entity) => KINDS[entityType]?.[0] ?? entityType;
@@ -81,7 +82,7 @@ export function CrossDomainExplorer() {
   };
 
   if (error) {
-    return <div className="flex h-full flex-col items-center justify-center gap-3" role="alert"><p>The records could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+    return <LoadFailed what="The records" retry={refetch} className="h-full" />;
   }
   return (
     <div className="flex h-full min-h-0 w-full bg-background">
@@ -102,6 +103,7 @@ export function CrossDomainExplorer() {
           </div>
         </div>
         <ul className="min-h-0 flex-1 divide-y overflow-y-auto" aria-label="Records" tabIndex={0}>
+          {!entities && <li role="status" className="sr-only">Loading the records</li>}
           {!entities && Array.from({ length: 10 }, (_, i) => <li key={i} className="m-4 h-10 animate-pulse rounded bg-muted" />)}
           {found.map((entity) => (
             <li key={`${entity.entityType}/${entity.id}`}>

@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { ArrowLeft, ArrowRight, Check, Copy, Trash2, Pencil } from "lucide-react";
@@ -198,8 +199,9 @@ function Owned({ collection }: { collection: Collection }) {
 }
 
 function CollectionDetail({ id }: { id: string }) {
-  const { data, isPending } = useCollection(id);
+  const { data, isPending, error, refetch } = useCollection(id);
   if (isPending) return <Loading />;
+  if (error && !error.message.startsWith("404")) return <LoadFailed page what="This collection" retry={refetch} />;
   if (!data?.collection) return <Missing>It may have been deleted, or made in another browser.</Missing>;
   return <Owned key={id} collection={data.collection} />;
 }
@@ -207,8 +209,9 @@ function CollectionDetail({ id }: { id: string }) {
 /** What someone else sees by the link: to read, not to change. */
 export function SharedCollectionPage() {
   const [, params] = useRoute("/shared/collection/:token");
-  const { data, isPending } = useSharedCollection(params?.token);
+  const { data, isPending, error, refetch } = useSharedCollection(params?.token);
   if (isPending) return <Loading />;
+  if (error && !error.message.startsWith("404")) return <LoadFailed page what="This collection" retry={refetch} />;
   if (!data?.collection) return <Missing>Its owner may have closed or deleted it.</Missing>;
   const { title, description, items } = data.collection;
   return (

@@ -1,3 +1,4 @@
+export { formatYear } from '@/lib/data-explorer/format-year';
 import { useState, useCallback, useEffect, useRef } from 'react';
 
 export type ComparisonMode = 'swipe' | 'blink';
@@ -13,8 +14,8 @@ export const isComparisonLayer = (id: string): id is ComparisonLayerType =>
 export const COMPARISON_LAYER_LABELS: Record<ComparisonLayerType, string> = {
   'civilizations': 'Civilizations',
   'language-range-polygons': 'Language Areas',
-  'language-points': 'Languages Without an Area',
-  'language-ranges': 'Approximate Ranges',
+  'language-points': 'Languages Without a Mapped Area',
+  'language-ranges': 'Language Areas, Roughly Drawn',
 };
 
 export interface SplitScreenState {
@@ -245,6 +246,4 @@ export function useSplitScreen(
 }
 
 // Helper to format year for display
-export function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
-}
+

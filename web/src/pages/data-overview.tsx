@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { SET_NAMES } from '@/lib/data-explorer/set-names';
@@ -41,10 +42,7 @@ export default function DataOverview() {
   const { data, error, refetch } = useQuery<{ datasets: Dataset[] }>({ queryKey: ['/api/data/stats'] });
   if (error) {
     return (
-      <div className="space-y-4 p-6" role="alert">
-        <p>The counts could not be loaded.</p>
-        <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
-      </div>
+      <LoadFailed page what="The counts" retry={refetch} />
     );
   }
   if (!data) return <div className="m-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the counts" />;

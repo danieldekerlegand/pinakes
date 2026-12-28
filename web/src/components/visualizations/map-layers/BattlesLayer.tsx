@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { MarkerClusterGroup } from './MarkerClusterGroup';
 import { BATTLE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 
@@ -20,12 +20,14 @@ interface BattlesLayerProps {
   battles: BattleFeature[];
   currentYear: number;
   opacity?: number;
+  onBattleClick?: (id: string) => void;
 }
 
 export function BattlesLayer({
   battles,
   currentYear,
   opacity = 0.9,
+  onBattleClick,
 }: BattlesLayerProps) {
   const [flashingBattles, setFlashingBattles] = useState<Set<string>>(new Set());
   const prevYearRef = useRef(currentYear);
@@ -89,20 +91,15 @@ export function BattlesLayer({
         position: [lat, lng] as [number, number],
         color: BATTLE_COLORS.fill,
         radius: 8,
-        popupContent: `<div class="p-2"><strong>${battle.name}</strong><br/>${battle.date}</div>`,
+        name: battle.name,
+        onClick: () => onBattleClick?.(battle.id),
       };
     });
-  }, [visibleBattles]);
+  }, [visibleBattles, onBattleClick]);
 
   if (visibleBattles.length === 0) {
     return null;
   }
-
-  const formatYear = (date: string) => {
-    const year = parseInt(date);
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
 
   // Use clustered rendering for large datasets
   if (clusterMarkers) {
@@ -131,59 +128,9 @@ export function BattlesLayer({
               color: isFlashing ? INTERACTION_COLORS.flashBorder : BATTLE_COLORS.border,
               weight: isFlashing ? 4 : 2,
             }}
+            eventHandlers={{ click: () => onBattleClick?.(battle.id) }}
           >
-            <Popup>
-              <div className="p-2 min-w-[220px]">
-                <h3 className="font-bold text-base mb-1">{battle.name}</h3>
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Date:</span>
-                    <span className="font-medium">{formatYear(battle.date)}</span>
-                  </div>
-                  {battle.warName && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">War:</span>
-                      <span className="font-medium text-right">{battle.warName}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Outcome:</span>
-                    <span className="font-medium text-right">{battle.outcome}</span>
-                  </div>
-                  {battle.casualtiesEstimate && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Casualties:</span>
-                      <span className="font-medium">{battle.casualtiesEstimate}</span>
-                    </div>
-                  )}
-                  <div className="pt-2 border-t">
-                    <span className="text-muted-foreground text-xs font-medium">Belligerents:</span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {battle.belligerents.map((b, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-block px-2 py-0.5 text-xs bg-red-100 text-red-800 rounded"
-                        >
-                          {b.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  {battle.significance && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Significance:</span>
-                      <p className="text-xs mt-1 text-foreground">{battle.significance}</p>
-                    </div>
-                  )}
-                  {battle.associatedLanguageChanges && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Language Impact:</span>
-                      <p className="text-xs mt-1 text-foreground">{battle.associatedLanguageChanges}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </Popup>
+            <Tooltip>{battle.name}</Tooltip>
           </CircleMarker>
         );
       })}

@@ -1,0 +1,42 @@
+import { useQueryClient, type Query } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+
+/** Asked for in the background: a page loses nothing without them. */
+const UNSEEN = ["/api/scraping-jobs", "/api/contributions/entity"];
+
+const isSeen = (query: Query) => query.isActive() && query.state.data === undefined && !UNSEEN.some((start) => String(query.queryKey[0]).startsWith(start));
+/** What there is no record of is not a failure, and the page says that itself. */
+const isLost = (query: Query) => isSeen(query) && query.state.status === "error" && !/^404/.test(query.state.error?.message ?? "") && query.state.error?.name !== "NotFound";
+/** Whether the page says already that something of it is missing, with a way to ask again. */
+const isTold = () => [...document.querySelectorAll("#root button")].some((button) => button.textContent === "Try again" && !button.closest("[data-page-status]"));
+
+/**
+ * Says that a page is still loading, or that a part of it did not come. A page that is made from
+ * several answers can do without one of them, but must not leave a reader to take the rest for all there is.
+ */
+export function PageStatus() {
+  const client = useQueryClient();
+  const [status, setStatus] = useState<"loading" | "lost" | null>(null);
+  useEffect(() => {
+    let timer: number | undefined;
+    const look = () => {
+      timer = undefined;
+      const queries = client.getQueryCache().getAll();
+      setStatus(queries.some(isLost) && !isTold() ? "lost" : queries.some((query) => isSeen(query) && query.state.fetchStatus === "fetching") ? "loading" : null);
+    };
+    // A moment later, when the page has drawn what it was told
+    const soon = () => void (timer ??= window.setTimeout(look, 250));
+    soon();
+    const stop = client.getQueryCache().subscribe(soon);
+    return () => { stop(); window.clearTimeout(timer); };
+  }, [client]);
+
+  if (status === "loading") return <div role="status" aria-label="Loading" data-page-status className="page-loading" />;
+  if (status !== "lost") return null;
+  return (
+    <div role="alert" data-page-status className="fixed bottom-4 left-1/2 z-[2000] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg border border-warning/50 bg-card px-4 py-2 text-sm text-foreground shadow-lg print:hidden">
+      <span>A part of this page could not be loaded.</span>
+      <button type="button" className="shrink-0 rounded-md border px-3 py-1.5 font-medium hover:bg-accent" onClick={() => void client.refetchQueries({ predicate: isLost })}>Try again</button>
+    </div>
+  );
+}

@@ -26,7 +26,7 @@ describe('formatYearForSR', () => {
   });
 
   it('formats year 0 as CE', () => {
-    expect(formatYearForSR(0)).toBe('0 CE');
+    expect(formatYearForSR(0)).toBe('1 CE');
   });
 });
 

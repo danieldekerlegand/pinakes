@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 import React, { useState } from 'react';
 import { Route, X, ChevronDown } from 'lucide-react';
 import { MapPopover } from './MapPopover';
@@ -10,10 +11,6 @@ interface CounterfactualTradeRoutesControlProps {
   onToggleRoute: (id: string) => void;
   onSelectAll: () => void;
   onClear: () => void;
-}
-
-function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
 }
 
 function timeRangeLabel(route: CounterfactualTradeRoute): string | null {

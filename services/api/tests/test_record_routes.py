@@ -195,3 +195,30 @@ def test_every_record_of_the_corpus_can_be_described_in_words() -> None:
                     if code.fullmatch(value):
                         raw.add((domain, fact["label"], value))
     assert raw == set()
+
+
+#: Columns whose own name is what a reader would call them.
+PLAIN_ALREADY = {
+    "Author", "Capital", "Countries", "Findings", "Form", "Gender", "Outcome",
+    "Peoples", "Region", "Sacred texts", "Scales", "Status",
+}  # fmt: skip
+
+
+def test_no_record_shows_a_column_or_a_raw_value() -> None:
+    parts = {label for named in record.PARTS.values() for label in named.values()}
+    said = {*record.HEADINGS.values(), *parts, *PLAIN_ALREADY}
+    records = record.records(REAL)
+    seen: dict[str, int] = {}
+    for domain, identifier in records.all():
+        seen[domain] = seen.get(domain, 0) + 1
+        if seen[domain] > 300:
+            continue
+        described = records.describe(domain, identifier)
+        assert described
+        labels = [fact["label"] for fact in described["facts"]]
+        assert set(labels) <= said, (domain, set(labels) - said)
+        assert len(labels) == len(set(labels)), (domain, labels)
+        for fact in described["facts"]:
+            for value in fact["values"]:
+                assert not re.fullmatch(r"~.*|-\d+|0\.\d+|-|unknown", value), fact
+                assert "narrative:" not in value, fact

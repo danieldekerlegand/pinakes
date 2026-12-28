@@ -64,7 +64,7 @@ export default function LivingDatasetPage() {
               <table className="w-full text-left">
                 <thead className="border-b text-sm text-muted-foreground"><tr><th className="py-2 pr-4 font-normal">Set</th><th className="py-2 pr-4 text-right font-normal">Records</th><th className="hidden py-2 pr-4 text-right font-normal sm:table-cell">With a date</th><th className="py-2 font-normal sm:pl-10">Newest source read</th></tr></thead>
                 <tbody>
-                  {[...data.freshness.datasets].sort((a, b) => b.recordCount - a.recordCount).map(({ file, name, recordCount, datedRecords, lastModified }) => (
+                  {data.freshness.datasets.filter(({ file }) => file !== "genai-prompts.tsv").sort((a, b) => b.recordCount - a.recordCount).map(({ file, name, recordCount, datedRecords, lastModified }) => (
                     <tr key={file} className="border-b">
                       <td className="py-2 pr-4">{SET_NAMES[file] ?? name[0] + name.slice(1).toLowerCase()}</td>
                       <td className="py-2 pr-4 text-right tabular-nums">{recordCount.toLocaleString()}</td>

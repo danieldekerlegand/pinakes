@@ -39,6 +39,13 @@ test("a page whose script does not arrive says so under the site's own header", 
   await expect(page.getByRole("heading", { name: "This page could not be shown" })).toBeVisible({ timeout: 20_000 });
 });
 
+test("the front page keeps the site's header when its own script does not arrive", async ({ page }) => {
+  await page.route(/\/assets\/dashboard-.*\.js/, (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "This page could not be shown" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("navigation", { name: "Site" })).toBeVisible();
+});
+
 test("asking again for the words asks for whatever failed", async ({ page }) => {
   let down = true;
   await page.route("**/api/**/available-languages*", (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));

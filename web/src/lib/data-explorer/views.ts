@@ -732,7 +732,7 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
         roots: group(rows.map((r) => ({ id: r.id, label: text(r.name), path: [text(r.region) || 'No region recorded', nameFromId(text(r.type))] }))),
       },
       unit: 'settlements',
-      caption: `${n(rows.length)} settlements by region, then by what kind of place they were. The sizes show what the corpus holds, not how many there were.`,
+      caption: `${n(rows.length)} settlements by region, then by what kind of place they were. The sizes show what the atlas holds, not how many there were.`,
     }),
   },
 
@@ -787,7 +787,7 @@ export const VIEWS: Record<string, Partial<Record<ChartType, Build>>> = {
         roots: group(rows.map((r) => ({ id: r.id, label: text(r.name), path: [nameFromId(text(r.cuisineId)), text(r.foodType) || 'Other'] }))),
       },
       unit: 'dishes',
-      caption: `${n(rows.length)} dishes, foods and drinks by cuisine, then by type. The sizes show what the corpus holds, not how large each cuisine is.`,
+      caption: `${n(rows.length)} dishes, foods and drinks by cuisine, then by type. The sizes show what the atlas holds, not how large each cuisine is.`,
     }),
   },
   'ingredient-origins': {

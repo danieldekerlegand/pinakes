@@ -32,25 +32,12 @@ interface UrheimatHypothesisLayerProps {
   selectedHypothesisId?: string | null;
 }
 
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
-}
-
 function consensusLabel(level: number): string {
   if (level >= 80) return 'Strong consensus';
   if (level >= 60) return 'Moderate consensus';
   if (level >= 40) return 'Debated';
   if (level >= 20) return 'Minority view';
   return 'Fringe hypothesis';
-}
-
-function consensusBadgeColor(level: number): string {
-  if (level >= 80) return 'bg-green-100 text-green-800';
-  if (level >= 60) return 'bg-primary/10 text-primary';
-  if (level >= 40) return 'bg-yellow-100 text-yellow-800';
-  if (level >= 20) return 'bg-orange-100 text-orange-800';
-  return 'bg-red-100 text-red-800';
 }
 
 export function UrheimatHypothesisLayer({
@@ -118,96 +105,8 @@ export function UrheimatHypothesisLayer({
   // Event handlers for each feature
   const onEachFeature = (feature: any, layer: any) => {
     const props = feature.properties;
-    const familyName = props.languageFamilyId.split('__').pop()?.replace(/_/g, ' ') || props.languageFamilyId;
-    const timeRange = props.timeRangeStart !== null && props.timeRangeEnd !== null
-      ? `${formatYear(props.timeRangeStart)} – ${formatYear(props.timeRangeEnd)}`
-      : 'Unknown';
-
-    const evidence = props.supportingEvidence || { linguistic: [], archaeological: [], genetic: [] };
-    const badgeClass = consensusBadgeColor(props.scholarlyConsensusLevel);
-
-    layer.bindPopup(() => {
-      const container = document.createElement('div');
-      container.className = 'p-2 min-w-[280px] max-w-[360px]';
-
-      container.innerHTML = `
-        <div>
-          <h3 class="font-bold text-base mb-1">${props.hypothesisName}</h3>
-          <p class="text-sm text-muted-foreground mb-2 capitalize">${familyName} family</p>
-
-          <div class="space-y-1.5 text-sm">
-            <div class="flex justify-between">
-              <span class="text-muted-foreground">Region:</span>
-              <span class="font-medium text-right">${props.proposedRegion}</span>
-            </div>
-
-            <div class="flex justify-between">
-              <span class="text-muted-foreground">Time Range:</span>
-              <span class="font-medium">${timeRange}</span>
-            </div>
-
-            <div class="flex justify-between items-center">
-              <span class="text-muted-foreground">Consensus:</span>
-              <span class="inline-block px-2 py-0.5 text-xs rounded ${badgeClass}">
-                ${props.scholarlyConsensusLevel}% – ${consensusLabel(props.scholarlyConsensusLevel)}
-              </span>
-            </div>
-
-            ${evidence.linguistic.length > 0 ? `
-              <div class="pt-2 border-t">
-                <span class="text-muted-foreground text-xs font-medium">Linguistic Evidence:</span>
-                <ul class="mt-1 text-xs text-foreground list-disc pl-4">
-                  ${evidence.linguistic.slice(0, 2).map((e: string) => `<li>${e}</li>`).join('')}
-                </ul>
-              </div>
-            ` : ''}
-
-            ${evidence.archaeological.length > 0 ? `
-              <div class="pt-1">
-                <span class="text-muted-foreground text-xs font-medium">Archaeological Evidence:</span>
-                <ul class="mt-1 text-xs text-foreground list-disc pl-4">
-                  ${evidence.archaeological.slice(0, 2).map((e: string) => `<li>${e}</li>`).join('')}
-                </ul>
-              </div>
-            ` : ''}
-
-            ${evidence.genetic.length > 0 ? `
-              <div class="pt-1">
-                <span class="text-muted-foreground text-xs font-medium">Genetic Evidence:</span>
-                <ul class="mt-1 text-xs text-foreground list-disc pl-4">
-                  ${evidence.genetic.slice(0, 2).map((e: string) => `<li>${e}</li>`).join('')}
-                </ul>
-              </div>
-            ` : ''}
-
-            ${props.keyProponents && props.keyProponents.length > 0 ? `
-              <div class="pt-2 border-t">
-                <span class="text-muted-foreground text-xs font-medium">Key Proponents:</span>
-                <span class="text-xs text-foreground ml-1">${props.keyProponents.join(', ')}</span>
-              </div>
-            ` : ''}
-
-            ${props.competingHypotheses && props.competingHypotheses.length > 0 ? `
-              <div class="pt-1">
-                <span class="text-muted-foreground text-xs font-medium">Competing:</span>
-                <span class="text-xs text-foreground ml-1">${props.competingHypotheses.join(', ')}</span>
-              </div>
-            ` : ''}
-
-            ${props.sources && props.sources.length > 0 ? `
-              <div class="pt-2 border-t">
-                <span class="text-muted-foreground text-xs">${props.sources.length} source(s)</span>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `;
-
-      return container;
-    });
-
     // Tooltip on hover
-    layer.bindTooltip(`${props.hypothesisName} (${props.scholarlyConsensusLevel}%)`, {
+    layer.bindTooltip(`${props.hypothesisName}: ${consensusLabel(props.scholarlyConsensusLevel).toLowerCase()}`, {
       sticky: true,
       className: 'text-xs',
     });

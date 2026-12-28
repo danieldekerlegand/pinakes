@@ -170,14 +170,14 @@ export function SplitScreenComparison({
         <div className="mb-3">
           <label className="text-xs text-muted-foreground mb-1 block flex items-center gap-1">
             <Columns2 className="h-3 w-3" />
-            Divider position: {Math.round(dividerPosition)}%
+            Where the line stands: {Math.round(dividerPosition)}%
           </label>
           <input
             type="range"
             min={10}
             max={90}
             value={dividerPosition}
-            aria-label="Divider position"
+            aria-label="Where the line stands"
             onChange={(e) => onDividerPositionChange(parseInt(e.target.value))}
             className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-gray-600"
           />
@@ -197,7 +197,7 @@ export function SplitScreenComparison({
             max={5000}
             step={100}
             value={blinkInterval}
-            aria-label="Blink speed"
+            aria-label="How fast it changes over"
             onChange={(e) => onBlinkIntervalChange(parseInt(e.target.value))}
             className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-gray-600"
           />

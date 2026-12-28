@@ -38,7 +38,7 @@ export function describeRecord({ domain, facts, links, lineage = [] }: Pick<Corp
       return parent || holds.length > 0 ? `${what}${holds.length > 0 ? `, with ${list.format(holds)}` : ""}.` : null;
     }
     case "writing-system": {
-      const type = fact("Type")[0];
+      const type = fact("Kind")[0];
       if (!type) return null;
       const from = first("Derived from");
       const languages = linked("Languages", "Language")?.total;
@@ -46,8 +46,8 @@ export function describeRecord({ domain, facts, links, lineage = [] }: Pick<Corp
       return `${kind}${from ? ` that grew out of ${from}` : ""}${languages ? `, used to write ${n(languages, "language", "languages")} in the atlas` : ""}.`;
     }
     case "settlement": {
-      const type = fact("Type")[0];
-      const known = fact("Notable features").slice(0, 3);
+      const type = fact("Kind")[0];
+      const known = fact("Known for").slice(0, 3);
       if (!type) return null;
       return `${a(type.replace(/[_-]/g, " "))}${civilization ? ` of the ${civilization}` : ""}${known.length > 0 ? `, known for ${list.format(known)}` : ""}.`;
     }

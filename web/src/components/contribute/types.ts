@@ -1,3 +1,4 @@
+import { factValues } from "@/lib/plain-values";
 import type { CorpusRecord } from "@/lib/record";
 
 export type Contribution = {
@@ -50,5 +51,5 @@ export const statements = ({ name, nativeName, summary, years, facts }: CorpusRe
     { label: "Summary", value: summary },
     { label: "Began", value: years.start },
     { label: "Ended", value: years.end },
-    ...facts.map(({ label, values }) => ({ label, value: values.join(", ") })),
+    ...facts.map((fact) => ({ label: fact.label, value: factValues(fact).join(", ") })),
   ].flatMap(({ label, value }) => (value === null || value === "" ? [] : [{ label, value: String(value) }]));

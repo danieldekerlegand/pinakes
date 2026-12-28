@@ -1,6 +1,5 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 
 export interface IngredientOriginFeature {
@@ -36,11 +35,6 @@ const getRegionColor = (region: string): string => {
   return INTERACTION_COLORS.defaultFallback;
 };
 
-const formatYear = (year: number) => {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
-};
-
 export function IngredientOriginsLayer({
   ingredients,
   opacity = 0.8,
@@ -72,48 +66,7 @@ export function IngredientOriginsLayer({
               click: () => onIngredientClick?.(ingredient.id),
             }}
           >
-            <Popup>
-              <div className="min-w-[200px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{ingredient.name}</h3>
-                  <Badge
-                    variant="outline"
-                    className="text-xs"
-                    style={{ borderColor: color, color: color }}
-                  >
-                    {ingredient.originRegion}
-                  </Badge>
-                </div>
-
-                {ingredient.nativeName && (
-                  <p className="text-sm text-muted-foreground mb-2">{ingredient.nativeName}</p>
-                )}
-
-                <div className="space-y-1.5 text-sm">
-                  {ingredient.cuisineId && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Cuisine:</span>
-                      <span className="font-medium capitalize">{ingredient.cuisineId}</span>
-                    </div>
-                  )}
-
-                  {ingredient.timeOrigin === null ? (
-                    <p className="!my-0 text-xs text-muted-foreground">No date recorded.</p>
-                  ) : (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Domesticated:</span>
-                      <span className="font-medium">{formatYear(ingredient.timeOrigin)}</span>
-                    </div>
-                  )}
-                </div>
-
-                {ingredient.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
-                    {ingredient.description}
-                  </p>
-                )}
-              </div>
-            </Popup>
+            <Tooltip>{ingredient.name}</Tooltip>
           </CircleMarker>
         );
       })}

@@ -1,20 +1,20 @@
 import type { CorpusRecord } from "@/lib/record";
+import { factValues } from "@/lib/plain-values";
 import { cn } from "@/lib/utils";
-
-const countryNames = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
-const country = (code: string) => (/^[A-Z]{2}$/.test(code) ? countryNames.of(code)! : code);
-
-/** 60000000 as "60,000,000"; years and codes are left as they are. */
-const readable = (value: string) => (/^\d{5,}$/.test(value) ? Number(value).toLocaleString("en") : value.replace(/_/g, " "));
 
 /** What a record says of itself, field by field. */
 export function RecordFacts({ facts, narrow }: { facts: CorpusRecord["facts"]; narrow?: boolean }) {
+  const told = facts.map((fact) => ({ label: fact.label, values: factValues(fact) })).filter(({ values }) => values.length > 0);
   return (
     <dl className="divide-y border-y">
-      {facts.map(({ label, values }) => (
+      {told.map(({ label, values }) => (
         <div key={label} className={cn("grid gap-1 py-3", !narrow && "sm:grid-cols-[12rem_minmax(0,1fr)]")}>
           <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className={cn("break-words", !/code/i.test(label) && "first-letter:uppercase")}>{values.map((value) => (label === "Countries" ? country(value) : readable(value))).join(", ")}</dd>
+          <dd className={cn("break-words", !/code/i.test(label) && "first-letter:uppercase")}>
+            {values.length > 1 && values.some((value) => value.length > 32)
+              ? <ul className="space-y-1">{values.map((value, i) => <li key={i} className="first-letter:uppercase">{value}</li>)}</ul>
+              : values.join(", ")}
+          </dd>
         </div>
       ))}
     </dl>

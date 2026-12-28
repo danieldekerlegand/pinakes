@@ -179,13 +179,25 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
   });
 }
 
-test("a clicked settlement keeps its popup", async ({ page }) => {
+test("whatever is clicked opens the one record beside the map", async ({ page }) => {
+  test.slow();
+  for (const [layer, year] of [["cuisines", 1900], ["religions", 1000], ["battles", 1450], ["haplogroups", 2026], ["archaeological-sites", -2500], ["dance", 1900], ["music", 1900], ["kinship-systems", 2026], ["cooking-techniques", 1900], ["architectural-styles", 1500], ["foodway-events", 1500], ["mythology", 100]] as const) {
+    await page.goto(`/?view=map&layers=${layer}&year=${year}`);
+    const mark = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
+    await expect(mark.first(), layer).toBeAttached({ timeout: 30_000 });
+    await mark.last().dispatchEvent("click");
+    await expect(page.getByRole("dialog").getByRole("link", { name: "Open the full record" }), layer).toBeVisible();
+    await expect(page.locator(".leaflet-popup"), layer).toHaveCount(0);
+  }
+});
+
+test("a clicked settlement keeps its record", async ({ page }) => {
   await page.goto("/?view=map&layers=settlements&year=100");
   const dots = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
   await expect(dots.first()).toBeAttached({ timeout: 30_000 });
   await dots.first().dispatchEvent("click");
   await page.waitForTimeout(1_000);
-  await expect(page.locator(".leaflet-popup, [role=dialog]").first()).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("link", { name: "Open the full record" })).toBeVisible();
 });
 
 test("the key names the families in the colors the map draws them in", async ({ page, request }) => {

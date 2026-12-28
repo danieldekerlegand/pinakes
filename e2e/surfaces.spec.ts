@@ -355,12 +355,19 @@ test("the embed shows the families served, and a language opens on its own page"
   await expect(await opened).toHaveURL(/\/entity\/language\/hun/);
 });
 
-test("the research console opens with a query", async ({ page }) => {
+test("every example of the research console finds something", async ({ page }) => {
   await page.goto("/advanced-tools");
-  const query = page.getByLabel("Your query");
-  await expect(query).toHaveValue(/inca-expansion/);
-  await page.getByRole("button", { name: "Where Gaulish comes from" }).click();
-  await expect(query).toHaveValue(/cs:language:gaulish/);
+  const examples = page.getByRole("list", { name: "Start from an example" }).getByRole("button");
+  const cells = page.getByRole("region", { name: "Rows of the answer" }).getByRole("cell");
+  await expect(examples.first()).toBeVisible();
+  // The first is answered on opening. The graph's own engine is not on every machine, and then the page says so.
+  const none = page.getByText(/not available|offline|not installed|did not run/i).first();
+  await expect(cells.first().or(none)).toBeVisible({ timeout: 30_000 });
+  test.skip(await none.isVisible(), "no Datalog engine here");
+  for (const example of await examples.all()) {
+    await example.click();
+    await expect(cells.first()).toBeVisible({ timeout: 30_000 });
+  }
 });
 
 test("hypotheses are all on the map when it opens", async ({ page, request }) => {

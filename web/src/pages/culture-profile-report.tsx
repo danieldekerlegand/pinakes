@@ -55,7 +55,8 @@ export default function CultureProfileReportPage() {
       const res = await fetch(
         `/api/media-assets/entity/culture_profile/${cultureId}`,
       );
-      if (!res.ok) return { assets: [] };
+      if (res.status === 404) return { assets: [] };
+      if (!res.ok) throw new Error("Could not load its pictures");
       return res.json();
     },
   });
@@ -119,7 +120,7 @@ export default function CultureProfileReportPage() {
 
   useEffect(() => {
     if (profile) {
-      document.title = `${profile.name} \u2014 Pinakes`;
+      document.title = `${profile.name} | Pinakes`;
     }
   }, [profile]);
 
@@ -149,7 +150,7 @@ export default function CultureProfileReportPage() {
   }
 
   if (isError || !profile) {
-    return <LoadFailed what="This culture" retry={refetch} className="mt-10" />;
+    return <LoadFailed page what="This culture" retry={refetch} className="mt-10" />;
   }
 
   return (

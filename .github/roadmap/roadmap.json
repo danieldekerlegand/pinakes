@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T08:01:13+00:00",
+  "updated": "2026-12-28T11:00:58+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -984,6 +984,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "Try again on Words compared repeats the wrong request; word origins loads for ever if translations fail; the language and culture panels fail silently; a failed map request is told as 'Not mapped yet'."
+        },
+        {
+          "at": "2026-12-28T10:34:55+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 5,
+          "note": "One failed request among several still leaves false statements: a collection called deleted, 213 languages missing, codes for names; the tests fail everything at once"
         }
       ]
     },
@@ -1003,6 +1010,13 @@
           "blockers": 1,
           "majors": 1,
           "note": "No sideways scrolling and weights hold, but when a page's script cannot be fetched the whole app goes blank; the language panel's close button has no name, and Explore's tabs as above."
+        },
+        {
+          "at": "2026-12-28T10:34:55+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Unnamed controls in the Layers panel; the route test has a list of its own that misses nine addresses"
         }
       ]
     },
@@ -1029,6 +1043,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "All 45 screens photographed and a missing one is caught. The kept before sheets are still those of 01:39 on 25 December, taken before the capture script was mended, so four screens show nothing and one is absent."
+        },
+        {
+          "at": "2026-12-28T10:34:55+00:00",
+          "score": 9,
+          "blockers": 0,
+          "majors": 0,
+          "note": "All 45 screens photographed and the before sheets are faithful; first passing round"
         }
       ]
     },
@@ -2519,6 +2540,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Explore's tabs point at panels that do not exist once a table is open; the atlas's header lacks the site's links and its name is not a link."
+        },
+        {
+          "at": "2026-12-28T10:34:55+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 0,
+          "note": "Every page has the header and one h1; pages lose their h1 when the service fails, and the atlas header has no links between 640 and 1023 px"
         }
       ]
     },
@@ -2583,6 +2611,13 @@
           "blockers": 4,
           "majors": 8,
           "note": "Main pages read well. The tables of /explore and Datasets show raw columns and ids; the culture panel shows an invented 3D reconstruction and filled-in sentences; the Latin script's record gives the history of the language; map menus, the language panel and data releases keep specialists' words and file names; British spellings."
+        },
+        {
+          "at": "2026-12-28T10:26:44+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 6,
+          "note": "Raw link names, language codes, kinship codes and signed years left in the Datasets panel, tables and records"
         }
       ]
     },
@@ -2601,6 +2636,13 @@
           "blockers": 1,
           "majors": 4,
           "note": "Nearly every tool opens on a real result. The shared graph's table fails every time without its service; quiz and contribute do not say why they ask first; AI drafts and Scraper are in the public menu; empty tabs in the culture panel."
+        },
+        {
+          "at": "2026-12-28T10:26:44+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Themes of myth opens empty; the quiz does not say why it asks first"
         }
       ]
     },
@@ -2902,6 +2944,15 @@
       "category": "fix",
       "source": "third blind round: tree, map and embed",
       "note": "Waits on op-wikibase-ops. The curated rows austronesian, sino_tibetan and their like carry no glottocode, so branches read from Glottolog under aust1307 or sino1245 have an empty parent_id. Done when: every family Glottolog calls a branch has its parent, and Austronesian and Sino-Tibetan head the tree."
+    },
+    {
+      "wave": 5,
+      "id": "map-one-preview",
+      "title": "Give every map layer the one record preview instead of a popup of its own",
+      "status": "in-progress",
+      "category": "fix",
+      "source": "found by pinakes-main",
+      "note": "Done when: a click on any mark that has a record opens that record beside the map, on every layer, and no layer writes a popup of its own for one. Routes keep theirs, which holds the height profile; contacts, objects and gene links have no record to open."
     }
   ],
   "loops": [

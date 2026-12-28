@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 // ── Tour data types ──────────────────────────────────────────────────
 
 export interface TourStep {
@@ -397,12 +398,11 @@ export const CURATED_TOURS: HistoricalTour[] = [
 // ── Helper functions ─────────────────────────────────────────────────
 
 export function formatTourYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
+  return formatYear(year);
 }
 
 export function getTourTimeSpanLabel(tour: HistoricalTour): string {
-  return `${formatTourYear(tour.timeSpan[0])} \u2013 ${formatTourYear(tour.timeSpan[1])}`;
+  return `${formatTourYear(tour.timeSpan[0])} to ${formatTourYear(tour.timeSpan[1])}`;
 }
 
 export function getTourStepCount(tour: HistoricalTour): number {

@@ -30,7 +30,7 @@ const CITED: Record<string, string> = {
 const LINKS_SHOWN = 12;
 const FROM_YEAR = -4000;
 
-class NotFound extends Error {}
+class NotFound extends Error { name = "NotFound"; }
 
 const span = (start: number | null, end: number | null) => yearsOf({ start, end });
 
@@ -51,9 +51,7 @@ export default function EntityPage() {
 
   useEffect(() => {
     if (!record) return;
-    const before = document.title;
     document.title = `${record.name} | Pinakes`;
-    return () => void (document.title = before);
   }, [record]);
   // `/entity/language/latin` was asked for by name: the address becomes the record's own
   const [, navigate] = useLocation();
@@ -68,7 +66,7 @@ export default function EntityPage() {
             <h1 className="text-3xl">{error instanceof NotFound ? "There is no such record" : "This record could not be loaded"}</h1>
             <p className="text-muted-foreground">
               {error instanceof NotFound
-                ? <>Nothing here has the id <code className="break-all rounded bg-muted px-1">{id}</code>. It may have been renamed or merged into another record.</>
+                ? <>There is no record at <code className="break-all rounded bg-muted px-1">{id}</code>. It may have been renamed or merged into another record.</>
                 : `${error.message}.`}
             </p>
             {error instanceof NotFound
@@ -91,7 +89,7 @@ function Record({ record }: { record: CorpusRecord }) {
   const [area, setArea] = useState(() => Math.max(0, areas.findIndex((each) => (each.start ?? -Infinity) >= (years.start ?? -Infinity))));
   const shown = areas[area];
   const gone = years.start !== null && years.end === null && facts.some(({ label, values }) => (label === "Status" && /extinct|dormant/i.test(values[0])) || (label === "Still in use" && values[0] === "no"));
-  const signs = facts.find(({ label }) => label === "Sample characters")?.values.join(" ").split(/\s+/);
+  const signs = facts.find(({ label }) => label === "A few of its signs")?.values.join(" ").split(/\s+/);
   const when = gone ? `From ${formatYear(years.start!)}, with no end recorded` : span(years.start, years.end);
   const atlas = atlasPath(record, shown?.start ?? years.start, shown?.end ?? years.end, shown?.geometry);
   const summary = record.summary ?? describeRecord(record);
@@ -155,7 +153,7 @@ function Record({ record }: { record: CorpusRecord }) {
           {facts.length > 0 && (
             <section aria-labelledby="facts">
               <h2 id="facts" className="text-2xl">What is recorded</h2>
-              <div className="mt-4"><RecordFacts facts={facts.filter(({ label }) => label !== "Sample characters")} /></div>
+              <div className="mt-4"><RecordFacts facts={facts.filter(({ label }) => label !== "A few of its signs")} /></div>
             </section>
           )}
 

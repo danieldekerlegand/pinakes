@@ -1,3 +1,4 @@
+import { FamilyStrip } from './map-layers/MapLegend';
 import { MapFeaturePeek, type MapFeatureData } from './map-layers/MapFeaturePeek';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { unwrapRoute } from '../../lib/visualization/terrain-route-utils';
@@ -758,7 +759,7 @@ export function TopographicMapView() {
 
       {/* 3D Camera Controls */}
       <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
-        {isLayerVisible('civilizations') && (
+        {isLayerVisible('civilizations') && filteredCivilizations.length > 0 && (
           <div className="max-w-[min(17rem,calc(100vw-9.5rem))] rounded-lg border bg-card px-3 py-2 shadow-lg">
             <h2 className="text-base">How large they ever grew</h2>
             <p className="text-sm text-muted-foreground">The civilizations of {formatYear(currentYear)}, each as high as the most people it had at any time.</p>
@@ -769,6 +770,8 @@ export function TopographicMapView() {
           <Button variant={isOrbiting ? 'default' : 'ghost'} size="sm" className="min-h-9" aria-pressed={isOrbiting} onClick={toggleOrbit}>Turn</Button>
           <Button variant="ghost" size="sm" className="min-h-9" onClick={resetView}>Reset</Button>
         </div>
+
+        {(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons')) && <div className="max-w-[calc(100vw-9.5rem)]"><FamilyStrip /></div>}
 
         {/* Terrain is read from pictures of the land, which some base maps have none of */}
         {hasPictures && <div className="w-fit rounded-lg border bg-card px-3 py-2 shadow-lg">

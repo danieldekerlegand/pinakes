@@ -1,9 +1,6 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
-import { Button } from '../../ui/button';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { MUSIC_REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { LanguageNames } from '../../language-names';
 
 export interface MusicTraditionFeature {
   id: string;
@@ -38,17 +35,6 @@ const getRegionColor = (region: string): string => {
   return INTERACTION_COLORS.defaultFallback;
 };
 
-const formatTimePeriod = (start: number | null, end: number | null): string => {
-  const formatYear = (year: number) => {
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
-  if (start === null && end === null) return 'Unknown period';
-  if (start === null) return `Until ${formatYear(end!)}`;
-  if (end === null) return `Since ${formatYear(start)}`;
-  return `${formatYear(start)} – ${formatYear(end)}`;
-};
-
 export function MusicTraditionLayer({
   traditions,
   opacity = 0.8,
@@ -78,81 +64,9 @@ export function MusicTraditionLayer({
               color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
               weight: isSelected ? 3 : 2,
             }}
+            eventHandlers={{ click: () => onTraditionClick?.(tradition.id) }}
           >
-            <Popup>
-              <div className="min-w-[240px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">♪ {tradition.name}</h3>
-                  <Badge
-                    variant="outline"
-                    className="text-xs"
-                    style={{ borderColor: color, color: color }}
-                  >
-                    {tradition.region}
-                  </Badge>
-                </div>
-
-                {tradition.nativeName && tradition.nativeName !== tradition.name && (
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {tradition.nativeName}
-                  </p>
-                )}
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Period:</span>
-                    <span className="font-medium">
-                      {formatTimePeriod(tradition.timeOrigin, tradition.timeEnd)}
-                    </span>
-                  </div>
-
-                  {tradition.scales.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Scales:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        {tradition.scales.join(', ')}
-                      </span>
-                    </div>
-                  )}
-
-                  {tradition.instruments.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Instruments:</span>
-                      <span className="font-medium">
-                        {tradition.instruments.length}
-                      </span>
-                    </div>
-                  )}
-
-                  {tradition.associatedLanguageIds.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Languages:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        <LanguageNames refs={tradition.associatedLanguageIds} />
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {tradition.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                    {tradition.description}
-                  </p>
-                )}
-
-                <Button
-                  size="sm"
-                  className="w-full mt-3"
-                  onClick={() => {
-                    if (onTraditionClick) {
-                      onTraditionClick(tradition.id);
-                    }
-                  }}
-                >
-                  View Instruments
-                </Button>
-              </div>
-            </Popup>
+            <Tooltip>{tradition.name}</Tooltip>
           </CircleMarker>
         );
       })}

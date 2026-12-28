@@ -1,7 +1,5 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
-import { Button } from '../../ui/button';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { ARCHITECTURE_REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 
 export interface ArchitecturalStyleFeature {
@@ -36,14 +34,6 @@ const getRegionColor = (region: string): string => {
   return INTERACTION_COLORS.defaultFallback;
 };
 
-const formatTimePeriod = (start: number, end: number): string => {
-  const formatYear = (year: number) => {
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
-  return `${formatYear(start)} - ${formatYear(end)}`;
-};
-
 export function ArchitecturalStylesLayer({
   styles,
   opacity = 0.8,
@@ -73,47 +63,9 @@ export function ArchitecturalStylesLayer({
               color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
               weight: isSelected ? 3 : 2,
             }}
+            eventHandlers={{ click: () => onStyleClick?.(style.id) }}
           >
-            <Popup>
-              <div className="p-2 max-w-xs">
-                <h3 className="font-bold text-sm mb-1">{style.name}</h3>
-                <div className="flex gap-1 mb-2 flex-wrap">
-                  <Badge variant="outline" className="text-xs">{style.stylePeriod}</Badge>
-                  <Badge variant="secondary" className="text-xs">{style.region}</Badge>
-                </div>
-                <p className="text-xs text-muted-foreground mb-2">{style.description}</p>
-                <div className="text-xs text-muted-foreground mb-1">
-                  {formatTimePeriod(style.originDate, style.endDate)}
-                </div>
-                {style.notableExamples.length > 0 && (
-                  <div className="mt-2">
-                    <span className="text-xs font-semibold">Notable: </span>
-                    <span className="text-xs text-muted-foreground">
-                      {style.notableExamples.slice(0, 3).join(', ')}
-                    </span>
-                  </div>
-                )}
-                {style.buildingTypes.length > 0 && (
-                  <div className="flex gap-1 mt-1 flex-wrap">
-                    {style.buildingTypes.map((bt) => (
-                      <Badge key={bt} variant="outline" className="text-xs px-1 py-0">
-                        {bt}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-                {onStyleClick && (
-                  <Button
-                    variant="link"
-                    size="sm"
-                    className="mt-2 p-0 h-auto text-xs"
-                    onClick={() => onStyleClick(style.id)}
-                  >
-                    View details
-                  </Button>
-                )}
-              </div>
-            </Popup>
+            <Tooltip>{style.name}</Tooltip>
           </CircleMarker>
         );
       })}

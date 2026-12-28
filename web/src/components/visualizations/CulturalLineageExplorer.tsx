@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link2, Search, X } from "lucide-react";
@@ -89,7 +90,7 @@ export function CulturalLineageExplorer() {
   }, [nodes, ties, lit, sought]);
 
   if (error) {
-    return <div className="flex h-full flex-col items-center justify-center gap-3" role="alert"><p>The lineages could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+    return <LoadFailed what="The lineages" retry={refetch} className="h-full" />;
   }
   const from = lineages?.filter(({ targetId }) => targetId === chosen) ?? [];
   const to = lineages?.filter(({ sourceId }) => sourceId === chosen) ?? [];

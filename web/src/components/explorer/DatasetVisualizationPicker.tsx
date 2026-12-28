@@ -16,6 +16,8 @@ interface DatasetVisualizationPickerProps {
   selectedAdapterId: string;
   selectedVisualizationId: string;
   onSelect: (adapterId: string, visualizationId: string) => void;
+  /** What the chosen dataset tells, in a line. */
+  about: string;
   /** The chosen dataset, drawn beside the list and under the choice of view. */
   children: ReactNode;
 }
@@ -34,6 +36,7 @@ export function DatasetVisualizationPicker({
   selectedAdapterId,
   selectedVisualizationId,
   onSelect,
+  about,
   children,
 }: DatasetVisualizationPickerProps) {
   const adaptersByCategory = new Map<string, DatasetAdapter[]>();
@@ -132,6 +135,7 @@ export function DatasetVisualizationPicker({
             );
           })}
         </div>
+        <p className="border-b border-border px-3 py-2 text-sm text-muted-foreground">{about}</p>
         <div className="min-h-0 flex-1">{children}</div>
       </div>
     </div>

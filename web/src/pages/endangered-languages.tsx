@@ -347,15 +347,15 @@ export default function EndangeredLanguagesPage() {
                 onChange={(e) => set("status", e.target.value)}
                 data-testid="select-status"
               >
-                <option value="">(unchanged)</option>
+                <option value="">Still the same</option>
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s} value={s}>
-                    {s}
+                    {s[0].toUpperCase() + s.slice(1)}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Total speakers">
+            <Field label="How many speak it">
               <Input
                 type="number"
                 min={0}
@@ -365,7 +365,7 @@ export default function EndangeredLanguagesPage() {
                 data-testid="input-totalSpeakers"
               />
             </Field>
-            <Field label="Source title *">
+            <Field label="Your source *">
               <Input
                 value={form.sourceTitle}
                 onChange={(e) => set("sourceTitle", e.target.value)}
@@ -373,7 +373,7 @@ export default function EndangeredLanguagesPage() {
                 data-testid="input-sourceTitle"
               />
             </Field>
-            <Field label="Source URL">
+            <Field label="Its web address">
               <Input
                 value={form.sourceUrl}
                 onChange={(e) => set("sourceUrl", e.target.value)}
@@ -386,7 +386,7 @@ export default function EndangeredLanguagesPage() {
             <Textarea
               value={form.notes}
               onChange={(e) => set("notes", e.target.value)}
-              placeholder="Field observations, methodology, caveats…"
+              placeholder="How you know, and what is still unsure"
               data-testid="input-notes"
             />
           </Field>

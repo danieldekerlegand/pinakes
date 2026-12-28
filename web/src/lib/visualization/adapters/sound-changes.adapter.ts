@@ -55,7 +55,7 @@ function project(
       label: `${c.name} (${c.changeRule})`,
       startYear: range[0],
       endYear: range[1],
-      group: valueInWords("familyId", c.familyId ?? "Other"),
+      group: valueInWords("familyId", c.familyId ?? "Other", opts.names),
       payload: c,
     }];
   });
@@ -78,7 +78,7 @@ function project(
     nodes: filtered.map((c) => ({
       id: c.id,
       label: c.changeRule || c.name,
-      group: valueInWords("familyId", c.familyId ?? "Other"),
+      group: valueInWords("familyId", c.familyId ?? "Other", opts.names),
       magnitude: c.relatedChanges?.length ?? 0,
       payload: c,
     })),
@@ -108,6 +108,7 @@ export const soundChangesAdapter: DatasetAdapter<SoundChange> = {
   name: "Sound changes",
   category: "Languages",
   endpoint: "/api/sound-changes",
+  names: ["/api/languages", "/api/language-families"],
   unwrap: (resp) => (resp as { changes?: SoundChange[] })?.changes ?? [],
   dimensions: ["temporal", "relational", "categorical"],
   filterableFacets: [

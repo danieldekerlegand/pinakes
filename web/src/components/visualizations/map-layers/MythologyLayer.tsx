@@ -1,6 +1,5 @@
 import React from 'react';
-import { CircleMarker, Popup, Polyline } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
+import { CircleMarker, Tooltip, Polyline } from 'react-leaflet';
 import { MYTHOLOGY_COLORS, INTERACTION_COLORS, MAP_TEXT_COLORS } from '../../../lib/visualization/color-theme';
 
 export interface DeityFeature {
@@ -29,17 +28,6 @@ interface MythologyLayerProps {
 
 const getMythologyColor = (mythology: string): string => {
   return MYTHOLOGY_COLORS[mythology] || INTERACTION_COLORS.defaultFallback;
-};
-
-const formatTimePeriod = (start: number | null, end: number | null): string => {
-  const formatYear = (year: number) => {
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
-  if (start === null && end === null) return 'Unknown period';
-  if (start === null) return `Until ${formatYear(end!)}`;
-  if (end === null) return `Since ${formatYear(start)}`;
-  return `${formatYear(start)} – ${formatYear(end)}`;
 };
 
 export function MythologyLayer({
@@ -107,69 +95,7 @@ export function MythologyLayer({
               click: () => onDeityClick?.(deity.id),
             }}
           >
-            <Popup>
-              <div className="min-w-[240px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{deity.name}</h3>
-                  <Badge
-                    variant="outline"
-                    className="text-xs capitalize"
-                    style={{ borderColor: color, color }}
-                  >
-                    {deity.mythology}
-                  </Badge>
-                </div>
-
-                {deity.nativeName && deity.nativeName !== deity.name && (
-                  <p className="text-sm text-muted-foreground mb-2">{deity.nativeName}</p>
-                )}
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Period:</span>
-                    <span className="font-medium">
-                      {formatTimePeriod(deity.timeOrigin, deity.timeEnd)}
-                    </span>
-                  </div>
-
-                  {deity.domain.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Domains:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        {deity.domain.join(', ')}
-                      </span>
-                    </div>
-                  )}
-
-                  {deity.symbols.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Symbols:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        {deity.symbols.slice(0, 3).join(', ')}
-                        {deity.symbols.length > 3 && ` +${deity.symbols.length - 3}`}
-                      </span>
-                    </div>
-                  )}
-
-                  {deity.equivalentDeityIds.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Equivalents:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        {deity.equivalentDeityIds.slice(0, 3).join(', ')}
-                        {deity.equivalentDeityIds.length > 3 &&
-                          ` +${deity.equivalentDeityIds.length - 3}`}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {deity.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                    {deity.description}
-                  </p>
-                )}
-              </div>
-            </Popup>
+            <Tooltip>{deity.name}</Tooltip>
           </CircleMarker>
         );
       })}

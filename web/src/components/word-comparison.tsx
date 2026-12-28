@@ -83,7 +83,7 @@ export default function WordComparisonPanel() {
       ) : isPending ? (
         <div className="mt-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the words" />
       ) : found.length === 0 ? (
-        <p className="mt-8">No meaning or word here has “{typed}” in it.</p>
+        <p className="mt-8">{typed ? `No meaning or word here has “${typed}” in it.` : "These languages have no words on record to compare."}</p>
       ) : (
         <>
           <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">{found.length.toLocaleString('en')} meanings</p>

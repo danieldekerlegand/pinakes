@@ -3,7 +3,7 @@
     {
       "id": "bronze-age-collapse-averted",
       "title": "What if the Bronze Age Collapse hadn't happened?",
-      "summary": "A counterfactual in which the Late Bronze Age palatial systems of the eastern Mediterranean survive the c. 1200 BCE crisis, letting the Hittite, Mycenaean and Ugaritic networks continue.",
+      "summary": "Imagine that the Late Bronze Age palatial systems of the eastern Mediterranean survive the c. 1200 BCE crisis, letting the Hittite, Mycenaean and Ugaritic networks continue.",
       "category": "counterfactual",
       "affectedLayers": ["civilizations", "routes", "archaeological-sites"],
       "timeRange": { "start": -1250, "end": -800 },
@@ -45,7 +45,7 @@
     {
       "id": "no-indo-european-expansion",
       "title": "What if the Indo-European expansion had stalled?",
-      "summary": "A counterfactual in which steppe pastoralist expansions do not spread Indo-European languages across Europe and South Asia, leaving pre-existing language families dominant.",
+      "summary": "Imagine that steppe pastoralist expansions do not spread Indo-European languages across Europe and South Asia, leaving pre-existing language families dominant.",
       "category": "counterfactual",
       "affectedLayers": ["language-ranges", "urheimat-hypotheses"],
       "timeRange": { "start": -3000, "end": 0 },

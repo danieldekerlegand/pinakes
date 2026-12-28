@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 import React, { useState } from 'react';
 import { FlaskConical, X, ChevronDown } from 'lucide-react';
 import { MapPopover } from './MapPopover';
@@ -11,16 +12,12 @@ interface WhatIfScenarioControlProps {
   onClear: () => void;
 }
 
-function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
-}
-
 function timeRangeLabel(scenario: WhatIfScenario): string | null {
   const { start, end } = scenario.timeRange;
   if (start === null && end === null) return null;
   const lo = start === null ? '…' : formatYear(start);
   const hi = end === null ? '…' : formatYear(end);
-  return `${lo} – ${hi}`;
+  return `${lo} to ${hi}`;
 }
 
 /**

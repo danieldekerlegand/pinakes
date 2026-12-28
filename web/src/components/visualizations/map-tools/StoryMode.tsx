@@ -51,7 +51,7 @@ function TourSelector({
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Guided tours through historical periods with map navigation, timeline control, and layer activation.
+        Follow a story across the map, stop by stop.
       </p>
       <div className="space-y-2 max-h-80 overflow-y-auto">
         {CURATED_TOURS.map((tour) => (

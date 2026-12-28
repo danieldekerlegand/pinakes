@@ -49,7 +49,7 @@ function About({ entity: { type, id } }: { entity: CollectionEntityRef }) {
   const { data } = useQuery<CorpusRecord>({ queryKey: ["/api/record", type, id], enabled: type !== "word", retry: false, staleTime: Infinity });
   if (!data) return null;
   const { start, end } = data.years;
-  const signs = data.facts.find(({ label }) => label === "Sample characters")?.values.join(" ");
+  const signs = data.facts.find(({ label }) => label === "A few of its signs")?.values.join(" ");
   const about = data.summary ?? describeRecord(data);
   return (
     <>

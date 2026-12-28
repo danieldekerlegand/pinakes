@@ -1,0 +1,4 @@
+# The app before the redesign
+
+One sheet for each size and theme, all 45 screens on each, taken from the app as it was at commit `4173234a`.
+Four of them are empty because the app opened them empty: `explorer-timeline`, `explore-panel`, `explore` and `word-etymology`.

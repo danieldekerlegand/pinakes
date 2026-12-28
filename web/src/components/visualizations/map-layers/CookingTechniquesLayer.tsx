@@ -1,6 +1,5 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { COOKING_TECHNIQUE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 
 export interface CookingTechniqueFeature {
@@ -28,25 +27,6 @@ interface CookingTechniquesLayerProps {
 
 const getCategoryColor = (category: string): string => {
   return COOKING_TECHNIQUE_COLORS[category.toLowerCase()] || INTERACTION_COLORS.defaultFallback;
-};
-
-const getCategoryIcon = (category: string): string => {
-  const icons: Record<string, string> = {
-    'heat': 'Fire',
-    'fermentation': 'Ferment',
-    'preservation': 'Preserve',
-    'preparation': 'Prep',
-    'sauce': 'Sauce',
-    'dough': 'Dough',
-    'dairy': 'Dairy',
-    'beverage': 'Drink',
-  };
-  return icons[category.toLowerCase()] || category;
-};
-
-const formatYear = (year: number) => {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
 };
 
 export function CookingTechniquesLayer({
@@ -80,45 +60,7 @@ export function CookingTechniquesLayer({
               click: () => onTechniqueClick?.(technique.id),
             }}
           >
-            <Popup>
-              <div className="min-w-[200px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{technique.name}</h3>
-                  <Badge
-                    variant="outline"
-                    className="text-xs"
-                    style={{ borderColor: color, color: color }}
-                  >
-                    {getCategoryIcon(technique.category)}
-                  </Badge>
-                </div>
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Cuisine:</span>
-                    <span className="font-medium capitalize">{technique.cuisineId}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Category:</span>
-                    <span className="font-medium capitalize">{technique.category}</span>
-                  </div>
-
-                  {technique.timeOrigin !== null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Origin:</span>
-                      <span className="font-medium">{formatYear(technique.timeOrigin)}</span>
-                    </div>
-                  )}
-                </div>
-
-                {technique.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
-                    {technique.description}
-                  </p>
-                )}
-              </div>
-            </Popup>
+            <Tooltip>{technique.name}</Tooltip>
           </CircleMarker>
         );
       })}

@@ -110,6 +110,31 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
 
     node.append("title").text((d) => d.label);
 
+    // The names of the most linked, less any that would lie over another
+    const links_ = (d: SimNode) => graph.links.filter((l) => l.source === d.id || l.target === d.id).length;
+    const named = [...nodes].sort((a, b) => links_(b) - links_(a)).slice(0, 40);
+    const names = svg
+      .append("g")
+      .attr("pointer-events", "none")
+      .selectAll<SVGTextElement, SimNode>("text")
+      .data(named)
+      .enter()
+      .append("text")
+      .attr("class", "fill-foreground text-xs")
+      .attr("stroke", "var(--card)")
+      .attr("stroke-width", 3)
+      .attr("paint-order", "stroke")
+      .text((d) => d.label);
+    const settle = () => {
+      const taken: { x: number; y: number; right: number; bottom: number }[] = [];
+      names.attr("visibility", function (d) {
+        const box = { x: d.x ?? 0, y: d.y ?? 0, right: (d.x ?? 0) + 12 + this.getComputedTextLength(), bottom: (d.y ?? 0) + 16 };
+        if (taken.some((t) => box.x < t.right && t.x < box.right && box.y < t.bottom && t.y < box.bottom)) return "hidden";
+        taken.push(box);
+        return "visible";
+      });
+    };
+
     sim.on("tick", () => {
       link
         .attr("x1", (d) => (typeof d.source === "string" ? 0 : d.source.x ?? 0))
@@ -117,6 +142,8 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
         .attr("x2", (d) => (typeof d.target === "string" ? 0 : d.target.x ?? 0))
         .attr("y2", (d) => (typeof d.target === "string" ? 0 : d.target.y ?? 0));
       node.attr("cx", (d) => d.x ?? 0).attr("cy", (d) => d.y ?? 0);
+      names.attr("x", (d) => (d.x ?? 0) + 10).attr("y", (d) => (d.y ?? 0) + 4);
+      settle();
     });
 
     return () => {
@@ -127,7 +154,7 @@ export default function GenericNetwork({ projections, colorOf, onSelect }: Visua
   if (!projections.relational || projections.relational.nodes.length === 0) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        This dataset has no relational data to render.
+        Nothing here is linked to anything else.
       </div>
     );
   }

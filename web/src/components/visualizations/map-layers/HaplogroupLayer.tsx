@@ -1,9 +1,7 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { HAPLOGROUP_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { regionCoords } from './region-coords';
-import { LanguageNames } from '../../language-names';
 
 export interface HaplogroupFeature {
   id: string;
@@ -26,12 +24,6 @@ interface HaplogroupLayerProps {
 // Color by haplogroup type (Y-DNA vs mtDNA)
 const getHaplogroupColor = (type: string): string => {
   return HAPLOGROUP_COLORS[type] || INTERACTION_COLORS.defaultFallback;
-};
-
-const formatYear = (year: number | null): string => {
-  if (year === null) return 'Unknown';
-  if (year < 0) return `${Math.abs(year).toLocaleString()} BCE`;
-  return `${year.toLocaleString()} CE`;
 };
 
 export function HaplogroupLayer({
@@ -71,47 +63,7 @@ export function HaplogroupLayer({
               },
             }}
           >
-            <Popup>
-              <div className="min-w-[220px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{haplo.name}</h3>
-                  <Badge
-                    variant="outline"
-                    className="text-xs"
-                    style={{ borderColor: color, color: color }}
-                  >
-                    {haplo.haplogroupType}
-                  </Badge>
-                </div>
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Origin:</span>
-                    <span className="font-medium">{haplo.geographicOrigin}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Time:</span>
-                    <span className="font-medium">{formatYear(haplo.timeOrigin)}</span>
-                  </div>
-
-                  {haplo.associatedLanguageFamilyIds.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Language Families:</span>
-                      <span className="font-medium text-right max-w-[120px] truncate">
-                        <LanguageNames refs={haplo.associatedLanguageFamilyIds} kind="family" />
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {haplo.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-3">
-                    {haplo.description}
-                  </p>
-                )}
-              </div>
-            </Popup>
+            <Tooltip>{haplo.name}</Tooltip>
           </CircleMarker>
         );
       })}

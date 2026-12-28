@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 import { MapPopover } from './MapPopover';
 import React, { useState, useCallback } from 'react';
 import {
@@ -16,11 +17,6 @@ import { Card } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import type { MapBookmark } from '../../../lib/visualization/geospatial-types';
 import type { MapViewState } from '../hooks/useMapBookmarks';
-
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
-}
 
 interface BookmarkPanelProps {
   builtInPresets: MapBookmark[];

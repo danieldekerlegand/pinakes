@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 /**
  * Map accessibility utilities: screen reader descriptions, ARIA live
  * announcements, high-contrast color palettes, and keyboard navigation helpers.
@@ -32,8 +33,7 @@ export interface FeatureDescriptionInput {
  * Format a year for screen readers (e.g., -3500 → "3500 BCE", 476 → "476 CE").
  */
 export function formatYearForSR(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BCE`;
-  return `${year} CE`;
+  return formatYear(year);
 }
 
 /**

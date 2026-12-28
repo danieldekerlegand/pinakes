@@ -6,6 +6,9 @@ import type {
   RelationalLink,
 } from "@/lib/visualization/adapters/types";
 
+/** Wide enough for a name such as "Proto-Northwest Semitic". */
+const COLUMN = 160;
+
 interface NestedNode {
   id: string;
   label: string;
@@ -94,13 +97,19 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
     const svg = d3.select(svgEl);
     svg.selectAll("*").remove();
 
-    const margin = { top: 40, right: 140, bottom: 40, left: 140 };
-    const innerW = size.width - margin.left - margin.right;
-    const innerH = size.height - margin.top - margin.bottom;
-
+    const margin = { top: 40, right: 140, bottom: 40, left: 24 };
     const hierarchy = d3.hierarchy<NestedNode>(root);
-    const layout = d3.tree<NestedNode>().size([innerH, innerW]);
+    // Those with no ancestor on record start at the left: nothing joins them to each other
+    const unjoined = root.id === "__virtual_root__" ? 1 : 0;
+    const step = Math.max(COLUMN, (size.width - margin.left - margin.right) / Math.max(1, hierarchy.height - unjoined));
+    const width = Math.max(size.width, margin.left + margin.right + step * (hierarchy.height - unjoined));
+    // A line of its own for each name, and room above for one that stands over its lines, however tall that makes it
+    const layout = d3.tree<NestedNode>().nodeSize([20, 1]).separation((a, b) => (a.children || b.children ? 1.6 : 1));
     const tree = layout(hierarchy);
+    const [top, bottom] = d3.extent(tree.descendants(), (d) => d.x) as [number, number];
+    const height = Math.max(size.height, bottom - top + margin.top + margin.bottom);
+    svg.attr("height", height).attr("width", width);
+    tree.each((d) => { d.y = (d.depth - unjoined) * step; d.x -= top; });
 
     // Build a lookup from node id to its laid-out position so we can draw
     // cross-tree relational edges between arbitrary nodes.
@@ -115,16 +124,6 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
       .append("g")
       .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const zoom = d3.zoom<SVGSVGElement, unknown>()
-      .scaleExtent([0.3, 4])
-      .on("zoom", (event) => {
-        g.attr(
-          "transform",
-          `translate(${margin.left + event.transform.x},${margin.top + event.transform.y}) scale(${event.transform.k})`
-        );
-      });
-    svg.call(zoom);
-
     // Tree edges (parent → child)
     const linkGenerator = d3
       .linkHorizontal<d3.HierarchyPointLink<NestedNode>, d3.HierarchyPointNode<NestedNode>>()
@@ -136,7 +135,7 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
       .attr("stroke", "var(--border)")
       .attr("stroke-width", 1.2)
       .selectAll<SVGPathElement, d3.HierarchyPointLink<NestedNode>>("path")
-      .data(tree.links())
+      .data(tree.links().filter(({ source }) => source.data.id !== "__virtual_root__"))
       .enter()
       .append("path")
       .attr("d", (d) => linkGenerator(d) ?? "");
@@ -148,7 +147,7 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
 
     g.append("g")
       .attr("fill", "none")
-      .attr("stroke", "#f59e0b")
+      .attr("stroke", "var(--highlight)")
       .attr("stroke-opacity", 0.55)
       .attr("stroke-width", 1.2)
       .selectAll<SVGPathElement, RelationalLink>("path")
@@ -181,37 +180,42 @@ export default function GenericLineage({ projections, onSelect }: VisualizationP
     nodes
       .append("circle")
       .attr("r", (d) => (d.data.id === "__virtual_root__" ? 0 : d.children ? 4 : 3))
-      .attr("fill", (d) => (d.children ? "#2563eb" : "#94a3b8"))
+      .attr("fill", (d) => (d.children ? "var(--primary)" : "var(--muted-foreground)"))
       .attr("stroke", "var(--card)")
       .attr("stroke-width", 1.5);
 
     nodes
       .filter((d) => d.data.id !== "__virtual_root__")
       .append("text")
-      .attr("x", (d) => (d.children ? -8 : 8))
-      .attr("dy", "0.32em")
-      .attr("text-anchor", (d) => (d.children ? "end" : "start"))
-      .attr("class", "fill-foreground text-[10px]")
+      // Above its lines where any leave it, with the ground showing about the letters
+      .attr("x", (d) => (d.children ? 2 : 8))
+      .attr("dy", (d) => (d.children ? "-0.55em" : "0.32em"))
+      .attr("class", "fill-foreground text-xs")
+      .attr("paint-order", "stroke")
+      .attr("stroke", "var(--card)")
+      .attr("stroke-width", 3)
       .text((d) => (d.data.label.length > 24 ? `${d.data.label.slice(0, 23)}…` : d.data.label));
   }, [root, size, crossLinks, onSelect]);
 
   if (!root) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        This dataset has no hierarchical data to render.
+        Nothing here is known to come from anything else.
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="relative h-full w-full bg-card overflow-hidden">
-      <svg ref={svgRef} width={size.width} height={size.height} />
+    <div className="relative h-full w-full bg-card">
+      <div ref={containerRef} className="h-full overflow-auto" tabIndex={0} role="region" aria-label="Lines of descent">
+        <svg ref={svgRef} className="block" />
+      </div>
       {crossLinks.length > 0 && (
-        <div className="absolute top-2 right-2 px-2 py-1 bg-card border border-border text-[10px] rounded shadow-sm">
+        <div className="absolute top-2 right-2 px-2 py-1 bg-card border border-border text-xs rounded shadow-sm">
           <span className="inline-block w-3 h-px bg-muted-foreground align-middle mr-1" />
-          tree edge
-          <span className="inline-block w-3 h-px bg-amber-500 align-middle ml-3 mr-1" />
-          cross-link ({crossLinks.length})
+          Descent
+          <span className="inline-block w-3 h-px bg-highlight align-middle ml-3 mr-1" />
+          Other links ({crossLinks.length})
         </div>
       )}
     </div>

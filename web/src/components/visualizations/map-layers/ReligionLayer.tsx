@@ -1,8 +1,6 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { RELIGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { LanguageNames } from '../../language-names';
 
 export interface ReligionFeature {
   id: string;
@@ -30,17 +28,6 @@ interface ReligionLayerProps {
 // Religion type-based color scheme
 const getReligionColor = (religionType: string): string => {
   return RELIGION_COLORS[religionType] || INTERACTION_COLORS.defaultFallback;
-};
-
-const formatTimePeriod = (start: number | null, end: number | null): string => {
-  const formatYear = (year: number) => {
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
-  if (start === null && end === null) return 'Unknown period';
-  if (start === null) return `Until ${formatYear(end!)}`;
-  if (end === null) return `Since ${formatYear(start)}`;
-  return `${formatYear(start)} – ${formatYear(end)}`;
 };
 
 export function ReligionLayer({
@@ -80,77 +67,7 @@ export function ReligionLayer({
               },
             }}
           >
-            <Popup>
-              <div className="min-w-[240px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{religion.name}</h3>
-                  <Badge
-                    variant="outline"
-                    className="text-xs capitalize"
-                    style={{ borderColor: color, color: color }}
-                  >
-                    {religion.religionType}
-                  </Badge>
-                </div>
-
-                {religion.nativeName && religion.nativeName !== religion.name && (
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {religion.nativeName}
-                  </p>
-                )}
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Period:</span>
-                    <span className="font-medium">
-                      {formatTimePeriod(religion.timeOrigin, religion.timeEnd)}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Origin:</span>
-                    <span className="font-medium">{religion.originRegion}</span>
-                  </div>
-
-                  {religion.deityPantheon.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Deities:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        {religion.deityPantheon.slice(0, 3).join(', ')}
-                        {religion.deityPantheon.length > 3 &&
-                          ` +${religion.deityPantheon.length - 3}`}
-                      </span>
-                    </div>
-                  )}
-
-                  {religion.sacredTexts.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Texts:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        {religion.sacredTexts.slice(0, 2).join(', ')}
-                        {religion.sacredTexts.length > 2 &&
-                          ` +${religion.sacredTexts.length - 2}`}
-                      </span>
-                    </div>
-                  )}
-
-                  {religion.associatedLanguageIds.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Languages:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        <LanguageNames refs={religion.associatedLanguageIds} />
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {religion.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                    {religion.description}
-                  </p>
-                )}
-              </div>
-            </Popup>
+            <Tooltip>{religion.name}</Tooltip>
           </CircleMarker>
         );
       })}

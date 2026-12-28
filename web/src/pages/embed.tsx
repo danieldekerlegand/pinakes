@@ -1,6 +1,7 @@
 import { useMemo, Suspense, lazy } from 'react';
 import { recordPath } from '@/lib/record';
 import { useQuery } from '@tanstack/react-query';
+import { NamesMissing } from "@/components/shared/NamesMissing";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import { Loader2 } from 'lucide-react';
 import { VisualizationProvider, useVisualization } from '../contexts/VisualizationContext';
@@ -49,7 +50,6 @@ function EmbedContent() {
   const { view, theme } = useMemo(getEmbedParams, []);
   const { state, setView } = useVisualization();
 
-  document.title = `${TITLES[view]} \u2014 Pinakes`;
   // Set view on mount
   useMemo(() => {
     if (state.currentView !== view) {
@@ -60,7 +60,9 @@ function EmbedContent() {
   const { data: families, isLoading, error, refetch } = useQuery<LanguageFamilyWithChildren[]>({
     queryKey: ['/api/language-families/tree'],
   });
-  const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  const { data: languages, isPending, errorUpdateCount } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
+  // Once it has failed, asking again goes on beside what is drawn
+  const counting = isPending && errorUpdateCount === 0;
   const familyTree = useMemo(() => families && withFamilyless(families, languages ?? []), [families, languages]);
 
   const treeData = useMemo(() => {
@@ -75,7 +77,7 @@ function EmbedContent() {
 
   const isDark = theme === 'dark';
 
-  if (isLoading) {
+  if (isLoading || counting) {
     return (
       <div className="w-full h-full flex items-center justify-center" role="status" aria-label="Loading the languages">
         <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
@@ -83,7 +85,7 @@ function EmbedContent() {
     );
   }
 
-  if (error) return <LoadFailed what="The languages" retry={refetch} className="h-full" />;
+  if (error) return <LoadFailed page what="The languages" retry={refetch} className="h-full" />;
   if (!familyTree || familyTree.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
@@ -95,6 +97,7 @@ function EmbedContent() {
   return (
     <div className={`w-full h-full flex flex-col bg-card text-foreground ${isDark ? 'dark' : ''}`}>
       <h1 className="border-b px-4 py-2 text-lg">{TITLES[view]}</h1>
+      <NamesMissing what="The languages with no known family" />
       <div className="flex-1 min-h-0">
         <Suspense
           fallback={

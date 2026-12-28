@@ -17,7 +17,7 @@ describe('formatTourYear', () => {
   });
 
   it('formats CE years', () => {
-    expect(formatTourYear(0)).toBe('0 CE');
+    expect(formatTourYear(0)).toBe('1 CE');
     expect(formatTourYear(1200)).toBe('1200 CE');
     expect(formatTourYear(2000)).toBe('2000 CE');
   });
@@ -28,12 +28,12 @@ describe('formatTourYear', () => {
 describe('getTourTimeSpanLabel', () => {
   it('returns formatted time span', () => {
     const tour = CURATED_TOURS.find((t) => t.id === 'mesopotamia-rise')!;
-    expect(getTourTimeSpanLabel(tour)).toBe('5000 BCE \u2013 539 BCE');
+    expect(getTourTimeSpanLabel(tour)).toBe('5000 BCE to 539 BCE');
   });
 
   it('handles mixed BCE/CE spans', () => {
     const tour = CURATED_TOURS.find((t) => t.id === 'silk-road')!;
-    expect(getTourTimeSpanLabel(tour)).toBe('200 BCE \u2013 1400 CE');
+    expect(getTourTimeSpanLabel(tour)).toBe('200 BCE to 1400 CE');
   });
 });
 

@@ -178,19 +178,110 @@ WAYS_BACK = {
     "successor_culture_ids": "Came after",
 }
 HEADINGS = {
-    "casualties_estimate": "Casualties",
-    "war_name": "War",
-    "atu_index": "Aarne-Thompson-Uther index",
+    "abandoned_year": "Left empty in",
+    "alternate_names": "Also called",
+    "associated_language_changes": "What it did to languages",
+    "atu_index": "Number in the index of folk motifs",
+    "belligerents": "Who fought",
+    "building_types": "Buildings",
+    "burial_practices": "Burials",
+    "casualties_estimate": "Dead and wounded",
+    "category": "Kind",
+    "character_count": "Number of signs",
+    "consequences": "What came of it",
+    "construction_materials": "Made of",
+    "controlling_powers": "Held by",
+    "costumes": "Dress",
+    "cultural_impact": "What it changed",
+    "cultural_significance": "What it is for",
+    "dance_type": "Kind",
+    "date_published": "Published",
+    "descent_rule": "Descent",
+    "destination_region": "Reached",
+    "direction": "Written",
+    "domain": "Watches over",
+    "economic_impact": "What it did",
+    "economic_significance": "Why it mattered",
     "endangerment_status": "Endangerment",
+    "example_narratives": "Where it is told",
+    "examples": "Where it is told",
+    "excavation_status": "How much has been dug",
+    "findings": "What was found",
+    "food_item": "Food",
+    "food_type": "Kind",
+    "genre": "Kind",
+    "genre_focus": "Kinds of writing",
+    "geographic_distribution": "Told in",
+    "geographic_origin": "First found in",
+    "glottocode": "Code in Glottolog",
+    "haplogroup_type": "Passed down by",
+    "influences": "Influenced by",
+    "instrument_family": "Kind",
     "is_active": "Still in use",
     "iso639_1": "Two-letter code (ISO 639-1)",
     "iso639_2": "Three-letter code (ISO 639)",
-    "glottocode": "Code in Glottolog",
-    "urbanism_level": "Largest kind of settlement",
-    "subsistence_type": "Way of life",
+    "key_cities": "Cities",
+    "key_features": "Known by",
+    "key_movements": "Movements",
+    "key_proponents": "Put forward by",
+    "key_themes": "Themes",
+    "material_culture_traits": "What they left",
+    "mechanism": "How it traveled",
+    "modern_name": "Name today",
+    "motif_type": "Kind",
+    "native_speakers": "First-language speakers",
+    "notable_authors": "Authors",
+    "notable_examples": "Examples",
+    "notable_features": "Known for",
+    "origin_region": "Where it began",
+    "original_script": "Written in",
+    "pantheon": "Mythology",
+    "peak_population": "Most people it had",
+    "playing_technique": "Played",
+    "political_structure": "Kind of state",
+    "population": "People",
+    "population_estimate": "People, roughly",
+    "pottery_style": "Pottery",
+    "probable_language_family": "Family of its language, probably",
+    "proposed_region": "Homeland",
+    "region_of_origin": "Where it began",
+    "religion_type": "Kind",
+    "residence_rule": "Where a couple lives",
+    "rhythmic_patterns": "Rhythms",
+    "ritual_practices": "Practices",
+    "route_type": "By",
+    "sample_characters": "A few of its signs",
+    "scholarly_consensus_level": "What scholars make of it",
+    "significance": "Why it matters",
+    "site_type": "Kind",
     "social_organization": "Kind of society",
+    "style_period": "Period",
+    "subsistence_pattern": "Lived by",
+    "subsistence_type": "Way of life",
+    "taxonomic_level": "Kind",
     "technology_level": "Main material for tools",
+    "terminology": "Words for kin",
+    "total_speakers": "Speakers",
+    "type": "Kind",
+    "unicode_block": "Section of Unicode",
+    "urbanism_level": "Largest kind of settlement",
+    "war_name": "War",
 }
+#: The parts of a cell that holds several things, each told as a fact of its own.
+PARTS = {
+    "supporting_evidence": {
+        "linguistic": "Evidence from words",
+        "archaeological": "Evidence from digs",
+        "genetic": "Evidence from genes",
+    },
+}
+#: What a share of scholars, from 0 to 1, comes to.
+CONSENSUS = (
+    (0.8, "most accept it"),
+    (0.6, "many accept it"),
+    (0.4, "they are divided"),
+    (0.0, "few accept it"),
+)
 #: What a cell's code stands for.
 CODES = {
     "true": "yes",
@@ -198,7 +289,11 @@ CODES = {
     "LTR": "left to right",
     "RTL": "right to left",
     "TTB": "top to bottom",
+    "Y-chromosome": "fathers",
+    "mtDNA": "mothers",
 }
+#: A cell that says only that there is nothing to say
+NOTHING = re.compile(r"-|unknown( burial practices)?", re.IGNORECASE)
 
 YEARS = {
     "time_origin": "start",
@@ -208,6 +303,7 @@ YEARS = {
     "origin_date": "start",
     "founded_year": "start",
     "year_invented": "start",
+    "time_depth": "start",
     "date_composed": "start",
     "date": "start",
     "time_end": "end",
@@ -374,6 +470,19 @@ def _plain(item: Any) -> str:
     if re.fullmatch(r"[a-z]+(_[a-z]+)+", text):
         return text.replace("_", " ")
     return CODES.get(text, text)
+
+
+def _told(column: str, item: Any) -> str:
+    """A cell's item as a reader would say it, where its column decides how."""
+    if isinstance(item, dict) and {"culture", "narrative"} <= item.keys():
+        return f"{item['culture']}: {item['narrative']}"
+    text = _plain(item)
+    if column == "casualties_estimate":
+        about = re.sub(r"^~", "about ", text)
+        return re.sub(r"\d{5,}", lambda number: f"{int(number[0]):,}", about)
+    if column == "scholarly_consensus_level" and (level := _number(text)) is not None:
+        return next(words for least, words in CONSENSUS if level >= least)
+    return text
 
 
 def _spoken(reference: str) -> str:
@@ -611,7 +720,18 @@ class Records:
                 continue
             if column == "time_period" and PERIOD.fullmatch(text.strip()):
                 continue
-            values = [_plain(item) for item in _items(text)]
+            if (parts := PARTS.get(column)) and isinstance(found := _value(text), dict):
+                facts += [
+                    {"label": label, "values": [_plain(each) for each in found[part]]}
+                    for part, label in parts.items()
+                    if found.get(part)
+                ]
+                continue
+            values = [
+                said
+                for item in _items(text)
+                if not NOTHING.fullmatch(said := _told(column, item))
+            ]
             if len(values) == 1 and column in {"region", "countries"}:
                 values = [part.strip() for part in values[0].split(";")]
             if values:

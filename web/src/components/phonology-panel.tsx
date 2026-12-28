@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { NamesMissing } from '@/components/shared/NamesMissing';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -75,10 +76,7 @@ export default function PhonologyPanel() {
 
   if (error) {
     return (
-      <div className="space-y-4 p-6" role="alert">
-        <p>The sounds could not be loaded.</p>
-        <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
-      </div>
+      <LoadFailed page what="The sounds" retry={refetch} />
     );
   }
 

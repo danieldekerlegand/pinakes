@@ -50,7 +50,7 @@ export function SourcePanel({ provenance, elsewhere = false }: { provenance: Pro
               <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
             </a>
           )}
-          {retrievedAt && <p className="text-muted-foreground">Read on {retrievedAt}</p>}
+          {retrievedAt && <p className="text-muted-foreground">Read on {new Date(`${retrievedAt}T12:00`).toLocaleDateString("en-US", { dateStyle: "long" })}</p>}
         </dd>
       </div>}
       {confidence !== null && (

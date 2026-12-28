@@ -129,6 +129,7 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
           </div>
         ) : (
           <>
+            {families.length + others.length === 0 && <p className="mt-6">No language matches what you chose above.</p>}
             <ul className="mt-4">{families.map((branch) => row(branch, 0))}</ul>
             {others.length > 0 && (
               <section className="mt-10">

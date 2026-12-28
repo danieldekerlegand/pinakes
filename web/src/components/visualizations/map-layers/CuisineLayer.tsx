@@ -1,9 +1,6 @@
 import React from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
-import { Badge } from '../../ui/badge';
-import { Button } from '../../ui/button';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import { REGION_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { LanguageNames } from '../../language-names';
 
 export interface CuisineFeature {
   id: string;
@@ -36,19 +33,6 @@ const getRegionColor = (region: string): string => {
   return INTERACTION_COLORS.defaultFallback;
 };
 
-// Format time period for display
-const formatTimePeriod = (start: number | null, end: number | null): string => {
-  const formatYear = (year: number) => {
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
-
-  if (start === null && end === null) return 'Unknown period';
-  if (start === null) return `Until ${formatYear(end!)}`;
-  if (end === null) return `Since ${formatYear(start)}`;
-  return `${formatYear(start)} - ${formatYear(end)}`;
-};
-
 export function CuisineLayer({
   cuisines,
   opacity = 0.8,
@@ -78,70 +62,9 @@ export function CuisineLayer({
               color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
               weight: isSelected ? 3 : 2,
             }}
+            eventHandlers={{ click: () => onCuisineClick?.(cuisine.id) }}
           >
-            <Popup>
-              <div className="min-w-[220px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{cuisine.name}</h3>
-                  <Badge 
-                    variant="outline" 
-                    className="text-xs"
-                    style={{ borderColor: color, color: color }}
-                  >
-                    {cuisine.region}
-                  </Badge>
-                </div>
-
-                {cuisine.nativeName && (
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {cuisine.nativeName}
-                  </p>
-                )}
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Period:</span>
-                    <span className="font-medium">
-                      {formatTimePeriod(cuisine.timeOrigin, cuisine.timeEnd)}
-                    </span>
-                  </div>
-
-                  {cuisine.associatedLanguageIds.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Languages:</span>
-                      <span className="font-medium text-right max-w-[140px] truncate">
-                        <LanguageNames refs={cuisine.associatedLanguageIds} />
-                      </span>
-                    </div>
-                  )}
-
-                  {cuisine.itemCount !== undefined && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Dishes:</span>
-                      <span className="font-medium">{cuisine.itemCount}</span>
-                    </div>
-                  )}
-                </div>
-
-                {cuisine.description && (
-                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                    {cuisine.description}
-                  </p>
-                )}
-
-                <Button
-                  size="sm"
-                  className="w-full mt-3"
-                  onClick={() => {
-                    if (onCuisineClick) {
-                      onCuisineClick(cuisine.id);
-                    }
-                  }}
-                >
-                  View Dishes
-                </Button>
-              </div>
-            </Popup>
+            <Tooltip>{cuisine.name}</Tooltip>
           </CircleMarker>
         );
       })}

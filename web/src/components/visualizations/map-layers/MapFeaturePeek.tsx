@@ -8,7 +8,7 @@ import type { IngredientOriginFeature } from './IngredientOriginsLayer';
 const DOMAINS = {
   'language-range': 'language', 'archaeological-site': 'archaeological-site', 'archaeological-culture': 'archaeological-culture',
   civilization: 'civilization', route: 'migration-route', cuisine: 'cuisine', music: 'music-tradition', dance: 'dance-tradition',
-  religion: 'religion', battle: 'battle', deity: 'deity', haplogroup: 'haplogroup', 'foodway-event': 'foodway-event',
+  religion: 'religion', battle: 'battle', settlement: 'settlement', deity: 'deity', haplogroup: 'haplogroup', 'foodway-event': 'foodway-event',
   'kinship-system': 'kinship-system', 'architectural-style': 'architectural-style', 'ingredient-origin': null,
   'cooking-technique': 'cooking-technique', 'urheimat-hypothesis': 'urheimat-hypothesis',
 } as const;

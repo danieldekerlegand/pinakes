@@ -198,6 +198,11 @@
 
 /* Reduced motion: respect OS preference */
 .journey-leg { stroke-dasharray: 1; animation: journey-leg 0.7s ease-in-out both; }
+/* Something of the page is still to come */
+.page-loading { position: fixed; inset: 0 0 auto; z-index: 2000; height: 2px; overflow: hidden; pointer-events: none; }
+.page-loading::after { content: ""; display: block; height: 100%; width: 30%; background: var(--primary); animation: page-loading 1.4s ease-in-out infinite; }
+@keyframes page-loading { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .page-loading::after { width: 100%; animation: none; opacity: 0.4; } }
 @keyframes journey-leg { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

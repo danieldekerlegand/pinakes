@@ -1009,6 +1009,7 @@ export function EnhancedLanguageMapView({
     dance: filteredDanceTraditions,
     religions: filteredReligions,
     battles: allBattles,
+    settlements: allSettlements,
     deities: filteredDeities,
     haplogroups: allHaplogroups,
     foodwayEvents: allFoodwayEvents,
@@ -1018,7 +1019,7 @@ export function EnhancedLanguageMapView({
     cookingTechniques: allCookingTechniques,
     urheimatHypotheses: allUrheimatHypotheses,
   }), [
-    allLanguageRangePolygons, allLanguageRanges, allArchaeologicalSites, allArchaeologicalCultures,
+    allLanguageRangePolygons, allLanguageRanges, languagePlaces.points, allSettlements, allArchaeologicalSites, allArchaeologicalCultures,
     allCivilizations, allRoutes, filteredCuisines, filteredMusicTraditions,
     filteredDanceTraditions, filteredReligions, allBattles, filteredDeities,
     allHaplogroups, allFoodwayEvents, allKinshipSystems, allArchitecturalStyles,
@@ -1659,8 +1660,8 @@ export function EnhancedLanguageMapView({
             settlements={allSettlements}
             currentYear={displayYear}
             opacity={getLayerConfig('settlements')?.opacity || 0.9}
-            onSettlementClick={handleFeatureClick}
-            selectedSettlementId={activeSelectedFeatureId}
+            onSettlementClick={(id) => handleFeatureClick(id, 'settlement')}
+            selectedSettlementId={selectedIn('settlement')}
           />
         )}
 
@@ -1670,6 +1671,7 @@ export function EnhancedLanguageMapView({
             battles={allBattles}
             currentYear={displayYear}
             opacity={getLayerConfig('battles')?.opacity || 0.9}
+            onBattleClick={(id) => handleFeatureClick(id, 'battle')}
           />
         )}
 

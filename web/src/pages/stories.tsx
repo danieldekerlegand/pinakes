@@ -41,13 +41,14 @@ function Message({ children, busy }: { children: React.ReactNode; busy?: boolean
 
 function StoryList() {
   const { data, error, refetch } = useQuery<{ narratives: Story[] }>({ queryKey: ["/api/narratives"] });
-  if (error) return <LoadFailed what="The stories" retry={refetch} className="mt-10" />;
+  if (error) return <LoadFailed page what="The stories" retry={refetch} className="mt-10" />;
   if (!data) return <Message busy>Loading the stories…</Message>;
   return (
     <div className="page">
       <LandShape />
       <h1 className="text-4xl">Stories</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted-foreground">How words, scripts and peoples moved, told place by place on the map.</p>
+      {data.narratives.length === 0 && <p className="mt-8">There are no stories yet.</p>}
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {data.narratives.map((story, i) => (
           <li key={story.id} className={cn("flex", i === 0 && "sm:col-span-2")}>
@@ -87,7 +88,7 @@ function StoryPlayer({ id }: { id: string }) {
     return () => window.clearTimeout(next);
   }, [playing, current, last]);
 
-  if (error && !error.message.startsWith("404")) return <LoadFailed what="The story" retry={refetch} className="mt-10" />;
+  if (error && !error.message.startsWith("404")) return <LoadFailed page what="The story" retry={refetch} className="mt-10" />;
   if (error) return <Message><h1 className="text-3xl text-foreground">There is no such story</h1><Link href="/stories" className="mt-3 inline-block text-primary underline">See all stories</Link></Message>;
   if (!story) return <Message busy>Loading the story…</Message>;
   const step = story.steps[current];

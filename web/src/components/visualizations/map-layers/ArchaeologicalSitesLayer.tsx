@@ -1,11 +1,8 @@
 import React, { useMemo } from 'react';
-import { CircleMarker, Popup } from 'react-leaflet';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 import type { Path } from 'leaflet';
-import { formatTimePeriod } from '../../../lib/visualization/geospatial-transformers';
 import type { ArchaeologicalSiteFeature } from '../../../lib/visualization/geospatial-types';
 import { ARCHAEOLOGICAL_SITE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
-import { Badge } from '../../ui/badge';
-import { Button } from '../../ui/button';
 import { MarkerClusterGroup } from './MarkerClusterGroup';
 
 const CLUSTER_THRESHOLD = 200;
@@ -43,7 +40,7 @@ export function ArchaeologicalSitesLayer({
         position: [lat, lng] as [number, number],
         color: getSiteColor(props.siteType),
         radius: getMarkerRadius(props.importance),
-        popupContent: `<div class="p-2"><strong>${props.name}</strong><br/>${props.siteType} - ${formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}</div>`,
+        name: props.name,
         onClick: () => onFeatureClick?.(props.siteId),
       };
     });
@@ -80,6 +77,7 @@ export function ArchaeologicalSitesLayer({
               weight: isSelected ? 3 : 2,
             }}
             eventHandlers={{
+              click: () => onFeatureClick?.(props.siteId),
               mouseover: function (this: Path) {
                 if (!isSelected) {
                   this.setStyle({
@@ -98,86 +96,7 @@ export function ArchaeologicalSitesLayer({
               },
             }}
           >
-            <Popup>
-              <div className="p-2 min-w-[220px]">
-                <h3 className="font-bold text-base mb-1">{props.name}</h3>
-
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Site Type:</span>
-                    <Badge variant="outline" className="text-xs capitalize">
-                      {props.siteType}
-                    </Badge>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Time Period:</span>
-                    <span className="font-medium text-right">
-                      {formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Excavation:</span>
-                    <span className="font-medium capitalize">{props.excavationStatus}</span>
-                  </div>
-
-                  {props.importance !== null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Importance:</span>
-                      <span className="font-medium">{props.importance}%</span>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Confidence:</span>
-                    <span className="font-medium">{props.confidence}%</span>
-                  </div>
-
-                  {props.findings && props.findings.length > 0 && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs font-medium">Major Findings:</span>
-                      <ul className="text-xs mt-1 space-y-0.5">
-                        {props.findings.slice(0, 3).map((finding, idx) => (
-                          <li key={idx} className="text-foreground">• {finding}</li>
-                        ))}
-                        {props.findings.length > 3 && (
-                          <li className="text-muted-foreground">+{props.findings.length - 3} more</li>
-                        )}
-                      </ul>
-                    </div>
-                  )}
-
-                  {props.associatedLanguageIds && props.associatedLanguageIds.length > 0 && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs">
-                        Associated with {props.associatedLanguageIds.length} language(s)
-                      </span>
-                    </div>
-                  )}
-
-                  {props.sources && props.sources.length > 0 && (
-                    <div className="pt-2 border-t">
-                      <span className="text-muted-foreground text-xs">
-                        {props.sources.length} source(s)
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <Button
-                  size="sm"
-                  className="w-full mt-3"
-                  onClick={() => {
-                    if (onFeatureClick) {
-                      onFeatureClick(props.siteId);
-                    }
-                  }}
-                >
-                  View Details
-                </Button>
-              </div>
-            </Popup>
+            <Tooltip>{props.name}</Tooltip>
           </CircleMarker>
         );
       })}

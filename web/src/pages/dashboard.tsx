@@ -204,7 +204,7 @@ export default function Dashboard() {
             <Link href="/" className="font-serif text-lg font-semibold" data-testid="text-app-title" onClick={(event) => { event.preventDefault(); openPlace(new URLSearchParams()); }}>
               {t("app.title")}
             </Link>
-            <SiteNav className="hidden lg:flex" open={openPlace} />
+            <SiteNav className="hidden sm:flex" open={openPlace} />
           </div>
 
           <div className="flex items-center gap-2">
@@ -287,7 +287,7 @@ export default function Dashboard() {
                 <ChevronDown className="h-3 w-3 text-muted-foreground" />
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-52 p-3" align="start">
+            <PopoverContent aria-label="Status" className="w-52 p-3" align="start">
               <div className="space-y-2">
                 {[
                   { id: "living", label: "Living" },

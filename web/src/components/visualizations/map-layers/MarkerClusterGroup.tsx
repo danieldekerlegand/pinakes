@@ -11,7 +11,7 @@ interface MarkerClusterGroupProps {
     position: [number, number];
     color?: string;
     radius?: number;
-    popupContent?: string;
+    name: string;
     onClick?: () => void;
   }>;
   maxClusterRadius?: number;
@@ -51,9 +51,8 @@ export function MarkerClusterGroup({
         weight: 2,
       });
 
-      if (m.popupContent) {
-        marker.bindPopup(m.popupContent);
-      }
+      // As text, since a name is somebody's writing and not ours
+      marker.bindTooltip(Object.assign(document.createElement("span"), { textContent: m.name }));
 
       if (m.onClick) {
         marker.on('click', m.onClick);

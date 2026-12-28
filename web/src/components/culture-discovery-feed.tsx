@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useId, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { geoIdentity, geoPath } from "d3-geo";
@@ -22,10 +23,10 @@ const [FIRST, LAST] = [-5000, 2000];
 const at = (year: number) => ((Math.max(FIRST, Math.min(LAST, year)) - FIRST) / (LAST - FIRST)) * 100;
 
 /** The land a culture lay on, seen from far enough off to know it. */
-function Lands({ areas, className }: { areas: Territory[] | null; className?: string }) {
+function Lands({ areas, className }: { areas: Territory[] | string; className?: string }) {
   const land = useId();
-  const drawn = (areas ?? []).flatMap(({ geometry }) => (geometry ? [smoothFeature({ type: "Feature", properties: {}, geometry }).geometry] : []));
-  if (drawn.length === 0) return <div className={cn("flex items-center justify-center bg-muted text-sm text-muted-foreground", className)}>{areas ? "Not mapped yet" : "Its map could not be loaded"}</div>;
+  const drawn = (typeof areas === "string" ? [] : areas).flatMap(({ geometry }) => (geometry ? [smoothFeature({ type: "Feature", properties: {}, geometry }).geometry] : []));
+  if (drawn.length === 0) return <div className={cn("flex items-center justify-center bg-muted text-sm text-muted-foreground", className)}>{typeof areas === "string" ? areas : "Not mapped yet"}</div>;
   const [[left, top], [right, bottom]] = outline.bounds({ type: "GeometryCollection", geometries: drawn });
   const width = Math.max(130, (right - left) * 1.8, (bottom - top) * 3.4);
   const [x, y] = [(left + right) / 2, (top + bottom) / 2];
@@ -48,7 +49,7 @@ const Years = ({ profile: { timePeriodStart: start, timePeriodEnd: end } }: { pr
   </>
 );
 
-function CultureCard({ profile, areas, onClick }: { profile: CultureProfile; areas: Territory[] | null; onClick: () => void }) {
+function CultureCard({ profile, areas, onClick }: { profile: CultureProfile; areas: Territory[] | string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} data-testid={`culture-card-${profile.id}`}
       className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left transition-shadow hover:shadow-lg">
@@ -86,9 +87,9 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
   const recent = useMemo(() => resolveProfilesByIds(profiles, recents).slice(0, 4), [profiles, recents]);
 
   if (isError) {
-    return <div className="page space-y-4" role="alert"><p>The cultures could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+    return <LoadFailed page what="The cultures" retry={refetch} />;
   }
-  const areasOf = ({ civilizationId }: CultureProfile) => (unmapped ? null : lands.get(civilizationId ?? "") ?? []);
+  const areasOf = ({ civilizationId }: CultureProfile) => (mapping ? "Loading its map" : unmapped ? "Its map could not be loaded" : lands.get(civilizationId ?? "") ?? []);
   const cards = (some: CultureProfile[]) => (
     <Grid>{some.map((profile) => <CultureCard key={profile.id} profile={profile} areas={areasOf(profile)} onClick={() => onSelectCulture(profile.id)} />)}</Grid>
   );

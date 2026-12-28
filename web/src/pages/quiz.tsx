@@ -60,7 +60,7 @@ function Start({ setup, onChange, onStart, history, onForget }: {
   return (
     <>
       <h1 className="text-4xl">Test yourself</h1>
-      <p className="mt-3 max-w-[55ch] text-lg text-muted-foreground">Where is it spoken, which came first, what kind of script is that? The questions are drawn from the atlas, so no two rounds are the same.</p>
+      <p className="mt-3 max-w-[55ch] text-lg text-muted-foreground">Where is it spoken, which came first, what kind of script is that? The questions are drawn from the atlas, so no two rounds are the same. Choose what to be asked about, or just start.</p>
       <div className="mt-8 space-y-7">
         <Choice title="About" options={ASKED.map((value) => ({ value, label: TOPICS[value] }))} value={category} onChange={(value) => onChange({ ...setup, category: value })} />
         <div>

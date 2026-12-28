@@ -11,7 +11,7 @@ describe("describeRecord", () => {
   it("counts what a family holds", () =>
     expect(describeRecord({ domain: "language-family", facts: [], links: [link("Parent language family", "Indo-European"), link("Languages", "Latin", 4), link("Branch", "Sabellic")] })).toBe("A branch of Indo-European, with 4 languages and 1 branch."));
   it("says where a script came from and what it writes", () =>
-    expect(describeRecord({ domain: "writing-system", facts: [{ label: "Type", values: ["alphabet"] }], links: [link("Derived from", "Etruscan"), link("Languages", "Latin", 740)] })).toBe("An alphabet that grew out of Etruscan, used to write 740 languages in the atlas."));
+    expect(describeRecord({ domain: "writing-system", facts: [{ label: "Kind", values: ["alphabet"] }], links: [link("Derived from", "Etruscan"), link("Languages", "Latin", 740)] })).toBe("An alphabet that grew out of Etruscan, used to write 740 languages in the atlas."));
   it("says nothing where nothing is known", () => {
     expect(describeRecord({ domain: "language", facts: [], links: [] })).toBeNull();
     expect(describeRecord({ domain: "deity", facts: [], links: [] })).toBeNull();

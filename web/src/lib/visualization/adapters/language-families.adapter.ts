@@ -1,4 +1,4 @@
-import type { LanguageFamilyWithChildren, LanguageWithVariants } from "../../../../../contracts/types";
+import type { Language, LanguageFamilyWithChildren, LanguageWithVariants } from "../../../../../contracts/types";
 import type {
   DatasetAdapter,
   DimensionProjections,
@@ -10,7 +10,8 @@ import type {
   TemporalItem,
 } from "./types";
 import { parseYear } from "./project-helpers";
-import { stillSpoken } from "../data-transformers";
+import { stillSpoken, withFamilyless } from "../data-transformers";
+import { familyLabel } from "../family-outline";
 
 function flattenLanguages(family: LanguageFamilyWithChildren): LanguageWithVariants[] {
   const out: LanguageWithVariants[] = [...family.languages];
@@ -61,14 +62,14 @@ function project(
   const visit = (family: LanguageFamilyWithChildren, depth: number, parentId: string | null, top: string) => {
     hierarchical.push({
       id: family.id,
-      label: family.name,
+      label: familyLabel(family.name),
       parentId,
       depth,
       payload: family,
     });
     relationalNodes.push({
       id: family.id,
-      label: family.name,
+      label: familyLabel(family.name),
       group: top,
       magnitude: family.totalSpeakers ?? undefined,
       payload: family,
@@ -129,7 +130,7 @@ function project(
         id: lang.id,
         label: lang.name,
         facets: {
-          family: family.name,
+          family: familyLabel(family.name),
           status: lang.status,
           region: lang.region ?? null,
           countries: lang.countries ?? [],
@@ -142,7 +143,7 @@ function project(
     }
   };
 
-  for (const family of families) visit(family, 0, null, family.name);
+  for (const family of families) visit(family, 0, null, familyLabel(family.name));
 
   return {
     hierarchical,
@@ -158,7 +159,9 @@ export const languageFamiliesAdapter: DatasetAdapter<LanguageFamilyWithChildren>
   name: "Languages",
   category: "Languages",
   endpoint: "/api/language-families/tree",
-  unwrap: (resp) => (Array.isArray(resp) ? (resp as LanguageFamilyWithChildren[]) : []),
+  // The tree holds only the languages that have a family
+  also: "/api/languages",
+  unwrap: (resp, languages) => (Array.isArray(resp) ? withFamilyless(resp as LanguageFamilyWithChildren[], Array.isArray(languages) ? (languages as Language[]) : []) : []),
   dimensions: ["hierarchical", "relational", "temporal", "spatial", "categorical"],
   project,
 };

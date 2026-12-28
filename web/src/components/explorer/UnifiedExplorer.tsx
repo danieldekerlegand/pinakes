@@ -11,11 +11,12 @@ import {
   getVisualization,
 } from "@/lib/visualization/adapters/registry";
 import { compatibleVisualizations } from "@/lib/visualization/adapters/compatibility";
-import { NO_GROUP } from "@/lib/visualization/adapters/types";
+import { NO_GROUP, type DatasetAdapter, type Dimension, type DimensionProjections, type ProjectionOptions } from "@/lib/visualization/adapters/types";
 import { groupColors } from "@/lib/visualization/color-theme";
 import { ProvenanceList } from "@/components/graph/Provenance";
 import { useNames } from "@/components/data-explorer/DataTable";
-import { detailOf, valueInWords } from "@/lib/data-explorer/columns";
+import { ABOUT } from "@/lib/data-explorer/about";
+import { detailOf, inWords, valueInWords } from "@/lib/data-explorer/columns";
 import type { Row } from "@/lib/data-explorer/views";
 import { recordPath } from "@/lib/record";
 import { DatasetVisualizationPicker } from "./DatasetVisualizationPicker";
@@ -25,6 +26,21 @@ import { DatasetVisualizationPicker } from "./DatasetVisualizationPicker";
 const EXPLORER_URL_KEYS = ["ds", "viz", "dsq"] as const;
 const DETAIL_NAMES = ["/api/languages", "/api/language-families", "/api/deities"];
 const FACET_PREFIX = "f.";
+
+/** An adapter's view of its rows, with each group called what a reader would call it. */
+function project(adapter: DatasetAdapter, rows: unknown[], options: ProjectionOptions): DimensionProjections {
+  const all = adapter.project(rows, options);
+  const group = (value?: string) => (value ? inWords(value) : NO_GROUP);
+  return {
+    ...all,
+    temporal: all.temporal?.map((item) => ({ ...item, group: group(item.group) })),
+    spatial: all.spatial?.map((item) => ({ ...item, region: group(item.region) })),
+    relational: all.relational && { ...all.relational, nodes: all.relational.nodes.map((node) => ({ ...node, group: group(node.group) })) },
+  };
+}
+
+const holds = (all: DimensionProjections, dimension: Dimension) =>
+  ((dimension === "relational" ? all.relational?.nodes : all[dimension]) ?? []).length > 0;
 
 function readExplorerUrlState(): {
   adapterId?: string;
@@ -112,9 +128,25 @@ export default function UnifiedExplorer({
   const graph = useGraphAvailability();
   const offered = ADAPTERS.filter(({ id }) => id !== "pinakes-graph" || adapterId === id || graph.isEnabled("neo4j"));
   const adapter = getAdapter(adapterId) ?? ADAPTERS[0];
+  const { data: rawData, isLoading, error, refetch } = useQuery({
+    queryKey: [adapter.endpoint],
+    queryFn: async () => {
+      const res = await fetch(adapter.endpoint);
+      if (!res.ok) throw new Error(`Failed to load ${adapter.endpoint}`);
+      return res.json();
+    },
+  });
+  const { data: also, isPending: partial, isError: alone } = useQuery<unknown>({ queryKey: [adapter.also], enabled: adapter.also !== undefined });
+  const { names: known, pending: nameless } = useNames(adapter.names);
+  const unnamed = nameless || (adapter.also !== undefined && partial && !alone);
+  const everything = useMemo(
+    () => (rawData && !unnamed ? project(adapter, adapter.unwrap(rawData, also), { names: known }) : null),
+    [rawData, also, unnamed, adapter, known],
+  );
+  // A view that nothing on record can fill is not offered
   const compat = useMemo(
-    () => compatibleVisualizations(adapter, VISUALIZATIONS),
-    [adapter]
+    () => compatibleVisualizations(adapter, VISUALIZATIONS).filter((view) => !everything || view.required.every((dimension) => holds(everything, dimension))),
+    [adapter, everything]
   );
   const activeVizId =
     compat.find((v) => v.id === vizId)?.id ?? compat[0]?.id ?? vizId;
@@ -160,28 +192,19 @@ export default function UnifiedExplorer({
     return () => clearExplorerUrlState();
   }, [hidePicker]);
 
-  const { data: rawData, isLoading, error, refetch } = useQuery({
-    queryKey: [adapter.endpoint],
-    queryFn: async () => {
-      const res = await fetch(adapter.endpoint);
-      if (!res.ok) throw new Error(`Failed to load ${adapter.endpoint}`);
-      return res.json();
-    },
-  });
-
   // Unfiltered projection — drives facet dropdown options so users can always
   // re-expand a narrowed filter.
   const unfilteredProjection = useMemo(() => {
-    if (!rawData) return null;
-    const rows = adapter.unwrap(rawData);
-    return adapter.project(rows, { searchQuery });
-  }, [rawData, adapter, searchQuery]);
+    if (!rawData || unnamed) return null;
+    const rows = adapter.unwrap(rawData, also);
+    return project(adapter, rows, { searchQuery, names: known });
+  }, [rawData, also, unnamed, known, adapter, searchQuery]);
 
   const projections = useMemo(() => {
-    if (!rawData) return null;
-    const rows = adapter.unwrap(rawData);
-    return adapter.project(rows, { searchQuery, facetFilters });
-  }, [rawData, adapter, searchQuery, facetFilters]);
+    if (!rawData || unnamed) return null;
+    const rows = adapter.unwrap(rawData, also);
+    return project(adapter, rows, { searchQuery, facetFilters, names: known });
+  }, [rawData, also, unnamed, known, adapter, searchQuery, facetFilters]);
 
   const facetOptions = useMemo(() => {
     if (!unfilteredProjection?.categorical || !adapter.filterableFacets) return {};
@@ -224,14 +247,14 @@ export default function UnifiedExplorer({
   const Component = viz?.Component;
   const dimension = viz?.required[0];
   const colorOf = useMemo(() => {
-    const all = rawData ? adapter.project(adapter.unwrap(rawData), {}) : {};
+    const all = everything ?? {};
     const groups =
       dimension === "temporal" ? all.temporal?.map((item) => item.group)
       : dimension === "spatial" ? all.spatial?.map((item) => item.region)
       : all.relational?.nodes.map((node) => node.group);
     const color = groupColors((groups ?? []).map((group) => group ?? NO_GROUP));
     return (group = NO_GROUP) => color(group);
-  }, [rawData, adapter, dimension]);
+  }, [everything, dimension]);
 
   const shown = (
     <div className="h-full flex flex-col bg-background">
@@ -258,7 +281,7 @@ export default function UnifiedExplorer({
               <option value="">{facet.label}: any</option>
               {options.map((opt) => (
                 <option key={opt} value={opt}>
-                  {valueInWords(facet.key, opt)}
+                  {valueInWords(facet.key, opt, known)}
                 </option>
               ))}
             </select>
@@ -282,7 +305,7 @@ export default function UnifiedExplorer({
 
       <div className="relative flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0">
-          {isLoading && (
+          {(isLoading || (rawData && unnamed)) && (
             <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-muted-foreground" role="status">
               Loading {adapter.name}…
             </div>
@@ -336,8 +359,9 @@ export default function UnifiedExplorer({
   if (hidePicker) return shown;
   return (
     <DatasetVisualizationPicker
+      about={ABOUT[adapter.id]}
       adapters={offered}
-      visualizations={VISUALIZATIONS}
+      visualizations={compat}
       selectedAdapterId={adapter.id}
       selectedVisualizationId={activeVizId}
       onSelect={handlePickerSelect}

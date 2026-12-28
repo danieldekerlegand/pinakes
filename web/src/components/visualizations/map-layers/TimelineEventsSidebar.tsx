@@ -1,3 +1,4 @@
+import { formatYear } from '@/lib/data-explorer/format-year';
 import React, { useMemo } from 'react';
 import { ChevronDown, Clock, Swords, MapPin, Route } from 'lucide-react';
 import type { CivilizationFeature, HistoricalRouteFeature, ArchaeologicalSiteFeature } from '../../../lib/visualization/geospatial-types';
@@ -27,11 +28,6 @@ export function TimelineEventsSidebar({
   battles,
   isVisible,
 }: TimelineEventsSidebarProps) {
-  const formatYear = (year: number) => {
-    if (year < 0) return `${Math.abs(year)} BCE`;
-    return `${year} CE`;
-  };
-
   const events = useMemo(() => {
     const items: TimelineEvent[] = [];
     const windowSize = 100; // Show events within 100 years

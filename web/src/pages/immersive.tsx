@@ -14,6 +14,7 @@
  *     exists (`selectMuseumArtifacts`); every other artifact gets a placeholder
  *     pedestal, clearly labeled.
  */
+import { formatYear } from '@/lib/data-explorer/format-year';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LoadFailed } from "@/components/shared/LoadFailed";
@@ -441,6 +442,3 @@ export default function ImmersivePage() {
   );
 }
 
-function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
-}

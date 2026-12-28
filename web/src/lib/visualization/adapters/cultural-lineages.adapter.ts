@@ -7,6 +7,7 @@ import type {
   RelationalNode,
   TemporalItem,
 } from "./types";
+import { valueInWords } from "@/lib/data-explorer/columns";
 
 interface CulturalLineageEdge {
   id: string;
@@ -101,13 +102,13 @@ function project(
   const relationalNodes: RelationalNode[] = Array.from(entities.values()).map((e) => ({
     id: e.id,
     label: e.name,
-    group: parentByChild.get(e.id)?.parentId ?? e.id,
+    group: entities.get(parentByChild.get(e.id)?.parentId ?? e.id)?.name ?? e.name,
     payload: e,
   }));
   const relationalLinks: RelationalLink[] = filtered.map((e) => ({
     source: e.sourceId,
     target: e.targetId,
-    kind: e.relationshipType,
+    kind: valueInWords("relationshipType", e.relationshipType),
     weight: e.confidence / 100,
     payload: e,
   }));
@@ -120,7 +121,7 @@ function project(
       label: `${e.sourceName} → ${e.targetName}`,
       startYear: e.timeStart,
       endYear: Number.isFinite(e.timeEnd) ? e.timeEnd : null,
-      group: e.relationshipType,
+      group: valueInWords("relationshipType", e.relationshipType),
       payload: e,
     }));
 

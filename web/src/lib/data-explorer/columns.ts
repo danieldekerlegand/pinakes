@@ -5,6 +5,7 @@
 import { familyLabel } from '@/lib/visualization/family-outline';
 import { parseYear } from '../visualization/adapters/project-helpers';
 import { languageName } from '../language-name';
+import { SAID, kinTerm } from '../plain-values';
 import { formatYear } from './format-year';
 import { nameFromId, year, type Row } from './views';
 
@@ -39,12 +40,13 @@ const LITERATURE = '/api/literary-traditions';
 
 const text = (value: unknown): string => {
   if (value === null || value === undefined || value === 'null' || value === 'none') return '';
+  if (typeof value === 'string' && /^(-|unknown( burial practices)?)$/i.test(value.trim())) return '';
   if (Array.isArray(value)) return value.map(text).filter(Boolean).join(', ');
   return String(value).trim();
 };
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
-/** "split-from" → "Split from"; "gamelan-gong, bonang" → "Gamelan gong, bonang" */
-export const inWords = (value: unknown) => capital(text(value).replace(/(\p{L})[-_](?=\p{L})/gu, '$1 '));
+/** "split-from" → "Split from"; "gamelan-gong, bonang" → "Gamelan gong, bonang"; "Indo-European" stays */
+export const inWords = (value: unknown) => capital(text([value].flat().map((each) => SAID[each as string] ?? each)).replace(/(\p{L})(?:_(?=\p{L})|-(?=\p{Ll}))/gu, '$1 '));
 
 /** A language by its code or its short name, as "eng" or "ancient-greek" */
 export function languageOf(id: unknown, names: Names): string {
@@ -119,7 +121,7 @@ const ORDERS: Record<string, string> = { S: 'subject', V: 'verb', O: 'object' };
 /** "SVO" → "Subject, verb, object"; "SOV/V2" says two things, and so do we. */
 const wordOrder = (value: unknown) =>
   capital(text(value).split('/').map((part) =>
-    /^[SVO]{3}$/.test(part) ? part.split('').map((letter) => ORDERS[letter]).join(', ') : part === 'V2' ? 'verb second in main clauses' : part,
+    /^[SVO]{3}$/.test(part) ? part.split('').map((letter) => ORDERS[letter]).join(', ') : part === 'V2' ? 'verb second in main clauses' : part === 'free' ? 'free' : part,
   ).join('; '));
 const DIRECTIONS: Record<string, string> = { LTR: 'Left to right', RTL: 'Right to left', TTB: 'Top to bottom' };
 const CONTACTS: Record<string, string> = {
@@ -247,7 +249,7 @@ export const TABLES: Record<string, Table> = {
     name: languages((r) => r.languageIds, 'Spoken in'), record: of('kinship-system'), names: [LANGUAGES],
     columns: [
       plain('System', (r) => r.systemType), words('Descent', (r) => r.descentRule), words('Where a couple lives', (r) => r.residenceRule),
-      plain('Peoples', (r) => r.associatedCivilizations), plain('Words for kin', (r) => Object.entries(r.terminology ?? {}).map(([kin, word]) => (kin === word ? kin : `${kin}: ${word}`))),
+      plain('Peoples', (r) => r.associatedCivilizations), plain('Words for kin', (r) => Object.entries(r.terminology ?? {}).map(([kin, word]) => kinTerm(kin, String(word))).filter(Boolean).join('; ')),
     ],
   },
   religions: {
@@ -260,7 +262,7 @@ export const TABLES: Record<string, Table> = {
   },
   'myth-motifs': {
     name, record: of('myth-motif'), names: ['/api/deities'],
-    columns: [words('Kind', (r) => r.motifType), named('Told of', '/api/deities', (r) => r.associatedDeityIds), about, plain('Sources', (r) => r.sources)],
+    columns: [words('Kind', (r) => r.motifType), when((r) => r.timeOrigin), plain('Told in', (r) => r.regions), named('Told of', '/api/deities', (r) => r.associatedDeityIds), about, plain('Sources', (r) => r.sources)],
   },
   narratives: {
     name: plain('Title', (r) => r.title), columns: [count('Steps', (r) => size(r.steps)), about],
@@ -345,11 +347,11 @@ TABLES['pinakes-graph'] = {
 };
 
 /** How the value of a filter reads, by the field it is of. */
-export function valueInWords(field: string, value: string): string {
+export function valueInWords(field: string, value: string, names: Names = () => undefined): string {
   if (field === 'contactType') return CONTACTS[value] ?? inWords(value);
   if (field === 'relationshipType') return capital(VERBS[value] ?? inWords(value));
-  if (field === 'familyId') return nameFromId(value.split('__').pop()!);
-  if (/LanguageId$/.test(field)) return languageOf(value, () => undefined);
+  if (field === 'familyId') return familyOf(value, names);
+  if (/LanguageId$/.test(field)) return languageOf(value, names);
   if (field === 'timePeriod') return span(...yearsOf(value)) || value;
   return inWords(value);
 }

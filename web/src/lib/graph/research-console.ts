@@ -14,6 +14,8 @@
 export interface ConsolePreset {
   /** Short label for the preset button. */
   label: string;
+  /** What its answer's columns hold, where the graph does not name them. */
+  columns?: string[];
   /** One-line description of what the query answers. */
   description: string;
   /** The query text loaded into the editor when the preset is chosen. */
@@ -27,46 +29,44 @@ export interface ConsolePreset {
  */
 export const DATALOG_PRESETS: ConsolePreset[] = [
   {
-    label: "What was there with the Inca expansion",
-    description:
-      "Everything contemporary with an event — derived on demand by the " +
-      "contemporary/2 rule from the time_start/time_end bounds (the pairwise " +
-      "CONTEMPORARY_WITH edge is no longer stored). Reflexive, so the query " +
-      "filters the event itself out.",
+    label: "What was there with the Indus Valley",
+    columns: ["Name", "Kind"],
+    description: "Everything whose years overlap a culture's (contemporary/2). It counts as its own contemporary, so the query leaves it out.",
     query: `main :-
+    Indus = 'cs:archaeological-culture:indus-valley',
     forall(
-        ( contemporary('cs:event:inca-expansion', Other),
-          Other \\== 'cs:event:inca-expansion' ),
-        format("~w~n", [Other])
+        ( contemporary(Indus, Other), Other \\== Indus, node(Other, Kind, Name) ),
+        format("~w\\t~w~n", [Name, Kind])
     ).`,
   },
   {
-    label: "What came after the Inca expansion",
-    description:
-      "Everything an event strictly precedes — derived on demand by the " +
-      "precedes/2 rule (time_end(X) < time_start(Y)); no stored PRECEDES edge.",
+    label: "Religions that came after it",
+    columns: ["Name"],
+    description: "What began once a culture had ended (precedes/2).",
     query: `main :-
     forall(
-        precedes('cs:event:inca-expansion', Later),
-        format("~w~n", [Later])
+        ( precedes('cs:archaeological-culture:indus-valley', Later), node(Later, 'Religion', Name) ),
+        format("~w~n", [Name])
     ).`,
   },
   {
-    label: "Everything in Peru",
-    description: "All entities within a region, transitively (within_region/2).",
+    label: "Where Latin comes from",
+    columns: ["Name"],
+    description: "Every family that a language descends from (ancestor/2).",
     query: `main :-
     forall(
-        within_region(Entity, 'cs:place:peru'),
-        format("~w~n", [Entity])
+        ( ancestor('cs:language:lat', Family), node(Family, _, Name) ),
+        format("~w~n", [Name])
     ).`,
   },
   {
-    label: "Where Gaulish comes from",
-    description: "Full ancestry of a language via ancestor/2 over descends_from.",
+    label: "Every Italic language",
+    columns: ["Name"],
+    description: "The same question the other way: all that descends from a family (ancestor/2).",
     query: `main :-
     forall(
-        ancestor('cs:language:gaulish', Ancestor),
-        format("~w~n", [Ancestor])
+        ( ancestor(Language, 'cs:language-family:indo_european__italic'), node(Language, 'Language', Name) ),
+        format("~w~n", [Name])
     ).`,
   },
 ];

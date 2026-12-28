@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
@@ -72,7 +73,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
   const chartEmpty = lit !== null && !nodes.some(({ id }) => lit.has(id));
 
   if (error) {
-    return <div className="flex h-full flex-col items-center justify-center gap-3" role="alert"><p>The writing systems could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
+    return <LoadFailed page what="The writing systems" retry={refetch} className="h-full" />;
   }
   return (
     <div className="h-full overflow-y-auto bg-background" tabIndex={0} role="region" aria-label="Writing systems">

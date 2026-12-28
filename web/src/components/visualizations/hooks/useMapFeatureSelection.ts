@@ -62,6 +62,7 @@ export interface FeatureLookupCollections {
   dance?: any[];
   religions?: any[];
   battles?: any[];
+  settlements?: any[];
   deities?: any[];
   haplogroups?: any[];
   foodwayEvents?: any[];
@@ -86,6 +87,7 @@ const COLLECTIONS: [type: FeatureType, collection: keyof FeatureLookupCollection
   ['dance', 'dance'],
   ['religion', 'religions'],
   ['battle', 'battles'],
+  ['settlement', 'settlements'],
   ['deity', 'deities'],
   ['haplogroup', 'haplogroups'],
   ['foodway-event', 'foodwayEvents'],

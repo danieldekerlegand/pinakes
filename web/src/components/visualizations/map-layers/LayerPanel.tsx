@@ -138,6 +138,7 @@ export function LayerPanel({
               variant="ghost"
               size="sm"
               onClick={() => onOpenChange(false)}
+              aria-label="Close the layers"
             >
               <ChevronUp className="h-4 w-4" />
             </Button>
@@ -317,6 +318,7 @@ export function LayerPanel({
                                     <div className="flex items-center gap-2">
                                       <span className="text-xs text-muted-foreground w-16">Opacity:</span>
                                       <Slider
+                                        ariaLabelForHandle={`Opacity of ${layer.name}`}
                                         min={0}
                                         max={100}
                                         value={Math.round(layer.opacity * 100)}

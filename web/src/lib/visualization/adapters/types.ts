@@ -1,5 +1,6 @@
 import type { ComponentType, LazyExoticComponent } from "react";
 import type { ViewMode, VisualizationState } from "../types";
+import type { Names } from "@/lib/data-explorer/columns";
 import type { Provenance } from "@/lib/graph/provenance";
 
 export type Dimension =
@@ -85,6 +86,8 @@ export interface ProjectionOptions {
   facetFilters?: Record<string, string>;
   currentYear?: number;
   groupBy?: string;
+  /** What the ids in a row stand for. */
+  names?: Names;
 }
 
 export interface FilterableFacet {
@@ -105,7 +108,11 @@ export interface DatasetAdapter<TRaw = unknown> {
   name: string;
   category: string;
   endpoint: string;
-  unwrap: (apiResponse: unknown) => TRaw[];
+  /** Endpoints that say what the ids in its rows stand for. */
+  names?: string[];
+  /** A second list the rows are made from, given to `unwrap` beside the first. */
+  also?: string;
+  unwrap: (response: unknown, also?: unknown) => TRaw[];
   dimensions: ReadonlyArray<Dimension>;
   project: (rows: TRaw[], opts: ProjectionOptions) => DimensionProjections;
   detail?: (row: TRaw) => DetailDescriptor;

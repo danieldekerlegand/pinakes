@@ -10,6 +10,8 @@ import { I18nProvider } from "@/contexts/I18nContext";
 import { PartBoundary } from "@/components/shared/PartBoundary";
 import NotFound from "@/pages/not-found";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
+import { PageStatus } from "@/components/shared/PageStatus";
+import { useTabTitle } from "@/lib/page-titles";
 
 // Each page comes when it is asked for, so that nobody waits for all of them
 const Dashboard = lazy(() => import("@/pages/dashboard"));
@@ -44,6 +46,7 @@ const BARE = new Set(["/", "/embed"]);
 
 function Router() {
   const [path] = useLocation();
+  useTabTitle();
   return (
     <VisualizationProvider key={path}>
       {BARE.has(path) ? <Pages /> : (
@@ -57,8 +60,9 @@ function Router() {
 }
 
 function Pages() {
+  const [path] = useLocation();
   return (
-    <PartBoundary key={useLocation()[0]}>
+    <PartBoundary key={path} header={path === "/" && <SiteHeader />}>
     <Suspense fallback={<div className="min-h-[60dvh]" role="status" aria-label="Loading the page" />}>
     <Switch>
       <Route path="/" component={Dashboard} />
@@ -122,6 +126,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <OfflineIndicator />
+          <PageStatus />
           <Router />
         </TooltipProvider>
       </I18nProvider>

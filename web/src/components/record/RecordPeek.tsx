@@ -19,7 +19,7 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
   const { data: record, error, refetch } = useQuery<CorpusRecord>({ queryKey: ["/api/record", domain, id] });
   const more = <>Open the full record<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></>;
   const summary = record && (record.summary ?? describeRecord(record));
-  const facts = (record?.facts ?? []).filter(({ label }) => label !== "Sample characters" && !/code/i.test(label)).slice(0, FACTS);
+  const facts = (record?.facts ?? []).filter(({ label }) => label !== "A few of its signs" && !/code/i.test(label)).slice(0, FACTS);
   // The record says what may be done with the outline; the map has only the licence's short name
   const source = drawn && (record?.areas.find(({ provenance }) => provenance.sourceUrl === drawn.provenance.sourceUrl && provenance.license === drawn.provenance.license)?.provenance
     ?? (drawn.place && record ? record.provenance : drawn.provenance));
