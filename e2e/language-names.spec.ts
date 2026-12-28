@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /** Records point at languages by id; people read names. */
-test("a cuisine's popup names its languages", async ({ page, request }) => {
+test("the record of a cuisine names its languages", async ({ page, request }) => {
   const { cuisines } = await (await request.get("/api/cuisines")).json();
   const languages = await (await request.get("/api/languages")).json();
   const names = new Map<string, string>(languages.map((l: any) => [l.id, l.name]));
@@ -14,5 +14,5 @@ test("a cuisine's popup names its languages", async ({ page, request }) => {
   const mark = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
   await expect(mark).toHaveCount(1, { timeout: 20_000 });
   await mark.dispatchEvent("click");
-  await expect(page.locator(".leaflet-popup-content")).toContainText(names.get(known(cuisine)[0])!, { timeout: 20_000 });
+  await expect(page.getByRole("dialog")).toContainText(names.get(known(cuisine)[0])!, { timeout: 20_000 });
 });

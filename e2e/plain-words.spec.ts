@@ -7,7 +7,7 @@ const RAW = [
   /\b[a-z]+(?:_[a-z]+)+\b/g, // snake_case
   /\b[A-Za-z]{4}\d{4}\b/g, // a code of Glottolog's
   /\b(?:split-from|evolved-into|gave-rise-to|associated-with|possibly-associated|preceded-by|borrowed-from)\b/gi,
-  /\b[Uu]nknown\b(?! God)/g, // whom the Athenians had an altar to
+  /(?<!-)\b[Uu]nknown\b(?! God)/g, // the Unknown God had an altar at Athens, and "South-Arabian-Unknown-k" is a script
   /(?<![\d–-])-\d{3,}\b/g, // a year before our era, signed
   /\b0 CE\b/g,
 ];

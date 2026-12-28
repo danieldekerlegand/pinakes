@@ -145,7 +145,8 @@ function LanguageFamilyVisualizationContent({
   const ofLanguages = !['explorer', 'lineage'].includes(currentView);
   // A map of civilizations alone is no map of languages
   const layers = new URLSearchParams(search).get('layers')?.split(',');
-  const ofCivilizations = currentView.startsWith('map') && !!layers?.includes('civilizations') && !layers.some((layer) => layer.startsWith('language'));
+  const ofOthers = currentView.startsWith('map') && !!layers && !layers.some((layer) => layer.startsWith('language'));
+  const ofCivilizations = ofOthers && layers.includes('civilizations');
   const exportData = currentView === 'tree' ? treeData
     : currentView === 'network' ? networkData
     : currentView === 'timeline' ? timelineData
@@ -160,7 +161,7 @@ function LanguageFamilyVisualizationContent({
           <h1 className="text-base text-foreground">
             {ofCivilizations ? (currentView === 'map' ? 'Civilizations' : 'Civilizations in 3D') : VIEW_LABELS[currentView] || currentView}
           </h1>
-          {ofLanguages && !ofCivilizations && currentView !== 'map-3d' && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
+          {ofLanguages && !ofOthers && currentView !== 'map-3d' && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
             {currentView === 'timeline' && timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
             {currentView === 'map' && mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}

@@ -86,7 +86,7 @@ test("the map can try again when the families cannot be read", async ({ page }) 
   let broken = true;
   await page.route("**/api/language-families/tree*", (route) => (broken ? route.fulfill({ status: 500, body: "{}" }) : route.fallback()));
   await page.goto("/?view=map");
-  await expect(page.getByRole("alert").filter({ hasText: "Could not load the language families." })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("alert").filter({ hasText: "The language families could not be loaded." })).toBeVisible({ timeout: 30_000 });
   broken = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });

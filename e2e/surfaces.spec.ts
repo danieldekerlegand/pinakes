@@ -460,7 +460,7 @@ test("no page asks another site for anything but map tiles", async ({ page, base
 test("a group keeps its colour in the Explorer when others are filtered out", async ({ page }) => {
   const colour = async (query: string) => {
     await page.goto(`/?panel=explore&ds=deities&viz=network${query}`);
-    const swatch = page.locator("div:has(> span:text-is('greek')) > span").first();
+    const swatch = page.locator("div:has(> span:text-is('Greek')) > span").first();
     await expect(swatch).toBeVisible({ timeout: 20_000 });
     return swatch.evaluate((el) => getComputedStyle(el).backgroundColor);
   };

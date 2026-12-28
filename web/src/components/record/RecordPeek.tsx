@@ -7,17 +7,25 @@ import { Button } from "@/components/ui/button";
 import { DetailDrawer, DetailDrawerContent, DetailDrawerHeader } from "@/components/ui/detail-drawer";
 import { describeRecord } from "@/lib/describe-record";
 import { recordPath, yearsOf, type CorpusRecord, type Provenance } from "@/lib/record";
+import { languageName } from "@/lib/language-name";
+import { familyLabel } from "@/lib/visualization/family-outline";
 import { RecordFacts } from "./RecordFacts";
 
 const FACTS = 6;
+/** Of the records it is joined to, the kinds and the names in each that fit here. */
+const GROUPS = 3;
+const NAMES = 4;
 
 /** What the map drew for the record: when, and who says so. */
 export type Drawn = { label?: string; hand: boolean; place: boolean; provenance: Provenance };
 
+/** The way to a record, which an embed must not open in the page that holds it. */
+const To = ({ ref, ...link }: React.ComponentProps<"a"> & { href: string }) =>
+  window.location.pathname === "/embed" ? <a ref={ref} {...link} target="_blank" rel="noopener" /> : <Link ref={ref} {...link} />;
+
 /** A record beside the map it was chosen on: enough to know it, and the way to all of it. */
 export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: string; id: string; name: string; drawn?: Drawn; onClose: () => void }) {
   const { data: record, error, refetch } = useQuery<CorpusRecord>({ queryKey: ["/api/record", domain, id] });
-  const more = <>Open the full record<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></>;
   const summary = record && (record.summary ?? describeRecord(record));
   const facts = (record?.facts ?? []).filter(({ label }) => label !== "A few of its signs" && !/code/i.test(label)).slice(0, FACTS);
   // The record says what may be done with the outline; the map has only the licence's short name
@@ -40,6 +48,21 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
             {yearsOf(record.years) && <p className="text-highlight">{yearsOf(record.years)}</p>}
             {summary && <p className="font-serif text-lg leading-relaxed">{summary}</p>}
             {facts.length > 0 && <RecordFacts facts={facts} narrow />}
+            {record.links.length > 0 && (
+              <dl className="space-y-3">
+                {record.links.slice(0, GROUPS).map(({ label, items, total }) => (
+                  <div key={label}>
+                    <dt className="text-sm text-muted-foreground">{label}</dt>
+                    <dd className="flex flex-wrap gap-x-4">
+                      {items.slice(0, NAMES).map((item) => (item.domain === null ? <span key={item.name}>{languageName(item.name)}</span> : (
+                        <To key={`${item.domain}/${item.id}`} href={recordPath(item.domain, item.id)} className="text-primary hover:underline">{item.domain === "language-family" ? familyLabel(item.name) : item.name}</To>
+                      )))}
+                      {total > NAMES && <span className="text-muted-foreground">and {(total - NAMES).toLocaleString("en")} more</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </>
         )}
         {drawn && (
@@ -53,7 +76,7 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
             {record && source && <SourceNote provenance={source} />}
           </section>
         )}
-        <Button asChild className="w-full">{window.location.pathname === "/embed" ? <a href={recordPath(domain, id)} target="_blank" rel="noopener">{more}</a> : <Link href={recordPath(domain, id)}>{more}</Link>}</Button>
+        <Button asChild className="w-full"><To href={recordPath(domain, id)}>Open the full record<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></To></Button>
       </DetailDrawerContent>
     </DetailDrawer>
   );

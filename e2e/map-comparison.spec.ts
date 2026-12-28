@@ -27,7 +27,7 @@ test("each side of a swipe shows its own year", async ({ page }) => {
 
   // The published ranges are a canvas, which must land on the side that asked for it.
   await page.getByLabel("Right year").fill("2020");
-  await page.locator("label", { hasText: /^Language Areas$/ }).last().click();
+  await page.locator("label", { hasText: /^(Where languages are spoken|Language areas)$/i }).last().click();
   await expect(page.locator(".leaflet-comparison-ranges-pane canvas")).toBeAttached();
   await expect(page.locator(".leaflet-overlay-pane canvas")).toHaveCount(0);
   await page.getByLabel("Right year").fill("1000");
@@ -47,7 +47,7 @@ test("each side of a swipe shows its own year", async ({ page }) => {
   await page.mouse.up();
   await near(width / 2);
 
-  await page.getByLabel("Divider position").fill("30");
+  await page.getByLabel("Where the line stands").fill("30");
   await near(width * 0.3);
 
   // The map draws only what is in view, which the drag has changed.
@@ -82,7 +82,7 @@ test("a layer that fails on the right side alone says so", async ({ page }) => {
   await page.goto("/?view=map&layers=civilizations&year=1000");
   await expect(shapes(page, "overlay").first()).toBeAttached({ timeout: 30_000 });
   await page.getByRole("button", { name: "Compare two years" }).click();
-  await page.locator("label", { hasText: /^Language Areas$/ }).last().click();
+  await page.locator("label", { hasText: /^(Where languages are spoken|Language areas)$/i }).last().click();
   await expect(page.getByRole("alert").filter({ hasText: "Could not load Language Areas" })).toBeVisible({ timeout: 20_000 });
 });
 
