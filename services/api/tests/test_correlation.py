@@ -748,7 +748,9 @@ def _names_the_places(
     if any(line.startswith("Shared region: ") for line in match["evidence"]):
         return
     said = "; ".join(
-        f"{end['name']} in {place.replace(';', ',')}"
+        f"{end['name']} (capital {place})"
+        if end["domain"] == "civilization"
+        else f"{end['name']} in {place.replace(';', ',')}"
         for end in (match["entityA"], match["entityB"])
         if (place := places[end["domain"], end["id"]])
     )

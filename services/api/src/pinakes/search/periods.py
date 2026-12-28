@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from datetime import date
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,7 +40,7 @@ _COUNT = r"\d{1,2}(?:st|nd|rd|th)\s+(?:century|centuries|millennium|millennia)"
 #: One point in time: a century, a decade or a year, with its era if it has one.
 _POINT = (
     rf"(?:{_COUNT}(?:\s*{_ERA})?|\d{{2,4}}s(?:\s*{_ERA})?"
-    rf"|(?:ad|a\.d\.)\s*\d{{1,4}}\b|\d{{1,6}}(?!\w*\d)(?:\s*{_ERA})?)(?![\w.]*\d)"
+    rf"|(?:ad|a\.d\.)\s*\d{{1,4}}\b|\d{{1,7}}(?!\w*\d)(?:\s*{_ERA})?)(?![\w.]*\d)"
 )
 _CUE = r"(?:the\s+)?(?:years?\s+)?(?:about\s+|around\s+|circa\s+|c\.\s*)?(?:the\s+)?"
 _RANGE = re.compile(
@@ -55,7 +56,17 @@ _AT = re.compile(
     rf"(?P<a>{_POINT})",
     re.IGNORECASE,
 )
-_THOUSANDS = re.compile(r"(?<![\d.,-])(\d{1,3}),(\d{3})(?![\d.,])")
+_THOUSANDS = re.compile(r"(?<![\d.,-])\d{1,3}(?:,\d{3})+(?!\d|[.,]\d)")
+_AGO = re.compile(r"\b(?:about\s+|around\s+)?(\d{1,7})\s+years\s+ago\b", re.IGNORECASE)
+_ORDINALS = (
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth "
+    "thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth "
+    "twentieth"
+).split()
+_SPELT = re.compile(
+    rf"\b({'|'.join(_ORDINALS)})(?=\s+(?:century|centuries|millennium|millennia)\b)",
+    re.IGNORECASE,
+)
 
 
 def _read(point: str, *, cued: bool, era: str = "") -> tuple[int, int] | None:
@@ -86,16 +97,23 @@ def _era_of(point: str) -> str:
 
 def join_thousands(text: str) -> str:
     """``1,200 CE`` with its number in one piece."""
-    return _THOUSANDS.sub(r"\1\2", text)
+    return _THOUSANDS.sub(lambda match: match[0].replace(",", ""), text)
 
 
 def read_period(text: str) -> tuple[Period, str] | None:
     """The time the text asks about, and the text without it."""
-    text = join_thousands(text)
+    text = _SPELT.sub(
+        lambda match: f"{_ORDINALS.index(match[0].lower()) + 1}th", join_thousands(text)
+    )
 
     def rest(match: re.Match[str]) -> str:
         return f"{text[: match.start()]} {text[match.end() :]}"
 
+    if ago := _AGO.search(text):
+        year = date.today().year - int(ago[1])
+        # There was no year 0
+        year -= year < 1
+        return Period(year, year), rest(ago)
     for match in _RANGE.finditer(text):
         era = _era_of(match["b"])
         cued = bool(match["cue"] or era)

@@ -3,10 +3,11 @@
 A question is read as up to four parts: a kind of record, a place, a time, and what is
 left, which is taken for a name. It is a keyword reader, not a model:
 
-* the first kind whose word appears is the one meant, in the order of
-  ``ENTITY_TYPE_KEYWORDS``;
+* the first word for a kind is the one meant: "battles during the Roman Empire" asks
+  for battles;
 * a place is one of ``KNOWN_LOCATIONS``, else any settlement, site or civilization of
-  that name;
+  that name. In a civilization is within its borders, and in its years unless others
+  are asked for;
 * a time (:mod:`pinakes.search.periods`) leaves out the records that lay outside
   it, and those with no date, of which nothing can be said.
 
@@ -53,6 +54,7 @@ REACH_KM = {
     "australia": 2200, "china": 2200, "india": 1700, "central asia": 1700,
     "southeast asia": 2300, "far east": 2300, "middle east": 1900, "steppe": 3000,
     "sahara": 2300, "sub-saharan africa": 3500, "west africa": 1800,
+    "central africa": 1300,
     "east africa": 1700, "north africa": 2500, "south africa": 1100,
     "western europe": 1300, "eastern europe": 1500, "northern europe": 1300,
     "southern europe": 1700, "mediterranean": 2000, "silk road": 3000,
@@ -122,6 +124,7 @@ KNOWN_LOCATIONS: dict[str, dict[str, float]] = {
     "steppe": {"lat": 48.0, "lng": 68.0},
     "silk road": {"lat": 40.0, "lng": 65.0},
     "africa": {"lat": 0, "lng": 25.0},
+    "central africa": {"lat": 1.0, "lng": 19.0},
     "west africa": {"lat": 10.0, "lng": -5.0},
     "east africa": {"lat": -2.0, "lng": 37.0},
     "north africa": {"lat": 30.0, "lng": 10.0},
@@ -173,7 +176,7 @@ KNOWN_LOCATIONS: dict[str, dict[str, float]] = {
     "new zealand": {"lat": -41.8, "lng": 172.8},
 }
 
-#: Entity-type keywords, in the order they are tried. The first hit wins.
+#: The words that ask for each kind. The first in the text wins, and the longest there.
 ENTITY_TYPE_KEYWORDS: dict[str, tuple[str, ...]] = {
     "language-family": ("language family", "language families"),
     "archaeological-culture": ("archaeological culture", "archaeological cultures"),
@@ -290,9 +293,10 @@ _COORD_PAIR = re.compile(r"(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)")
 
 _LEADS_TO_PLACE = "in|near|around|at|from|by|of|through|across|along|within|inside"
 _WHERE = re.compile(
-    rf"\b(?P<how>{_LEADS_TO_PLACE}|during)\s+(?P<the>the\s+)?"
+    rf"\b(?P<how>{_LEADS_TO_PLACE}|during|before|after|since)\s+(?P<the>the\s+)?"
     r"(?P<place>[^\W\d][^\d?,;]*?)"
-    rf"(?=\s+(?:{_LEADS_TO_PLACE}|during|before|after|about|and|to)\b"
+    rf"(?=\s+(?:{_LEADS_TO_PLACE.replace('|of', '')}|during|before|after|since|about"
+    r"|and|to)\b"
     r"|\s*[\d?,;.!]|\s*$)",
     re.IGNORECASE,
 )
@@ -301,17 +305,26 @@ _AN_AGE = re.compile(
     r"\b(?:age|ages|era|period|times?|antiquity|dynasty|middle ages|prehistory)$",
     re.IGNORECASE,
 )
+_IN_THE_TIME_OF = re.compile(
+    r"\b(?:in|at|during)\s+the\s+(?:times?|days|age|era)\s+of\b", re.IGNORECASE
+)
+#: What narrows a place to a part of it that the atlas has no bounds for.
+_PARTS = frozenset(
+    """north south east west northern southern eastern western central upper lower
+    northeast northwest southeast southwest""".split()
+)
 #: Words of a question that say nothing of what it asks for.
 _ASKING = frozenset(
-    """a about all an and any anywhere are around at be been before by could did do does
-    during exist existed exists find first for from give had has have how i in inside is
-    it list located long many me most much near of old on or originate originated people
-    peoples show some tell than that the their them there these they this through to
-    today use used was were what when where which who whom whose why with within year
-    years made make founded built come comes came live lived wrote written write
-    spoke speaks spoken speak worshipped fought happened happen go going see know
-    across along pass passed passes passing found history world world's ever
-    century millennium after since until between bce bc ce ad""".split()
+    """a about all an and any anywhere are around at be been before by capital could did
+    do does during exist existed exists find first for from give had has have how i
+    in inside is it like list located long many me most much near of old on or
+    originate originated people peoples show some tell than that the their them
+    there these they this through to today use used was were what when where which
+    who whom whose why with within year years made make founded built come comes
+    came live lived wrote written write spoke speaks spoken speak worshipped fought
+    happened happen go going see know across along pass passed passes passing found
+    history world world's ever century millennium after since until between bce bc
+    ce ad""".split()
 )
 
 
@@ -350,11 +363,14 @@ def parse_location_name(text: str) -> tuple[str, Point] | None:
 
 
 def detect_entity_type(text: str) -> str | None:
-    """The first entity type whose keyword list the query hits, else ``None``."""
-    for entity_type, keywords in ENTITY_TYPE_KEYWORDS.items():
-        if any(_says(text, keyword) for keyword in keywords):
-            return entity_type
-    return None
+    """The kind whose word comes first in the text, else ``None``."""
+    found = [
+        (match.start(), -len(keyword), entity_type)
+        for entity_type, keywords in ENTITY_TYPE_KEYWORDS.items()
+        for keyword in keywords
+        if (match := re.search(rf"\b{re.escape(keyword)}\b", text, re.IGNORECASE))
+    ]
+    return min(found)[2] if found else None
 
 
 def _years_asked(text: str) -> Record:
@@ -365,11 +381,14 @@ def _years_asked(text: str) -> Record:
     return {"years": {"start": found[0].start, "end": found[0].end}}
 
 
-def _place_on_record(name: str, known: Records) -> Point | None:
-    """Where a settlement, a site or a civilization of this name lay."""
+def _place_on_record(name: str, known: Records) -> Record | None:
+    """A settlement, a site or a civilization of this name, as a query has a place."""
     for kind in ("settlement", "archaeological-site", "civilization"):
         if (found := known.find(kind, name)) and (point := _point(known, kind, found)):
-            return point
+            place = {"locationName": name, "coordinates": point}
+            if kind == "civilization":
+                place["within"] = found
+            return place
     return None
 
 
@@ -439,6 +458,18 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
     known = records(lexicons)
     index = search_index(lexicons)
 
+    exact = [
+        document
+        for document, _ in index.search(parsed["raw"])[:20]
+        if _subject(parsed["raw"])[0]
+        and document.entity_type in KINDS
+        and fold(parsed["raw"]) in map(fold, document.names)
+    ]
+    if exact:
+        # "Empire of Vietnam" is one of them, and does not ask for the empires there
+        found = list(_placed(_ANYWHERE, exact, known))
+        return {"results": found, "query": parsed, "totalCount": len(found)}
+
     def is_a_name(words: str) -> bool:
         return any(
             relevance >= NAMED and any(_has_words(name, words) for name in hit.names)
@@ -450,41 +481,52 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
         text = _COORD_PAIR.sub(" ", text, count=1)
     if timed := read_period(text):
         text = timed[1]
+    text = _IN_THE_TIME_OF.sub("during", text)
 
     for match in _WHERE.finditer(text):
         how, words = match["how"].lower(), match["place"].split()
         while words and fold(words[-1]) in _ASKING:
             words.pop()
         place = " ".join(words)
-        if not place or (how != "during" and parse_location_name(place)):
+        timely = how in ("during", "before", "after", "since")
+        if not place or (not timely and parse_location_name(place)):
             continue
         whole, named = _subject(text)
         if (how == "of" or " " in named) and is_a_name(whole):
             # "The Battle of Hastings" is one name, and is not somewhere near Hastings
             continue
         rest = text.replace(match[0], " ")
-        if how == "during" and not parsed["year"]:
-            # "during the Roman Empire"
-            if period := _time_of(place, known):
+        if timely and not parsed["year"]:
+            if period := _time_of(place, how, known):
                 parsed |= {"year": period.year, "years": _bounds(period)}
+                if (parsed["locationName"] or "\0") in place.lower():
+                    # "before Rome" is a time, and nowhere near Rome
+                    parsed |= {"locationName": None, "coordinates": None}
                 text = rest
                 continue
-        if how == "during" or _AN_AGE.search(place):
+        if timely or _AN_AGE.search(place):
             return _nothing(parsed, unknownPeriod=f"{match['the'] or ''}{place}")
         if parsed["coordinates"]:
             continue
-        if point := _place_on_record(place, known):
-            parsed |= {"locationName": place, "coordinates": point}
+        if spot := _place_on_record(place, known):
+            parsed |= spot
+            if "within" in spot and not parsed["year"]:
+                if period := _time_of(place, "during", known):
+                    parsed |= {"year": period.year, "years": _bounds(period)}
             text = rest
         elif how not in ("of", "by"):
             parsed |= {"unknownPlace": place}
             text = rest
 
     if parsed["coordinates"] and parsed["locationName"]:
-        spot = re.escape(parsed["locationName"])
-        text = re.sub(rf"\b{spot}\b", " ", text, flags=re.IGNORECASE)
+        words = re.escape(parsed["locationName"])
+        text = re.sub(rf"\b{words}\b", " ", text, flags=re.IGNORECASE)
 
     whole, meant = _subject(text)
+    if parsed["coordinates"] and meant and set(fold(meant).split()) <= _PARTS:
+        # "South India" is not a name to look for
+        parsed |= {"ignored": meant}
+        meant = ""
     kind = parsed["entityType"]
     if meant:
         # "Epic of Gilgamesh": the other epics are no answer
@@ -506,8 +548,7 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
             if not found and least == NAMED:
                 # Asked for by name: there it is, with its own years and place to read
                 parsed |= {"elsewhere": True}
-                anywhere = parsed | {"coordinates": None, "year": None, "years": None}
-                found = list(_placed(anywhere, chosen, known))
+                found = list(_placed(_ANYWHERE, chosen, known))
             if found:
                 return {
                     "results": found[:RESULT_LIMIT],
@@ -544,26 +585,41 @@ NAMED = 0.7
 MENTIONED = 0.35
 
 
+_ANYWHERE: Record = {}
+
+
 def _bounds(period: Period) -> Record:
     return {"start": period.start, "end": period.end}
 
 
-def _time_of(name: str, known: Records) -> Period | None:
-    """The years of a civilization or a culture of this name."""
-    for kind in ("civilization", "culture-profile", "archaeological-culture"):
-        if found := known.find(kind, name):
-            period = Period(**known.years(kind, found))
-            if period.year is not None:
-                return period
+def _time_of(name: str, how: str, known: Records) -> Period | None:
+    """The years during, before or after the record of this name."""
+    for kind in (
+        "civilization",
+        "culture-profile",
+        "archaeological-culture",
+        "settlement",
+        "religion",
+        "battle",
+    ):
+        if not (found := known.find(kind, name)):
+            continue
+        start, end = known.years(kind, found).values()
+        if how == "before" and start is not None:
+            return Period(None, start - 1)
+        if how == "since" and start is not None:
+            return Period(start, None)
+        if how == "after" and end is not None:
+            return Period(end + 1, None)
+        if how == "during" and (start is not None or end is not None):
+            return Period(start, end)
     return None
 
 
 # ── Spatial search ───────────────────────────────────────────────────────────
 
 
-def haversine_km(
-    lat1: float, lng1: float, lat2: float, lng2: float
-) -> float:
+def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     """Great-circle distance between two points, in km (R = 6371).
 
     Spelled operation for operation as the TypeScript spelled it — ``(x * pi) /
@@ -661,6 +717,22 @@ def _distance(
     return min(haversine_km(origin["lat"], origin["lng"], y, x) for x, y in spots)
 
 
+def _inside(rings: list[Any], known: Records, kind: str, identifier: str) -> bool:
+    """Whether a record lies within the borders, or some of its path or area does."""
+    if point := known.place(kind, identifier):
+        spots = [point]
+    else:
+        spots = [
+            {"lat": lat, "lng": lng}
+            for _, _, geometry in known.outlines(kind, identifier)
+            for lng, lat in _vertices(geometry["coordinates"])
+        ]
+    if not spots:
+        home = _home(known, kind, identifier)
+        return home is not None and _inside(rings, known, *home)
+    return any(_holds(ring, spot) for ring in rings for spot in spots)
+
+
 def _home(known: Records, kind: str, identifier: str) -> tuple[str, str] | None:
     """The record that this one lies where it does: a dish, where its cuisine is."""
     if kind not in _HOMES:
@@ -676,13 +748,22 @@ def _placed(
     """Those of the documents that lay near the place and in the year asked for."""
     origin, period = query.get("coordinates"), _period(query)
     place = query.get("locationName")
+    borders = [
+        ring
+        for _, _, geometry in known.outlines("civilization", query["within"])
+        for ring in _rings(geometry)
+    ] if query.get("within") else []
     for document in documents:
         kind, identifier = document.entity_type, document.id
         years = known.years(kind, identifier)
         if period and not period.meets(*years.values()):
             continue
         distance = None
-        if origin:
+        if borders:
+            if not _inside(borders, known, kind, identifier):
+                continue
+            distance = 0.0
+        elif origin:
             distance = _distance(origin, period, known, kind, identifier)
             if distance is None:
                 # No point to measure to, but its region may be the place's own name

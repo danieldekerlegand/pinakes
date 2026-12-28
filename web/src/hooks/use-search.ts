@@ -17,8 +17,8 @@ type Found = { results: Hit[]; facets?: SearchFacets; query?: string | Reading }
 /** "Battles near Rome", "Egypt in 3000 BCE": asked of the search that knows places and years. */
 const isQuestion = (text: string) =>
   /^(what|which|where|who|how|show|find|list)\b/i.test(text) ||
-  /\b(near|around|in|from|through|during|before|after)\s+\w/i.test(text) ||
-  /\d\s*(bce|bc|ce|ad)\b/i.test(text);
+  /\b(near|around|in|of|from|through|during|before|after|since|until|between)\s+\w/i.test(text) ||
+  /\d\s*(bce|bc|ce|ad)\b|\d(st|nd|rd|th) (century|millennium)|years ago/i.test(text);
 
 function useSettled(value: string, ms: number) {
   const [settled, setSettled] = useState(value);

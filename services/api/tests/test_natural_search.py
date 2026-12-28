@@ -6,6 +6,8 @@ question, and what the live corpus answers.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from pinakes_contracts import contracts_dir
 
@@ -37,6 +39,8 @@ LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
         ("AD 50", 50),
         ("5 b.c.e.", -5),
         ("the 13th century", 1251),
+        ("the third century", 251),
+        ("in 1,000,000 BCE", -1000000),
         ("35.5, 44.2", None),  # a coordinate is not a date
     ],
 )
@@ -87,8 +91,9 @@ def test_the_longest_matching_location_wins() -> None:
     assert match is not None and match[0] == "south africa"
 
 
-def test_the_first_entity_type_keyword_in_declaration_order_wins() -> None:
-    """`ENTITY_TYPE_KEYWORDS` is an ordered table and the scan stops at a hit."""
+def test_the_first_word_for_a_kind_wins_and_the_longest_there() -> None:
+    assert natural.detect_entity_type("battles in the Roman Empire") == "battle"
+    assert natural.detect_entity_type("trade routes in China") == "trade-route"
     assert natural.detect_entity_type("music and art") == "music-tradition"
     assert natural.detect_entity_type("art in egypt") == "art-tradition"
     assert natural.detect_entity_type("nothing relevant") is None
@@ -265,6 +270,42 @@ def test_a_question_is_answered_with_its_kind_place_and_time(
 ) -> None:
     answers = _ask(question)
     assert found in answers and not_found not in answers
+
+
+@pytest.mark.parametrize(
+    ("question", "kind", "found", "not_found"),
+    [
+        ("battles during the Roman Empire", "battle", "Adrianople", "Cannae"),
+        ("cities in the Roman Empire", "settlement", "Athens", "Tenochtitlan"),
+        ("deities in the Kingdom of Axum", "deity", None, "Zeus"),
+        ("civilizations before Rome", "civilization", "Sumer", "Byzantine Empire"),
+        ("religions before Christianity", "religion", "Judaism", "Christianity"),
+        ("religions of India", "religion", "Hinduism", "Christianity"),
+        ("gods of Greece", "deity", "Demeter", "Anubis"),
+        ("languages in South India", "language", None, "Southern Balochi"),
+    ],
+)
+def test_the_kind_is_not_read_from_the_place_or_time(
+    question: str, kind: str, found: str | None, not_found: str
+) -> None:
+    results = natural.answer(question, LIVE_LEXICONS)["results"]
+    assert {each["entityType"] for each in results} <= {kind}
+    names = " / ".join(each["displayName"] for each in results)
+    assert (found or "") in names and not_found not in names.split(" / ")
+
+
+def test_a_name_that_reads_like_a_question_still_finds_its_record() -> None:
+    known = record.records(LIVE_LEXICONS)
+    like_one = re.compile(r"\b(in|of|from|through|before|after|between)\s+\w", re.I)
+    lost = []
+    for kind, identifier in known.all():
+        name = known.name(kind, identifier)
+        if kind in ("language", "language-family") or not like_one.search(name):
+            continue
+        hits = natural.answer(name, LIVE_LEXICONS)["results"]
+        if name not in [hit["displayName"] for hit in hits]:
+            lost.append((kind, name))
+    assert lost == []
 
 
 def test_what_happened_in_a_year_begins_with_what_began_in_it() -> None:

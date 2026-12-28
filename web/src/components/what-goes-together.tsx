@@ -21,7 +21,7 @@ const KINDS: Record<string, [string, string]> = {
 const TIES: Record<string, [string, string]> = {
   'co-occurrence': ['share languages', 'Each bar is the part of their languages that both have in common.'],
   'temporal-correlation': ['overlap in time', 'Each bar is how much of the longer span the two share, with a little more for each language in common.'],
-  'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. With only a region in common the bar is half full, and with only a continent a quarter. Languages in common add a little.'],
+  'geographic-overlap': ['are near each other', 'A full bar is the same spot, and an empty one 2,000 km away. With only a region in common the bar is half full, and with only a continent a quarter. Languages in common add a little. A civilization is measured from the middle of its earliest borders, which can be far from its capital.'],
 };
 
 /** "Temporal overlap: 1337 years (235 to 1572)" as a reader would put it: "1,337 years (235 CE to 1572 CE)". */

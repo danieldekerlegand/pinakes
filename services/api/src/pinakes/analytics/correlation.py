@@ -288,9 +288,13 @@ def shared_region(a: str | None, b: str | None) -> tuple[str, bool] | None:
 
 def _places_named(a: DomainEntity, b: DomainEntity) -> str:
     """Where the two are recorded: a distance alone does not say what is near what."""
-    named = ((e.name, e.region or e.seat) for e in (a, b))
     return "; ".join(
-        f"{name} in {place.replace(';', ',')}" for name, place in named if place
+        f"{e.name} in {e.region.replace(';', ',')}"
+        if e.region
+        # Not "in": it is measured from the middle of its land, often far from there
+        else f"{e.name} (capital {e.seat})"
+        for e in (a, b)
+        if e.region or e.seat
     )
 
 
