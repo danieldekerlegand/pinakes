@@ -34,7 +34,11 @@ test("on a phone the next step is in reach without scrolling", async ({ page }) 
 test("a story names its languages and links the ones on record", async ({ page }) => {
   await page.goto("/stories/persian_literary_empire");
   await page.getByRole("button", { name: /^Step 2, 1010 CE/ }).click();
-  await expect(page.getByText("Persian", { exact: true })).toBeVisible();
+  // Beside the story; the map names it too
+  await expect(page.locator("span").getByText("Persian", { exact: true })).toBeVisible();
+  // The last stop's name fades out first
+  await expect(page.locator(".story-spoken")).toHaveCount(1);
+  await expect(page.locator(".story-spoken")).toHaveText("Persian");
   await page.goto("/stories/sugar_journey");
   await page.getByRole("link", { name: "Sanskrit" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Sanskrit" })).toBeVisible();
