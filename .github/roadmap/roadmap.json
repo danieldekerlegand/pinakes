@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T07:38:40+00:00",
+  "updated": "2026-12-28T07:58:15+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2541,7 +2541,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Done when: no public screen shows a field name, file name or raw value, and each says what the reader can learn there."
+      "note": "Done when: no public screen shows a field name, file name or raw value, and each says what the reader can learn there.",
+      "rounds": [
+        {
+          "at": "2026-12-28T07:58:15+00:00",
+          "score": 4,
+          "blockers": 4,
+          "majors": 8,
+          "note": "Main pages read well. The tables of /explore and Datasets show raw columns and ids; the culture panel shows an invented 3D reconstruction and filled-in sentences; the Latin script's record gives the history of the language; map menus, the language panel and data releases keep specialists' words and file names; British spellings."
+        }
+      ]
     },
     {
       "wave": 5,
@@ -2550,7 +2559,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Done when: every tool in the menu opens with a result drawn from real data, not an empty form or a list of settings; those that need a choice first (quiz, contribute) say why in a line."
+      "note": "Done when: every tool in the menu opens with a result drawn from real data, not an empty form or a list of settings; those that need a choice first (quiz, contribute) say why in a line.",
+      "rounds": [
+        {
+          "at": "2026-12-28T07:58:15+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 4,
+          "note": "Nearly every tool opens on a real result. The shared graph's table fails every time without its service; quiz and contribute do not say why they ask first; AI drafts and Scraper are in the public menu; empty tabs in the culture panel."
+        }
+      ]
     },
     {
       "wave": 1,

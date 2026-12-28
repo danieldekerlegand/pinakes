@@ -137,3 +137,17 @@ Craft:
 - [ ] timeline: no search, one color; correlation, distance, word-comparison: say the finding first
 - [ ] pictures of real things on covers, cultures and records (needs media)
 - [ ] one frame for navigation (op-ui-scope)
+
+# Words and first looks, 28 December (ui-plain-copy 4, ui-first-look 6)
+
+- [ ] tables of /explore and Datasets: worded headings, names for ids, years with BCE and CE, no id or coordinate columns
+- [ ] culture panel: no invented 3D shapes shown as evidence; no filled-in sentences; no empty tabs
+- [ ] writing-system record: the script's descent, not the language's
+- [ ] language panel: Latin "living", "Unknown", "Suggested visualizations"
+- [ ] "Bookkeeping" as a family on the map, timeline and Datasets
+- [ ] Lineage's "Relationship builder"
+- [ ] map menus: Urheimat, haplogroups, density heatmap, base map makers' names
+- [ ] data releases: file names as labels; totals that differ from "What the atlas holds"
+- [ ] record pages: how a code was joined, "Time period -6000", ids under citing
+- [ ] grammar terms; American spelling
+- [ ] shared graph hidden when it is not running; quiz and contribute say why they ask; AI drafts and Scraper out of the public menu (op-ui-scope)
