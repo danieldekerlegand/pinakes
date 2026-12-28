@@ -6,6 +6,7 @@ const STANDS_ALONE: Record<string, string> = {
   "advanced-tools": "says itself that its graph is offline",
   contribute: "a form",
   "not-found": "links only",
+  "shared-quiz": "its address holds the score",
   quiz: "its first screen is a choice; the questions come after",
 };
 

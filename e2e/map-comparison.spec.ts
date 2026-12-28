@@ -128,7 +128,7 @@ test("the cut stays under the divider when the sidebar closes", async ({ page })
   await expect(shapes(page, "comparison").first()).toBeAttached({ timeout: 30_000 });
   const right = page.locator(".leaflet-comparison-pane");
   const before = (await cut(right)).width;
-  await page.getByRole("button", { name: "Hide sidebar" }).click();
+  await page.getByRole("button", { name: "Hide the menu" }).click();
   await expect.poll(async () => (await cut(right)).width).toBeGreaterThan(before);
   await expect.poll(async () => {
     const { from, to, width } = await cut(right);

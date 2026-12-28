@@ -7,8 +7,8 @@ const UNSEEN = ["/api/scraping-jobs", "/api/contributions/entity"];
 const isSeen = (query: Query) => query.isActive() && query.state.data === undefined && !UNSEEN.some((start) => String(query.queryKey[0]).startsWith(start));
 /** What there is no record of is not a failure, and the page says that itself. */
 const isLost = (query: Query) => isSeen(query) && query.state.status === "error" && !/^404/.test(query.state.error?.message ?? "") && query.state.error?.name !== "NotFound";
-/** Whether the page says already that something of it is missing, with a way to ask again. */
-const isTold = () => [...document.querySelectorAll("#root button")].some((button) => button.textContent === "Try again" && !button.closest("[data-page-status]"));
+/** Whether the page says already that something of it is missing, with a way to ask again, where a reader sees it. */
+const isTold = () => [...document.querySelectorAll("#root button")].some((button) => button.textContent === "Try again" && button.checkVisibility() && !button.closest("[data-page-status]"));
 
 /**
  * Says that a page is still loading, or that a part of it did not come. A page that is made from
