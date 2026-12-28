@@ -232,8 +232,16 @@ def test_a_battle_near_the_year_answers_when_none_was_in_it() -> None:
     [
         ("what is sushi", "Sushi"),
         ("Who was Zeus?", "Zeus"),
+        ("who was Zues", "Zeus"),
         ("where is Petra", "Petra"),
         ("who wrote the Iliad", "Iliad"),
+        ("What is the Silk Road?", "Silk Road"),
+        ("Where is Rome?", "Rome"),
+        ("What was Babylon?", "Babylon"),
+        ("When did Rome fall?", "Rome"),
+        ("When did the Roman Empire end?", "Roman Empire"),
+        ("Where was silk invented?", "Silk"),
+        ("battles 1066", "Battle of Hastings"),
         ("Roman Empire in 100 CE", "Roman Empire"),
         ("Battle of Hastings in 1066", "Battle of Hastings"),
         ("who spoke Latin in Gaul", "Latin"),
@@ -308,6 +316,25 @@ def test_a_name_that_reads_like_a_question_still_finds_its_record() -> None:
     assert lost == []
 
 
+def test_languages_of_a_country_are_those_recorded_in_it() -> None:
+    known = record.records(LIVE_LEXICONS)
+    found = natural.answer("languages in India", LIVE_LEXICONS)["results"]
+    assert {"Hindi", "Tamil"} <= {each["displayName"] for each in found}
+    for each in found:
+        assert "IN" in known.text("language", each["id"], "countries") or not (
+            known.text("language", each["id"], "countries")
+        )
+    assert natural.answer("languages in Canada", LIVE_LEXICONS)["totalCount"] > 50
+
+
+def test_a_god_is_asked_for_by_what_it_is_god_of() -> None:
+    gods = set(_ask("god of war"))
+    assert "Ares" in gods and "Demeter" not in gods
+    greek = set(_ask("Greek gods"))
+    assert {"Zeus", "Demeter"} <= greek and "Thor" not in greek
+    assert _ask("Chinese inventions") and "Chinese" not in _ask("Chinese inventions")
+
+
 def test_what_happened_in_a_year_begins_with_what_began_in_it() -> None:
     assert next(iter(_ask("What happened in 1066?"))) == "Battle of Hastings"
 
@@ -321,12 +348,14 @@ def test_what_happened_in_a_year_begins_with_what_began_in_it() -> None:
         ("What is the Epic of Gilgamesh?", {"ignored": "Gilgamesh"}),
         ("Buddhism in Japan", {"elsewhere": True}),
         ("wars in 1939 CE", {"widenedYears": 50}),
+        ("Civilizations in Egpyt", {"readAs": "egypt"}),
         ("Religions in India", {}),
     ],
 )
 def test_what_could_not_be_used_is_said(question: str, said: dict[str, object]) -> None:
     query = natural.answer(question, LIVE_LEXICONS)["query"]
-    notes = {"unknownPlace", "unknownPeriod", "ignored", "elsewhere", "widenedYears"}
+    notes = {"unknownPlace", "unknownPeriod", "ignored", "elsewhere"}
+    notes |= {"widenedYears", "readAs"}
     assert {key: query[key] for key in notes & set(query)} == said
 
 

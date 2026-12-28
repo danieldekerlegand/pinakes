@@ -18,6 +18,7 @@ What the reader could not use is never dropped in silence. The answer's ``query`
 * ``ignored``: words that say nothing to the search;
 * ``elsewhere``: what was asked for by name is not on record at that place and time, and
   is given with its own;
+* ``readAs``: the place that a misspelt one was taken for;
 * ``widenedYears``: no battle was fought in the year, and these were that near to it.
 
 Places and years come from :mod:`pinakes.lexicons.record`, which is what the records'
@@ -34,6 +35,8 @@ import re
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
+
+from rapidfuzz.distance import OSA
 
 from pinakes.analytics.jsmath import to_fixed
 from pinakes.lexicons.record import KINDS, Records, records
@@ -63,7 +66,11 @@ REACH_KM = {
     "england": 350, "scotland": 300, "ireland": 250, "crete": 150, "sicily": 200,
     "russia": 3000, "mexico": 1200, "peru": 900, "indonesia": 2200, "turkey": 700,
     "iran": 1000, "ethiopia": 700, "mongolia": 1100, "tibet": 900,
-    "new zealand": 800, "madagascar": 800,
+    "new zealand": 800, "asia": 5000, "brazil": 2200, "canada": 2700,
+    "united states": 2300, "argentina": 1700, "algeria": 1000, "congo": 1100,
+    "philippines": 900, "papua new guinea": 800, "malaysia": 1000, "chile": 1900,
+    "norway": 900, "sweden": 800, "pakistan": 900, "sudan": 1000, "colombia": 900,
+    "madagascar": 800,
 }  # fmt: skip
 
 #: Default radius for a map-click "what was here?" query, in km.
@@ -174,6 +181,50 @@ KNOWN_LOCATIONS: dict[str, dict[str, float]] = {
     "mexico": {"lat": 23.6, "lng": -102.5},
     "peru": {"lat": -9.2, "lng": -75.0},
     "new zealand": {"lat": -41.8, "lng": 172.8},
+    "asia": {"lat": 35.0, "lng": 90.0},
+    "afghanistan": {"lat": 33.9, "lng": 66.0},
+    "algeria": {"lat": 32.0, "lng": 3.0},
+    "argentina": {"lat": -35.0, "lng": -65.0},
+    "bangladesh": {"lat": 23.8, "lng": 90.3},
+    "bolivia": {"lat": -16.7, "lng": -64.7},
+    "brazil": {"lat": -10.8, "lng": -53.1},
+    "cambodia": {"lat": 12.7, "lng": 105.0},
+    "cameroon": {"lat": 5.7, "lng": 12.7},
+    "canada": {"lat": 57.0, "lng": -100.0},
+    "chad": {"lat": 15.4, "lng": 18.7},
+    "chile": {"lat": -35.0, "lng": -71.3},
+    "colombia": {"lat": 3.9, "lng": -73.1},
+    "congo": {"lat": -2.9, "lng": 23.6},
+    "finland": {"lat": 64.5, "lng": 26.3},
+    "georgia": {"lat": 42.2, "lng": 43.5},
+    "ghana": {"lat": 7.9, "lng": -1.2},
+    "guatemala": {"lat": 15.7, "lng": -90.4},
+    "israel": {"lat": 31.5, "lng": 35.0},
+    "kenya": {"lat": 0.6, "lng": 37.8},
+    "laos": {"lat": 18.5, "lng": 103.8},
+    "libya": {"lat": 27.0, "lng": 18.0},
+    "malaysia": {"lat": 3.8, "lng": 109.7},
+    "mali": {"lat": 17.3, "lng": -3.5},
+    "morocco": {"lat": 31.9, "lng": -6.3},
+    "mozambique": {"lat": -17.3, "lng": 35.5},
+    "myanmar": {"lat": 21.2, "lng": 96.5},
+    "nepal": {"lat": 28.3, "lng": 83.9},
+    "niger": {"lat": 17.4, "lng": 9.4},
+    "nigeria": {"lat": 9.6, "lng": 8.1},
+    "norway": {"lat": 64.5, "lng": 13.0},
+    "pakistan": {"lat": 29.9, "lng": 69.3},
+    "papua new guinea": {"lat": -6.5, "lng": 145.2},
+    "philippines": {"lat": 11.8, "lng": 122.9},
+    "poland": {"lat": 52.1, "lng": 19.4},
+    "senegal": {"lat": 14.4, "lng": -14.5},
+    "sudan": {"lat": 16.0, "lng": 30.0},
+    "sweden": {"lat": 62.8, "lng": 16.7},
+    "taiwan": {"lat": 23.8, "lng": 121.0},
+    "tanzania": {"lat": -6.3, "lng": 34.8},
+    "uganda": {"lat": 1.3, "lng": 32.4},
+    "ukraine": {"lat": 49.0, "lng": 31.4},
+    "united states": {"lat": 39.5, "lng": -98.4},
+    "yemen": {"lat": 15.9, "lng": 47.6},
 }
 
 #: The words that ask for each kind. The first in the text wins, and the longest there.
@@ -248,7 +299,7 @@ ENTITY_TYPE_KEYWORDS: dict[str, tuple[str, ...]] = {
         "belief",
     ),
     "music-tradition": ("music", "musical", "song", "songs"),
-    "cuisine": ("cuisine", "cuisines", "food", "foods", "cooking"),
+    "cuisine": ("cuisine", "cuisines", "food", "foods", "cooking", "eat"),
     "art-tradition": ("art", "arts", "artistic", "painting", "sculpture"),
     "trade-good": (
         "trade",
@@ -280,6 +331,40 @@ _KINDS_ASKED = {
     for phrase in phrases
     for word in phrase.split()
 }
+
+#: The countries among the places, as the languages' own column has them.
+COUNTRIES = {
+    "afghanistan": "AF", "algeria": "DZ", "argentina": "AR", "australia": "AU",
+    "bangladesh": "BD", "bolivia": "BO", "brazil": "BR", "cambodia": "KH",
+    "cameroon": "CM", "canada": "CA", "chad": "TD", "chile": "CL", "china": "CN",
+    "colombia": "CO", "congo": "CD", "egypt": "EG", "ethiopia": "ET", "finland": "FI",
+    "france": "FR", "georgia": "GE", "germany": "DE", "ghana": "GH", "greece": "GR",
+    "guatemala": "GT", "india": "IN", "indonesia": "ID", "iran": "IR", "iraq": "IQ",
+    "ireland": "IE", "israel": "IL", "italy": "IT", "japan": "JP", "kenya": "KE",
+    "laos": "LA", "libya": "LY", "madagascar": "MG", "malaysia": "MY", "mali": "ML",
+    "mexico": "MX", "mongolia": "MN", "morocco": "MA", "mozambique": "MZ",
+    "myanmar": "MM", "nepal": "NP", "new zealand": "NZ", "niger": "NE",
+    "nigeria": "NG", "norway": "NO", "pakistan": "PK", "papua new guinea": "PG",
+    "peru": "PE", "philippines": "PH", "poland": "PL", "portugal": "PT",
+    "romania": "RO", "russia": "RU", "senegal": "SN", "south africa": "ZA",
+    "spain": "ES", "sudan": "SD", "sweden": "SE", "syria": "SY", "taiwan": "TW",
+    "tanzania": "TZ", "thailand": "TH", "turkey": "TR", "uganda": "UG",
+    "ukraine": "UA", "united states": "US", "vietnam": "VN", "yemen": "YE",
+}  # fmt: skip
+
+#: Who comes from where, for "Chinese inventions".
+DEMONYMS = {
+    "african": "africa", "asian": "asia", "babylonian": "babylon", "chinese": "china",
+    "egyptian": "egypt", "ethiopian": "ethiopia", "european": "europe",
+    "french": "france", "german": "germany", "greek": "greece", "indian": "india",
+    "indonesian": "indonesia", "iranian": "iran", "irish": "ireland",
+    "italian": "italy", "japanese": "japan", "korean": "korea", "mexican": "mexico",
+    "mesopotamian": "mesopotamia", "mongolian": "mongolia", "persian": "persia",
+    "polynesian": "polynesia", "roman": "rome", "russian": "russia",
+    "spanish": "spain", "thai": "thailand", "tibetan": "tibet", "turkish": "turkey",
+    "vietnamese": "vietnam",
+    "egyptians": "egypt", "greeks": "greece", "persians": "persia", "romans": "rome",
+}  # fmt: skip
 
 #: Kinds whose records lie where another record does, and the column that says which.
 _HOMES = {
@@ -324,7 +409,9 @@ _ASKING = frozenset(
     came live lived wrote written write spoke speaks spoken speak worshipped fought
     happened happen go going see know across along pass passed passes passing found
     history world world's ever century millennium after since until between bce bc
-    ce ad""".split()
+    ce ad fall fell end ended begin began start started rise rose arise arose eat
+    ate eaten famous main major known called named kind kinds type types please
+    there's who's what's""".split()
 )
 
 
@@ -425,25 +512,54 @@ def parse_natural_language_query(query: str) -> dict[str, Any]:
     }
 
 
-def _subject(text: str) -> tuple[str, str]:
+def _subject(text: str, kind: str | None = None) -> tuple[str, str]:
     """What a question names, once its place and time are out of it: "Zeus" in
     "Who was Zeus?".
 
     Given with the words for a kind ("Epic of Gilgamesh") and without; both ``""`` when
-    only the kind is left, as battles are then asked for and not named.
+    only the kind is left, as battles are then asked for and not named. Only the words
+    for the kind asked for count: in "god of war" the war is what the god is asked by.
     """
     words = [
         word
         for word in re.findall(r"\w[\w'’-]*", text)
         if fold(word) not in _ASKING
     ]
-    named = [word for word in words if fold(word) not in _KINDS_ASKED]
+    of_kind = {
+        word
+        for phrase in ENTITY_TYPE_KEYWORDS.get(kind or "", ())
+        for word in phrase.split()
+    }
+    named = [word for word in words if fold(word) not in (of_kind or _KINDS_ASKED)]
     return " ".join(words) if named else "", " ".join(named)
 
 
 def _has_words(name: str, words: str) -> bool:
     """Whether the name has every one of the words, whole."""
     return set(re.findall(r"\w+", fold(words))) <= set(re.findall(r"\w+", fold(name)))
+
+
+#: A question about one thing: its name is all there is to it.
+_ABOUT_ONE = re.compile(
+    r"^(?:what|where|who|when)(?:'s|\s+(?:is|are|was|were|did))\s+(?:the\s+)?"
+    r"(?P<name>[^\d?,;]+?)\s*\??$",
+    re.IGNORECASE,
+)
+#: What is asked of a thing in such a question besides where or when it was.
+_FATES = frozenset(
+    "fall fell end ended begin began start started rise rose exist located the".split()
+)
+
+
+def _misspelt(place: str) -> str | None:
+    """The known place that this is one slip away from, if there is only one."""
+    name = fold(place)
+    near = [
+        each
+        for each in KNOWN_LOCATIONS
+        if len(name) > 3 and OSA.distance(name, each) < 2
+    ]
+    return near[0] if len(near) == 1 else None
 
 
 def _nothing(parsed: Record, **said: str) -> Record:
@@ -470,6 +586,21 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
         found = list(_placed(_ANYWHERE, exact, known))
         return {"results": found, "query": parsed, "totalCount": len(found)}
 
+    if about := _ABOUT_ONE.search(parsed["raw"]):
+        # "What is the Silk Road?" asks for it, and not for what lay along it
+        asked = " ".join(
+            word for word in about["name"].split() if fold(word) not in _FATES
+        )
+        one = [
+            document
+            for document, _ in index.search(asked)[:50]
+            if document.entity_type in KINDS
+            and fold(asked) in map(fold, document.names)
+        ]
+        if one:
+            found = list(_placed(_ANYWHERE, one, known))
+            return {"results": found, "query": parsed, "totalCount": len(found)}
+
     def is_a_name(words: str) -> bool:
         return any(
             relevance >= NAMED and any(_has_words(name, words) for name in hit.names)
@@ -491,7 +622,7 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
         timely = how in ("during", "before", "after", "since")
         if not place or (not timely and parse_location_name(place)):
             continue
-        whole, named = _subject(text)
+        whole, named = _subject(text, parsed["entityType"])
         if (how == "of" or " " in named) and is_a_name(whole):
             # "The Battle of Hastings" is one name, and is not somewhere near Hastings
             continue
@@ -515,14 +646,22 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
                     parsed |= {"year": period.year, "years": _bounds(period)}
             text = rest
         elif how not in ("of", "by"):
-            parsed |= {"unknownPlace": place}
+            if near := _misspelt(place):
+                parsed |= {
+                    "readAs": near,
+                    "locationName": near,
+                    "coordinates": KNOWN_LOCATIONS[near],
+                    "radiusKm": REACH_KM.get(near, DEFAULT_RADIUS_KM),
+                }
+            else:
+                parsed |= {"unknownPlace": place}
             text = rest
 
     if parsed["coordinates"] and parsed["locationName"]:
         words = re.escape(parsed["locationName"])
         text = re.sub(rf"\b{words}\b", " ", text, flags=re.IGNORECASE)
 
-    whole, meant = _subject(text)
+    whole, meant = _subject(text, parsed["entityType"])
     if parsed["coordinates"] and meant and set(fold(meant).split()) <= _PARTS:
         # "South India" is not a name to look for
         parsed |= {"ignored": meant}
@@ -530,19 +669,48 @@ def answer(query: str, lexicons: Path) -> dict[str, Any]:
     kind = parsed["entityType"]
     if meant:
         # "Epic of Gilgamesh": the other epics are no answer
-        about = {id(document) for document, _ in index.search(meant)}
-        hits = [
-            hit
-            for hit in index.search(whole)
-            if hit[0].entity_type in KINDS and id(hit[0]) in about
-        ]
-        of_kind = [hit for hit in hits if hit[0].entity_type == kind]
-        for some, least in ((of_kind, NAMED), (hits, NAMED), (of_kind, MENTIONED)):
-            chosen = [document for document, relevance in some if relevance >= least]
-            if chosen:
+        by_meaning = [hit for hit in index.search(meant) if hit[0].entity_type in KINDS]
+        about_it = {id(document) for document, _ in by_meaning}
+        hits = [hit for hit in index.search(whole) if id(hit[0]) in about_it]
+
+        # A word that no record has is a misspelt one, and the index saw to that
+        spelt = " ".join(word for word in meant.split() if index.knows(word))
+
+        def mentioned(document: Document) -> bool:
+            said = (*document.names, document.description, *document.details)
+            return _has_words(" ".join(said), spelt)
+
+        def pick(some: list[tuple[Document, float]], least: float) -> list[Document]:
+            return [
+                document
+                for document, relevance in some
+                if relevance >= least and (least == NAMED or mentioned(document))
+            ]
+
+        def only(some: list[tuple[Document, float]]) -> list[tuple[Document, float]]:
+            return [hit for hit in some if hit[0].entity_type == kind]
+
+        for some, least in (
+            (only(hits), NAMED),
+            # "Greek gods", "god of war"
+            (only(by_meaning), MENTIONED),
+            (hits, NAMED),
+            # "Where was silk invented?": no invention, but there is silk
+            (by_meaning, NAMED if kind else MENTIONED),
+        ):
+            if kind and some is hits and fold(meant) in DEMONYMS:
                 break
-        if not chosen and not kind:
-            chosen = [document for document, score in hits if score >= MENTIONED]
+            if chosen := pick(some, least):
+                break
+        home = DEMONYMS.get(fold(meant))
+        if kind and home and not chosen and not parsed["coordinates"]:
+            # "Chinese inventions"
+            parsed |= {
+                "locationName": home,
+                "coordinates": KNOWN_LOCATIONS[home],
+                "radiusKm": REACH_KM.get(home, DEFAULT_RADIUS_KM),
+            }
+            return spatial_search(parsed, lexicons)
         if chosen:
             found = list(_placed(parsed, chosen, known))
             if not found and least == NAMED:
@@ -759,7 +927,14 @@ def _placed(
         if period and not period.meets(*years.values()):
             continue
         distance = None
-        if borders:
+        country = COUNTRIES.get(str(place).lower()) if kind == "language" else None
+        spoken_in = known.text(kind, identifier, "countries") if country else ""
+        if spoken_in:
+            if country not in re.findall(r"\w+", spoken_in):
+                continue
+            if origin:
+                distance = _distance(origin, period, known, kind, identifier)
+        elif borders:
             if not _inside(borders, known, kind, identifier):
                 continue
             distance = 0.0
@@ -814,9 +989,19 @@ def spatial_search(query: Record, lexicons: Path) -> dict[str, Any]:
         if results := list(_placed(query | {"years": near}, documents, known)):
             query = query | {"widenedYears": NEAR_YEARS}
 
+    wide = str(query.get("locationName")).lower() in {*COUNTRIES, *REACH_KM}
+
     def order(result: Record) -> tuple[int, float, str]:
-        """Nearest first; without a place, what began nearest the year asked for."""
+        """Nearest first, or in a wide place the
+        best known and most widespread; else what began nearest the year."""
         name = str(result["displayName"])
+        if result["entityType"] == "language" and wide:
+            spread = re.findall(
+                r"\w+", known.text("language", result["id"], "countries")
+            )
+            undated = result["timePeriod"] is None
+            far = (result["distanceKm"] or 0) > query["radiusKm"]
+            return (far * 2 + undated, -float(len(spread)), name)
         if (distance := result["distanceKm"]) is not None:
             return (0, distance, name)
         start = known.years(result["entityType"], result["id"])["start"]

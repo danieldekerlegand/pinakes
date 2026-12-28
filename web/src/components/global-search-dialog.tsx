@@ -44,9 +44,10 @@ export default function GlobalSearchDialog({ open, onOpenChange, onNavigate }: {
 }
 
 /** What to say of a question that was not answered as it was asked. */
-function caveatOf({ unknownPlace, unknownPeriod, ignored, elsewhere, widenedYears }: Reading, found: boolean): string | undefined {
+function caveatOf({ unknownPlace, unknownPeriod, ignored, elsewhere, widenedYears, readAs }: Reading, found: boolean): string | undefined {
   if (unknownPeriod) return `The atlas has no years for “${unknownPeriod}”. Try a year or a century.`;
   if (unknownPlace) return `The atlas does not know where “${unknownPlace}” is. ${found ? "These have it in their text, or answer to the rest of the question." : "Try a larger place nearby."}`;
+  if (readAs) return `Taken as ${readAs.replace(/\b\w/g, (first) => first.toUpperCase())}.`;
   if (elsewhere) return "Not on record for that place and time. This is what the atlas has by that name.";
   if (widenedYears) return `No battle is on record for that year. These are within ${widenedYears} years of it.`;
   return ignored && `“${ignored}” did not help the search${found ? ", so these answer to the rest" : ""}.`;
@@ -56,7 +57,7 @@ function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
   const [text, setText] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const [recent] = useState(recentSearches);
-  const { hits, facets, reading, waiting, failed, refetch } = useSearch(text, types);
+  const { hits, facets, reading, total, waiting, failed, refetch } = useSearch(text, types);
   useEffect(() => setTypes([]), [text]);
   const wanted = text.trim();
   const caveat = caveatOf(reading, hits.length > 0);
@@ -108,6 +109,9 @@ function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
             })}
           </CommandGroup>
         ))}
+        {wanted && total > hits.length && hits.length > 0 && !waiting && (
+          <p className="px-3 py-3 text-sm text-muted-foreground">These are the first {hits.length} of {total.toLocaleString("en")}. Add a name, a place or a year to narrow them down.</p>
+        )}
       </CommandList>
     </Command>
   );

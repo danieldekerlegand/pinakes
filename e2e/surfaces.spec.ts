@@ -581,6 +581,10 @@ test("a question's answer says what it could not use", async ({ page }) => {
   await box.fill("Religions in India");
   await expect(answers.getByRole("option", { name: /^Hinduism/ })).toBeVisible();
   await expect(answers.getByRole("option", { name: /^Memphis/ })).toHaveCount(0);
+  await box.fill("battles");
+  await expect(answers.getByText("These are the first 50 of 53.")).toBeVisible();
+  await box.fill("Greek gods");
+  await expect(answers.getByRole("option", { name: /^Zeus/ })).toBeVisible();
   await box.fill("religions in the Bronze Age");
   await expect(answers.getByRole("status")).toHaveText("The atlas has no years for “the Bronze Age”. Try a year or a century.");
   await box.fill("languages near Zagreb");

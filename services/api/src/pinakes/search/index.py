@@ -130,6 +130,10 @@ class SearchIndex:
         self._words = [term for (term,) in self._db.execute("SELECT term FROM words")]
         self._vocabulary = frozenset(self._words)
 
+    def knows(self, word: str) -> bool:
+        """Whether some record has the word, spelt so."""
+        return set(re.findall(r"\w+", fold(word))) <= self._vocabulary
+
     def search(self, query: str) -> list[tuple[Document, float]]:
         """Every record that matches any word of the query, best first."""
         # SQLite ends a string at NUL.
@@ -236,6 +240,8 @@ _ABOUT = (
     "region_of_origin",
     "geographic_origin",
     "proposed_region",
+    "pantheon",
+    "domain",
 )
 
 
@@ -348,6 +354,7 @@ def _described(lexicons: Path) -> Iterator[Document]:
             r,
             _text(r, "warName"),
             "warName",
+            "belligerents",
             "significance",
         )
     for r in storage.load_migration_routes(lexicons):

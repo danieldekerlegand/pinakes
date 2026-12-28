@@ -171,7 +171,7 @@ export default function Dashboard() {
     if (entityType === "language") {
       setSelectedLanguageId(id);
     } else if (entityType === "word") {
-      handleNavigateToEtymology(name, "");
+      navigate(`/word-etymology?word=${encodeURIComponent(name)}`);
     } else {
       navigate(recordPath(entityType, id));
     }
