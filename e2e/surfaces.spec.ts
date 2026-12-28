@@ -376,8 +376,12 @@ test("hypotheses are all on the map when it opens", async ({ page, request }) =>
   }).length, frame);
   expect(outside).toBe(0);
   // A route picked out has a ring about each of its gaps
-  await page.getByRole("button", { name: /from a site$/ }).first().click();
-  await expect(async () => expect(await dots.count()).toBeGreaterThan(sitePredictions.length)).toPass();
+  const rings = map.locator("path.leaflet-interactive[stroke-dasharray]");
+  for (const { id, count } of [...Map.groupBy(sitePredictions as any[], ({ basedOn }) => basedOn.corridorName)].map(([id, { length: count }]) => ({ id, count })).slice(0, 3)) {
+    const route = page.getByRole("button", { name: id });
+    if ((await route.getAttribute("aria-pressed")) !== "true") await route.click();
+    await expect(rings).toHaveCount(count);
+  }
 });
 
 test("the fetching page counts the languages with word lists and links each to its record", async ({ page, request }) => {
