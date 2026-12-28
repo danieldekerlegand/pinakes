@@ -10,7 +10,7 @@ export type Hit = {
   distanceKm?: number | null;
   timePeriod?: string | null;
 };
-type Found = { results: Hit[]; facets?: SearchFacets };
+type Found = { results: Hit[]; facets?: SearchFacets; query?: string | { unknownPlace?: string } };
 
 /** "Battles near Rome", "Egypt in 3000 BCE": asked of the search that knows places and years. */
 const isQuestion = (text: string) =>
@@ -37,6 +37,8 @@ export function useSearch(text: string, types: string[] = []) {
   return {
     hits: wanted ? query.data?.results ?? [] : [],
     facets: wanted ? query.data?.facets?.entityType ?? [] : [],
+    /** The place a question names that is not on record */
+    unknownPlace: typeof query.data?.query === "object" ? query.data.query.unknownPlace : undefined,
     failed: query.isError,
     /** The hits are those of an earlier text */
     waiting: wanted !== "" && (wanted !== settled || query.isPending || query.isPlaceholderData),

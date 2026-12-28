@@ -76,8 +76,7 @@ def natural_language_search(q: str | None = None) -> Any:
     if not q or not q.strip():
         return {"results": [], "query": {"raw": ""}, "totalCount": 0}
     try:
-        parsed = natural.parse_natural_language_query(q)
-        return natural.spatial_search(parsed, lexicons_dir())
+        return natural.answer(q, lexicons_dir())
     except Exception as error:  # noqa: BLE001 - reported as the Express 500
         return _failed("Failed to perform natural language search", error)
 

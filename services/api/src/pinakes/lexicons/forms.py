@@ -33,12 +33,19 @@ Three shapes are reproduced rather than tidied:
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
 from pinakes.analytics import tsv
 from pinakes.analytics.jsmath import js_round
-from pinakes.lexicons.storage import Record, load_base_words, load_languages
+from pinakes.lexicons.storage import (
+    Record,
+    load_base_words,
+    load_languages,
+    names_and_parents,
+    top_family,
+)
 
 logger = logging.getLogger("pinakes.lexicons.forms")
 
@@ -145,6 +152,67 @@ def load_scraped_forms(lexicons: Path) -> Forms:
             # print a screenful. The response is identical either way.
             logger.debug("Failed to load scraped forms for %s", language_id)
     return scraped
+
+
+#: What the end of a concept's id says of it: ``Ohr::N`` is a noun.
+_PARTS = {"N": "noun", "V": "verb", "A": "adjective", "ADV": "adverb"}
+
+
+def _meanings(lexicons: Path) -> dict[str, str]:
+    """What sets each concept apart from others of one gloss: "noun, of a human"."""
+    header, rows = tsv.read_tsv(lexicons, "words-base.tsv") or ([], [])
+    concept = tsv.index_of(header, "id_nelex")
+    # Two columns have this name, and the second of them is the English one
+    notes = [i for i, name in enumerate(header) if name == "annotation_en"]
+    meanings = {}
+    for row in rows:
+        identifier = tsv.cell(row, concept)
+        note = tsv.cell(row, notes[-1]).strip("[] ") if notes else ""
+        note = re.sub(r"^(EX|BSP):\s*", "as in: ", note)
+        parts = (_PARTS.get(identifier.rpartition("::")[2]), note)
+        meanings[identifier] = ", ".join(part for part in parts if part)
+    return meanings
+
+
+def translations(lexicons: Path, word: str) -> list[Record]:
+    """How each language on record says an English word, one entry to each meaning.
+
+    The languages are gathered by the family at the root, largest first.
+    """
+    wanted = word.strip().casefold()
+    meanings = [
+        each for each in load_base_words(lexicons) if each["word"].casefold() == wanted
+    ]
+    if not meanings:
+        return []
+    forms = load_forms(lexicons)
+    languages = {each["id"]: each for each in load_languages(lexicons)}
+    families = dict(names_and_parents(lexicons, "families.tsv"))
+    notes = _meanings(lexicons)
+    found = []
+    for meaning in meanings:
+        groups: dict[str, list[Record]] = {}
+        for identifier, form in forms.get(meaning["id"], {}).items():
+            language = languages.get(identifier, {})
+            root = top_family(str(language.get("familyId") or ""), families)
+            groups.setdefault(families.get(root, ("", ""))[0], []).append(
+                {"language": identifier, "name": language.get("name"), **form}
+            )
+        found.append(
+            {
+                "meaning": notes.get(meaning["id"]),
+                "families": [
+                    {
+                        "family": family or None,
+                        "words": sorted(words, key=lambda each: str(each["name"])),
+                    }
+                    for family, words in sorted(
+                        groups.items(), key=lambda group: (-len(group[1]), group[0])
+                    )
+                ],
+            }
+        )
+    return found
 
 
 def word_coverage_by_language(lexicons: Path) -> list[Record]:

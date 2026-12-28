@@ -1,6 +1,6 @@
 """Federated, faceted global search — `server/services/global-search.ts`, ported.
 
-`GET /api/search` merges two result sets: eighteen local lexicon domains from
+`GET /api/search` merges two result sets: every record of the lexicons, from
 a full-text index (:mod:`pinakes.search.index`), and the shared graph's own
 full-text hits. The merge, the dedup and the facet arithmetic are all here; the
 router is an adapter.
@@ -40,10 +40,11 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from pinakes.lexicons.record import Records
+from pinakes.lexicons.record import KINDS, Records
 from pinakes.lexicons.record import records as load_records
 from pinakes.search.graph_resolver import EntityRef, Resolver, graph_resolver
 from pinakes.search.index import name_score, search_index
+from pinakes.search.spans import span
 
 Record = dict[str, Any]
 
@@ -165,18 +166,22 @@ def parse_search_filters(
 def local_search(
     query: str, lexicons: Path, filters: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """The eighteen-domain local search, over :mod:`pinakes.search.index`.
+    """The local search, over :mod:`pinakes.search.index`.
 
     A blank query short-circuits to an empty response *with* empty facets.
     """
     filters = filters or {}
     trimmed = query.strip()
+    known = load_records(lexicons)
     hits = [
         {
             "entityType": document.entity_type,
             "id": document.id,
             "displayName": document.names[0],
             "description": document.description,
+            "timePeriod": span(**known.years(document.entity_type, document.id))
+            if document.entity_type in KINDS
+            else None,
             "linkPath": document.link,
             "relevance": relevance,
             "source": "local",
@@ -272,7 +277,10 @@ def merge_graph_results(
         )
         if records is not None:
             record = records.of_csid(csid)
-            if record is None or record in listed:
+            if record is None:
+                continue
+            record = (record[0], records.first(*record))
+            if record in listed:
                 continue
             listed.add(record)
             domain, identifier = record
@@ -282,16 +290,16 @@ def merge_graph_results(
             ids = (csid, identifier, str(hit.get("qid") or ""))
             meant = query.strip().lower() in {each.lower() for each in ids}
             relevance = 1.0 if meant else name_score(query, name)
-            if not relevance and not exact:
-                # "sushi" is in the middle of "Tsushima"
+            if not relevance:
+                # "sushi" is in the middle of "Tsushima", "Q220" begins "Q2201"
                 continue
-            relevance = relevance or GRAPH_NAME_FLOOR
             graph_results.append(
                 {
                     "entityType": domain,
                     "id": identifier,
                     "displayName": name,
                     "description": "",
+                    "timePeriod": span(**records.years(domain, identifier)),
                     "linkPath": f"/entity/{domain}/{quote(identifier, safe='')}",
                     "relevance": relevance,
                     "source": "graph",

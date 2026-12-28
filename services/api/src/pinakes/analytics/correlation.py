@@ -282,6 +282,12 @@ def shared_region(a: str | None, b: str | None) -> tuple[str, bool] | None:
     return None
 
 
+def _places_named(a: DomainEntity, b: DomainEntity) -> str:
+    """Where the two are recorded: a distance alone does not say what is near what."""
+    regions = (e.region.replace(";", ",") for e in (a, b) if e.region)
+    return "; ".join(dict.fromkeys(regions))
+
+
 def can_be_compared(
     relationship_type: str,
     entities_a: Sequence[DomainEntity],
@@ -323,6 +329,8 @@ def compute_geographic_overlap(
                 name, continent = region
                 score = max(score, 0.25 if continent else 0.5)
                 evidence.append(f"Shared region: {name}")
+            elif evidence and (places := _places_named(a, b)):
+                evidence.append(f"Places: {places}")
 
             # A language in common says nothing of where either one was
             if not evidence:

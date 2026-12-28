@@ -1368,7 +1368,9 @@ def _int_present_or_zero(row: list[str], index: int) -> int | None:
     return _int_if_present(row, index)
 
 
-def _names(lexicons: Path, filename: str) -> Iterator[tuple[str, tuple[str, str]]]:
+def names_and_parents(
+    lexicons: Path, filename: str
+) -> Iterator[tuple[str, tuple[str, str]]]:
     """Each record's id, with its name and its parent's id."""
     header, rows = tsv.read_tsv(lexicons, filename) or ([], [])
     name_index = tsv.index_of(header, "name")
@@ -1377,7 +1379,7 @@ def _names(lexicons: Path, filename: str) -> Iterator[tuple[str, tuple[str, str]
         yield row[0], (tsv.cell(row, name_index), tsv.cell(row, parent_index))
 
 
-def _top_family(family_id: str, families: Mapping[str, tuple[str, str]]) -> str:
+def top_family(family_id: str, families: Mapping[str, tuple[str, str]]) -> str:
     """The family at the root, so that a map colours all of Bantu alike."""
     seen = {family_id}
     while (parent := families.get(family_id, ("", ""))[1]) in families:
@@ -1411,8 +1413,10 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
     sources_index = tsv.index_of(header, "sources")
     license_index = tsv.index_of(header, "license")
     url_index = tsv.index_of(header, "source_url")
-    language_names = {key: name for key, (name, _) in _names(lexicons, "languages.tsv")}
-    families = dict(_names(lexicons, "families.tsv"))
+    language_names = {
+        key: name for key, (name, _) in names_and_parents(lexicons, "languages.tsv")
+    }
+    families = dict(names_and_parents(lexicons, "families.tsv"))
 
     features: list[Feature] = []
     for row in rows:
@@ -1433,7 +1437,7 @@ def _language_range_features(lexicons: Path, filename: str) -> list[Feature]:
                     "languageName": tsv.language_label(
                         language_names, language_id
                     ),
-                    "familyId": _top_family(family_id, families),
+                    "familyId": top_family(family_id, families),
                     "familyName": families.get(family_id, (family_id, ""))[0],
                     "rangeType": tsv.text_cell(row, type_index, "historical"),
                     "timePeriod": _time_period(

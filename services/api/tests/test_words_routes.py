@@ -14,6 +14,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from pinakes.lexicons import forms
+from pinakes.lexicons.storage import load_base_words
+from pinakes.paths import repo_root
+
 
 @pytest.fixture
 def corpus(isolated_data_trees: dict[str, Path]) -> Path:
@@ -263,3 +267,39 @@ def test_both_routes_answer_a_500_when_the_concept_list_is_missing(
     word_list = unbuilt_client.get("/api/languages/fin/word-list")
     assert word_list.status_code == 500
     assert word_list.json() == {"message": "Failed to fetch language word list"}
+
+
+# ── Translations ─────────────────────────────────────────────────────────────
+
+
+def test_a_word_is_given_in_every_language_that_has_it(
+    unbuilt_client: TestClient, words: Path
+) -> None:
+    write(
+        words,
+        "languages.tsv",
+        "id\tname\tfamily_id\tstatus",
+        "fin\tFinnish\tfinnic\tliving",
+    )
+    write(
+        words,
+        "families.tsv",
+        "id\tname\tparent_id",
+        "uralic\tUralic\t",
+        "finnic\tFinnic\turalic",
+    )
+    (meaning,) = unbuilt_client.get("/api/translations?word=Eye").json()
+    assert meaning["meaning"] == "noun"
+    said = {group["family"]: group["words"] for group in meaning["families"]}
+    assert [(word["name"], word["form"]) for word in said["Uralic"]] == [
+        ("Finnish", "silmä")
+    ]
+    assert [word["form"] for word in said[None]] == ["silm"]
+    assert unbuilt_client.get("/api/translations?word=xyzzy").json() == []
+
+
+def test_every_word_the_search_finds_is_said_somewhere() -> None:
+    lexicons = repo_root() / "data" / "source" / "lexicons"
+    forms_of = forms.load_forms(lexicons)
+    words = load_base_words(lexicons)
+    assert [w["word"] for w in words if not forms_of.get(w["id"])] == []

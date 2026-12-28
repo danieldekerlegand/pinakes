@@ -48,3 +48,12 @@ test("nothing is cut off on a phone", async ({ page }) => {
     expect(box.right).toBeLessThanOrEqual(390);
   }
 });
+
+test("a word with no history is still said in other languages, and each leads to its language", async ({ page }) => {
+  await page.goto("/word-etymology?word=throat");
+  const said = page.getByRole("region", { name: "In other languages" });
+  await expect(said).toContainText("No history of the English word is on record.");
+  await expect(said.getByRole("term").first()).toHaveText("Indo-European");
+  await said.getByRole("link", { name: "Finnish", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Finnish" })).toBeVisible();
+});

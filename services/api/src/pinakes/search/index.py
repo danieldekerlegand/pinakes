@@ -1,6 +1,6 @@
 """The full-text index behind global search: SQLite FTS5, held in memory.
 
-Every record of the eighteen searchable domains is one row with two columns, its names
+Every record of every kind is one row with two columns, its names
 and its details. A query word matches the start of a word, whatever its case or accents.
 A word that matches nothing is taken for a misspelling and swapped for the closest words
 in the index. Records whose *name* matches come before those that only mention the word.
@@ -24,6 +24,7 @@ from rapidfuzz import fuzz, process
 from rapidfuzz.distance import OSA
 
 from pinakes.lexicons import storage
+from pinakes.lexicons.record import KINDS, records
 
 Record = dict[str, Any]
 
@@ -150,9 +151,14 @@ class SearchIndex:
         folded = fold(token)
         parts = re.findall(r"\w+", folded)
         if len(parts) > 1:
-            return found or self._matches_every(parts) or self._matches_any(parts)
-        if not found and folded != token:
-            found = self._rows(_starting_with(folded))
+            # A description may spell it so when the record it names does not
+            for spelt in (self._matches_every, self._matches_any):
+                if 1.0 in found.values():
+                    break
+                found = _best(found, spelt(parts))
+            return found
+        if folded != token:
+            found = _best(found, self._rows(_starting_with(folded)))
         if folded in self._vocabulary or len(folded) < MIN_MISSPELT_LENGTH:
             return found
         for word, similarity, _ in process.extract(
@@ -193,6 +199,10 @@ class SearchIndex:
         return found
 
 
+def _best(one: dict[int, float], other: dict[int, float]) -> dict[int, float]:
+    return {row: max(one.get(row, 0), other.get(row, 0)) for row in one | other}
+
+
 def _phrase(word: str) -> str:
     return '"' + word.replace('"', '""') + '"'
 
@@ -212,6 +222,54 @@ def search_index(lexicons: Path) -> SearchIndex:
 @lru_cache(maxsize=2)
 def _build(lexicons: Path, _stamp: tuple[tuple[str, int, int], ...]) -> SearchIndex:
     return SearchIndex(list(_documents(lexicons)))
+
+
+#: What tells records of one kind apart, for the kinds that have no text of their own.
+_ABOUT = (
+    "description",
+    "summary_description",
+    "author",
+    "type",
+    "category",
+    "haplogroup_type",
+    "region",
+    "region_of_origin",
+    "geographic_origin",
+    "proposed_region",
+)
+
+
+def _documents(lexicons: Path) -> Iterator[Document]:
+    """Every record once: the well-described kinds first, then all the others."""
+    known = records(lexicons)
+    described = set()
+    for document in _described(lexicons):
+        described.add(document.entity_type)
+        kind, identifier = document.entity_type, document.id
+        if kind not in KINDS or known.first(kind, identifier) == identifier:
+            yield document
+    for kind, identifier in known.all():
+        if kind in described or known.first(kind, identifier) != identifier:
+            continue
+        about = [known.text(kind, identifier, column) for column in _ABOUT]
+        about = [text for text in about if text]
+        names = [known.name(kind, identifier)] + [
+            known.text(kind, identifier, column)
+            for column in ("native_name", "alternate_names", "modern_name")
+        ]
+        yield Document(
+            entity_type=kind,
+            id=identifier,
+            link=f"/entity/{kind}/{identifier}",
+            description=_cut(about[0] if about else ""),
+            names=tuple(name for name in names if name),
+            details=tuple(about),
+        )
+
+
+def _cut(text: str, most: int = 120) -> str:
+    """The text, or as many of its whole words as fit."""
+    return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + "…"
 
 
 # ── The records ──────────────────────────────────────────────────────────────
@@ -249,10 +307,10 @@ def _document(
 
 
 def _summary(record: Record, otherwise: str) -> str:
-    return _text(record, "description")[:120] or _text(record, otherwise)
+    return _cut(_text(record, "description")) or _text(record, otherwise)
 
 
-def _documents(lexicons: Path) -> Iterator[Document]:
+def _described(lexicons: Path) -> Iterator[Document]:
     for r in storage.load_languages(lexicons):
         native = _text(r, "nativeName")
         yield _document(

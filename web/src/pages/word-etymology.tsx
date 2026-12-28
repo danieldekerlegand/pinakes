@@ -1,12 +1,16 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Search } from "lucide-react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Etymologies, sourceColor, type Relation, type Word } from "@/lib/etymology";
 import { languageName } from "@/lib/language-name";
+import { recordPath } from "@/lib/record";
 import { cn } from "@/lib/utils";
 import type { Language } from "@contracts/types";
+
+type Meaning = { meaning: string | null; families: { family: string | null; words: { language: string; name: string | null; form: string; ipa: string | null }[] }[] };
 
 interface WordEtymologyProps {
   embedded?: boolean;
@@ -24,6 +28,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
   });
   const [typed, setTyped] = useState(initialWord || "");
   const { data, error, refetch } = useQuery<{ relations: Relation[] }>({ queryKey: ["/api/etymology-relations"], staleTime: Infinity });
+  const { data: meanings } = useQuery<Meaning[]>({ queryKey: [`/api/translations?${new URLSearchParams({ word: asked.word })}`], staleTime: Infinity });
   const { data: languages } = useQuery<Language[]>({ queryKey: ["/api/languages"], staleTime: Infinity });
   const words = useMemo(() => data && new Etymologies(data.relations), [data]);
   const names = useMemo(() => new Map(languages?.map(({ id, name }) => [id, name])), [languages]);
@@ -56,9 +61,9 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
 
         {error ? (
           <div className="mt-10 space-y-3" role="alert"><p>The word histories could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
-        ) : !words ? (
+        ) : !words || !meanings ? (
           <div className="mt-10 h-64 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the word histories" />
-        ) : !family ? (
+        ) : !family && meanings.length > 0 ? null : !family ? (
           <div className="mt-10" data-testid="etymology-none">
             <h2 className="text-2xl">Nothing recorded for “{asked.word}”</h2>
             <p className="mt-2 text-muted-foreground">{data!.relations.length.toLocaleString("en")} links between words are on record, most of them for everyday words of European languages.</p>
@@ -99,6 +104,33 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
             {family.calques.length > 0 && <Words title="Made the same way" note="Put together from parts that mean the same. One may have been modelled on the other: the records do not say which, or whether.">{family.calques.map((word) => card(word))}</Words>}
             <p className="text-sm text-muted-foreground">The corpus records no source or licence for these links, so check one before you rely on it.</p>
           </article>
+        )}
+        {words && meanings && meanings.length > 0 && (
+          <section className="mt-12" aria-label="In other languages">
+            <h2 className="text-2xl">“{asked.word}” in {new Set(meanings.flatMap(({ families }) => families.flatMap(({ words: said }) => said.map(({ language }) => language)))).size} languages</h2>
+            {!family && <p className="mt-1 text-muted-foreground">No history of the English word is on record.</p>}
+            {meanings.map(({ meaning, families }, i) => (
+              <div key={i} className="mt-6">
+                {meanings.length > 1 && meaning && <h3 className="mb-2 text-lg">As a {meaning}</h3>}
+                <dl className="border-t">
+                  {families.map(({ family: name, words: said }) => (
+                    <div key={name} className="grid gap-x-6 gap-y-2 border-b py-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                      <dt className="font-medium">{name ?? "Family not recorded"}</dt>
+                      <dd><ul className="flex flex-wrap gap-x-6 gap-y-3">
+                        {said.map(({ language, name, form }) => ({ language, form, called: languageName(language, name ?? undefined) })).sort((a, b) => a.called.localeCompare(b.called)).map(({ language, called, form }) => (
+                          <li key={language}>
+                            <span className="block font-serif text-lg leading-snug" lang={language}>{form}</span>
+                            <Link href={recordPath("language", language)} className="text-sm text-muted-foreground hover:text-primary hover:underline">{called}</Link>
+                          </li>
+                        ))}
+                      </ul></dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+            <p className="mt-4 text-sm text-muted-foreground">Word lists from NorthEuraLex, which covers northern Eurasia; the rest of the world is not in it.</p>
+          </section>
         )}
       </div>
     </div>

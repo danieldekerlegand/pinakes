@@ -757,3 +757,10 @@ def test_every_pair_in_the_corpus_is_answered_or_said_not_to_compare() -> None:
                     if line.startswith("Shared region: "):
                         name = line.removeprefix("Shared region: ")
                         assert all(name in regions[e["domain"], e["id"]] for e in ends)
+                if tie == "geographic-overlap" and any(
+                    regions[e["domain"], e["id"]] for e in ends
+                ):
+                    # A distance alone does not say what is near what
+                    assert match["evidence"][1 - (len(match["evidence"]) == 1)][
+                        :7
+                    ] in ("Shared ", "Places:")

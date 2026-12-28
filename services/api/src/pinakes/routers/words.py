@@ -60,6 +60,17 @@ def _page(request: Request, items: list[Any]) -> Any:
     }
 
 
+@router.get("/api/translations")
+def translations(word: str = "") -> Any:
+    """How the languages with a word list say an English word, by meaning."""
+    try:
+        return forms.translations(lexicons_dir(), word)
+    except Exception:  # noqa: BLE001 - as the handlers below
+        return _reads.failed_plain(
+            logger, "fetching translations", "Failed to fetch translations"
+        )
+
+
 @router.get("/api/word-comparisons")
 def word_comparisons(request: Request) -> Any:
     """The concepts at least one of the selected languages attests."""

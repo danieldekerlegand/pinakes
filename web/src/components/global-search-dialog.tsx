@@ -8,6 +8,9 @@ import { describeHit, kindName, toggleFacetValue } from "@/lib/search-facets";
 const RECENT = "pinakes-recent-searches";
 const EXAMPLES = ["Sumerian", "Civilizations in Egypt in 3000 BCE", "Battles near Rome", "Silk"];
 
+/** How far off a record is says something next to a point, and nothing in the middle of Africa. */
+const NEARNESS = /\b(near|around)\b/i;
+
 function recentSearches(): string[] {
   try {
     const kept = JSON.parse(localStorage.getItem(RECENT) ?? "[]");
@@ -44,7 +47,7 @@ function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
   const [text, setText] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const [recent] = useState(recentSearches);
-  const { hits, facets, waiting, failed, refetch } = useSearch(text, types);
+  const { hits, facets, unknownPlace, waiting, failed, refetch } = useSearch(text, types);
   useEffect(() => setTypes([]), [text]);
   const wanted = text.trim();
   // A word is found once for each language it is a translation in, and all lead to one page
@@ -78,13 +81,13 @@ function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
           <p className="px-3 py-8 text-center">The search did not answer. <button type="button" className="text-primary hover:underline" onClick={() => void refetch()}>Try again</button></p>
         ) : wanted && hits.length === 0 && (
           <p className="px-3 py-8 text-center text-muted-foreground" role="status">
-            {waiting ? "Searching" : <>Nothing on record answers to “{wanted}”. Try another spelling, or a place with a year.</>}
+            {waiting ? "Searching" : unknownPlace ? <>The atlas does not know where “{unknownPlace}” is. Try a larger place nearby.</> : <>Nothing on record answers to “{wanted}”. Try another spelling, or a place with a year.</>}
           </p>
         )}
         {groups.map(([type, found]) => (
           <CommandGroup key={type} heading={kindName(type)}>
             {found.map((hit) => {
-              const about = [describeHit(hit), hit.timePeriod, hit.distanceKm != null && `${Math.round(hit.distanceKm).toLocaleString("en")} km away`].filter(Boolean).join(", ");
+              const about = [describeHit(hit), hit.timePeriod, hit.distanceKm != null && NEARNESS.test(wanted) && `${Math.round(hit.distanceKm).toLocaleString("en")} km away`].filter(Boolean).join(", ");
               return (
                 <CommandItem key={hit.id} value={`${type} ${hit.id}`} onSelect={() => onOpen(hit, wanted)} className="items-baseline gap-3 py-2.5 text-base">
                   <span className="shrink-0 font-medium">{hit.displayName}</span>

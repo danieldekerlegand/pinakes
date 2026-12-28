@@ -30,6 +30,7 @@ const plain = (evidence: string) =>
     .replace(/^(Shared languages?|Temporal overlap): /, '')
     .replace(/^Geographic distance: (.*)$/, '$1 apart')
     .replace(/^Shared region: /, 'both in ')
+    .replace(/^Places: (.*)$/, (_, places: string) => `in ${places.replace('; ', ' and ')}`)
     .replace(/^\d+/, (count) => Number(count).toLocaleString('en'))
     .replace(/\((-?\d+) to (-?\d+)\)/, (_, from, to) => `(${formatYear(+from)} to ${formatYear(+to)})`);
 

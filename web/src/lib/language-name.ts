@@ -6,5 +6,6 @@ const names = new Intl.DisplayNames("en", { type: "language", fallback: "code" }
  */
 export function languageName(code: string, onRecord?: string): string {
   const common = /^[a-z]{2,3}$/.test(code) ? names.of(code)! : code;
-  return (common === code ? onRecord ?? code : common).replace(/ \((?:ca\. )?\d.*\)$/, "");
+  // For a code it has no name for, a browser gives the code back, or its shorter form: "os" for "oss"
+  return (/^[a-z]{2,3}$/.test(common) ? onRecord ?? code : common).replace(/ \((?:ca\. )?\d.*\)$/, "");
 }

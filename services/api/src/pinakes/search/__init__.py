@@ -2,7 +2,7 @@
 
 Four modules, along the seam `server/services/` already had:
 
-* :mod:`~pinakes.search.global_search` — `GET /api/search`, the eighteen-domain
+* :mod:`~pinakes.search.global_search` — `GET /api/search`, the
   local scorer merged with the shared graph's own hits.
 * :mod:`~pinakes.search.graph_resolver` — entity ref → `csid`, which is what
   makes "the same entity in both stores" a single result.

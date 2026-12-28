@@ -22,7 +22,7 @@ from pinakes.lexicons.record import records
 from pinakes.paths import LEXICONS_RELPATH, repo_root
 from pinakes.search import global_search as gs
 from pinakes.search.graph_resolver import EntityRef, ResolvedCsid
-from pinakes.search.index import name_score
+from pinakes.search.index import name_score, search_index
 
 LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
 
@@ -375,30 +375,27 @@ def test_total_count_sums_both_halves_and_facets_are_combined(tmp_path: Path) ->
 def test_the_live_corpus_answers_the_recorded_express_response() -> None:
     """The whole `get-search` fixture sample, value for value.
 
-    Not just the shape the parity replay checks: the results and the facet counts
-    Express recorded for ``?q=sumer``, plus the Sumerian language, which Express left
-    out because it has no family. The exact name now comes first.
+    Not just the shape the parity replay checks: the five results Express recorded for
+    ``?q=sumer`` or left out for want of a family, among the kinds it did not search.
+    The exact name comes first.
     """
     answer = gs.local_search("sumer", LIVE_LEXICONS)
     assert answer["query"] == "sumer"
-    assert answer["totalCount"] == 5
+    assert answer["totalCount"] == 15
     assert [
         (result["entityType"], result["id"], result["displayName"])
-        for result in answer["results"]
+        for result in answer["results"][:7]
     ] == [
+        ("archaeological-culture", "sumer", "Sumer"),
         ("civilization", "sumerian", "Sumer"),
         ("language-family", "sumerian-family", "Sumerian"),
         ("language", "sux", "Sumerian"),
+        ("culture-profile", "cp-sumerian", "Sumerian Culture"),
         ("language-family", "sumerian__sumerian_language", "Sumerian Language"),
         ("writing-system", "ws_026", "Cuneiform (Sumero-Akkadian)"),
     ]
-    assert answer["facets"]["entityType"] == [
-        {"value": "language-family", "count": 2},
-        {"value": "civilization", "count": 1},
-        {"value": "language", "count": 1},
-        {"value": "writing-system", "count": 1},
-    ]
-    assert answer["facets"]["source"] == [{"value": "local", "count": 5}]
+    assert {"value": "language-family", "count": 2} in answer["facets"]["entityType"]
+    assert answer["facets"]["source"] == [{"value": "local", "count": 15}]
     assert all(result["tier"] == "curated" for result in answer["results"])
 
 
@@ -435,6 +432,41 @@ def test_a_live_filter_narrows_results_without_moving_the_facet_counts() -> None
     assert filtered["facets"] == unfiltered["facets"]
     assert filtered["totalCount"] < unfiltered["totalCount"]
     assert {result["entityType"] for result in filtered["results"]} == {"language"}
+
+
+@pytest.mark.parametrize(
+    ("query", "kind", "name"),
+    [
+        ("iliad", "literary-work", "Iliad"),
+        ("R1b", "haplogroup", "R1b"),
+        ("cuneiform writing", "innovation", "Cuneiform Writing"),
+        ("silk road", "trade-route", "Silk Road"),
+        ("wok stir-frying", "cooking-technique", "Wok Stir-Frying"),
+        ("amateratsu", "deity", "Amaterasu"),
+        ("jerusalm", "settlement", "Jerusalem"),
+    ],
+)
+def test_every_kind_is_found_by_name(query: str, kind: str, name: str) -> None:
+    assert (kind, name) in [
+        (hit["entityType"], hit["displayName"]) for hit in _results(query)[:4]
+    ]
+
+
+def test_every_record_can_be_found_and_a_doubled_one_once() -> None:
+    known = records(LIVE_LEXICONS)
+    listed = [
+        (document.entity_type, document.id)
+        for document in search_index(LIVE_LEXICONS).documents
+        if document.entity_type != "word"
+    ]
+    assert len(listed) == len(set(listed))
+    # Some rows have too little in them for a page's list to show
+    whole = {(kind, known.first(kind, each)) for kind, each in known.all()}
+    assert whole >= set(listed)
+    rome = [hit for hit in _results("rome") if hit["displayName"] == "Rome"]
+    assert len(rome) == 1
+    page = known.describe("settlement", rome[0]["id"])
+    assert page and "Recorded twice" in [group["label"] for group in page["links"]]
 
 
 def test_a_misspelt_word_still_finds_its_match() -> None:

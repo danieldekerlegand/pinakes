@@ -257,6 +257,11 @@ PLUMBING = {
 
 MAX_LINKS = 200
 
+#: The kinds whose tables list some records twice, under one name at one place.
+DOUBLED = ("settlement", "archaeological-site", "battle")
+#: How far apart, in degrees, two such rows may put the one place.
+SAME_PLACE = 0.3
+
 
 def _slug(text: str) -> str:
     return re.sub(r"[\W_]+", "-", text.lower()).strip("-")
@@ -325,6 +330,14 @@ def _shape(row: Row) -> Any:
         if isinstance(value, dict) and value.get("coordinates"):
             return value
     return None
+
+
+def _years(row: Row) -> dict[str, int | None]:
+    years: dict[str, int | None] = {"start": None, "end": None}
+    for column, side in YEARS.items():
+        if years[side] is None:
+            years[side] = _year(row.get(column, ""))
+    return years
 
 
 def _plain(item: Any) -> str:
@@ -413,6 +426,12 @@ class Records:
             for identifier, row in rows.items()
             if (qid := row.get("wikidata_qid", "").strip())
         }
+        self._first = {
+            (domain, other): first
+            for domain in DOUBLED
+            for first, others in self._doubles(domain)
+            for other in others
+        }
         self._incoming: dict[tuple[str, str], list[tuple[str, str, str]]] = (
             defaultdict(list)
         )
@@ -429,6 +448,71 @@ class Records:
             self._boundaries["civilization", row["civilization_id"]].append(row)
         for row in _table(lexicons, "language-range-polygons.tsv"):
             self._boundaries["language", row["language_id"]].append(row)
+
+    def _doubles(self, domain: str) -> Iterator[tuple[str, list[str]]]:
+        """Rows of one name at one place: the fullest of them, and the others."""
+        named: dict[str, list[str]] = defaultdict(list)
+        for identifier, row in self._rows[domain].items():
+            named[_slug(row.get(KINDS[domain].name, ""))].append(identifier)
+        for identifiers in named.values():
+            left = sorted(
+                identifiers,
+                key=lambda each: -sum(
+                    _value(text) is not None
+                    for text in self._rows[domain][each].values()
+                ),
+            )
+            while left:
+                first, *rest = left
+                place = _place(self._rows[domain][first])
+                same = [
+                    each
+                    for each in rest
+                    if place and _near(place, _place(self._rows[domain][each]))
+                ]
+                if same:
+                    yield first, same
+                left = [each for each in rest if each not in same]
+
+    def first(self, domain: str, identifier: str) -> str:
+        """The record to list for this one, where the corpus has one thing twice."""
+        return self._first.get((domain, identifier), identifier)
+
+    def all(self) -> Iterator[tuple[str, str]]:
+        """Every record of every kind."""
+        for domain, rows in self._rows.items():
+            for identifier in rows:
+                yield domain, identifier
+
+    def years(self, domain: str, identifier: str) -> dict[str, int | None]:
+        """When it began and ended. A battle did both in its one year."""
+        years = _years(self._rows[domain][identifier])
+        return years | {"end": years["start"]} if domain == "battle" else years
+
+    def place(self, domain: str, identifier: str) -> dict[str, float] | None:
+        return _place(self._rows[domain][identifier])
+
+    def text(self, domain: str, identifier: str, column: str) -> str:
+        """A cell as words, "" where it is blank or the kind has no such column."""
+        items = _items(self._rows[domain][identifier].get(column, ""))
+        return ", ".join(_plain(item) for item in items)
+
+    def outlines(
+        self, domain: str, identifier: str
+    ) -> list[tuple[int | None, int | None, dict[str, Any]]]:
+        """The areas or paths it is drawn with, each with the years it is for."""
+        row = self._rows[domain][identifier]
+        years = _years(row)
+        drawn = [
+            (
+                _year(area.get("time_period_start", "")),
+                _year(area.get("time_period_end", "")),
+                _value(area.get("geometry", "")),
+            )
+            for area in self._boundaries.get((domain, identifier), [])
+        ]
+        drawn.append((years["start"], years["end"], _shape(row)))
+        return [each for each in drawn if isinstance(each[2], dict)]
 
     def _references(
         self, domain: str, row: Row
@@ -481,10 +565,7 @@ class Records:
         if row is None:
             return None
         kind = KINDS[domain]
-        years: dict[str, int | None] = {"start": None, "end": None}
-        for column, side in YEARS.items():
-            if years[side] is None:
-                years[side] = _year(row.get(column, ""))
+        years = _years(row)
         summary = next((row[c] for c in SUMMARIES if row.get(c, "").strip()), None)
         facts = []
         shown = {
@@ -527,6 +608,11 @@ class Records:
             # A kind named after two of its columns would say which only by chance.
             label = WAYS_BACK.get(column) if source == domain else None
             add(label or KINDS[source].plural, self._link(source, source_id))
+        for other in self._rows[domain]:
+            if other != identifier and self.first(domain, other) == self.first(
+                domain, identifier
+            ):
+                add("Recorded twice", self._link(domain, other))
         singular = {each.plural: each.label for each in KINDS.values()}
         groups = [
             {
@@ -628,6 +714,12 @@ class Records:
             if len(hits) == 1:
                 return self._link(*hits[0])
         return None
+
+
+def _near(one: dict[str, float], other: dict[str, float] | None) -> bool:
+    return other is not None and all(
+        abs(one[each] - other[each]) < SAME_PLACE for each in ("lat", "lng")
+    )
 
 
 def _the_one(identifiers: list[str]) -> str | None:

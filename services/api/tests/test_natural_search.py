@@ -1,9 +1,7 @@
 """`server/services/natural-language-search.ts`'s parser and spatial search.
 
-The parser's edges are the whole story — it is a keyword matcher, and the port's
-job was to keep every edge rather than tidy it. The route half lives in
-`test_search_routes.py`; what is here is the parse, the two different
-"read this bound as a year" rules, and the live-corpus spatial answers.
+The route half lives in `test_search_routes.py`; what is here is the reading of a
+question, and what the live corpus answers.
 """
 
 from __future__ import annotations
@@ -11,6 +9,7 @@ from __future__ import annotations
 import pytest
 from pinakes_contracts import contracts_dir
 
+from pinakes.lexicons import record
 from pinakes.search import natural
 
 LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
@@ -98,29 +97,13 @@ def test_a_query_with_no_year_matches_every_range() -> None:
         (50, 100, 200, False),
         (150, 100, None, True),
         (50, None, 200, True),
-        (50, "", "", True),  # unbounded both ways
-        (-2000, "3000 BCE", "1000 BCE", True),
-        (150, "100", None, True),  # the integer-prefix fallback
+        (50, None, None, False),  # nothing says when it was
     ],
 )
 def test_range_filtering(
-    year: int, start: object, end: object, expected: bool
+    year: int, start: int | None, end: int | None, expected: bool
 ) -> None:
     assert natural.in_time_range(year, start, end) is expected
-
-
-def test_the_label_rule_is_stricter_than_the_filter_rule() -> None:
-    """A bound of ``"50"`` filters as year 50 but renders as ``?``.
-
-    Two readings of one value, and both are the TypeScript's — the filter runs
-    through `parseInt` when `parseYear` declines, the label does not.
-    """
-    # The filter reads it (via the `parseInt` fallback)…
-    assert natural.in_time_range(50, "50", None) is True
-    assert natural.in_time_range(49, "50", None) is False
-    # …and the label does not, because `parseYear` alone declines a two-digit
-    # number and the label rule has no fallback behind it.
-    assert natural.format_year(natural.parse_year("50")) is None
 
 
 @pytest.mark.parametrize(
@@ -175,33 +158,73 @@ def test_the_map_click_query_carries_its_own_two_decimal_label() -> None:
     assert answer["query"]["radiusKm"] == 1
 
 
-def test_every_civilization_passes_the_year_filter_and_that_is_a_port() -> None:
-    """The projection reads `properties.startYear`; the feature has none.
+def _ask(question: str) -> dict[str, tuple[str | None, float | None]]:
+    """What a question finds, by name, with its years and distance."""
+    results = natural.answer(question, LIVE_LEXICONS)["results"]
+    return {r["displayName"]: (r["timePeriod"], r["distanceKm"]) for r in results}
 
-    Reproduced rather than fixed: correcting it here would make the two
-    backends answer differently about the same query mid-cutover.
-    """
-    at_3000_bce = natural.spatial_search(
-        {
-            "coordinates": None,
-            "locationName": None,
-            "year": -3000,
-            "entityType": "civilization",
-            "radiusKm": 500,
-        },
-        LIVE_LEXICONS,
+
+def test_a_battle_stands_where_it_was_fought() -> None:
+    near = _ask("Battles near Rome")
+    assert "Battle of Cannae" in near and "Battle of Adwa" not in near
+    here = natural.what_was_here(50.9, -0.48, None, LIVE_LEXICONS, radius_km=50)
+    assert "Battle of Hastings" in [each["displayName"] for each in here["results"]]
+
+
+def test_a_year_leaves_out_what_was_not_there() -> None:
+    assert set(_ask("What civilizations existed in 3000 BCE?")) == {
+        "Ancient Egypt",
+        "Indus Valley Civilization",
+        "Sumer",
+    }
+    assert set(_ask("empires in India in 1600")) == {
+        "Mughal Empire",
+        "Vijayanagara Empire",
+    }
+    assert set(_ask("battles in 1066")) == {"Battle of Hastings"}
+    assert "Sumerian" not in _ask("languages in Mesopotamia in 1000")
+    assert _ask("languages in Mesopotamia in 2500 BCE")["Sumerian"][0] == (
+        "3100 BCE to 1800 BCE"
     )
-    unconstrained = natural.spatial_search(
-        {
-            "coordinates": None,
-            "locationName": None,
-            "year": None,
-            "entityType": "civilization",
-            "radiusKm": 500,
-        },
-        LIVE_LEXICONS,
-    )
-    assert at_3000_bce["totalCount"] == unconstrained["totalCount"]
+
+
+def test_a_battle_near_the_year_answers_when_none_was_in_it() -> None:
+    assert "Battle of Hastings" in _ask("battles in 1070")
+
+
+@pytest.mark.parametrize(
+    ("question", "first"),
+    [
+        ("what is sushi", "Sushi"),
+        ("Who was Zeus?", "Zeus"),
+        ("where is Petra", "Petra"),
+        ("who wrote the Iliad", "Iliad"),
+        ("Roman Empire in 100 CE", "Roman Empire"),
+        ("Battle of Hastings in 1066", "Battle of Hastings"),
+        ("who spoke Latin in Gaul", "Latin"),
+        ("cities near Babylon in the 6th century BCE", "Babylon"),
+    ],
+)
+def test_a_question_finds_what_it_names(question: str, first: str) -> None:
+    assert next(iter(_ask(question))) == first
+
+
+def test_an_unknown_place_is_said_to_be_unknown() -> None:
+    answer = natural.answer("languages near Zagreb", LIVE_LEXICONS)
+    assert answer["results"] == [] and answer["query"]["unknownPlace"] == "Zagreb"
+    assert natural.answer("list flurbs", LIVE_LEXICONS)["results"] == []
+
+
+def test_every_answer_has_a_page_and_the_years_of_it() -> None:
+    known = record.records(LIVE_LEXICONS)
+    for kind, words in natural.ENTITY_TYPE_KEYWORDS.items():
+        for question in (words[0], f"{words[0]} in Europe", f"{words[0]} in 1200"):
+            for hit in natural.answer(question, LIVE_LEXICONS)["results"]:
+                assert hit["entityType"] == kind, question
+                page = known.describe(kind, hit["id"])
+                assert page is not None
+                start = natural.format_year(page["years"]["start"])
+                assert start is None or start in hit["timePeriod"]
 
 
 # ── Suggestions ──────────────────────────────────────────────────────────────

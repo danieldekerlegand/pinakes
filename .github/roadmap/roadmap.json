@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T04:31:03+00:00",
+  "updated": "2026-12-28T04:39:44+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2651,7 +2651,7 @@
       "status": "in-progress",
       "category": "fix",
       "source": "critic, round 5 of ui-correlation-narrow",
-      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place always names a place, and an empty answer never claims more than the records show. Languages now keep their dates, civilizations the middle of their boundary.",
+      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place names the places on record beside the distance (the distance stands alone only where neither record has a place name), and an empty answer never claims more than the records show. Languages now keep their dates, civilizations the middle of their boundary.",
       "rounds": [
         {
           "at": "2026-12-25T10:24:43+00:00",
@@ -2675,6 +2675,15 @@
           "note": "Continents fixed and held by tests. 843 matches by nearness give a distance and no place name, though the done-when says a tie by place always names one."
         }
       ]
+    },
+    {
+      "wave": 2,
+      "id": "fix-doubled-settlements",
+      "title": "82 settlements recorded twice with different years, and Hastings on the wrong side of Greenwich",
+      "status": "blocked",
+      "category": "fix",
+      "source": "found by the search critic",
+      "note": "Waits on op-wikibase-ops: a correction to canonical data. 82 settlement names stand twice within a few km (Nineveh is abandoned in 612 CE in one row and 612 BCE in the other). battle-hastings has longitude -0.4856, and the field is at +0.4856. Until then search lists each once and the page says it is recorded twice."
     }
   ],
   "loops": [

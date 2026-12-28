@@ -1,30 +1,17 @@
-"""Temporal-spatial natural-language search.
+"""Search by question: *"What languages were spoken in Mesopotamia in 3000 BCE?"*
 
-Ported off `server/services/natural-language-search.ts`.
+A question is read as up to four parts: a kind of record, a place, a year, and what is
+left, which is taken for a name. It is a keyword reader, not a model:
 
-Three surfaces: parse a sentence like *"What languages were spoken in Mesopotamia
-in 3000 BCE?"* into `{entityType, location, coordinates, year}`; run that parse
-over nine coordinate-bearing lexicon domains; and autocomplete a partial query.
+* the first kind whose word appears is the one meant, in the order of
+  ``ENTITY_TYPE_KEYWORDS``;
+* a place is one of ``KNOWN_LOCATIONS``, else any settlement, site or civilization of
+  that name. A place nobody knows gives no answer, and the answer says which it was;
+* a year leaves out the records that lay outside it, and those with no date, of which
+  nothing can be said.
 
-The parser is a keyword matcher, not a model, and the port keeps every one of its
-edges rather than tidying them — they are what the recorded behaviour is:
-
-* **The first entity-type keyword wins, in declaration order.** `ENTITY_TYPE_KEYWORDS`
-  is scanned as an ordered mapping, so *"art in Egypt"* is an art tradition and
-  *"trade art"* is still art — but *"music and art"* is music. Python's dicts are
-  ordered, so the table transcribes directly.
-* **A location is matched against the raw query, not the cleaned one.** The
-  cleaning pass that strips question words and dates is computed and then never
-  read; `lower.includes(loc)` is what actually decides. Reproduced, dead code and
-  all — removing the pass would change nothing, but writing the match against the
-  *cleaned* string would silently change which queries resolve a place.
-* **`shouldSearch` is exact-match on the detected type**, so a query with no
-  detected type searches everything and a query with one searches exactly one.
-* **Civilizations never filter by time here.** The projection reads
-  `properties.startYear`/`endYear`, and a civilization feature carries its dates
-  under `properties.timePeriod` instead — so both come back absent and every
-  civilization passes the year filter. That is the Express behaviour; a fix here
-  would make the two backends answer differently about the same query.
+Places and years come from :mod:`pinakes.lexicons.record`, which is what the records'
+own pages show.
 
 :func:`what_was_here` is the map-click entry point (`/api/search/spatial`): the
 same search with a synthetic parse holding the clicked coordinates.
@@ -34,23 +21,57 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 from pinakes.analytics.jsmath import to_fixed
-from pinakes.analytics.tsv import ring_centroid
-from pinakes.lexicons import storage
+from pinakes.lexicons.record import KINDS, Records, records
+from pinakes.search.index import Document, search_index
+from pinakes.search.spans import format_year, span
 
 Record = dict[str, Any]
+Point = dict[str, float]
 
 #: Default search radius for a parsed query, in km.
 DEFAULT_RADIUS_KM = 500
+
+#: The regions that are much wider than that, and how far they reach from the middle.
+REACH_KM = {
+    "africa": 4200, "americas": 8000, "north america": 3800, "south america": 4000,
+    "europe": 2500, "siberia": 3000, "oceania": 5500, "polynesia": 4500,
+    "australia": 2200, "china": 2200, "india": 1700, "central asia": 1700,
+    "southeast asia": 2300, "far east": 2300, "middle east": 1900, "steppe": 3000,
+    "sahara": 2300, "sub-saharan africa": 3500, "west africa": 1800,
+    "east africa": 1700, "north africa": 2500, "south africa": 1100,
+    "western europe": 1300, "eastern europe": 1500, "northern europe": 1300,
+    "southern europe": 1700, "mediterranean": 2000, "silk road": 3000,
+    "near east": 1300, "persia": 1000, "arabia": 1300, "andes": 2200,
+    "mesoamerica": 1000, "scandinavia": 1000, "anatolia": 700, "egypt": 700,
+}  # fmt: skip
 
 #: Default radius for a map-click "what was here?" query, in km.
 CLICK_RADIUS_KM = 200
 
 #: The cap on a spatial result page. `totalCount` still reports the whole set.
 RESULT_LIMIT = 50
+
+#: How far from the year asked for a battle may be, when none was fought in it.
+NEAR_YEARS = 50
+
+#: What a question that names no kind is about.
+LOCATED = (
+    "language",
+    "civilization",
+    "battle",
+    "religion",
+    "music-tradition",
+    "cuisine",
+    "art-tradition",
+    "trade-good",
+    "archaeological-site",
+    "settlement",
+)
 
 #: Well-known location names mapped to approximate coordinates.
 KNOWN_LOCATIONS: dict[str, dict[str, float]] = {
@@ -116,6 +137,8 @@ KNOWN_LOCATIONS: dict[str, dict[str, float]] = {
 
 #: Entity-type keywords, in the order they are tried. The first hit wins.
 ENTITY_TYPE_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "trade-route": ("trade route", "trade routes"),
+    "writing-system": ("script", "scripts", "writing system", "writing systems"),
     "language": ("language", "languages", "tongue", "tongues", "spoken", "speak"),
     "civilization": (
         "civilization",
@@ -172,24 +195,58 @@ ENTITY_TYPE_KEYWORDS: dict[str, tuple[str, ...]] = {
         "excavation",
         "dig",
     ),
+    "settlement": ("city", "cities", "town", "towns", "settlement", "settlements"),
+    "deity": ("god", "gods", "goddess", "goddesses", "deity", "deities"),
+    "literary-work": ("book", "books", "epic", "epics", "poem", "poems"),
+    "innovation": ("invention", "inventions", "invented", "innovations"),
 }
 
-_BCE = re.compile(r"(\d{1,5})\s*(?:bce|bc|b\.c\.e?\.?)", re.IGNORECASE)
-_CE = re.compile(r"(\d{1,5})\s*(?:ce|ad|a\.d\.?)", re.IGNORECASE)
+_BCE = re.compile(r"(\d{1,5})\s*(?:bce|bc|b\.c\.e?\.?)(?!\w)", re.IGNORECASE)
+_CE = re.compile(r"(\d{1,5})\s*(?:ce|ad|a\.d\.?)(?!\w)", re.IGNORECASE)
+_AD = re.compile(r"\bad\s*(\d{1,4})\b", re.IGNORECASE)
+_CENTURY = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)\s+century\b(\s*(?:bce|bc|b\.c))?", re.IGNORECASE
+)
 _FOUR_DIGIT = re.compile(r"\b(\d{4})\b")
 _COORD_PAIR = re.compile(r"(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)")
+
+_WHERE = re.compile(
+    r"\b(?:in|near|around|at|from|by|of)\s+(?:the\s+)?"
+    r"(?P<place>[^\W\d][^\d?,;]*?)"
+    r"(?=\s+(?:in|near|around|at|from|during|before|after|by|about)\b|\s*[\d?,;]|\s*$)",
+    re.IGNORECASE,
+)
+#: What follows "in" and is a time.
+_AN_AGE = re.compile(
+    r"\b(?:age|ages|century|centuries|era|period|times?|year|antiquity|history|world)$",
+    re.IGNORECASE,
+)
+#: Words of a question that say nothing of what it asks for.
+_ASKING = frozenset(
+    """a about an and any anywhere are around at be been before by could did do does
+    during exist existed exists find first for from give had has have how i in is it
+    list located long many me most much near of old on or originate originated people
+    peoples show some tell than that the their them there these they this to use used
+    was were what when where which who whom whose why with year years made make
+    founded built come came live lived wrote written write
+    spoke speaks spoken speak worshipped fought happened happen go going see know
+    century bce bc ce ad there""".split()
+)
 
 
 def parse_year(text: str) -> int | None:
     """``"3000 BCE"`` → ``-3000``; ``"500 CE"`` → ``500``; a bare 4-digit year.
 
-    A standalone four-digit number only counts when it is in ``[100, 2100]``, so
-    a coordinate or a population never reads as a date.
+    A century is its middle year. A standalone four-digit number only counts when it
+    is in ``[100, 2100]``, so a coordinate or a population never reads as a date.
     """
+    if century := _CENTURY.search(text):
+        middle = int(century.group(1)) * 100 - 50
+        return -middle if century.group(2) else middle
     bce = _BCE.search(text)
     if bce:
         return -int(bce.group(1))
-    common = _CE.search(text)
+    common = _CE.search(text) or _AD.search(text)
     if common:
         return int(common.group(1))
     year = _FOUR_DIGIT.search(text)
@@ -212,26 +269,35 @@ def parse_coordinates(text: str) -> dict[str, float] | None:
     return None
 
 
-def parse_location_name(text: str) -> tuple[str, dict[str, float]] | None:
+def _says(text: str, words: str) -> bool:
+    """Whether the text has these words, whole: "art" is not in "party"."""
+    return re.search(rf"\b{re.escape(words)}\b", text, re.IGNORECASE) is not None
+
+
+def parse_location_name(text: str) -> tuple[str, Point] | None:
     """The longest :data:`KNOWN_LOCATIONS` name the query contains, and its point.
 
-    Longest-first so *"south africa"* is not read as *"africa"*. Matched against
-    the lower-cased **raw** query — see the module docstring on the cleaning pass.
+    Longest-first so *"south africa"* is not read as *"africa"*.
     """
-    lowered = text.lower()
     for name in sorted(KNOWN_LOCATIONS, key=len, reverse=True):
-        if name in lowered:
+        if _says(text, name):
             return name, KNOWN_LOCATIONS[name]
     return None
 
 
 def detect_entity_type(text: str) -> str | None:
     """The first entity type whose keyword list the query hits, else ``None``."""
-    lowered = text.lower()
     for entity_type, keywords in ENTITY_TYPE_KEYWORDS.items():
-        for keyword in keywords:
-            if keyword in lowered:
-                return entity_type
+        if any(_says(text, keyword) for keyword in keywords):
+            return entity_type
+    return None
+
+
+def _place_on_record(name: str, known: Records) -> Point | None:
+    """Where a settlement, a site or a civilization of this name lay."""
+    for kind in ("settlement", "archaeological-site", "civilization"):
+        if (found := known.find(kind, name)) and (point := _point(known, kind, found)):
+            return point
     return None
 
 
@@ -254,14 +320,105 @@ def parse_natural_language_query(query: str) -> dict[str, Any]:
 
     location = parse_location_name(trimmed)
     coordinates = parse_coordinates(trimmed)
+    name = location[0] if location else None
     return {
         "raw": trimmed,
         "entityType": detect_entity_type(trimmed),
-        "locationName": location[0] if location else None,
+        "locationName": name,
         "coordinates": coordinates or (location[1] if location else None),
         "year": parse_year(trimmed),
-        "radiusKm": DEFAULT_RADIUS_KM,
+        "radiusKm": DEFAULT_RADIUS_KM
+        if coordinates
+        else REACH_KM.get(name or "", DEFAULT_RADIUS_KM),
     }
+
+
+def _subject(text: str, parsed: Record, *, kinds_too: bool = True) -> str:
+    """What the question names besides a place and a year: "Zeus" in "Who was Zeus?".
+
+    ``""`` when only the kind of record is left: "battles" are asked for, not named.
+    """
+    for pattern in (_COORD_PAIR, _CENTURY, _BCE, _CE, _AD, _FOUR_DIGIT):
+        text = pattern.sub(" ", text)
+    if place := parsed["locationName"]:
+        text = re.sub(rf"\b{re.escape(place)}\b", " ", text, flags=re.IGNORECASE)
+    kinds = {w for words in ENTITY_TYPE_KEYWORDS.values() for w in words}
+    words = [
+        word
+        for word in re.findall(r"[^\W\d_][\w'’-]*", text)
+        if word.lower() not in _ASKING
+    ]
+    meant = [word for word in words if word.lower() not in kinds]
+    return " ".join((words if kinds_too else meant) if meant else ())
+
+
+def answer(query: str, lexicons: Path) -> dict[str, Any]:
+    """The records a question asks for."""
+    parsed = parse_natural_language_query(query)
+    text = parsed["raw"]
+    if not text:
+        return {"results": [], "query": parsed, "totalCount": 0}
+    known = records(lexicons)
+    index = search_index(lexicons)
+
+    def names_something(words: str) -> bool:
+        return any(relevance >= NAMED for _, relevance in index.search(words)[:1])
+
+    for match in _WHERE.finditer(text) if not parsed["coordinates"] else ():
+        place = match["place"].strip()
+        if _AN_AGE.search(place) or place.lower() in _ASKING:
+            continue
+        # "The Battle of Hastings" is one name, and is not somewhere near Hastings
+        whole = names_something(_subject(text, parsed))
+        point = None if whole else _place_on_record(place, known)
+        if point is None:
+            rest = text.replace(match[0], " ")
+            if whole or match[0].lower().startswith("of"):
+                continue
+            if names_something(_subject(rest, parsed)):
+                text = rest
+                continue
+            unknown = parsed | {"unknownPlace": place}
+            return {"results": [], "query": unknown, "totalCount": 0}
+        parsed |= {"locationName": place, "coordinates": point}
+        break
+
+    subject = _subject(text, parsed)
+    if not subject:
+        return spatial_search(parsed, lexicons)
+    hits = [
+        (document, relevance)
+        for document, relevance in index.search(subject)
+        if document.entity_type in KINDS
+    ]
+    # "Epic of Gilgamesh": the other epics are no answer
+    about = index.search(_subject(text, parsed, kinds_too=False))
+    allowed = {(document.entity_type, document.id) for document, _ in about}
+    hits = [hit for hit in hits if (hit[0].entity_type, hit[0].id) in allowed]
+    # A name matched whole; then what only resembles it is no answer
+    if hits and hits[0][1] >= NAMED:
+        hits = [hit for hit in hits if hit[1] >= NAMED]
+    kind = parsed["entityType"]
+    if any(document.entity_type == kind for document, _ in hits):
+        hits = [hit for hit in hits if hit[0].entity_type == kind]
+    named = [document for document, _ in hits]
+    located = parsed["coordinates"] is not None or parsed["year"] is not None
+    found = list(_placed(parsed, named, known))
+    if located and not found:
+        if not (named and hits[0][1] >= NAMED):
+            return spatial_search(parsed, lexicons)
+        # Asked for by name: there it is, with its own years and place to read
+        found = list(_placed(parsed | _ANYWHERE, named, known))
+    return {
+        "results": found[:RESULT_LIMIT],
+        "query": parsed,
+        "totalCount": len(found),
+    }
+
+
+#: The relevance from which a hit has every word asked for in its name.
+NAMED = 0.7
+_ANYWHERE: Record = {"coordinates": None, "year": None}
 
 
 # ── Spatial search ───────────────────────────────────────────────────────────
@@ -288,67 +445,110 @@ def haversine_km(
     return radius * c
 
 
-def _filter_year(value: Any) -> int | None:
-    """A range bound as a year, for **filtering**.
-
-    A number is itself; a string is read as a date first (`"3000 BCE"`) and, if
-    that fails, as a bare integer prefix. Blank and absent are unbounded.
-    """
-    if value is None or value == "":
-        return None
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return int(value)
-    parsed = parse_year(str(value))
-    if parsed is not None:
-        return parsed
-    match = re.match(r"\s*[+-]?\d+", str(value))
-    return int(match.group(0)) if match else None
-
-
-def _label_year(value: Any) -> int | None:
-    """A range bound as a year, for the **label** — and it is a stricter rule.
-
-    ``typeof v === "number" ? v : parseYear(String(v ?? ""))``: no integer-prefix
-    fallback, so a bound of ``"50"`` filters as the year 50 but renders as ``?``.
-    Two rules for one value is the TypeScript's, and both are observable.
-    """
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return int(value)
-    return parse_year("" if value is None else str(value))
-
-
-def in_time_range(year: int | None, start: Any, end: Any) -> bool:
+def in_time_range(year: int | None, start: int | None, end: int | None) -> bool:
     """Whether *year* falls in the range. **A query with no year matches all.**"""
     if year is None:
         return True
-    lower = _filter_year(start)
-    upper = _filter_year(end)
-    if lower is not None and upper is not None:
-        return lower <= year <= upper
-    if lower is not None:
-        return year >= lower
-    if upper is not None:
-        return year <= upper
-    return True
+    if start is None and end is None:
+        return False
+    return (start is None or start <= year) and (end is None or year <= end)
 
 
-def format_year(year: int | None) -> str | None:
-    """``-3000`` → ``"3000 BCE"``; ``500`` → ``"500 CE"``; ``None`` → ``None``."""
-    if year is None:
-        return None
-    return f"{abs(year)} BCE" if year < 0 else f"{year} CE"
+def _vertices(shape: Any) -> Iterator[tuple[float, float]]:
+    """Every ``(longitude, latitude)`` of a geometry's coordinates."""
+    if len(shape) >= 2 and all(isinstance(each, (int, float)) for each in shape[:2]):
+        yield float(shape[0]), float(shape[1])
+        return
+    for part in shape:
+        yield from _vertices(part)
 
 
-def _coordinates_of(record: Record, key: str) -> dict[str, float] | None:
-    """A ``{"lat","lng"}`` field, or ``None`` when the record has no usable one."""
-    value = record.get(key)
-    if isinstance(value, dict) and "lat" in value and "lng" in value:
-        return {"lat": float(value["lat"]), "lng": float(value["lng"])}
+def _rings(geometry: Record) -> list[Any]:
+    """The outer edges of an area. A path has none."""
+    if geometry["type"] == "Polygon":
+        return list(geometry["coordinates"][:1])
+    if geometry["type"] == "MultiPolygon":
+        return [polygon[0] for polygon in geometry["coordinates"]]
+    return []
+
+
+def _holds(ring: list[list[float]], point: Point) -> bool:
+    inside = False
+    for (x1, y1, *_), (x2, y2, *_) in zip(ring, ring[1:] + ring[:1], strict=True):
+        if (y1 > point["lat"]) != (y2 > point["lat"]) and point["lng"] < (
+            (x2 - x1) * (point["lat"] - y1) / (y2 - y1) + x1
+        ):
+            inside = not inside
+    return inside
+
+
+def _point(known: Records, kind: str, identifier: str) -> Point | None:
+    """Where a record is: its own place, or the middle of its first outline."""
+    if point := known.place(kind, identifier):
+        return point
+    for _, _, geometry in known.outlines(kind, identifier):
+        corners = list(_vertices(geometry["coordinates"]))
+        return {
+            "lat": sum(lat for _, lat in corners) / len(corners),
+            "lng": sum(lng for lng, _ in corners) / len(corners),
+        }
     return None
 
 
+def _distance(
+    origin: Point, year: int | None, known: Records, kind: str, identifier: str
+) -> float | None:
+    """How far off it lay: 0 inside its outline of that year, else to the nearest edge.
+
+    A language's outline is left aside: its point is where it is said to be spoken.
+    """
+    point = known.place(kind, identifier)
+    spots = [(point["lng"], point["lat"])] if point else []
+    if kind != "language":
+        outlines = known.outlines(kind, identifier)
+        dated = [each for each in outlines if in_time_range(year, each[0], each[1])]
+        for _, _, geometry in dated or outlines:
+            if any(_holds(ring, origin) for ring in _rings(geometry)):
+                return 0.0
+            spots.extend(_vertices(geometry["coordinates"]))
+    if not spots:
+        return None
+    return min(haversine_km(origin["lat"], origin["lng"], y, x) for x, y in spots)
+
+
+def _placed(
+    query: Record, documents: Iterable[Document], known: Records
+) -> Iterator[Record]:
+    """Those of the documents that lay near the place and in the year asked for."""
+    origin, year = query.get("coordinates"), query.get("year")
+    for document in documents:
+        kind, identifier = document.entity_type, document.id
+        years = known.years(kind, identifier)
+        spread = query.get("spread", 0) if kind == "battle" else 0
+        if not in_time_range(year, *years.values()) and not (
+            spread
+            and years["start"] is not None
+            and abs(years["start"] - (year or 0)) <= spread
+        ):
+            continue
+        distance = None
+        if origin:
+            distance = _distance(origin, year, known, kind, identifier)
+            if distance is None or distance > query.get("radiusKm", DEFAULT_RADIUS_KM):
+                continue
+        yield {
+            "entityType": kind,
+            "id": identifier,
+            "displayName": document.names[0],
+            "description": document.description,
+            "distanceKm": distance,
+            "coordinates": _point(known, kind, identifier),
+            "timePeriod": span(**years),
+        }
+
+
 def spatial_search(query: Record, lexicons: Path) -> dict[str, Any]:
-    """Run a parsed query over the coordinate-bearing domains.
+    """Run a parsed query over the records that have a place.
 
     A parse with **nothing** in it — no coordinates, no place, no year and no
     entity type — short-circuits to empty rather than returning the whole corpus.
@@ -361,195 +561,17 @@ def spatial_search(query: Record, lexicons: Path) -> dict[str, Any]:
     ):
         return {"results": [], "query": query, "totalCount": 0}
 
-    results: list[Record] = []
-    origin = query.get("coordinates")
-    year = query.get("year")
-    entity_type = query.get("entityType")
-    radius_km = query.get("radiusKm", DEFAULT_RADIUS_KM)
-
-    def should_search(kind: str) -> bool:
-        return not entity_type or entity_type == kind
-
-    def add_if_nearby(
-        kind: str,
-        identifier: str,
-        name: str,
-        description: str,
-        coordinates: dict[str, float] | None,
-        time_start: Any,
-        time_end: Any,
-    ) -> None:
-        if not in_time_range(year, time_start, time_end):
-            return
-
-        distance_km: float | None = None
-        if origin and coordinates:
-            distance_km = haversine_km(
-                origin["lat"], origin["lng"], coordinates["lat"], coordinates["lng"]
-            )
-            if distance_km > radius_km:
-                return
-        elif origin and not coordinates:
-            return  # no distance to compute against a point query
-
-        if time_start or time_end:
-            start_label = format_year(_label_year(time_start)) or "?"
-            end_label = format_year(_label_year(time_end)) or "present"
-            time_period: str | None = f"{start_label} – {end_label}"
-        else:
-            time_period = None
-
-        results.append(
-            {
-                "entityType": kind,
-                "id": identifier,
-                "displayName": name,
-                "description": description,
-                "distanceKm": distance_km,
-                "coordinates": coordinates,
-                "timePeriod": time_period,
-            }
-        )
-
-    if should_search("language"):
-        for language in storage.load_languages(lexicons):
-            coordinates = _coordinates_of(language, "coordinates")
-            if coordinates is None:
-                continue
-            add_if_nearby(
-                "language",
-                str(language["id"]),
-                str(language["name"]),
-                str(language.get("nativeName") or language.get("region") or ""),
-                coordinates,
-                language.get("timeOrigin"),
-                language.get("timeEnd"),
-            )
-
-    if should_search("civilization"):
-        for civilization in storage.load_civilizations(lexicons):
-            properties = civilization.get("properties") or {}
-            name = properties.get("name")
-            coordinates = ring_centroid(civilization.get("geometry"))
-            if name:
-                add_if_nearby(
-                    "civilization",
-                    str(properties.get("civilizationId") or civilization.get("id")),
-                    str(name),
-                    (
-                        f"Capital: {properties['capital']}"
-                        if properties.get("capital")
-                        else ""
-                    ),
-                    coordinates,
-                    # `startYear`/`endYear` — absent from the feature, so every
-                    # civilization passes the year filter. See the module docstring.
-                    properties.get("startYear"),
-                    properties.get("endYear"),
-                )
-
-    if should_search("battle"):
-        for battle in storage.load_battles(lexicons):
-            pair = battle.get("coordinates")
-            coordinates = (
-                {"lat": float(pair[1]), "lng": float(pair[0])}
-                if isinstance(pair, list) and len(pair) >= 2
-                else None
-            )
-            battle_year = parse_year(str(battle.get("date") or ""))
-            add_if_nearby(
-                "battle",
-                str(battle["id"]),
-                str(battle["name"]),
-                f"{battle['warName']} — {battle['significance']}",
-                coordinates,
-                battle_year,
-                battle_year,
-            )
-
-    if should_search("religion"):
-        for religion in storage.load_religions(lexicons):
-            add_if_nearby(
-                "religion",
-                str(religion["id"]),
-                str(religion["name"]),
-                f"{religion['religionType']} — {religion['originRegion']}",
-                _coordinates_of(religion, "coordinates"),
-                religion.get("timeOrigin"),
-                religion.get("timeEnd"),
-            )
-
-    if should_search("music-tradition"):
-        for tradition in storage.load_music_traditions(lexicons):
-            description = tradition.get("description")
-            add_if_nearby(
-                "music-tradition",
-                str(tradition["id"]),
-                str(tradition["name"]),
-                (description or "")[:120] or str(tradition["region"]),
-                _coordinates_of(tradition, "coordinates"),
-                tradition.get("timeOrigin"),
-                tradition.get("timeEnd"),
-            )
-
-    if should_search("cuisine"):
-        for cuisine in storage.load_cuisines(lexicons):
-            description = cuisine.get("description")
-            add_if_nearby(
-                "cuisine",
-                str(cuisine["id"]),
-                str(cuisine["name"]),
-                (description or "")[:120] or str(cuisine["region"]),
-                _coordinates_of(cuisine, "coordinates"),
-                cuisine.get("timeOrigin"),
-                cuisine.get("timeEnd"),
-            )
-
-    if should_search("art-tradition"):
-        for art in storage.load_art_traditions(lexicons):
-            description = art.get("description")
-            add_if_nearby(
-                "art-tradition",
-                str(art["id"]),
-                str(art["name"]),
-                (description or "")[:120] or str(art["category"]),
-                _coordinates_of(art, "originCoordinates"),
-                art.get("originDate"),
-                art.get("endDate"),
-            )
-
-    if should_search("trade-good"):
-        for good in storage.load_trade_goods(lexicons):
-            add_if_nearby(
-                "trade-good",
-                str(good["id"]),
-                str(good["name"]),
-                f"{good['category']} — {good['originRegion']}",
-                _coordinates_of(good, "originCoordinates"),
-                None,
-                None,
-            )
-
-    if should_search("archaeological-site"):
-        for site in storage.load_archaeological_sites(lexicons):
-            properties = site.get("properties") or {}
-            name = properties.get("name")
-            geometry = site.get("geometry") or {}
-            coordinates = None
-            if geometry.get("type") == "Point" and geometry.get("coordinates"):
-                pair = geometry["coordinates"]
-                coordinates = {"lat": float(pair[1]), "lng": float(pair[0])}
-            if name:
-                add_if_nearby(
-                    "archaeological-site",
-                    str(properties.get("siteId") or site.get("id")),
-                    str(name),
-                    str(properties.get("siteType") or ""),
-                    coordinates,
-                    properties.get("startYear"),
-                    properties.get("endYear"),
-                )
-
+    kind = query.get("entityType")
+    kinds = (kind,) if kind else LOCATED
+    known = records(lexicons)
+    documents = [
+        document
+        for document in search_index(lexicons).documents
+        if document.entity_type in kinds
+    ]
+    results = list(_placed(query, documents, known))
+    if not results and kind == "battle":
+        results = list(_placed(query | {"spread": NEAR_YEARS}, documents, known))
     # Nearest first; entries with no distance sink below every entry that has
     # one, and are then ordered by name.
     results.sort(key=_distance_sort_key)
@@ -565,7 +587,7 @@ def _distance_sort_key(result: Record) -> tuple[int, float, str]:
     distance = result.get("distanceKm")
     if distance is None:
         return (1, 0.0, str(result.get("displayName") or ""))
-    return (0, float(distance), "")
+    return (0, float(distance), str(result.get("displayName") or ""))
 
 
 def what_was_here(
@@ -654,6 +676,7 @@ __all__ = [
     "KNOWN_LOCATIONS",
     "QUERY_PATTERNS",
     "RESULT_LIMIT",
+    "answer",
     "detect_entity_type",
     "format_year",
     "haversine_km",
