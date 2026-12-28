@@ -82,6 +82,10 @@ function StoryPlayer({ id }: { id: string }) {
   const go = (i: number) => navigate(`/stories/${id}${i > 0 ? `?step=${i + 1}` : ""}`);
 
   useEffect(() => {
+    if (story) document.title = `${story.title} | Pinakes`;
+  }, [story]);
+
+  useEffect(() => {
     if (!playing) return;
     if (current >= last) return setPlaying(false);
     const next = window.setTimeout(() => go(current + 1), STEP_SECONDS * 1000);
@@ -91,6 +95,7 @@ function StoryPlayer({ id }: { id: string }) {
   if (error && !error.message.startsWith("404")) return <LoadFailed page what="The story" retry={refetch} className="mt-10" />;
   if (error) return <Message><h1 className="text-3xl text-foreground">There is no such story</h1><Link href="/stories" className="mt-3 inline-block text-primary underline">See all stories</Link></Message>;
   if (!story) return <Message busy>Loading the story…</Message>;
+  if (story.steps.length === 0) return <Message><h1 className="text-3xl text-foreground">{story.title}</h1><p className="mt-3">Nothing of this story is on record yet.</p><Link href="/stories" className="mt-3 inline-block text-primary underline">See all stories</Link></Message>;
   const step = story.steps[current];
   const choose = (i: number) => {
     setPlaying(false);

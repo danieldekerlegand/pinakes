@@ -6,7 +6,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { VisualizationProvider } from "@/contexts/VisualizationContext";
-import { I18nProvider } from "@/contexts/I18nContext";
 import { PartBoundary } from "@/components/shared/PartBoundary";
 import NotFound from "@/pages/not-found";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
@@ -122,14 +121,12 @@ function Pages() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <TooltipProvider>
-          <Toaster />
-          <OfflineIndicator />
-          <PageStatus />
-          <Router />
-        </TooltipProvider>
-      </I18nProvider>
+      <TooltipProvider>
+        <Toaster />
+        <OfflineIndicator />
+        <PageStatus />
+        <Router />
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }

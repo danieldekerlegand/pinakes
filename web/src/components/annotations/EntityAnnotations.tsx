@@ -35,7 +35,7 @@ export interface EntityAnnotationsProps {
 
 export function EntityAnnotations({ entity, className }: EntityAnnotationsProps) {
   const ref = toAnnotationRef(entity);
-  const { data, isLoading } = useEntityAnnotations(ref);
+  const { data, isLoading, isError, refetch } = useEntityAnnotations(ref);
   const create = useCreateAnnotation();
   const [draft, setDraft] = useState("");
   const [shareNew, setShareNew] = useState(false);
@@ -101,6 +101,8 @@ export function EntityAnnotations({ entity, className }: EntityAnnotationsProps)
         <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading notes…
         </div>
+      ) : isError ? (
+        <div role="alert" className="flex items-center justify-between gap-2 text-sm">Your notes could not be loaded.<Button variant="outline" size="sm" onClick={() => void refetch()}>Try again</Button></div>
       ) : annotations.length === 0 ? (
         <p className="py-1 text-sm text-muted-foreground">No notes yet.</p>
       ) : (

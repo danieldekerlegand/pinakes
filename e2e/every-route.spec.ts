@@ -1,13 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { encodeQuizResult } from "../web/src/lib/quiz-share";
 import { SCREENS } from "./screens/screens";
 
 /** What holds for every address: one main heading, nothing to scroll sideways, and nothing serious that axe finds. */
 const ROUTES = [
-  ...Object.values(SCREENS), "/", "/explore", "/explore?ds=languages&viz=table",
+  ...new Set(Object.values(SCREENS)), "/", "/explore", "/explore?ds=languages&viz=table",
   "/stories/nope", "/culture-profile/nope/report", "/entity/language/nope", "/collections/nope", "/shared/collection/nope", "/shared/quiz/nope",
-  `/shared/quiz/${encodeQuizResult({ category: "mixed", difficulty: "medium", correct: 7, total: 10 })}`,
 ];
 
 /** What opens over a page. */
@@ -20,6 +18,21 @@ const OPENED: Record<string, [address: string, open: (page: Page) => Promise<unk
     await page.getByRole("option").first().waitFor();
   }],
   "the filter by status": ["/?view=tree", (page) => page.getByRole("button", { name: /^Status/ }).click()],
+  "what was here": ["/?view=map&layers=civilizations&year=1000", async (page) => {
+    await page.locator(".leaflet-container").click({ button: "right", position: { x: 200, y: 330 } });
+    await page.getByRole("button", { name: "What was here?" }).click();
+    await page.getByRole("button", { name: "Close", exact: true }).waitFor();
+  }],
+  "a place found on the map": ["/?view=map", async (page) => {
+    await page.getByRole("textbox", { name: "Find a place" }).fill("rome");
+    await page.getByRole("listitem").filter({ hasText: /^Rome/ }).first().waitFor();
+  }],
+  "a record beside the map": ["/?view=map&layers=cuisines&year=1900&feature=cuisine:ethiopian", (page) => page.getByRole("dialog").waitFor()],
+  "the ways to cite": ["/entity/civilization/roman_empire", (page) => page.getByRole("button", { name: "Cite this record" }).click()],
+  "the collections of a record": ["/entity/language/lat", (page) => page.getByRole("button", { name: "Collect" }).click()],
+  "a report on a language": ["/endangered-languages", (page) => page.getByText("Report news of a language").click()],
+  "the menu": ["/", async (page) => { if (await page.getByRole("button", { name: "Show the menu" }).isVisible()) await page.getByRole("button", { name: "Show the menu" }).click(); }],
+  "the menu of a page": ["/stories", async (page) => { if (await page.getByRole("button", { name: "Menu", exact: true }).isVisible()) await page.getByRole("button", { name: "Menu", exact: true }).click(); }],
   "a round of the quiz": ["/quiz", (page) => page.getByRole("button", { name: "Start the quiz" }).click()],
 };
 
@@ -52,4 +65,49 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       }
     });
   }
+}
+
+for (const width of [390, 600, 640, 700, 768, 820, 900, 1024]) {
+  test(`the whole header is in reach at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const address of ["/?panel=discover", "/stories"]) {
+      await page.goto(address);
+      await expect(page.getByRole("button", { name: /^Switch to/ })).toBeVisible();
+      const reach = await page.getByRole("banner").locator("a:not(.skip-to-content), button").evaluateAll((all) => Math.max(...all.filter((el) => el.getClientRects().length).map((el) => el.getBoundingClientRect().right)));
+      expect(reach, address).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+test("Escape closes what is open, and not the page", async ({ page }) => {
+  for (const [address, title] of [["/?panel=grammar", "How languages work"], ["/?panel=data-overview", "What the atlas holds"]]) {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  }
+});
+
+test("on a phone the menu takes the keyboard, and Escape closes it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?panel=grammar");
+  await page.getByRole("button", { name: "Show the menu" }).click();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest("[aria-label='Primary']"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "How languages work" })).toBeVisible();
+});
+
+for (const locale of ["ar", "he", "de"]) {
+  test(`a browser in ${locale} gets the same page`, async ({ browser }) => {
+    const page = await browser.newPage({ locale, viewport: { width: 390, height: 844 } });
+    for (const address of ["/", "/stories", "/entity/language/lat"]) {
+      await page.goto(address);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1, { timeout: 20_000 });
+      expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth - innerWidth])).toEqual(["en", 0]);
+    }
+    await page.close();
+  });
 }

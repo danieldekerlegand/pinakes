@@ -31,7 +31,14 @@ for (const [name, address] of Object.entries(SCREENS)) {
     for (const theme of THEMES) {
       const page = await browser.newPage({ colorScheme: theme, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
       // One culture stands out each day
-      await page.clock.setFixedTime(new Date("2026-06-01T12:00:00Z"));
+      // Only the date is set: with the clock of Playwright, set or running, the map draws none of its dots
+      await page.addInitScript((day) => {
+        const [Real, ahead] = [Date, Date.parse(day) - Date.now()];
+        window.Date = class extends Real {
+          constructor(...given: unknown[]) { super(...((given.length ? given : [Real.now() + ahead]) as [number])); }
+          static now() { return Real.now() + ahead; }
+        } as DateConstructor;
+      }, "2026-06-01T12:00:00Z");
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height });
         await page.goto(address);

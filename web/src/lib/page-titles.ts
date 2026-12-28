@@ -21,8 +21,9 @@ const VIEWS: Record<string, string> = {
 /** What the page at an address is called, before its own data has said more. */
 export function titleOf(path: string, search: string): string | undefined {
   const asked = new URLSearchParams(search);
-  if (path === "/" || path === "/embed") return PANELS[asked.get("panel") ?? ""] ?? VIEWS[asked.get("view") ?? ""] ?? PAGES[path];
-  return Object.entries(PAGES).find(([page]) => path === page || path.startsWith(`${page}/`))?.[1];
+  if (path === "/") return PANELS[asked.get("panel") ?? ""] ?? VIEWS[asked.get("view") ?? ""];
+  if (path === "/embed") return PANELS[asked.get("panel") ?? ""] ?? VIEWS[asked.get("view") ?? ""] ?? PAGES[path];
+  return Object.entries(PAGES).find(([page]) => path === page || path.startsWith(`${page}/`))?.[1] ?? "Page not found";
 }
 
 export const usePageTitle = () => titleOf(useLocation()[0], useSearch());

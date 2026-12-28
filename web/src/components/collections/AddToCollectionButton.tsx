@@ -44,7 +44,7 @@ export function AddToCollectionButton({
   const { toast } = useToast();
 
   const ref = toCollectionRef(entity);
-  const { data, isLoading } = useCollections();
+  const { data, isLoading, isError, refetch } = useCollections();
   const addItem = useAddToCollection();
   const removeItem = useRemoveFromCollection();
   const createCollection = useCreateCollection();
@@ -96,9 +96,11 @@ export function AddToCollectionButton({
             <div className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading…
             </div>
+          ) : isError ? (
+            <div role="alert" className="flex items-center justify-between gap-2 px-2 py-2 text-sm">They could not be loaded.<Button variant="outline" size="sm" onClick={() => void refetch()}>Try again</Button></div>
           ) : collections.length === 0 ? (
             <div className="px-2 py-3 text-sm text-muted-foreground">
-              No collections yet — create one below.
+              No collections yet. Make one below.
             </div>
           ) : (
             collections.map((c) => {

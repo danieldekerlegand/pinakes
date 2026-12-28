@@ -58,7 +58,7 @@ export default function DataOverview() {
       <div className="page" data-testid="data-overview">
         <h1 className="text-3xl sm:text-4xl">What the atlas holds</h1>
         <p className="mt-2 max-w-[65ch] text-muted-foreground">
-          {n(total)} records in {sets.length} sets. The page of each record gives its source and how it may be used. A set in plain text has no page of its own yet.
+          {total === 0 ? 'Nothing is on record yet.' : `${n(total)} records in ${sets.length} sets. The page of each record gives its source and how it may be used. A set in plain text has no page of its own yet.`}
         </p>
 
         {languages?.coverage && (

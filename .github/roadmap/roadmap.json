@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T11:57:53+00:00",
+  "updated": "2026-12-28T12:31:31+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -991,6 +991,13 @@
           "blockers": 1,
           "majors": 5,
           "note": "One failed request among several still leaves false statements: a collection called deleted, 213 languages missing, codes for names; the tests fail everything at once"
+        },
+        {
+          "at": "2026-12-28T12:28:39+00:00",
+          "score": 4,
+          "blockers": 2,
+          "majors": 4,
+          "note": "Place search tells a failure as no result; screens whose list comes back empty load for ever or stay blank; citing, collections, notes and language pickers hide failures"
         }
       ]
     },
@@ -1017,6 +1024,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Unnamed controls in the Layers panel; the route test has a list of its own that misses nine addresses"
+        },
+        {
+          "at": "2026-12-28T12:28:39+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 3,
+          "note": "In Arabic every page scrolls 10,000 px sideways; Escape leaves the panel; some opened controls have no name"
         }
       ]
     },
@@ -1050,6 +1064,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "All 45 screens photographed and the before sheets are faithful; first passing round"
+        },
+        {
+          "at": "2026-12-28T12:28:39+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 0,
+          "note": "The clock set for the pictures keeps the map's dots from being drawn"
         }
       ]
     },
@@ -2547,6 +2568,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "Every page has the header and one h1; pages lose their h1 when the service fails, and the atlas header has no links between 640 and 1023 px"
+        },
+        {
+          "at": "2026-12-28T12:28:39+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Between 640 and 860 wide the atlas header runs off the screen"
         }
       ]
     },
@@ -2976,6 +3004,14 @@
           "note": "Where two areas overlap a click opens a popup and no record; dots on Language contacts have a popup of their own"
         }
       ]
+    },
+    {
+      "wave": 6,
+      "id": "translate-interface",
+      "title": "Translate the interface: whole screens in Spanish and Arabic, with the page turned for Arabic",
+      "status": "todo",
+      "category": "feature",
+      "source": "review of ui-responsive-a11y"
     }
   ],
   "loops": [

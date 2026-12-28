@@ -1,9 +1,10 @@
 import { X } from 'lucide-react';
+import { languageName } from '@/lib/language-name';
 import { type Choice, LanguagePicker } from './LanguagePicker';
 
 /** A few languages side by side: each can be taken away, and more added up to a limit. */
 export function LanguageSet({ languages, chosen, onChange, most }: { languages: Choice[]; chosen: string[]; onChange: (ids: string[]) => void; most: number }) {
-  const name = (id: string) => languages.find((language) => language.id === id)?.name ?? id;
+  const name = (id: string) => languages.find((language) => language.id === id)?.name ?? languageName(id);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <ul className="contents" aria-label="Languages compared">

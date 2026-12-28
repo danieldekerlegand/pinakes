@@ -397,6 +397,7 @@ export default function ImmersivePage() {
         />
         {routesQ.isError && mode !== "museum" && <div className="absolute inset-0 flex items-center justify-center"><LoadFailed what="The migrations" retry={routesQ.refetch} className="rounded-lg border bg-card" /></div>}
         {materialQ.isError && mode === "museum" && <div className="absolute inset-0 flex items-center justify-center"><LoadFailed what="The objects" retry={materialQ.refetch} className="rounded-lg border bg-card" /></div>}
+        {!loading && routesQ.data?.features?.length === 0 && mode !== "museum" && <p className="pointer-events-none absolute inset-x-0 top-4 text-center">No migration is on record yet.</p>}
         {loading && (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">Loading the globe</p>
         )}

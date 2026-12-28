@@ -77,7 +77,7 @@ export default function GrammarPanel() {
     return new Map(data?.features.map(({ languageId }) => [languageId, languageName(languageId, known.get(languageId))]));
   }, [data, languages]);
   const choices = useMemo(() => [...names].map(([id, name]) => ({ id, name })).sort((x, y) => x.name.localeCompare(y.name)), [names]);
-  const name = (id: string) => names.get(id) ?? id;
+  const name = (id: string) => names.get(id) ?? languageName(id);
   const [left, right] = [a, b].map((id) => data?.features.find(({ languageId }) => languageId === id));
 
   const total = data?.features.length ?? 0;
@@ -132,7 +132,9 @@ export default function GrammarPanel() {
           <LanguagePicker label="First language" languages={choices} value={a} onChange={(id) => setPair(([, second]) => (id === second ? [id, a] : [id, second]))} />
           <LanguagePicker label="Second language" languages={choices} value={b} onChange={(id) => setPair(([first]) => (id === first ? [b, id] : [first, id]))} />
         </div>
-        {!left || !right ? (
+        {data && (!left || !right) ? (
+          <p className="py-8 text-lg text-muted-foreground">{total === 0 ? 'No grammar is on record yet.' : `The grammar of ${name(left ? b : a)} is not on record. Choose another.`}</p>
+        ) : !left || !right ? (
           <div className="h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the grammars" />
         ) : (
           <>
@@ -153,7 +155,7 @@ export default function GrammarPanel() {
         </p>
       </section>
 
-      <section className="mt-12" data-testid="grammar-spread">
+      {!(data && total === 0) && <section className="mt-12" data-testid="grammar-spread">
         <h2 className="text-2xl">How common is it?</h2>
         <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           Feature
@@ -192,7 +194,7 @@ export default function GrammarPanel() {
             </div>
           )}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

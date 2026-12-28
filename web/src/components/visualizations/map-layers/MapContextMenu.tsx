@@ -165,7 +165,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
                 What was here?
               </span>
             </div>
-            <button onClick={handleCloseResults} className="text-muted-foreground hover:text-muted-foreground">
+            <button onClick={handleCloseResults} aria-label="Close" className="text-muted-foreground hover:text-foreground">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -179,7 +179,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
 
           <div className="overflow-y-auto flex-1">
             {loading && (
-              <div className="flex items-center justify-center py-8">
+              <div className="flex items-center justify-center py-8" role="status">
                 <Loader2 className="h-5 w-5 animate-spin text-primary" />
                 <span className="ml-2 text-sm text-muted-foreground">Searching...</span>
               </div>
@@ -187,7 +187,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
 
             {!loading && results.length === 0 && (
               <div className="py-8 text-center text-sm text-muted-foreground">
-                {failed ? 'The search failed. Please try again.' : 'No results found nearby.'}
+                {failed ? <><p role="alert">What was here could not be loaded.</p><button type="button" onClick={() => void handleWhatWasHere()} className="mt-3 rounded-md border px-3 py-1.5 font-medium text-foreground hover:bg-accent">Try again</button></> : 'Nothing is recorded near here for this year.'}
               </div>
             )}
 

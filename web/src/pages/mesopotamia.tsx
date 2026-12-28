@@ -127,6 +127,15 @@ export default function MesopotamiaPage() {
     );
   }
 
+  if (cities.data && empires.data && (!city || powers.length === 0)) {
+    return (
+      <div className="page" data-testid="mesopotamia">
+        <h1 className="text-3xl sm:text-4xl">Mesopotamia</h1>
+        <p className="mt-3 text-lg text-muted-foreground">{city ? 'None of its empires is' : powers.length > 0 ? 'None of its cities is' : 'None of its cities and empires is'} on record yet.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="page space-y-12" data-testid="mesopotamia">
       <header>

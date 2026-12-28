@@ -22,6 +22,8 @@ export interface UseMapSearchReturn {
   setQuery: (q: string) => void;
   suggestions: PlaceResult[];
   isLoading: boolean;
+  /** Asks again, when the last search failed */
+  retry: (() => void) | null;
   selectedPlace: PlaceResult | null;
   selectPlace: (place: PlaceResult) => void;
   clearSelection: () => void;
@@ -32,7 +34,7 @@ export interface UseMapSearchReturn {
 async function fetchAutocomplete(q: string): Promise<PlaceResult[]> {
   if (!q || q.trim().length < 2) return [];
   const res = await fetch(`/api/map/places/autocomplete?q=${encodeURIComponent(q)}&limit=8`);
-  if (!res.ok) return [];
+  if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
 
@@ -56,7 +58,7 @@ export function useMapSearch(): UseMapSearchReturn {
     };
   }, []);
 
-  const { data: suggestions = [], isLoading } = useQuery<PlaceResult[]>({
+  const { data: suggestions = [], isLoading, isError, refetch } = useQuery<PlaceResult[]>({
     queryKey: ['/api/map/places/autocomplete', debouncedQuery],
     queryFn: () => fetchAutocomplete(debouncedQuery),
     enabled: debouncedQuery.trim().length >= 2,
@@ -80,7 +82,8 @@ export function useMapSearch(): UseMapSearchReturn {
     query,
     setQuery,
     suggestions,
-    isLoading,
+    isLoading: isLoading || query.trim() !== debouncedQuery.trim(),
+    retry: isError ? () => void refetch() : null,
     selectedPlace,
     selectPlace,
     clearSelection,

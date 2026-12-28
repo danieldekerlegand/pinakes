@@ -12,7 +12,6 @@ import { Link } from "wouter";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { recordPath } from "@/lib/record";
@@ -402,9 +401,9 @@ export default function EndangeredLanguagesPage() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1">
-      <Label className="text-xs">{label}</Label>
+    <label className="block space-y-1">
+      <span className="text-xs font-medium">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

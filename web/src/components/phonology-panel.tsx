@@ -92,7 +92,9 @@ export default function PhonologyPanel() {
         <LanguagePicker label="Second language" languages={choices} value={b} onChange={(id) => setPair(([first]) => (id === first ? [b, id] : [first, id]))} color={COLOR.b} />
       </div>
 
-      {!sounds || !left || !right ? (
+      {data && (!left || !right) ? (
+        <p className="mt-8 text-lg text-muted-foreground">{data.inventories.length === 0 ? 'No language has its sounds on record yet.' : `The sounds of ${name(left ? b : a)} are not on record. Choose another.`}</p>
+      ) : !sounds || !left || !right ? (
         <div className="mt-8 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the sounds" />
       ) : (
         <>

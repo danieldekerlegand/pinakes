@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Quote, FileDown, Copy, Check } from "lucide-react";
+import { Quote, FileDown, Copy, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +40,7 @@ function citationUrl(domain: string, entityId: string, format: CitationFormat): 
 }
 
 async function fetchCitation(domain: string, entityId: string, format: CitationFormat): Promise<string> {
-  const res = await fetch(citationUrl(domain, entityId, format));
+  const res = await fetch(citationUrl(domain, entityId, format), { signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`Citation request failed (${res.status})`);
   return res.text();
 }
@@ -58,19 +59,25 @@ function triggerDownload(content: string, filename: string): void {
 }
 
 export default function CiteButton({ domain, entityId, filename, label }: CiteButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
+  const lost = () => toast({ title: "The citation could not be fetched", description: "Try again in a moment.", variant: "destructive" });
   const stem = (filename ?? entityId).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "citation";
 
   const handleDownload = async (format: CitationFormat) => {
+    setBusy(true);
     try {
       const content = await fetchCitation(domain, entityId, format);
       triggerDownload(content, `${stem}.${FORMAT_EXT[format]}`);
     } catch {
-      // network / server error — silently ignore; the panel remains usable
+      lost();
+    } finally {
+      setBusy(false);
     }
   };
 
   const handleCopyBibtex = async () => {
+    setBusy(true);
     try {
       const content = await fetchCitation(domain, entityId, "bibtex");
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -78,10 +85,11 @@ export default function CiteButton({ domain, entityId, filename, label }: CiteBu
       } else if (typeof window !== "undefined") {
         window.prompt("Copy BibTeX", content);
       }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      toast({ title: "The citation is copied" });
     } catch {
-      // ignore
+      lost();
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -95,15 +103,15 @@ export default function CiteButton({ domain, entityId, filename, label }: CiteBu
           aria-label="Cite this record"
           title="Cite this record"
         >
-          <Quote className="h-4 w-4" />
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" role="status" aria-label="Fetching the citation" /> : <Quote className="h-4 w-4" />}
           {label && <span className="ml-2">{label}</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" data-testid="culture-panel-cite-menu">
         <DropdownMenuLabel>Cite this record</DropdownMenuLabel>
         <DropdownMenuItem onClick={handleCopyBibtex} data-testid="cite-action-copy-bibtex">
-          {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
-          {copied ? "Copied" : "Copy for LaTeX (BibTeX)"}
+          <Copy className="h-4 w-4 mr-2" />
+          Copy for LaTeX (BibTeX)
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => handleDownload("bibtex")} data-testid="cite-action-download-bibtex">

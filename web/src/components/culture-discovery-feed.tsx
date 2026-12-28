@@ -116,6 +116,8 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
 
         {!data ? (
           <div className="space-y-6" role="status" aria-label="Loading the cultures"><div className="h-72 animate-pulse rounded-lg bg-muted" /><div className="h-48 animate-pulse rounded-lg bg-muted" /></div>
+        ) : profiles.length === 0 ? (
+          <p className="text-lg text-muted-foreground">No culture is on record yet.</p>
         ) : sought.trim() ? (
           <section>
             <h2 className="text-2xl" aria-live="polite">{found.length === 0 ? `No culture answers to “${sought.trim()}”` : `${found.length} for “${sought.trim()}”`}</h2>

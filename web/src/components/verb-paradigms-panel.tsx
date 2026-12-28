@@ -32,7 +32,7 @@ export default function VerbParadigmsPanel() {
     return [...new Set(ids)].map((id) => ({ id, name: languageName(id, known.get(id)) })).sort((x, y) => x.name.localeCompare(y.name));
   }, [languages, verbs, verb]);
   const names = useMemo(() => new Map(languages?.map(({ id, name }) => [id, languageName(id, name)])), [languages]);
-  const name = (id: string) => names.get(id) ?? id;
+  const name = (id: string) => names.get(id) ?? languageName(id);
   const pair = [a, b].map((id) => data?.paradigms.find((p) => p.languageId === id && p.verbConcept === verb));
   const mixed = pair.filter((paradigm) => /suppleti/i.test(paradigm?.notes ?? ''));
   const tenses = useMemo(() => matchTenses(pair[0]?.conjugationTable ?? {}, pair[1]?.conjugationTable ?? {}), [data, a, b, verb]);

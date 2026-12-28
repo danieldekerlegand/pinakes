@@ -17,8 +17,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { parseShareableState, useShareableState } from "@/hooks/useShareableState";
 import { useVisualization } from "@/contexts/VisualizationContext";
 import { useDarkMode } from "@/hooks/use-dark-mode";
-import { useI18n } from "@/contexts/I18nContext";
-import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { LanguageFamilyVisualization } from "@/components/LanguageFamilyVisualization";
 import { SiteNav } from "@/components/SiteHeader";
 import { PartBoundary } from "@/components/shared/PartBoundary";
@@ -67,6 +65,13 @@ export default function Dashboard() {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   // On a phone the menu lies over the page, so it starts closed and closes again on a choice
   const isNarrow = () => window.matchMedia("(max-width: 767px)").matches;
+  const [narrow, setNarrow] = useState(isNarrow);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    const turn = () => setNarrow(phone.matches);
+    phone.addEventListener("change", turn);
+    return () => phone.removeEventListener("change", turn);
+  }, []);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(isNarrow);
   const chosen = <A extends unknown[]>(choose: (...args: A) => void) => (...args: A) => {
     choose(...args);
@@ -87,7 +92,6 @@ export default function Dashboard() {
 
   const { state: vizState, updateFilters, setView } = useVisualization();
   const { darkMode, toggleDarkMode } = useDarkMode();
-  const { t } = useI18n();
 
   const handleViewChange = useCallback((view: ViewMode) => {
     setActiveSection(null);
@@ -150,9 +154,8 @@ export default function Dashboard() {
         setGlobalSearchOpen((prev) => !prev);
       }
 
-      if (e.key === "Escape") {
-        if (activeSection) { setActiveSection(null); return; }
-      }
+      // On a phone the menu lies over the page
+      if (e.key === "Escape" && !e.defaultPrevented && isNarrow()) setSidebarCollapsed(true);
 
       if ((e.metaKey || e.ctrlKey) && e.key === "b") {
         e.preventDefault();
@@ -161,7 +164,7 @@ export default function Dashboard() {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [activeSection]);
+  }, []);
 
   const handleSearchNavigate = (entityType: string, id: string, name: string) => {
     if (entityType === "word") {
@@ -192,8 +195,8 @@ export default function Dashboard() {
             <button
               onClick={() => setSidebarCollapsed((prev) => !prev)}
               className="p-1.5 rounded-md hover:bg-accent transition-colors"
-              aria-label={sidebarCollapsed ? t("settings.showSidebar") : t("settings.hideSidebar")}
-              title={`${sidebarCollapsed ? t("settings.showSidebar") : t("settings.hideSidebar")} (⌘B)`}
+              aria-label={sidebarCollapsed ? "Show the menu" : "Hide the menu"}
+              title={`${sidebarCollapsed ? "Show the menu" : "Hide the menu"} (⌘B)`}
             >
               {sidebarCollapsed ? (
                 <PanelLeft className="h-4 w-4" />
@@ -202,7 +205,7 @@ export default function Dashboard() {
               )}
             </button>
             <Link href="/" className="font-serif text-lg font-semibold" data-testid="text-app-title" onClick={(event) => { event.preventDefault(); openPlace(new URLSearchParams()); }}>
-              {t("app.title")}
+              Pinakes
             </Link>
             <SiteNav className="hidden sm:flex" open={openPlace} />
           </div>
@@ -211,15 +214,15 @@ export default function Dashboard() {
             {/* Search */}
             <button
               onClick={() => setGlobalSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 border bg-background hover:bg-accent text-muted-foreground rounded-md px-3 py-1 text-sm transition-colors w-56 justify-between"
+              className="hidden lg:flex items-center gap-2 border bg-background hover:bg-accent text-muted-foreground rounded-md px-3 py-1 text-sm transition-colors w-56 justify-between"
               data-testid="input-search"
               aria-keyshortcuts="Meta+K Control+K"
             >
               <span className="flex items-center gap-2">
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t("action.search")}</span>
+                <span>Search...</span>
               </span>
-              <kbd aria-hidden="true" className="pointer-events-none hidden md:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
+              <kbd aria-hidden="true" className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
                 <span className="text-xs">⌘</span>K
               </kbd>
             </button>
@@ -227,20 +230,18 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden p-1.5"
+              className="lg:hidden p-1.5"
               onClick={() => setGlobalSearchOpen(true)}
               aria-label="Search"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </Button>
-            {/* Language / locale */}
-            <LocaleSwitcher />
             {/* Dark mode */}
             <button
               className={`p-1.5 rounded-md hover:bg-accent transition-colors`}
               onClick={toggleDarkMode}
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-              title={t("settings.darkMode")}
+              title="Light or dark"
             >
               {darkMode ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </button>
@@ -381,6 +382,7 @@ export default function Dashboard() {
           <>
           <div className="absolute inset-0 z-[1100] bg-black/40 md:hidden" onClick={() => setSidebarCollapsed(true)} aria-hidden="true" />
           <AppSidebar
+            over={narrow}
             activeView={vizState.currentView}
             activeSection={activeSection}
             onViewChange={chosen(handleViewChange)}
@@ -391,7 +393,7 @@ export default function Dashboard() {
         )}
 
         {/* Main content area */}
-        <main id="main-content" className="flex-1 flex flex-col min-h-0 min-w-0" role="main">
+        <main id="main-content" {...(narrow && !sidebarCollapsed ? { inert: "" } : {})} className="flex-1 flex flex-col min-h-0 min-w-0" role="main">
           {/* Scraping Progress */}
           {activeJobs.length > 0 && (
             <div className="px-4 pt-3 flex-shrink-0">

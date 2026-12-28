@@ -181,7 +181,8 @@
 /* Skip to content link for keyboard users */
 .skip-to-content {
   position: absolute;
-  left: -9999px;
+  inset: 0 auto auto 0;
+  translate: 0 -200%;
   z-index: 9999;
   padding: 0.5rem 1rem;
   background: var(--primary);
@@ -192,8 +193,7 @@
 }
 
 .skip-to-content:focus {
-  left: 0;
-  top: 0;
+  translate: none;
 }
 
 /* Reduced motion: respect OS preference */

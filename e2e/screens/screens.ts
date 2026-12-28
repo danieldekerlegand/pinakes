@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { encodeQuizResult } from "../../web/src/lib/quiz-share";
 
 /** Every screen of the app, by the address that opens it with real data. */
 export const SCREENS: Record<string, string> = {
@@ -39,6 +40,8 @@ export const SCREENS: Record<string, string> = {
   entity: "/entity/language/lat",
   "advanced-tools": "/advanced-tools",
   collections: "/collections",
+  "collections-list": "/collections",
+  "shared-quiz": `/shared/quiz/${encodeQuizResult({ category: "mixed", difficulty: "medium", correct: 7, total: 10 })}`,
   "ai-review": "/ai-review",
   ancestry: "/ancestry",
   hypotheses: "/hypotheses",
@@ -81,6 +84,8 @@ export const FIRST_STEP: Record<string, (page: Page) => Promise<unknown>> = {
     await page.route(/\/api\/quiz\?/, (route) => route.fulfill({ json: { questions: [QUESTION, { ...QUESTION, id: "second" }], category: "mixed", difficulty: "medium" } }));
     await page.getByRole("button", { name: "Start the quiz" }).click();
   },
+  // Taken any earlier, the picture would show an empty world
+  map: (page) => page.getByText(/\d,?\d{3} markers and shapes drawn/).waitFor({ state: "attached", timeout: 40_000 }),
   collections: async (page) => {
     const made = page.getByRole("link", { name: /^The first scripts/ });
     const start = page.getByRole("button", { name: /^The first scripts/ });
@@ -104,7 +109,6 @@ export const LEFT_OUT: Record<string, string> = {
   "/explorer": "goes to /explore",
   "/collections/:id": "needs a collection someone has made",
   "/shared/collection/:token": "needs a shared collection",
-  "/shared/quiz/:token": "needs a played quiz",
 };
 
 export const SIZES = [[1440, 900], [1100, 720], [390, 844]] as const;

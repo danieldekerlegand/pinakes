@@ -98,7 +98,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
 
         {!systems ? <div className="mt-6 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the writing systems" /> : (
           <>
-            {!chartEmpty && <div className="mt-6"><DescentChart nodes={nodes} ties={ties} lit={lit} onChoose={(id) => navigate(recordPath("writing-system", id))} label="Scripts and what they came from" /></div>}
+            {!chartEmpty && nodes.length > 0 && <div className="mt-6"><DescentChart nodes={nodes} ties={ties} lit={lit} onChoose={(id) => navigate(recordPath("writing-system", id))} label="Scripts and what they came from" /></div>}
             {loose.length > 0 && (
               <section className="mt-8">
                 <h2 className="text-xl">No parent on record</h2>
@@ -118,7 +118,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
                 </ul>
               </section>
             )}
-            {chartEmpty && loose.length === 0 && <p className="py-16 text-center text-muted-foreground">No script matches.</p>}
+            {(systems.length === 0 || (chartEmpty && loose.length === 0)) && <p className="py-16 text-center text-muted-foreground">{systems.length === 0 ? "No writing system is on record yet." : "No script matches."}</p>}
           </>
         )}
       </div>

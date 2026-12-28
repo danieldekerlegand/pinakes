@@ -4,7 +4,8 @@ import { Check, ChevronRight, Circle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const DropdownMenu = DropdownMenuPrimitive.Root
+/** Leaves the page behind it readable: a menu is no dialog, and the button that opened it would be hidden with the rest. */
+const DropdownMenu = (props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) => <DropdownMenuPrimitive.Root modal={false} {...props} />
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
 

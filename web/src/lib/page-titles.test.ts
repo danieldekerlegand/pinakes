@@ -8,7 +8,7 @@ describe("the title of a page", () => {
   it("is there for every route", () => {
     const routes = [...source("App.tsx").matchAll(/<Route path="([^"]+)"(?!><Redirect)/g)].map(([, path]) => path).filter((path) => path !== "/");
     expect(routes.length).toBeGreaterThan(20);
-    expect(routes.filter((path) => !titleOf(path, ""))).toEqual([]);
+    expect(routes.filter((path) => titleOf(path, "") === "Page not found")).toEqual([]);
   });
 
   it("is there for every view and panel in the menu", () => {
@@ -17,5 +17,6 @@ describe("the title of a page", () => {
     expect(asked.length).toBeGreaterThan(15);
     expect(asked.filter((search) => !titleOf("/", search))).toEqual([]);
     expect(titleOf("/", "")).toBeUndefined();
+    expect(titleOf("/no-such-page", "")).toBe("Page not found");
   });
 });

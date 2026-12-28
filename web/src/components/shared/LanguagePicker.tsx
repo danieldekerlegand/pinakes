@@ -1,3 +1,4 @@
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { ChevronsUpDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -6,6 +7,16 @@ import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@
 export type Choice = { id: string; name: string };
 /** As many as can be read; typing brings up the rest. */
 const SHOWN = 60;
+
+/** With no list to look in, whether it is still to come, did not come, or holds nothing. */
+function NoList() {
+  const client = useQueryClient();
+  const coming = useIsFetching() > 0;
+  const lost = { predicate: ({ state }: { state: { status: string } }) => state.status === 'error' };
+  if (coming) return <span role="status">Loading the list</span>;
+  if (client.getQueryCache().findAll(lost).length === 0) return 'There is nothing on record to choose from.';
+  return <span role="alert">The list could not be loaded. <button type="button" className="font-medium text-primary underline" onClick={() => void client.refetchQueries(lost)}>Try again</button></span>;
+}
 
 /** One language out of a thousand, found by typing. */
 export function LanguagePicker({ label, what = 'language', languages, value, fallback, onChange, color }: { label: string; /** What is being chosen, when not a language */ what?: string; languages: Choice[]; value: string; /** What to call a value that is not among the languages */ fallback?: string; onChange: (id: string) => void; color?: string }) {
@@ -29,7 +40,7 @@ export function LanguagePicker({ label, what = 'language', languages, value, fal
         <Command shouldFilter={false}>
           <CommandInput placeholder={`Find a ${what}`} value={typed} onValueChange={setTyped} />
           <CommandList>
-            <CommandEmpty>No {what} of that name is on record here.</CommandEmpty>
+            <CommandEmpty>{languages.length === 0 ? <NoList /> : `No ${what} of that name is on record here.`}</CommandEmpty>
             {found.slice(0, SHOWN).map(({ id, name }) => (
               <CommandItem key={id} value={id} onSelect={() => { onChange(id); setOpen(false); }}>{name}</CommandItem>
             ))}

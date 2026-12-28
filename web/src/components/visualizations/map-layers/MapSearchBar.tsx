@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useMap } from 'react-leaflet';
 import { Search, X, MapPin, Landmark, Swords, Globe, Loader2 } from 'lucide-react';
+import { latLng } from '@/lib/lat-lng';
 import { useMapSearch } from '../hooks/useMapSearch';
 import type { PlaceResult, PlaceCategory } from '../hooks/useMapSearch';
 
@@ -29,6 +30,7 @@ function PlaceInfoCard({ place, onClose }: { place: PlaceResult; onClose: () => 
         </div>
         <button
           onClick={onClose}
+          aria-label="Close"
           className="text-muted-foreground hover:text-muted-foreground flex-shrink-0"
         >
           <X className="h-3.5 w-3.5" />
@@ -41,7 +43,7 @@ function PlaceInfoCard({ place, onClose }: { place: PlaceResult; onClose: () => 
         <p className="text-xs text-muted-foreground mt-1">{place.timePeriod}</p>
       )}
       <p className="text-[10px] text-muted-foreground mt-1">
-        {place.lat.toFixed(3)}, {place.lng.toFixed(3)}
+        {latLng(place)}
       </p>
     </div>
   );
@@ -55,6 +57,7 @@ function MapSearchBarInner() {
     setQuery,
     suggestions,
     isLoading,
+    retry,
     selectedPlace,
     selectPlace,
     clearSelection,
@@ -121,6 +124,7 @@ function MapSearchBarInner() {
         <input
           ref={inputRef}
           type="text"
+          aria-label="Find a place"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => { if (query.trim().length >= 2) setIsOpen(true); }}
@@ -131,6 +135,7 @@ function MapSearchBarInner() {
         {(query || selectedPlace) && (
           <button
             onClick={clearSelection}
+            aria-label="Clear the search"
             className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
           >
             <X className="h-4 w-4" />
@@ -168,8 +173,10 @@ function MapSearchBarInner() {
 
       {/* No results */}
       {isOpen && !isLoading && query.trim().length >= 2 && suggestions.length === 0 && (
-        <div className="mt-1 bg-card border border-border rounded-lg shadow-lg px-3 py-2 text-xs text-muted-foreground">
-          No places found for &ldquo;{query}&rdquo;
+        <div role={retry ? 'alert' : 'status'} className="mt-1 flex items-center justify-between gap-3 bg-card border border-border rounded-lg shadow-lg px-3 py-2 text-xs text-muted-foreground">
+          {retry ? (
+            <>The search could not be made.<button type="button" onClick={retry} className="shrink-0 rounded border px-2 py-1 font-medium text-foreground hover:bg-accent">Try again</button></>
+          ) : <span>No places found for &ldquo;{query}&rdquo;</span>}
         </div>
       )}
 

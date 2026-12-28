@@ -125,7 +125,8 @@ export default function RelationshipBuilderPanel({ entities, onSubmitted }: Prop
         minConfidence: '15',
       });
       const res = await fetch(`/api/relationships/suggestions?${params.toString()}`);
-      if (!res.ok) return { source: { id: source!.id, name: source!.name, entityType: '' }, count: 0, suggestions: [] };
+      if (!res.ok && res.status !== 404) throw new Error(String(res.status));
+      if (res.status === 404) return { source: { id: source!.id, name: source!.name, entityType: '' }, count: 0, suggestions: [] };
       return res.json();
     },
   });

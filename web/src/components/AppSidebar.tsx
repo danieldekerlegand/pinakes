@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import type { ViewMode } from "@/lib/visualization/types";
@@ -33,6 +33,8 @@ import {
   ShieldAlert, LocateFixed } from "lucide-react";
 
 interface AppSidebarProps {
+  /** Whether it lies over the page, as on a phone */
+  over: boolean;
   activeView: ViewMode;
   activeSection: string | null;
   onViewChange: (view: ViewMode) => void;
@@ -103,7 +105,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
 
 const OPEN_AT_FIRST = 2;
 
-export function AppSidebar({ activeView, activeSection, onViewChange, onSectionChange, onNavigate }: AppSidebarProps) {
+export function AppSidebar({ over, activeView, activeSection, onViewChange, onSectionChange, onNavigate }: AppSidebarProps) {
   const isActive = (item: Item) =>
     "view" in item ? !activeSection && activeView === item.view : "section" in item && activeSection === item.section;
   const choose = (item: Item) => {
@@ -117,9 +119,16 @@ export function AppSidebar({ activeView, activeSection, onViewChange, onSectionC
   useEffect(() => {
     if (active) setOpen((labels) => new Set(labels).add(active));
   }, [active]);
+  // Over the page it is what a reader opened, and the keyboard goes there
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (over) menu.current?.focus();
+  }, [over]);
 
   return (
     <aside
+      ref={menu}
+      tabIndex={-1}
       className="absolute inset-y-0 left-0 z-[1101] w-64 max-w-[85vw] shadow-xl md:static md:z-auto md:w-56 md:shadow-none flex-shrink-0 border-r border-border bg-card flex flex-col"
       role="navigation"
       aria-label="Primary"
