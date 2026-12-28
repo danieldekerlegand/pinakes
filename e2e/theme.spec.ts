@@ -50,3 +50,20 @@ test("a family opened in the tree stays where it was clicked", async ({ page }) 
   const after = (await family.boundingBox())!;
   expect([after.x, after.y]).toEqual([before.x, before.y]);
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the sea of every map is the theme's own when the theme is ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of ["/?view=map", "/entity/language/lat", "/hypotheses"]) {
+      await page.goto(path);
+      const sea = page.locator(".leaflet-container").first();
+      await expect(sea).toBeVisible({ timeout: 20_000 });
+      const [shown, wanted] = await sea.evaluate((el) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.background = "var(--map-water)";
+        return [getComputedStyle(el).backgroundColor, getComputedStyle(probe).backgroundColor];
+      });
+      expect(shown, path).toBe(wanted);
+    }
+  });
+}

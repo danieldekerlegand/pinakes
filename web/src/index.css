@@ -116,46 +116,46 @@
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
 }
 
-/* Map controls: touch-friendly sizing */
-.leaflet-container {
+/* Map controls: touch-friendly sizing. Leaflet brings its own style with the first map, after this one, so each rule outweighs it by `:root`. */
+:root .leaflet-container {
   background: var(--map-water);
   font-family: inherit;
 }
-.leaflet-bar,
-.leaflet-touch .leaflet-bar {
+:root .leaflet-bar,
+:root .leaflet-touch .leaflet-bar {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
 }
-.leaflet-bar a,
-.leaflet-bar a:hover,
-.leaflet-bar a.leaflet-disabled {
+:root .leaflet-bar a,
+:root .leaflet-bar a:hover,
+:root .leaflet-bar a.leaflet-disabled {
   background: var(--card);
   color: var(--foreground);
   border-color: var(--border);
 }
-.leaflet-bar a:hover {
+:root .leaflet-bar a:hover {
   background: var(--accent);
 }
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip,
-.leaflet-tooltip {
+:root .leaflet-popup-content-wrapper,
+:root .leaflet-popup-tip,
+:root .leaflet-tooltip {
   background: var(--popover);
   color: var(--popover-foreground);
   border-color: var(--popover);
 }
-.leaflet-container a.leaflet-popup-close-button {
+:root .leaflet-container a.leaflet-popup-close-button {
   color: var(--muted-foreground);
 }
-.leaflet-container .leaflet-control-attribution {
+:root .leaflet-container .leaflet-control-attribution {
   background: color-mix(in srgb, var(--card) 85%, transparent);
   color: var(--muted-foreground);
 }
-.leaflet-container .leaflet-control-attribution a {
+:root .leaflet-container .leaflet-control-attribution a {
   color: var(--primary);
 }
 
-.leaflet-control-zoom a {
+:root .leaflet-control-zoom a {
   width: 40px !important;
   height: 40px !important;
   line-height: 40px !important;
@@ -164,7 +164,7 @@
 }
 
 @media (max-width: 768px) {
-  .leaflet-control-zoom a {
+  :root .leaflet-control-zoom a {
     width: 44px !important;
     height: 44px !important;
     line-height: 44px !important;
@@ -223,12 +223,12 @@
 }
 
 /* Between the atlas's own controls, which otherwise cover "Zoom in". */
-.leaflet-container:not(.record-map) .leaflet-top.leaflet-left {
+:root .leaflet-container:not(.record-map) .leaflet-top.leaflet-left {
   top: 50%;
   transform: translateY(-50%);
 }
 @media (max-width: 639px) {
-  .leaflet-container:not(.record-map) .leaflet-top.leaflet-left {
+  :root .leaflet-container:not(.record-map) .leaflet-top.leaflet-left {
     top: 8rem;
     transform: none;
   }
@@ -346,7 +346,7 @@
   border-color: var(--muted-foreground);
   color: var(--muted-foreground);
 }
-.leaflet-tooltip.story-territory {
+:root .leaflet-tooltip.story-territory {
   border: 0;
   background: none;
   box-shadow: none;
@@ -355,10 +355,10 @@
   text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 3px var(--map-land);
 }
 
-.leaflet-tooltip.story-territory::before {
+:root .leaflet-tooltip.story-territory::before {
   display: none;
 }
-.leaflet-tooltip.story-spoken {
+:root .leaflet-tooltip.story-spoken {
   color: var(--highlight);
   font: 600 17px var(--font-serif);
 }
