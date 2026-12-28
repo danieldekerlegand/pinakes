@@ -182,7 +182,7 @@ test.describe("DNA ancestry mapper", () => {
     await page.goto("/ancestry");
     await page.getByRole("button", { name: "Line" }).click();
     await page.getByPlaceholder("Find a line").fill("J1");
-    await page.getByRole("option", { name: "J1", exact: true }).click();
+    await page.getByRole("option", { name: /^J1(, from .+)?$/ }).click();
     await expect(page.getByTestId("ancestry-results").getByRole("heading", { level: 2 })).toHaveText("J1");
   });
 });

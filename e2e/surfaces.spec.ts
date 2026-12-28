@@ -287,6 +287,7 @@ test("a collection can be made, shared and opened by its link", async ({ page, c
   await expect(page.getByRole("heading", { level: 1, name: "Sumerian" })).toBeVisible();
   // Taken away again, so that a run leaves nothing behind
   await page.goto(mine);
+  await page.getByRole("button", { name: "Change it" }).click();
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete it" }).click();
   await expect(page).toHaveURL(/\/collections$/);
@@ -366,7 +367,7 @@ test("hypotheses are all on the map when it opens", async ({ page, request }) =>
   const { sitePredictions } = await json(request, "/api/hypotheses");
   await page.goto("/hypotheses");
   const map = page.getByTestId("prediction-map");
-  const dots = map.locator("path.leaflet-interactive");
+  const dots = map.locator("path.leaflet-interactive:not([stroke-dasharray])");
   await expect(dots).toHaveCount(sitePredictions.length, { timeout: 20_000 });
   const frame = (await map.boundingBox())!;
   const outside = await dots.evaluateAll((els, box) => els.filter((el) => {

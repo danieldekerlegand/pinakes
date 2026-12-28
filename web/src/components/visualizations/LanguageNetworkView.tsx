@@ -104,7 +104,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
         const [sx, sy] = [at[0] * k + x, at[1] * k + y];
         const inside = sx > half && sx < width - half && sy > 14 && sy < height - 6;
         const reach = Math.hypot(Math.abs(at[0]) * k + half, Math.max(Math.abs(at[1] * k - 21), Math.abs(at[1] * k)));
-        const free = inside && !(languagesNamed && reach > (drawn.radius + 6) * k) && kept.every((other) => Math.abs(other.x - sx) > other.half + half || Math.abs(other.y - sy) > 19);
+        const free = inside && !(languagesNamed && reach > (drawn.radius + 6) * k) && kept.every((other) => Math.abs(other.x - sx) > other.half + half || Math.abs(other.y - sy) > 23);
         el.style.display = free ? '' : 'none';
         if (!free) continue;
         el.setAttribute('transform', `translate(${at[0]},${at[1]}) scale(${1 / k})`);
