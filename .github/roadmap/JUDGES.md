@@ -105,3 +105,35 @@ Most asked for:
 - [x] grammar: marks on pronouns said to be on nouns
 - [ ] photographs, objects, voices (needs media)
 - [ ] the Pacific spike is the order of points on the route itself (needs Wikibase)
+
+# Fifth round, 28 December
+
+Preferred on all 36 pairs again, 6 to 8.5. Best: story 8.5; discover, network, stories, sounds, word origins, writing, text analyzer, languages at risk, Mesopotamia and not-found 8.
+
+Drawn or said wrongly:
+- [ ] ancestry: R1b "arose in Western Europe" is doubtful (needs Wikibase); say that origins this old are not settled
+- [ ] culture-report: Rome's only religion is Greek, its cuisine Italian (needs Wikibase)
+- [ ] civilization-timeline: the counts start at 3000 BCE, after the first bar
+- [ ] verbs: "look unrelated" over forms that look alike
+- [ ] text-analyzer: "the language it began in" where a word only passed through
+- [ ] lineage: one dot for two kinds of date
+- [ ] map: 2026 shows extinct and undated languages alike
+- [ ] tree, embed: branches ranked among families (fix-family-roots)
+- [ ] writing: runes hang from Proto-Sinaitic; "Brahmi-derived" is a grouping (needs Wikibase)
+- [ ] collections: "used to write 3 languages" is only what the atlas holds
+
+Craft:
+- [ ] sounds: "Both" is the palest tile
+- [ ] immersive: globe cropped at 1100, angular, land close to its ground
+- [ ] living-dataset: the button parts the licences from their explanation
+- [ ] quiz: a taller map on phones, a clearer disabled button
+- [ ] entity: address and id take the best of the side column
+- [ ] explore: the list opens halfway, with a cut row
+- [ ] map-3d: unnamed blocks, a panel over one, names cut off at 390
+- [ ] map-civilizations: unnamed areas, names over routes
+- [ ] around: marker 7's name; smaller marks at 390
+- [ ] hypotheses: route name cut off at 390
+- [ ] story at 390: a shorter map and footer
+- [ ] timeline: no search, one color; correlation, distance, word-comparison: say the finding first
+- [ ] pictures of real things on covers, cultures and records (needs media)
+- [ ] one frame for navigation (op-ui-scope)

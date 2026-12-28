@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T06:40:47+00:00",
+  "updated": "2026-12-28T07:11:23+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -814,10 +814,10 @@
     {
       "id": "ui-design-system",
       "title": "One design system: tokens, scholarly type, palette, dark mode everywhere, one map stack",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
-      "note": "Done when: colours, type and spacing come from one set of tokens (web/src/index.css) that both themes define; no page names a grey or a dark variant of its own (web/src/tokens.test.ts); every text token is AA on every ground; every route follows the reader's theme (e2e/theme.spec.ts); headings in Source Serif 4 and text in Source Sans 3, both self-hosted; one header style; full gate and browser suite green; blind judges give every screen at least 9 with no blocker or major.",
+      "note": "Five rounds without a pass (6, 7, 7, 7, 7), always preferred to the old. What is left: one frame for navigation (op-ui-scope), photographs and objects, facts that need Wikibase, one map standard. The operator decides.",
       "target": 9,
       "wave": 5,
       "shots": [
@@ -856,6 +856,13 @@
           "blockers": 5,
           "majors": 69,
           "note": "Fourth blind round, three new judges, 38 screens: the redesign preferred on all 36 pairs, 6 to 8.5. Misleading: R1b's dots, the dark ramp of languages at risk, Rome's religion and food (data), a name on the wrong stop on phones, Croatian fading. Majors: one frame, labels on maps, charts that state their finding, imagery."
+        },
+        {
+          "at": "2026-12-28T07:11:23+00:00",
+          "score": 7,
+          "blockers": 2,
+          "majors": 76,
+          "note": "Fifth blind round, three fresh judges, 38 screens: the new version preferred on every one with an old version. Scores 6 to 8.5; eight screens at 8 or more (story 8.5; discover, network, stories, sounds, word origins, writing, text analyzer, languages at risk, Mesopotamia, not-found at 8). Both blockers are facts that need Wikibase: where R1b arose, and Rome's religion."
         }
       ]
     },
@@ -917,12 +924,12 @@
     {
       "id": "ui-entity-pages",
       "title": "Entity and culture profiles as the centrepiece: sources, confidence, licence tier on every claim",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Done when: every kind of record that search, a link or an address can name has a page; it gives the name, years, place or areas, all recorded facts and the records on both ends of every link; each claim with its own source (record, area, lineage) shows source, confidence and licence tier, and says when one is missing; nothing is filled in; it fits 1440, 1100 and 390 wide in light and dark and passes axe, held by browser tests; blind judges give it at least 9.",
+      "note": "Five rounds without a pass (6, 7, 7, 7, 7.5), always preferred to the old. What is left: Latin's area, which needs Wikibase, and what fills the side column. The operator decides.",
       "rounds": [
         {
           "at": "2026-12-25T10:37:46+00:00",
@@ -951,6 +958,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Fourth blind round: 7.5. Latin's box, a frame too wide, two answers about sources."
+        },
+        {
+          "at": "2026-12-28T07:11:23+00:00",
+          "score": 7.5,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Fifth blind round: 7.5. Latin's area is a clipped rectangle (needs Wikibase); the side column gives prime space to addresses and ids."
         }
       ]
     },
@@ -2477,10 +2491,10 @@
       "wave": 5,
       "id": "ui-story-maps",
       "title": "Stories: each step beside its map, places and languages by name",
-      "status": "in-progress",
+      "status": "review",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Done when: a story opens on a map that follows it, with every place it names, at 390 and 1440. Built and pushed, not yet judged.",
+      "note": "Five rounds without a pass (6, 7, 7, 7, 8), always preferred to the old. What is left: pictures on the covers, and more room for the text on phones. The operator decides.",
       "rounds": [
         {
           "at": "2026-12-25T10:37:46+00:00",
@@ -2509,6 +2523,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Fourth blind round: stories 8, story 7. A name beside the wrong stop at 390; the whole route is never seen at the start."
+        },
+        {
+          "at": "2026-12-28T07:11:23+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Fifth blind round: story 8.5, the best screen of all, and stories 8. Wanted: pictures on the covers, and a shorter map and footer on phones."
         }
       ]
     },
