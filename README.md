@@ -16,7 +16,7 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**61 of 103 items done** — 7 todo · 4 in-progress · 7 review · 6 decision owed · 16 blocked · 2 parked · 61 done. *Updated 2026-12-28 15:06.*
+**61 of 103 items done** — 6 todo · 5 in-progress · 7 review · 6 decision owed · 16 blocked · 2 parked · 61 done. *Updated 2026-12-28 15:21.*
 
 <img src=".github/roadmap/overall.svg" width="640" alt="61 of 103 items done">
 
@@ -26,7 +26,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ▶ active | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-28 05:52 | Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges. |
+| pinakes backlog and UI gauntlet | ▶ active | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-28 15:07 | Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges. |
 
 **Waiting on the operator:** `op-ui-scope` Which experimental screens stay primary and which move to a lab area · `op-public-hosting` Host a public instance? (gates launch, SEO, community) · `op-wikibase-ops` Where Wikibase runs and the MariaDB backup schedule · `op-translate-proxy` Keep the Google Translate proxy or route text translation through agora · `dead-routes` Decide on 98 uncalled API routes and 37 test-only modules · `op-draft-review-key` Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?
 
@@ -158,7 +158,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
 | 6 | `living-dataset` | Scheduled ingestion and the annual DOI release<br>*Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released.* · rounds 4 → 9 → 9 | done | feature | ROADMAP Ongoing |
 | 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |
-| 6 | `distance-depth` | Linguistic distance: LexStat cognates, alignment, borrowing filter, significance | todo | feature | LINGUISTIC_DISTANCE_FEATURE.md |
+| 6 | `distance-depth` | Linguistic distance: LexStat cognates, alignment, borrowing filter, significance<br>*Done when: for any two of the 108 languages with a word list, the page shows how many words are likely of one origin, how many chance would give, which sounds answer to which and the words aligned; whether the basic or the easily borrowed words lead; and tests hold it to known kin, known neighbors and pairs with nothing in common. Built and in use; no critic yet.* | in-progress | feature | LINGUISTIC_DISTANCE_FEATURE.md |
 | 6 | `public-launch` | Performance and SEO, onboarding, a full WCAG audit<br>*Waits on op-public-hosting* | todo | feature | PRD §17 |
 | 6 | `neurosymbolic-phases` | Eval harness, Wikidata scale, rules layer, GraphRAG, Scallop pilot | parked | feature | NEUROSYMBOLIC_ROADMAP |
 | 6 | `competitor-retriage` | Re-read Wikibase, FactGrid, Lingua Libre, enslaved.org (last read 2026-08-13) | todo | fix | rosetta COMPETITORS |

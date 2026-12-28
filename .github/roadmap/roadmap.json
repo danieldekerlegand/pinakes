@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T15:06:52+00:00",
+  "updated": "2026-12-28T15:21:55+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -1157,9 +1157,10 @@
       "wave": 6,
       "id": "distance-depth",
       "title": "Linguistic distance: LexStat cognates, alignment, borrowing filter, significance",
-      "status": "todo",
+      "status": "in-progress",
       "category": "feature",
-      "source": "LINGUISTIC_DISTANCE_FEATURE.md"
+      "source": "LINGUISTIC_DISTANCE_FEATURE.md",
+      "note": "Done when: for any two of the 108 languages with a word list, the page shows how many words are likely of one origin, how many chance would give, which sounds answer to which and the words aligned; whether the basic or the easily borrowed words lead; and tests hold it to known kin, known neighbors and pairs with nothing in common. Built and in use; no critic yet."
     },
     {
       "wave": 6,
@@ -3093,7 +3094,7 @@
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-28T05:52:31+00:00",
+      "updatedAt": "2026-12-28T15:07:22+00:00",
       "summary": "Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges.",
       "stage": "critic round"
     }

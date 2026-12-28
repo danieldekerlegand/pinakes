@@ -35,7 +35,7 @@ from fastapi import APIRouter, Body, Request
 from fastapi.responses import JSONResponse
 
 from pinakes.analytics import jsmath, tsv
-from pinakes.distance import calculator, enhanced
+from pinakes.distance import calculator, correspondence, enhanced
 from pinakes.lexicons import storage
 from pinakes.paths import lexicons_dir
 from pinakes.routers import _reads
@@ -293,6 +293,30 @@ def available_languages() -> Any:
             "Failed to fetch available languages",
             error,
         )
+
+
+@router.get("/api/linguistic-distance/shared/{first}/{second}")
+def shared(first: str, second: str) -> Any:
+    """The words two languages have of one origin, and which sounds answer to which."""
+    if first == second:
+        return JSONResponse(
+            status_code=400, content={"message": "Two different languages are needed"}
+        )
+    try:
+        found = correspondence.explain(lexicons_dir(), first, second)
+    except Exception as error:  # noqa: BLE001 - as its neighbors do
+        return _reads.failed(
+            logger,
+            f"comparing the words of {first} and {second}",
+            "Failed to compare the words of two languages",
+            error,
+        )
+    if found is None:
+        return JSONResponse(
+            status_code=404,
+            content={"message": "Too few words of these two languages are on record"},
+        )
+    return found
 
 
 @router.post("/api/linguistic-distance/enhanced/pairwise")

@@ -270,3 +270,14 @@ The feature uses existing TSV lexicon data with no schema modifications needed.
 ## License & Attribution
 
 This implementation is based on published computational linguistics research from the ASJP consortium and uses established algorithms from the field. The LDND metric was developed by Holman et al. (2008) and has been widely validated in comparative linguistics research.
+
+## Words of one origin
+
+`GET /api/linguistic-distance/shared/{first}/{second}` (`pinakes/distance/correspondence.py`) says why two
+languages are near. It learns which sound of one answers to which of the other from their shared meanings,
+after LexStat (List 2012), and counts the words that then fit. The same is done with the meanings shuffled,
+100 times, so the count for chance is measured. Set beside this are the 100 most basic and the 100 least
+basic meanings of the NorthEuraLex ranking: kin share most in the first, neighbors in the second.
+
+It gives likely origins and not proven ones, and does not mark single words as borrowed: hardly any word of
+these lists has a borrowing on record. The page is `/?panel=distance`.

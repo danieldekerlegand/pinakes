@@ -3,6 +3,8 @@
  * From the tables of ISO 639-3 and 639-5.
  */
 const ISO_639: Record<string, string> = {
+  // A browser calls this one "Chinese", which many others are too
+  cmn: "Mandarin Chinese",
   aus: "Australian languages", ber: "Berber languages", cel: "Celtic languages", cja: "Western Cham", cjm: "Eastern Cham",
   gml: "Middle Low German", gmy: "Mycenaean Greek", har: "Harari", hbo: "Ancient Hebrew", irk: "Iraqw", juc: "Jurchen", map: "Austronesian languages",
   miz: "Coatzospan Mixtec", mro: "Mru", msc: "Sankaran Maninka", nub: "Nubian languages", nxq: "Naxi", ojp: "Old Japanese", omn: "Minoan",

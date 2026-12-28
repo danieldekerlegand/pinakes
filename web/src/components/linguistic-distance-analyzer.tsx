@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import type { Language } from '@contracts/types';
+import { SharedWords } from '@/components/SharedWords';
 import { LanguagePicker } from '@/components/shared/LanguagePicker';
 import { LanguageSet } from '@/components/shared/LanguageSet';
 import { Button } from '@/components/ui/button';
 import { languageName } from '@/lib/language-name';
+import { prefersStill } from '@/hooks/use-motion';
 import { recordPath } from '@/lib/record';
 
 const KINDS = {
@@ -26,6 +28,11 @@ const alike = (distance: number) => Math.max(0, Math.round((1 - distance) * 100)
 export default function LinguisticDistanceAnalyzer() {
   const [centre, setCentre] = useState('eng');
   const [kind, setKind] = useState<Kind>('vocabulary');
+  const [pair, setPair] = useState<[string, string]>(['eng', 'deu']);
+  const compare = (first: string, second: string) => {
+    setPair([first, second]);
+    document.getElementById('shared')?.scrollIntoView({ behavior: prefersStill() ? 'auto' : 'smooth' });
+  };
   const [chosen, setChosen] = useState(['eng', 'deu', 'nld', 'swe', 'fra', 'ita', 'spa', 'rus']);
   const { data: available } = useQuery<{ languages: Language[] }>({ queryKey: ['/api/linguistic-distance/available-languages'] });
   const near = useQuery<Near>({
@@ -87,7 +94,7 @@ export default function LinguisticDistanceAnalyzer() {
               <li key={id} className="grid min-h-9 grid-cols-[7.5rem_1fr_2rem] items-center gap-3 sm:grid-cols-[12rem_1fr_2rem]">
                 <Link href={recordPath('language', id)} className="truncate py-1.5 underline-offset-4 hover:text-primary hover:underline">{name}</Link>
                 <span className="h-3" aria-hidden="true"><span className="block h-full rounded-r bg-primary" style={{ width: `${(score / full) * 100}%`, minWidth: 2 }} /></span>
-                <span className="text-right text-sm tabular-nums">{score}</span>
+                <button type="button" onClick={() => compare(centre, id)} aria-label={`${score}: what ${name} shares`} title="See what they share" className="min-h-9 rounded text-right text-sm tabular-nums underline decoration-dotted underline-offset-4 hover:text-primary">{score}</button>
               </li>
             ))}
           </ol>
@@ -95,9 +102,11 @@ export default function LinguisticDistanceAnalyzer() {
         )}
       </section>
 
+      <SharedWords languages={choices} pair={pair} onPair={setPair} />
+
       <section className="mt-12">
         <h2 className="text-2xl">Each against each</h2>
-        <p className="mb-3 mt-1 text-sm text-muted-foreground">By their words. The darker, the nearer.</p>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">By their words. The darker, the nearer. Choose a pair to see what they share.</p>
         <LanguageSet languages={choices} chosen={chosen} most={MOST} onChange={setChosen} />
         {grid.error ? failed(() => void grid.refetch()) : grid.isPending ? (
           <div className="mt-4 h-80 animate-pulse rounded-lg bg-muted" role="status" aria-label="Working out the distances" />
@@ -112,7 +121,7 @@ export default function LinguisticDistanceAnalyzer() {
                     {row.map((score, j) => {
                       const share = score / nearestPair;
                       return i === j ? <td key={ids[j]} className="h-11 rounded bg-muted"><span className="sr-only">the same</span></td> : (
-                        <td key={ids[j]} title={`${name(ids[i])} and ${name(ids[j])}: ${score}`} className={`h-11 rounded text-center tabular-nums ${share > 0.55 ? 'text-primary-foreground' : ''}`} style={{ background: `color-mix(in srgb, var(--primary) ${share > 0.55 ? 85 + share * 15 : share * 70}%, var(--card))` }}>{score}</td>
+                        <td key={ids[j]} title={`${name(ids[i])} and ${name(ids[j])}: ${score}`} className={`h-11 rounded text-center tabular-nums ${share > 0.55 ? 'text-primary-foreground' : ''}`} style={{ background: `color-mix(in srgb, var(--primary) ${share > 0.55 ? 85 + share * 15 : share * 70}%, var(--card))` }}><button type="button" onClick={() => compare(ids[i], ids[j])} aria-label={`${name(ids[i])} and ${name(ids[j])}: ${score}`} className="h-11 w-full rounded hover:underline">{score}</button></td>
                       );
                     })}
                   </tr>

@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pinakes.app import create_app
-from pinakes.distance import calculator, enhanced, phonetic, utf16
+from pinakes.distance import calculator, correspondence, enhanced, phonetic, utf16
 from pinakes.lexicons import storage
 from pinakes.paths import LEXICONS_RELPATH, repo_root
 
@@ -799,3 +799,88 @@ def test_every_live_language_with_grammar_has_nearest_languages() -> None:
     for other in profiles.grammatical:
         assert enhanced.compute_grammatical_distance(profiles, "eng", other) is not None
 
+
+
+# --------------------------------------------------------------------------
+# Words of one origin
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def shared() -> Any:
+    kept: dict[tuple[str, str], Any] = {}
+
+    def ask(first: str, second: str) -> Any:
+        if (first, second) not in kept:
+            kept[first, second] = correspondence.explain(LIVE_LEXICONS, first, second)
+        return kept[first, second]
+
+    return ask
+
+
+@pytest.mark.parametrize("pair", [("eng", "cmn"), ("tur", "jpn")])
+def test_languages_with_nothing_in_common_share_no_more_than_chance(
+    shared: Any, pair: tuple[str, str]
+) -> None:
+    found = shared(*pair)
+    assert len(found["related"]) <= found["mostByChance"]
+
+
+@pytest.mark.parametrize(
+    ("pair", "least"),
+    [(("eng", "deu"), 300), (("eng", "rus"), 40), (("arb", "heb"), 200)],
+)
+def test_kin_share_far_more_than_chance(
+    shared: Any, pair: tuple[str, str], least: int
+) -> None:
+    found = shared(*pair)
+    assert len(found["related"]) > max(least, 2 * found["mostByChance"])
+
+
+def test_known_sound_changes_are_found(shared: Any) -> None:
+    """English *day* and *Tag*, *water* and *Wasser*, *tongue* and *Zunge*."""
+    found = shared("eng", "deu")
+    met = {tuple(c["sounds"]): c for c in found["correspondences"]}
+    for pair in (("d", "t"), ("t", "s"), ("t", "ts"), ("w", "v")):
+        assert met[pair]["count"] >= 5 * max(1, met[pair]["byChance"])
+    assert {"day", "water", "tongue"} <= {w["meaning"] for w in found["related"]}
+
+
+def test_kin_share_most_in_the_basic_meanings_and_neighbors_do_not(shared: Any) -> None:
+    kin, neighbors = shared("arb", "heb"), shared("arb", "tur")
+    assert kin["basic"]["related"] > 1.5 * kin["leastBasic"]["related"]
+    assert neighbors["basic"]["related"] < neighbors["leastBasic"]["related"]
+
+
+def test_the_ending_of_a_kind_of_word_is_no_kinship() -> None:
+    """Every Korean verb ends in *-da*, and a word keeps at least one sound."""
+    verbs = {f"{i}::V": [*stem, "d", "a"] for i, stem in enumerate(["ka", "p"] * 20)}
+    nouns = {f"{i}::N": [sound, "a"] for i, sound in enumerate("ptkmnslr" * 5)}
+    cut = correspondence._endings({**verbs, **nouns, "short::V": ["a"]})
+    assert {cut[c] for c in verbs} == {2}
+    assert cut["short::V"] == 0
+
+
+def test_a_pair_has_one_answer_whichever_comes_first(shared: Any) -> None:
+    there, back = shared("eng", "cym"), shared("cym", "eng")
+    assert len(there["related"]) == len(back["related"])
+    assert there["related"][0]["words"] == back["related"][0]["words"][::-1]
+    assert there["related"][0]["sounds"] == [
+        met[::-1] for met in back["related"][0]["sounds"]
+    ]
+
+
+def test_every_sound_of_both_words_is_in_the_alignment(shared: Any) -> None:
+    lexicon = calculator.Lexicon(LIVE_LEXICONS)
+    forms = [lexicon.forms("eng"), lexicon.forms("deu")]
+    for word in shared("eng", "deu")["related"]:
+        for side in (0, 1):
+            written = [met[side] for met in word["sounds"] if met[side]]
+            assert written == correspondence.sounds_of(
+                forms[side][word["conceptId"]].ipa or ""
+            )
+
+
+def test_shared_refuses_what_it_cannot_compare(client: TestClient) -> None:
+    assert client.get("/api/linguistic-distance/shared/aa/aa").status_code == 400
+    assert client.get("/api/linguistic-distance/shared/aa/nowhere").status_code == 404
