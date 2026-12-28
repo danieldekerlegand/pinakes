@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T05:29:34+00:00",
+  "updated": "2026-12-28T05:33:19+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -835,6 +835,13 @@
           "blockers": 10,
           "majors": 60,
           "note": "Two blind judges, 44 screens, neither told which was new: both chose the new one on every screen (5.8 against 3.7, best 7.5). Blockers: story chips unreadable in light, etymology words cut off and dark on dark, 404 text for programmers, legend wall in Explore panel, explorer, writing, civilization timeline and lineage at 390, blank analyzer results, entity page empty."
+        },
+        {
+          "at": "2026-12-28T05:33:18+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 40,
+          "note": "Three blind judges, 38 screens: the new one preferred on all 37 that had an old one, mean 7.1 (5.5 to 8.5). The list is .github/roadmap/JUDGES.md."
         }
       ]
     },
@@ -869,6 +876,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Blind judge preferred the new map (7.5 against 2). See it on the atlas opens the whole map without finding the record; the key ignores the year."
+        },
+        {
+          "at": "2026-12-28T05:33:19+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 8,
+          "note": "Blind judge: map 7.5 against 2, 3D 6 against 2, civilizations 6.5 against 2. Key hidden or cut, nothing named on the map, areas and routes share hues, events cover East Asia."
         }
       ]
     },
@@ -888,6 +902,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "Blind judge preferred the new page (7 against 2). No search on record pages; the atlas link does not find the record; extinct things fade to today."
+        },
+        {
+          "at": "2026-12-28T05:33:19+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Blind judge: 7 against 2. Two source notes contradict, no sentence says what it is, a box over the sea."
         }
       ]
     },
@@ -2425,6 +2446,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Blind judge preferred the new stories (7.5 and 8 against 3 and 5). The Pacific route runs the wrong way round, Next is below the fold on a phone, the step is not in the address."
+        },
+        {
+          "at": "2026-12-28T05:33:19+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 4,
+          "note": "Blind judge: 7.5 against 4 and 3. Lines read as routes, nameless areas, the place of a step is not named."
         }
       ]
     },
