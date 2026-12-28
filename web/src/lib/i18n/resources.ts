@@ -13,7 +13,6 @@ export type TranslationKey = keyof typeof en;
 const en = {
   "app.title": "Pinakes",
   "action.search": "Search...",
-  "action.searchEverything": "Search everything",
   "action.close": "Close",
   "action.clear": "Clear",
   "action.save": "Save",
@@ -42,7 +41,6 @@ const en = {
 const ar: Record<TranslationKey, string> = {
   "app.title": "Pinakes",
   "action.search": "بحث...",
-  "action.searchEverything": "ابحث في كل شيء",
   "action.close": "إغلاق",
   "action.clear": "مسح",
   "action.save": "حفظ",
@@ -71,7 +69,6 @@ const ar: Record<TranslationKey, string> = {
 const es: Record<TranslationKey, string> = {
   "app.title": "Pinakes",
   "action.search": "Buscar...",
-  "action.searchEverything": "Buscar en todo",
   "action.close": "Cerrar",
   "action.clear": "Limpiar",
   "action.save": "Guardar",

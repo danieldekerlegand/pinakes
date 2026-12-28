@@ -10,14 +10,15 @@ export type Hit = {
   distanceKm?: number | null;
   timePeriod?: string | null;
 };
-type Found = { results: Hit[]; facets?: SearchFacets; query?: string | { unknownPlace?: string } };
+/** What the question search could not use, or had to stretch */
+export type Reading = { unknownPlace?: string; unknownPeriod?: string; ignored?: string; elsewhere?: boolean; widenedYears?: number };
+type Found = { results: Hit[]; facets?: SearchFacets; query?: string | Reading };
 
 /** "Battles near Rome", "Egypt in 3000 BCE": asked of the search that knows places and years. */
 const isQuestion = (text: string) =>
   /^(what|which|where|who|how|show|find|list)\b/i.test(text) ||
-  /\b(near|around)\s+\w/i.test(text) ||
-  /\b(in|during)\b.*\b(bce|bc|ce|ad|\d{3,4})\b/i.test(text) ||
-  /\b\d{1,5}\s*(bce|bc|ce|ad)\b/i.test(text);
+  /\b(near|around|in|from|through|during|before|after)\s+\w/i.test(text) ||
+  /\d\s*(bce|bc|ce|ad)\b/i.test(text);
 
 function useSettled(value: string, ms: number) {
   const [settled, setSettled] = useState(value);
@@ -37,8 +38,7 @@ export function useSearch(text: string, types: string[] = []) {
   return {
     hits: wanted ? query.data?.results ?? [] : [],
     facets: wanted ? query.data?.facets?.entityType ?? [] : [],
-    /** The place a question names that is not on record */
-    unknownPlace: typeof query.data?.query === "object" ? query.data.query.unknownPlace : undefined,
+    reading: typeof query.data?.query === "object" ? query.data.query : {},
     failed: query.isError,
     /** The hits are those of an earlier text */
     waiting: wanted !== "" && (wanted !== settled || query.isPending || query.isPlaceholderData),

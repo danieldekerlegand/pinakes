@@ -572,3 +572,20 @@ test("a language with a place but no mapped area is on the map and opens", async
   await expect(page.getByRole("dialog")).toContainText("No area has been published");
   await expect(page.getByText(/[1-9]\d{3} markers and shapes drawn/)).toBeAttached({ timeout: 30_000 });
 });
+
+test("a question's answer says what it could not use", async ({ page }) => {
+  await page.goto("/stories");
+  await page.getByRole("button", { name: "Search" }).first().click();
+  const box = page.getByPlaceholder("Search or ask a question");
+  const answers = page.getByRole("dialog", { name: "Search" });
+  await box.fill("Religions in India");
+  await expect(answers.getByRole("option", { name: /^Hinduism/ })).toBeVisible();
+  await expect(answers.getByRole("option", { name: /^Memphis/ })).toHaveCount(0);
+  await box.fill("religions in the Bronze Age");
+  await expect(answers.getByRole("status")).toHaveText("The atlas has no years for “the Bronze Age”. Try a year or a century.");
+  await box.fill("languages near Zagreb");
+  await expect(answers.getByRole("status")).toContainText("does not know where “Zagreb” is");
+  await box.fill("wars in 1939 CE");
+  await expect(answers.getByRole("status")).toContainText("within 50 years of it");
+  await expect(answers.getByRole("option").first()).toHaveAccessibleName(/^Battle of Midway/);
+});

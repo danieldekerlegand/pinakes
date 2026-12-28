@@ -17,11 +17,12 @@ export function LanguagePicker({ label, what = 'language', languages, value, fal
     const starts = (name: string) => Number(!name.toLowerCase().startsWith(text));
     return languages.filter(({ id, name }) => name.toLowerCase().includes(text) || id === text).sort((a, b) => starts(a.name) - starts(b.name));
   }, [languages, typed]);
+  const chosen = languages.find(({ id }) => id === value)?.name ?? fallback ?? 'Choose a language';
   return (
     <Popover open={open} onOpenChange={(now) => { setOpen(now); setTyped(''); }}>
-      <PopoverTrigger aria-label={label} className="flex min-h-11 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-left font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+      <PopoverTrigger aria-label={`${label}: ${chosen}`} className="flex min-h-11 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-left font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
         {color && <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />}
-        <span className="min-w-0 flex-1 truncate">{languages.find(({ id }) => id === value)?.name ?? fallback ?? 'Choose a language'}</span>
+        <span className="min-w-0 flex-1 truncate">{chosen}</span>
         <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">

@@ -29,7 +29,7 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
           className ??
           "p-1.5 rounded-md hover:bg-accent transition-colors flex items-center gap-1"
         }
-        aria-label={t("settings.chooseLanguage")}
+        aria-label={`${t("settings.chooseLanguage")}: ${locale.toUpperCase()}`}
         title={t("settings.language")}
         data-testid="locale-switcher"
       >

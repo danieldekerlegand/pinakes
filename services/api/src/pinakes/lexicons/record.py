@@ -565,7 +565,7 @@ class Records:
         if row is None:
             return None
         kind = KINDS[domain]
-        years = _years(row)
+        years = self.years(domain, identifier)
         summary = next((row[c] for c in SUMMARIES if row.get(c, "").strip()), None)
         facts = []
         shown = {

@@ -8,8 +8,12 @@ and on the *same* port (``$PORT``, default 3050), so the client's same-origin
 from __future__ import annotations
 
 import os
+import threading
 
 import uvicorn
+
+from pinakes.paths import lexicons_dir
+from pinakes.search.index import search_index
 
 DEFAULT_PORT = 3050
 DEFAULT_HOST = "0.0.0.0"  # noqa: S104 - single published port, as with server/index.ts
@@ -17,6 +21,8 @@ DEFAULT_HOST = "0.0.0.0"  # noqa: S104 - single published port, as with server/i
 
 def main() -> None:
     """Run the service under uvicorn."""
+    # Reading the corpus takes seconds, which the first person to search would wait
+    threading.Thread(target=search_index, args=(lexicons_dir(),), daemon=True).start()
     uvicorn.run(
         "pinakes.app:create_app",
         factory=True,

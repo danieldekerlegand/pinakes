@@ -111,7 +111,7 @@ export default function WordEtymology({ embedded, initialWord, initialLanguage }
             {!family && <p className="mt-1 text-muted-foreground">No history of the English word is on record.</p>}
             {meanings.map(({ meaning, families }, i) => (
               <div key={i} className="mt-6">
-                {meanings.length > 1 && meaning && <h3 className="mb-2 text-lg">As a {meaning}</h3>}
+                {meanings.length > 1 && meaning && <h3 className="mb-2 text-lg">As {/^[aeiou]/.test(meaning) ? "an" : "a"} {meaning}</h3>}
                 <dl className="border-t">
                   {families.map(({ family: name, words: said }) => (
                     <div key={name} className="grid gap-x-6 gap-y-2 border-b py-4 sm:grid-cols-[12rem_minmax(0,1fr)]">

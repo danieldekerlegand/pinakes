@@ -96,6 +96,7 @@ class Civilization:
     time_start: int | None
     time_end: int | None
     coordinates: dict[str, float] | None = None
+    capital: str | None = None
 
 
 @dataclass(frozen=True)
@@ -305,6 +306,11 @@ def load_haplogroups(lexicons: Path) -> list[Haplogroup]:
     ]
 
 
+def _a_place(capital: str) -> str | None:
+    """A capital's name, for the cells that hold one and not a word about it."""
+    return None if capital.lower() in {"", "varies", "unknown", "capital"} else capital
+
+
 def load_civilizations(lexicons: Path) -> list[Civilization]:
     """`civilizations.tsv`, with `civilization-boundaries.tsv` filling its dates.
 
@@ -351,6 +357,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
     start_index = tsv.index_of(header, "time_period_start")
     end_index = tsv.index_of(header, "time_period_end")
     languages_index = tsv.index_of(header, "associated_language_ids")
+    capital_index = tsv.index_of(header, "capital")
 
     civilizations: list[Civilization] = []
     for row in rows:
@@ -371,6 +378,7 @@ def load_civilizations(lexicons: Path) -> list[Civilization]:
                 coordinates=(
                     middles[civilization_id][1] if civilization_id in middles else None
                 ),
+                capital=_a_place(tsv.cell(row, capital_index)),
             )
         )
     return civilizations

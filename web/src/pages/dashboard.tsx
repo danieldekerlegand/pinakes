@@ -218,13 +218,13 @@ export default function Dashboard() {
               onClick={() => setGlobalSearchOpen(true)}
               className="hidden md:flex items-center gap-2 border bg-background hover:bg-accent text-muted-foreground rounded-md px-3 py-1 text-sm transition-colors w-56 justify-between"
               data-testid="input-search"
-              aria-label={`${t("action.searchEverything")} (Cmd+K)`}
+              aria-keyshortcuts="Meta+K Control+K"
             >
               <span className="flex items-center gap-2">
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t("action.search")}</span>
               </span>
-              <kbd className="pointer-events-none hidden md:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
+              <kbd aria-hidden="true" className="pointer-events-none hidden md:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
                 <span className="text-xs">⌘</span>K
               </kbd>
             </button>

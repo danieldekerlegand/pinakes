@@ -346,7 +346,7 @@ def _described(lexicons: Path) -> Iterator[Document]:
             "battle",
             "battles",
             r,
-            f"{r['warName']} — {r['date']}",
+            _text(r, "warName"),
             "warName",
             "significance",
         )

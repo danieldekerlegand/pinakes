@@ -460,9 +460,8 @@ def test_every_record_can_be_found_and_a_doubled_one_once() -> None:
         if document.entity_type != "word"
     ]
     assert len(listed) == len(set(listed))
-    # Some rows have too little in them for a page's list to show
     whole = {(kind, known.first(kind, each)) for kind, each in known.all()}
-    assert whole >= set(listed)
+    assert whole == set(listed)
     rome = [hit for hit in _results("rome") if hit["displayName"] == "Rome"]
     assert len(rome) == 1
     page = known.describe("settlement", rome[0]["id"])

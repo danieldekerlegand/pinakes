@@ -202,7 +202,8 @@ def test_an_open_ended_span_is_closed_at_now_year() -> None:
     )
     (scored,) = correlation.compute_temporal_correlation([living], [modern], NOW_YEAR)
     assert scored["evidence"] == [
-        f"Temporal overlap: {NOW_YEAR - 1700} years (1700 to {NOW_YEAR})"
+        f"Temporal overlap: {NOW_YEAR - 1700} years (1700 to {NOW_YEAR})",
+        "No end on record: Italian and Pizza",
     ]
 
 
@@ -740,12 +741,30 @@ def test_a_civilization_stands_where_it_first_was(tmp_path: Path) -> None:
     assert safavid.coordinates == {"lat": 38, "lng": 48}
 
 
+def _names_the_places(
+    match: dict[str, Any], places: dict[tuple[str, str], str]
+) -> None:
+    """A distance does not say what is near what, nor a place alone whose it is."""
+    if any(line.startswith("Shared region: ") for line in match["evidence"]):
+        return
+    said = "; ".join(
+        f"{end['name']} in {place.replace(';', ',')}"
+        for end in (match["entityA"], match["entityB"])
+        if (place := places[end["domain"], end["id"]])
+    )
+    assert not said or f"Places: {said}" in match["evidence"]
+
+
 def test_every_pair_in_the_corpus_is_answered_or_said_not_to_compare() -> None:
     lexicons = repo_root() / LEXICONS_RELPATH
     regions = {
         (entity.domain, entity.id): entity.region or ""
         for kind in correlation.DOMAIN_TYPES
         for entity in correlation.load_domain(kind, lexicons)
+    }
+    places = regions | {
+        ("civilization", entity.id): entity.seat or ""
+        for entity in correlation.load_domain("civilization", lexicons)
     }
     for a, b in itertools.combinations(correlation.DOMAIN_TYPES, 2):
         for tie in correlation.RELATIONSHIP_TYPES:
@@ -757,10 +776,5 @@ def test_every_pair_in_the_corpus_is_answered_or_said_not_to_compare() -> None:
                     if line.startswith("Shared region: "):
                         name = line.removeprefix("Shared region: ")
                         assert all(name in regions[e["domain"], e["id"]] for e in ends)
-                if tie == "geographic-overlap" and any(
-                    regions[e["domain"], e["id"]] for e in ends
-                ):
-                    # A distance alone does not say what is near what
-                    assert match["evidence"][1 - (len(match["evidence"]) == 1)][
-                        :7
-                    ] in ("Shared ", "Places:")
+                if tie == "geographic-overlap":
+                    _names_the_places(match, places)

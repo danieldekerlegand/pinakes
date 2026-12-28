@@ -78,6 +78,8 @@ class DomainEntity:
     coordinates: dict[str, float] | None
     time_start: int | None
     time_end: int | None
+    #: Where it was, in words, when it has no region to compare.
+    seat: str | None = None
 
 
 #: The queries `/api/cross-domain/prebuilt-queries` suggests. Each says what its scorer
@@ -238,6 +240,8 @@ def compute_temporal_correlation(
             ]
             if shared:
                 evidence.append(_shared_text(shared, names))
+            if endless := [e.name for e in (a, b) if e.time_end is None]:
+                evidence.append(f"No end on record: {' and '.join(endless)}")
 
             yield {
                 "entityA": _entity_ref(a),
@@ -284,8 +288,10 @@ def shared_region(a: str | None, b: str | None) -> tuple[str, bool] | None:
 
 def _places_named(a: DomainEntity, b: DomainEntity) -> str:
     """Where the two are recorded: a distance alone does not say what is near what."""
-    regions = (e.region.replace(";", ",") for e in (a, b) if e.region)
-    return "; ".join(dict.fromkeys(regions))
+    named = ((e.name, e.region or e.seat) for e in (a, b))
+    return "; ".join(
+        f"{name} in {place.replace(';', ',')}" for name, place in named if place
+    )
 
 
 def can_be_compared(
@@ -520,6 +526,7 @@ def load_domain(domain: str, lexicons: Path) -> list[DomainEntity]:
                 coordinates=row.coordinates,
                 time_start=row.time_start,
                 time_end=row.time_end,
+                seat=row.capital,
             )
             for row in corpus.load_civilizations(lexicons)
         ]
@@ -635,6 +642,7 @@ def graph_node_to_domain_entity(node: Mapping[str, Any], domain: str) -> DomainE
         ),
         time_start=int(time_start) if time_start is not None else None,
         time_end=int(time_end) if time_end is not None else None,
+        seat=_non_empty(properties.get("capital")),
     )
 
 

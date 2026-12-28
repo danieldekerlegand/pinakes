@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Clock, Search } from "lucide-react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { useSearch, type Hit } from "@/hooks/use-search";
+import { useSearch, type Hit, type Reading } from "@/hooks/use-search";
 import { describeHit, kindName, toggleFacetValue } from "@/lib/search-facets";
 
 const RECENT = "pinakes-recent-searches";
@@ -43,13 +43,23 @@ export default function GlobalSearchDialog({ open, onOpenChange, onNavigate }: {
   );
 }
 
+/** What to say of a question that was not answered as it was asked. */
+function caveatOf({ unknownPlace, unknownPeriod, ignored, elsewhere, widenedYears }: Reading, found: boolean): string | undefined {
+  if (unknownPeriod) return `The atlas has no years for “${unknownPeriod}”. Try a year or a century.`;
+  if (unknownPlace) return `The atlas does not know where “${unknownPlace}” is. ${found ? "These have it in their text, or answer to the rest of the question." : "Try a larger place nearby."}`;
+  if (elsewhere) return "Not on record for that place and time. This is what the atlas has by that name.";
+  if (widenedYears) return `No battle is on record for that year. These are within ${widenedYears} years of it.`;
+  return ignored && `“${ignored}” did not help the search${found ? ", so these answer to the rest" : ""}.`;
+}
+
 function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
   const [text, setText] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const [recent] = useState(recentSearches);
-  const { hits, facets, unknownPlace, waiting, failed, refetch } = useSearch(text, types);
+  const { hits, facets, reading, waiting, failed, refetch } = useSearch(text, types);
   useEffect(() => setTypes([]), [text]);
   const wanted = text.trim();
+  const caveat = caveatOf(reading, hits.length > 0);
   // A word is found once for each language it is a translation in, and all lead to one page
   const once = new Map(hits.map((hit) => [hit.entityType === "word" ? `word ${hit.displayName}` : `${hit.entityType} ${hit.id}`, hit]));
   const groups = Array.from(Map.groupBy(Array.from(once.values()), ({ entityType }) => entityType));
@@ -81,9 +91,10 @@ function Searching({ onOpen }: { onOpen: (hit: Hit, text: string) => void }) {
           <p className="px-3 py-8 text-center">The search did not answer. <button type="button" className="text-primary hover:underline" onClick={() => void refetch()}>Try again</button></p>
         ) : wanted && hits.length === 0 && (
           <p className="px-3 py-8 text-center text-muted-foreground" role="status">
-            {waiting ? "Searching" : unknownPlace ? <>The atlas does not know where “{unknownPlace}” is. Try a larger place nearby.</> : <>Nothing on record answers to “{wanted}”. Try another spelling, or a place with a year.</>}
+            {waiting ? "Searching" : caveat ?? <>Nothing on record answers to “{wanted}”. Try another spelling, or a place with a year.</>}
           </p>
         )}
+        {wanted && !waiting && hits.length > 0 && caveat && <p className="px-3 pb-1 pt-2 text-sm text-muted-foreground" role="status">{caveat}</p>}
         {groups.map(([type, found]) => (
           <CommandGroup key={type} heading={kindName(type)}>
             {found.map((hit) => {

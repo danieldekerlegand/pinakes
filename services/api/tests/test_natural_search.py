@@ -11,6 +11,7 @@ from pinakes_contracts import contracts_dir
 
 from pinakes.lexicons import record
 from pinakes.search import natural
+from pinakes.search.periods import read_period
 
 LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
 
@@ -26,12 +27,41 @@ LIVE_LEXICONS = contracts_dir().parent / "data" / "source" / "lexicons"
         ("500 CE", 500),
         ("500ad", 500),
         ("in 1200", 1200),
-        ("in 99", None),  # below the four-digit floor
+        ("in 99", 99),
+        ("99 languages", None),  # a count, for want of a word that dates it
+        ("1,200 CE", 1200),
+        ("in 3,000 BCE", -3000),
+        ("100000 BCE", -100000),
+        ("near Rome in 200?", 200),
+        ("in the year 50", 50),
+        ("AD 50", 50),
+        ("5 b.c.e.", -5),
+        ("the 13th century", 1251),
         ("35.5, 44.2", None),  # a coordinate is not a date
     ],
 )
 def test_year_parsing(text: str, expected: int | None) -> None:
     assert natural.parse_year(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "start", "end"),
+    [
+        ("in the 13th century", 1201, 1300),
+        ("2nd millennium BCE", -2000, -1001),
+        ("the 1800s", 1800, 1899),
+        ("the 1920s", 1920, 1929),
+        ("after 1500 CE", 1501, None),
+        ("since 1500", 1500, None),
+        ("before 1200", None, 1199),
+        ("between 500 and 300 BCE", -500, -300),
+        ("3000 BCE to 500 CE", -3000, 500),
+    ],
+)
+def test_a_longer_time(text: str, start: int | None, end: int | None) -> None:
+    found = read_period(text)
+    assert found is not None
+    assert (found[0].start, found[0].end) == (start, end)
 
 
 def test_bce_wins_over_a_bare_four_digit_year() -> None:
@@ -207,6 +237,56 @@ def test_a_battle_near_the_year_answers_when_none_was_in_it() -> None:
 )
 def test_a_question_finds_what_it_names(question: str, first: str) -> None:
     assert next(iter(_ask(question))) == first
+
+
+def test_a_number_with_a_comma_is_one_number_and_no_place() -> None:
+    assert _ask("What was in Rome in 1,200 CE?") == _ask("What was in Rome in 1200 CE?")
+    assert "Ancient Egypt" in _ask("What was in Egypt in 3,000 BCE?")
+    assert _ask("Civilizations in Egypt in 100000 BCE") == {}
+
+
+@pytest.mark.parametrize(
+    ("question", "found", "not_found"),
+    [
+        ("Languages in Britain in the year 500", "English", "Welsh English"),
+        ("What civilizations existed after 1500 CE?", "Mughal Empire", "Sumer"),
+        ("Empires in 2nd millennium BCE", "Hittite Empire", "Roman Empire"),
+        ("Battles in the 13th century", "Battle of Ain Jalut", "Battle of Hastings"),
+        ("What trade routes passed through Samarkand?", "Silk Road", "Fur Trade Route"),
+        ("Writing systems in Crete in 1500 BCE", "Linear A", "Hieratic"),
+        ("What was in Romania in 100 CE?", "Tomis", "Romanian"),
+        ("What haplogroups are found in Europe?", "R1b", "Vandal Migration"),
+        ("What instruments come from India?", "Sitar", "Hindustani Classical"),
+        ("Which architectural styles come from Rome?", "Roman Imperial", "Rome"),
+    ],
+)
+def test_a_question_is_answered_with_its_kind_place_and_time(
+    question: str, found: str, not_found: str
+) -> None:
+    answers = _ask(question)
+    assert found in answers and not_found not in answers
+
+
+def test_what_happened_in_a_year_begins_with_what_began_in_it() -> None:
+    assert next(iter(_ask("What happened in 1066?"))) == "Battle of Hastings"
+
+
+@pytest.mark.parametrize(
+    ("question", "said"),
+    [
+        ("who spoke Latin in Gaul", {"unknownPlace": "Gaul"}),
+        ("religions in the Bronze Age", {"unknownPeriod": "the Bronze Age"}),
+        ("What did merchants trade in China?", {"ignored": "merchants"}),
+        ("What is the Epic of Gilgamesh?", {"ignored": "Gilgamesh"}),
+        ("Buddhism in Japan", {"elsewhere": True}),
+        ("wars in 1939 CE", {"widenedYears": 50}),
+        ("Religions in India", {}),
+    ],
+)
+def test_what_could_not_be_used_is_said(question: str, said: dict[str, object]) -> None:
+    query = natural.answer(question, LIVE_LEXICONS)["query"]
+    notes = {"unknownPlace", "unknownPeriod", "ignored", "elsewhere", "widenedYears"}
+    assert {key: query[key] for key in notes & set(query)} == said
 
 
 def test_an_unknown_place_is_said_to_be_unknown() -> None:
