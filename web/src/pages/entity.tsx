@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { formatYear } from "@/lib/data-explorer/format-year";
 import { languageName } from "@/lib/language-name";
 import { describeRecord } from "@/lib/describe-record";
-import { atlasPath, recordPath, yearsOf, type CorpusRecord, type LineageEnd } from "@/lib/record";
+import { atlasPath, namedLinks, recordPath, yearsOf, type CorpusRecord, type LineageEnd } from "@/lib/record";
 
 const LanguageExtras = lazy(() => import("@/components/record/LanguageExtras").then((part) => ({ default: part.LanguageExtras })));
 const CultureExtras = lazy(() => import("@/components/record/CultureExtras").then((part) => ({ default: part.CultureExtras })));
@@ -84,7 +84,8 @@ export default function EntityPage() {
 }
 
 function Record({ record }: { record: CorpusRecord }) {
-  const { domain, id, years, areas, place, facts, links, lineage, provenance } = record;
+  const { domain, id, years, areas, place, facts, lineage, provenance } = record;
+  const links = namedLinks(record.links);
   // The areas can begin before the record does: the Roman Empire's do with the Republic
   const [area, setArea] = useState(() => Math.max(0, areas.findIndex((each) => (each.start ?? -Infinity) >= (years.start ?? -Infinity))));
   const shown = areas[area];

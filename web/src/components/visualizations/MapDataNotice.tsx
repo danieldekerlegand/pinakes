@@ -24,15 +24,17 @@ export function DrawnCount({ onChange }: { onChange: (count: number | null) => v
   const map = useMap();
   useEffect(() => {
     let timer: number | undefined;
-    const count = () => {
+    const count = (again: boolean) => {
       let drawn = 0;
       const view = map.getBounds();
       map.eachLayer((mark) => void (drawn += Number(inView(mark, view))));
-      onChange(drawn);
+      // Large layers can take a moment more to come, so nothing is believed only the second time
+      if (drawn === 0 && !again) timer = window.setTimeout(() => count(true), 500);
+      else onChange(drawn);
     };
     const later = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(count, 250);
+      timer = window.setTimeout(() => count(false), 250);
     };
     map.on('layeradd layerremove moveend', later);
     later();

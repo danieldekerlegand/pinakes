@@ -53,6 +53,7 @@ function updateURLFeature(featureType: string | null, featureId: string | null) 
 
 export interface FeatureLookupCollections {
   languageRanges?: LanguageRangeFeature[];
+  languages?: { id: string; name: string }[];
   archaeologicalSites?: ArchaeologicalSiteFeature[];
   archaeologicalCultures?: ArchaeologicalCultureFeature[];
   civilizations?: CivilizationFeature[];
@@ -78,6 +79,7 @@ export type FeatureType = MapFeatureData['featureType'];
 /** Where each type's features live, and the property holding a GeoJSON feature's id. */
 const COLLECTIONS: [type: FeatureType, collection: keyof FeatureLookupCollections, idProperty?: string][] = [
   ['language-range', 'languageRanges', 'languageId'],
+  ['language', 'languages'],
   ['archaeological-site', 'archaeologicalSites', 'siteId'],
   ['archaeological-culture', 'archaeologicalCultures', 'cultureId'],
   ['civilization', 'civilizations', 'civilizationId'],

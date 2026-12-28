@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { formatYear } from "@/lib/data-explorer/format-year";
+import { latLng } from "@/lib/lat-lng";
 import { kindName } from "@/lib/search-facets";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +23,7 @@ const labelOf = (field: string) => LABELS[field] ?? field.charAt(0).toUpperCase(
 function say(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "";
   if (typeof value === "number" && /^timePeriod(Start|End)$/.test(field)) return formatYear(value).replace(",", "");
-  if (field === "coordinates" && typeof value === "object" && "lat" in value && "lng" in value) return `${value.lat}, ${value.lng}`;
+  if (field === "coordinates" && typeof value === "object" && "lat" in value && "lng" in value) return latLng({ lat: Number(value.lat), lng: Number(value.lng) });
   if (Array.isArray(value)) return value.map(String).join(", ");
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
@@ -39,7 +41,7 @@ export default function AiReviewPage() {
       ) : isPending ? (
         <div className="mt-10 h-48 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the drafts" />
       ) : data.drafts.length === 0 ? (
-        <p className="mt-10 text-lg">No draft is waiting.</p>
+        <p className="mt-10 text-lg">No draft is waiting. When one is, <Link href="/contribute" className="text-primary underline underline-offset-2">Contribute</Link> lists it with what people have sent in.</p>
       ) : (
         <>
           <label className="mt-8 block max-w-sm font-medium">Your name<Input value={reviewer} onChange={(event) => setReviewer(event.target.value)} autoComplete="name" className="mt-1.5 h-11 font-normal md:text-base" /></label>

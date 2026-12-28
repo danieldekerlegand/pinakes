@@ -26,10 +26,17 @@ export function kinTerm(relation: string, word: string): string {
 
 const countryNames = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
 
+/** Headings whose values are tags, written with hyphens where a reader expects none: "goat-skin", "ancestor-worship". */
+const TAGGED = /^(Kind|Largest kind of settlement|Practices|Buildings|Made of|Scales|Rhythms|Watches over)$/;
+const COMPOUND = /^(city-states?|jo-ha-kyu|drone-based|non-binary)$/;
+const untagged = (value: string) => value.replace(/\b[a-z]+(?:-[a-z]+)+\b/g, (tag) => (COMPOUND.test(tag) ? tag : tag === "death-rebirth" ? "death and rebirth" : tag.replace(/-/g, " ")));
+
 /** What a record says under one heading, as a reader would say it. */
 export function factValues({ label, values }: { label: string; values: string[] }): string[] {
   if (label === "Countries") return values.map((code) => (/^[A-Z]{2}$/.test(code) ? countryNames.of(code)! : code));
   if (label === "Words for kin") return values.join(", ").split(/, (?=\w+: )/).map((each) => kinTerm(...(each.split(/: (.*)/).slice(0, 2) as [string, string]))).filter(Boolean);
+  if (TAGGED.test(label)) return values.map((value) => untagged(value.replace(/_/g, " ")));
+  if (label === "Played") return values.map((value) => (value === "struck-with-stick" ? "struck with a stick" : value === "plucked-strummed" ? "plucked and strummed" : value.replace(/_/g, " ")));
   // 60000000 as "60,000,000"; years and codes are left as they are
   return values.map((value) => SAID[value] ?? (/^\d{5,}$/.test(value) ? Number(value).toLocaleString("en") : value.replace(/_/g, " ")));
 }

@@ -6,7 +6,7 @@ import { SourceNote } from "@/components/shared/SourceNote";
 import { Button } from "@/components/ui/button";
 import { DetailDrawer, DetailDrawerContent, DetailDrawerHeader } from "@/components/ui/detail-drawer";
 import { describeRecord } from "@/lib/describe-record";
-import { recordPath, yearsOf, type CorpusRecord, type Provenance } from "@/lib/record";
+import { namedLinks, recordPath, yearsOf, type CorpusRecord, type Provenance } from "@/lib/record";
 import { languageName } from "@/lib/language-name";
 import { familyLabel } from "@/lib/visualization/family-outline";
 import { RecordFacts } from "./RecordFacts";
@@ -26,6 +26,7 @@ const To = ({ ref, ...link }: React.ComponentProps<"a"> & { href: string }) =>
 /** A record beside the map it was chosen on: enough to know it, and the way to all of it. */
 export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: string; id: string; name: string; drawn?: Drawn; onClose: () => void }) {
   const { data: record, error, refetch } = useQuery<CorpusRecord>({ queryKey: ["/api/record", domain, id] });
+  const links = namedLinks(record?.links ?? []);
   const summary = record && (record.summary ?? describeRecord(record));
   const facts = (record?.facts ?? []).filter(({ label }) => label !== "A few of its signs" && !/code/i.test(label)).slice(0, FACTS);
   // The record says what may be done with the outline; the map has only the licence's short name
@@ -48,9 +49,9 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
             {yearsOf(record.years) && <p className="text-highlight">{yearsOf(record.years)}</p>}
             {summary && <p className="font-serif text-lg leading-relaxed">{summary}</p>}
             {facts.length > 0 && <RecordFacts facts={facts} narrow />}
-            {record.links.length > 0 && (
+            {links.length > 0 && (
               <dl className="space-y-3">
-                {record.links.slice(0, GROUPS).map(({ label, items, total }) => (
+                {links.slice(0, GROUPS).map(({ label, items, total }) => (
                   <div key={label}>
                     <dt className="text-sm text-muted-foreground">{label}</dt>
                     <dd className="flex flex-wrap gap-x-4">

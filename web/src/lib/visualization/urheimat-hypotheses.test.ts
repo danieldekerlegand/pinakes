@@ -187,8 +187,8 @@ describe('labels', () => {
   });
 
   it('familyLabel titlecases a family id', () => {
-    expect(familyLabel('indo-european')).toBe('Indo European');
-    expect(familyLabel('niger-congo')).toBe('Niger Congo');
-    expect(familyLabel('root__sino-tibetan')).toBe('Sino Tibetan');
+    expect(familyLabel('indo-european')).toBe('Indo-European');
+    expect(familyLabel('niger-congo')).toBe('Niger-Congo');
+    expect(familyLabel('root__sino-tibetan')).toBe('Sino-Tibetan');
   });
 });

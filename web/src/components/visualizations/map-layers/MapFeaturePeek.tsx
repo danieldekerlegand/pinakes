@@ -6,7 +6,7 @@ import type { IngredientOriginFeature } from './IngredientOriginsLayer';
 
 /** What each kind of thing on the map is called among the records. */
 const DOMAINS = {
-  'language-range': 'language', 'archaeological-site': 'archaeological-site', 'archaeological-culture': 'archaeological-culture',
+  'language-range': 'language', language: 'language', 'archaeological-site': 'archaeological-site', 'archaeological-culture': 'archaeological-culture',
   civilization: 'civilization', route: 'migration-route', cuisine: 'cuisine', music: 'music-tradition', dance: 'dance-tradition',
   religion: 'religion', battle: 'battle', settlement: 'settlement', deity: 'deity', haplogroup: 'haplogroup', 'foodway-event': 'foodway-event',
   'kinship-system': 'kinship-system', 'architectural-style': 'architectural-style', 'ingredient-origin': null,

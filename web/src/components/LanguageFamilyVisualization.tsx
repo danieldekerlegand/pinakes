@@ -145,7 +145,7 @@ function LanguageFamilyVisualizationContent({
   const ofLanguages = !['explorer', 'lineage'].includes(currentView);
   // A map of civilizations alone is no map of languages
   const layers = new URLSearchParams(search).get('layers')?.split(',');
-  const ofOthers = currentView.startsWith('map') && !!layers && !layers.some((layer) => layer.startsWith('language'));
+  const ofOthers = currentView.startsWith('map') && !!layers && !layers.some((layer) => /^language-(points|range)/.test(layer));
   const ofCivilizations = ofOthers && layers.includes('civilizations');
   const exportData = currentView === 'tree' ? treeData
     : currentView === 'network' ? networkData

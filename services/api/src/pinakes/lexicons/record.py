@@ -476,7 +476,7 @@ def _told(column: str, item: Any) -> str:
     """A cell's item as a reader would say it, where its column decides how."""
     if isinstance(item, dict) and {"culture", "narrative"} <= item.keys():
         return f"{item['culture']}: {item['narrative']}"
-    text = _plain(item)
+    text = re.sub(r"^[Uu]nknown \(", "not known (", _plain(item))
     if column == "casualties_estimate":
         about = re.sub(r"^~", "about ", text)
         return re.sub(r"\d{5,}", lambda number: f"{int(number[0]):,}", about)
@@ -485,8 +485,13 @@ def _told(column: str, item: Any) -> str:
     return text
 
 
-def _spoken(reference: str) -> str:
-    """An id nothing answers to, as words: ``ancient-greek`` is Ancient Greek."""
+def _spoken(target: str, reference: str) -> str:
+    """An id nothing answers to, as words: ``ancient-greek`` is Ancient Greek.
+
+    A short word is a language's code, but ``ea`` among the deities is Ea.
+    """
+    if target != "language" and re.fullmatch(r"[a-z]+", reference):
+        return reference.title()
     if not re.fullmatch(r"[a-z0-9_-]*[a-z]{4}[a-z0-9_-]*", reference):
         return reference
     return re.sub(r"[-_]+", " ", reference).title()
@@ -750,7 +755,7 @@ class Records:
                 label or KINDS[target].plural,
                 self._link(target, found)
                 if found
-                else {"domain": None, "id": None, "name": _spoken(text)},
+                else {"domain": None, "id": None, "name": _spoken(target, text)},
             )
         for source, source_id, column in self._incoming[domain, identifier]:
             # A kind named after two of its columns would say which only by chance.

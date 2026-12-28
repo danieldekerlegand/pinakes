@@ -1,4 +1,5 @@
 import { formatYear } from './data-explorer/format-year';
+import { languageName } from './language-name';
 
 /** What `/api/record/:domain/:id` says about one record. */
 export type Provenance = {
@@ -93,5 +94,12 @@ export const LICENCE_TIERS: Record<string, { name: string; means: string }> = {
   core: { name: 'Open', means: 'Free to use, with credit where the license asks for it' },
   'share-alike': { name: 'Share-alike', means: 'Free to use if what you make carries the same license' },
   'non-commercial': { name: 'Non-commercial', means: 'Not for commercial use' },
-  unknown: { name: 'License unknown', means: 'Nobody has recorded what may be done with this, so ask before you reuse it' },
+  unknown: { name: 'License not recorded', means: 'Nobody has recorded what may be done with this, so ask before you reuse it' },
 };
+
+/** The records it is joined to, without the codes that no list has a name for. */
+export const namedLinks = (links: CorpusRecord['links']): CorpusRecord['links'] =>
+  links.flatMap((group) => {
+    const items = group.items.filter((item) => item.domain !== null || !/^([a-z]{2,3}|None)$/.test(languageName(item.name)));
+    return items.length > 0 ? [{ ...group, items, total: group.total - (group.items.length - items.length) }] : [];
+  });

@@ -1000,6 +1000,7 @@ export function EnhancedLanguageMapView({
   // Build feature lookup collections for the info panel
   const featureLookupCollections = useMemo<FeatureLookupCollections>(() => ({
     languageRanges: [...allLanguageRangePolygons, ...allLanguageRanges, ...languagePlaces.points],
+    languages: [...languageCoordsMap.values()],
     archaeologicalSites: allArchaeologicalSites,
     archaeologicalCultures: allArchaeologicalCultures,
     civilizations: allCivilizations,
@@ -1019,7 +1020,7 @@ export function EnhancedLanguageMapView({
     cookingTechniques: allCookingTechniques,
     urheimatHypotheses: allUrheimatHypotheses,
   }), [
-    allLanguageRangePolygons, allLanguageRanges, languagePlaces.points, allSettlements, allArchaeologicalSites, allArchaeologicalCultures,
+    allLanguageRangePolygons, allLanguageRanges, languagePlaces.points, languageCoordsMap, allSettlements, allArchaeologicalSites, allArchaeologicalCultures,
     allCivilizations, allRoutes, filteredCuisines, filteredMusicTraditions,
     filteredDanceTraditions, filteredReligions, allBattles, filteredDeities,
     allHaplogroups, allFoodwayEvents, allKinshipSystems, allArchitecturalStyles,
@@ -1423,7 +1424,7 @@ export function EnhancedLanguageMapView({
     >
       {/* Screen reader summary (visually hidden) */}
       <div className="sr-only" aria-live="polite">
-        {visibleLayerCount} layers active, {drawnCount ?? 0} markers and shapes drawn.
+        {visibleLayerCount} {visibleLayerCount === 1 ? 'layer' : 'layers'} on, {drawnCount ?? 0} markers and shapes drawn.
         {comparison
           ? `Comparing ${formatYear(comparison.leftYear)} with ${formatYear(comparison.rightYear)}.`
           : `Current year: ${formatYear(currentYear)}.`}{' '}
@@ -1443,7 +1444,8 @@ export function EnhancedLanguageMapView({
       >
         <PopupsStayInView />
         <PopupsTakeOver />
-        <DrawnCount onChange={setDrawnCount} />
+        {/* Counted afresh when a layer has come: a count from before it says nothing */}
+        <DrawnCount key={layerQueries.filter(([, loading]) => !loading).map(([id]) => id).join()} onChange={setDrawnCount} />
         <MapSizeTracker />
         <PopupsGiveWay drawerOpen={selectedFeatureData !== null} />
 
@@ -1690,6 +1692,7 @@ export function EnhancedLanguageMapView({
             contacts={allLanguageContacts}
             languageCoords={languageCoordsMap}
             opacity={getLayerConfig('language-contacts')?.opacity || 0.7}
+            onLanguageClick={(id) => handleFeatureClick(id, 'language')}
             onContactClick={handleFeatureClick}
             selectedContactId={activeSelectedFeatureId}
           />

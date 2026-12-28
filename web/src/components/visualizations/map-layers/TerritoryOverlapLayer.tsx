@@ -62,25 +62,6 @@ export function TerritoryOverlapLayer({
     };
   }, [opacity]);
 
-  const onEachFeature = useMemo(() => {
-    return (feature: any, layer: any) => {
-      const props = feature.properties;
-      layer.bindPopup(() => {
-        const container = document.createElement('div');
-        container.className = 'p-2 min-w-[180px]';
-        container.innerHTML = `
-          <div>
-            <h3 class="font-bold text-sm mb-1">Where lands overlap</h3>
-            <div class="text-xs text-muted-foreground">
-              <p>${props.overlapCount} territories were drawn over this ground</p>
-            </div>
-          </div>
-        `;
-        return container;
-      });
-    };
-  }, []);
-
   if (!geoJsonData || overlaps.length === 0) {
     return null;
   }
@@ -91,7 +72,8 @@ export function TerritoryOverlapLayer({
         key={`overlaps-${overlaps.length}`}
         data={geoJsonData}
         style={style}
-        onEachFeature={onEachFeature}
+        // A click is for the lands below it, each of which has a record
+        interactive={false}
       />
     </Pane>
   );

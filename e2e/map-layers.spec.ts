@@ -191,6 +191,49 @@ test("whatever is clicked opens the one record beside the map", async ({ page })
   }
 });
 
+/** With the mouse, which meets whatever lies on top. */
+for (const [layer, year] of [["civilizations", 117], ["language-ranges", 1900], ["archaeological-cultures", -3000], ["language-contacts", 1200]] as const) {
+  test(`a click anywhere on ${layer} opens a record, also where two overlap`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/?view=map&layers=${layer}&year=${year}`);
+    // A contact between two languages is a line, and has no record
+    const marks = page.locator(layer === "language-contacts" ? ".leaflet-pane path.leaflet-interactive[fill]:not([fill='none'])" : ".leaflet-pane path.leaflet-interactive");
+    await expect(marks.first()).toBeAttached({ timeout: 30_000 });
+    await page.waitForTimeout(1_500);
+    const spots = await marks.evaluateAll((paths) => {
+      const found: [number, number][] = [];
+      for (let x = 340; x < 1100; x += 23) {
+        for (let y = 180; y < 600; y += 23) if (paths.includes(document.elementFromPoint(x, y) as Element)) found.push([x, y]);
+      }
+      return found;
+    });
+    if (layer === "language-contacts") {
+      const box = (await marks.last().boundingBox())!;
+      spots.push([box.x + box.width / 2, box.y + box.height / 2]);
+    }
+    expect(spots.length).toBeGreaterThan(0);
+    const every = Math.ceil(spots.length / 12);
+    for (const [x, y] of spots.filter((_, i) => i % every === 0)) {
+      await page.mouse.click(x, y);
+      await expect(page.getByRole("dialog").getByRole("link", { name: "Open the full record" }), `${x}, ${y}`).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    await expect(page.locator(".leaflet-popup")).toHaveCount(0);
+  });
+}
+
+test("the map says nothing is recorded only when nothing is", async ({ page }) => {
+  await page.goto("/?view=map");
+  let untrue = false;
+  await expect.poll(async () => {
+    untrue ||= await page.getByText("Nothing recorded here").isVisible();
+    return page.getByText(/\d{3,} markers and shapes drawn/).count();
+  }, { timeout: 40_000, intervals: [50] }).toBeGreaterThan(0);
+  expect(untrue).toBe(false);
+});
+
 test("a clicked settlement keeps its record", async ({ page }) => {
   await page.goto("/?view=map&layers=settlements&year=100");
   const dots = page.locator(".leaflet-overlay-pane path.leaflet-interactive");

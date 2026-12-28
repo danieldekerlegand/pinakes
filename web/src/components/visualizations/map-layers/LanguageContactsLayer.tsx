@@ -1,5 +1,5 @@
 import React from 'react';
-import { Polyline, CircleMarker, Popup } from 'react-leaflet';
+import { Polyline, CircleMarker, Popup, Tooltip } from 'react-leaflet';
 import type { LatLngExpression, Path } from 'leaflet';
 import { Badge } from '../../ui/badge';
 import { LANGUAGE_CONTACT_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
@@ -31,6 +31,7 @@ interface LanguageContactsLayerProps {
   contacts: LanguageContactFeature[];
   languageCoords: Map<string, LanguageCoords>;
   opacity?: number;
+  onLanguageClick?: (id: string) => void;
   onContactClick?: (id: string) => void;
   selectedContactId?: string | null;
 }
@@ -75,6 +76,7 @@ export function LanguageContactsLayer({
   contacts,
   languageCoords,
   opacity = 0.7,
+  onLanguageClick,
   onContactClick,
   selectedContactId,
 }: LanguageContactsLayerProps) {
@@ -213,13 +215,9 @@ export function LanguageContactsLayer({
             fillOpacity: 0.8,
             weight: 2,
           }}
+          eventHandlers={{ click: () => onLanguageClick?.(lang.id) }}
         >
-          <Popup>
-            <div className="p-1">
-              <span className="font-bold text-sm">{lang.name}</span>
-              <span className="text-xs text-muted-foreground ml-1">({lang.id})</span>
-            </div>
-          </Popup>
+          <Tooltip>{lang.name}</Tooltip>
         </CircleMarker>
       ))}
     </>

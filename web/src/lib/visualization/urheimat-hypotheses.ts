@@ -225,12 +225,12 @@ export function consensusBadgeColor(level: number): string {
   return 'bg-red-100 text-red-800';
 }
 
-/** Readable family name from a `language_family_id` (e.g. `indo-european` → `Indo European`). */
+/** Readable family name from a `language_family_id` (e.g. `indo-european` → `Indo-European`). */
 export function familyLabel(familyId: string): string {
   const leaf = familyId.split('__').pop() ?? familyId;
   return leaf
     .split(/[-_]/)
     .filter(Boolean)
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
+    .join('-');
 }

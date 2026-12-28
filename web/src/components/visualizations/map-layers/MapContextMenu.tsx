@@ -2,6 +2,8 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { useMapEvents } from 'react-leaflet';
 import { Search, MapPin, Loader2, X, Globe, Landmark, Swords, Church, Music, UtensilsCrossed, Palette, Package, Pickaxe } from 'lucide-react';
+import { formatYear } from '@/lib/data-explorer/format-year';
+import { latLng } from '@/lib/lat-lng';
 
 interface SpatialSearchResult {
   entityType: string;
@@ -144,7 +146,7 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
           {clickLatLng && (
             <div className="px-3 py-1.5 text-xs text-muted-foreground border-t border-border flex items-center gap-1">
               <MapPin className="h-3 w-3" />
-              {clickLatLng.lat.toFixed(2)}, {clickLatLng.lng.toFixed(2)}
+              {latLng(clickLatLng)}
             </div>
           )}
         </div>
@@ -170,8 +172,8 @@ export function MapContextMenu({ yearAt, onFeatureSelect }: MapContextMenuProps)
 
           {clickLatLng && (
             <div className="px-3 py-1.5 text-xs text-muted-foreground bg-surface-variant border-b border-border">
-              {clickLatLng.lat.toFixed(4)}, {clickLatLng.lng.toFixed(4)}
-              {year ? ` · ${year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`}` : ''}
+              {latLng(clickLatLng)}
+              {year ? ` · ${formatYear(year)}` : ''}
             </div>
           )}
 

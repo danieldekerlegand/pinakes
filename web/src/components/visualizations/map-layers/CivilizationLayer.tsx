@@ -229,6 +229,7 @@ export function CivilizationLayer({
           key={`gradient-${plain}-${shapesKey(processedFeatures)}`}
           data={gradientEdgeData as any}
           style={gradientEdgeStyle}
+          interactive={false}
         />
       )}
       {/* Inward gradient rings for core-to-periphery fill */}
@@ -237,6 +238,7 @@ export function CivilizationLayer({
           key={`inward-gradient-${plain}-${shapesKey(processedFeatures)}`}
           data={inwardGradientData as any}
           style={inwardGradientStyle}
+          interactive={false}
         />
       )}
       {/* Main boundary layer - precise GeoJSON where available, smoothed fallback */}

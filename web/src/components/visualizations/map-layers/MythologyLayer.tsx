@@ -64,6 +64,7 @@ export function MythologyLayer({
         <Polyline
           key={`link-${from.id}-${to.id}`}
           positions={line}
+          interactive={false}
           pathOptions={{
             color: MAP_TEXT_COLORS.muted,
             weight: 1.5,

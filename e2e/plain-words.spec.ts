@@ -47,3 +47,18 @@ test("every table speaks in words", async ({ page }) => {
     expect.soft([...new Set(rawIn(await words(page)))], id).toEqual([]);
   }
 });
+
+test("records speak in words", async ({ page, request }) => {
+  test.setTimeout(240_000);
+  for (const [kind, id] of [["civilization", "kievan-rus"], ["settlement", "meroe"], ["literary-work", "lw-008"], ["culture-profile", "cp-axumite"], ["religion", "judaism"],
+    ["musical-instrument", "tabla"], ["architectural-style", "arch-003"], ["archaeological-culture", "indus-valley"], ["language", "lat"], ["deity", "zeus"], ["cuisine", "ethiopian"], ["battle", "marathon"]]) {
+    if (!(await request.get(`/api/record/${kind}/${id}`)).ok()) continue;
+    await page.goto(`/entity/${kind}/${id}`);
+    await expect(page.getByTestId("entity-page")).toBeVisible({ timeout: 30_000 });
+    // But for its own address, and the codes that are given as codes
+    const text = (await words(page)).replace(/^cs:.*$/gm, "").replaceAll(id, "");
+    expect.soft(rawIn(text), `${kind}/${id}`).toEqual([]);
+    // A line that is a bare code, or a tag with hyphens
+    expect.soft(text.match(/^(?:[a-z]{3}|[a-z]+-(?:laws|mitzvah|skin|paste|arch|worship))$/gm) ?? [], `${kind}/${id}`).toEqual([]);
+  }
+});

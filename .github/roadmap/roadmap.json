@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T11:00:58+00:00",
+  "updated": "2026-12-28T11:57:53+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -2618,6 +2618,13 @@
           "blockers": 1,
           "majors": 6,
           "note": "Raw link names, language codes, kinship codes and signed years left in the Datasets panel, tables and records"
+        },
+        {
+          "at": "2026-12-28T11:57:53+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 2,
+          "note": "58 language codes with no record show bare on records; hyphenated values and 'License unknown' on record pages"
         }
       ]
     },
@@ -2643,6 +2650,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Themes of myth opens empty; the quiz does not say why it asks first"
+        },
+        {
+          "at": "2026-12-28T11:57:53+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 2,
+          "note": "The front page says nothing is recorded while its dots are still being drawn; AI drafts opens empty"
         }
       ]
     },
@@ -2952,7 +2966,16 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: a click on any mark that has a record opens that record beside the map, on every layer, and no layer writes a popup of its own for one. Routes keep theirs, which holds the height profile; contacts, objects and gene links have no record to open."
+      "note": "Done when: a click on any mark that has a record opens that record beside the map, on every layer, and no layer writes a popup of its own for one. Routes keep theirs, which holds the height profile; contacts, objects and gene links have no record to open.",
+      "rounds": [
+        {
+          "at": "2026-12-28T11:57:53+00:00",
+          "score": 5,
+          "blockers": 2,
+          "majors": 0,
+          "note": "Where two areas overlap a click opens a popup and no record; dots on Language contacts have a popup of their own"
+        }
+      ]
     }
   ],
   "loops": [
