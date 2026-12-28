@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T05:52:31+00:00",
+  "updated": "2026-12-28T06:08:50+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -842,6 +842,13 @@
           "blockers": 0,
           "majors": 40,
           "note": "Three blind judges, 38 screens: the new one preferred on all 37 that had an old one, mean 7.1 (5.5 to 8.5). The list is .github/roadmap/JUDGES.md."
+        },
+        {
+          "at": "2026-12-28T06:08:50+00:00",
+          "score": 7,
+          "blockers": 6,
+          "majors": 12,
+          "note": "Round 3 of blind judging: three judges, 38 screens, old against new. The new version was preferred on every screen; new scores 6 to 8, mostly 7 to 8. Blockers are misleading facts: dates that differ between lineage and timeline, bars of tree and embed on different baselines, grammar shares counted over unrecorded languages, no key for routes on the civilizations map, a DNA notice shown before any file, and 'nobody has dug there' on open questions."
         }
       ]
     },
@@ -883,6 +890,13 @@
           "blockers": 0,
           "majors": 8,
           "note": "Blind judge: map 7.5 against 2, 3D 6 against 2, civilizations 6.5 against 2. Key hidden or cut, nothing named on the map, areas and routes share hues, events cover East Asia."
+        },
+        {
+          "at": "2026-12-28T06:08:50+00:00",
+          "score": 7,
+          "blockers": 1,
+          "majors": 8,
+          "note": "Map 7, civilizations 6, 3D 6. The key leaves out grey, the commonest colour; routes have no key at 1100 and 390; 3D heights are peaks and not the year's; names collide."
         }
       ]
     },
@@ -909,6 +923,13 @@
           "blockers": 0,
           "majors": 3,
           "note": "Blind judge: 7 against 2. Two source notes contradict, no sentence says what it is, a box over the sea."
+        },
+        {
+          "at": "2026-12-28T06:08:50+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 6,
+          "note": "Entity 7, culture report 6. Latin's area is a box; the first screen says too little of the language; the source section opens with 'none recorded'."
         }
       ]
     },
@@ -2453,6 +2474,13 @@
           "blockers": 0,
           "majors": 4,
           "note": "Blind judge: 7.5 against 4 and 3. Lines read as routes, nameless areas, the place of a step is not named."
+        },
+        {
+          "at": "2026-12-28T06:08:50+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 4,
+          "note": "Stories 8, story 7.5. The lead card has no action; the word should stand at each stop; the first step does not show where the story goes."
         }
       ]
     },
