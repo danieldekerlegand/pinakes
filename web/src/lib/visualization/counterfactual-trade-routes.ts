@@ -19,8 +19,7 @@
 import rawRoutes from './counterfactual-trade-routes.json';
 
 /** Persistent banner shown whenever a counterfactual trade-route overlay is active. */
-export const COUNTERFACTUAL_BANNER_TEXT =
-  'Speculative / educational overlay — hypothetical "what-if" trade routes, not real historical exchange.';
+export const COUNTERFACTUAL_BANNER_TEXT = 'Imagined trade routes: nobody traveled these.';
 
 /**
  * Id namespace for counterfactual routes. Real trade-route ids are `tr-###`, so this

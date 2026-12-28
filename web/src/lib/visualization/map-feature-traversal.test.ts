@@ -131,9 +131,8 @@ describe('decodeTraversalKey', () => {
     expect(decodeTraversalKey('[')).toEqual({ kind: 'sequential', step: 'prev' });
   });
 
-  it('respects shift for Tab direction', () => {
-    expect(decodeTraversalKey('Tab')).toEqual({ kind: 'sequential', step: 'next' });
-    expect(decodeTraversalKey('Tab', { shiftKey: true })).toEqual({ kind: 'sequential', step: 'prev' });
+  it('leaves Tab to the page', () => {
+    expect(decodeTraversalKey('Tab')).toBeNull();
   });
 
   it('maps Enter/Space to select and Escape to exit', () => {

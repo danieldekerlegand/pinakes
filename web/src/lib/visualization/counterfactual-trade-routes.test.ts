@@ -202,6 +202,6 @@ describe('routeAppliesAtYear', () => {
 
 describe('banner', () => {
   it('marks the overlay as speculative', () => {
-    expect(COUNTERFACTUAL_BANNER_TEXT.toLowerCase()).toContain('speculative');
+    expect(COUNTERFACTUAL_BANNER_TEXT.toLowerCase()).toContain('imagined');
   });
 });

@@ -40,7 +40,7 @@ test.describe("core flows smoke", () => {
   test("UnifiedExplorer loads a dataset", async ({ page }) => {
     await page.goto("/");
     await primaryNav(page).getByRole("button", { name: "Data", exact: true }).click();
-    await primaryNav(page).getByRole("button", { name: "Datasets", exact: true }).click();
+    await primaryNav(page).getByRole("link", { name: "Datasets", exact: true }).click();
     // The explorer's free-text search input is always present once mounted.
     const search = page.getByPlaceholder(/^Search .*…$/);
     await expect(search).toBeVisible();

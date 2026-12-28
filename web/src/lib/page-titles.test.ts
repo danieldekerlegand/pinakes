@@ -13,7 +13,7 @@ describe("the title of a page", () => {
 
   it("is there for every view and panel in the menu", () => {
     const menu = source("components/AppSidebar.tsx");
-    const asked = [...menu.matchAll(/\{ (view|section): "([^"]+)", label/g)].map(([, kind, id]) => `?${kind === "view" ? "view" : "panel"}=${id}`);
+    const asked = [...menu.matchAll(/href: "\/(\?[^"]+)", label/g)].map(([, search]) => search);
     expect(asked.length).toBeGreaterThan(15);
     expect(asked.filter((search) => !titleOf("/", search))).toEqual([]);
     expect(titleOf("/", "")).toBeUndefined();

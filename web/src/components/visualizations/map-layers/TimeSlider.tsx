@@ -60,7 +60,7 @@ export function TimeSlider({ time, periods }: TimeSliderProps) {
     <div
       role="region"
       aria-label="Time navigation controls"
-      className="absolute bottom-4 left-1/2 z-[1000] w-full max-w-4xl -translate-x-1/2 rounded-lg border bg-card px-3 py-2 shadow-lg"
+      className="absolute bottom-4 left-1/2 z-[1000] w-full max-w-4xl -translate-x-1/2 rounded-lg border bg-card px-3 py-2 shadow-lg low:py-0.5"
     >
       {activeNarration && (
         <div role="status" data-testid="narration-card" className="mb-2 flex items-start gap-2 border-b pb-2 text-sm">
@@ -115,7 +115,7 @@ export function TimeSlider({ time, periods }: TimeSliderProps) {
               onChange={(event) => time.setCurrentYear(Number(event.target.value))}
             />
           </div>
-          <div className="relative h-4 text-[11px] text-muted-foreground" aria-hidden="true">
+          <div className="relative h-4 text-[11px] low:hidden text-muted-foreground" aria-hidden="true">
             {marks.map((year) => (
               <span
                 key={year}

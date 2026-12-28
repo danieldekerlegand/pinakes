@@ -68,6 +68,10 @@ export function useTimeSlider(captions: NarrationPoint[] = []) {
   };
 }
 
+/** Whether what has the focus does something of its own with a key. */
+export const hasOwnKeys = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('button, a, input, textarea, select, [role=button], [role=dialog], [role=menu], [role=listbox]') !== null;
+
 /** Space plays, the arrows step, Home and End jump, unless the key belongs to what has the focus. */
 export function timeKey(time: ReturnType<typeof useTimeSlider>, event: KeyboardEvent): boolean {
   const { minYear, maxYear } = time.state;
@@ -78,8 +82,7 @@ export function timeKey(time: ReturnType<typeof useTimeSlider>, event: KeyboardE
     Home: () => time.setCurrentYear(minYear),
     End: () => time.setCurrentYear(maxYear),
   };
-  const focused = event.target instanceof Element && event.target.closest('button, a, input, textarea, select, [role=dialog], [role=menu], [role=listbox]');
-  if (focused || !acts[event.key]) return false;
+  if (hasOwnKeys(event.target) || !acts[event.key]) return false;
   event.preventDefault();
   acts[event.key]();
   return true;

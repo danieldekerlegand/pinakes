@@ -84,6 +84,9 @@ function getBaseRadius(peakPopulation: number | null): number {
 // Component
 // ---------------------------------------------------------------------------
 
+/** The settlements that stand in a year. */
+export const settlementsIn = (settlements: Settlement[], year: number) => settlements.filter((s) => getLifecycleState(s.foundedYear, s.abandonedYear, year).phase !== 'hidden');
+
 export function SettlementsLayer({
   settlements,
   currentYear,

@@ -28,8 +28,8 @@ import { ReligionLayer } from './map-layers/ReligionLayer';
 import type { ReligionFeature } from './map-layers/ReligionLayer';
 import { TimeSlider, type Period } from './map-layers/TimeSlider';
 import { LayerPanel } from './map-layers/LayerPanel';
-import { FamilyStrip, MapLegend, RouteStrip, kindsDrawn } from './map-layers/MapLegend';
-import { BattlesLayer } from './map-layers/BattlesLayer';
+import { FamilyStrip, MapLegend, hasKey, RouteStrip, kindsDrawn } from './map-layers/MapLegend';
+import { BattlesLayer, battlesNear } from './map-layers/BattlesLayer';
 import type { BattleFeature } from './map-layers/BattlesLayer';
 import { HaplogroupLayer } from './map-layers/HaplogroupLayer';
 import type { HaplogroupFeature } from './map-layers/HaplogroupLayer';
@@ -39,7 +39,7 @@ import { GeneticLinguisticCorrelationLayer } from './map-layers/GeneticLinguisti
 import type { CorrelationFeature, DivergenceAnnotation } from './map-layers/GeneticLinguisticCorrelationLayer';
 import { FoodwayEventLayer } from './map-layers/FoodwayEventLayer';
 import type { FoodwayEventFeature } from './map-layers/FoodwayEventLayer';
-import { KinshipSystemLayer } from './map-layers/KinshipSystemLayer';
+import { KinshipSystemLayer, kinshipName } from './map-layers/KinshipSystemLayer';
 import type { KinshipSystemFeature } from './map-layers/KinshipSystemLayer';
 import { ArchitecturalStylesLayer } from './map-layers/ArchitecturalStylesLayer';
 import type { ArchitecturalStyleFeature } from './map-layers/ArchitecturalStylesLayer';
@@ -78,7 +78,8 @@ import {
   activeCounterfactualRoutes,
   routeAppliesAtYear,
 } from '../../lib/visualization/counterfactual-trade-routes';
-import { SettlementsLayer } from './map-layers/SettlementsLayer';
+import { regionCoords } from './map-layers/region-coords';
+import { SettlementsLayer, settlementsIn } from './map-layers/SettlementsLayer';
 import type { Settlement } from './map-layers/SettlementsLayer';
 import { RiverWaterLayer } from './map-layers/RiverWaterLayer';
 import type { RiverWaterFeature } from './map-layers/RiverWaterLayer';
@@ -110,6 +111,7 @@ import { CORE_PALETTE, ROUTE_TYPE_COLORS, idColor } from '../../lib/visualizatio
 import { useMapPerformance, MapPerformanceTracker } from './hooks/useMapPerformance';
 import { viewportParams } from '../../lib/visualization/map-performance';
 import { useMapAccessibility } from './hooks/useMapAccessibility';
+import { prefersStill } from '@/hooks/use-motion';
 import { useMapFeatureNavigation } from './hooks/useMapFeatureNavigation';
 import { describeFeature, MAP_FEATURE_NAV_SHORTCUTS } from '../../lib/visualization/map-accessibility';
 import type { MapFeatureType } from '../../lib/visualization/map-accessibility';
@@ -174,7 +176,7 @@ function MapFlyTo({ target }: { target: { center: [number, number]; zoom: number
   const map = useMap();
   useEffect(() => {
     if (target) {
-      map.flyTo(target.center, target.zoom, { duration: 1.5 });
+      map.flyTo(target.center, target.zoom, { animate: !prefersStill(), duration: 1.5 });
     }
   }, [map, target]);
   return null;
@@ -282,7 +284,7 @@ function MapViewTracker({
 
   React.useEffect(() => {
     if (flyToTarget) {
-      map.flyTo([flyToTarget.lat, flyToTarget.lng], flyToTarget.zoom, { duration: 1.2 });
+      map.flyTo([flyToTarget.lat, flyToTarget.lng], flyToTarget.zoom, { animate: !prefersStill(), duration: 1.2 });
     }
   }, [flyToTarget, map]);
 
@@ -1173,7 +1175,9 @@ export function EnhancedLanguageMapView({
     };
   };
   const routeKinds = new Set<string>(filteredRoutes.map(({ properties }) => (properties.routeType in ROUTE_TYPE_COLORS ? properties.routeType : 'unknown')));
-  const keyShown = placed === 'key' && panel === null && !selectedFeatureData;
+  const present = comparison ? undefined : presentKinds();
+  const explained = hasKey(layerState.layerConfigs, layerState.activeLayers, present);
+  const keyShown = explained && placed === 'key' && panel === null && !selectedFeatureData;
   const toggleKey = () => {
     // One hidden by an open popup is wanted back, not closed
     const covered = leaflet?.getPane('popupPane')?.hasChildNodes();
@@ -1286,6 +1290,30 @@ export function EnhancedLanguageMapView({
         (f) => f.properties?.civilizationId || f.id,
         (f) => f.properties?.name || f.properties?.civilizationName);
     }
+    if (isLayerVisible('archaeological-cultures')) pushGeo(filteredArchaeologicalCultures, 'archaeological-culture', (f) => f.properties.cultureId, (f) => f.properties.name);
+    if (isLayerVisible('routes')) pushGeo(filteredRoutes, 'route', (f) => f.properties.routeId, (f) => f.properties.name);
+
+    type Spot = { lat: number; lng: number } | [number, number] | null | undefined;
+    const pushRecords = <T extends { id: string; name: string }>(layer: string, type: MapFeatureType, records: T[], spotOf: (record: T) => Spot) => {
+      if (!isLayerVisible(layer)) return;
+      for (const record of records) {
+        const spot = spotOf(record);
+        if (spot) out.push({ id: record.id, name: record.name, type, ...(Array.isArray(spot) ? { lat: spot[0], lng: spot[1] } : { lat: spot.lat, lng: spot.lng }) });
+      }
+    };
+    pushRecords('cuisines', 'cuisine', filteredCuisines, ({ coordinates }) => coordinates);
+    pushRecords('music', 'music', filteredMusicTraditions, ({ coordinates }) => coordinates);
+    pushRecords('dance', 'dance', filteredDanceTraditions, ({ coordinates }) => coordinates);
+    pushRecords('religions', 'religion', filteredReligions, ({ coordinates }) => coordinates);
+    pushRecords('mythology', 'deity', filteredDeities, ({ coordinates }) => coordinates);
+    pushRecords('settlements', 'settlement', settlementsIn(allSettlements, displayYear), ({ latitude, longitude }) => [latitude, longitude]);
+    pushRecords('battles', 'battle', battlesNear(allBattles, displayYear), ({ coordinates }) => coordinates);
+    pushRecords('haplogroups', 'haplogroup', allHaplogroups, ({ geographicOrigin }) => regionCoords(geographicOrigin));
+    pushRecords('foodway-events', 'foodway-event', allFoodwayEvents, ({ originCoordinates }) => originCoordinates);
+    pushRecords('kinship-systems', 'kinship-system', allKinshipSystems.map((system) => ({ ...system, name: kinshipName(system) })), ({ coordinates }) => coordinates);
+    pushRecords('architectural-styles', 'architectural-style', allArchitecturalStyles, ({ originCoordinates }) => originCoordinates);
+    pushRecords('ingredient-origins', 'ingredient-origin', allIngredientOrigins, ({ coordinates }) => coordinates);
+    pushRecords('cooking-techniques', 'cooking-technique', allCookingTechniques, ({ coordinates }) => coordinates);
     return out;
   }, [
     isLayerVisible,
@@ -1294,8 +1322,12 @@ export function EnhancedLanguageMapView({
     filteredLanguagePoints,
     filteredArchaeologicalSites,
     filteredCivilizations,
+    filteredArchaeologicalCultures, filteredRoutes, filteredCuisines, filteredMusicTraditions, filteredDanceTraditions, filteredReligions,
+    filteredDeities, allSettlements, allBattles, allHaplogroups, allFoodwayEvents, allKinshipSystems, allArchitecturalStyles,
+    allIngredientOrigins, allCookingTechniques, displayYear,
   ]);
 
+  const [leaflet, setLeaflet] = useState<L.Map | null>(null);
   const featureNav = useMapFeatureNavigation(navigableFeatures, {
     onSelect: (f) => handleFeatureClick(f.id, f.type as FeatureType),
   });
@@ -1303,6 +1335,19 @@ export function EnhancedLanguageMapView({
     () => navigableFeatures.find((f) => f.id === featureNav.focusedId) ?? null,
     [navigableFeatures, featureNav.focusedId],
   );
+
+  // While the marks are walked the map itself has the focus, and its own arrow keys rest
+  const walking = featureNav.navActive;
+  useEffect(() => {
+    if (!walking || !leaflet) return;
+    leaflet.keyboard.disable();
+    leaflet.getContainer().focus({ preventScroll: true });
+    return () => void leaflet.keyboard.enable();
+  }, [walking, leaflet]);
+  useEffect(() => {
+    if (!walking || !leaflet || !focusedNavFeature) return;
+    leaflet.panInside([focusedNavFeature.lat, focusedNavFeature.lng], { padding: [120, 120], animate: !prefersStill() });
+  }, [walking, leaflet, focusedNavFeature]);
 
   // Keyboard shortcuts (timeline + accessibility)
   useEffect(() => {
@@ -1338,7 +1383,6 @@ export function EnhancedLanguageMapView({
   });
   const initialCenter: [number, number] = arrival?.at ?? [20, 0];
 
-  const [leaflet, setLeaflet] = useState<L.Map | null>(null);
   const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
   const [drawnCount, setDrawnCount] = useState<number | null>(null);
 
@@ -1464,6 +1508,9 @@ export function EnhancedLanguageMapView({
         <PopupsStayInView />
         <PopupsTakeOver />
         <SpreadMarks />
+        {walking && focusedNavFeature && (
+          <CircleMarker center={[focusedNavFeature.lat, focusedNavFeature.lng]} radius={18} interactive={false} pathOptions={{ className: 'map-walk-ring', fill: false, weight: 4 }} />
+        )}
         {/* Counted afresh when a layer has come: a count from before it says nothing */}
         <DrawnCount key={layerQueries.filter(([, loading]) => !loading).map(([id]) => id).join()} onChange={setDrawnCount} />
         <MapSizeTracker />
@@ -1918,17 +1965,10 @@ export function EnhancedLanguageMapView({
         {/* Feature-navigation focus indicator (visible + SR status) */}
         {featureNav.navActive && (
           <div
-            className="bg-primary text-primary-foreground text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none"
-            role="status"
+            className="bg-primary text-primary-foreground text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-3 pointer-events-none"
           >
-            <span className="font-medium">Feature nav</span>
-            <span className="opacity-90">
-              {focusedNavFeature
-                ? `${focusedNavFeature.name}`
-                : navigableFeatures.length === 0
-                  ? 'no features'
-                  : 'use arrow keys'}
-            </span>
+            <span className="font-medium">{focusedNavFeature ? focusedNavFeature.name : navigableFeatures.length === 0 ? 'Nothing on the map to walk through' : 'Arrow keys to move'}</span>
+            <span className="opacity-90">{focusedNavFeature && 'Enter to open, '}Esc to stop</span>
           </div>
         )}
         </div>
@@ -2002,7 +2042,7 @@ export function EnhancedLanguageMapView({
         <div className="h-0 w-full">
           <div className="w-fit"><div className="absolute bottom-0 left-0">
             {keyShown && (
-              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} present={comparison ? undefined : presentKinds()} onClose={() => setAsked(null)} />
+              <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} present={present} onClose={() => setAsked(null)} />
             )}
             {placed === 'measure' && <MeasurementCard measurement={measure} />}
             {importing && (
@@ -2043,7 +2083,7 @@ export function EnhancedLanguageMapView({
             Loading map data...
           </div>
         )}
-        <MapDataNotice layers={layerQueries} retryColors={colorless ? retryColors : undefined} drawn={comparison ? null : drawnCount} year={displayYear} />
+        <MapDataNotice layers={layerQueries} retryColors={colorless ? retryColors : undefined} drawn={comparison ? null : drawnCount} year={displayYear} onLayers={layerState.activeLayers.size === 0 && panel !== 'layers' ? () => setPanel('layers') : undefined} />
         {splitScreen.state.isActive && splitScreen.state.mode === 'blink' && (
           <BlinkIndicator leftYear={splitScreen.state.leftYear} rightYear={splitScreen.state.rightYear} showingLeft={splitScreen.state.blinkShowingLeft} />
         )}
@@ -2147,13 +2187,13 @@ export function EnhancedLanguageMapView({
           onSelect={setBaseMap}
         />
 
-        <Button variant="outline" size="sm" onClick={toggleKey} className="bg-card shadow-lg" aria-expanded={keyShown} aria-controls="map-key" title="What the colors stand for">
+        <Button variant="outline" size="sm" onClick={toggleKey} className="bg-card shadow-lg" aria-expanded={keyShown} aria-controls={keyShown ? "map-key" : undefined} disabled={!explained} title={explained ? "What the colors stand for" : "Nothing on the map has a color to explain"}>
           <Info className="mr-2 h-4 w-4" />
           Key
         </Button>
 
         {!toolInUse && (
-          <Button variant="outline" size="sm" onClick={() => setToolsOpen((open) => !open)} className="bg-card shadow-lg" aria-expanded={toolsOpen} title="Measure, tours, what-if maps and more">
+          <Button variant="outline" size="sm" onKeyDown={(event) => event.key === "Escape" && setToolsOpen(false)} onClick={() => setToolsOpen((open) => !open)} className="bg-card shadow-lg" aria-expanded={toolsOpen} title="Measure, tours, what-if maps and more">
             <Wrench className="mr-2 h-4 w-4" />
             Tools
           </Button>

@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T13:00:44+00:00",
+  "updated": "2026-12-28T14:27:13+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -998,6 +998,13 @@
           "blockers": 2,
           "majors": 4,
           "note": "Place search tells a failure as no result; screens whose list comes back empty load for ever or stay blank; citing, collections, notes and language pickers hide failures"
+        },
+        {
+          "at": "2026-12-28T14:27:13+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "No failure went unspoken; a map with every layer off said nothing; a search failure was told twice"
         }
       ]
     },
@@ -1031,6 +1038,13 @@
           "blockers": 1,
           "majors": 3,
           "note": "In Arabic every page scrolls 10,000 px sideways; Escape leaves the panel; some opened controls have no name"
+        },
+        {
+          "at": "2026-12-28T14:10:18+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 6,
+          "note": "The map's keyboard mode takes Tab and Enter from the whole page; drawers and dialogs lose focus; most layers cannot be walked; forced colors erase bars; a phone on its side has no room; orange text too pale"
         }
       ]
     },
@@ -1071,6 +1085,13 @@
           "blockers": 1,
           "majors": 0,
           "note": "The clock set for the pictures keeps the map's dots from being drawn"
+        },
+        {
+          "at": "2026-12-28T14:10:18+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "Two of 282 pictures were taken while the land was still loading"
         }
       ]
     },
@@ -2575,6 +2596,13 @@
           "blockers": 0,
           "majors": 1,
           "note": "Between 640 and 860 wide the atlas header runs off the screen"
+        },
+        {
+          "at": "2026-12-28T14:27:13+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 5,
+          "note": "The links on the Data page changed the address and not the page; two headers; Back left the atlas; Cultures named two pages; the Key button without a key; focus lost on Escape at 390"
         }
       ]
     },
@@ -2660,6 +2688,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "The correction form shows signed years and raw values; 300 records say only their name is known under a description; pronunciations keep underscores"
+        },
+        {
+          "at": "2026-12-28T14:22:54+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 3,
+          "note": "Older words in the map's popups, the contacts key, the what-if tools and the kinds of /advanced-tools"
         }
       ]
     },
@@ -2699,6 +2734,13 @@
           "blockers": 0,
           "majors": 0,
           "note": "First passing round"
+        },
+        {
+          "at": "2026-12-28T14:22:54+00:00",
+          "score": 8,
+          "blockers": 0,
+          "majors": 1,
+          "note": "The scraper opens on two empty forms"
         }
       ]
     },
@@ -3023,6 +3065,13 @@
           "blockers": 1,
           "majors": 2,
           "note": "Settlements ask for the wrong record; marks on one spot cannot all be clicked; ten hand-drawn areas have no record under their id"
+        },
+        {
+          "at": "2026-12-28T14:22:54+00:00",
+          "score": 6,
+          "blockers": 1,
+          "majors": 3,
+          "note": "Marks a few pixels apart still cover one another; small marks are never parted; three keys promise colors that repeat; the 3D map has no key for routes, sites and cultures"
         }
       ]
     },

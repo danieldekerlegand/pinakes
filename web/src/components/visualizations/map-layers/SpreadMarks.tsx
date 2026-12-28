@@ -1,26 +1,23 @@
+import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3';
 import L from 'leaflet';
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 
-/** Pixels from the middle of one mark to that of the next, when they stand in a ring */
-const APART = 21;
+/** How much of a mark at least stays clear of the others, as a share of its radius */
+const CLEAR = 0.8;
 
-/** The marks that stand on one spot, by that spot. A cluster parts its own. */
-function stacks(map: L.Map, homes: WeakMap<L.CircleMarker, L.LatLng>, putBack: () => void): L.CircleMarker[][] {
-  const at = new Map<string, L.CircleMarker[]>();
+interface Placed extends SimulationNodeDatum { mark: L.CircleMarker; home: L.Point; room: number }
+
+/** Every mark that moves when it would be covered. Dots smaller than these are painted by the thousand, as texture; a cluster parts its own. */
+function marksOf(map: L.Map): L.CircleMarker[] {
+  const marks: L.CircleMarker[] = [];
   map.eachLayer((mark) => {
-    // Dots smaller than these are painted by the thousand, as texture
-    if (!(mark instanceof L.CircleMarker) || mark instanceof L.Circle || mark.getRadius() < 6 || '__parent' in mark) return;
-    if (!homes.has(mark)) mark.on('move', () => mark.getLatLng().equals(homes.get(mark)!) && putBack());
-    const home = homes.get(mark) ?? mark.getLatLng();
-    homes.set(mark, home);
-    const spot = `${home.lat.toFixed(3)} ${home.lng.toFixed(3)}`;
-    at.set(spot, [...(at.get(spot) ?? []), mark]);
+    if (mark instanceof L.CircleMarker && !(mark instanceof L.Circle) && mark.options.interactive && mark.getRadius() >= 5 && !('__parent' in mark)) marks.push(mark);
   });
-  return [...at.values()].filter((marks) => marks.length > 1);
+  return marks;
 }
 
-/** Sets marks that would cover one another in a ring around their place, so that each can be seen and chosen. */
+/** Moves marks apart that would cover one another at this zoom, as little as it takes, so that each can be seen and chosen. */
 export function SpreadMarks() {
   const map = useMap();
   useEffect(() => {
@@ -31,14 +28,25 @@ export function SpreadMarks() {
       timer = window.setTimeout(spread, 60);
     };
     const spread = () => {
-      // React sets every mark back in its place whenever the map is drawn again
-      for (const marks of stacks(map, homes, later)) {
-        const middle = map.project(homes.get(marks[0])!);
-        const radius = Math.max(APART / 2, (APART * marks.length) / (2 * Math.PI));
-        marks.forEach((mark, i) => {
-          const turn = (2 * Math.PI * i) / marks.length - Math.PI / 2;
-          mark.setLatLng(map.unproject(middle.add([radius * Math.cos(turn), radius * Math.sin(turn)])));
-        });
+      const placed = marksOf(map).map((mark): Placed => {
+        // React sets every mark back in its place whenever the map is drawn again
+        if (!homes.has(mark)) {
+          homes.set(mark, mark.getLatLng());
+          mark.on('move', () => mark.getLatLng().equals(homes.get(mark)!) && later());
+        }
+        const home = map.project(homes.get(mark)!);
+        return { mark, home, x: home.x, y: home.y, room: mark.getRadius() * CLEAR };
+      });
+      forceSimulation(placed)
+        .force('home', forceX<Placed>(({ home }) => home.x).strength(0.08))
+        .force('level', forceY<Placed>(({ home }) => home.y).strength(0.08))
+        .force('apart', forceCollide<Placed>(({ room }) => room).strength(1).iterations(4))
+        .stop()
+        .tick(80);
+      for (const { mark, home, x, y } of placed) {
+        const moved = Math.hypot(x! - home.x, y! - home.y) > 0.5;
+        const at = moved ? map.unproject([x!, y!]) : homes.get(mark)!;
+        if (!mark.getLatLng().equals(at)) mark.setLatLng(at);
       }
     };
     map.on('layeradd zoomend', later);

@@ -36,7 +36,7 @@ export default function LivingDatasetPage() {
   const fetching = useMutation({
     ...settle,
     mutationFn: async () => (await apiRequest("POST", "/api/living-dataset/ingest", {})).json(),
-    onSuccess: ({ ran, totalQueued }: { ran: unknown[]; totalQueued: number }) => toast({ title: ran.length === 0 ? "Everything was looked for lately" : `${totalQueued.toLocaleString()} records found`, description: ran.length === 0 ? undefined : "They wait for review." }),
+    onSuccess: ({ ran, totalQueued }: { ran: unknown[]; totalQueued: number }) => toast({ title: ran.length === 0 ? "Everything was looked for lately" : `${totalQueued.toLocaleString('en')} records found`, description: ran.length === 0 ? undefined : "They wait for review." }),
   });
   const releasing = useMutation({
     ...settle,
@@ -47,7 +47,7 @@ export default function LivingDatasetPage() {
 
   return (
     <div className="page" data-testid="living-dataset-page">
-      <h1 className="text-4xl">The data behind the atlas</h1>
+      <h1 className="text-4xl">Data releases</h1>
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">How much there is, under what license, and how long ago its sources were read.</p>
       {isError ? (
         <div className="mt-10 space-y-4" role="alert"><p>The state of the data could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
@@ -67,8 +67,8 @@ export default function LivingDatasetPage() {
                   {data.freshness.datasets.filter(({ file }) => file !== "genai-prompts.tsv").sort((a, b) => b.recordCount - a.recordCount).map(({ file, name, recordCount, datedRecords, lastModified }) => (
                     <tr key={file} className="border-b">
                       <td className="py-2 pr-4">{SET_NAMES[file] ?? name[0] + name.slice(1).toLowerCase()}</td>
-                      <td className="py-2 pr-4 text-right tabular-nums">{recordCount.toLocaleString()}</td>
-                      <td className="hidden py-2 pr-4 text-right tabular-nums text-muted-foreground sm:table-cell">{datedRecords.toLocaleString()}</td>
+                      <td className="py-2 pr-4 text-right tabular-nums">{recordCount.toLocaleString('en')}</td>
+                      <td className="hidden py-2 pr-4 text-right tabular-nums text-muted-foreground sm:table-cell">{datedRecords.toLocaleString('en')}</td>
                       <td className="py-2 text-muted-foreground sm:pl-10">{lastModified ? day(lastModified) : "Not recorded"}</td>
                     </tr>
                   ))}
@@ -82,7 +82,7 @@ export default function LivingDatasetPage() {
               <h2 className="text-2xl">To cite</h2>
               {data.currentRelease.released ? (
                 <p className="mt-2 text-muted-foreground">
-                  Version {data.currentRelease.version}{data.currentRelease.releaseDate && `, ${day(data.currentRelease.releaseDate)}`}{data.currentRelease.totalRows != null && `, ${data.currentRelease.totalRows.toLocaleString()} records`}{data.currentRelease.license && `, ${data.currentRelease.license}`}.{" "}
+                  Version {data.currentRelease.version}{data.currentRelease.releaseDate && `, ${day(data.currentRelease.releaseDate)}`}{data.currentRelease.totalRows != null && `, ${data.currentRelease.totalRows.toLocaleString('en')} records`}{data.currentRelease.license && `, ${data.currentRelease.license}`}.{" "}
                   {data.currentRelease.doiUrl && <a className="text-primary underline" href={data.currentRelease.doiUrl} target="_blank" rel="noreferrer">{data.currentRelease.doi}</a>}
                   {data.releaseCadence.nextReleaseDate && ` The next is due on ${day(data.releaseCadence.nextReleaseDate)}.`}
                 </p>
@@ -92,7 +92,7 @@ export default function LivingDatasetPage() {
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>Release a version of the data?</AlertDialogTitle>
-                    <AlertDialogDescription>If a Zenodo key is set up, it is published there with a DOI, which cannot be taken back. {(data.freshness.licences.unknown ?? 0).toLocaleString()} records have no license on record.</AlertDialogDescription>
+                    <AlertDialogDescription>If a Zenodo key is set up, it is published there with a DOI, which cannot be taken back. {(data.freshness.licences.unknown ?? 0).toLocaleString('en')} records have no license on record.</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter><AlertDialogCancel>Not now</AlertDialogCancel><AlertDialogAction onClick={() => releasing.mutate()}>Release it</AlertDialogAction></AlertDialogFooter>
                 </AlertDialogContent>
@@ -119,7 +119,7 @@ function Licences({ rows, total, sets }: { rows: Record<string, number>; total: 
   const shown: [string, number][] = few.length > 1 ? [...Object.entries(rows).filter(([licence]) => !few.some(([other]) => other === licence)), ["few", few.reduce((sum, [, count]) => sum + count, 0)]] : Object.entries(rows);
   return (
     <section className="mt-10" data-testid="licences">
-      <p className="font-serif text-3xl font-semibold">{total.toLocaleString()} records</p>
+      <p className="font-serif text-3xl font-semibold">{total.toLocaleString('en')} records</p>
       <p className="mt-1 max-w-[65ch] text-muted-foreground">in {sets} sets. For {Math.round(((rows.unknown ?? 0) / total) * 100)}% of them nobody has written down yet what the source allows: check with the source before you reuse those. The rest are free to use, most with credit.</p>
       <h2 className="mt-8 text-2xl">What you may reuse</h2>
       <ul className="mt-4 space-y-3">
@@ -127,7 +127,7 @@ function Licences({ rows, total, sets }: { rows: Record<string, number>; total: 
           <li key={licence} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 sm:grid-cols-[14rem_minmax(0,1fr)_9rem] sm:items-center">
             <span>{LICENCES[licence] ?? licence.replace(/-(?=\d)/, " ")}{licence.startsWith("CC-BY") && <span className="block text-sm text-muted-foreground">{licence.startsWith("CC-BY-SA") ? "Free with credit, shared alike" : "Free with credit"}</span>}</span>
             <span className="order-last col-span-2 h-2 rounded-full bg-muted sm:order-none sm:col-span-1" aria-hidden="true"><span className={`block h-full min-w-1 rounded-full ${licence === "unknown" ? "bg-muted-foreground" : "bg-primary"}`} style={{ width: `${(count / total) * 100}%` }} /></span>
-            <span className="text-right tabular-nums text-muted-foreground">{count.toLocaleString()}</span>
+            <span className="text-right tabular-nums text-muted-foreground">{count.toLocaleString('en')}</span>
           </li>
         ))}
       </ul>

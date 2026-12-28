@@ -163,6 +163,6 @@ describe('scenarioAppliesAtYear', () => {
 
 describe('banner', () => {
   it('marks the overlay as speculative / educational', () => {
-    expect(SCENARIO_BANNER_TEXT.toLowerCase()).toContain('speculative');
+    expect(SCENARIO_BANNER_TEXT.toLowerCase()).toContain('imagined');
   });
 });

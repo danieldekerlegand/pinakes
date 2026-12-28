@@ -73,7 +73,7 @@ export function TreemapChart({ view }: { view: View<TreeModel> }) {
 
   return (
     <div>
-      <nav aria-label="Treemap level" className="flex min-h-8 flex-wrap items-center gap-1 pb-2 text-sm">
+      <nav aria-label="Where you are" className="flex min-h-8 flex-wrap items-center gap-1 pb-2 text-sm">
         {[null, ...path].map((node, i) => {
           const here = i === path.length;
           return (

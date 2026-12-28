@@ -46,6 +46,8 @@ export function isVisibleAtYear(feature: RiverWaterFeature, currentYear: number)
   return true;
 }
 
+const IMPORTANCE: Record<string, string> = { 'trade-route': 'People traded along it', boundary: 'It was a border', 'settlement-hub': 'Cities grew along it' };
+
 export function formatWaterType(type: string): string {
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
@@ -86,24 +88,20 @@ export function RiverWaterLayer({
             <h3 className="font-bold text-sm mb-1">{feature.name}</h3>
             {feature.alternateNames.length > 0 && (
               <p className="text-xs text-muted-foreground mb-1">
-                aka {feature.alternateNames.join(', ')}
+                Also called {feature.alternateNames.join(', ')}
               </p>
             )}
             <p className="text-xs mb-1">
-              <span className="font-semibold">Type:</span> {formatWaterType(feature.waterType)}
+              {formatWaterType(feature.waterType)}{feature.region && `, ${feature.region}`}
             </p>
             {feature.lengthKm && feature.lengthKm > 0 && (
               <p className="text-xs mb-1">
-                <span className="font-semibold">Length:</span> {feature.lengthKm.toLocaleString()} km
+                <span className="font-semibold">Length</span> {feature.lengthKm.toLocaleString('en')} km
               </p>
             )}
-            <p className="text-xs mb-1">
-              <span className="font-semibold">Region:</span> {feature.region}
-            </p>
             {feature.historicalImportance && (
               <p className="text-xs mb-1">
-                <span className="font-semibold">Significance:</span>{' '}
-                {feature.historicalImportance.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                {IMPORTANCE[feature.historicalImportance] ?? feature.historicalImportance.replace(/-/g, ' ')}
               </p>
             )}
             {feature.description && (
@@ -111,7 +109,7 @@ export function RiverWaterLayer({
             )}
             {feature.modernName && feature.modernName !== feature.name && (
               <p className="text-xs mt-1">
-                <span className="font-semibold">Modern name:</span> {feature.modernName}
+                <span className="font-semibold">Now called</span> {feature.modernName}
               </p>
             )}
           </div>

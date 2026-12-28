@@ -1,24 +1,18 @@
 import { Suspense, lazy, useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import {
-  Search,
   X,
-  Moon, Sun,
   Filter,
   ChevronDown,
-  PanelLeftClose,
-  PanelLeft,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { parseShareableState, useShareableState } from "@/hooks/useShareableState";
+import { parseShareableState, useAddressChange, useShareableState } from "@/hooks/useShareableState";
 import { useVisualization } from "@/contexts/VisualizationContext";
-import { useDarkMode } from "@/hooks/use-dark-mode";
 import { LanguageFamilyVisualization } from "@/components/LanguageFamilyVisualization";
-import { SiteNav } from "@/components/SiteHeader";
+import { useDockedMenu, useNarrow } from "@/components/SiteHeader";
 import { PartBoundary } from "@/components/shared/PartBoundary";
 import { AppSidebar } from "@/components/AppSidebar";
 import {
@@ -28,7 +22,6 @@ import {
 } from "@/lib/culture-discovery-utils";
 import { ADAPTERS, getVisualization } from "@/lib/visualization/adapters/registry";
 import { compatibleAdapters } from "@/lib/visualization/adapters/compatibility";
-import GlobalSearchDialog from "@/components/global-search-dialog";
 import RealTimeProgress from "@/components/real-time-progress";
 import { recordPath } from "@/lib/record";
 import ScrapingStatusBar, { pollJobs } from "@/components/scraping-status-bar";
@@ -62,21 +55,8 @@ export default function Dashboard() {
     if (initialUrlState.langDetail) navigate(recordPath("language", initialUrlState.langDetail), { replace: true });
   }, [initialUrlState, navigate]);
 
-  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
-  // On a phone the menu lies over the page, so it starts closed and closes again on a choice
-  const isNarrow = () => window.matchMedia("(max-width: 767px)").matches;
-  const [narrow, setNarrow] = useState(isNarrow);
-  useEffect(() => {
-    const phone = window.matchMedia("(max-width: 767px)");
-    const turn = () => setNarrow(phone.matches);
-    phone.addEventListener("change", turn);
-    return () => phone.removeEventListener("change", turn);
-  }, []);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(isNarrow);
-  const chosen = <A extends unknown[]>(choose: (...args: A) => void) => (...args: A) => {
-    choose(...args);
-    if (isNarrow()) setSidebarCollapsed(true);
-  };
+  const narrow = useNarrow();
+  const docked = useDockedMenu();
   const [activeSection, setActiveSection] = useState<string | null>(
     initialUrlState.panel ?? null
   );
@@ -90,19 +70,25 @@ export default function Dashboard() {
     navigate(recordPath("culture-profile", cultureId));
   }, [navigate]);
 
-  const { state: vizState, updateFilters, setView } = useVisualization();
-  const { darkMode, toggleDarkMode } = useDarkMode();
+  const { state: vizState, updateFilters, setView, setCurrentYear, setIsPlaying } = useVisualization();
+  // The place a link brought the reader to stays in the address, beside the mark on it
+  const [{ lat, lng, zoom }, setSpot] = useState(initialUrlState);
 
-  const handleViewChange = useCallback((view: ViewMode) => {
-    setActiveSection(null);
-    setView(view);
-  }, [setView]);
-
-  const openPlace = (asked: URLSearchParams) => {
-    const panel = asked.get("panel");
-    if (panel) setActiveSection(panel);
-    else handleViewChange((asked.get("view") ?? "map") as ViewMode);
-  };
+  // A link to another part of the atlas, or a step back to one, is read as if the page were opened there
+  const [visit, setVisit] = useState(0);
+  useAddressChange(() => {
+    const asked = parseShareableState();
+    if (asked.langDetail) return navigate(recordPath("language", asked.langDetail), { replace: true });
+    setActiveSection(asked.panel ?? null);
+    if (!asked.panel) setView(asked.view ?? "map");
+    updateFilters({ status: asked.filterStatus ?? [], region: asked.filterRegion ?? "", searchQuery: asked.searchQuery ?? "" });
+    if (asked.year !== undefined) setCurrentYear(asked.year);
+    setIsPlaying(false);
+    setSpot(asked);
+    setEtymologyWord("");
+    setEtymologyLanguage("");
+    setVisit((before) => before + 1);
+  });
 
   // Adapters compatible with the current top-level visualization, used to
   // populate the dataset selector and to auto-fallback when the user picks a
@@ -125,11 +111,8 @@ export default function Dashboard() {
     setActiveSection('word-etymology');
   }, []);
 
-  // The place a link brought the reader to stays in the address, beside the mark on it
-  const [{ lat, lng, zoom }] = useState(parseShareableState);
-
   // Build shareable state and sync to URL
-  const shareableState = useMemo(() => ({
+  const shareableState = useMemo(() => (activeSection ? { panel: activeSection } : {
     view: vizState.currentView,
     selectedLanguages: Array.from(vizState.selectedLanguageIds),
     selectedFamilies: Array.from(vizState.selectedFamilyIds),
@@ -137,42 +120,10 @@ export default function Dashboard() {
     filterStatus: vizState.filters.status,
     filterRegion: vizState.filters.region,
     year: vizState.temporal.currentYear,
-    panel: activeSection ?? undefined,
     lat, lng, zoom,
   }), [lat, lng, zoom, vizState.currentView, vizState.selectedLanguageIds, vizState.selectedFamilyIds, vizState.filters.searchQuery, vizState.filters.status, vizState.filters.region, vizState.temporal.currentYear, activeSection]);
 
   useShareableState(shareableState);
-
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
-
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setGlobalSearchOpen((prev) => !prev);
-      }
-
-      // On a phone the menu lies over the page
-      if (e.key === "Escape" && !e.defaultPrevented && isNarrow()) setSidebarCollapsed(true);
-
-      if ((e.metaKey || e.ctrlKey) && e.key === "b") {
-        e.preventDefault();
-        setSidebarCollapsed((prev) => !prev);
-      }
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, []);
-
-  const handleSearchNavigate = (entityType: string, id: string, name: string) => {
-    if (entityType === "word") {
-      navigate(`/word-etymology?word=${encodeURIComponent(name)}`);
-    } else {
-      navigate(recordPath(entityType, id));
-    }
-  };
 
   // Fetch scraping jobs for progress tracking
   const { data: scrapingJobs = [] } = useQuery<ScrapingJob[]>({
@@ -184,71 +135,7 @@ export default function Dashboard() {
   const activeJobs = scrapingJobs.filter(job => job.status === 'running' || job.status === 'pending');
 
   return (
-    <div className="h-screen flex flex-col bg-surface overflow-hidden">
-      {/* Skip to content link for keyboard navigation */}
-      <a href="#main-content" className="skip-to-content">Skip to main content</a>
-
-      {/* Header — compact, full-width */}
-      <header className="bg-card border-b flex-shrink-0 z-50" role="banner">
-        <div className="flex items-center justify-between h-12 px-4">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setSidebarCollapsed((prev) => !prev)}
-              className="p-1.5 rounded-md hover:bg-accent transition-colors"
-              aria-label={sidebarCollapsed ? "Show the menu" : "Hide the menu"}
-              title={`${sidebarCollapsed ? "Show the menu" : "Hide the menu"} (⌘B)`}
-            >
-              {sidebarCollapsed ? (
-                <PanelLeft className="h-4 w-4" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" />
-              )}
-            </button>
-            <Link href="/" className="font-serif text-lg font-semibold" data-testid="text-app-title" onClick={(event) => { event.preventDefault(); openPlace(new URLSearchParams()); }}>
-              Pinakes
-            </Link>
-            <SiteNav className="hidden sm:flex" open={openPlace} />
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Search */}
-            <button
-              onClick={() => setGlobalSearchOpen(true)}
-              className="hidden lg:flex items-center gap-2 border bg-background hover:bg-accent text-muted-foreground rounded-md px-3 py-1 text-sm transition-colors w-56 justify-between"
-              data-testid="input-search"
-              aria-keyshortcuts="Meta+K Control+K"
-            >
-              <span className="flex items-center gap-2">
-                <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Search...</span>
-              </span>
-              <kbd aria-hidden="true" className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
-                <span className="text-xs">⌘</span>K
-              </kbd>
-            </button>
-            {/* Mobile search */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="lg:hidden p-1.5"
-              onClick={() => setGlobalSearchOpen(true)}
-              aria-label="Search"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            {/* Dark mode */}
-            <button
-              className={`p-1.5 rounded-md hover:bg-accent transition-colors`}
-              onClick={toggleDarkMode}
-              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-              title="Light or dark"
-            >
-              {darkMode ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <div className="flex h-[calc(100dvh-3.0625rem)] flex-col overflow-hidden bg-surface">
       {/* Dataset and filters, for the views that heed them */}
       {ofDataset && <div className="bg-card border-b border-border flex-shrink-0 z-40">
         <div className="flex items-center gap-3 h-9 px-4 text-sm overflow-x-auto whitespace-nowrap [&>*]:flex-shrink-0">
@@ -377,23 +264,10 @@ export default function Dashboard() {
 
       {/* Main layout: sidebar + content */}
       <div className="relative flex-1 flex min-h-0">
-        {/* Sidebar */}
-        {!sidebarCollapsed && (
-          <>
-          <div className="absolute inset-0 z-[1100] bg-black/40 md:hidden" onClick={() => setSidebarCollapsed(true)} aria-hidden="true" />
-          <AppSidebar
-            over={narrow}
-            activeView={vizState.currentView}
-            activeSection={activeSection}
-            onViewChange={chosen(handleViewChange)}
-            onSectionChange={chosen(setActiveSection)}
-            onNavigate={navigate}
-          />
-          </>
-        )}
+        {docked && !narrow && <AppSidebar className="w-56" />}
 
         {/* Main content area */}
-        <main id="main-content" {...(narrow && !sidebarCollapsed ? { inert: "" } : {})} className="flex-1 flex flex-col min-h-0 min-w-0" role="main">
+        <main id="page" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none" role="main">
           {/* Scraping Progress */}
           {activeJobs.length > 0 && (
             <div className="px-4 pt-3 flex-shrink-0">
@@ -403,7 +277,7 @@ export default function Dashboard() {
 
           {/* Content area — render active section, panel, or visualization */}
           <div className="flex-1 min-h-0">
-            <PartBoundary key={activeSection ?? vizState.currentView}>
+            <PartBoundary key={`${activeSection ?? vizState.currentView}-${visit}`}>
             <Suspense fallback={<div role="status" aria-label="Loading" />}>
             {activeSection === 'text-analyzer' ? (
               <TextAnalyzer embedded onNavigateToEtymology={handleNavigateToEtymology} />
@@ -446,13 +320,6 @@ export default function Dashboard() {
           </div>
         </main>
       </div>
-
-      {/* Global Search Dialog */}
-      <GlobalSearchDialog
-        open={globalSearchOpen}
-        onOpenChange={setGlobalSearchOpen}
-        onNavigate={handleSearchNavigate}
-      />
 
       {/* Scraping Status Bar */}
       <ScrapingStatusBar />

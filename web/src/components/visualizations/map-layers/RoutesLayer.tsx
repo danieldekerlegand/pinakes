@@ -242,7 +242,7 @@ function RoutePopupContent({
 
       <div className="space-y-1.5 text-sm">
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Route Type:</span>
+          <span className="text-muted-foreground">Kind</span>
           <Badge variant="outline" className="text-xs capitalize">
             {props.routeType}
           </Badge>
@@ -250,7 +250,7 @@ function RoutePopupContent({
 
         {segments ? (
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Drawn line crosses:</span>
+            <span className="text-muted-foreground">It crosses</span>
             <span className="font-medium">{describeTerrain(segments)}</span>
           </div>
         ) : (
@@ -262,19 +262,19 @@ function RoutePopupContent({
         )}
 
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Time Period:</span>
+          <span className="text-muted-foreground">When</span>
           <span className="font-medium text-right">
             {formatTimePeriod(props.timePeriod.start, props.timePeriod.end)}
           </span>
         </div>
 
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Direction:</span>
-          <span className="font-medium capitalize">{props.direction === 'unidirectional' ? 'One way' : props.direction === 'bidirectional' ? 'Both ways' : props.direction}</span>
+          <span className="text-muted-foreground">Traveled</span>
+          <span className="font-medium first-letter:uppercase">{props.direction === 'unidirectional' ? 'One way' : props.direction === 'bidirectional' ? 'Both ways' : props.direction}</span>
         </div>
 
         {/* Above the chart, which is loaded late and pushes what is below it out of view */}
-        <Button size="sm" className="w-full" onClick={() => onFeatureClick?.(props.routeId)}>View Details</Button>
+        <Button size="sm" className="w-full" onClick={() => onFeatureClick?.(props.routeId)}>Open the record</Button>
 
         {segments && isLand && routeTerrain(segments) !== 'maritime' && (
           <div className="pt-2 border-t">
@@ -293,14 +293,14 @@ function RoutePopupContent({
 
         {props.linguisticImpact && (
           <div className="pt-2 border-t">
-            <span className="text-muted-foreground text-xs font-medium">Linguistic Impact:</span>
+            <span className="text-muted-foreground text-xs font-medium">What it did to languages</span>
             <p className="text-xs mt-1 text-foreground">{props.linguisticImpact}</p>
           </div>
         )}
 
         {props.tradedGoods && props.tradedGoods.length > 0 && (
           <div className="pt-2 border-t">
-            <span className="text-muted-foreground text-xs font-medium">Traded Goods:</span>
+            <span className="text-muted-foreground text-xs font-medium">What was carried</span>
             <div className="flex flex-wrap gap-1 mt-1">
               {props.tradedGoods.slice(0, 4).map((good, idx) => (
                 <span
@@ -312,7 +312,7 @@ function RoutePopupContent({
               ))}
               {props.tradedGoods.length > 4 && (
                 <span className="text-xs text-muted-foreground">
-                  +{props.tradedGoods.length - 4}
+                  and {props.tradedGoods.length - 4} more
                 </span>
               )}
             </div>
@@ -322,7 +322,7 @@ function RoutePopupContent({
         {props.associatedLanguageIds && props.associatedLanguageIds.length > 0 && (
           <div className="pt-2 border-t">
             <span className="text-muted-foreground text-xs">
-              Influenced {props.associatedLanguageIds.length} language(s)
+              It touched {props.associatedLanguageIds.length === 1 ? 'one language' : `${props.associatedLanguageIds.length} languages`}
             </span>
           </div>
         )}
@@ -330,7 +330,7 @@ function RoutePopupContent({
         {props.sources && props.sources.length > 0 && (
           <div className="pt-2 border-t">
             <span className="text-muted-foreground text-xs">
-              {props.sources.length} source(s)
+              {props.sources.length === 1 ? 'One source' : `${props.sources.length} sources`}
             </span>
           </div>
         )}

@@ -81,10 +81,10 @@ export function GeneticLinguisticCorrelationLayer({
             }}
           >
             <Tooltip direction="top" offset={[0, -10]} opacity={0.9}>
-              <span className="font-medium">{hapName} ({hapType})</span>
+              <span className="font-medium">Haplogroup {hapName}</span>
               <br />
               <span className="text-xs">
-                {corrs.length} language {corrs.length === 1 ? 'family' : 'families'} go with it, {Math.round(avgScore * 100)}% in step
+                {corrs.length === 1 ? 'One language family is' : `${corrs.length} language families are`} found where it is
               </span>
               {hasDivergence && (
                 <>
@@ -95,8 +95,8 @@ export function GeneticLinguisticCorrelationLayer({
             </Tooltip>
             <Popup>
               <div className="min-w-[260px] max-w-[320px] p-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base">{hapName}</h3>
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <h3 className="font-bold text-base">Haplogroup {hapName}</h3>
                   <Badge
                     variant="outline"
                     className="text-xs"
@@ -105,14 +105,14 @@ export function GeneticLinguisticCorrelationLayer({
                       color: hapType === 'Y-chromosome' ? GENETIC_CORRELATION_COLORS.yChromosome : GENETIC_CORRELATION_COLORS.mtDNA,
                     }}
                   >
-                    {hapType}
+                    {hapType === 'mtDNA' ? 'Through mothers' : 'Through fathers'}
                   </Badge>
                 </div>
 
-                <p className="mb-2 text-xs text-muted-foreground">Drawn at its recorded origin: {corrs[0].geographicOrigin}</p>
+                <p className="mb-2 text-xs text-muted-foreground">A line of descent, drawn where it began: {corrs[0].geographicOrigin.replace(/\//g, ' or ')}</p>
 
                 <div className="text-sm font-medium text-foreground mb-1">
-                  Language Family Correlations:
+                  How far each language family overlaps with it
                 </div>
 
                 <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
@@ -133,7 +133,7 @@ export function GeneticLinguisticCorrelationLayer({
                             className="h-full rounded-full"
                             style={{
                               width: `${c.overlapScore * 100}%`,
-                              backgroundColor: getCorrelationColor(c.overlapScore, c.divergence !== null),
+                              backgroundColor: 'var(--primary)',
                             }}
                           />
                         </div>
@@ -147,7 +147,7 @@ export function GeneticLinguisticCorrelationLayer({
 
                 {hasDivergence && (
                   <div className="mt-2 p-2 bg-red-50 rounded border border-red-200">
-                    <div className="text-xs font-medium text-red-700 mb-1">⚠ Notable Divergences:</div>
+                    <div className="text-xs font-medium text-red-700 mb-1">Where genes and languages part ways</div>
                     {notable.map((d) => (
                       <p key={`${d.languageFamilyName}-${d.annotation}`} className="text-xs text-red-600 mb-1">
                         {d.languageFamilyName}: {d.annotation}

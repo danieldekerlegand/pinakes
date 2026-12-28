@@ -1,3 +1,4 @@
+import { Found } from "@/components/shared/Found";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -103,6 +104,7 @@ export function CulturalLineageExplorer() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="Find a culture or language" placeholder="Find a culture or language" value={search} onChange={(event) => { setSearch(event.target.value); setChosen(null); }} className="pl-10" />
         </div>
+        <Found sought={sought} count={sought ? nodes.filter(({ name }) => plain(name).includes(sought)).length : 0} one="culture or language" many="cultures and languages" />
         {[["Descent", undefined], ["Influence or association", "3 4"]].map(([name, dash]) => (
           <span key={name} className="flex items-center gap-2 text-sm text-muted-foreground"><svg width="24" height="2" aria-hidden="true"><path d="M0,1H24" className="stroke-muted-foreground" strokeWidth="2" strokeDasharray={dash} /></svg>{name}</span>
         ))}

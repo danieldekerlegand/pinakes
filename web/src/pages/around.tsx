@@ -95,7 +95,7 @@ export default function AroundPage() {
             </section>
             <section>
               <h2 className="text-2xl">Ancient sites around</h2>
-              {near.length === 0 ? <p className="mt-2 text-muted-foreground">No site on record stood in {formatYear(year ?? 0)}. Try another time.</p> : (
+              {near.length === 0 ? <p className="mt-2 text-muted-foreground">{year === null ? "No site is on record." : `No site on record stood in ${formatYear(year)}. Try another time.`}</p> : (
                 <ol className="mt-3 border-t">
                   {near.map((site, i) => (
                     <li key={site.id} onMouseEnter={() => setChosen(site.id)} onFocus={() => setChosen(site.id)} className={`border-b px-3 py-3 ${site.id === told ? "bg-accent" : ""}`}>

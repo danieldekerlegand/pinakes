@@ -23,6 +23,9 @@ interface BattlesLayerProps {
   onBattleClick?: (id: string) => void;
 }
 
+/** The battles of the hundred years around one. */
+export const battlesNear = (battles: BattleFeature[], year: number) => battles.filter(({ date }) => Math.abs(parseInt(date) - year) <= 50);
+
 export function BattlesLayer({
   battles,
   currentYear,
@@ -73,12 +76,7 @@ export function BattlesLayer({
   }, [currentYear, battles]);
 
   // Filter battles within a window around current year (show recent battles briefly)
-  const visibleBattles = battles.filter((b) => {
-    const year = parseInt(b.date);
-    if (isNaN(year)) return false;
-    // Show battles within 50 years of current time
-    return Math.abs(year - currentYear) <= 50;
-  });
+  const visibleBattles = battlesNear(battles, currentYear);
 
   const CLUSTER_THRESHOLD = 200;
 

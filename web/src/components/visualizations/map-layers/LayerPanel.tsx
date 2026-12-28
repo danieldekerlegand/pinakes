@@ -108,12 +108,22 @@ export function LayerPanel({
     return categoryLayers.filter((layer) => activeLayers.has(layer.id)).length;
   };
 
+  // The focus goes in with the panel, and back to the button with its closing
+  const wasOpen = React.useRef(open);
+  const place = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (wasOpen.current !== open && (!document.activeElement || document.activeElement === document.body)) place.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
   if (!open) {
     return (
       <div className="absolute top-4 right-4 z-[1000]">
         <Button
+          ref={place}
           variant="outline"
           size="sm"
+          aria-expanded={false}
           onClick={() => onOpenChange(true)}
           className="bg-card shadow-lg"
         >
@@ -125,7 +135,7 @@ export function LayerPanel({
   }
 
   return (
-    <div className="map-panel absolute top-4 right-4 z-[1000] w-72">
+    <div className="map-panel absolute top-4 right-4 z-[1000] w-72" onKeyDown={(event) => { if (event.key === "Escape") onOpenChange(false); }}>
       <Card className="max-h-[var(--map-panel-height,calc(100dvh-16.5rem))] overflow-y-auto bg-card shadow-lg">
         <div className="p-3">
           {/* Header */}
@@ -135,6 +145,7 @@ export function LayerPanel({
               <h3 className="font-semibold">Map Layers</h3>
             </div>
             <Button
+              ref={place}
               variant="ghost"
               size="sm"
               onClick={() => onOpenChange(false)}

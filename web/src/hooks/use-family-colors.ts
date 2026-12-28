@@ -18,7 +18,8 @@ export const QUIET = `linear-gradient(to right, ${[20, 110, 200, 290].map((hue, 
 
 /** The color of each language's family on the map, with the key that says which is which. Undefined until the families have loaded, which they are only where languages are `shown`. */
 export function useFamilyColors(shown = true): { colorOf: (familyId: string | null | undefined) => string; key: (FamilyKey['groups'][number] & { color: string })[]; other: string; failed: boolean; retry: () => unknown } {
-  const { data, isError: failed, refetch: retry } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], enabled: shown, retryOnMount: false });
+  const { data, isError, refetch: retry } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], enabled: shown, retryOnMount: false });
+  const failed = shown && isError;
   const theme = useTheme();
   const { groups, groupOf, rootOf } = useMemo(() => familyKey(data ?? [], COLORS.length), [data]);
   return useMemo(() => {

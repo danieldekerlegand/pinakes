@@ -81,7 +81,7 @@ function Console({ name, presets, run }: (typeof LANGUAGES)[number]) {
             <div className="max-h-96 overflow-auto rounded-lg border" tabIndex={0} role="region" aria-label="Rows of the answer">
               <table className="w-full text-sm">
                 <thead><tr>{data.table.columns.map((column) => <th key={column} className="border-b bg-card px-4 py-2 text-left font-medium">{column}</th>)}</tr></thead>
-                <tbody>{data.table.rows.map((row, i) => <tr key={i} className="border-b last:border-0">{data.table.columns.map((column, j) => <td key={column} className="px-4 py-2">{row[j]}</td>)}</tr>)}</tbody>
+                <tbody>{data.table.rows.map((row, i) => <tr key={i} className="border-b last:border-0">{data.table.columns.map((column, j) => <td key={column} className="px-4 py-2">{typeof row[j] === "string" && /^([A-Z][a-z]+){2,}$/.test(row[j] as string) ? (row[j] as string).replace(/(?<=[a-z])[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`) : row[j]}</td>)}</tr>)}</tbody>
               </table>
             </div>
           )}

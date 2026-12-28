@@ -45,11 +45,11 @@ export function WhatIfScenarioControl({
         >
           <FlaskConical className="h-4 w-4 flex-shrink-0" />
           <span className="hidden sm:inline">{SCENARIO_BANNER_TEXT}</span>
-          <span className="sm:hidden">Speculative "what-if" overlay</span>
+          <span className="sm:hidden">Imagined, not history</span>
           <button
             onClick={onClear}
             className="ml-1 rounded-full p-0.5 hover:bg-fuchsia-200"
-            aria-label="Turn off scenario overlay"
+            aria-label="Stop imagining"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -59,11 +59,11 @@ export function WhatIfScenarioControl({
       <MapPopover
         open={open}
         onOpenChange={setOpen}
-        title="Speculative scenarios"
+        title="What if history had gone another way?"
         buttonClassName={`${active ? 'border-fuchsia-500 text-fuchsia-700' : ''}`}
         button={<>
           <FlaskConical className="mr-1.5 h-4 w-4" />
-          What-If
+          What if
           <ChevronDown className="ml-1 h-3.5 w-3.5" />
         </>}
         actions={<>{active && (
@@ -104,7 +104,7 @@ export function WhatIfScenarioControl({
               })}
             </div>
             <p className="mt-2 border-t px-1 pt-1.5 text-[10px] text-muted-foreground">
-              Overlays are hypothetical and never change the underlying data.
+              Imagined for the sake of the question. The records of the atlas stay as they are.
             </p>
       </MapPopover>
     </>

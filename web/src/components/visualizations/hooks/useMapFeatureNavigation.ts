@@ -1,3 +1,4 @@
+import { hasOwnKeys } from './useTimeSlider';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   applyTraversal,
@@ -69,16 +70,16 @@ export function useMapFeatureNavigation(
     setMode(true);
     const list = featuresRef.current;
     if (list.length === 0) {
-      announceToScreenReader('Feature navigation on. No features to navigate.');
+      announceToScreenReader('Nothing on the map to walk through. Escape to stop.');
       return;
     }
     const current = list.find((f) => f.id === focusedRef.current);
     if (current) {
-      announceToScreenReader('Feature navigation on. ' + announceFeatureFocus(current, list));
+      announceToScreenReader('Walking the map: arrow keys to move, Enter to open, Escape to stop. ' + announceFeatureFocus(current, list));
     } else {
       const seeded = applyTraversal(list, null, { kind: 'sequential', step: 'first' });
       if (seeded) {
-        announceToScreenReader('Feature navigation on. ' + announceFeatureFocus(seeded, list));
+        announceToScreenReader('Walking the map: arrow keys to move, Enter to open, Escape to stop. ' + announceFeatureFocus(seeded, list));
         setFocusedId(seeded.id);
         focusedRef.current = seeded.id;
       }
@@ -87,7 +88,7 @@ export function useMapFeatureNavigation(
 
   const exitNav = useCallback(() => {
     setMode(false);
-    announceToScreenReader('Feature navigation off.');
+    announceToScreenReader('No longer walking the map.');
   }, [setMode]);
 
   const handleFeatureNavKey = useCallback(
@@ -105,8 +106,11 @@ export function useMapFeatureNavigation(
       }
 
       if (!navActive) return false;
+      // A button, a link or a drawer that has the focus keeps its own keys; leaving is always possible
+      if (e.key !== 'Escape' && hasOwnKeys(e.target)) return false;
+      if (e.key === 'Escape' && document.querySelector('[role=dialog]')) return false;
 
-      const intent = decodeTraversalKey(e.key, { shiftKey: e.shiftKey });
+      const intent = decodeTraversalKey(e.key);
       if (!intent) return false;
 
       if (intent.kind === 'exit') {
@@ -126,7 +130,7 @@ export function useMapFeatureNavigation(
         focusFeature(next);
       } else {
         // At an edge: keep focus, but tell the user there's nothing there.
-        announceToScreenReader('No feature in that direction.');
+        announceToScreenReader('Nothing that way.');
       }
       return true;
     },

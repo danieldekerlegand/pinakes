@@ -50,7 +50,7 @@ test("a search result opens its own page", async ({ page }) => {
 
 test("the map's tools are one click away", async ({ page }) => {
   await page.goto("/");
-  const whatIf = page.getByRole("button", { name: "What-If", exact: true });
+  const whatIf = page.getByRole("button", { name: "What if", exact: true });
   await expect(page.getByRole("button", { name: "Tools", exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(whatIf).toHaveCount(0);
   await page.getByRole("button", { name: "Tools", exact: true }).click();

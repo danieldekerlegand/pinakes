@@ -178,7 +178,7 @@ export function formatDistance(value: number, unit: DistanceUnit): string {
   if (value < 100) {
     return `${value.toFixed(1)} ${unit}`;
   }
-  return `${Math.round(value).toLocaleString()} ${unit}`;
+  return `${Math.round(value).toLocaleString('en')} ${unit}`;
 }
 
 /**
@@ -191,7 +191,7 @@ export function formatArea(sqKm: number): string {
   if (sqKm < 100) {
     return `${sqKm.toFixed(2)} km²`;
   }
-  return `${Math.round(sqKm).toLocaleString()} km²`;
+  return `${Math.round(sqKm).toLocaleString('en')} km²`;
 }
 
 /**

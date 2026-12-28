@@ -127,7 +127,7 @@ export function SplitScreenComparison({
           <div className="flex-1 text-right">
             <label className="text-xs text-muted-foreground block mb-0.5">Right</label>
             <div className="flex items-center justify-end gap-1">
-              <span className="text-xs font-medium text-orange-600">{formatYear(rightYear)}</span>
+              <span className="text-xs font-medium text-orange-700">{formatYear(rightYear)}</span>
               <span className="inline-block w-2 h-2 rounded-full bg-orange-500 flex-shrink-0" />
             </div>
           </div>
@@ -211,7 +211,7 @@ export function SplitScreenComparison({
             <span className="text-muted-foreground">Showing:</span>
             <span
               className={`font-medium transition-colors ${
-                blinkShowingLeft ? 'text-blue-600' : 'text-orange-600'
+                blinkShowingLeft ? 'text-blue-700' : 'text-orange-700'
               }`}
             >
               {blinkShowingLeft ? formatYear(leftYear) : formatYear(rightYear)}
@@ -249,7 +249,7 @@ export function SplitScreenComparison({
           </div>
           {/* Right side layers */}
           <div>
-            <span className="text-[10px] text-orange-600 font-medium block mb-1">Right / B</span>
+            <span className="text-[10px] text-orange-700 font-medium block mb-1">Right / B</span>
             {ALL_COMPARISON_LAYERS.map((layer) => (
               <label key={`right-${layer}`} className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer mb-0.5">
                 <input

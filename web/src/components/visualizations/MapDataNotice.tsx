@@ -50,7 +50,7 @@ export function DrawnCount({ onChange }: { onChange: (count: number | null) => v
 const layerName = (id: string) => DEFAULT_LAYER_CONFIGS.find((l) => l.id === id)?.name ?? id.replace(/-/g, ' ');
 
 /** Says why a map is empty: a layer could not be read, or nothing is recorded there and then. */
-export function MapDataNotice({ layers, drawn, year, undrawable = [], retryColors }: {
+export function MapDataNotice({ layers, drawn, year, undrawable = [], retryColors, onLayers }: {
   layers: LayerQuery[];
   drawn: number | null;
   year: number;
@@ -58,18 +58,26 @@ export function MapDataNotice({ layers, drawn, year, undrawable = [], retryColor
   undrawable?: string[];
   /** How to ask again for the families, which give languages their colors, when they could not be loaded. */
   retryColors?: () => unknown;
+  /** Opens the list of layers. Given when none is on. */
+  onLayers?: () => void;
 }) {
   const failed = layers.filter(([, , isError]) => isError);
   const empty = layers.length + undrawable.length > 0 && drawn === 0 && failed.length === 0 && !layers.some(([, loading]) => loading);
   // This one draws what the other layers hold, so alone it has nothing, wherever the map is.
   const needsAnother = layers.length > 0 && layers.every(([id]) => id === 'density-heatmap');
-  if (failed.length === 0 && !empty && undrawable.length === 0 && !retryColors) return null;
+  if (failed.length === 0 && !empty && undrawable.length === 0 && !retryColors && !onLayers) return null;
 
   return (
     <div
       role={failed.length > 0 || retryColors ? 'alert' : 'status'}
       className="absolute bottom-24 left-1/2 z-[1001] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-2 text-sm text-foreground shadow-lg"
     >
+      {onLayers && (
+        <>
+          <span>No layer is on, so there is nothing to see but the land.</span>
+          <Button size="sm" variant="outline" onClick={onLayers}>Choose layers</Button>
+        </>
+      )}
       {empty && layers.length > 0 && (
         <span>
           {needsAnother

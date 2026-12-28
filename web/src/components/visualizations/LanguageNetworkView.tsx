@@ -152,8 +152,8 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
   const path = linkRadial<HierarchyPointLink<Datum>, Point>().angle(({ x }) => x).radius(({ y }) => y);
 
   return (
-    <div className="flex h-full flex-col bg-background lg:flex-row" data-testid="family-network">
-      <div className="shrink-0 border-b p-4 max-lg:max-h-[45%] lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <div className="flex h-full flex-col bg-background low:flex-row lg:flex-row" data-testid="family-network">
+      <div className="shrink-0 border-b p-4 max-lg:max-h-[45%] low:!max-h-none low:w-60 low:overflow-y-auto lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <LanguagePicker label="Family" what="family" languages={families.map(({ node }) => ({ id: node.id, name: node.name }))} value={way[0].node.id} onChange={setChosen} />
         {way.length > 1 && (
           <nav aria-label="Where this branch lies" className="mt-2 flex flex-wrap items-center gap-x-1 text-sm">
@@ -162,7 +162,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
           </nav>
         )}
         <p className="mt-3 text-sm text-muted-foreground"><span data-testid="network-count">{root.languages.toLocaleString('en')} languages</span> around the rim. Choose a branch to grow it on its own.</p>
-        <ul className="mt-3 max-lg:flex max-lg:gap-2 max-lg:overflow-x-auto max-lg:pb-1">
+        <ul className="mt-3 max-lg:flex low:flex-wrap max-lg:gap-2 max-lg:overflow-x-auto max-lg:pb-1">
           {main.map((branch, i) => (
             <li key={branch.node.id} className="max-lg:shrink-0">
               <button type="button" onClick={() => setChosen(branch.node.id)} className="flex min-h-10 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent max-lg:border">

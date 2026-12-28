@@ -31,8 +31,26 @@ const OPENED: Record<string, [address: string, open: (page: Page) => Promise<unk
   "the ways to cite": ["/entity/civilization/roman_empire", (page) => page.getByRole("button", { name: "Cite this record" }).click()],
   "the collections of a record": ["/entity/language/lat", (page) => page.getByRole("button", { name: "Collect" }).click()],
   "a report on a language": ["/endangered-languages", (page) => page.getByText("Report news of a language").click()],
+  "two years compared": ["/?view=map", async (page) => {
+    await page.getByRole("button", { name: "Compare two years" }).click();
+  }],
+  "the tools of the map": ["/?view=map", (page) => page.getByRole("button", { name: "Tools", exact: true }).click()],
+  "the bookmarks of the map": ["/?view=map", (page) => page.getByRole("button", { name: "Bookmarks", exact: true }).click()],
+  "the base maps": ["/?view=map", (page) => page.getByRole("button", { name: "Base Map", exact: true }).click()],
+  "how the years play": ["/?view=map", (page) => page.getByRole("button", { name: "Playback" }).click()],
+  "the ways to export": ["/?view=tree", (page) => page.getByRole("button", { name: "Export", exact: true }).click()],
+  "the code for another page": ["/?view=tree", async (page) => {
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Put it on your own page" }).click();
+    await page.getByRole("dialog").waitFor();
+  }],
+  "marks walked by keyboard": ["/?view=map&layers=civilizations&year=1000", async (page) => {
+    await page.locator("path.leaflet-interactive").first().waitFor();
+    await page.keyboard.press("n");
+    await page.getByText("Enter to open, Esc to stop", { exact: true }).waitFor();
+  }],
   "the menu": ["/", async (page) => { if (await page.getByRole("button", { name: "Show the menu" }).isVisible()) await page.getByRole("button", { name: "Show the menu" }).click(); }],
-  "the menu of a page": ["/stories", async (page) => { if (await page.getByRole("button", { name: "Menu", exact: true }).isVisible()) await page.getByRole("button", { name: "Menu", exact: true }).click(); }],
+  "the menu of a page": ["/stories", (page) => page.getByRole("button", { name: "Show the menu" }).click()],
   "a round of the quiz": ["/quiz", (page) => page.getByRole("button", { name: "Start the quiz" }).click()],
 };
 
@@ -98,6 +116,7 @@ test("on a phone the menu takes the keyboard, and Escape closes it", async ({ pa
   await page.keyboard.press("Escape");
   await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1, name: "How languages work" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show the menu" })).toBeFocused();
 });
 
 for (const locale of ["ar", "he", "de"]) {

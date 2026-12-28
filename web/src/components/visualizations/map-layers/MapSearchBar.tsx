@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useMap } from 'react-leaflet';
 import { Search, X, MapPin, Landmark, Swords, Globe, Loader2 } from 'lucide-react';
+import { prefersStill } from '@/hooks/use-motion';
 import { latLng } from '@/lib/lat-lng';
 import { useMapSearch } from '../hooks/useMapSearch';
 import type { PlaceResult, PlaceCategory } from '../hooks/useMapSearch';
@@ -75,11 +76,11 @@ function MapSearchBarInner() {
       const [south, west, north, east] = selectedPlace.bbox;
       map.flyToBounds(
         [[south, west], [north, east]],
-        { duration: 1.5, padding: [30, 30] },
+        { animate: !prefersStill(), duration: 1.5, padding: [30, 30] },
       );
     } else {
       const zoom = selectedPlace.category === 'region' ? 5 : 10;
-      map.flyTo([selectedPlace.lat, selectedPlace.lng], zoom, { duration: 1.5 });
+      map.flyTo([selectedPlace.lat, selectedPlace.lng], zoom, { animate: !prefersStill(), duration: 1.5 });
     }
   }, [selectedPlace, map]);
 
@@ -108,7 +109,10 @@ function MapSearchBarInner() {
 
   const handleSelect = useCallback((place: PlaceResult) => {
     selectPlace(place);
-  }, [selectPlace]);
+    // The list goes away with the button that was pressed
+    inputRef.current?.focus();
+    setIsOpen(false);
+  }, [selectPlace, setIsOpen]);
 
   return (
     <div
@@ -179,6 +183,8 @@ function MapSearchBarInner() {
           ) : <span>No places found for &ldquo;{query}&rdquo;</span>}
         </div>
       )}
+
+      <p role="status" className="sr-only">{isOpen && suggestions.length > 0 && `${suggestions.length} ${suggestions.length === 1 ? 'place' : 'places'} found`}</p>
 
       {/* Info card for selected place */}
       {selectedPlace && (

@@ -17,8 +17,7 @@
 import rawScenarios from './what-if-scenarios.json';
 
 /** Persistent banner shown whenever a scenario overlay is active. */
-export const SCENARIO_BANNER_TEXT =
-  'Speculative / educational overlay — a hypothetical "what-if", not a historical reconstruction.';
+export const SCENARIO_BANNER_TEXT = 'Imagined: what might have been, not what was.';
 
 export type ScenarioOverlayKind = 'polygon' | 'line' | 'marker';
 

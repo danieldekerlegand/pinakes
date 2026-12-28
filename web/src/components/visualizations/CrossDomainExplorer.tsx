@@ -1,3 +1,4 @@
+import { Found } from "@/components/shared/Found";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -102,6 +103,7 @@ export function CrossDomainExplorer() {
             ))}
           </div>
         </div>
+        <Found sought={(search || kind) && entities} count={found.length} one="record" many="records" />
         <ul className="min-h-0 flex-1 divide-y overflow-y-auto" aria-label="Records" tabIndex={0}>
           {!entities && <li role="status" className="sr-only">Loading the records</li>}
           {!entities && Array.from({ length: 10 }, (_, i) => <li key={i} className="m-4 h-10 animate-pulse rounded bg-muted" />)}
@@ -114,7 +116,7 @@ export function CrossDomainExplorer() {
               </button>
             </li>
           ))}
-          {entities && found.length === 0 && <li className="p-6 text-muted-foreground">No record matches “{search}”.</li>}
+          {entities && found.length === 0 && <li className="p-6 text-muted-foreground">{search ? `No record matches “${search}”.` : "Nothing is on record here yet."}</li>}
         </ul>
       </div>
       <div className={cn("min-w-0 flex-1 overflow-y-auto lg:block", !reading && "hidden")} data-testid="connections" tabIndex={0} role="region" aria-label="Connections">

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useSearch } from "wouter";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import type { ViewMode } from "@/lib/visualization/types";
+import { placeAt } from "@/lib/places";
 import {
   ChevronDown,
   Landmark,
@@ -32,104 +33,84 @@ import {
   Globe,
   ShieldAlert, LocateFixed } from "lucide-react";
 
-interface AppSidebarProps {
-  /** Whether it lies over the page, as on a phone */
-  over: boolean;
-  activeView: ViewMode;
-  activeSection: string | null;
-  onViewChange: (view: ViewMode) => void;
-  onSectionChange: (section: string | null) => void;
-  onNavigate: (path: string) => void;
-}
-
-type Item = { label: string; icon: typeof TreePine } & ({ view: ViewMode } | { section: string } | { path: string });
+type Item = { label: string; icon: typeof TreePine; href: string };
 
 const GROUPS: { label: string; items: Item[] }[] = [
   {
     label: "Atlas",
     items: [
-      { view: "map", label: "Map", icon: Map },
-      { view: "map-3d", label: "3D map", icon: Box },
-      { path: "/civilization-timeline", label: "Civilizations", icon: Building2 },
-      { path: "/around", label: "Around you", icon: LocateFixed },
-      { path: "/stories", label: "Stories", icon: Library },
+      { href: "/?view=map", label: "Map", icon: Map },
+      { href: "/?view=map-3d", label: "3D map", icon: Box },
+      { href: "/civilization-timeline", label: "Civilizations", icon: Building2 },
+      { href: "/around", label: "Around you", icon: LocateFixed },
+      { href: "/stories", label: "Stories", icon: Library },
     ],
   },
   {
     label: "Languages",
     items: [
-      { view: "tree", label: "Family tree", icon: TreePine },
-      { view: "network", label: "Family network", icon: Network },
-      { view: "timeline", label: "Timeline", icon: Clock },
-      { path: "/endangered-languages", label: "Languages at risk", icon: ShieldAlert },
-      { section: "phonology", label: "Sounds", icon: Volume2 },
-      { section: "grammar", label: "Grammar", icon: Languages },
-      { section: "writing", label: "Writing", icon: PenTool },
-      { section: "verbs", label: "Verbs", icon: ListOrdered },
+      { href: "/?view=tree", label: "Family tree", icon: TreePine },
+      { href: "/?view=network", label: "Family network", icon: Network },
+      { href: "/?view=timeline", label: "Timeline", icon: Clock },
+      { href: "/endangered-languages", label: "Languages at risk", icon: ShieldAlert },
+      { href: "/?panel=phonology", label: "Sounds", icon: Volume2 },
+      { href: "/?panel=grammar", label: "Grammar", icon: Languages },
+      { href: "/?panel=writing", label: "Writing", icon: PenTool },
+      { href: "/?panel=verbs", label: "Verbs", icon: ListOrdered },
     ],
   },
   {
     label: "Words",
     items: [
-      { section: "word-etymology", label: "Word origins", icon: BookOpen },
-      { section: "comparison", label: "Words compared", icon: Scale },
-      { section: "distance", label: "Nearest languages", icon: Ruler },
-      { section: "text-analyzer", label: "Origins of a text", icon: FileText },
+      { href: "/?panel=word-etymology", label: "Word origins", icon: BookOpen },
+      { href: "/?panel=comparison", label: "Words compared", icon: Scale },
+      { href: "/?panel=distance", label: "Nearest languages", icon: Ruler },
+      { href: "/?panel=text-analyzer", label: "Origins of a text", icon: FileText },
     ],
   },
   {
     label: "Cultures",
     items: [
-      { section: "discover", label: "Profiles", icon: BookOpen },
-      { view: "explorer", label: "Connections", icon: Compass },
-      { view: "lineage", label: "Lineage", icon: GitBranch },
-      { section: "correlation", label: "What goes together", icon: BarChart3 },
-      { section: "mesopotamia", label: "Mesopotamia", icon: Landmark },
-      { path: "/hypotheses", label: "Open questions", icon: FlaskConical },
-      { path: "/ancestry", label: "Your ancestry", icon: Dna },
-      { path: "/immersive", label: "World in the round", icon: Globe },
-      { path: "/quiz", label: "Quiz", icon: Brain },
+      { href: "/?panel=discover", label: "All cultures", icon: BookOpen },
+      { href: "/?view=explorer", label: "Connections", icon: Compass },
+      { href: "/?view=lineage", label: "Lineage", icon: GitBranch },
+      { href: "/?panel=correlation", label: "What goes together", icon: BarChart3 },
+      { href: "/?panel=mesopotamia", label: "Mesopotamia", icon: Landmark },
+      { href: "/hypotheses", label: "Open questions", icon: FlaskConical },
+      { href: "/ancestry", label: "Your ancestry", icon: Dna },
+      { href: "/immersive", label: "World in the round", icon: Globe },
+      { href: "/quiz", label: "Quiz", icon: Brain },
     ],
   },
   {
     label: "Data",
     items: [
-      { section: "explore", label: "Datasets", icon: Database },
-      { section: "data-overview", label: "What the atlas holds", icon: BarChart3 },
-      { path: "/living-dataset", label: "Data releases", icon: Library },
-      { path: "/contribute", label: "Contribute", icon: Plus },
-      { path: "/scraper", label: "Scraper", icon: Hammer },
+      { href: "/?panel=explore", label: "Datasets", icon: Database },
+      { href: "/?panel=data-overview", label: "What the atlas holds", icon: BarChart3 },
+      { href: "/living-dataset", label: "Data releases", icon: Library },
+      { href: "/contribute", label: "Contribute", icon: Plus },
+      { href: "/scraper", label: "Word lists", icon: Hammer },
     ],
   },
 ];
 
 const OPEN_AT_FIRST = 2;
 
-export function AppSidebar({ over, activeView, activeSection, onViewChange, onSectionChange, onNavigate }: AppSidebarProps) {
-  const isActive = (item: Item) =>
-    "view" in item ? !activeSection && activeView === item.view : "section" in item && activeSection === item.section;
-  const choose = (item: Item) => {
-    if ("path" in item) onNavigate(item.path);
-    else if ("section" in item) onSectionChange(activeSection === item.section ? null : item.section);
-    else onViewChange(item.view);
-  };
+/** The way to every page of the site. */
+export function AppSidebar({ className, onChoose }: { className?: string; onChoose?: () => void }) {
+  const [path] = useLocation();
+  const here = placeAt(path, useSearch());
+  const isActive = ({ href }: Item) => href === here || (path !== "/" && path.startsWith(`${href}/`));
   // A group opens for the page inside it, and otherwise stays as the reader left it
   const [open, setOpen] = useState(() => new Set(GROUPS.slice(0, OPEN_AT_FIRST).map((group) => group.label)));
   const active = GROUPS.find((group) => group.items.some(isActive))?.label;
   useEffect(() => {
     if (active) setOpen((labels) => new Set(labels).add(active));
   }, [active]);
-  // Over the page it is what a reader opened, and the keyboard goes there
-  const menu = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (over) menu.current?.focus();
-  }, [over]);
 
   return (
     <aside
-      ref={menu}
-      tabIndex={-1}
-      className="absolute inset-y-0 left-0 z-[1101] w-64 max-w-[85vw] shadow-xl md:static md:z-auto md:w-56 md:shadow-none flex-shrink-0 border-r border-border bg-card flex flex-col"
+      className={cn("flex flex-shrink-0 flex-col border-r border-border bg-card print:hidden", className)}
       role="navigation"
       aria-label="Primary"
     >
@@ -155,7 +136,7 @@ export function AppSidebar({ over, activeView, activeSection, onViewChange, onSe
               {open.has(label) && (
                 <div className="flex flex-col gap-0.5">
                   {items.map((item) => (
-                    <SidebarButton key={item.label} icon={item.icon} label={item.label} active={isActive(item)} onClick={() => choose(item)} />
+                    <SidebarButton key={item.label} icon={item.icon} label={item.label} href={item.href} active={isActive(item)} onClick={onChoose} />
                   ))}
                 </div>
               )}
@@ -170,16 +151,17 @@ export function AppSidebar({ over, activeView, activeSection, onViewChange, onSe
 interface SidebarButtonProps {
   icon: typeof TreePine;
   label: string;
+  href: string;
   active: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
-function SidebarButton({ icon: Icon, label, active, onClick }: SidebarButtonProps) {
+function SidebarButton({ icon: Icon, label, href, active, onClick }: SidebarButtonProps) {
   return (
-    <button
-      type="button"
+    <Link
+      href={href}
       onClick={onClick}
-      aria-pressed={active}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-left text-sm transition-colors",
         active
@@ -189,6 +171,6 @@ function SidebarButton({ icon: Icon, label, active, onClick }: SidebarButtonProp
     >
       <Icon className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
       <span className="truncate">{label}</span>
-    </button>
+    </Link>
   );
 }

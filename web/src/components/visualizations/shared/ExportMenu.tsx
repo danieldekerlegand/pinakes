@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Download, FileDown, FileImage, FileText, Code, Check, Copy } from 'lucide-react';
 import { Button } from '../../ui/button';
 import {
@@ -25,6 +25,7 @@ interface ExportMenuProps {
 }
 
 export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
+  const button = useRef<HTMLButtonElement>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [embedDialogOpen, setEmbedDialogOpen] = useState(false);
   const [embedCopied, setEmbedCopied] = useState(false);
@@ -174,7 +175,7 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" disabled={isExporting}>
+          <Button ref={button} variant="outline" size="sm" disabled={isExporting}>
             <Download className="h-4 w-4 mr-2" />
             {isExporting ? 'Saving…' : 'Export'}
           </Button>
@@ -214,7 +215,7 @@ export function ExportMenu({ svgRef, data, currentView }: ExportMenuProps) {
       </DropdownMenu>
 
       <Dialog open={embedDialogOpen} onOpenChange={setEmbedDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg" onCloseAutoFocus={(event) => { event.preventDefault(); button.current?.focus(); }}>
           <DialogHeader>
             <DialogTitle>Put it on your own page</DialogTitle>
             <DialogDescription>

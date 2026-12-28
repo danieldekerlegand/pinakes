@@ -10,10 +10,10 @@ import { FIRST_STEP, LAST_STEP, SCREENS, SIZES, THEMES } from "./screens";
 const OUT = path.resolve(import.meta.dirname, "../../build/shots", process.env.SHOTS ?? "now");
 const FREEZE = "*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }";
 
-/** Until no spinner is left and two pictures in a row are the same, or it never settles. */
+/** Until no spinner or line of loading is left and two pictures in a row are the same, or it never settles. */
 async function settled(page: Page): Promise<Buffer> {
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
-  await expect(page.locator(".animate-spin")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(".animate-spin, [data-page-status]")).toHaveCount(0, { timeout: 30_000 });
   const until = Date.now() + 8_000; // a moving graph never settles
   let last = await page.screenshot({ type: "jpeg", quality: 70 });
   while (Date.now() < until) {

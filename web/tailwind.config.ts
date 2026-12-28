@@ -110,6 +110,10 @@ export default {
     },
   },
   plugins: [
-    plugin(({ addBase }) => addBase({ ":root": hueVariables(false), ".dark": hueVariables(true) })),
+    plugin(({ addBase, addVariant }) => {
+      // A phone held sideways
+      addVariant("low", "@media (max-height: 500px)");
+      addBase({ ":root": hueVariables(false), ".dark": hueVariables(true) });
+    }),
     require("tailwindcss-animate"), require("@tailwindcss/typography")],
 } satisfies Config;

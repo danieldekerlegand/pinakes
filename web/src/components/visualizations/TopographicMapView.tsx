@@ -1,4 +1,4 @@
-import { FamilyStrip } from './map-layers/MapLegend';
+import { FamilyStrip, MapLegend, kindsDrawn } from './map-layers/MapLegend';
 import { MapFeaturePeek, type MapFeatureData } from './map-layers/MapFeaturePeek';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { unwrapRoute } from '../../lib/visualization/terrain-route-utils';
@@ -179,6 +179,8 @@ export function TopographicMapView() {
   } = useMapLayers();
   const { colorOf, failed: colorless, retry: retryColors } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
 
+  // There is no room for it on a phone until it is asked for
+  const [keyOpen, setKeyOpen] = useState(() => window.innerWidth >= 1024 && window.innerHeight >= 640 && !isLayerVisible('language-points'));
   const [layersOpen, setLayersOpen] = useState(false);
   const time = useTimeSlider(DEFAULT_NARRATION_POINTS);
   const { currentYear } = time;
@@ -625,7 +627,7 @@ export function TopographicMapView() {
       props.name || props.languageName || props.familyName || 'Feature';
     const period = props.timePeriod ? formatTimePeriod(props.timePeriod.start, props.timePeriod.end) : '';
     const pop = props.population
-      ? `Pop: ${props.population.toLocaleString()}`
+      ? `${people(props.population)} people at most`
       : '';
 
     return {
@@ -755,6 +757,7 @@ export function TopographicMapView() {
         drawn={drawn}
         undrawable={[...layerState.activeLayers].filter((id) => !layerQueries.some(([drawable]) => drawable === id))}
         year={currentYear}
+        onLayers={layerState.activeLayers.size === 0 && !layersOpen ? () => setLayersOpen(true) : undefined}
       />
 
       {/* 3D Camera Controls */}
@@ -769,9 +772,11 @@ export function TopographicMapView() {
           <Button variant="ghost" size="sm" className="min-h-9" onClick={() => adjustPitch(viewState.pitch > 60 ? -60 : 15)}>Tilt</Button>
           <Button variant={isOrbiting ? 'default' : 'ghost'} size="sm" className="min-h-9" aria-pressed={isOrbiting} onClick={toggleOrbit}>Turn</Button>
           <Button variant="ghost" size="sm" className="min-h-9" onClick={resetView}>Reset</Button>
+          <Button variant={keyOpen ? 'secondary' : 'ghost'} size="sm" className="min-h-9" aria-expanded={keyOpen} onClick={() => setKeyOpen(!keyOpen)}>Key</Button>
         </div>
 
-        {(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons')) && <div className="max-w-[calc(100vw-9.5rem)]"><FamilyStrip /></div>}
+        {keyOpen && <MapLegend layerConfigs={layerState.layerConfigs} activeLayers={layerState.activeLayers} present={{ routes: new Set(filteredRoutes.map(({ properties }) => (properties.routeType in ROUTE_TYPE_COLORS ? properties.routeType : 'unknown'))), 'archaeological-sites': kindsDrawn('archaeological-sites', filteredArchaeologicalSites.map(({ properties }) => properties.siteType)) }} onClose={() => setKeyOpen(false)} />}
+        {!keyOpen && (isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons')) && <div className="max-w-[calc(100vw-9.5rem)]"><FamilyStrip /></div>}
 
         {/* Terrain is read from pictures of the land, which some base maps have none of */}
         {hasPictures && <div className="w-fit rounded-lg border bg-card px-3 py-2 shadow-lg">

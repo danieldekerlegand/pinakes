@@ -162,15 +162,15 @@ function LanguageFamilyVisualizationContent({
   return (
     <div className="w-full h-full flex flex-col">
       {/* Compact header with export */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0">
+      <div className={`flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0 ${ofMap ? 'low:sr-only' : 'low:py-0.5'}`}>
         <div className="flex items-center gap-3">
           <h1 className="text-base text-foreground">
             {ofCivilizations ? (currentView === 'map' ? 'Civilizations' : 'Civilizations in 3D') : VIEW_LABELS[currentView] || currentView}
           </h1>
           {ofLanguages && !ofOthers && currentView !== 'map-3d' && familyTree && !counting && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
-            <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
-            {currentView === 'timeline' && timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
-            {currentView === 'map' && mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}
+            <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString('en')} languages</span>
+            {currentView === 'timeline' && timelineData.length > 0 && <span>{timelineData.length.toLocaleString('en')} dated</span>}
+            {currentView === 'map' && mapData.length > 0 && <span>{mapData.length.toLocaleString('en')} on the map</span>}
             {state.selectedLanguageIds.size > 0 && (
               <span className="text-primary font-medium">{state.selectedLanguageIds.size} selected</span>
             )}

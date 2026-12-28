@@ -311,6 +311,16 @@
   visibility: hidden;
 }
 
+/* So does it on a phone held sideways, where there is no height to share. */
+@media (max-height: 500px) {
+  .map-controls .map-panel > * {
+    max-height: calc(100dvh - 5rem) !important;
+  }
+  .map-controls:has(.map-panel) ~ .map-controls {
+    visibility: hidden;
+  }
+}
+
 /* On a phone an open panel takes the width of the map, in place of the controls at the top. */
 @media (max-width: 639px) {
   .map-controls .map-panel {
@@ -379,3 +389,30 @@
     padding: 3rem 1.5rem;
   }
 }
+
+/* Where the system picks the colors, those that carry data stay, and a choice shows by its outline. */
+@media (forced-colors: active) {
+  [style*="background"],
+  [style*="width"][class*="bg-"],
+  [style*="height"][class*="bg-"],
+  .page-loading::after {
+    forced-color-adjust: none;
+  }
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-current]:not([aria-current="false"]),
+  [data-state="on"],
+  [data-state="checked"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) {
+  .map-panel button:not([role="checkbox"]) {
+    min-height: 2.5rem;
+  }
+}
+
+.map-walk-ring { stroke: var(--highlight); }

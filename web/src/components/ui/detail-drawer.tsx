@@ -1,8 +1,9 @@
 import * as React from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PageLayer } from "./page-layer";
+import { FocusBackContent } from "./dialog";
 
 export interface DetailDrawerProps {
   /** Whether the drawer is open */
@@ -34,39 +35,22 @@ export function DetailDrawer({
   label,
   children,
 }: DetailDrawerProps) {
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
+  // Above the whole page, or above whatever is in full screen: a map stacks its controls inside itself
   return (
-    <PageLayer>
-      <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-50"
-        onClick={onClose}
-        data-testid="detail-drawer-overlay"
-      />
-      <div
-        className={cn(
-          "fixed right-0 top-0 h-full bg-card shadow-xl z-50 flex flex-col overflow-hidden",
-          WIDTH_CLASSES[width],
-          className,
-        )}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        data-testid="detail-drawer-panel"
-      >
-        {children}
-      </div>
-    </PageLayer>
+    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPrimitive.Portal container={document.fullscreenElement as HTMLElement | null}>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" data-testid="detail-drawer-overlay" />
+        <FocusBackContent
+          className={cn("fixed right-0 top-0 z-50 flex h-full flex-col overflow-hidden bg-card shadow-xl focus:outline-none", WIDTH_CLASSES[width], className)}
+          aria-label={label}
+          aria-labelledby={undefined}
+          aria-describedby={undefined}
+          data-testid="detail-drawer-panel"
+        >
+          {children}
+        </FocusBackContent>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
@@ -106,9 +90,9 @@ export function DetailDrawerHeader({
         <div className="flex items-center space-x-3">
           {icon}
           <div>
-            <h2 className="text-2xl text-foreground">
+            <DialogPrimitive.Title className="text-2xl text-foreground">
               {title}
-            </h2>
+            </DialogPrimitive.Title>
             {subtitle && (
               <p className="text-sm text-muted-foreground">
                 {subtitle}

@@ -1,6 +1,6 @@
 /** What a reader can learn from each dataset, in a line. */
 export const ABOUT: Record<string, string> = {
-  "language-families": "Which languages descend from the same ancestor, branch by branch.",
+  "language-families": "The families the world's languages belong to, and which came out of which.",
   languages: "Every language on record: its family, where it is spoken, by how many, and since when.",
   "etymology-relations": "Which language each word came from, and how it got there.",
   "phonological-inventories": "The consonants, vowels and tones that each language uses.",

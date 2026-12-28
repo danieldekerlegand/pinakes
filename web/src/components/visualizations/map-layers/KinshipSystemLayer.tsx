@@ -21,6 +21,9 @@ interface KinshipSystemLayerProps {
 }
 
 // Kinship system type color scheme
+/** Several peoples count their kin the same way, so the name says whose way it is. */
+export const kinshipName = ({ systemType, associatedCivilizations }: Pick<KinshipSystemFeature, 'systemType' | 'associatedCivilizations'>) => [`${systemType} kinship`, associatedCivilizations].filter(Boolean).join(', ');
+
 const getSystemColor = (systemType: string): string => {
   return KINSHIP_SYSTEM_COLORS[systemType] || INTERACTION_COLORS.defaultFallback;
 };
@@ -62,7 +65,7 @@ export function KinshipSystemLayer({
               },
             }}
           >
-            <Tooltip>{system.systemType} kinship</Tooltip>
+            <Tooltip>{kinshipName(system)}</Tooltip>
           </CircleMarker>
         );
       })}

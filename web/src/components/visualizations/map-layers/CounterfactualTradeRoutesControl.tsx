@@ -18,7 +18,7 @@ function timeRangeLabel(route: CounterfactualTradeRoute): string | null {
   if (start === null && end === null) return null;
   const lo = start === null ? '…' : formatYear(start);
   const hi = end === null ? '…' : formatYear(end);
-  return `${lo} – ${hi}`;
+  return `${lo} to ${hi}`;
 }
 
 /**
@@ -48,11 +48,11 @@ export function CounterfactualTradeRoutesControl({
         >
           <Route className="h-4 w-4 flex-shrink-0" />
           <span className="hidden sm:inline">{COUNTERFACTUAL_BANNER_TEXT}</span>
-          <span className="sm:hidden">Speculative trade routes</span>
+          <span className="sm:hidden">Imagined trade routes</span>
           <button
             onClick={onClear}
             className="ml-1 rounded-full p-0.5 hover:bg-teal-200"
-            aria-label="Turn off counterfactual trade routes"
+            aria-label="Hide the imagined routes"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -62,11 +62,11 @@ export function CounterfactualTradeRoutesControl({
       <MapPopover
         open={open}
         onOpenChange={setOpen}
-        title="Speculative trade routes"
+        title="What if trade had gone further?"
         buttonClassName={`${activeCount > 0 ? 'border-teal-500 text-teal-700' : ''}`}
         button={<>
           <Route className="mr-1.5 h-4 w-4" />
-          What-If Trade
+          What-if trade
           {activeCount > 0 && (
             <span className="ml-1.5 rounded-full bg-teal-700 px-1.5 text-[10px] font-semibold text-white">
               {activeCount}
@@ -114,8 +114,7 @@ export function CounterfactualTradeRoutesControl({
               })}
             </div>
             <p className="mt-2 border-t px-1 pt-1.5 text-[10px] text-muted-foreground">
-              Hypothetical routes — separate from the real trade-routes layer and never
-              mixed into the underlying data.
+              Nobody traveled these. The routes of history are a layer of their own.
             </p>
       </MapPopover>
     </>

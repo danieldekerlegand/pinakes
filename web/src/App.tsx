@@ -1,6 +1,6 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Route, Redirect, Switch, useLocation, useSearch } from "wouter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { DockedMenu, SiteHeader } from "@/components/SiteHeader";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -40,28 +40,44 @@ const ImmersivePage = lazy(() => import("@/pages/immersive"));
 const EndangeredLanguagesPage = lazy(() => import("@/pages/endangered-languages"));
 const LivingDatasetPage = lazy(() => import("@/pages/living-dataset"));
 
-/** The atlas has a bar of its own, and an embed sits in someone else's page. */
-const BARE = new Set(["/", "/embed"]);
+/** The page a link led to, by name, once it is there. The link is gone with the page it was on, so the new page takes the focus. */
+function useArrival(path: string) {
+  const [name, setName] = useState("");
+  const from = useRef(path);
+  useEffect(() => {
+    if (from.current === path) return;
+    from.current = path;
+    const timer = window.setTimeout(() => {
+      setName(document.title.split(" | ")[0]);
+      if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [path]);
+  return name;
+}
 
 function Router() {
   const [path] = useLocation();
   useTabTitle();
+  const arrived = useArrival(path);
+  const [docked, setDocked] = useState(true);
   return (
-    <VisualizationProvider key={path}>
-      {BARE.has(path) ? <Pages /> : (
-        <>
-          <SiteHeader />
-          <main id="page" className="min-h-[calc(100dvh-3.0625rem)] bg-background text-foreground"><Pages /></main>
-        </>
-      )}
-    </VisualizationProvider>
+    <DockedMenu.Provider value={docked}>
+      <p role="status" className="sr-only">{arrived}</p>
+      {/* An embed sits in someone else's page */}
+      {path !== "/embed" && <SiteHeader docked={docked} onDock={setDocked} />}
+      <VisualizationProvider key={path}>
+        {/* The atlas marks its own main part, which the menu stands beside */}
+        {path === "/" || path === "/embed" ? <Pages /> : <main id="page" tabIndex={-1} className="outline-none min-h-[calc(100dvh-3.0625rem)] bg-background text-foreground"><Pages /></main>}
+      </VisualizationProvider>
+    </DockedMenu.Provider>
   );
 }
 
 function Pages() {
   const [path] = useLocation();
   return (
-    <PartBoundary key={path} header={path === "/" && <SiteHeader />}>
+    <PartBoundary key={path}>
     <Suspense fallback={<div className="min-h-[60dvh]" role="status" aria-label="Loading the page" />}>
     <Switch>
       <Route path="/" component={Dashboard} />

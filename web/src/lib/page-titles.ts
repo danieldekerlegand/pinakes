@@ -3,10 +3,10 @@ import { useLocation, useSearch } from "wouter";
 
 const PAGES: Record<string, string> = {
   "/explore": "Data tables", "/embed": "Languages", "/text-analyzer": "Origins of a text", "/word-etymology": "Word origins", "/stories": "Stories", "/quiz": "Quiz",
-  "/shared/quiz": "A quiz result", "/contribute": "Contribute", "/scraper": "Scraper", "/civilization-timeline": "Civilizations through time", "/mesopotamia": "Mesopotamia",
+  "/shared/quiz": "A quiz result", "/contribute": "Contribute", "/scraper": "Word lists", "/civilization-timeline": "Civilizations through time", "/mesopotamia": "Mesopotamia",
   "/culture-profile": "Culture", "/entity": "Record", "/advanced-tools": "Query the graph", "/collections": "Collections", "/shared/collection": "A shared collection",
   "/ai-review": "AI drafts", "/ancestry": "Your ancestry", "/hypotheses": "Open questions", "/around": "Around you", "/immersive": "World in the round",
-  "/endangered-languages": "Languages at risk", "/living-dataset": "The data behind the atlas",
+  "/endangered-languages": "Languages at risk", "/living-dataset": "Data releases",
 };
 const PANELS: Record<string, string> = {
   phonology: "The sounds of two languages", grammar: "How languages work", writing: "Writing systems", verbs: "One verb, two languages", "word-etymology": "Word origins",

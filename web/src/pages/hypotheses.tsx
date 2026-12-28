@@ -64,7 +64,7 @@ export default function HypothesesPage() {
           <section className="mt-10">
             <h2 className="text-2xl">Who stopped here?</h2>
             <p className="mt-1 max-w-[65ch] text-muted-foreground">
-              People crossed these {gaps.length} places on routes we know of, yet none of the {data.stats.knownSites.toLocaleString('en')} sites on record lies anywhere near. Archaeologists may well know of some: the atlas does not yet.
+              {gaps.length === 0 ? "Nothing is on record here yet." : <>People crossed these {gaps.length} places on routes we know of, yet none of the {data.stats.knownSites.toLocaleString('en')} sites on record lies anywhere near. Archaeologists may well know of some: the atlas does not yet.</>}
             </p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
               <div className="relative h-[420px] overflow-hidden rounded-lg border" data-testid="prediction-map">

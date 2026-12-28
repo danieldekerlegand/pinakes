@@ -48,7 +48,7 @@ export function formatReportPopulation(pop: number | null | undefined): string {
     return `${value.toFixed(pop % 1_000_000 === 0 ? 0 : 1)} million`;
   }
   if (pop >= 1_000) return `${Math.round(pop / 1_000)}K`;
-  return pop.toLocaleString();
+  return pop.toLocaleString('en');
 }
 
 export function humanizeSocialOrganization(value: string): string {

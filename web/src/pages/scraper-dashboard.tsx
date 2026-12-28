@@ -70,21 +70,46 @@ export default function ScraperDashboard() {
   const { data: wikidata } = useQuery<{ categories: (Omit<Choice, "id"> & { domain: string })[] }>({ queryKey: ["/api/scraping/engine/categories"], staleTime: STALE_TIMES.static });
   const { data: archives } = useQuery<{ sources: Choice[] }>({ queryKey: ["/api/scraping/archaeology/sources"], staleTime: STALE_TIMES.static });
 
-  const { scraped, total } = coverageSummary(lists ?? []);
+  const { scraped } = coverageSummary(lists ?? []);
   const shown = filterCoverage(lists ?? [], filter).sort((a, b) => b.wordCount - a.wordCount || a.languageName.localeCompare(b.languageName));
   const active = sortJobs(jobs ?? []).active.length;
 
   return (
     <div className="page">
-      <h1 className="text-4xl" data-testid="page-title">Fetch new records</h1>
-      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">For the people who look after the atlas: look for records it does not have yet. What is found keeps its source and waits for a person to review it; nothing goes straight into the atlas.</p>
+      <h1 className="text-4xl" data-testid="page-title">Word lists</h1>
+      <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Which languages the atlas has everyday words of, and how many. Choose a language to read them.</p>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
+      <section className="mt-8" aria-label="Languages with words">
+        {noLists ? <LoadFailed what="The word lists" retry={askLists} /> : !lists ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : (
+          <>
+            <p className="mt-1 text-muted-foreground">{scraped.toLocaleString('en')} languages have words on record, those with the most first.</p>
+            <Select value={filter} onValueChange={(value) => { setFilter(value as typeof filter); setAll(false); }}>
+              <SelectTrigger aria-label="Languages to show" className="mt-4 w-56" data-testid="coverage-filter"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="scraped">With words</SelectItem><SelectItem value="unscraped">Without words</SelectItem><SelectItem value="all">All languages</SelectItem></SelectContent>
+            </Select>
+            <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
+              {(all ? shown.slice(0, 1000) : shown.slice(0, SHOWN)).map(({ languageId, languageName, wordCount, totalBaseWords, coveragePercent }) => (
+                <li key={languageId} className="grid grid-cols-[minmax(0,1fr)_6rem_5rem] items-center gap-4 border-b py-2">
+                  <Link href={recordPath("language", languageId)} className="truncate text-primary hover:underline">{languageName}</Link>
+                  <span className="h-1.5 rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${coveragePercent}%` }} /></span>
+                  <span className="text-right tabular-nums text-muted-foreground" title={`of ${totalBaseWords.toLocaleString('en')} looked for`}>{wordCount.toLocaleString('en')}</span>
+                </li>
+              ))}
+            </ul>
+            {shown.length > SHOWN && !all && <Button variant="outline" className="mt-4" onClick={() => setAll(true)}>{shown.length > 1000 ? "Show the first 1,000" : `Show all ${shown.length}`}</Button>}
+          </>
+        )}
+      </section>
+
+      <Section title="Fetch what is missing">
+        <p className="mt-1 max-w-[60ch] text-muted-foreground">For the people who look after the atlas. What is found keeps its source and waits for a person to review it; nothing goes straight into the atlas.</p>
+      <div className="mt-5 grid gap-6 md:grid-cols-2">
         <Fetch name="From Wikidata" about="Peoples, places, persons and goods." choose="What to fetch" most="500" address="/api/scraping/engine"
           choices={(wikidata?.categories ?? []).map(({ domain, label, description }) => ({ id: domain, label, description }))} body={(domain, limit) => ({ domain, limit })} />
         <Fetch name="From archaeology archives" about="Sites, with where they lie and when they were lived in." choose="Archive" most="50" seek="Neolithic Anatolia" address="/api/scraping/archaeology"
           choices={archives?.sources ?? []} body={(source, limit, query) => ({ source, limit, query })} />
       </div>
+      </Section>
 
       <Section title="What was fetched">
         {noJobs ? <LoadFailed what="The list" retry={askJobs} /> : !jobs ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : jobs.length === 0 ? (
@@ -102,28 +127,6 @@ export default function ScraperDashboard() {
                 </li>
               ))}
             </ul>
-          </>
-        )}
-      </Section>
-
-      <Section title="Word lists">
-        {noLists ? <LoadFailed what="The word lists" retry={askLists} /> : !lists ? <p className="mt-3 text-muted-foreground" role="status">Loading…</p> : (
-          <>
-            <p className="mt-1 text-muted-foreground">{scraped.toLocaleString()} of {total.toLocaleString()} languages have words on record.</p>
-            <Select value={filter} onValueChange={(value) => { setFilter(value as typeof filter); setAll(false); }}>
-              <SelectTrigger aria-label="Languages to show" className="mt-4 w-56" data-testid="coverage-filter"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="scraped">With words</SelectItem><SelectItem value="unscraped">Without words</SelectItem><SelectItem value="all">All languages</SelectItem></SelectContent>
-            </Select>
-            <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
-              {(all ? shown.slice(0, 1000) : shown.slice(0, SHOWN)).map(({ languageId, languageName, wordCount, totalBaseWords, coveragePercent }) => (
-                <li key={languageId} className="grid grid-cols-[minmax(0,1fr)_6rem_5rem] items-center gap-4 border-b py-2">
-                  <Link href={recordPath("language", languageId)} className="truncate text-primary hover:underline">{languageName}</Link>
-                  <span className="h-1.5 rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${coveragePercent}%` }} /></span>
-                  <span className="text-right tabular-nums text-muted-foreground" title={`of ${totalBaseWords.toLocaleString()} looked for`}>{wordCount.toLocaleString()}</span>
-                </li>
-              ))}
-            </ul>
-            {shown.length > SHOWN && !all && <Button variant="outline" className="mt-4" onClick={() => setAll(true)}>{shown.length > 1000 ? "Show the first 1,000" : `Show all ${shown.length}`}</Button>}
           </>
         )}
       </Section>

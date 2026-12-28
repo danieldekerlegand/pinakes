@@ -112,8 +112,7 @@ export function UrheimatHypothesisControl({
           </div>
 
           <p className="mt-2 border-t px-1 pt-1.5 text-[10px] text-muted-foreground">
-            Scholarly hypotheses. Selecting one highlights the migration routes it implies and dims the
-            rest — it never changes the underlying data.
+            What scholars have proposed. Choose one to see the migrations it implies.
           </p>
       </MapPopover>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
+import { placeAt } from '../lib/places';
 import { VIEW_MODES, type ViewMode } from '../lib/visualization/types';
 
 /**
@@ -88,8 +89,7 @@ export function parseShareableState(): ShareableViewState {
 /**
  * Encode shareable state into URL search params string, preserving existing params (like layers/opacities)
  */
-export function encodeShareableState(state: ShareableViewState): string {
-  const params = new URLSearchParams(window.location.search);
+export function encodeShareableState(state: ShareableViewState, params = new URLSearchParams(window.location.search)): string {
 
   // Helper to set or delete a param
   function setParam(key: string, value: string | undefined | null) {
@@ -125,17 +125,51 @@ export function generateShareableURL(state: ShareableViewState): string {
   return `${window.location.origin}${window.location.pathname}${paramStr}`;
 }
 
+const onMap = (place: string) => /^\/\?view=map(-3d)?$/.test(place);
+let pushing = false;
+
 /**
- * Sync current state to URL without adding to browser history
+ * Puts the current state in the address. A step to another place goes into the browser's history, so
+ * that Back returns from it; a choice made at one place does not. What was chosen at the last place
+ * stays behind there, but both maps show the same layers.
  */
 export function syncStateToURL(state: ShareableViewState): void {
-  const paramStr = encodeShareableState(state);
-  const newURL = `${window.location.pathname}${paramStr}${window.location.hash}`;
-  window.history.replaceState(null, '', newURL);
+  const place = (search: string) => placeAt('/', search);
+  const from = place(window.location.search);
+  const to = state.panel ? `/?panel=${state.panel}` : `/?view=${state.view ?? 'map'}`;
+  const moved = window.location.pathname === '/' && from !== to;
+  const kept = moved && !(onMap(from) && onMap(to)) ? new URLSearchParams() : undefined;
+  const newURL = `${window.location.pathname}${encodeShareableState(state, kept)}${window.location.hash}`;
+  pushing = true;
+  window.history[moved ? 'pushState' : 'replaceState'](null, '', newURL);
+  pushing = false;
+}
+
+/** Calls back when a link, or Back and Forward, changed what is asked of the atlas while it was open. */
+export function useAddressChange(changed: () => void) {
+  const latest = useRef(changed);
+  latest.current = changed;
+  useEffect(() => {
+    let last = window.location.search;
+    const replaced = () => { last = window.location.search; };
+    const moved = () => {
+      const other = window.location.search !== last;
+      last = window.location.search;
+      if (other && !pushing && window.location.pathname === '/') latest.current();
+    };
+    window.addEventListener('replaceState', replaced);
+    window.addEventListener('pushState', moved);
+    window.addEventListener('popstate', moved);
+    return () => {
+      window.removeEventListener('replaceState', replaced);
+      window.removeEventListener('pushState', moved);
+      window.removeEventListener('popstate', moved);
+    };
+  }, []);
 }
 
 /**
- * Hook that syncs shareable state to URL params via replaceState.
+ * Hook that syncs shareable state to URL params.
  * Returns a function to generate a shareable URL from current state.
  */
 export function useShareableState(state: ShareableViewState) {

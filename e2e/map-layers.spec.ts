@@ -86,7 +86,7 @@ test(`a route opens its popup, and its details in place of the popup, at ${width
     const { left, right } = el.getBoundingClientRect();
     return left >= 0 && right <= innerWidth;
   })).toBe(true);
-  await expect(popup.getByRole("button", { name: "View Details" })).toBeInViewport({ ratio: 1 });
+  await expect(popup.getByRole("button", { name: "Open the record" })).toBeInViewport({ ratio: 1 });
   // Making room for it moves the map once, not for ever
   const rest = () => page.locator(".leaflet-map-pane").evaluate((el) => el.style.transform);
   await page.waitForTimeout(500);
@@ -96,7 +96,7 @@ test(`a route opens its popup, and its details in place of the popup, at ${width
     expect(await rest()).toBe(settled);
   }
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await popup.getByRole("button", { name: "View Details" }).click();
+  await popup.getByRole("button", { name: "Open the record" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(popup).toHaveCount(0);
 });
@@ -121,7 +121,7 @@ for (const [width, height] of [[1440, 900], [1100, 720], [390, 844]]) {
     await expect.poll(covered).toEqual([]);
     // The Urheimat layer is one of the tools, so they are all in view.
     // Each panel opens inside the window with every control of its own in reach
-    for (const name of ["Bookmarks", "Base Map", "What-If", "Homelands", "What-If Trade"]) {
+    for (const name of ["Bookmarks", "Base Map", "What if", "Homelands", "What-if trade"]) {
       await page.locator(".map-controls").getByRole("button", { name, exact: true }).click();
       const panel = page.getByRole("dialog");
       await expect(panel).toBeInViewport({ ratio: 1 });
@@ -395,7 +395,7 @@ test("a dot on a sea crossing opens its route", async ({ page }) => {
       return document.elementFromPoint(cx, cy) === el ? [cx, cy] : null;
     }).find(Boolean));
     await page.mouse.click(at![0], at![1]);
-    await expect(page.locator(".leaflet-popup").getByRole("button", { name: /View Details/ })).toBeVisible({ timeout: 2000 });
+    await expect(page.locator(".leaflet-popup").getByRole("button", { name: /Open the record/ })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 20_000 });
 });
 
@@ -409,5 +409,35 @@ for (const [layer, year] of [["haplogroups", 2026], ["mythology", -500], ["dance
     const spots = await marks.evaluateAll((paths) => paths.map((path) => { const { x, y, width, height } = path.getBoundingClientRect(); return `${Math.round(x + width / 2)},${Math.round(y + height / 2)}`; }));
     expect(spots.length).toBeGreaterThan(10);
     expect(new Set(spots).size).toBe(spots.length);
+  });
+}
+
+/** Marks that others hide: nothing of them can be seen or clicked. */
+const hidden = (page: Page) => page.evaluate(() => {
+  const marks = Array.from(document.querySelectorAll<SVGPathElement>("path.leaflet-interactive")).map((el) => ({ el, box: el.getBoundingClientRect() }))
+    .filter(({ box }) => box.width >= 8 && box.width < 40 && Math.abs(box.width - box.height) < 1);
+  const lost = marks.filter(({ el, box }) => {
+    const spots = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [box.x + box.width / 2 + Math.cos((i * Math.PI) / 4) * box.width * 0.4, box.y + box.height / 2 + Math.sin((i * Math.PI) / 4) * box.width * 0.4]);
+    const over = spots.map(([x, y]) => document.elementFromPoint(x, y));
+    return over.every((top) => top !== el && top instanceof SVGPathElement);
+  });
+  return { marks: marks.length, lost: lost.length };
+});
+
+for (const [layer, year] of [["religions", 1000], ["mythology", -500], ["foodway-events", 1550], ["material-culture", -1000]] as const) {
+  test(`every mark of ${layer} can be reached`, async ({ page }) => {
+    await page.goto(`/?view=map&layers=${layer}&year=${year}`);
+    await expect.poll(async () => (await hidden(page)).marks, { timeout: 20_000 }).toBeGreaterThan(4);
+    await expect.poll(async () => (await hidden(page)).lost, { timeout: 10_000 }).toBe(0);
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.waitForTimeout(600);
+    await expect.poll(async () => (await hidden(page)).lost, { timeout: 10_000 }).toBe(0);
+  });
+}
+
+for (const [layer, year, says] of [["routes", 200, "Trade"], ["archaeological-sites", -1000, "Settlement"], ["archaeological-cultures", -3000, "Colors tell one culture from the next"]] as const) {
+  test(`the 3D map explains its ${layer}`, async ({ page }) => {
+    await page.goto(`/?view=map-3d&layers=${layer}&year=${year}`);
+    await expect(page.getByText(says).first()).toBeVisible({ timeout: 20_000 });
   });
 }

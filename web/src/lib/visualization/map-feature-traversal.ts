@@ -3,7 +3,7 @@
  *
  * Given a flat list of navigable features (each carrying a geographic
  * position), these helpers compute which feature should receive focus next in
- * response to an arrow-key / Home / End / Tab intent. Everything here is pure
+ * response to an arrow-key / Home / End intent. Everything here is pure
  * and deterministic so it can be unit-tested in the node vitest environment
  * without a DOM; the React hook + component layers are responsible for wiring
  * DOM focus indicators and screen-reader announcements to these results.
@@ -18,7 +18,7 @@ import type { MapFeatureType } from './map-accessibility';
 /**
  * A single interactive map feature that can hold keyboard focus.
  * `lat`/`lng` are the representative point used for spatial (arrow-key)
- * navigation; sequential (Tab) navigation only needs a stable order.
+ * navigation; sequential navigation only needs a stable order.
  */
 export interface NavigableFeature {
   id: string;
@@ -56,7 +56,7 @@ export type TraversalIntent =
 const CROSS_AXIS_PENALTY = 2.5;
 
 /**
- * Deterministically order features for sequential (Tab / next / prev)
+ * Deterministically order features for sequential (next / prev)
  * traversal: north-to-south (lat desc), then west-to-east (lng asc), then by
  * id as a stable tie-breaker. Returns a new array; the input is not mutated.
  */
@@ -192,13 +192,11 @@ export function applyTraversal(
  * Decode a keyboard event's key (plus shift state) into a traversal intent,
  * or null if the key is not a traversal key. Arrow keys map to spatial
  * directions; Home/End to first/last; Enter/Space to select; Escape to exit;
- * `[` / `]` (and Shift+Tab / Tab semantics via 'prev'/'next') to sequential
- * stepping. This is the single place key bindings are defined so the hook and
+ * `[` / `]` to sequential stepping. Tab is not among them: it leaves the map. This is the single place key bindings are defined so the hook and
  * the help dialog stay in sync.
  */
 export function decodeTraversalKey(
   key: string,
-  opts: { shiftKey?: boolean } = {},
 ): TraversalIntent | null {
   switch (key) {
     case 'ArrowRight':
@@ -217,8 +215,6 @@ export function decodeTraversalKey(
       return { kind: 'sequential', step: 'next' };
     case '[':
       return { kind: 'sequential', step: 'prev' };
-    case 'Tab':
-      return { kind: 'sequential', step: opts.shiftKey ? 'prev' : 'next' };
     case 'Enter':
     case ' ':
       return { kind: 'select' };

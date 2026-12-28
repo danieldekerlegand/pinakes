@@ -17,13 +17,13 @@ it("photographs every route, or says why not", () => {
 
 it("photographs everything the sidebar opens", () => {
   const sidebar = read("./components/AppSidebar.tsx");
-  const ids = (kind: string) => [...sidebar.matchAll(new RegExp(`\\{ ${kind}: "([^"]+)"`, "g"))].map((match) => match[1]);
-  expect(ids("view").length + ids("section").length).toBeGreaterThan(15);
+  const ids = (kind: string) => [...sidebar.matchAll(new RegExp(`href: "/\\?${kind}=([^"]+)"`, "g"))].map((match) => match[1]);
+  expect(ids("view").length + ids("panel").length).toBeGreaterThan(15);
   const branches = [...read("./pages/dashboard.tsx").matchAll(/activeSection === '([\w-]+)'/g)].map((m) => m[1]);
   const missing = [
     ...new Set(branches.map((id) => `panel=${id}`)),
     ...ids("view").map((id) => `view=${id}`),
-    ...ids("section").map((id) => `panel=${id}`),
+    ...ids("panel").map((id) => `panel=${id}`),
   ].filter((query) => !addresses.some((address) => new RegExp(`[?&]${query}(&|$)`).test(address)));
   expect(missing).toEqual([]);
 });

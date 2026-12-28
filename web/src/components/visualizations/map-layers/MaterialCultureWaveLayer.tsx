@@ -124,7 +124,7 @@ export function MaterialCultureWaveLayer({
                 <div className="min-w-[220px]">
                   <h3 className="font-bold text-sm mb-1">{item.name}</h3>
                   <div className="flex gap-1 mb-2">
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge variant="secondary" className="text-xs capitalize">
                       {item.category}
                     </Badge>
                     <Badge variant="outline" className="text-xs">
@@ -139,7 +139,7 @@ export function MaterialCultureWaveLayer({
                   )}
                   {item.spreadData.length > 0 && (
                     <div className="mt-2 border-t pt-2">
-                      <p className="text-xs font-semibold mb-1">Spread Timeline:</p>
+                      <p className="text-xs font-semibold mb-1">How it spread</p>
                       {item.spreadData.map((s, i) => (
                         <div key={i} className="text-xs text-muted-foreground flex justify-between">
                           <span>{s.associatedCivilization}</span>
@@ -171,10 +171,10 @@ export function MaterialCultureWaveLayer({
                       <div className="min-w-[180px]">
                         <h4 className="font-bold text-xs">{item.name}</h4>
                         <p className="text-xs text-muted-foreground">
-                          Reached {spread.associatedCivilization} by {formatYear(spread.date)}
+                          It reached {spread.associatedCivilization} by {formatYear(spread.date)}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {Math.abs(spread.date - item.originDate)} years after origin
+                          {Math.abs(spread.date - item.originDate).toLocaleString('en')} years after it began
                         </p>
                       </div>
                     </Popup>

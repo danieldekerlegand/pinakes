@@ -13,7 +13,7 @@ type Row = { color: string; label: string; count?: number };
 
 const sentence = (text: string) => text[0].toUpperCase() + text.slice(1).replace(/-/g, ' ');
 
-const NAMES: Record<string, string> = { unknown: 'Other', 'Y-chromosome': 'Through fathers (Y DNA)', mtDNA: 'Through mothers (mitochondrial DNA)' };
+const NAMES: Record<string, string> = { unknown: 'Other', superstrate: 'From the language of those who ruled', substrate: 'From the language spoken there before', adstrate: 'From a neighbor', borrowing: 'Words taken over', 'Y-chromosome': 'Through fathers (Y DNA)', mtDNA: 'Through mothers (mitochondrial DNA)' };
 
 /** A row for each color, with every kind that is drawn in it. */
 export function rows(colors: Record<string, string>): Row[] {
@@ -45,11 +45,11 @@ const TABLES: Partial<Record<LayerType, Record<string, string>>> = {
 };
 /** Layers in which each thing has a color of its own. */
 const EACH: Partial<Record<LayerType, string>> = {
-  civilizations: 'Each civilization has a color of its own. Choose one to read about it.',
-  'empires-timeline': 'Each empire has a color of its own. Choose one for its name.',
-  'archaeological-cultures': 'Each culture has a color of its own. Choose one for its name.',
+  civilizations: 'Colors tell one civilization from the next. Choose one to read about it.',
+  'empires-timeline': 'Colors tell one empire from the next. Choose one for its name.',
+  'archaeological-cultures': 'Colors tell one culture from the next. Choose one to read about it.',
   settlements: 'Each settlement has the color of its civilization. Choose one for its name.',
-  'urheimat-hypotheses': 'Where each family may have begun, in a color of its own.',
+  'urheimat-hypotheses': 'Where a family of languages may have begun. Choose one to read who thinks so.',
 };
 
 /** The kinds of a layer among the records drawn, with "unknown" for those that its table does not name. */
@@ -73,10 +73,16 @@ function Rows({ rows, line }: { rows: Row[]; line?: boolean }) {
   );
 }
 
+type Present = Partial<Record<LayerType, Set<string>>>;
+const explainedLayers = (layerConfigs: Map<string, LayerConfig>, activeLayers: Set<string>, present: Present) => Array.from(layerConfigs.values()).filter(({ id, type }) => activeLayers.has(id) && present[type]?.size !== 0);
+
+/** Whether anything on the map needs its colors explained. */
+export const hasKey = (layerConfigs: Map<string, LayerConfig>, activeLayers: Set<string>, present: Present = {}) => explainedLayers(layerConfigs, activeLayers, present).length > 0;
+
 /** What the colors of the layers in view stand for. */
-export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; /** The kinds of a layer that are on the map now; a layer not named here shows all of its own */ present?: Partial<Record<LayerType, Set<string>>>; onClose: () => void }) {
+export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }: { layerConfigs: Map<string, LayerConfig>; activeLayers: Set<string>; /** The kinds of a layer that are on the map now; a layer not named here shows all of its own */ present?: Present; onClose: () => void }) {
   const { key } = useFamilyColors(LANGUAGES.some((id) => activeLayers.has(id)));
-  const layers = Array.from(layerConfigs.values()).filter(({ id, type }) => activeLayers.has(id) && present[type]?.size !== 0);
+  const layers = explainedLayers(layerConfigs, activeLayers, present);
   const kindsOf = (type: LayerType) => {
     const colors = present[type]?.has('unknown') ? { unknown: INTERACTION_COLORS.defaultFallback, ...TABLES[type]! } : TABLES[type]!;
     // "Other" stands last
@@ -127,7 +133,7 @@ export function RouteStrip({ kinds }: { kinds: Set<string> }) {
 
 function Strip({ label, rows, line }: { label: string; rows: Row[]; line?: boolean }) {
   return (
-    <ul aria-label={label} tabIndex={0} className="pointer-events-auto flex w-fit max-w-full gap-3 overflow-x-auto rounded-md border bg-card/95 px-3 py-1.5 text-xs [scrollbar-width:none]">
+    <ul aria-label={label} tabIndex={0} className="pointer-events-auto flex w-fit max-w-full gap-3 overflow-x-auto rounded-md border bg-card/95 px-3 py-1.5 text-xs [scrollbar-width:none] low:hidden">
       {rows.map(({ label, color }) => (
         <li key={label} className="flex items-center gap-1.5 whitespace-nowrap"><span className={line ? 'h-0.5 w-4' : 'h-2.5 w-2.5 rounded-full'} style={{ background: color }} aria-hidden="true" />{label}</li>
       ))}

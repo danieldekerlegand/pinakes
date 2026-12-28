@@ -1,3 +1,4 @@
+import { Found } from "@/components/shared/Found";
 import { LoadFailed } from "@/components/shared/LoadFailed";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -85,6 +86,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input aria-label="Find a script" placeholder="Find a script or a place" value={search} onChange={(event) => setSearch(event.target.value)} className="pl-10" />
           </div>
+          <Found sought={sought || type} count={systems?.filter(matches).length ?? 0} one="script" many="scripts" />
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of script">
             {types.map((each) => (
               <button key={each} type="button" aria-pressed={type === each} onClick={() => setType(type === each ? null : each)} title={TYPES[each].meaning}

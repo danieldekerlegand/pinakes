@@ -1,3 +1,4 @@
+import { prefersStill } from "@/hooks/use-motion";
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { geoContains } from "d3-geo";
@@ -20,7 +21,7 @@ function Camera({ step, at, whole }: { step: StoryStep; at?: Stop; /** All its s
   const map = useMap();
   useEffect(() => {
     if (!at) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = prefersStill();
     // The stories were written for a wide window; from further off a place shows what it is near
     const { x: width } = map.getSize();
     // Nor so far that the world no longer fills the window

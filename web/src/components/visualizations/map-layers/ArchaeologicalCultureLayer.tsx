@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/culture-profile-report';
 import { idColor } from '@/lib/visualization/color-theme';
 import React, { useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
@@ -106,6 +107,7 @@ export function ArchaeologicalCultureLayer({
 
   const onEachFeature = (feature: any, layer: any) => {
     const props = feature.properties;
+    layer.bindTooltip(escapeHtml(props.name), { sticky: true });
 
     layer.on('click', () => {
       if (onFeatureClick) {

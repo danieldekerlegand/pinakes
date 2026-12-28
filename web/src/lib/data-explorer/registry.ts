@@ -32,10 +32,10 @@ export const VISUALIZATION_OPTIONS: VisualizationOption[] = [
   { type: "tree", label: "Tree", iconName: "GitBranch", description: "What descends from what" },
   { type: "network", label: "Network", iconName: "Network", description: "Records joined by their links" },
   { type: "map", label: "Map", iconName: "Map", description: "Where the records are" },
-  { type: "heatmap", label: "Heatmap", iconName: "Layers", description: "Two features counted against each other" },
-  { type: "treemap", label: "Treemap", iconName: "LayoutGrid", description: "Groups sized by how much they hold" },
-  { type: "sankey", label: "Sankey", iconName: "ArrowLeftRight", description: "How much passes from one group to another" },
-  { type: "chord", label: "Chord", iconName: "Aperture", description: "How groups are matched with each other" },
+  { type: "heatmap", label: "Grid", iconName: "Layers", description: "Two features counted against each other" },
+  { type: "treemap", label: "Boxes", iconName: "LayoutGrid", description: "Groups sized by how much they hold" },
+  { type: "sankey", label: "Flow", iconName: "ArrowLeftRight", description: "How much passes from one group to another" },
+  { type: "chord", label: "Circle", iconName: "Aperture", description: "How groups are matched with each other" },
 ];
 
 // ---------------------------------------------------------------------------

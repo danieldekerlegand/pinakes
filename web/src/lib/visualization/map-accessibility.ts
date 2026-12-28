@@ -19,7 +19,8 @@ export type MapFeatureType =
   | 'cuisine'
   | 'haplogroup'
   | 'deity'
-  | 'urheimat';
+  | 'urheimat'
+  | 'archaeological-culture' | 'music' | 'dance' | 'foodway-event' | 'kinship-system' | 'architectural-style' | 'ingredient-origin' | 'cooking-technique';
 
 export interface FeatureDescriptionInput {
   type: MapFeatureType;
