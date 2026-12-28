@@ -92,7 +92,7 @@ export default function WordComparisonPanel() {
           <table className="mt-1 w-full table-fixed text-left max-sm:block">
             <thead className="sticky top-0 z-10 border-b bg-background max-sm:hidden">
               <tr>
-                <th scope="col" className="w-[18%] py-3 pr-3 text-sm font-normal text-muted-foreground">Meaning</th>
+                <th scope="col" className="w-[18%] py-3 pr-3 text-sm font-normal text-muted-foreground">Meaning, and how alike</th>
                 {columns.map(({ id, name }) => <th key={id} scope="col" className="py-3 pr-3 font-medium">{name}</th>)}
               </tr>
             </thead>
@@ -112,7 +112,7 @@ export default function WordComparisonPanel() {
                           <>
                             <span className="text-lg leading-tight">{form.form}</span>{' '}
                             <IpaAudioButton form={form.form ?? undefined} ipa={form.ipa ?? undefined} lang={record?.iso639_1 ?? undefined} label={`${word.baseWord} in ${name}`} size={16} className="p-1.5" recording={resolvePronunciationAsset(media?.assets, 'language', id, form.form ?? null) ?? undefined} />
-                            {form.ipa && <span className="block text-sm text-muted-foreground">{form.ipa.replace(/\s/g, '')}</span>}
+                            {form.ipa && <span className="block text-sm text-muted-foreground">{form.ipa.replace(/\s/g, '').replace(/([aeiouyæøœɑɒɔəɛɜɪʊʌɯɤɨʉ])\1/g, '$1ː')}</span>}
                           </>
                         ) : <span className="text-sm text-muted-foreground">Not recorded</span>}
                       </td>

@@ -21,6 +21,8 @@ interface WritingSystem {
   sampleCharacters: string;
 }
 
+/** What to call a kind in the row of choices. */
+const CALLED: Record<string, string> = { alphabet: "Alphabet", abjad: "Consonants only (abjad)", abugida: "Consonant with vowel (abugida)", syllabary: "Syllables", logographic: "Whole words", featural: "Shapes of sounds (featural)" };
 /** In fixed order, so that a colour keeps its meaning whatever is filtered. */
 const TYPES: Record<string, { color: string; meaning: string }> = {
   alphabet: { color: "var(--viz-1)", meaning: "a letter for each vowel and consonant" },
@@ -52,7 +54,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
       name: system.name,
       year: yearOf(system)!,
       color: colorOf(system.type),
-      aside: system.sampleCharacters ? <span className="max-w-[56px] overflow-hidden text-muted-foreground" aria-hidden="true">{letters(system, 3)}</span> : undefined,
+      aside: system.sampleCharacters ? <span className="max-w-[76px] overflow-hidden text-lg leading-none" aria-hidden="true">{letters(system, 3)}</span> : undefined,
       lines: [[system.type, system.originRegion].filter(Boolean).join(" · "), formatYear(yearOf(system)!)],
     }));
     const charted = new Set(nodes.map(({ id }) => id));
@@ -75,7 +77,7 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
   return (
     <div className="h-full overflow-y-auto bg-background" tabIndex={0} role="region" aria-label="Writing systems">
       <div className="page">
-        <h1 className="text-3xl">Writing systems</h1>
+        <h1 className="text-3xl sm:text-4xl">Writing systems</h1>
         <p className="mt-2 max-w-prose text-muted-foreground">Which script came from which. Most of the world’s alphabets go back to Egyptian hieroglyphs.</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="relative w-full sm:w-64">
@@ -85,8 +87,8 @@ export default function WritingSystemsPanel(_props: { isOpen?: boolean; onClose?
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of script">
             {types.map((each) => (
               <button key={each} type="button" aria-pressed={type === each} onClick={() => setType(type === each ? null : each)} title={TYPES[each].meaning}
-                className={cn("flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-sm capitalize hover:border-primary", type === each && "border-primary bg-accent font-medium")}>
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: TYPES[each].color }} aria-hidden="true" />{each}
+                className={cn("flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-sm hover:border-primary", type === each && "border-primary bg-accent font-medium")}>
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: TYPES[each].color }} aria-hidden="true" />{CALLED[each]}
               </button>
             ))}
           </div>

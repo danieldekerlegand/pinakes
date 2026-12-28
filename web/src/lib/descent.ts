@@ -49,3 +49,18 @@ export function kin(id: string, ties: DescentTie[]): Set<string> {
   }
   return all;
 }
+
+/** A color for each of the largest branches, a branch being what came of one child of a first ancestor; the rest share a quiet one. */
+export function branchColors(nodes: Pick<DescentNode, "id">[], ties: DescentTie[], colors = 7): Map<string, string> {
+  const parents = new Map<string, string>();
+  for (const { from, to, loose } of ties) if (!loose && !parents.has(to)) parents.set(to, from);
+  const branch = new Map(nodes.map(({ id }) => {
+    const way = [id];
+    for (let up = parents.get(id); up !== undefined && !way.includes(up); up = parents.get(up)) way.unshift(up);
+    return [id, way[1] ?? way[0]];
+  }));
+  const sizes = Map.groupBy(branch.values(), (id) => id);
+  const largest = Array.from(sizes, ([id, { length }]) => ({ id, length })).filter(({ length }) => length > 1).sort((a, b) => b.length - a.length || a.id.localeCompare(b.id)).slice(0, colors);
+  const color = new Map(largest.map(({ id }, i) => [id, `var(--viz-${i + 1})`]));
+  return new Map(Array.from(branch, ([id, of]) => [id, color.get(of) ?? "var(--viz-neutral)"]));
+}

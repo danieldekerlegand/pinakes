@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet';
 import { Link } from 'wouter';
 import 'leaflet/dist/leaflet.css';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,20 @@ export default function HypothesesPage() {
   const { data, error, refetch } = useQuery<Answer>({ queryKey: ['/api/hypotheses'] });
   const gaps = useMemo(() => joinAcrossDateLine(data?.sitePredictions ?? []), [data]);
   const bounds = useMemo(() => overlayBounds(gaps), [gaps]);
+  // The routes themselves, on the side of the date line that their gaps were brought to
+  const { data: known } = useQuery<{ features: { geometry: GeoJSON.LineString; properties: { routeId: string } }[] }>({ queryKey: ['/api/map/routes'], staleTime: Infinity });
+  const tracks = useMemo(() => {
+    const asked = new Set(gaps.map(({ basedOn }) => basedOn.corridorId));
+    const middle = (bounds[0][1] + bounds[1][1]) / 2;
+    return (known?.features ?? []).filter(({ properties }) => asked.has(properties.routeId)).map(({ geometry, properties }) => {
+      let last = middle;
+      const line = geometry.coordinates.map(([lng, lat]): [number, number] => {
+        last = lng + 360 * Math.round((last - lng) / 360);
+        return [lat, last];
+      });
+      return { id: properties.routeId, legs: line };
+    });
+  }, [known, gaps, bounds]);
   const routes = [...Map.groupBy(gaps, ({ basedOn }) => basedOn.corridorId)].map(([id, these]) => ({ id, name: these[0].basedOn.corridorName, count: these.length, far: Math.max(...these.map(({ nearestKnownKm }) => nearestKnownKm)) }));
 
   return (
@@ -47,13 +61,14 @@ export default function HypothesesPage() {
           <section className="mt-10">
             <h2 className="text-2xl">Who stopped here?</h2>
             <p className="mt-1 max-w-[65ch] text-muted-foreground">
-              People crossed these {gaps.length} places on routes we know of, yet none of the {data.stats.knownSites.toLocaleString('en')} sites on record lies anywhere near. Either nobody has dug there, or the atlas has yet to hear of it.
+              People crossed these {gaps.length} places on routes we know of, yet none of the {data.stats.knownSites.toLocaleString('en')} sites on record lies anywhere near. Archaeologists may well know of some: the atlas does not yet.
             </p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
               <div className="h-[420px] overflow-hidden rounded-lg border" data-testid="prediction-map">
-                <MapContainer key={bounds.join()} bounds={bounds} scrollWheelZoom={false} className="record-map z-0 h-full w-full">
+                <MapContainer key={bounds.join()} bounds={bounds} zoomSnap={0.25} scrollWheelZoom={false} className="record-map z-0 h-full w-full">
                   <LandBackdrop beyond={bounds[1][1] > 180} />
                   <TileLayer url={plain.url} attribution={plain.attribution} className="map-tiles" />
+                  {tracks.map(({ id, legs }) => <Polyline key={`${id}-${route}`} positions={legs} interactive={false} pathOptions={{ color: route === id ? 'var(--highlight)' : 'var(--muted-foreground)', weight: route === id ? 3 : 1.5, opacity: route === null || route === id ? 0.8 : 0.3 }} />)}
                   {gaps.map(({ id, center, uncertaintyRadiusKm, nearestKnownKm, basedOn }) => {
                     const dim = route !== null && route !== basedOn.corridorId;
                     const color = dim ? 'var(--muted-foreground)' : 'var(--highlight)';
@@ -72,8 +87,8 @@ export default function HypothesesPage() {
                 {routes.map(({ id, name, count, far }) => (
                   <li key={id} className="border-b">
                     <button type="button" aria-pressed={route === id} onClick={() => setRoute(route === id ? null : id)} className={`w-full px-2 py-3 text-left hover:bg-accent ${route === id ? 'bg-accent' : ''}`}>
-                      <span className="block font-medium">{name}</span>
-                      <span className="block text-sm text-muted-foreground">{count === 1 ? 'One gap' : `${count} gaps`}, up to {km(far)} from a site</span>
+                      <span className="block font-medium text-primary">{name}</span>
+                      <span className="block text-sm text-muted-foreground">{count === 1 ? `One gap, ${km(far)} from a site` : `${count} gaps, up to ${km(far)} from a site`}</span>
                     </button>
                   </li>
                 ))}

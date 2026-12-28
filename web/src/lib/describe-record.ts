@@ -5,7 +5,7 @@ const list = new Intl.ListFormat("en", { type: "conjunction" });
 const n = (count: number, one: string, many: string) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 
 /** One sentence on what a record is, put together from what it says, for the kinds nobody has written a summary of. */
-export function describeRecord({ domain, facts, links }: Pick<CorpusRecord, "domain" | "facts" | "links">): string | null {
+export function describeRecord({ domain, facts, links, lineage = [] }: Pick<CorpusRecord, "domain" | "facts" | "links"> & Partial<Pick<CorpusRecord, "lineage">>): string | null {
   const fact = (label: string) => facts.find((each) => each.label === label)?.values ?? [];
   const linked = (...labels: string[]) => links.find(({ label }) => labels.includes(label));
   const first = (...labels: string[]) => linked(...labels)?.items[0]?.name;
@@ -16,7 +16,15 @@ export function describeRecord({ domain, facts, links }: Pick<CorpusRecord, "dom
       if (!family) return null;
       const gone = /extinct|dormant/i.test(fact("Status")[0] ?? "") ? "extinct " : "";
       const countries = fact("Countries").length;
-      return `${a(`${gone}language`)} of the ${family} branch${countries > 1 ? `, recorded in ${countries} countries` : ""}.`;
+      const from = lineage.filter(({ object, verb }) => object.self && verb === "became").map(({ subject }) => subject.name);
+      const into = lineage.filter(({ subject, verb }) => subject.self && verb === "became").map(({ object }) => object.name).slice(0, 4);
+      const works = linked("Literary works", "Literary work")?.items.map(({ name }) => name).slice(0, 3) ?? [];
+      const more = [
+        from.length > 0 && into.length > 0 ? ` It grew out of ${list.format(from)}, and became ${list.format(into)}.` : from.length > 0 ? ` It grew out of ${list.format(from)}.` : into.length > 0 ? ` It became ${list.format(into)}.` : "",
+        civilization ? ` It was a language of the ${civilization}.` : "",
+        works.length > 0 ? ` Written in it: ${list.format(works)}.` : "",
+      ];
+      return `${a(`${gone}language`)} of the ${family} branch${countries > 1 ? `, recorded in ${countries} countries` : ""}.${more.join("")}`;
     }
     case "language-family": {
       const parent = first("Parent language family");

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
-import { ArrowLeft, ArrowRight, Check, Copy, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Trash2, Pencil } from "lucide-react";
 import { AddRecords, CollectionItems } from "@/components/collections/CollectionItems";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -105,6 +105,7 @@ function CollectionsList() {
 function Editable({ value, label, placeholder, onSave, className }: { value: string; label: string; placeholder?: string; onSave: (value: string) => void; className: string }) {
   const [text, setText] = useState(value);
   return (
+    <div className={`group relative ${className}`}>
     <textarea
       rows={1}
       value={text}
@@ -113,8 +114,10 @@ function Editable({ value, label, placeholder, onSave, className }: { value: str
       onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }}
       aria-label={label}
       placeholder={placeholder}
-      className={`-mx-2 block w-[calc(100%+1rem)] resize-none rounded border border-dashed border-input bg-transparent px-2 [field-sizing:content] placeholder:text-muted-foreground hover:border-solid focus-visible:border-solid focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${className}`}
+      className={`-mx-2 block w-[calc(100%+0.5rem)] resize-none rounded border border-transparent bg-transparent px-2 [field-sizing:content] placeholder:text-muted-foreground hover:border-input focus-visible:border-input focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring pr-9`}
     />
+      <Pencil className="pointer-events-none absolute right-0 top-[0.6em] h-4 w-4 text-muted-foreground group-focus-within:hidden" aria-hidden="true" />
+    </div>
   );
 }
 
@@ -149,8 +152,8 @@ function Owned({ collection }: { collection: Collection }) {
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-y py-3">
         <label className="inline-flex min-h-11 cursor-pointer items-center gap-3">
-          <Switch checked={open} onCheckedChange={(on) => update.mutate({ id, visibility: on ? "public" : "private" }, { onError })} />
-          {open ? "Open to anyone with the link" : "Only you can see it"}
+          <Switch aria-label="Share by link" checked={open} onCheckedChange={(on) => update.mutate({ id, visibility: on ? "public" : "private" }, { onError })} />
+          <span><span className="block font-medium">Share by link</span><span className="block text-sm text-muted-foreground">{open ? "Anyone with the link can read it" : "Off: only you can see it"}</span></span>
         </label>
         {open && <Button variant="outline" onClick={() => void copy()}>{copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy the link"}</Button>}
         <AlertDialog>

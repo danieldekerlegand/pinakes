@@ -51,7 +51,7 @@ export default function VerbParadigmsPanel() {
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Verb">
         {verbs.map(([concept, all]) => (
           <Button key={concept} variant={concept === verb ? 'default' : 'outline'} className="min-h-11" aria-pressed={concept === verb} onClick={() => setVerb(concept)}>
-            {concept} <span className="ml-1 text-xs opacity-80">in {all.length}</span>
+            {concept} <span className="ml-1 text-xs opacity-80">in {all.length} languages</span>
           </Button>
         ))}
       </div>
@@ -74,6 +74,7 @@ export default function VerbParadigmsPanel() {
                   <>
                     <p className="break-words font-serif text-2xl">{paradigm.infinitiveForm}</p>
                     <p className="text-sm text-muted-foreground">{paradigm.irregular ? 'Irregular' : 'Regular'}</p>
+                    {/suppleti/i.test(paradigm.notes) && <p className="mt-2 text-sm">Built from several older verbs, which is why its forms look unrelated.</p>}
                     {paradigm.notes && <p className="mt-2 break-words text-sm">{paradigm.notes}</p>}
                   </>
                 ) : (
@@ -83,6 +84,7 @@ export default function VerbParadigmsPanel() {
             ))}
           </div>
 
+          <p className="mt-6 text-sm text-muted-foreground">Letters that both forms begin with are <b className="font-semibold text-primary">in color</b>: in a relative they are often what was kept, but some are chance. A dot stands where no form is recorded.</p>
           {tenses.map(({ key, rows }) => (
             <section key={key} className="mt-8">
               <h2 className="text-xl">{tenseLabel(key)}</h2>
@@ -101,7 +103,6 @@ export default function VerbParadigmsPanel() {
               </table>
             </section>
           ))}
-          <p className="mt-6 text-sm text-muted-foreground">A dot stands where no form is recorded. The letters that both forms begin with are in bold: in a relative they are often what was kept, but some are chance.</p>
           <p className="mt-2 flex flex-wrap gap-x-5 text-sm">
             {[a, b].map((id) => <Link key={id} href={recordPath('language', id)} className="py-1 text-primary underline underline-offset-4">The full record of {name(id)}</Link>)}
           </p>

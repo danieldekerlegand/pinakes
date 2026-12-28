@@ -1,11 +1,14 @@
 import { Check, Plus, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSearch } from "@/hooks/use-search";
 import { isEntityInCollection, type Collection, type CollectionEntityRef, type CollectionItem } from "@/lib/collections";
-import { recordPath } from "@/lib/record";
+import { formatYear } from "@/lib/data-explorer/format-year";
+import { describeRecord } from "@/lib/describe-record";
+import { recordPath, type CorpusRecord } from "@/lib/record";
 import { describeHit, kindName } from "@/lib/search-facets";
 
 const hrefOf = ({ type, id, name }: CollectionEntityRef) =>
@@ -27,6 +30,7 @@ export function CollectionItems({ items, onRemove, onNote }: {
                 <li key={item.stableId} className="flex items-start gap-3 border-b py-3">
                   <div className="min-w-0 flex-1">
                     <Link href={hrefOf(item.ref)} className="text-lg font-medium text-primary hover:underline">{name}</Link>
+                    <About entity={item.ref} />
                     {onNote ? <Note item={item} name={name} onSave={(note) => onNote(item, note)} /> : item.note && <p className="mt-0.5">{item.note}</p>}
                   </div>
                   {onRemove && <Button variant="ghost" size="icon" aria-label={`Take ${name} out`} onClick={() => onRemove(item)}><X /></Button>}
@@ -40,6 +44,21 @@ export function CollectionItems({ items, onRemove, onNote }: {
   );
 }
 
+/** What the atlas says of a record, in two lines: enough to know it by without leaving the collection. */
+function About({ entity: { type, id } }: { entity: CollectionEntityRef }) {
+  const { data } = useQuery<CorpusRecord>({ queryKey: ["/api/record", type, id], enabled: type !== "word", retry: false, staleTime: Infinity });
+  if (!data) return null;
+  const { start, end } = data.years;
+  const signs = data.facts.find(({ label }) => label === "Sample characters")?.values.join(" ");
+  const about = data.summary ?? describeRecord(data);
+  return (
+    <>
+      {signs && <p className="my-1 text-3xl leading-snug" lang="und">{signs}</p>}
+      <p className="text-muted-foreground">{[start !== null && `${formatYear(start)} to ${end === null ? "no recorded end" : formatYear(end)}`, about].filter(Boolean).join(". ")}</p>
+    </>
+  );
+}
+
 function Note({ item, name, onSave }: { item: CollectionItem; name: string; onSave: (note: string) => void }) {
   const [text, setText] = useState(item.note ?? "");
   return (
@@ -50,7 +69,7 @@ function Note({ item, name, onSave }: { item: CollectionItem; name: string; onSa
       onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
       placeholder="Say why it belongs here"
       aria-label={`Note on ${name}`}
-      className="mt-0.5 w-full rounded border border-transparent bg-transparent py-0.5 placeholder:text-muted-foreground hover:border-input focus-visible:border-input focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="mt-0.5 w-full rounded border border-transparent border-b-input bg-transparent py-0.5 placeholder:text-muted-foreground hover:border-input focus-visible:border-input focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     />
   );
 }

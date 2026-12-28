@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 export type ChartNode = DescentNode & { name: string; color?: string; aside?: ReactNode; lines?: (string | undefined)[] };
 
 const ROW = 26;
-const roomFor = ({ name, aside }: ChartNode) => 24 + name.length * 7 + (aside ? 60 : 0);
+const roomFor = ({ name, aside }: ChartNode) => 24 + name.length * 7 + (aside ? 80 : 0);
 
 /** Who came from whom, on a scale of years that stays in view. A row to each, so a name is never covered. */
-export function DescentChart({ nodes, ties, lit, chosen, onChoose, label }: {
+export function DescentChart({ nodes: given, ties, lit, chosen, onChoose, label }: {
   nodes: ChartNode[];
   ties: DescentTie[];
   /** What stands out, when anything does */
@@ -22,6 +22,8 @@ export function DescentChart({ nodes, ties, lit, chosen, onChoose, label }: {
 }) {
   const [ref, width] = useWidth();
   const { bind, node: tip } = useTip();
+  // A phone has no room for a scale fine enough to read a year from, so each name brings its own
+  const nodes = useMemo(() => (width > 0 && width < 640 ? given.map((node) => ({ ...node, aside: node.aside ?? <span className="text-xs text-muted-foreground">{formatYear(node.year)}</span> })) : given), [given, width]);
   const families = useMemo(() => descentRows(nodes, ties), [nodes, ties]);
   const { x, squeezed } = useMemo(() => {
     const years = nodes.map(({ year }) => year).sort((a, b) => a - b);
@@ -38,7 +40,9 @@ export function DescentChart({ nodes, ties, lit, chosen, onChoose, label }: {
     return { x: scaleLinear().domain([first, last]).range([10, Math.max(width / 3, Math.min(width - 24, right))]), squeezed: null };
   }, [nodes, width]);
   const steps = Math.max(2, Math.floor(width / 110));
-  const ticks = (squeezed === null ? x.ticks(steps) : [Math.ceil(x.domain()[0] / 1000) * 1000, ...scaleLinear().domain([squeezed, x.domain()[2]]).ticks(steps - 2)]).filter((year) => x(year) >= 0 && x(year) < width - 36);
+  const ticks = (squeezed === null ? x.ticks(steps) : [Math.ceil(x.domain()[0] / 1000) * 1000, ...scaleLinear().domain([squeezed, x.domain()[2]]).ticks(steps - 2)]).filter((year) => x(year) >= 0 && x(year) < width - 36)
+    // From the latest back, so that where years lie close the crowded early ones go without
+    .reduceRight<number[]>((kept, year) => (kept.length === 0 || x(kept[0]) - x(year) >= 64 ? [year, ...kept] : kept), []);
   const looseTies = useMemo(() => new Set(ties.filter(({ loose }) => loose).map(({ from, to }) => `${from}>${to}`)), [ties]);
 
   return (

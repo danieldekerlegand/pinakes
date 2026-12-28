@@ -94,6 +94,7 @@ function Record({ record }: { record: CorpusRecord }) {
   const when = gone ? `From ${formatYear(years.start!)}, with no end recorded` : span(years.start, years.end);
   const atlas = atlasPath(record, shown?.start ?? years.start, shown?.end ?? years.end, shown?.geometry);
   const summary = record.summary ?? describeRecord(record);
+  const parts = provenance.sources.length === 0 && !provenance.sourceUrl ? [...new Set([...areas, ...lineage].flatMap((part) => part.provenance.sources))] : [];
   const located = areas.length > 0 || place !== null;
 
   return (
@@ -198,8 +199,13 @@ function Record({ record }: { record: CorpusRecord }) {
         <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <section className="rounded-lg border bg-card p-5" aria-labelledby="sources">
             <h2 id="sources" className="mb-4 text-lg">Where this comes from</h2>
+            {parts.length > 0 && (
+              <div className="mb-4 text-sm">
+                <p className="text-muted-foreground">Its {[areas.length > 0 && "areas", lineage.length > 0 && "descent"].filter(Boolean).join(" and ")}</p>
+                <ul className="mt-1 space-y-1">{parts.map((source) => <li key={source}>{source}</li>)}</ul>
+              </div>
+            )}
             <SourcePanel provenance={provenance} />
-            {provenance.sources.length === 0 && !provenance.sourceUrl && [...areas, ...lineage].some(({ provenance: { sources } }) => sources.length > 0) && <p className="mt-4 text-sm text-muted-foreground">What this page says of its {[areas.length > 0 && "areas", lineage.length > 0 && "descent"].filter(Boolean).join(" and ")} has a source of its own, named beside it.</p>}
           </section>
           <Permalink stableId={record.stableId} />
           <p className="text-sm text-muted-foreground">Something wrong here? <Link href={`/contribute?record=${domain}:${encodeURIComponent(id)}`} className="text-primary underline underline-offset-2">Correct it</Link></p>

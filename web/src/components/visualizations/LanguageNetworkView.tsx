@@ -20,6 +20,8 @@ const OTHER = 'var(--muted-foreground)';
 /** Room on the rim for one name, and beyond it for the length of one */
 const ROOM = 13;
 const BEYOND = 130;
+/** Named from far off, where there is no room for every language */
+const KNOWN = new Set('eng deu nld swe fra spa por ita ron rus pol ukr ell hin ben urd pan mar fas pes sqi hye lit gle cmn yue mya bod arb arz heb amh hau som ind msa tgl mri haw mlg swh swa zul yor ibo lin tur uzb kaz fin hun est tam tel kan mal vie khm tha lao kat jpn kor nav que nah'.split(' '));
 
 const called = (branch: Branch) => CLEARER[branch.node.name] ?? branch.node.name;
 const place = ({ x, y }: { x: number; y: number }): [number, number] => [y * Math.sin(x), -y * Math.cos(x)];
@@ -71,7 +73,10 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
     const color = new Map<Point, string>();
     tree.each((point) => color.set(point, colors.get(point.data.id) ?? (point.parent ? color.get(point.parent)! : OTHER)));
     const points = tree.descendants();
-    return { radius, points, color, links: tree.links(), names: points.filter(({ data, parent }) => data.branch && parent).sort((a, b) => b.data.branch!.languages - a.data.branch!.languages) };
+    const branches = points.filter(({ data, parent }) => data.branch && parent).sort((a, b) => b.data.branch!.languages - a.data.branch!.languages);
+    return { radius, points, color, links: tree.links(), names: [
+      ...branches.filter(({ data }) => colors.has(data.id)), ...points.filter(({ data }) => !data.branch && KNOWN.has(data.id)), ...branches.filter(({ data }) => !colors.has(data.id)),
+    ] };
   }, [root, main, room]);
 
   // The names of branches keep one size on the screen. The larger branch keeps its own where two would meet, and none reaches the names on the rim
@@ -183,7 +188,7 @@ export function LanguageNetworkView({ treeData, onNodeClick }: LanguageNetworkVi
                 return <text key={point.data.id} dy="0.32em" textAnchor={left ? 'end' : 'start'} transform={`rotate(${(point.x * 180) / Math.PI - 90}) translate(${point.y + 8},0)${left ? ' rotate(180)' : ''}`}>{point.data.name.length > 22 ? `${point.data.name.slice(0, 21)}…` : point.data.name}</text>;
               })}
             </g>
-            {drawn.names.map(({ data }, i) => <text key={data.id} data-branch={i} textAnchor="middle" dy="-0.5em" fontSize={main.some(({ node }) => node.id === data.id) ? 15 : 12} fontWeight={main.some(({ node }) => node.id === data.id) ? 700 : 400} fill="var(--foreground)" stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{data.name}</text>)}
+            {drawn.names.map(({ data }, i) => <text key={data.id} data-branch={i} textAnchor="middle" dy="-0.5em" fontSize={main.some(({ node }) => node.id === data.id) ? 15 : 12} fontWeight={main.some(({ node }) => node.id === data.id) ? 700 : 400} fill={data.branch ? 'var(--muted-foreground)' : 'var(--foreground)'} className={main.some(({ node }) => node.id === data.id) ? '[fill:var(--foreground)]' : undefined} stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{data.name}</text>)}
           </g>
         </svg>
         {near && (

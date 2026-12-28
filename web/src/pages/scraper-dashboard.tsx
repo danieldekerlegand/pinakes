@@ -49,10 +49,11 @@ function Fetch({ name, about, choose, choices, most, seek, address, body }: {
           </Select>
           {chosen && <p className="mt-1.5 text-sm text-muted-foreground">{chosen.description}</p>}
         </div>
-        {seek && <label className="block text-sm font-medium">Only about<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={seek} className="mt-1.5" /></label>}
-        <label className="block text-sm font-medium">At most<Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} className="mt-1.5 w-32" /></label>
+        {seek && <label className="block text-sm font-medium">Only about<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`For example, ${seek}`} className="mt-1.5" /></label>}
+        <label className="block text-sm font-medium">At most, in records<Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} className="mt-1.5 w-32" /></label>
       </div>
       <Button type="submit" className="mt-6 self-start" disabled={!choice || start.isPending}>{start.isPending ? "Starting…" : "Fetch"}</Button>
+      {!choice && <p className="mt-2 text-sm text-muted-foreground">Choose what to fetch first.</p>}
     </form>
   );
 }
@@ -78,7 +79,7 @@ export default function ScraperDashboard() {
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">For the people who look after the atlas: look for records it does not have yet. What is found keeps its source and waits for a person to review it; nothing goes straight into the atlas.</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <Fetch name="From Wikidata" about="Peoples, places, people and goods." choose="What to fetch" most="500" address="/api/scraping/engine"
+        <Fetch name="From Wikidata" about="Peoples, places, persons and goods." choose="What to fetch" most="500" address="/api/scraping/engine"
           choices={(wikidata?.categories ?? []).map(({ domain, label, description }) => ({ id: domain, label, description }))} body={(domain, limit) => ({ domain, limit })} />
         <Fetch name="From archaeology archives" about="Sites, with where they lie and when they were lived in." choose="Archive" most="50" seek="Neolithic Anatolia" address="/api/scraping/archaeology"
           choices={archives?.sources ?? []} body={(source, limit, query) => ({ source, limit, query })} />

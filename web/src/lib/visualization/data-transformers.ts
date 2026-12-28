@@ -261,6 +261,17 @@ export function stillSpoken({ timeEnd, status, endangermentStatus, nativeSpeaker
   return Boolean(nativeSpeakers || totalSpeakers || countries?.length || endangermentStatus);
 }
 
+/** Some languages are on record twice, as a language and as an old form of itself. Of two with one name, family and start, the one that says when it ended is kept. */
+function onceEach(events: TimelineEvent[]): TimelineEvent[] {
+  const kept = new Map<string, TimelineEvent>();
+  for (const event of events) {
+    const key = `${event.name}|${event.familyId}|${event.startYear}`;
+    const other = kept.get(key);
+    if (!other || (other.endYear === null && event.endYear !== null)) kept.set(key, event);
+  }
+  return [...kept.values()];
+}
+
 /**
  * Transform tree data for timeline visualization
  */
@@ -274,7 +285,9 @@ export function transformToTimelineData(
   const events: TimelineEvent[] = [];
 
   /** `top` is the family the whole branch belongs to: a row for each small branch would hold a language or two. */
-  const processFamily = (family: LanguageFamilyWithChildren, top: string) => {
+  const processFamily = (family: LanguageFamilyWithChildren, above: string[]) => {
+    const path = [...above, family.name];
+    const top = path[0];
     // Process languages with time data
     family.languages.forEach((lang) => {
       if (lang.timeOrigin) {
@@ -289,6 +302,7 @@ export function transformToTimelineData(
             type: 'language',
             familyId: family.id,
             familyName: family.name,
+            path,
             groupName: groupBy === 'family' ? top : (lang.region || 'Unknown'),
             startYear,
             endYear,
@@ -316,6 +330,7 @@ export function transformToTimelineData(
               type: 'language',
               familyId: family.id,
               familyName: family.name,
+            path,
               groupName: groupBy === 'family' ? top : (variant.region || 'Unknown'),
               startYear,
               endYear,
@@ -331,13 +346,13 @@ export function transformToTimelineData(
     });
 
     // Recursively process children
-    family.children.forEach((child) => processFamily(child, top));
+    family.children.forEach((child) => processFamily(child, path));
   };
 
-  filteredFamilies.forEach((family) => processFamily(family, family.name));
+  filteredFamilies.forEach((family) => processFamily(family, []));
 
   // Sort by start year
-  return events.sort((a, b) => a.startYear - b.startYear);
+  return onceEach(events).sort((a, b) => a.startYear - b.startYear);
 }
 
 /**

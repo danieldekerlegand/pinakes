@@ -60,9 +60,9 @@ export default function AroundPage() {
       <h1 className="text-4xl">What once stood here</h1>
       <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">Choose a place, or stand in it, and see the ancient sites around it and whose land it was.</p>
 
-      <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-6">
+      <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-3 sm:mt-8 sm:gap-y-6">
         <Choice oneRow title="Around" options={[...PLACES.map(({ name }) => ({ value: name, label: name })), ...(here ? [{ value: HERE, label: "Where I am" }] : [])]} value={place} onChange={(next) => { setPlace(next); setCamera(false); }} />
-        {!here && <Button variant="outline" size="lg" onClick={locate} disabled={locating === "asking"}><LocateFixed />{locating === "asking" ? "Finding you" : "Where I am"}</Button>}
+        {!here && <Button variant="outline" className="h-auto rounded-full px-4 py-2 text-base" onClick={locate} disabled={locating === "asking"}><LocateFixed />{locating === "asking" ? "Finding you" : "Where I am"}</Button>}
         <Choice oneRow title="In the year" options={YEARS} value={era} onChange={setEra} />
       </div>
       {locating === "failed" && <p role="alert" className="mt-3 text-destructive">Your place could not be read. Allow it for this page, or choose a city.</p>}
@@ -73,7 +73,7 @@ export default function AroundPage() {
       ) : sites.isPending || lands.isPending ? (
         <div className="mt-10 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the records" />
       ) : (
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,28rem)_1fr]">
+        <div className="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[minmax(0,28rem)_1fr]">
           <div>
             {camera ? <CameraView sites={near} /> : near.length > 0 && <NearMap spot={spot} reach={reach} sites={near} chosen={told} onChoose={setChosen} />}
             {canLook && <Button className="mt-4" variant="outline" onClick={async () => { if (!camera) await askForCompass(); setCamera(!camera); }}>{camera ? "Back to the map" : "Look through the camera"}</Button>}
@@ -91,20 +91,20 @@ export default function AroundPage() {
                   ))}
                 </ul>
               )}
-              {owners.length > 0 && <p className="mt-2 text-sm text-muted-foreground">Borders are drawn roughly.</p>}
+              {owners.length > 0 && <p className="mt-2 text-sm text-muted-foreground">{owners.length === 1 && year === null ? "The only one the atlas records here so far. " : ""}Borders are drawn roughly.</p>}
             </section>
             <section>
               <h2 className="text-2xl">Ancient sites around</h2>
               {near.length === 0 ? <p className="mt-2 text-muted-foreground">No site on record stood in {formatYear(year ?? 0)}. Try another time.</p> : (
                 <ol className="mt-3 border-t">
-                  {near.map((site) => (
+                  {near.map((site, i) => (
                     <li key={site.id} onMouseEnter={() => setChosen(site.id)} onFocus={() => setChosen(site.id)} className={`border-b px-3 py-3 ${site.id === told ? "bg-accent" : ""}`}>
                       <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-                        <Link href={recordPath("archaeological-site", site.id)} className="text-lg font-medium text-primary hover:underline">{site.name}</Link>
+                        <span className="flex items-baseline gap-2"><span className="inline-grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground" aria-hidden="true">{i + 1}</span><Link href={recordPath("archaeological-site", site.id)} className="text-lg font-medium text-primary hover:underline">{site.name}</Link></span>
                         <span className="text-muted-foreground">{site.km < 1 ? "Less than 1 km" : `${Math.round(site.km).toLocaleString("en")} km ${toward(site.bearing)}`}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">{when(site)}</p>
-                      {site.description && <p className="mt-1 line-clamp-2">{site.description}</p>}
+                      {site.description && !/^Archaeological site in /.test(site.description) && <p className="mt-1 line-clamp-2">{site.description}</p>}
                     </li>
                   ))}
                 </ol>

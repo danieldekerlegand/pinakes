@@ -67,8 +67,8 @@
   --surface: #12161a;
   --surface-variant: #161b20;
   --map-water: #10181c;
-  --map-land: #222b31;
-  --map-coast: #42525a;
+  --map-land: #2a353c;
+  --map-coast: #5a6d76;
 }
 
 /* For people whose system asks for more contrast. */

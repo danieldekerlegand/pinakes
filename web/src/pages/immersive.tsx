@@ -73,6 +73,11 @@ const MODE_META: Record<SceneMode, { label: string; icon: typeof Globe }> = {
   museum: { label: "Virtual museum", icon: Landmark },
 };
 
+/** The journeys named from the start, each with a color of its own; the rest of the routes lie faint beneath them. */
+const TOLD: Record<string, string> = {
+  "out-of-africa": "var(--viz-1)", "land-bridge-americas": "var(--viz-2)", "austronesian-expansion": "var(--viz-3)", "silk-road": "var(--viz-4)", "viking-expansion": "var(--viz-5)",
+};
+
 /** The whole globe, nearly filling the frame of a phone or of a desktop. */
 const GLOBE_HOME = { longitude: 20, latitude: 25, zoom: window.innerWidth < 640 ? 1.2 : 1.9, pitch: 0, bearing: 0 };
 const MAP_HOME = { longitude: 20, latitude: 25, zoom: 1.4, pitch: 0, bearing: 0 };
@@ -109,6 +114,7 @@ export default function ImmersivePage() {
   const [requestedMode, setRequestedMode] = useState<SceneMode>("globe");
   const [playing, setPlaying] = useState(false);
   const [frameIndex, setFrameIndex] = useState(0);
+  const [only, setOnly] = useState<string | null>(null);
   const [selectedArtifact, setSelectedArtifact] = useState<string | null>(null);
 
   const routesQ = useQuery<RouteCollection>({ queryKey: ["/api/map/routes"] });
@@ -136,8 +142,10 @@ export default function ImmersivePage() {
                 (p) => Array.isArray(p) && typeof p[0] === "number" && typeof p[1] === "number",
               ) as [number, number][])
             : [];
+          // The short way over the 180° line, and not back around the world
+          for (let i = 1; i < path.length; i++) path[i] = [path[i][0] + 360 * Math.round((path[i - 1][0] - path[i][0]) / 360), path[i][1]];
           const name = (f.properties?.name as string) ?? "route";
-          return { name, path };
+          return { name, path, id: String(f.properties?.routeId ?? "") };
         })
         .filter((r) => r.path.length >= 2),
     [routeFeatures],
@@ -164,8 +172,8 @@ export default function ImmersivePage() {
   );
 
   const flyThrough = useMemo<FlyThroughKeyframe[]>(
-    () => buildFlyThroughPath(routeFeatures),
-    [routeFeatures],
+    () => buildFlyThroughPath(only ? routeFeatures.filter(({ properties }) => properties?.routeId === only) : routeFeatures),
+    [routeFeatures, only],
   );
 
   const artifacts = useMemo<MuseumArtifact[]>(() => {
@@ -290,13 +298,13 @@ export default function ImmersivePage() {
     // flat + globe: migration routes + civilization markers.
     return [
       ...land,
-      new PathLayer<{ name: string; path: [number, number][] }>({
+      new PathLayer<(typeof routePaths)[number]>({
         id: "migration-routes",
         data: routePaths,
         widthUnits: "pixels",
-        getWidth: (d) => (d.name === followed ? 5 : 1.5),
+        getWidth: (d) => (d.name === followed ? 5 : d.id in TOLD ? 3 : 1),
         getPath: (d) => d.path,
-        getColor: (d) => (d.name === followed ? rgb("var(--highlight)", 255) : rgb("var(--primary)", followed ? 60 : 130)),
+        getColor: (d) => (d.name === followed ? rgb("var(--highlight)", 255) : d.id in TOLD ? rgb(TOLD[d.id], followed ? 90 : 255) : rgb("var(--muted-foreground)", 45)),
         updateTriggers: { getWidth: followed, getColor: followed },
         pickable: true,
         capRounded: true,
@@ -306,15 +314,16 @@ export default function ImmersivePage() {
         id: "civilizations",
         data: civPoints,
         radiusUnits: "pixels",
-        getRadius: 3,
-        radiusMinPixels: 2,
+        getRadius: 2,
+        radiusMinPixels: 1.5,
         getPosition: (d) => d.position,
-        getFillColor: rgb("var(--highlight)", 230),
+        getFillColor: rgb("var(--muted-foreground)", 150),
         pickable: true,
       }),
     ];
   }, [mode, artifacts, routePaths, civPoints, selectedArtifact, land, followed]);
 
+  const told = Object.keys(TOLD).flatMap((id) => routePaths.find((route) => route.id === id) ?? []);
   const deckView = mode === "flat" ? new MapView({ repeat: true }) : new GlobeView();
 
   const available = support ? (support.canRender3d ? (["flat", "globe", "museum"] as SceneMode[]) : (["flat"] as SceneMode[])) : (["flat", "globe", "museum"] as SceneMode[]);
@@ -343,12 +352,25 @@ export default function ImmersivePage() {
           })}
         </div>
         {mode === "globe" && flyThrough.length > 0 && (
-          <Button className="min-h-11 sm:ml-auto" onClick={() => setPlaying((p) => !p)} data-testid="flythrough-toggle">
+          <Button className="min-h-11 sm:ml-auto" onClick={() => { if (!playing) { setOnly(null); setFrameIndex(0); } setPlaying(!playing); }} data-testid="flythrough-toggle">
             {playing ? <Pause className="mr-2 h-4 w-4" aria-hidden="true" /> : <Play className="mr-2 h-4 w-4" aria-hidden="true" />}
             {playing ? "Pause" : "Follow the migrations"}
           </Button>
         )}
       </div>
+
+      {mode !== "museum" && told.length > 0 && (
+        <ul className="mt-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap" aria-label="Journeys">
+          {told.map(({ id, name }) => (
+            <li key={id} className="shrink-0">
+              <button type="button" disabled={mode !== "globe"} aria-pressed={playing && only === id} onClick={() => { const stop = playing && only === id; setOnly(stop ? null : id); setFrameIndex(0); setPlaying(!stop); }}
+                className="flex min-h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm enabled:hover:bg-accent aria-pressed:border-primary aria-pressed:bg-accent">
+                <span className="h-1 w-5 rounded-full" style={{ background: TOLD[id] }} aria-hidden="true" />{name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {selection.degradedFrom && (
         <p className="mt-4 rounded-md border border-warning/50 bg-warning/5 px-4 py-3 text-sm" role="status">
@@ -356,7 +378,7 @@ export default function ImmersivePage() {
         </p>
       )}
 
-      <div className="relative mt-4 h-[min(620px,70vh)] w-full overflow-hidden rounded-lg border bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
+      <div className="relative mt-4 h-[min(620px,70vh)] max-sm:h-[min(90vw,60vh)] w-full overflow-hidden rounded-lg border bg-muted" style={mode === "flat" ? { background: "var(--map-water)" } : undefined}>
         <DeckGL
           key={mode === "flat" ? "flat" : "round"}
           views={deckView}
@@ -384,8 +406,8 @@ export default function ImmersivePage() {
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
         {mode === "museum" ? "Each column stands where something was made. Choose one, or pick from the list." : (
           <>
-            <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-primary" aria-hidden="true" />A migration</span>
-            <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-highlight" aria-hidden="true" />A civilization</span>
+            <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-muted-foreground/50" aria-hidden="true" />Any other route</span>
+            <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" aria-hidden="true" />A civilization</span>
             <span>Drag to turn, scroll or pinch to come closer.</span>
           </>
         )}

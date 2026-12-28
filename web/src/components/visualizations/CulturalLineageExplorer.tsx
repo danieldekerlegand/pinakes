@@ -4,7 +4,9 @@ import { Link2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatYear } from "@/lib/data-explorer/format-year";
-import { kin } from "@/lib/descent";
+import { branchColors, kin } from "@/lib/descent";
+import { languageName } from "@/lib/language-name";
+import type { Language } from "@contracts/types";
 import { DescentChart, type ChartNode } from "./DescentChart";
 import RelationshipBuilderPanel from "./RelationshipBuilderPanel";
 
@@ -44,7 +46,11 @@ export function CulturalLineageExplorer() {
   const [building, setBuilding] = useState(false);
   const { data: lineages, error, refetch } = useQuery<CulturalLineage[]>({ queryKey: ["/api/cultural-lineages"], staleTime: 60_000 });
 
+  // A language stands at the start its own record gives, as it does on the timeline and on its page
+  const { data: languages } = useQuery<Language[]>({ queryKey: ["/api/languages"], staleTime: Infinity });
   const { nodes, ties } = useMemo(() => {
+    const starts = new Map<string, number>();
+    for (const { id, name, timeOrigin } of languages ?? []) if (timeOrigin && !Number.isNaN(Number(timeOrigin)) && !starts.has(plain(languageName(id, name)))) starts.set(plain(languageName(id, name)), Number(timeOrigin));
     const nodes = new Map<string, ChartNode>();
     for (const { sourceId, sourceName, timeStart } of lineages ?? []) {
       const known = nodes.get(sourceId);
@@ -56,11 +62,11 @@ export function CulturalLineageExplorer() {
       const main = ways.find(({ relationshipType }) => !RELATIONS[relationshipType]?.loose) ?? ways[0];
       nodes.set(id, { id, name: main.targetName, year: main.timeEnd, lines: ways.map((way) => `${verbOf(way.relationshipType)} ${way.sourceName}, ${years(way)}`) });
     });
-    return {
-      nodes: Array.from(nodes.values()),
-      ties: (lineages ?? []).map(({ sourceId, targetId, relationshipType }) => ({ from: sourceId, to: targetId, loose: RELATIONS[relationshipType]?.loose })),
-    };
-  }, [lineages]);
+    const ties = (lineages ?? []).map(({ sourceId, targetId, relationshipType }) => ({ from: sourceId, to: targetId, loose: RELATIONS[relationshipType]?.loose }));
+    const placed = Array.from(nodes.values(), (node) => ({ ...node, year: starts.get(plain(node.name)) ?? node.year }));
+    const colors = branchColors(placed, ties);
+    return { nodes: placed.map((node) => ({ ...node, color: colors.get(node.id) })), ties };
+  }, [lineages, languages]);
 
   const sought = plain(search.trim());
   const lit = useMemo(() => {
@@ -88,7 +94,7 @@ export function CulturalLineageExplorer() {
   return (
     <div className="relative flex h-full flex-col bg-background">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-4 py-3">
-        <p className="w-full max-w-[75ch] text-muted-foreground">Which peoples and languages came out of which. A dot stands at the year one had formed, by the dates on record, and not where it was at its height.</p>
+        <p className="w-full max-w-[75ch] text-muted-foreground">Which peoples and languages came out of which. A dot stands at the start on record, or else where it had finished forming. Each branch has a color of its own.</p>
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="Find a culture or language" placeholder="Find a culture or language" value={search} onChange={(event) => { setSearch(event.target.value); setChosen(null); }} className="pl-10" />

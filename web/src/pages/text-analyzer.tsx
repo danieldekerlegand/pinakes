@@ -41,6 +41,7 @@ export default function TextAnalyzer({ embedded, onNavigateToEtymology }: TextAn
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
       <div className="page">
         <h1 className="text-3xl sm:text-4xl">Where a text’s words come from</h1>
+        <p className="mt-2 max-w-[65ch] text-muted-foreground">Paste or type any text. Each word it can trace is underlined in the color of the language it began in; choose one for its journey.</p>
         <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-sm">
           <label className="flex items-center gap-2">Written in
             <select value={language} onChange={(event) => setLanguage(event.target.value)} className="h-9 rounded-md border bg-card px-2">
@@ -91,6 +92,12 @@ function Analysis({ label, text, onText, words, language, nameOf, onOpen }: {
         total > 0 && <p className="mt-6 text-muted-foreground">None of these {total} words has an origin on record. Everyday nouns do best.</p>
       ) : (
         <div data-testid="text-origins">
+          <p className="mt-6 whitespace-pre-wrap rounded-lg border bg-card p-4 font-serif text-lg leading-loose">
+            {tokens.map(({ text: part, way, after }, i) => (way ? (
+              <span key={i} className="whitespace-nowrap"><button type="button" onClick={() => onOpen(way.at(-1)!.word)} className="rounded-sm border-b-[3px] hover:bg-accent" style={{ borderColor: sourceColor(way[0].language) }}
+                {...bind({ title: way.map((step) => step.word).join(" → "), lines: [way.map((step) => nameOf(step.language)).join(" → ")] })}>{part}</button>{after}</span>
+            ) : <span key={i} className={way === null ? "text-muted-foreground" : undefined}>{part}{after}</span>))}
+          </p>
           <p className="mt-6 text-lg">
             {origins.length === 1 ? <>Every word traced here goes back to <strong>{nameOf(origins[0].origin)}</strong>.</> : <><strong>{nameOf(origins[0].origin)}</strong> gave {origins[0].count} of the {traced} words traced here.</>}
           </p>
@@ -102,16 +109,10 @@ function Analysis({ label, text, onText, words, language, nameOf, onOpen }: {
               <li key={origin} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-baseline gap-3 py-2">
                 <span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: sourceColor(origin) }} aria-hidden="true" />{nameOf(origin)}</span>
                 <span className="text-muted-foreground">{from.join(", ")}</span>
-                <span className="tabular-nums">{Math.round((count / traced) * 100)}%</span>
+                <span className="tabular-nums">{count}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-6 whitespace-pre-wrap rounded-lg border bg-card p-4 font-serif text-lg leading-loose">
-            {tokens.map(({ text: part, way, after }, i) => (way ? (
-              <span key={i} className="whitespace-nowrap"><button type="button" onClick={() => onOpen(way.at(-1)!.word)} className="rounded-sm border-b-[3px] hover:bg-accent" style={{ borderColor: sourceColor(way[0].language) }}
-                {...bind({ title: way.map((step) => step.word).join(" → "), lines: [way.map((step) => nameOf(step.language)).join(" → ")] })}>{part}</button>{after}</span>
-            ) : <span key={i} className={way === null ? "text-muted-foreground" : undefined}>{part}{after}</span>))}
-          </p>
           <p className="mt-3 text-sm text-muted-foreground">
             {traced} of {total} words have an origin on record.{unknown.length > 0 && <> Not traced: {unknown.join(", ")}.</>}
           </p>

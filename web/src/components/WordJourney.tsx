@@ -5,7 +5,7 @@ import { placeLabels } from "@/lib/place-labels";
 import type { Family, Word } from "@/lib/etymology";
 
 export type Place = { lat: number; lng: number };
-type Stop = { word: Word; at: readonly [number, number]; main: boolean };
+type Stop = { word: Word; at: readonly [number, number]; main: boolean; order?: number };
 type Leg = { from: string; to: string; main: boolean; step: number };
 
 const key = ({ word, language }: Word) => `${language}/${word}`;
@@ -32,6 +32,9 @@ export function WordJourney({ family, placeOf, nameOf }: { family: Family; place
       last = Math.max(last, i);
     }));
     family.sisters.forEach(({ from, words }) => words.forEach((word) => leg(stop(from, true), stop(word, false), false, last + 1)));
+    // The longest way on record is numbered, so that the eye can follow it
+    const longest = [...family.origins].sort((a, b) => b.length - a.length)[0] ?? [];
+    longest.filter((word) => stops.has(key(word))).forEach((word, i) => { stops.get(key(word))!.order = i + 1; });
     const start = stop(family.word, true);
     family.descendants.forEach((word) => leg(start, stop(word, false), false, last + 1));
     return { stops, legs };
@@ -51,7 +54,7 @@ function JourneyMap({ stops, legs, nameOf }: { stops: Map<string, Stop>; legs: L
   const scale = width / across;
   const corner = [(left + right - across) / 2, (top + bottom - height / scale) / 2];
   const put = ([x, y]: readonly [number, number]) => ({ x: (x - corner[0]) * scale, y: (y - corner[1]) * scale });
-  const drawn = Array.from(stops, ([id, { word, at, main }]) => ({ id, word, main, ...put(at) })).sort((a, b) => Number(b.main) - Number(a.main));
+  const drawn = Array.from(stops, ([id, { word, at, main, order }]) => ({ id, word, main, order, ...put(at) })).sort((a, b) => Number(b.main) - Number(a.main));
   const labels = placeLabels(drawn.map(({ word, main, x, y }) => ({ x, y, width: Math.max(word.word.length * (main ? 10 : 8), nameOf(word.language).length * 6.2) + 8, height: main ? 40 : 34 })), width, height);
   const curve = (from: string, to: string) => {
     const [a, b] = [put(stops.get(from)!.at), put(stops.get(to)!.at)];
@@ -72,7 +75,8 @@ function JourneyMap({ stops, legs, nameOf }: { stops: Map<string, Stop>; legs: L
               {[...legs].sort((a, b) => Number(a.main) - Number(b.main)).map(({ from, to, main, step }) => (
                 <path key={`${from} ${to}`} d={curve(from, to)} pathLength={1} fill="none" className="journey-leg" stroke={main ? "var(--highlight)" : "var(--primary)"} strokeWidth={main ? 3 : 1.25} opacity={main ? 1 : 0.55} style={{ animationDelay: `${(step - 1) * 0.6}s` }} />
               ))}
-              {drawn.map(({ id, main, x, y }) => <circle key={id} cx={x} cy={y} r={main ? 6 : 4} fill={main ? "var(--highlight)" : "var(--primary)"} stroke="var(--card)" strokeWidth={2} />)}
+              {drawn.map(({ id, main, order, x, y }) => <circle key={id} cx={x} cy={y} r={order ? 10 : main ? 6 : 4} fill={main ? "var(--highlight)" : "var(--primary)"} stroke="var(--card)" strokeWidth={2} />)}
+              {drawn.map(({ id, order, x, y }) => order && <text key={id} x={x} y={y + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="var(--card)">{order}</text>)}
             </svg>
             <ul>
               {drawn.map(({ id, word, main }, i) => labels[i] && (
@@ -85,7 +89,7 @@ function JourneyMap({ stops, legs, nameOf }: { stops: Map<string, Stop>; legs: L
           </>
         )}
       </div>
-      <figcaption className="mt-2 text-sm text-muted-foreground">Each word stands where the atlas places its language, so a line joins two languages and is not the road that was taken.</figcaption>
+      <figcaption className="mt-2 text-sm text-muted-foreground">The numbers follow the longest way on record, and the thin lines lead to its relatives. Each word stands where the atlas places its language, so a line joins two languages and is not the road that was taken.</figcaption>
     </figure>
   );
 }

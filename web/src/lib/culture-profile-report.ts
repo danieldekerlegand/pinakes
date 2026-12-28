@@ -8,19 +8,19 @@ const SOCIAL_ORG_LABELS: Record<string, string> = {
 };
 
 const SUBSISTENCE_LABELS: Record<string, string> = {
-  "hunter-gatherer": "Hunter-Gatherer",
-  pastoral: "Pastoral",
-  agricultural: "Agricultural",
-  maritime: "Maritime",
-  mixed: "Mixed",
+  "hunter-gatherer": "Hunting and gathering",
+  pastoral: "Herding",
+  agricultural: "Farming",
+  maritime: "The sea",
+  mixed: "Several ways at once",
 };
 
 const URBANISM_LABELS: Record<string, string> = {
-  nomadic: "Nomadic",
-  village: "Village",
-  town: "Town",
-  "city-state": "City-State",
-  metropolis: "Metropolis",
+  nomadic: "Camps, moving on",
+  village: "Villages",
+  town: "Towns",
+  "city-state": "City-states",
+  metropolis: "Large cities",
 };
 
 const TECH_LABELS: Record<string, string> = {
@@ -140,6 +140,7 @@ export const REPORT_CSS = `
   .report .timeline-axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-top: 4px; }
   .report .timeline-axis { position: relative; }
   .report .timeline-axis span:nth-child(2) { position: absolute; transform: translateX(-50%); }
+  .report .cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 24px 40px; align-items: start; }
   .report .columns { columns: 3 220px; column-gap: 32px; }
   .report .columns h3 { break-after: avoid; }
   .report .columns h3:first-child { margin-top: 0; }
@@ -258,26 +259,28 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
 <body>
   <div class="report" data-culture-id="${escapeHtml(profile.id)}">
     <header class="cover">
+      <div>
       <h1>${escapeHtml(profile.name)}</h1>
       ${alternateNames}
       <div class="badges">
         <span class="badge">${escapeHtml(timePeriod)}</span>
         <span class="badge">${escapeHtml(profile.region)}</span>
-        <span class="badge">${escapeHtml(techLabel)}</span>
         <span class="badge">${escapeHtml(socialLabel)}</span>
       </div>
       <p>${escapeHtml(profile.summaryDescription)}</p>
+      ${renderTimeline(profile.timePeriodStart, profile.timePeriodEnd)}
+      </div>
+      ${placesMap}
     </header>
 
     <section>
       <h2>Overview</h2>
       <div class="stats">
         <div class="stat"><p class="stat-label">Population</p><p class="stat-value">${escapeHtml(populationLabel)}</p></div>
-        <div class="stat"><p class="stat-label">Urbanism</p><p class="stat-value">${escapeHtml(urbanismLabel)}</p></div>
+        <div class="stat"><p class="stat-label">Lived in</p><p class="stat-value">${escapeHtml(urbanismLabel)}</p></div>
         <div class="stat"><p class="stat-label">Technology</p><p class="stat-value">${escapeHtml(techLabel)}</p></div>
-        <div class="stat"><p class="stat-label">Subsistence</p><p class="stat-value">${escapeHtml(subsistenceLabel)}</p></div>
+        <div class="stat"><p class="stat-label">Lived by</p><p class="stat-value">${escapeHtml(subsistenceLabel)}</p></div>
       </div>
-      ${renderTimeline(profile.timePeriodStart, profile.timePeriodEnd)}
     </section>
 
     ${renderGallery(media)}
@@ -305,7 +308,6 @@ export function buildCultureProfileReportHtml(options: BuildReportOptions): stri
     <section>
       <h2>Places</h2>
       <p>${escapeHtml(profile.region)}</p>
-      ${placesMap}
       ${renderPillList("Settlements", profile.notableSettlements)}
     </section>
 

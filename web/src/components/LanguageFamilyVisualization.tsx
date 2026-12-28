@@ -1,3 +1,4 @@
+import { useSearch } from 'wouter';
 import React, { useMemo, useRef, Suspense, lazy } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from './ui/button';
@@ -77,6 +78,7 @@ function LanguageFamilyVisualizationContent({
   const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'] });
   const familyTree = useMemo(() => families && withFamilyless(families, languages ?? []), [families, languages]);
 
+  const search = useSearch();
   // Prefetch cultural lineages so data is ready when the Lineage tab is opened
   const queryClient = useQueryClient();
   React.useEffect(() => {
@@ -165,6 +167,9 @@ function LanguageFamilyVisualizationContent({
     : undefined;
 
   const ofLanguages = !['explorer', 'lineage'].includes(currentView);
+  // A map of civilizations alone is no map of languages
+  const layers = new URLSearchParams(search).get('layers')?.split(',');
+  const ofCivilizations = currentView.startsWith('map') && !!layers?.includes('civilizations') && !layers.some((layer) => layer.startsWith('language'));
   const exportData = currentView === 'tree' ? treeData
     : currentView === 'network' ? networkData
     : currentView === 'timeline' ? timelineData
@@ -177,13 +182,12 @@ function LanguageFamilyVisualizationContent({
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0">
         <div className="flex items-center gap-3">
           <h1 className="text-base text-foreground">
-            {VIEW_LABELS[currentView] || currentView}
+            {ofCivilizations ? (currentView === 'map' ? 'Civilizations' : 'Civilizations in 3D') : VIEW_LABELS[currentView] || currentView}
           </h1>
-          {ofLanguages && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
-            <span>{networkData.nodes.filter((n) => n.type === 'family').length.toLocaleString()} families and branches</span>
+          {ofLanguages && !ofCivilizations && currentView !== 'map-3d' && <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>{networkData.nodes.filter((n) => n.type === 'language').length.toLocaleString()} languages</span>
-            {timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
-            {mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}
+            {currentView === 'timeline' && timelineData.length > 0 && <span>{timelineData.length.toLocaleString()} dated</span>}
+            {currentView === 'map' && mapData.length > 0 && <span>{mapData.length.toLocaleString()} on the map</span>}
             {state.selectedLanguageIds.size > 0 && (
               <span className="text-primary font-medium">{state.selectedLanguageIds.size} selected</span>
             )}

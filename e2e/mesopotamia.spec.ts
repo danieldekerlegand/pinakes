@@ -9,8 +9,10 @@ test("the Mesopotamia page draws its powers, maps its cities and dates them", as
   await page.goto("/mesopotamia");
   const powers = page.locator("[data-testid^=power-]");
   await expect(powers).toHaveCount(9, { timeout: 20_000 });
-  await page.getByTestId("power-akkadian-empire").click();
   await expect(page.getByText("Begins · Sargon of Akkad")).toBeVisible();
+  await page.getByTestId("power-ur-third-dynasty").click();
+  await expect(page.getByTestId("power-ur-third-dynasty")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Begins · Sargon of Akkad")).toHaveCount(0);
 
   await expect(page.getByTestId("city-map").locator("path.leaflet-interactive")).toHaveCount(names.size);
   const city = page.getByTestId("city");

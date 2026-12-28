@@ -27,6 +27,7 @@ const SETS: Record<string, { name?: string; href: string }> = {
   'battles.tsv': { href: '/?panel=explore&ds=battles' },
   'trade-goods.tsv': { href: '/?panel=explore&ds=trade-goods' },
   'civilizations.tsv': { href: '/civilization-timeline' },
+  'narratives.tsv': { name: 'Stories', href: '/stories' },
   'cultural-lineages.tsv': { name: 'Lines of cultural descent', href: '/?panel=explore&ds=cultural-lineages' },
 };
 const NAMES: Record<string, string> = {
@@ -35,7 +36,6 @@ const NAMES: Record<string, string> = {
   'cuisine-items.tsv': 'Dishes',
   'foodway-events.tsv': 'Events in the history of food',
   'language-range-polygons.tsv': 'Areas where languages are spoken',
-  'narratives.tsv': 'Stories',
 };
 /** The service lists some files under two headings, and splits culture into four. */
 const HEADING: Record<string, string> = { Linguistics: 'Languages', Genetics: 'People and society', Social: 'People and society', Mythology: 'Religion and myth', Religion: 'Religion and myth', Culture: 'Arts', Food: 'Food', History: 'History' };
@@ -66,16 +66,16 @@ export default function DataOverview() {
       <div className="page" data-testid="data-overview">
         <h1 className="text-3xl sm:text-4xl">What the atlas holds</h1>
         <p className="mt-2 max-w-[65ch] text-muted-foreground">
-          {n(total)} records in {sets.length} sets. The page of each record gives its source and how it may be used.
+          {n(total)} records in {sets.length} sets. The page of each record gives its source and how it may be used. A set in plain text has no page of its own yet.
         </p>
 
         {languages?.coverage && (
           <section className="mt-8 rounded-lg border bg-card p-5">
             <h2 className="text-xl">How much is known of {n(languages.count)} languages</h2>
             <dl className="mt-4 grid gap-6 sm:grid-cols-3">
-              {([['Have a place on the map', languages.coverage.coordinates], ['Have dates', languages.coverage.temporal], ['Have a writing system on record', languages.coverage.writingSystem]] as const).map(([label, count]) => (
+              {([['Have a place on the map', languages.coverage.coordinates], ['Have a known start or end', languages.coverage.temporal], ['Have a writing system on record', languages.coverage.writingSystem]] as const).map(([label, count]) => (
                 <div key={label}>
-                  <dd className="font-serif text-3xl tabular-nums">{n(count)}</dd>
+                  <dd className="font-serif text-3xl tabular-nums">{n(count)} <span className="font-sans text-base text-muted-foreground">{Math.round((count / languages.count) * 100)}%</span></dd>
                   <dt className="text-sm text-muted-foreground">{label}</dt>
                   <div className="mt-2 h-2 rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${(count / languages.count) * 100}%` }} /></div>
                 </div>

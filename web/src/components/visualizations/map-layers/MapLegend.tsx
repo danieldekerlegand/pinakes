@@ -105,12 +105,21 @@ export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }:
 
 /** The colors of the largest families in one line, for a map with no room for the whole key. */
 export function FamilyStrip() {
-  const { key } = useFamilyColors();
-  if (key.length === 0) return null;
+  const { key, other } = useFamilyColors();
+  return key.length === 0 ? null : <Strip label="Languages by family" rows={[...key.map(({ name, color }) => ({ label: name, color })), { label: 'Other families', color: other }]} />;
+}
+
+/** The same for the kinds of route that are on the map. */
+export function RouteStrip({ kinds }: { kinds: Set<string> }) {
+  const shown = rows(Object.fromEntries(Object.entries(ROUTE_TYPE_COLORS).filter(([kind]) => kinds.has(kind))));
+  return shown.length === 0 ? null : <Strip label="Kinds of route" rows={[...shown, { label: 'Civilizations, in gray', color: 'var(--muted-foreground)' }]} line />;
+}
+
+function Strip({ label, rows, line }: { label: string; rows: Row[]; line?: boolean }) {
   return (
-    <ul aria-label="Languages by family" tabIndex={0} className="pointer-events-auto flex w-fit max-w-full gap-3 overflow-x-auto rounded-md border bg-card/95 px-3 py-1.5 text-xs [scrollbar-width:none]">
-      {key.map(({ name, color }) => (
-        <li key={name} className="flex items-center gap-1.5 whitespace-nowrap"><span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden="true" />{name}</li>
+    <ul aria-label={label} tabIndex={0} className="pointer-events-auto flex w-fit max-w-full gap-3 overflow-x-auto rounded-md border bg-card/95 px-3 py-1.5 text-xs [scrollbar-width:none]">
+      {rows.map(({ label, color }) => (
+        <li key={label} className="flex items-center gap-1.5 whitespace-nowrap"><span className={line ? 'h-0.5 w-4' : 'h-2.5 w-2.5 rounded-full'} style={{ background: color }} aria-hidden="true" />{label}</li>
       ))}
     </ul>
   );

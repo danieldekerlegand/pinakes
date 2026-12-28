@@ -7,6 +7,7 @@ import { formatTimePeriod } from '../../../lib/visualization/geospatial-transfor
 import { smoothFeature } from '../../../lib/visualization/spline-interpolation';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { LanguageRangeFeature, LanguageRangeProperties } from '../../../lib/visualization/geospatial-types';
+import { canvasColors } from '@/hooks/use-theme';
 import { escapeHtml } from '../../../lib/culture-profile-report';
 import { INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { shapesKey, useBoundaryResolver } from '../hooks/useBoundaryResolver';
@@ -105,6 +106,8 @@ export function LanguageRangeLayer({
     };
   };
 
+  // A dot is parted from its neighbors by the color of the page, so that a dark map has no bright rings
+  const parting = canvasColors()('var(--card)');
   // Style function for each feature
   const style = (feature: any): PathOptions => {
     const props = feature.properties;
@@ -116,7 +119,7 @@ export function LanguageRangeLayer({
     return {
       fillColor: isSelected ? INTERACTION_COLORS.selected : familyColor,
       fillOpacity: isSelected ? 0.5 : fillType === 'gradient' ? opacity * 0.15 : opacity * 0.5,
-      color: isSelected ? INTERACTION_COLORS.selectedBorder : INTERACTION_COLORS.defaultNodeBorder,
+      color: isSelected ? INTERACTION_COLORS.selectedBorder : parting,
       weight: isSelected ? 3 : published ? 0.5 : isPrecise ? 2.5 : 2,
       opacity: isSelected ? 1 : 0.8,
       dashArray: published || isPrecise ? undefined : '6 4',
@@ -135,7 +138,7 @@ export function LanguageRangeLayer({
       container.innerHTML = `
         <div>
           <h3 class="font-bold text-base mb-1">${escapeHtml(props.languageName)}</h3>
-          ${props.nativeName ? `<p class="text-sm text-muted-foreground mb-2">(${props.nativeName})</p>` : ''}
+          ${props.nativeName ? `<p class="text-sm text-muted-foreground mb-2">(${escapeHtml(props.nativeName)})</p>` : ''}
 
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between">
@@ -145,7 +148,7 @@ export function LanguageRangeLayer({
 
             <div class="flex justify-between">
               <span class="text-muted-foreground">Range Type:</span>
-              <span class="font-medium capitalize">${props.rangeType}</span>
+              <span class="font-medium capitalize">${escapeHtml(props.rangeType)}</span>
             </div>
 
             <div class="flex justify-between">
@@ -163,7 +166,7 @@ export function LanguageRangeLayer({
             ${props.status ? `
               <div class="flex justify-between">
                 <span class="text-muted-foreground">Status:</span>
-                <span class="font-medium">${props.status}</span>
+                <span class="font-medium">${escapeHtml(props.status)}</span>
               </div>
             ` : ''}
 

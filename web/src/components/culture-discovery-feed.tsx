@@ -129,6 +129,8 @@ export default function CultureDiscoveryFeed({ onSelectCulture, recentlyViewedId
                   <span className="mt-1 font-serif text-3xl font-semibold group-hover:text-primary" data-testid="culture-of-day-name">{today.name}</span>
                   <span className="mb-6 mt-3 flex-1 leading-relaxed">{today.summaryDescription}</span>
                   <Years profile={today} />
+                  <span className="mt-1 flex justify-between text-xs text-muted-foreground" aria-hidden="true"><span>5000 BCE</span><span>Today</span></span>
+                  <span className="mt-5 font-medium text-primary group-hover:underline">Read about it</span>
                 </span>
               </button>
             )}

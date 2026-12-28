@@ -72,6 +72,7 @@ export default function GrammarPanel() {
     for (const profile of data?.features ?? []) for (const value of new Set(valuesOf(profile[feature]))) by.set(value, [...(by.get(value) ?? []), profile.languageId]);
     return [...by].sort((x, y) => y[1].length - x[1].length);
   }, [data, feature]);
+  const recorded = data?.features.filter((profile) => valuesOf(profile[feature]).length > 0).length ?? 0;
   const shown = spread.find(([value]) => value === picked) ?? spread[0];
   const speakers = shown ? shown[1].map((id) => ({ id, name: name(id) })).sort((x, y) => x.name.localeCompare(y.name)) : [];
   const explore = (key: string) => { setFeature(key); setPicked(null); setAllNames(false); };
@@ -86,8 +87,10 @@ export default function GrammarPanel() {
   }
 
   const share = (key: string, value: string) => {
-    const part = data!.features.filter((profile) => valuesOf(profile[key]).includes(value)).length / total;
-    return part < 0.01 ? 'under 1%' : `${Math.round(part * 100)}%`;
+    const recorded = data!.features.map((profile) => valuesOf(profile[key])).filter(({ length }) => length > 0);
+    const part = recorded.filter((values) => values.includes(value)).length / recorded.length;
+    const of = recorded.length < total ? ` of the ${recorded.length.toLocaleString('en')} languages with this on record` : ' of languages';
+    return `${part < 0.01 ? 'Under 1%' : `${Math.round(part * 100)}%`}${of}`;
   };
   const alike = left && right ? Object.keys(FEATURES).filter((key) => { const [x, y] = [left, right].map((side) => valuesOf(side[key]).slice().sort().join()); return x !== '' && x === y; }).length : 0;
   const cell = (key: string, value: Value, other: Value) => {
@@ -98,7 +101,7 @@ export default function GrammarPanel() {
         <ul className="flex flex-wrap gap-1.5">
           {mine.map((item) => <li key={item} className={`flex items-center gap-1 rounded px-2 py-0.5 ${theirs.has(item) ? 'bg-primary/10 font-medium' : 'bg-muted'}`}>{theirs.has(item) && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="both" />}<span>{said(item)}</span></li>)}
         </ul>
-        {mine.length === 1 && <p className="mt-1.5 text-muted-foreground">{MEANINGS[mine[0]] && `${MEANINGS[mine[0]]}. `}{share(key, mine[0])} of languages.</p>}
+        {mine.length === 1 && <p className="mt-1.5 text-muted-foreground">{MEANINGS[mine[0]] && `${MEANINGS[mine[0]]}. `}{share(key, mine[0])}.</p>}
       </>
     );
   };
@@ -122,9 +125,9 @@ export default function GrammarPanel() {
           <>
           <p className="pb-4 text-lg">{alike === 0 ? `${name(a)} and ${name(b)} do none of these things in quite the same way.` : `${name(a)} and ${name(b)} do ${alike} of these ${Object.keys(FEATURES).length} things the same way.`}</p>
           <dl className="border-t" data-testid="grammar-pair">
-            {Object.entries(FEATURES).map(([key, [title]]) => (
+            {Object.entries(FEATURES).map(([key, [title, question]]) => (
               <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-1 border-b py-3 text-sm md:grid-cols-[11rem_1fr_1fr]">
-                <dt className="font-serif text-base max-md:col-span-2">{title}</dt>
+                <dt className="font-serif text-base max-md:col-span-2">{title}<span className="block font-sans text-sm text-muted-foreground">{question}</span></dt>
                 <dd className="px-3 max-md:px-0">{cell(key, left[key], right[key])}</dd>
                 <dd className="px-3 max-md:px-0">{cell(key, right[key], left[key])}</dd>
               </div>
@@ -146,6 +149,7 @@ export default function GrammarPanel() {
           </select>
         </label>
         <p className="mt-3 text-lg">{FEATURES[feature][1]}</p>
+        {recorded < total && <p className="mt-1 text-sm text-muted-foreground">On record for {recorded.toLocaleString('en')} of the {total.toLocaleString('en')} languages. The shares are of those.</p>}
         <div className="mt-4 grid gap-8 lg:grid-cols-[3fr_2fr]">
           <ul className="space-y-1">
             {spread.slice(0, BARS).map(([value, ids]) => {
@@ -155,7 +159,7 @@ export default function GrammarPanel() {
                   <button type="button" aria-pressed={on} onClick={() => { setPicked(value); setAllNames(false); }} className="block w-full rounded px-2 py-1.5 text-left hover:bg-accent">
                     <span className="flex justify-between gap-3 text-sm">
                       <span className={on ? 'font-semibold' : ''}>{said(value)}</span>
-                      <span className="shrink-0 text-muted-foreground tabular-nums">{ids.length.toLocaleString('en')} · {ids.length / total < 0.01 ? 'under 1' : Math.round((ids.length / total) * 100)}%</span>
+                      <span className="shrink-0 text-muted-foreground tabular-nums">{ids.length.toLocaleString('en')} · {ids.length / recorded < 0.01 ? 'under 1' : Math.round((ids.length / recorded) * 100)}%</span>
                     </span>
                     <span className="mt-1 block h-2 rounded-full bg-muted" aria-hidden="true"><span className={`block h-full min-w-[3px] rounded-full ${on ? 'bg-highlight' : 'bg-primary'}`} style={{ width: `${(ids.length / spread[0][1].length) * 100}%` }} /></span>
                   </button>

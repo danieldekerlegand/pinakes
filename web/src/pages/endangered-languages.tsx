@@ -75,9 +75,17 @@ function pct(v: number): string {
 const STATES = ["living", "endangered", "extinct"] as const;
 /** What the share of endangered languages is a share of */
 const SPOKEN = ["living", "endangered"] as const;
+/** The nearer a language is to being lost, the darker its bar. */
+const DEGREES = ["vulnerable", "endangered", "definitely endangered", "severely endangered", "critically endangered", "moribund"];
+const shade = ({ label, category }: VitalityBucket) => {
+  const degree = DEGREES.indexOf(label.toLowerCase());
+  return degree < 0 ? STATE_COLOR[category] : `color-mix(in oklab, var(--highlight) ${40 + degree * 12}%, var(--card))`;
+};
+const SAID: Record<string, string> = { living: "Living, no risk recorded", endangered: "Endangered, degree not given" };
+const STATE_NAME: Record<string, string> = { living: "with no risk recorded", endangered: "endangered", extinct: "extinct", unknown: "with no status recorded" };
 const STATE_COLOR: Record<string, string> = {
   living: "var(--viz-3)",
-  endangered: "var(--viz-4)",
+  endangered: "color-mix(in oklab, var(--highlight) 75%, var(--card))",
   extinct: "var(--viz-neutral)",
   unknown: "var(--muted)",
 };
@@ -222,23 +230,23 @@ export default function EndangeredLanguagesPage() {
               {counts!.map(({ state, count }) => (
                 <li key={state} className="flex items-center gap-1.5">
                   <span className={`h-3 w-3 rounded-sm ${state === "unknown" ? "border" : ""}`} style={{ background: STATE_COLOR[state] }} aria-hidden="true" />
-                  <strong className="font-semibold tabular-nums">{count.toLocaleString("en-US")}</strong> {state === "unknown" ? "with no status recorded" : state}
+                  <strong className="font-semibold tabular-nums">{count.toLocaleString("en-US")}</strong> {STATE_NAME[state]}
                 </li>
               ))}
             </ul>
           </section>
 
           <section data-testid="preservation-summary">
-            <h2 className="text-xl font-semibold">How many are in each state</h2>
+            <h2 className="text-xl font-semibold">How close they are to being lost</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Languages by recorded status, from living to extinct. About {approx(data.speakersAtRisk)} people speak an endangered one.
+              Languages by recorded status. The darker the bar, the nearer to being lost. About {approx(data.speakersAtRisk)} people speak an endangered one.
             </p>
             <dl className="mt-4 space-y-2">
               {recorded.map((v) => (
                 <div key={v.key} className="grid grid-cols-[10rem_1fr] items-center gap-3 text-sm sm:grid-cols-[12rem_1fr]" data-testid={`vitality-${v.key}`}>
-                  <dt>{v.label}</dt>
+                  <dt>{SAID[v.label.toLowerCase()] ?? v.label}</dt>
                   <dd className="flex items-center gap-2 tabular-nums">
-                    <span className="h-5 rounded-r" style={{ width: `calc(${(v.count / most) * 100}% - ${(v.count / most) * 3}rem)`, background: STATE_COLOR[v.category] }} />
+                    <span className="h-5 rounded-r" style={{ width: `calc(${(v.count / most) * 100}% - ${(v.count / most) * 3}rem)`, background: shade(v) }} />
                     {v.count.toLocaleString("en-US")}
                   </dd>
                 </div>
@@ -250,13 +258,13 @@ export default function EndangeredLanguagesPage() {
             <h2 className="text-xl font-semibold">Where they are</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Spoken languages with a recorded status, by part of the world. The longer the bar, the more of them there are.
-              {" "}{(data.byCategory.living + data.byCategory.endangered - regions.reduce((sum, { known }) => sum + known, 0)).toLocaleString("en-US")} more are recorded under a smaller region or none, and are left out here.
+              {" "}{(data.byCategory.living + data.byCategory.endangered - regions.reduce((sum, { known }) => sum + known, 0)).toLocaleString("en-US")} more name a smaller region or none, and are left out.
             </p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Key">
               {SPOKEN.map((state) => (
-                <li key={state} className="flex items-center gap-1.5 capitalize">
+                <li key={state} className="flex items-center gap-1.5 first-letter:uppercase">
                   <span className="h-3 w-3 rounded-sm" style={{ background: STATE_COLOR[state] }} aria-hidden="true" />
-                  {state}
+                  <span className="first-letter:uppercase">{state === "living" ? "No risk recorded" : "Endangered"}</span>
                 </li>
               ))}
             </ul>

@@ -15,7 +15,7 @@ type Territories = GeoJSON.FeatureCollection<GeoJSON.Geometry | null, { civiliza
 const pin = (label: number, state: "" | " story-pin-current" | " story-pin-next") =>
   L.divIcon({ className: "", iconSize: [28, 28], html: `<span class="story-pin${state}">${label}</span>` });
 
-function Camera({ step, at }: { step: StoryStep; at?: Stop }) {
+function Camera({ step, at, next }: { step: StoryStep; at?: Stop; /** Where it goes from here, when the story has only begun */ next?: Stop }) {
   const map = useMap();
   useEffect(() => {
     if (!at) return;
@@ -24,6 +24,10 @@ function Camera({ step, at }: { step: StoryStep; at?: Stop }) {
     const { x: width } = map.getSize();
     // Nor so far that the world no longer fills the window
     const fills = Math.ceil(Math.log2(width / 256));
+    if (next) {
+      map.flyToBounds(L.latLngBounds([at, next]), { padding: [70, 70], maxZoom: 5, animate: !still, duration: 1.6 });
+      return;
+    }
     map.flyTo(at, Math.max(fills, step.mapZoom - (width < 640 ? 2 : 1)), { animate: !still, duration: 1.6 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the place changes with the step
   }, [map, step]);
@@ -40,7 +44,7 @@ export default function StoryMap({ steps, current, onChoose }: { steps: StorySte
     [data, step],
   );
   const placed = steps.flatMap(({ mapCenter }, i) => (mapCenter ? [{ i, mapCenter }] : []));
-  const { at } = storyPath(placed.map(({ mapCenter }) => mapCenter));
+  const { at, legs: ahead } = storyPath(placed.map(({ mapCenter }) => mapCenter));
   const { legs } = storyPath(placed.filter(({ i }) => i <= current).map(({ mapCenter }) => mapCenter));
   const reached = placed.map(({ i }, n) => ({ i, at: at[n] }));
   /** A land is drawn when the step speaks of it, or happens in it. */
@@ -58,12 +62,13 @@ export default function StoryMap({ steps, current, onChoose }: { steps: StorySte
       ))}
       <SeaOver />
       <Pane name="order" style={{ zIndex: 450 }}>
+        <Polyline positions={ahead} pathOptions={{ color: "var(--muted-foreground)", weight: 2, opacity: 0.6, lineCap: "round", dashArray: "0 9" }} />
         <Polyline positions={legs} pathOptions={{ color: "var(--highlight)", weight: 3, lineCap: "round", dashArray: "0 9" }} />
       </Pane>
       {reached.map(({ i, at }) => (
         <Marker key={i} position={at} icon={pin(i + 1, i === current ? " story-pin-current" : i > current ? " story-pin-next" : "")} zIndexOffset={i === current ? 1000 : i} title={`Step ${i + 1}`} eventHandlers={{ click: () => onChoose(i) }} />
       ))}
-      <Camera step={step} at={reached.find(({ i }) => i === current)?.at} />
+      <Camera step={step} at={reached.find(({ i }) => i === current)?.at} next={current === 0 ? reached.find(({ i }) => i > 0)?.at : undefined} />
     </MapContainer>
   );
 }

@@ -46,7 +46,7 @@ export function LaneTimeline({ groups, onChoose }: { groups: SpanGroup[]; onChoo
     const from = NOW - usual < (NOW - starts[0]) * 0.75 ? usual : starts[0];
     return scaleLinear().domain([from, NOW]).clamp(true).range([12, Math.max(60, width - 12)]);
   }, [groups, width]);
-  const ticks = timeTicks(x, width < 640 ? 60 : 100).filter((year) => x(year) < width - 24);
+  const ticks = timeTicks(x, width < 640 ? 60 : 100).filter((year) => x(year) < width - 70);
   const drawn = useMemo(() => (all ? groups : groups.slice(0, FIRST)).map(({ name, spans }) => {
     const bars = [...spans].sort((a, b) => a.start - b.start).map((span) => {
       const [left, right] = [x(span.start), Math.max(x(span.start) + 4, x(span.end ?? NOW))];
@@ -55,6 +55,8 @@ export function LaneTimeline({ groups, onChoose }: { groups: SpanGroup[]; onChoo
       const place = right - left >= text ? 'in' as const : right + text <= width ? 'after' as const : 'before' as const;
       return { span, left, right, place, from: place === 'before' ? left - text : left, to: place === 'after' ? right + text : right };
     });
+    // On a phone one to a row, in order: packed, they read as in no order at all
+    if (width < 640) return { name, count: spans.length, placed: bars.map((bar, lane) => ({ ...bar, lane })), lanes: bars.length };
     return { name, count: spans.length, ...packLanes(bars) };
   }), [groups, all, x, width]);
 
@@ -64,6 +66,7 @@ export function LaneTimeline({ groups, onChoose }: { groups: SpanGroup[]; onChoo
         <>
           <div className="sticky top-0 z-10 h-7 border-b bg-background" aria-hidden="true">
             {ticks.map((year) => <span key={year} className="absolute top-1.5 -translate-x-1/2 whitespace-nowrap text-muted-foreground first:-ml-3 first:translate-x-0" style={{ left: x(year) }}>{year === 0 ? '1 CE' : formatYear(year)}</span>)}
+            <span className="absolute right-3 top-1.5 text-muted-foreground">Today</span>
           </div>
           <div className="relative">
             <div aria-hidden="true">{ticks.map((year) => <span key={year} className="absolute inset-y-0 w-px bg-border" style={{ left: x(year) }} />)}</div>

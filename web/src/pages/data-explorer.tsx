@@ -396,6 +396,7 @@ function DatasetGroup({
                 }`}
                 onClick={() => onSelect(ds.id)}
                 aria-current={active ? "page" : undefined}
+                ref={active ? showIt : undefined}
               >
                 <SuggestedIcon className={`h-3.5 w-3.5 flex-shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="truncate">{ds.name}</span>
@@ -407,6 +408,9 @@ function DatasetGroup({
     </div>
   );
 }
+
+/** The chosen table, brought into view in the list. */
+const showIt = (button: HTMLButtonElement | null) => button?.scrollIntoView({ block: "nearest" });
 
 function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void }) {
   const suggestions = [

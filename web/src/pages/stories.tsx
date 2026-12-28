@@ -53,9 +53,10 @@ function StoryList() {
             <Link href={`/stories/${story.id}`} className={cn("group flex w-full flex-col overflow-hidden rounded-lg border bg-card transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring", i === 0 && "sm:flex-row")}>
               <RouteThumbnail stops={story.steps.flatMap(({ mapCenter }) => (mapCenter ? [mapCenter] : []))} shape={i === 0 ? 0.8 : undefined} className={i === 0 ? "sm:h-full sm:min-h-72 sm:w-3/5" : undefined} />
               <div className="flex flex-1 flex-col p-5">
-                <h2 className="text-xl group-hover:text-primary">{story.title}</h2>
+                <h2 className={cn("group-hover:text-primary", i === 0 ? "text-3xl" : "text-xl")}>{story.title}</h2>
                 <p className="mt-2 flex-1 text-sm text-muted-foreground">{story.description}</p>
                 <p className="mt-4 text-sm text-highlight">{when(story)}</p>
+                {i === 0 && <p className="mt-3 font-medium text-primary">Start the journey, {story.steps.length} stops</p>}
               </div>
             </Link>
           </li>

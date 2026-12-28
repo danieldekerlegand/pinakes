@@ -58,7 +58,7 @@ test("a visitor corrects a record from its page, and the correction waits to be 
   await page.getByLabel("Title of the source").fill("Pausanias, Description of Greece");
   await page.getByRole("button", { name: "Send it in" }).click();
   await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
-  await page.getByRole("tab", { name: /^Review what others sent/ }).click();
+  await page.getByRole("tab", { name: /^Review/ }).click();
   const mine = page.getByRole("listitem").filter({ hasText: value });
   await expect(mine).toContainText("Pausanias");
   await mine.getByRole("button", { name: "Turn it down" }).click();
@@ -273,7 +273,7 @@ test("a collection can be made, shared and opened by its link", async ({ page, c
   await page.getByRole("button", { name: /^Sumerian Languages/ }).first().click();
   await page.getByLabel("Note on Sumerian").fill("The oldest language we can read");
   await page.getByLabel("Note on Sumerian").press("Enter");
-  await page.getByRole("switch", { name: "Only you can see it" }).click();
+  await page.getByRole("switch", { name: "Share by link" }).click();
   await page.getByRole("button", { name: "Copy the link" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   const mine = page.url();

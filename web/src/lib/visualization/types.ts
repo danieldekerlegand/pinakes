@@ -72,6 +72,8 @@ export interface TimelineEvent {
   familyId: string;
   familyName: string;
   groupName: string; // For y-axis grouping
+  /** The families it lies in, from the top one down to its own */
+  path?: string[];
   startYear: number;
   endYear: number | null;
   /** People still speak it, as far as its record shows */

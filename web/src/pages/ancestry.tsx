@@ -8,6 +8,7 @@ import { inferHaplogroups, parseDnaFile, type InferredHaplogroup } from '@/lib/d
 import { languageName } from '@/lib/language-name';
 import { formatYear } from '@/lib/data-explorer/format-year';
 import { recordPath } from '@/lib/record';
+import type { Language, LanguageFamilyWithChildren } from '@contracts/types';
 import type { CivilizationFeature } from '@/lib/visualization/geospatial-types';
 
 const AreasMap = lazy(() => import('@/components/shared/AreasMap'));
@@ -70,6 +71,21 @@ export default function AncestryPage() {
     return new Map((lands?.features ?? []).filter(({ properties }) => ids.has(properties.civilizationId)).map((land) => [land.properties.civilizationId, land]));
   }, [data, lands]);
   const areas = useMemo(() => [...among.values()].filter(({ geometry }) => geometry).map(({ geometry, properties }) => ({ id: properties.civilizationId, name: properties.name, geometry })), [among]);
+  // Where the languages it is found with are spoken: the line itself has no place on record but a name
+  const { data: languages } = useQuery<Language[]>({ queryKey: ['/api/languages'], staleTime: Infinity });
+  const { data: tree } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], staleTime: Infinity });
+  const dots = useMemo(() => {
+    // By name: a family can be on record twice, with its languages under the other of the two
+    const spoke = new Set(data?.spoke.map(({ familyName }) => familyName));
+    const within = new Set<string>();
+    const walk = (family: LanguageFamilyWithChildren, inside: boolean) => {
+      const here = inside || spoke.has(family.name);
+      if (here) within.add(family.id);
+      for (const child of family.children ?? []) walk(child, here);
+    };
+    for (const family of tree ?? []) walk(family, false);
+    return (languages ?? []).flatMap(({ id, name, familyId, coordinates }) => (familyId && within.has(familyId) && coordinates ? [{ id, name, at: [coordinates.lat, coordinates.lng] as [number, number] }] : []));
+  }, [data, tree, languages]);
   const line = data?.matchedHaplogroups[0];
   const years = (id: string) => {
     const { start, end } = among.get(id)?.properties.timePeriod ?? { start: null, end: null };
@@ -120,13 +136,13 @@ export default function AncestryPage() {
       ) : (
         <section className="mt-10" data-testid="ancestry-results">
           <h2 className="text-3xl">{line?.name ?? chosen}{own && <span className="ml-3 align-middle font-sans text-sm font-normal text-highlight">your line</span>}</h2>
-          {line && <p className="mt-1 text-lg">{[line.geographicOrigin && `Arose in ${line.geographicOrigin}`, line.timeOrigin !== null && yearsAgo(line.timeOrigin)].filter(Boolean).join(', ')}</p>}
+          {line && <p className="mt-1 text-lg">{[line.geographicOrigin && `Thought to have arisen in ${line.geographicOrigin}`, line.timeOrigin !== null && yearsAgo(line.timeOrigin)].filter(Boolean).join(', ')}</p>}
           {nothing && <p className="mt-6 text-muted-foreground">No people, language or cuisine is tied to this line in the atlas.</p>}
           <p className="mt-3 max-w-[65ch] text-muted-foreground">It is one line of ancestors among thousands, so it says little about who a person is or what their family spoke.</p>
-          {areas.length > 0 && (
+          {areas.length + dots.length > 0 && (
             <figure className="mt-6">
-              <div className="h-80 overflow-hidden rounded-lg border sm:h-96"><Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><AreasMap areas={areas} /></Suspense></div>
-              <figcaption className="mt-2 text-sm text-muted-foreground">Peoples and states it is found among, each at its own time. The outlines are rough.</figcaption>
+              <div className="h-80 overflow-hidden rounded-lg border sm:h-96"><Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><AreasMap areas={areas} dots={dots} /></Suspense></div>
+              <figcaption className="mt-2 text-sm text-muted-foreground">{[dots.length > 0 && 'Each dot is a language of a family it is found with.', areas.length > 0 && 'The areas are peoples and states it is found among, each at its own time, outlined roughly.'].filter(Boolean).join(' ')}</figcaption>
             </figure>
           )}
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
@@ -164,7 +180,7 @@ export default function AncestryPage() {
           </div>
           <details open className="mt-8 rounded-lg border bg-card p-4">
             <summary className="cursor-pointer font-medium">What this can and cannot tell you</summary>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground" data-testid="ancestry-caveats">{data.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground" data-testid="ancestry-caveats">{data.caveats.filter((caveat) => reading || !caveat.startsWith('Your raw genetic data')).map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
           </details>
         </section>
       )}

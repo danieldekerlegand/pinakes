@@ -52,7 +52,8 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
     </button>
   );
 
-  const row = ({ node, languages, branches, leaves }: Branch, top: boolean) => {
+  const row = ({ node, languages, branches, leaves }: Branch, depth: number) => {
+    const top = depth === 0;
     const shut = !open.has(node.id);
     const shown = whole.has(node.id) ? leaves : leaves.slice(0, FEW);
     return (
@@ -62,18 +63,20 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
           id={`family-${node.id}`}
           aria-expanded={!shut}
           onClick={() => toggle(node.id)}
-          className="grid min-h-11 w-full grid-cols-[1.25rem_1fr_3rem] items-center gap-x-2 rounded px-1 text-left hover:bg-accent sm:grid-cols-[1.25rem_18rem_1fr_3rem]"
+          // Each level steps in by its rule and its room, which its name gives up so that every bar starts at one line
+          style={{ '--in': `calc(${depth} * (1.5rem + 1px))` } as React.CSSProperties}
+          className="grid min-h-11 w-full grid-cols-[1.25rem_1fr_3rem] items-center gap-x-2 rounded px-1 text-left hover:bg-accent sm:grid-cols-[1.25rem_max(6rem,calc(18rem-var(--in)))_1fr_3rem]"
         >
           <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform motion-reduce:transition-none ${shut ? '' : 'rotate-90'}`} aria-hidden="true" />
           <span className={`min-w-0 break-words ${top ? 'font-serif text-lg' : ''}`}>{CLEARER[node.name] ?? node.name}</span>
-          <span className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2 max-sm:mb-2" aria-hidden="true">
+          <span className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2 max-sm:mb-2 max-sm:-ml-[var(--in)]" aria-hidden="true">
             <span className={`block h-2 min-w-[2px] rounded-r ${top ? 'bg-primary' : 'bg-primary/50'}`} style={{ width: `calc(${languages / most} * var(--bar))` }} />
           </span>
           <span className="text-right text-sm tabular-nums text-muted-foreground">{n(languages)}<span className="sr-only">{languages === 1 ? ' language' : ' languages'}</span></span>
         </button>
         {!shut && (
-          <div className="ml-3 border-l pb-2 pl-2 sm:pl-3">
-            {branches.length > 0 && <ul>{branches.map((branch) => row(branch, false))}</ul>}
+          <div className="ml-3 border-l pb-2 pl-3">
+            {branches.length > 0 && <ul>{branches.map((branch) => row(branch, depth + 1))}</ul>}
             {leaves.length > 0 && (
               <ul className="flex flex-wrap items-center gap-x-1 py-1 pl-6">
                 {shown.map((leaf) => <li key={leaf.id}>{languageButton(leaf)}</li>)}
@@ -110,12 +113,12 @@ export function LanguageTreeView({ treeData, onNodeClick }: LanguageTreeViewProp
           </div>
         ) : (
           <>
-            <ul className="mt-4">{families.map((branch) => row(branch, true))}</ul>
+            <ul className="mt-4">{families.map((branch) => row(branch, 0))}</ul>
             {others.length > 0 && (
               <section className="mt-10">
                 <h2 className="text-xl">Not families</h2>
                 <p className="mb-2 max-w-[65ch] text-sm text-muted-foreground">These languages are kept together for another reason than a shared ancestor.</p>
-                <ul>{others.map((branch) => row(branch, true))}</ul>
+                <ul>{others.map((branch) => row(branch, 0))}</ul>
               </section>
             )}
           </>

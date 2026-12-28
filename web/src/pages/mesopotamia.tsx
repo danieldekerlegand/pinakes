@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { LaneTimeline, groupSpans } from '@/components/visualizations/LaneTimeline';
@@ -36,7 +37,7 @@ type Power = { id: string; name: string; from: number; to: number; events: Empir
 
 /** Each power on one scale of years, with what is recorded of the chosen one beneath it. */
 function Powers({ powers }: { powers: Power[] }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>('akkadian-empire');
   const [first, last] = [Math.min(...powers.map((p) => p.from)), Math.max(...powers.map((p) => p.to))];
   const at = (year: number) => `${((year - first) / (last - first)) * 100}%`;
   const phone = useSyncExternalStore(watchPhone, () => PHONE.matches);
@@ -59,7 +60,7 @@ function Powers({ powers }: { powers: Power[] }) {
                 data-testid={`power-${power.id}`}
               >
                 <span className="flex items-baseline justify-between gap-3 pr-3">
-                  <span className="text-sm font-medium">{power.name}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-medium"><ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${shown ? "rotate-90" : ""}`} aria-hidden="true" />{power.name}</span>
                   <span className="text-xs text-muted-foreground tabular-nums sm:hidden">{formatYear(power.from)} to {formatYear(power.to)}</span>
                 </span>
                 <span className="relative block h-5" aria-hidden="true">
@@ -134,7 +135,7 @@ export default function MesopotamiaPage() {
         <h1 className="text-3xl sm:text-4xl">Mesopotamia</h1>
         <p className="mt-3 max-w-[65ch] text-lg text-muted-foreground">
           {city && powers.length > 0
-            ? `Between the Tigris and the Euphrates, ${powers.length} powers ruled in turn over three thousand years. These are they, and ${places.length} of the cities of the land.`
+            ? `Between the Tigris and the Euphrates, ${powers.length === 9 ? 'nine' : powers.length} powers rose and fell over three thousand years, some of them side by side. Here they are, with ${places.length} cities of the land.`
             : 'Loading the cities and empires…'}
         </p>
       </header>

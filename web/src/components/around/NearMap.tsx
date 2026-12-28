@@ -19,7 +19,7 @@ export function NearMap({ spot, reach, sites, chosen, onChoose }: { spot: Spot; 
   const [x, y] = told ? at(told) : [0, 0];
   // The chosen site has its name first, then the nearest ones, as far as there is room
   const named = [...(told ? [told] : []), ...sites.filter(({ id }) => id !== chosen)];
-  const names = placeLabels([...named.map((site) => ({ x: at(site)[0], y: at(site)[1], width: site.name.length * (site.id === chosen ? 8.6 : 6.6) + 4, height: 18 })), ...[0, REACH / 2 - 6, REACH - 6].flatMap((below) => [-22, 0, 22].map((beside) => ({ x: SIZE / 2 + beside, y: SIZE / 2 + below, width: 0, height: 0 })))], SIZE, SIZE, 10);
+  const names = placeLabels([...named.map((site) => ({ x: at(site)[0], y: at(site)[1], width: site.name.length * (site.id === chosen ? 8.6 : 6.6) + 4, height: 18 })), ...[0, REACH / 2 - 6, REACH - 6].flatMap((below) => [-22, 0, 22].map((beside) => ({ x: SIZE / 2 + beside, y: SIZE / 2 + below, width: 0, height: 0 })))], SIZE, SIZE, 13);
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Map of ${sites.length} sites within ${reach.toLocaleString("en")} km. The list has the same.`} className="w-full" data-testid="near-map">
       <defs><clipPath id="near-disc"><circle cx={SIZE / 2} cy={SIZE / 2} r={REACH} /></clipPath></defs>
@@ -33,9 +33,10 @@ export function NearMap({ spot, reach, sites, chosen, onChoose }: { spot: Spot; 
       ))}
       <text x={SIZE / 2} y={13} textAnchor="middle" fontSize={14} fontWeight={600} fill="var(--foreground)">N</text>
       {told && <line x1={SIZE / 2} y1={SIZE / 2} x2={x} y2={y} stroke="var(--foreground)" strokeWidth={1.5} />}
-      {sites.map((site) => (
-        <circle key={site.id} cx={at(site)[0]} cy={at(site)[1]} r={site.id === chosen ? 8 : 6} fill={site.id === chosen ? "var(--highlight)" : "var(--primary)"} stroke="var(--card)" strokeWidth={2} className="cursor-pointer" onClick={() => onChoose(site.id)} onMouseEnter={() => onChoose(site.id)} />
+      {[...sites].reverse().map((site) => (
+        <circle key={site.id} cx={at(site)[0]} cy={at(site)[1]} r={10} fill={site.id === chosen ? "var(--highlight)" : "var(--primary)"} stroke="var(--card)" strokeWidth={2} className="cursor-pointer" onClick={() => onChoose(site.id)} onMouseEnter={() => onChoose(site.id)} />
       ))}
+      {[...sites.entries()].reverse().map(([i, site]) => <text key={site.id} x={at(site)[0]} y={at(site)[1] + 4} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--primary-foreground)" className="pointer-events-none">{i + 1}</text>)}
       <circle cx={SIZE / 2} cy={SIZE / 2} r={5} fill="var(--foreground)" stroke="var(--card)" strokeWidth={2} />
       {named.map((site, i) => names[i] && (
         <text key={site.id} x={names[i].x} y={names[i].y + 14} fontSize={site.id === chosen ? 16 : 12.5} fontWeight={site.id === chosen ? 600 : 400} fill="var(--foreground)" stroke="var(--map-land)" strokeWidth={4} paintOrder="stroke" className="pointer-events-none">{site.name}</text>

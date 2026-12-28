@@ -51,6 +51,8 @@ export default function LinguisticDistanceAnalyzer() {
   const choices = useMemo(() => (available?.languages ?? []).map(({ id, name }) => ({ id, name: languageName(id, name) })).sort((a, b) => a.name.localeCompare(b.name)), [available]);
   const name = (id: string) => choices.find((choice) => choice.id === id)?.name ?? languageName(id);
   const nearest = near.data?.nearestLanguages.map(({ language, distance }) => ({ id: language.id, name: languageName(language.id, language.name), score: alike(distance) })) ?? [];
+  // Near ones score low by words, so the scale ends just past the nearest
+  const full = [20, 40, 60, 80].find((end) => nearest.every(({ score }) => score <= end)) ?? 100;
   const ids = grid.data?.languages.map(({ id }) => id) ?? [];
   const scores = grid.data?.matrix.map((row) => row.map(alike)) ?? [];
   const nearestPair = Math.max(1, ...scores.flatMap((row, i) => row.filter((_, j) => j !== i)));
@@ -74,17 +76,17 @@ export default function LinguisticDistanceAnalyzer() {
             {(Object.keys(KINDS) as Kind[]).map((key) => <Button key={key} variant={key === kind ? 'default' : 'outline'} className="min-h-11" aria-pressed={key === kind} onClick={() => setKind(key)}>{KINDS[key][0]}</Button>)}
           </div>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{KINDS[kind][1]}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{KINDS[kind][1]}{choices.length > 0 && kind === 'vocabulary' && ` Only the ${choices.length} languages with a word list are compared.`}</p>
         {near.error ? failed(() => void near.refetch()) : near.isPending ? (
           <div className="mt-4 h-96 animate-pulse rounded-lg bg-muted" role="status" aria-label="Working out the distances" />
         ) : nearest.length === 0 ? <p className="mt-6">Nothing is on record to compare {name(centre)} by.</p> : (
           <>
-          <div className="mt-4 grid grid-cols-[7.5rem_1fr_2rem] gap-3 text-xs text-muted-foreground sm:grid-cols-[12rem_1fr_2rem]" aria-hidden="true"><span /><span className="flex justify-between"><span>0</span><span>50</span><span>100</span></span></div>
+          <div className="mt-4 grid grid-cols-[7.5rem_1fr_2rem] gap-3 text-xs text-muted-foreground sm:grid-cols-[12rem_1fr_2rem]" aria-hidden="true"><span /><span className="flex justify-between"><span>0</span><span>{full / 2}</span><span>{full}</span></span></div>
           <ol data-testid="nearest">
             {nearest.map(({ id, name, score }) => (
               <li key={id} className="grid min-h-9 grid-cols-[7.5rem_1fr_2rem] items-center gap-3 sm:grid-cols-[12rem_1fr_2rem]">
                 <Link href={recordPath('language', id)} className="truncate py-1.5 underline-offset-4 hover:text-primary hover:underline">{name}</Link>
-                <span className="h-3 rounded-r bg-muted" aria-hidden="true"><span className="block h-full rounded-r bg-primary" style={{ width: `${score}%`, minWidth: 2 }} /></span>
+                <span className="h-3 rounded-r bg-muted" aria-hidden="true"><span className="block h-full rounded-r bg-primary" style={{ width: `${(score / full) * 100}%`, minWidth: 2 }} /></span>
                 <span className="text-right text-sm tabular-nums">{score}</span>
               </li>
             ))}
