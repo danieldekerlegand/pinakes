@@ -86,10 +86,14 @@ test("the map can try again when the families cannot be read", async ({ page }) 
   let broken = true;
   await page.route("**/api/language-families/tree*", (route) => (broken ? route.fulfill({ status: 500, body: "{}" }) : route.fallback()));
   await page.goto("/?view=map");
-  await expect(page.getByRole("alert").filter({ hasText: "The language families could not be loaded." })).toBeVisible({ timeout: 30_000 });
+  // The dots need only their places, so the map is there; the page says what is missing
+  await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("alert").filter({ hasText: "all languages have one color" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("[data-page-status]")).toHaveText("");
   broken = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  await expect(page.getByText("Indo-European").first()).toBeVisible({ timeout: 20_000 });
 });
 
 test("the civilization timeline draws only dated civilizations", async ({ page, request }) => {

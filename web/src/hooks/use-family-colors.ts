@@ -17,16 +17,16 @@ function quiet(root: string | null, theme: string): string | null {
 export const QUIET = `linear-gradient(to right, ${[20, 110, 200, 290].map((hue, i) => `hsl(${hue}, 45%, 54%) ${i * 25}% ${(i + 1) * 25}%`).join(', ')})`;
 
 /** The color of each language's family on the map, with the key that says which is which. Undefined until the families have loaded, which they are only where languages are `shown`. */
-export function useFamilyColors(shown = true): { colorOf: (familyId: string | null | undefined) => string; key: (FamilyKey['groups'][number] & { color: string })[]; other: string } {
-  const { data } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], enabled: shown });
+export function useFamilyColors(shown = true): { colorOf: (familyId: string | null | undefined) => string; key: (FamilyKey['groups'][number] & { color: string })[]; other: string; failed: boolean; retry: () => unknown } {
+  const { data, isError: failed, refetch: retry } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], enabled: shown });
   const theme = useTheme();
   const { groups, groupOf, rootOf } = useMemo(() => familyKey(data ?? [], COLORS.length), [data]);
   return useMemo(() => {
     const resolve = canvasColors();
     const colors = COLORS.map((color) => resolve(color));
     const other = resolve('var(--viz-neutral)');
-    return { other, key: groups.map((group, i) => ({ ...group, color: colors[i] })), colorOf: (id) => colors[groupOf(id)] ?? quiet(rootOf(id), theme) ?? other };
+    return { failed, retry, other, key: groups.map((group, i) => ({ ...group, color: colors[i] })), colorOf: (id) => colors[groupOf(id)] ?? quiet(rootOf(id), theme) ?? other };
     // The colors of a theme are read from the page, so they are read again when it changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, groupOf, rootOf, theme]);
+  }, [groups, groupOf, rootOf, theme, failed, retry]);
 }

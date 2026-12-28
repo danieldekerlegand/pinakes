@@ -1192,7 +1192,7 @@ export function EnhancedLanguageMapView({
       if (mode !== 'none' || hidden) setAsked('measure');
     },
   };
-  const { colorOf } = useFamilyColors(isLayerVisible('language-ranges'));
+  const { colorOf, failed: colorless, retry: retryColors } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
   // Collect active polygon territories for overlap detection
   const overlapTerritories = useMemo((): TerritoryFeature[] => {
     const territories: TerritoryFeature[] = [];
@@ -2043,7 +2043,7 @@ export function EnhancedLanguageMapView({
             Loading map data...
           </div>
         )}
-        <MapDataNotice layers={layerQueries} drawn={comparison ? null : drawnCount} year={displayYear} />
+        <MapDataNotice layers={layerQueries} retryColors={colorless ? retryColors : undefined} drawn={comparison ? null : drawnCount} year={displayYear} />
         {splitScreen.state.isActive && splitScreen.state.mode === 'blink' && (
           <BlinkIndicator leftYear={splitScreen.state.leftYear} rightYear={splitScreen.state.rightYear} showingLeft={splitScreen.state.blinkShowingLeft} />
         )}

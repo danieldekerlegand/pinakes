@@ -177,7 +177,7 @@ export function TopographicMapView() {
     applyPreset,
     activePresetId,
   } = useMapLayers();
-  const { colorOf } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
+  const { colorOf, failed: colorless, retry: retryColors } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
 
   const [layersOpen, setLayersOpen] = useState(false);
   const time = useTimeSlider(DEFAULT_NARRATION_POINTS);
@@ -750,7 +750,7 @@ export function TopographicMapView() {
           Loading map data...
         </div>
       )}
-      <MapDataNotice
+      <MapDataNotice retryColors={colorless ? retryColors : undefined}
         layers={layerQueries}
         drawn={drawn}
         undrawable={[...layerState.activeLayers].filter((id) => !layerQueries.some(([drawable]) => drawable === id))}

@@ -614,7 +614,7 @@ test("a question's answer says what it could not use", async ({ page }) => {
 for (const view of ["map", "map-3d"]) {
   test(`the code for another page keeps the layers and the year of ${view}`, async ({ page }) => {
     await page.goto(`/?view=${view}&layers=civilizations&year=1000`);
-    await page.getByRole("button", { name: "Export" }).click();
+    await page.getByRole("button", { name: "Export", exact: true }).click();
     // A map of civilizations has no table of languages to save
     await expect(page.getByRole("menuitem")).toHaveText(["Put it on your own page"]);
     await page.getByRole("menuitem").click();

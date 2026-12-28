@@ -50,22 +50,24 @@ export function DrawnCount({ onChange }: { onChange: (count: number | null) => v
 const layerName = (id: string) => DEFAULT_LAYER_CONFIGS.find((l) => l.id === id)?.name ?? id.replace(/-/g, ' ');
 
 /** Says why a map is empty: a layer could not be read, or nothing is recorded there and then. */
-export function MapDataNotice({ layers, drawn, year, undrawable = [] }: {
+export function MapDataNotice({ layers, drawn, year, undrawable = [], retryColors }: {
   layers: LayerQuery[];
   drawn: number | null;
   year: number;
   /** Visible layers this kind of map has no way to draw. */
   undrawable?: string[];
+  /** How to ask again for the families, which give languages their colors, when they could not be loaded. */
+  retryColors?: () => unknown;
 }) {
   const failed = layers.filter(([, , isError]) => isError);
   const empty = layers.length + undrawable.length > 0 && drawn === 0 && failed.length === 0 && !layers.some(([, loading]) => loading);
   // This one draws what the other layers hold, so alone it has nothing, wherever the map is.
   const needsAnother = layers.length > 0 && layers.every(([id]) => id === 'density-heatmap');
-  if (failed.length === 0 && !empty && undrawable.length === 0) return null;
+  if (failed.length === 0 && !empty && undrawable.length === 0 && !retryColors) return null;
 
   return (
     <div
-      role={failed.length > 0 ? 'alert' : 'status'}
+      role={failed.length > 0 || retryColors ? 'alert' : 'status'}
       className="absolute bottom-24 left-1/2 z-[1001] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-2 text-sm text-foreground shadow-lg"
     >
       {empty && layers.length > 0 && (
@@ -78,10 +80,10 @@ export function MapDataNotice({ layers, drawn, year, undrawable = [] }: {
       {undrawable.length > 0 && (
         <span>The 3D map cannot show {undrawable.map(layerName).join(', ')}. Open the flat map to see it.</span>
       )}
-      {failed.length > 0 && (
+      {(failed.length > 0 || retryColors) && (
         <>
-          <span>Could not load {failed.map(([id]) => layerName(id)).join(', ')}.</span>
-          <Button size="sm" variant="outline" onClick={() => failed.forEach(([, , , retry]) => void retry())}>
+          <span>{failed.length > 0 ? `Could not load ${failed.map(([id]) => layerName(id)).join(', ')}.` : 'The language families could not be loaded, so all languages have one color.'}</span>
+          <Button size="sm" variant="outline" onClick={() => { failed.forEach(([, , , retry]) => void retry()); void retryColors?.(); }}>
             Try again
           </Button>
         </>
