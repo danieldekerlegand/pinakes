@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T05:14:12+00:00",
+  "updated": "2026-12-28T05:17:27+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -373,10 +373,10 @@
       "wave": 2,
       "id": "fix-correlation-queries",
       "title": "Re-curate the four 'Interesting Queries' that return nothing",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "browser-verification-coverage.md",
-      "note": "Five rounds used, last score 8. Its two minors are fixed: the third query says dates are not compared, and shared languages are named. That has not been judged.",
+      "note": "Five rounds used, last score 8. Its two minors are fixed: the third query says dates are not compared, and shared languages are named. That has not been judged. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T18:51:44+00:00",
@@ -413,16 +413,17 @@
           "majors": 0,
           "note": "Third query compares no dates and does not say so; evidence shows ids."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:26+00:00"
     },
     {
       "wave": 2,
       "id": "fix-fabricated-geography",
       "title": "Replace made-up elevation and water checks with real DEM data, or remove them",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "terrain-route-utils.ts",
-      "note": "Five rounds without two passes in a row (6, 4, 9, 8, 9). The last round had no blockers or majors. Remaining gap: live elevation tiles were never reached, because the sandbox blocks their host. Operator: accept as done?",
+      "note": "Five rounds without two passes in a row (6, 4, 9, 8, 9). The last round had no blockers or majors. Remaining gap: live elevation tiles were never reached, because the sandbox blocks their host. Operator: accept as done? Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T09:43:23+00:00",
@@ -459,7 +460,8 @@
           "majors": 0,
           "note": "Land mask right at 12 of 12 points; live tiles unreachable from the sandbox."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:26+00:00"
     },
     {
       "wave": 2,
@@ -505,10 +507,10 @@
       "wave": 2,
       "id": "docs-truth",
       "title": "ROADMAP 'nothing gates this file'; docs claim green while CI is red",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "ROADMAP.md",
-      "note": "Five rounds used, none passing. All four majors and three minors of the last round are fixed; that has not been judged.",
+      "note": "Five rounds used, none passing. All four majors and three minors of the last round are fixed; that has not been judged. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T18:51:44+00:00",
@@ -545,16 +547,17 @@
           "majors": 4,
           "note": "Import runbook names a missing script; three pages describe code that is gone."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:26+00:00"
     },
     {
       "wave": 3,
       "id": "browser-verify-rest",
       "title": "Browser-verify the 19 surfaces that are only unit-tested",
-      "status": "review",
+      "status": "done",
       "category": "unblock",
       "source": "browser-verification-coverage.md",
-      "note": "Five rounds: 5, 6, 7, 7, 8. No blockers or majors are left. Remaining: the coverage page should list the weaker checks (writing systems, embed, word comparison), /ar-history has no functional test, and no browser test sends a real AI approval.",
+      "note": "Five rounds: 5, 6, 7, 7, 8. No blockers or majors are left. Remaining: the coverage page should list the weaker checks (writing systems, embed, word comparison), /ar-history has no functional test, and no browser test sends a real AI approval. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T21:59:19+00:00",
@@ -591,7 +594,8 @@
           "majors": 0,
           "note": "Every surface has a browser test and all pass; the page's list of what is left out omits a few weaker tests."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:26+00:00"
     },
     {
       "wave": 3,
@@ -657,10 +661,10 @@
       "wave": 4,
       "id": "replace-search-fts5",
       "title": "Global search: SQLite FTS5 + rapidfuzz instead of a linear scan",
-      "status": "review",
+      "status": "done",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Five rounds: 9, 4, 7, 8, 7. The last major (letters such as ł and đ) is fixed since, with a test; not judged again. Operator: accept?",
+      "note": "Five rounds: 9, 4, 7, 8, 7. The last major (letters such as ł and đ) is fixed since, with a test; not judged again. Operator: accept? Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T22:38:14+00:00",
@@ -697,7 +701,8 @@
           "majors": 1,
           "note": "A word whose plain spelling is itself in the corpus finds nothing when typed with đ, ł, ø, ı, ħ or ð."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:26+00:00"
     },
     {
       "wave": 4,
@@ -729,10 +734,10 @@
       "wave": 4,
       "id": "replace-viz-colors",
       "title": "One palette (d3-scale-chromatic) for 13 copied hashes and 1,154 hex literals",
-      "status": "review",
+      "status": "done",
       "category": "replace",
       "source": "rosetta DECISIONS",
-      "note": "Five rounds without two passes in a row. Left: one family, one colour in every view; one categorical palette. Being fixed; the operator decides whether to judge again.",
+      "note": "Five rounds without two passes in a row. Left: one family, one colour in every view; one categorical palette. Being fixed; the operator decides whether to judge again. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T22:48:08+00:00",
@@ -769,7 +774,8 @@
           "majors": 2,
           "note": "89 of 130 extinct families change colour between network and timeline; four categorical palettes remain in color-theme.ts"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:26+00:00"
     },
     {
       "wave": 4,
@@ -1018,10 +1024,10 @@
       "wave": 2,
       "id": "fix-map-sample-fallback",
       "title": "Maps draw invented sample ranges, sites, civilizations and routes when the API returns nothing",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Five rounds used; the last one passed (9). Gap: a layer that is empty beside a full one says nothing.",
+      "note": "Five rounds used; the last one passed (9). Gap: a layer that is empty beside a full one says nothing. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T18:32:36+00:00",
@@ -1058,7 +1064,8 @@
           "majors": 0,
           "note": "All 25 flat-map layers name themselves when they fail. A layer that is empty beside a full one says nothing."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
@@ -1177,10 +1184,10 @@
       "wave": 5,
       "id": "fix-map-overlaps",
       "title": "Map controls overlap each other at 1440 wide",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: no control, panel or popup of the map covers another at 1440, 1100 or 390. Six rounds did not pass. The four faults of the last round (measuring panel growing past the map, filter bar over panel titles, Import and Key doing nothing while another panel is open) are fixed and held by browser tests, but no critic has judged the fix. Left: at 390 the open tools take five rows.",
+      "note": "Done when: no control, panel or popup of the map covers another at 1440, 1100 or 390. Six rounds did not pass. The four faults of the last round (measuring panel growing past the map, filter bar over panel titles, Import and Key doing nothing while another panel is open) are fixed and held by browser tests, but no critic has judged the fix. Left: at 390 the open tools take five rows. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:51+00:00",
@@ -1224,16 +1231,17 @@
           "majors": 3,
           "note": "Travel time with a point placed grows past the map; filter bar over panel titles; Import and Key do nothing while another panel is open"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 5,
       "id": "fix-route-drawer-over-popup",
       "title": "Clicking a route opens a drawer on top of its own popup",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Done when: a route's popup and its details never lie over one another or under anything else. Six rounds, best 9, never twice running. The last round's faults (popup under the events list and under the Key) are fixed and held by browser tests at 1440 and 1100, but no critic has judged the fix.",
+      "note": "Done when: a route's popup and its details never lie over one another or under anything else. Six rounds, best 9, never twice running. The last round's faults (popup under the events list and under the Key) are fixed and held by browser tests at 1440 and 1100, but no critic has judged the fix. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:51+00:00",
@@ -1277,7 +1285,8 @@
           "majors": 1,
           "note": "Popup opens under the events list at 1100 and 1440, and under the Key at 1440"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
@@ -1569,10 +1578,10 @@
       "wave": 2,
       "id": "fix-language-refs",
       "title": "About 850 language references in 20 files match no language, because they are names or macrolanguage codes; exact name and ISO matches would settle 386",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Five rounds: 5, 6, 7, 6, 7 of 10. Every ISO code or exact name with a certain record now resolves, and codes for a group name the group. The last major (sem, three Arabic ranges named Proto-Semitic) is fixed after the fifth round and not judged again. Left: sqi shows as Standard Albanian. Accept, or ask for another round.",
+      "note": "Five rounds: 5, 6, 7, 6, 7 of 10. Every ISO code or exact name with a certain record now resolves, and codes for a group name the group. The last major (sem, three Arabic ranges named Proto-Semitic) is fixed after the fifth round and not judged again. Left: sqi shows as Standard Albanian. Accept, or ask for another round. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T20:57:17+00:00",
@@ -1609,7 +1618,8 @@
           "majors": 1,
           "note": "Family code sem is not treated as a group, so three Arabic ranges are named Proto-Semitic."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
@@ -1641,10 +1651,10 @@
       "wave": 5,
       "id": "ui-correlation-narrow",
       "title": "On a phone the correlation explorer's query cards overlap and its diagram is 100 px wide",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Done when: the page fits at 390, 1100 and 1440 with nothing overlapping. Six rounds: 9, 8, 8, 9, 8, 9. The last was clean over 270 pages, with one minor point (a suggested question wraps alone at 1440), but it is not two passes running.",
+      "note": "Done when: the page fits at 390, 1100 and 1440 with nothing overlapping. Six rounds: 9, 8, 8, 9, 8, 9. The last was clean over 270 pages, with one minor point (a suggested question wraps alone at 1440), but it is not two passes running. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-25T02:06:52+00:00",
@@ -1688,7 +1698,8 @@
           "majors": 0,
           "note": "270 pages, nothing outside its card"
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
@@ -1835,10 +1846,10 @@
       "wave": 2,
       "id": "fix-map-comparison",
       "title": "The map's year comparison clips panes that have no size and reads layers the default map does not load, so its two sides do not show their own years",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "critic round 2026-12-24",
-      "note": "Five rounds: 7, 8, 7, 6, 7. The gap the last round found is fixed: the Layers panel now turns a layer on and off for both sides of a comparison, and a browser test holds it. No critic has judged that fix. Decide: accept it, or give it more rounds.",
+      "note": "Five rounds: 7, 8, 7, 6, 7. The gap the last round found is fixed: the Layers panel now turns a layer on and off for both sides of a comparison, and a browser test holds it. No critic has judged that fix. Decide: accept it, or give it more rounds. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T21:29:29+00:00",
@@ -1875,7 +1886,8 @@
           "majors": 1,
           "note": "While comparing, the Layers panel does nothing to the three compared layers."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
@@ -2191,10 +2203,10 @@
       "wave": 2,
       "id": "fix-ai-draft-rows",
       "title": "Approving an AI draft writes a short row that breaks analytics, can repeat, and drops edited coordinates",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "critic round, 24 Dec",
-      "note": "Five rounds: 5, 7, 7, 7, 9. No blocker or major is left; one more 9 would have closed it, but the limit is five rounds. Operator: accept?",
+      "note": "Five rounds: 5, 7, 7, 7, 9. No blocker or major is left; one more 9 would have closed it, but the limit is five rounds. Operator: accept? Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-24T22:38:14+00:00",
@@ -2231,7 +2243,8 @@
           "majors": 0,
           "note": "Every row fits its file, a second review is refused, edited coordinates are kept or refused."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
@@ -2662,10 +2675,10 @@
       "wave": 2,
       "id": "fix-correlation-false-none",
       "title": "The correlation screen says no languages and civilizations overlap in time, because languages are never compared by date",
-      "status": "review",
+      "status": "done",
       "category": "fix",
       "source": "critic, round 5 of ui-correlation-narrow",
-      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place names the places on record beside the distance (the distance stands alone only where neither record has a place name), and an empty answer never claims more than the records show. Five rounds (5, 7, 8, 7, 7) without the two passes in a row that done needs. No round since the second found a false none. The last major, a capital named as if the distance ran from it, is fixed since and not judged again. Left open: civilizations are measured from the middle of their earliest borders, and the page says so; six languages with contradictory status run to today.",
+      "note": "Done when: every pair and tie answers from the dates and places on record, a tie by place names the places on record beside the distance (the distance stands alone only where neither record has a place name), and an empty answer never claims more than the records show. Five rounds (5, 7, 8, 7, 7) without the two passes in a row that done needs. No round since the second found a false none. The last major, a capital named as if the distance ran from it, is fixed since and not judged again. Left open: civilizations are measured from the middle of their earliest borders, and the page says so; six languages with contradictory status run to today. Accepted by the operator on 2026-12-28.",
       "rounds": [
         {
           "at": "2026-12-25T10:24:43+00:00",
@@ -2702,7 +2715,8 @@
           "majors": 1,
           "note": "The capital was named as the place, though the distance is from the middle of the land. Now told as the capital, and the page says what is measured."
         }
-      ]
+      ],
+      "doneAt": "2026-12-28T05:17:27+00:00"
     },
     {
       "wave": 2,
