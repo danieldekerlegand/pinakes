@@ -50,7 +50,7 @@ export const pointsIn = (points: LanguageRangeFeature[], year: number) =>
 /** `areas` is undefined until the published areas are here, so no dot is drawn and then taken back. */
 export function useLanguagePoints(enabled: boolean, areas: LanguageRangeFeature[] | undefined) {
   const languages = useQuery<Language[]>({ queryKey: ['/api/languages'], staleTime: 10 * 60 * 1000, enabled });
-  const { data: tree } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], enabled });
+  const { data: tree } = useQuery<LanguageFamilyWithChildren[]>({ queryKey: ['/api/language-families/tree'], enabled, retryOnMount: false });
   const points = useMemo(() => {
     if (!enabled || !languages.data || !areas) return [];
     const names = new Map<string, string>();
