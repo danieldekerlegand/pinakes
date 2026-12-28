@@ -79,7 +79,7 @@ const TOLD: Record<string, string> = {
 };
 
 /** The whole globe, nearly filling the frame of a phone or of a desktop. */
-const GLOBE_HOME = { longitude: 20, latitude: 25, zoom: window.innerWidth < 640 ? 1.2 : 1.9, pitch: 0, bearing: 0 };
+const GLOBE_HOME = { longitude: 20, latitude: 25, zoom: window.innerWidth < 640 ? 1.2 : 1.9 + Math.log2(Math.max(320, window.innerHeight - 384) / 516), pitch: 0, bearing: 0 };
 const MAP_HOME = { longitude: 20, latitude: 25, zoom: 1.4, pitch: 0, bearing: 0 };
 
 /** Centroid of a Point/Polygon geometry as [lng, lat], or null. */
@@ -324,7 +324,7 @@ export default function ImmersivePage() {
   }, [mode, artifacts, routePaths, civPoints, selectedArtifact, land, followed]);
 
   const told = Object.keys(TOLD).flatMap((id) => routePaths.find((route) => route.id === id) ?? []);
-  const deckView = mode === "flat" ? new MapView({ repeat: true }) : new GlobeView();
+  const deckView = mode === "flat" ? new MapView({ repeat: true }) : new GlobeView({ resolution: 3 });
 
   const available = support ? (support.canRender3d ? (["flat", "globe", "museum"] as SceneMode[]) : (["flat"] as SceneMode[])) : (["flat", "globe", "museum"] as SceneMode[]);
 

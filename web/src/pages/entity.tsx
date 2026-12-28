@@ -279,8 +279,8 @@ function Permalink({ stableId }: Pick<CorpusRecord, "stableId">) {
     window.setTimeout(() => setCopied(false), 1600);
   };
   return (
-    <div className="text-sm">
-      <h2 className="font-sans text-sm font-normal text-muted-foreground">Permanent address</h2>
+    <details className="text-sm">
+      <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground hover:text-foreground">Address and id, for citing it</summary>
       <div className="mt-1 flex items-start gap-2">
         <code className="min-w-0 flex-1 break-all" data-testid="entity-canonical-value">{address.replace(/^https?:\/\//, "")}</code>
         <Button variant="ghost" size="sm" onClick={copy} aria-label={copied ? "Copied" : "Copy the address"} data-testid="entity-copy">
@@ -288,6 +288,6 @@ function Permalink({ stableId }: Pick<CorpusRecord, "stableId">) {
         </Button>
       </div>
       {stableId && <p className="mt-2 text-muted-foreground">Id in the graph: <code className="break-words" data-testid="entity-stable-id">{stableId}</code></p>}
-    </div>
+    </details>
   );
 }

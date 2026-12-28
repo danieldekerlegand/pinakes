@@ -11,6 +11,9 @@ const draw = geoPath(projection);
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] };
 const LIMITS = { north: 80, south: -55 };
 
+// Not made anew at each drawing, which would slide the map back after every tap
+const middle = (box: HTMLDivElement | null) => box?.scrollTo?.({ left: (box.scrollWidth - box.clientWidth) / 2 });
+
 /** A world to point at: click, tap or use the arrow keys. Once `right` is given, it shows how far off the guess was. */
 export function PlacePicker({ guess, onGuess, right }: { guess: Spot | null; onGuess: (spot: Spot) => void; right: Spot | null }) {
   const { data } = useWorldOutline();
@@ -38,6 +41,8 @@ export function PlacePicker({ guess, onGuess, right }: { guess: Spot | null; onG
 
   return (
     <div>
+      {/* A phone slides along a map that is large enough to point at */}
+      <div className="overflow-x-auto" ref={middle}>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="application"
@@ -45,7 +50,7 @@ export function PlacePicker({ guess, onGuess, right }: { guess: Spot | null; onG
         tabIndex={right ? -1 : 0}
         onClick={point}
         onKeyDown={step}
-        className={`w-full rounded-lg border bg-[var(--map-water)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${right ? "" : "cursor-crosshair"}`}
+        className={`w-full rounded-lg max-sm:w-[640px] max-sm:max-w-none border bg-[var(--map-water)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${right ? "" : "cursor-crosshair"}`}
         data-testid="quiz-map"
       >
         {land && <path d={land} fill="var(--map-land)" stroke="var(--map-coast)" strokeWidth={0.5} />}
@@ -53,12 +58,13 @@ export function PlacePicker({ guess, onGuess, right }: { guess: Spot | null; onG
         {guess && <circle cx={at(guess)[0]} cy={at(guess)[1]} r={7} fill="var(--highlight)" stroke="var(--card)" strokeWidth={2} data-testid="quiz-guess" />}
         {right && <circle cx={at(right)[0]} cy={at(right)[1]} r={8} fill="var(--success)" stroke="var(--card)" strokeWidth={2} />}
       </svg>
+      </div>
       <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
         {right
           ? <span className="flex flex-wrap gap-x-5"><Dot color="var(--highlight)">Your guess</Dot><Dot color="var(--success)">The answer</Dot></span>
           : guess
             ? `Marked at ${Math.abs(Math.round(guess.lat))}° ${guess.lat < 0 ? "south" : "north"}, ${Math.abs(Math.round(guess.lng))}° ${guess.lng < 0 ? "west" : "east"}`
-            : "Choose a place on the map."}
+            : <>Choose a place on the map.<span className="sm:hidden"> Slide it sideways to see the rest.</span></>}
       </p>
     </div>
   );

@@ -60,10 +60,13 @@ export function CulturalLineageExplorer() {
     const formed = Map.groupBy(lineages ?? [], ({ targetId }) => targetId);
     formed.forEach((ways, id) => {
       const main = ways.find(({ relationshipType }) => !RELATIONS[relationshipType]?.loose) ?? ways[0];
-      nodes.set(id, { id, name: main.targetName, year: main.timeEnd, lines: ways.map((way) => `${verbOf(way.relationshipType)} ${way.sourceName}, ${years(way)}`) });
+      nodes.set(id, { id, name: main.targetName, year: main.timeEnd, formed: true, lines: ways.map((way) => `${verbOf(way.relationshipType)} ${way.sourceName}, ${years(way)}`) });
     });
     const ties = (lineages ?? []).map(({ sourceId, targetId, relationshipType }) => ({ from: sourceId, to: targetId, loose: RELATIONS[relationshipType]?.loose }));
-    const placed = Array.from(nodes.values(), (node) => ({ ...node, year: starts.get(plain(node.name)) ?? node.year }));
+    const placed = Array.from(nodes.values(), (node) => {
+      const start = starts.get(plain(node.name));
+      return start === undefined ? node : { ...node, year: start, formed: false };
+    });
     const colors = branchColors(placed, ties);
     return { nodes: placed.map((node) => ({ ...node, color: colors.get(node.id) })), ties };
   }, [lineages, languages]);
@@ -94,7 +97,7 @@ export function CulturalLineageExplorer() {
   return (
     <div className="relative flex h-full flex-col bg-background">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-4 py-3">
-        <p className="w-full max-w-[75ch] text-muted-foreground">Which peoples and languages came out of which. A dot stands at the start on record, or else where it had finished forming. Each branch has a color of its own.</p>
+        <p className="w-full max-w-[75ch] text-muted-foreground">Which peoples and languages came out of which. A full dot marks a start; a ring marks when a change was complete, where no start is on record. Each branch has a color of its own.</p>
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="Find a culture or language" placeholder="Find a culture or language" value={search} onChange={(event) => { setSearch(event.target.value); setChosen(null); }} className="pl-10" />

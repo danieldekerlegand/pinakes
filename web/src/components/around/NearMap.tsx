@@ -4,7 +4,8 @@ import { useWorldOutline } from "@/hooks/use-world-outline";
 import type { Site, Spot } from "@/lib/ar/around";
 import { placeLabels } from "@/lib/place-labels";
 
-const SIZE = 480;
+/** Fewer units over a phone's width, so that marks and names stay large enough to read. */
+const SIZE = window.innerWidth < 640 ? 340 : 480;
 const REACH = SIZE / 2 - 18;
 const EARTH_KM = 6371;
 

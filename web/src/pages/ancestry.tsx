@@ -139,6 +139,7 @@ export default function AncestryPage() {
         <section className="mt-10" data-testid="ancestry-results">
           <h2 className="text-3xl">{line?.name ?? chosen}{own && <span className="ml-3 align-middle font-sans text-sm font-normal text-highlight">your line</span>}</h2>
           {line && <p className="mt-1 text-lg">{[line.geographicOrigin && `Thought to have arisen in ${line.geographicOrigin}`, line.timeOrigin !== null && yearsAgo(line.timeOrigin)].filter(Boolean).join(', ')}</p>}
+          {line?.geographicOrigin && <p className="mt-1 text-muted-foreground">Origins this old are worked out from people alive today and a few old bones, and scholars do not agree on them all.</p>}
           {nothing && <p className="mt-6 text-muted-foreground">No people, language or cuisine is tied to this line in the atlas.</p>}
           <p className="mt-3 max-w-[65ch] text-muted-foreground">It is one line of ancestors among thousands, so it says little about who a person is or what their family spoke.</p>
           {areas.length + dots.length > 0 && (

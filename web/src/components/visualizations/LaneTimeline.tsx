@@ -54,9 +54,9 @@ export function LaneTimeline({ groups, onChoose, counts }: { groups: SpanGroup[]
     const bars = [...spans].sort((a, b) => a.start - b.start).map((span) => {
       const [left, right] = [x(span.start), Math.max(x(span.start) + 4, x(span.end ?? NOW))];
       const text = nameWidth(span.name);
-      // A name goes in its bar, or after it, or before it where the window ends
-      const place = right - left >= text ? 'in' as const : right + text <= width ? 'after' as const : 'before' as const;
-      return { span, left, right, place, from: place === 'before' ? left - text : left, to: place === 'after' ? right + text : right };
+      // A name goes in its bar, or after it, or before it where the window ends; where neither has room for all of it, the wider side
+      const place = right - left >= text ? 'in' as const : right + text <= width || width - right > left ? 'after' as const : 'before' as const;
+      return { span, left, right, place, room: place === 'in' ? undefined : place === 'after' ? width - right : left, from: place === 'before' ? left - text : left, to: place === 'after' ? right + text : right };
     });
     // On a phone one to a row, in order: packed, they read as in no order at all
     if (width < 640) return { name, count: spans.length, placed: bars.map((bar, lane) => ({ ...bar, lane })), lanes: bars.length };
@@ -98,7 +98,7 @@ export function LaneTimeline({ groups, onChoose, counts }: { groups: SpanGroup[]
               <section key={name} data-group={i} className="relative scroll-mt-7 border-b py-3">
                 <h2 className="relative mb-1 inline-block bg-background pr-2 text-base">{name}{groups.length > FIRST && <span className="ml-2 font-sans text-xs text-muted-foreground">{count}</span>}</h2>
                 <ul className="relative" style={{ height: lanes * LANE }}>
-                  {placed.map(({ span, left, right, place, lane }) => {
+                  {placed.map(({ span, left, right, place, room, lane }) => {
                     const when = `${formatYear(span.start)} to ${span.end !== null ? formatYear(span.end) : span.lasts ? 'today' : 'no recorded end'}`;
                     const { onPointerDown: _tap, ...hover } = bind({ title: span.name, lines: [when, ...(span.lines ?? [])] });
                     const mark = {
@@ -107,7 +107,7 @@ export function LaneTimeline({ groups, onChoose, counts }: { groups: SpanGroup[]
                       children: (
                         <>
                           <span className="block h-full rounded" style={{ background: span.end === null && !span.lasts ? `linear-gradient(to right, var(--${span.told ? 'highlight' : 'primary'}) 60%, transparent)` : `var(--${span.told ? 'highlight' : 'primary'})` }} />
-                          <span className={`absolute top-0 whitespace-nowrap px-1.5 leading-5 group-hover:underline ${place === 'in' ? 'left-0 text-primary-foreground' : place === 'after' ? 'left-full text-foreground' : 'right-full text-foreground'}`}>{span.start < x.domain()[0] && '‹ '}{span.name}</span>
+                          <span style={{ maxWidth: room }} className={`absolute top-0 truncate px-1.5 leading-5 group-hover:underline ${place === 'in' ? 'left-0 text-primary-foreground' : place === 'after' ? 'left-full text-foreground' : 'right-full text-foreground'}`}>{span.start < x.domain()[0] && '‹ '}{span.name}</span>
                         </>
                       ),
                     };

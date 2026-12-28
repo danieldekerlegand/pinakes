@@ -57,7 +57,7 @@ export default function PhonologyPanel() {
       aria-label={`${sound.text}, ${whose[sound.owner]}`}
       title={[`${sound.text}, ${whose[sound.owner]}`, heardIn(sound.text)].filter(Boolean).join(': ')}
       data-owner={sound.owner}
-      className={`min-h-11 min-w-11 rounded border-b-[3px] px-1.5 py-0.5 text-center text-lg leading-snug enabled:hover:bg-accent ${sound.owner === 'both' ? 'bg-muted text-foreground' : 'bg-card'}`}
+      className={`min-h-11 min-w-11 rounded border-b-[3px] px-1.5 py-0.5 text-center text-lg leading-snug enabled:hover:bg-accent ${sound.owner === 'both' ? 'bg-primary/20 text-foreground' : 'bg-card'}`}
       style={{ borderColor: sound.owner === 'both' ? 'transparent' : COLOR[sound.owner] }}
     >
       {sound.text}
@@ -101,7 +101,7 @@ export default function PhonologyPanel() {
             {name(a)} has {count('consonants', 'a') + count('vowels', 'a')} sounds that {name(b)} does not, and {name(b)} has {count('consonants', 'b') + count('vowels', 'b')} that {name(a)} does not.
           </p>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Key">
-            <li className="flex items-center gap-2"><span className="h-4 w-6 rounded bg-muted" aria-hidden="true" />Both</li>
+            <li className="flex items-center gap-2"><span className="h-4 w-6 rounded bg-primary/20" aria-hidden="true" />Both</li>
             {(['a', 'b'] as const).map((owner) => (
               <li key={owner} className="flex items-center gap-2"><span className="h-4 w-6 rounded border-b-[3px] bg-card" style={{ borderColor: COLOR[owner] }} aria-hidden="true" />Only {name(owner === 'a' ? a : b)}</li>
             ))}

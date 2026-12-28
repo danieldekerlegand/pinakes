@@ -5,7 +5,7 @@ import { formatYear } from "@/lib/data-explorer/format-year";
 import { descentRows, type DescentNode, type DescentTie } from "@/lib/descent";
 import { cn } from "@/lib/utils";
 
-export type ChartNode = DescentNode & { name: string; color?: string; aside?: ReactNode; lines?: (string | undefined)[] };
+export type ChartNode = DescentNode & { name: string; color?: string; aside?: ReactNode; /** Its year is when it had finished forming, not when it began */ formed?: boolean; lines?: (string | undefined)[] };
 
 const ROW = 26;
 const roomFor = ({ name, aside }: ChartNode) => 24 + name.length * 7 + (aside ? 80 : 0);
@@ -94,7 +94,7 @@ export function DescentChart({ nodes: given, ties, lit, chosen, onChoose, label 
                         <button type="button" data-mark onClick={() => onChoose(node.id)} aria-pressed={chosen === undefined ? undefined : chosen === node.id}
                           className={cn("group absolute top-0 flex h-full items-center gap-1.5 whitespace-nowrap rounded outline-none focus-visible:ring-2 focus-visible:ring-ring", before && "flex-row-reverse", lit && !lit.has(node.id) && "opacity-30")}
                           style={before ? { right: width - left - 6 } : { left: left - 6 }} {...hover}>
-                          <span className={cn("h-3 w-3 shrink-0 rounded-full ring-2 ring-background", chosen === node.id && "ring-primary")} style={{ background: node.color ?? "var(--primary)" }} />
+                          <span className={cn("h-3 w-3 shrink-0 rounded-full ring-2 ring-background", chosen === node.id && "ring-primary")} style={node.formed ? { border: `2.5px solid ${node.color ?? "var(--primary)"}`, background: "var(--background)" } : { background: node.color ?? "var(--primary)" }} />
                           <span className={cn("bg-background px-0.5 group-hover:underline", chosen === node.id && "font-semibold")}>{node.name}</span>
                           {node.aside}
                         </button>

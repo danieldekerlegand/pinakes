@@ -120,8 +120,8 @@ function Licences({ rows, total, sets }: { rows: Record<string, number>; total: 
     <section className="mt-10" data-testid="licences">
       <p className="font-serif text-3xl font-semibold">{total.toLocaleString()} records</p>
       <p className="mt-1 max-w-[65ch] text-muted-foreground">in {sets} sets. For {Math.round(((rows.unknown ?? 0) / total) * 100)}% of them nobody has written down yet what the source allows: check with the source before you reuse those. The rest are free to use, most with credit.</p>
-      <Button asChild className="mt-4"><Link href="/?panel=data-overview">See and download the sets</Link></Button>
-      <ul className="mt-5 space-y-3">
+      <h2 className="mt-8 text-2xl">What you may reuse</h2>
+      <ul className="mt-4 space-y-3">
         {shown.map(([licence, count]) => (
           <li key={licence} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 sm:grid-cols-[14rem_minmax(0,1fr)_9rem] sm:items-center">
             <span>{LICENCES[licence] ?? licence.replace(/-(?=\d)/, " ")}{licence.startsWith("CC-BY") && <span className="block text-sm text-muted-foreground">{licence.startsWith("CC-BY-SA") ? "Free with credit, shared alike" : "Free with credit"}</span>}</span>
@@ -130,6 +130,7 @@ function Licences({ rows, total, sets }: { rows: Record<string, number>; total: 
           </li>
         ))}
       </ul>
+      <Button asChild className="mt-6"><Link href="/?panel=data-overview">See and download the sets</Link></Button>
     </section>
   );
 }

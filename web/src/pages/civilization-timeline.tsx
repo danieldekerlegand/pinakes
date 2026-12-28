@@ -72,7 +72,7 @@ export default function CivilizationTimeline() {
   /** What the chart shows at a glance, for one who does not want to read every bar. */
   const telling = useMemo(() => {
     const ended = dated.flatMap(({ civ, start, end }) => (end === null ? [] : [{ id: civ.civilizationId, name: civ.name, years: end - start }])).sort((a, b) => b.years - a.years);
-    const centuries = Array.from({ length: 50 }, (_, i) => -3000 + i * 100).map((year) => ({ year, count: dated.filter(({ start, end }) => start <= year && (end ?? start) >= year).length }));
+    const centuries = Array.from({ length: 80 }, (_, i) => -6000 + i * 100).map((year) => ({ year, count: dated.filter(({ start, end }) => start <= year && (end ?? start) >= year).length }));
     const fullest = centuries.reduce((most, each) => (each.count > most.count ? each : most), centuries[0]);
     return ended.length > 1 && { centuries, longest: ended[0].id, words: `The ${ended[0].name} lasted longest, about ${(Math.round(ended[0].years / 100) * 100).toLocaleString('en')} years. The most at one time, ${fullest.count}, stood around ${formatYear(fullest.year || 1)}.` };
   }, [dated]);

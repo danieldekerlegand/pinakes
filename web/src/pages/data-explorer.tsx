@@ -410,7 +410,7 @@ function DatasetGroup({
 }
 
 /** The chosen table, brought into view in the list. */
-const showIt = (button: HTMLButtonElement | null) => button?.scrollIntoView({ block: "nearest" });
+const showIt = (button: HTMLButtonElement | null) => button?.scrollIntoView({ block: "center" });
 
 function EmptyState({ onSelectDataset }: { onSelectDataset: (id: string) => void }) {
   const suggestions = [

@@ -15,6 +15,8 @@ export interface TemporalItem {
   startYear: number;
   endYear: number | null;
   isEstimate?: boolean;
+  /** Not ended: its bar runs whole up to today */
+  lasts?: boolean;
   group?: string;
   payload: unknown;
 }

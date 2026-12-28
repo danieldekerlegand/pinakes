@@ -67,11 +67,12 @@ export default function HypothesesPage() {
               People crossed these {gaps.length} places on routes we know of, yet none of the {data.stats.knownSites.toLocaleString('en')} sites on record lies anywhere near. Archaeologists may well know of some: the atlas does not yet.
             </p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
-              <div className="h-[420px] overflow-hidden rounded-lg border" data-testid="prediction-map">
+              <div className="relative h-[420px] overflow-hidden rounded-lg border" data-testid="prediction-map">
+                {route !== null && <p className="pointer-events-none absolute right-2 top-2 z-10 max-w-[70%] rounded border bg-card px-2 py-1 font-serif text-highlight sm:hidden">{routes.find(({ id }) => id === route)?.name}</p>}
                 <MapContainer key={bounds.join()} bounds={bounds} zoomSnap={0.25} scrollWheelZoom={false} className="record-map z-0 h-full w-full">
                   <LandBackdrop beyond={bounds[1][1] > 180} />
                   <TileLayer url={plain.url} attribution={plain.attribution} className="map-tiles" />
-                  {tracks.map(({ id, legs }) => <Polyline key={`${id}-${route}`} positions={legs} interactive={false} pathOptions={{ color: route === id ? 'var(--highlight)' : 'var(--muted-foreground)', weight: route === id ? 3 : 1.5, opacity: route === null || route === id ? 0.8 : 0.3 }} >{route === id && <Tooltip key={id} permanent direction="top" className="story-territory story-spoken">{routes.find((each) => each.id === id)?.name}</Tooltip>}</Polyline>)}
+                  {tracks.map(({ id, legs }) => <Polyline key={`${id}-${route}`} positions={legs} interactive={false} pathOptions={{ color: route === id ? 'var(--highlight)' : 'var(--muted-foreground)', weight: route === id ? 3 : 1.5, opacity: route === null || route === id ? 0.8 : 0.3 }} >{route === id && window.innerWidth >= 640 && <Tooltip key={id} permanent direction="top" className="story-territory story-spoken">{routes.find((each) => each.id === id)?.name}</Tooltip>}</Polyline>)}
                   {gaps.map(({ id, center, uncertaintyRadiusKm, nearestKnownKm, basedOn }) => {
                     const dim = route !== null && route !== basedOn.corridorId;
                     const color = dim ? 'var(--muted-foreground)' : 'var(--highlight)';

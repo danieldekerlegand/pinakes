@@ -83,7 +83,7 @@ export default function VerbParadigmsPanel() {
             ))}
           </div>
 
-          {mixed.length > 0 && <p className="mt-4 max-w-[65ch]">{mixed.length === 2 ? 'Both are' : `The one in ${name(mixed[0]!.languageId)} is`} built from several older verbs, which is why {mixed.length === 2 ? 'their' : 'its'} forms look unrelated.</p>}
+          {mixed.length > 0 && <p className="mt-4 max-w-[65ch]">{mixed.length === 2 ? 'Both are' : `The one in ${name(mixed[0]!.languageId)} is`} built from several older verbs, so some of {mixed.length === 2 ? 'their' : 'its'} forms have nothing to do with each other, as with English “go” and “went”.</p>}
           <p className="mt-4 text-sm text-muted-foreground">Letters that both forms begin with are <b className="font-semibold text-primary">in color</b>: in a relative they are often what was kept, but some are chance. A dot stands where no form is recorded.</p>
           {tenses.map(({ key, rows }) => (
             <section key={key} className="mt-8">

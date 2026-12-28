@@ -5,7 +5,7 @@ import type { VisualizationProps } from "@/lib/visualization/adapters/types";
 export default function GenericTimeline({ projections, onSelect }: VisualizationProps) {
   const items = projections.temporal;
   const groups = useMemo(
-    () => groupSpans((items ?? []).map(({ id, label, startYear, endYear, group }) => ({ id, name: label, start: startYear, end: endYear ?? null, group: group || NOT_RECORDED }))),
+    () => groupSpans((items ?? []).map(({ id, label, startYear, endYear, lasts, group }) => ({ id, name: label, start: startYear, end: endYear ?? null, lasts, group: group || NOT_RECORDED }))),
     [items],
   );
   if (!items?.length) {

@@ -41,7 +41,7 @@ export default function TextAnalyzer({ embedded, onNavigateToEtymology }: TextAn
     <div className={embedded ? "h-full overflow-y-auto" : undefined}>
       <div className="page">
         <h1 className="text-3xl sm:text-4xl">Where a text’s words come from</h1>
-        <p className="mt-2 max-w-[65ch] text-muted-foreground">Paste or type any text. Each word it can trace is underlined in the color of the language it began in; choose one for its journey.</p>
+        <p className="mt-2 max-w-[65ch] text-muted-foreground">Paste or type any text. Each word it can trace is underlined in the color of the oldest language the atlas traces it to; choose one for its journey.</p>
         <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-sm">
           <label className="flex items-center gap-2">Written in
             <select value={language} onChange={(event) => setLanguage(event.target.value)} className="h-9 rounded-md border bg-card px-2">

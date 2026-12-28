@@ -102,7 +102,7 @@ function StoryPlayer({ id }: { id: string }) {
         if (way && !(event.target as Element).closest(".leaflet-container")) choose(current + way);
       }}
     >
-      <div className="h-[42dvh] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1">
+      <div className="h-[34dvh] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1">
         <Suspense fallback={<div className="h-full animate-pulse bg-muted" />}>
           <StoryMap steps={story.steps} current={current} onChoose={choose} />
         </Suspense>
@@ -131,6 +131,7 @@ function StoryPlayer({ id }: { id: string }) {
               {step.highlightedEntities.map((code) => <LanguageLink key={code} code={code} />)}
             </p>
           )}
+          <p className="mt-6 text-sm text-muted-foreground">The dotted line joins the steps in order. It is not an exact route.</p>
         </div>
 
         <div className="sticky bottom-0 -mx-5 -mb-5 mt-8 border-t bg-card px-5 py-3 sm:-mx-8 sm:-mb-8 sm:px-8">
@@ -139,8 +140,7 @@ function StoryPlayer({ id }: { id: string }) {
           <Button onClick={() => choose(current === last ? 0 : current + 1)} className="flex-1">{current === last ? "Start again" : "Next"}{current < last && <ChevronRight className="ml-1 h-4 w-4" />}</Button>
           <Button variant="outline" onClick={() => setPlaying(!playing)} disabled={current === last} aria-label={playing ? "Pause" : "Play the story by itself"}>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
         </div>
-        <p className="mt-2 text-center text-sm text-muted-foreground">Step {current + 1} of {story.steps.length}</p>
-        <p className="mt-1 text-center text-xs text-muted-foreground">The dotted line joins the steps in order. It is not an exact route.</p>
+        <p className="mt-1 text-center text-xs text-muted-foreground">Step {current + 1} of {story.steps.length}</p>
         </div>
       </div>
     </article>

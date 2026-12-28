@@ -200,7 +200,7 @@ export default function EndangeredLanguagesPage() {
             <strong className="font-semibold text-foreground">{pct(data.endangermentRate)}</strong>{" "}
             <span>
               of the {(data.byCategory.living + data.byCategory.endangered).toLocaleString("en-US")} spoken languages with a
-              recorded status are endangered. For most of the {data.total.toLocaleString("en-US")} languages here, the atlas has no status yet, so the share of all may well be another.
+              recorded status are endangered. For most of the {data.total.toLocaleString("en-US")} languages here, the atlas has no status yet, so the true share may differ.
             </span>
           </p>
         )}

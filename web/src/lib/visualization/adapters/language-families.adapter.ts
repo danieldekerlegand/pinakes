@@ -10,6 +10,7 @@ import type {
   TemporalItem,
 } from "./types";
 import { parseYear } from "./project-helpers";
+import { stillSpoken } from "../data-transformers";
 
 function flattenLanguages(family: LanguageFamilyWithChildren): LanguageWithVariants[] {
   const out: LanguageWithVariants[] = [...family.languages];
@@ -104,6 +105,7 @@ function project(
           label: lang.name,
           startYear,
           endYear: parseYear(lang.timeEnd ?? null),
+          lasts: stillSpoken(lang),
           group: top,
           payload: lang,
         });
