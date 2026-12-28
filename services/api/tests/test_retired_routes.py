@@ -144,3 +144,12 @@ def test_the_retired_routes_are_ported_not_stubbed(unbuilt_client: TestClient) -
     for method, path, _, _ in RETIRED_ROUTES:
         assert (method, path) in ported, f"{method} {path} is not registered"
         assert (method, path) not in unported
+
+
+def test_translation_is_retired_and_says_where_it_went(
+    unbuilt_client: TestClient,
+) -> None:
+    response = unbuilt_client.post("/api/translate", json={"text": "hello", "to": "fr"})
+    assert response.status_code == RETIRED_STATUS
+    assert response.json()["error"] == RETIRED_ERROR
+    assert "agora" in response.json()["message"]

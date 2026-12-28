@@ -27,13 +27,7 @@ Representative client-facing proxy endpoints (the client posts content, the serv
 
 ### Google Translate (US-002)
 
-Translation is proxied server-side. The client calls **`POST /api/translate`** with `{ text, to, from? }`; the server (`services/api/src/pinakes/routers/translate.py` over `pinakes.ingest.translate` since pinakes:64 US-1; the graded spec it was ported from, `server/services/translate.ts`, was deleted with the rest of `server/` in the 80-cutover) makes the upstream Google Translation v2 call using the server-side **`GOOGLE_TRANSLATE_API_KEY`**. The key never reaches the browser.
-
-- **Client:** nothing in `web/` calls the route today; the scraping client that did was deleted. A new caller gets a `503` when no key is configured and a `502` on an upstream failure.
-- **Server contract:** `200 { translation, source, from, to }`; `400` invalid body (missing `text`/`to`); `502` upstream failure; `503` when no server-side key is configured (translation is optional — the app runs without it, mirroring `GEONAMES_USERNAME`).
-- **Injectable boundary:** the network call is behind `TranslateDeps` and the key is a parameter, so `services/api/tests/{test_translate,test_ingest_routes}.py` exercise the proxy with a fake upstream and **no real key** (asserting the server-side key is used and never echoed back). The live call is a POST through the engine's rate-limited client, and is **not cached** — a cached response carries the URL it was fetched from.
-
-**Config:** `.env.example` declares `GOOGLE_TRANSLATE_API_KEY` (server) and the old `VITE_GOOGLE_TRANSLATE_API_KEY` was **removed**. Never reintroduce a `VITE_`-prefixed translate var.
+The server-side proxy, `POST /api/translate`, was removed on 2026-12-28 by the operator's decision: nothing called it, and translation belongs to agora. The path answers 501 `retired`, and no part of the service reads `GOOGLE_TRANSLATE_API_KEY` any more. Never reintroduce a `VITE_`-prefixed translate var.
 
 **Regression guard:** `scripts/no-client-side-keys.test.ts` asserts (1) `.env.example` declares no `VITE_`-prefixed provider key, (2) no `web/` source references one, and (3) no `web/` source calls a provider endpoint directly. It covers **Gemini, Translate and Merriam-Webster**, not translate alone.
 

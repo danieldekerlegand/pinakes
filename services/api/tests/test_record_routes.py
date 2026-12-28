@@ -222,3 +222,14 @@ def test_no_record_shows_a_column_or_a_raw_value() -> None:
             for value in fact["values"]:
                 assert not re.fullmatch(r"~.*|-\d+|0\.\d+|-|unknown", value), fact
                 assert "narrative:" not in value, fact
+
+
+def test_a_route_of_trade_is_not_called_a_migration() -> None:
+    """`migration-routes.tsv` holds every kind of journey."""
+    records = record.records(REAL)
+    for identifier, kind in [
+        ("silk-road", "Trade route"),
+        ("indo-european-expansion", "Migration"),
+    ]:
+        described = records.describe("migration-route", identifier)
+        assert described and described["kind"] == kind

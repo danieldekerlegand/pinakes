@@ -468,3 +468,41 @@ for (const [layer, year] of [["civilizations", 1500], ["archaeological-cultures"
     await expect.poll(() => buried(page), { timeout: 15_000 }).toBe(0);
   });
 }
+
+test("a land that smaller ones cover can still be chosen, from what lies under the click", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?view=map&layers=language-ranges&year=2000&lat=50&lng=15&zoom=5");
+  await expect(page.locator(".leaflet-pane path.leaflet-interactive").nth(5)).toBeAttached({ timeout: 30_000 });
+  await page.waitForTimeout(1200);
+  const { x, y, width, height } = (await page.locator(".leaflet-container").boundingBox())!;
+  await page.mouse.click(x + width / 2, y + height / 2);
+  const record = page.getByRole("dialog");
+  const also = record.getByTestId("also-here");
+  await expect(also).toBeVisible();
+  const first = await record.getByRole("heading").first().innerText();
+  const other = also.getByRole("button").first();
+  const name = await other.innerText();
+  await other.click();
+  await expect(record.getByRole("heading").first()).not.toHaveText(first);
+  await expect(record.getByRole("heading").first()).toContainText(name.split(" ")[0]);
+  // The way back is there too
+  await expect(also.getByRole("button", { name: first })).toBeVisible();
+});
+
+test("languages on one spot stand in a ring around it, and each is named", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?view=map&layers=language-points&year=2000&lat=14.47&lng=-90.99&zoom=10");
+  await expect(page.locator(".leaflet-container canvas").first()).toBeAttached({ timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  const { x, y, width, height } = (await page.locator(".leaflet-container").boundingBox())!;
+  const names = new Set<string>();
+  // Nine Kaqchikel languages have this one place
+  for (let dy = -24; dy <= 24; dy += 3) {
+    for (let dx = -32; dx <= 16; dx += 3) {
+      await page.mouse.move(x + width / 2 + dx, y + height / 2 + dy);
+      const name = await page.locator(".leaflet-tooltip").allInnerTexts();
+      if (name[0]) names.add(name[0]);
+    }
+  }
+  expect(names.size).toBeGreaterThanOrEqual(9);
+});

@@ -1,6 +1,6 @@
 import { formatYear } from '@/lib/data-explorer/format-year';
 import React, { useEffect, useRef, useMemo, useState } from 'react';
-import { CircleMarker, Popup, Circle, useMap } from 'react-leaflet';
+import { CircleMarker, Popup, Circle, Tooltip } from 'react-leaflet';
 import { Badge } from '../../ui/badge';
 import { MATERIAL_CULTURE_COLORS, INTERACTION_COLORS } from '../../../lib/visualization/color-theme';
 import { LanguageNames } from '../../language-names';
@@ -120,6 +120,7 @@ export function MaterialCultureWaveLayer({
                 click: () => onItemClick?.(item.id),
               }}
             >
+              <Tooltip>{item.name}, {formatYear(item.originDate)}</Tooltip>
               <Popup>
                 <div className="min-w-[220px]">
                   <h3 className="font-bold text-sm mb-1">{item.name}</h3>
@@ -167,6 +168,7 @@ export function MaterialCultureWaveLayer({
                       fillOpacity: spreadOpacity,
                     }}
                   >
+                    <Tooltip>{item.name} in {spread.associatedCivilization}, {formatYear(spread.date)}</Tooltip>
                     <Popup>
                       <div className="min-w-[180px]">
                         <h4 className="font-bold text-xs">{item.name}</h4>

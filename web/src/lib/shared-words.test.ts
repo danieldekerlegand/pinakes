@@ -22,4 +22,12 @@ describe('what two languages share', () => {
     expect(read(158, false, 9, 25).reading).toContain('share least in the basic words');
     expect(read(200, true, 25, 28).reading).not.toContain('basic words');
   });
+
+  it('never names a family it was not given', () => {
+    for (const related of [0, 100]) for (const kin of [true, false]) {
+      const { reading } = read(related, kin, 10, 10, [null, null]);
+      expect(reading).not.toMatch(/null|undefined/);
+    }
+    expect(read(100, true, 10, 10, [null, null]).reading).toContain('Both are of one family');
+  });
 });

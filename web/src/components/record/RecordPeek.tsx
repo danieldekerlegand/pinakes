@@ -24,7 +24,7 @@ const To = ({ ref, ...link }: React.ComponentProps<"a"> & { href: string }) =>
   window.location.pathname === "/embed" ? <a ref={ref} {...link} target="_blank" rel="noopener" /> : <Link ref={ref} {...link} />;
 
 /** A record beside the map it was chosen on: enough to know it, and the way to all of it. */
-export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: string; id: string; name: string; drawn?: Drawn; onClose: () => void }) {
+export function RecordPeek({ domain, id, name, drawn, also, onClose }: { domain: string; id: string; name: string; drawn?: Drawn; /** Said before all else */ also?: React.ReactNode; onClose: () => void }) {
   const { data: record, error, refetch } = useQuery<CorpusRecord>({ queryKey: ["/api/record", domain, id] });
   const unknown = /^404/.test(error?.message ?? "");
   const links = namedLinks(record?.links ?? []);
@@ -41,6 +41,7 @@ export function RecordPeek({ domain, id, name, drawn, onClose }: { domain: strin
         onClose={onClose}
       />
       <DetailDrawerContent className="space-y-5">
+        {also}
         {unknown ? <p>{name} has no record of its own yet. This is only where it is drawn.</p> : error ? <LoadFailed what="This record" retry={refetch} /> : !record ? (
           <div className="space-y-3" role="status" aria-label="Loading the record">
             <div className="h-20 animate-pulse rounded bg-muted" /><div className="h-40 animate-pulse rounded bg-muted" />

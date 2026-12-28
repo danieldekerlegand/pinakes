@@ -98,6 +98,16 @@ KINDS: dict[str, Kind] = {
     ),
 }
 
+#: What the rows of `migration-routes.tsv` that are no migration are called. The table
+#: holds every kind of journey, and a trade route is not people moving house.
+ROUTE_KINDS = {
+    "trade": "Trade route",
+    "maritime": "Sea route",
+    "conquest": "Conquest",
+    "invasion": "Invasion",
+    "colonization": "Colonization",
+}
+
 #: The columns whose cells are ids of another kind of record.
 REFERENCES: dict[str, str] = {
     "language_id": "language",
@@ -805,7 +815,9 @@ class Records:
             )
         return {
             "domain": domain,
-            "kind": kind.label,
+            "kind": ROUTE_KINDS.get(row.get("route_type", "").strip(), kind.label)
+            if domain == "migration-route"
+            else kind.label,
             "id": identifier,
             "stableId": stable_entity_id(domain, identifier)
             if domain in ENTITY_DOMAINS

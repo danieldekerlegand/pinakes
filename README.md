@@ -16,9 +16,9 @@ chains, the cultural-lineage DAG, and cross-domain correlation.
 
 The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.
 
-**72 of 103 items done** — 5 todo · 6 in-progress · 18 blocked · 2 parked · 72 done. *Updated 2026-12-28 16:53.*
+**76 of 109 items done** — 11 todo · 2 in-progress · 18 blocked · 2 parked · 76 done. *Updated 2026-12-28 17:13.*
 
-<img src=".github/roadmap/overall.svg" width="640" alt="72 of 103 items done">
+<img src=".github/roadmap/overall.svg" width="640" alt="76 of 109 items done">
 
 *One segment per item: green done · striped blue in progress · purple in review · amber decision owed · red blocked · light grey parked · grey not started.*
 
@@ -26,19 +26,19 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 
 | Loop lane | Status | Working on | Round | Harness · machine | Updated | Latest |
 |---|---|---|---|---|---|---|
-| pinakes backlog and UI gauntlet | ▶ active | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-28 15:07 | Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges. |
+| pinakes backlog and UI gauntlet | ⏸ paused | `ui-design-system` · critic round | 1 | claude-code · cloud session | 2026-12-28 17:13 | Paused by the operator 2026-12-28. The four decisions are carried out. Next: critic rounds for map-one-preview and distance-depth, then the blind judge round. |
 
-**Recently done:** `op-public-hosting` (2026-12-28) · `ui-design-system` (2026-12-28) · `ui-atlas-home` (2026-12-28) · `ui-entity-pages` (2026-12-28) · `ui-viz-states` (2026-12-28)
+**Recently done:** `op-ui-scope` (2026-12-28) · `op-translate-proxy` (2026-12-28) · `dead-routes` (2026-12-28) · `op-draft-review-key` (2026-12-28) · `op-public-hosting` (2026-12-28)
 
 | Wave | Theme | Focus | Progress |
 |---|---|---|---|
 | 0 | Shipped | The Wikibase programme and the licence work | <img src=".github/roadmap/wave-0.svg" width="220" alt="5 of 5"> 5 / 5 |
-| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="4 of 12"> 4 / 12 |
+| 1 | Decisions owed | Hazards, scope and hosting | <img src=".github/roadmap/wave-1.svg" width="220" alt="7 of 12"> 7 / 12 |
 | 2 | Truth and green | Red CI, the overwrite hazard, fabricated geography, placeholders | <img src=".github/roadmap/wave-2.svg" width="220" alt="32 of 42"> 32 / 42 |
-| 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="6 of 9"> 6 / 9 |
+| 3 | Data truth | Browser-verify, licence unknowns, lineage, dead routes | <img src=".github/roadmap/wave-3.svg" width="220" alt="7 of 9"> 7 / 9 |
 | 4 | Replace hand-rolled parts | turf/d3, FTS5, one HTTP client, a palette | <img src=".github/roadmap/wave-4.svg" width="220" alt="7 of 8"> 7 / 8 |
 | 5 | UI gauntlet | The atlas, iterated until a blind judge is wowed | <img src=".github/roadmap/wave-5.svg" width="220" alt="17 of 19"> 17 / 19 |
-| 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="1 of 8"> 1 / 8 |
+| 6 | Growth | Data, adapters, launch | <img src=".github/roadmap/wave-6.svg" width="220" alt="1 of 14"> 1 / 14 |
 
 ### Before / after
 
@@ -64,12 +64,12 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 0 | `souffle-splink` | Soufflé replaces the Datalog evaluator; splink replaces difflib | done | replace | completed/130 |
 | 0 | `key-rotation` | Key rotation, .env purge, history rewrite | done | fix | completed/103, 141 |
 | 1 | `op-gemini-generators` | Delete or fence the Gemini generators that overwrite the corpus<br>*Operator decided 2026-12-24: delete.* | done | fix | rosetta DECISIONS (pinakes) |
-| 1 | `op-ui-scope` | Which experimental screens stay primary and which move to a lab area<br>*Decided 2026-12-28. Quiz, Around you and Open questions stay. Ancestry, the immersive view, word lists and AI review move to a Lab section of the menu. Done when: the menu has a Lab section with those four, every one still opens at its own address, and tests hold it.* | in-progress | feature | backlog scan 2026-12-23 |
+| 1 | `op-ui-scope` | Which experimental screens stay primary and which move to a lab area<br>*Decided and done 2026-12-28. The menu has a Lab section with ancestry, the immersive view, word lists and AI drafts; quiz, Around you and Open questions stay. Every one keeps its address, and a browser test opens each from the menu.* | done | feature | backlog scan 2026-12-23 |
 | 1 | `op-public-hosting` | Host a public instance? (gates launch, SEO, community)<br>*Decided 2026-12-28: host a public site, once the first corrections are in Wikibase.* | done | feature | PRD §17 |
 | 1 | `op-wikibase-ops` | Where Wikibase runs and the MariaDB backup schedule<br>*Decided 2026-12-28: one small always-on server, a nightly database backup kept elsewhere, and corrections written in batches with sources, each approved by the operator first. Waits on the operator for the server and a bot login. Meanwhile the batches can be prepared.* | blocked | unblock | D4B §6 |
-| 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora<br>*Decided 2026-12-28: remove the route.* | in-progress | replace | routers/translate.py |
+| 1 | `op-translate-proxy` | Keep the Google Translate proxy or route text translation through agora<br>*Decided and done 2026-12-28. The proxy, its code and its key are gone. The path answers 501 retired and points to agora, as the deleted generators do.* | done | replace | routers/translate.py |
 | 1 | `op-revoke-gemini-key` | The owner of the leaked Google key revokes it<br>*No contact address on record* | blocked | unblock | ROADMAP Phase A |
-| 1 | `op-draft-review-key` | Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?<br>*Decided 2026-12-28: ask for the key. Done when: approving or rejecting an AI draft without the key is refused as for any other contribution, and the review screen says so and takes the key.* | in-progress | operator | code critic, 2026-12-25 |
+| 1 | `op-draft-review-key` | Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?<br>*Decided and done 2026-12-28. Approving or rejecting a draft needs the same API key as any other contribution, and both review screens take one, kept only in the open tab. As for all contributions the key is asked for only once CONTRIBUTION_API_KEYS is set on the server.* | done | operator | code critic, 2026-12-25 |
 | 1 | `fix-etymology-direction` | The etymology trace and text-analysis routes follow links from the older word to the newer and call the result its origin, so coffee and democracy come out English<br>*Passed twice in a row (9, 9) with the full gate green.* · rounds 7 → 7 → 8 → 9 → 9 | done | fix | found while rebuilding the text analyzer, 2026-12-25 |
 | 1 | `fix-settlement-years` | Settlement years with a lost minus sign: Nineveh abandoned 612 CE in one row and 612 BCE in its twin; six cities recorded twice<br>*Waits on op-wikibase-ops: a correction to the canonical rows. Done when: no settlement has a sign error against its duplicate, and each city has one record.* | blocked | fix | found on /mesopotamia |
 | 1 | `fix-haplogroup-parents` | Haplogroup K is recorded as a child of H; it belongs beside it, under HIJK<br>*Waits on op-wikibase-ops: a correction to the canonical rows. The page does not draw the chain of parents until then.* | blocked | fix | found on /ancestry |
@@ -120,7 +120,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 3 | `browser-verify-rest` | Browser-verify the 19 surfaces that are only unit-tested<br>*Five rounds: 5, 6, 7, 7, 8. No blockers or majors are left. Remaining: the coverage page should list the weaker checks (writing systems, embed, word comparison), /ar-history has no functional test, and no browser test sends a real AI approval. Accepted by the operator on 2026-12-28.* · rounds 5 → 6 → 7 → 7 → 8 | done | unblock | browser-verification-coverage.md |
 | 3 | `licence-unknown` | Curate the 131k unknown-licence rows (121k are words.tsv)<br>*Waits on op-wikibase-ops: a licence is part of the record, so it is written in Wikibase. 121,632 of the rows are words.tsv, which docs/archive/MIGRATION_SUMMARY.md says was the NorthEuraLex 0.9 forms file, so one check of that release's licence settles most of it.* | blocked | unblock | corpus-tier-report.json |
 | 3 | `lineage-endpoints` | Resolve 83 of 95 unresolved lineage-DAG endpoints<br>*Waits on op-wikibase-ops. 83 endpoints name proto-languages and states with no record, such as proto_germanic and shang_dynasty. They need records or an agreed match to existing families, both of which are corpus edits.* | blocked | unblock | cross-domain-lineage-coverage.json |
-| 3 | `dead-routes` | Decide on 98 uncalled API routes and 37 test-only modules<br>*Decided 2026-12-28: keep the routes, delete the modules only tests import.* | in-progress | unblock | dead-code-undecidable-us3.md |
+| 3 | `dead-routes` | Decide on 98 uncalled API routes and 37 test-only modules<br>*Decided and done 2026-12-28. The routes stay. 16 web modules that only tests used are deleted with their tests. 22 of the listed modules are hand-run scripts, contracts and test helpers in real use and stay, as does cache-strategy.ts, whose test holds the service worker.* | done | unblock | dead-code-undecidable-us3.md |
 | 3 | `fix-map-unmount` | The map disappears behind a spinner each time a layer loads<br>*Done when: a layer that loads or refetches never takes the map off the page, the view keeps its place, and a browser test holds it.* · rounds 7 → 9 → 5 → 9 → 9 | done | fix | found by pinakes-main |
 | 3 | `fix-data-overview-coverage` | Data Overview says no language has dates or a script<br>*Done when: Data Overview counts 1,099 languages with dates and 922 with a script, and a browser test holds it.* · rounds 9 → 9 | done | fix | browser survey |
 | 3 | `fix-endangered-share` | Endangered dashboard: 58% leaves out 7,599 languages of unknown status<br>*Done when: the share says how many languages it covers and how many have no recorded status.* · rounds 9 → 9 | done | fix | browser survey |
@@ -152,7 +152,7 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 5 | `ui-story-maps` | Stories: each step beside its map, places and languages by name<br>*Accepted by the operator, 2026-12-28. What is left has items of its own.* · rounds 6 → 7 → 7 → 7 → 8 | done | feature | blind judges, 2026-12-25 |
 | 5 | `ui-plain-copy` | No file names, codes, field names or programmer's text on public pages<br>*Accepted by the operator, 2026-12-28. What is left has items of its own.* · rounds 4 → 5 → 6 → 6 → 7 | done | feature | blind judges, 2026-12-25 |
 | 5 | `ui-first-look` | Every tool opens with a result to look at: samples, readable defaults, results before settings<br>*Accepted by the operator, 2026-12-28. What is left has items of its own.* · rounds 6 → 7 → 7 → 9 → 8 | done | feature | blind judges, 2026-12-25 |
-| 5 | `map-one-preview` | Give every map layer the one record preview instead of a popup of its own<br>*Round 4 found areas buried under larger ones, dots on one spot, black overlaps and a wrong 3D key: fixed. Left: a language area wholly covered by smaller ones (German) still cannot be clicked, so the drawer should list what else lies under a click; tests for that and for dots on one spot; trade routes are called Migration.* · rounds 5 → 4 → 6 → 5 | in-progress | fix | found by pinakes-main |
+| 5 | `map-one-preview` | Give every map layer the one record preview instead of a popup of its own<br>*Built 2026-12-28: the drawer lists what else lies under a click, so covered areas can be chosen; trade and sea routes are named as such; material culture dots have names; the key explains numbered circles; tests for covered areas and for dots on one spot. Next: a new critic round.* · rounds 5 → 4 → 6 → 5 | in-progress | fix | found by pinakes-main |
 | 6 | `lineage-dag-growth` | Reach 100 cross-domain lineage edges (0 today) | todo | feature | ROADMAP 119 |
 | 6 | `living-dataset` | Scheduled ingestion and the annual DOI release<br>*Done when: a file's age is that of the newest source read for it, a file with no dates says so, licences are counted from the rows, and an unreleased dataset says nothing is released.* · rounds 4 → 9 → 9 | done | feature | ROADMAP Ongoing |
 | 6 | `adapters-getty-lexibank` | Getty AAT/TGN/ULAN and Lexibank/ABVD ingest adapters | todo | feature | ROADMAP wishlist |
@@ -161,6 +161,12 @@ The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canon
 | 6 | `neurosymbolic-phases` | Eval harness, Wikidata scale, rules layer, GraphRAG, Scallop pilot | parked | feature | NEUROSYMBOLIC_ROADMAP |
 | 6 | `competitor-retriage` | Re-read Wikibase, FactGrid, Lingua Libre, enslaved.org (last read 2026-08-13) | todo | fix | rosetta COMPETITORS |
 | 6 | `translate-interface` | Translate the interface: whole screens in Spanish and Arabic, with the page turned for Arabic | todo | feature | review of ui-responsive-a11y |
+| 6 | `map-living-extinct` | Tell living languages from extinct ones on the map | todo | feature | Left over from the ten accepted screens, 2026-12-28 |
+| 6 | `story-pictures` | Pictures for stories and objects that have none | todo | feature | Left over from the ten accepted screens, 2026-12-28 |
+| 6 | `map-3d-keyboard` | Make the 3D map usable by keyboard | todo | fix | Left over from the ten accepted screens, 2026-12-28 |
+| 6 | `page-shell-steady` | Give every page a heading while it loads, and keep the header from shifting by a scrollbar's width | todo | fix | Left over from the ten accepted screens, 2026-12-28 |
+| 6 | `phone-map-lighter` | Fewer controls on the map on a phone, and the picture of Connections as well as its list | todo | fix | Left over from the ten accepted screens, 2026-12-28 |
+| 6 | `map-area-shapes` | Replace the hand-drawn areas with straight edges, Latin's among them, with published ones | todo | fix | Left over from the ten accepted screens, 2026-12-28 |
 
 </details>
 

@@ -1,7 +1,7 @@
-"""The three ingest routes over HTTP — `/api/extract/{text,url}`, `/api/translate`.
+"""The two ingest routes over HTTP: `/api/extract/{text,url}`.
 
 The behavioural coverage that used to live in `server/routes/text-extractor.test.ts`,
-`server/routes/url-extractor.test.ts` and `server/routes/translate.test.ts`
+`server/routes/url-extractor.test.ts`
 (pinakes:64 US-1). Those three files now assert only the hand-off.
 
 None of these tests reaches the network: each replaces the module's `live_deps`
@@ -20,7 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from conftest import coverage_of
-from pinakes.ingest import text_extractor, translate, url_extractor
+from pinakes.ingest import text_extractor, url_extractor
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -37,12 +37,11 @@ def recorded(*parts: str) -> Any:
 def test_the_group_is_registered_rather_than_stubbed(
     unbuilt_client: TestClient,
 ) -> None:
-    """What "ported" means here: these three left the 501 catalog."""
+    """What "ported" means here: these two left the 501 catalog."""
     ported = {route.key for route in coverage_of(unbuilt_client).ported}
     assert {
         ("POST", "/api/extract/text"),
         ("POST", "/api/extract/url"),
-        ("POST", "/api/translate"),
     } <= ported
 
 
@@ -289,83 +288,3 @@ def test_an_unreachable_source_is_a_502(
     )
     assert response.status_code == 502
     assert response.json() == {"message": "Failed to resolve the source URL"}
-
-
-# ── POST /api/translate ──────────────────────────────────────────────────────
-
-
-class FakeUpstream:
-    def __init__(self, answer: str | None = "bonjour") -> None:
-        self.answer = answer
-        self.keys: list[str] = []
-
-    def translate(self, request: translate.TranslateInput, api_key: str) -> str | None:
-        self.keys.append(api_key)
-        return self.answer
-
-
-class FailingUpstream:
-    def translate(self, request: translate.TranslateInput, api_key: str) -> str | None:
-        raise translate.TranslateError("upstream said no")
-
-
-def test_a_translation_comes_back_with_its_provenance(
-    unbuilt_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv(translate.API_KEY_ENV, "sekrit")
-    upstream = FakeUpstream()
-    monkeypatch.setattr(translate, "live_deps", lambda: upstream)
-
-    response = unbuilt_client.post(
-        "/api/translate", json={"text": "hello", "to": "fr", "from": "en"}
-    )
-
-    assert response.status_code == 200
-    assert response.json() == {
-        "translation": "bonjour",
-        "source": "google-translate",
-        "from": "en",
-        "to": "fr",
-    }
-    assert upstream.keys == ["sekrit"]
-    # The key reached the upstream and nothing else.
-    assert "sekrit" not in response.text
-
-
-def test_no_configured_key_is_a_503_the_client_degrades_past(
-    unbuilt_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.delenv(translate.API_KEY_ENV, raising=False)
-    response = unbuilt_client.post("/api/translate", json={"text": "hello", "to": "fr"})
-    assert response.status_code == 503
-    assert "not available" in response.json()["message"]
-
-
-def test_an_upstream_failure_is_a_502_that_says_nothing_else(
-    unbuilt_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv(translate.API_KEY_ENV, "sekrit")
-    monkeypatch.setattr(translate, "live_deps", FailingUpstream)
-    response = unbuilt_client.post("/api/translate", json={"text": "hello", "to": "fr"})
-    assert response.status_code == 502
-    assert response.json() == {"message": "Translation failed"}
-
-
-@pytest.mark.parametrize(
-    ("body", "message"),
-    [
-        ({}, "text is required"),
-        ({"to": "fr"}, "text is required"),
-        ({"text": "hello"}, "to (target language) is required"),
-    ],
-)
-def test_an_unusable_body_is_a_400_not_a_422(
-    unbuilt_client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
-    body: Any,
-    message: str,
-) -> None:
-    monkeypatch.setenv(translate.API_KEY_ENV, "sekrit")
-    response = unbuilt_client.post("/api/translate", json=body)
-    assert response.status_code == 400
-    assert response.json() == {"message": message}

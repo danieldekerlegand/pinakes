@@ -129,10 +129,10 @@ arguments in, JSON-ready dicts out, no FastAPI import.
 
 ## The write guard — `contributions/auth.py` + `routers/_auth.py` (pinakes:60 US-2)
 
-API-key auth + per-identity rate limiting on the two contribution **writes**
-(`POST /api/contributions`, `PATCH /api/contributions/{id}/review`). Every `GET`
-is open, and `PATCH /api/ai-review/{id}` is *not* guarded — neither was on
-Express, and adding it here would be new policy rather than a port.
+API-key auth + per-identity rate limiting on the three contribution **writes**
+(`POST /api/contributions`, `PATCH /api/contributions/{id}/review`, and since
+2026-12-28 `PATCH /api/ai-review/{id}`, by the operator's decision). Every `GET`
+is open.
 
 - **Open by default.** `$CONTRIBUTION_API_KEYS` unset ⇒ no keys ⇒ every write
   passes. Configuring the variable is what turns enforcement on; there is no
@@ -550,10 +550,10 @@ tasklist named: **the graph half of federated search is now in-process**
   the two entity-resolver routes: its `get-search` fixture is replayed against
   Express. The other six routes in the band are fixture-free and retired to 501.
 
-## Single-entity ingest — `ingest/` + `routers/{extract,translate}.py` (pinakes:64 US-1)
+## Single-entity ingest — `ingest/` + `routers/extract.py` (pinakes:64 US-1)
 
-`POST /api/extract/{text,url}` and `POST /api/translate`: three small pipelines that turn
-one paste into one reviewable draft (or one translated string). Coverage 59/306 → 62/306.
+`POST /api/extract/{text,url}`: two small pipelines that turn one paste into one
+reviewable draft. (`POST /api/translate` was the third; it is retired, see `routers/retired.py`.) Coverage 59/306 → 62/306.
 This is the first band whose routes **reach the open internet**, and that is what shapes
 it.
 
@@ -567,8 +567,7 @@ it.
 - **A client is built per *source*, once, and shared** — a per-call client would rate-limit
   nothing, because each one starts unthrottled. `WIKIMEDIA` keeps the one-second spacing the
   Wikimedia User-Agent policy asks for; `GOOGLE` deliberately keeps **none**: those
-  endpoints are key-authenticated and quota-metered, and the client translates a vocabulary
-  word by word, so a one-second floor would be a minute of waiting per fifty words. Both
+  endpoints are key-authenticated and quota-metered. Both
   keep the retry budget. `conftest.py`'s autouse `reset_ingest_clients` is not optional —
   without it a test that forgot to configure a fake would talk to the real Wikidata.
 - **The engine's client grew a `post()` for this** (never cached — a POST is a request to
@@ -585,8 +584,7 @@ it.
   taking on for one route, so `text_extractor.LiveDeps` posts to `generateContent` with the
   same prompt and the same response schema (the REST enum spells its types in upper case).
   The key rides in an `x-goog-api-key` **header**: a query parameter is logged by every hop
-  between here and the model. Same rule made `translate` a POST rather than the GET form
-  that would have been cacheable — a cached response carries the URL it was fetched from.
+  between here and the model.
 - **Both extractors write only to the contribution queue.** That was already true on
   Express and is the premise of the surface: a paste is a *draft*, and the corpus changes
   when a reviewer promotes it (`routers/ai_review.py`).

@@ -1,7 +1,7 @@
 import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3';
 import L from 'leaflet';
 import { useEffect } from 'react';
-import { useMap } from 'react-leaflet';
+import { useMap, useMapEvents } from 'react-leaflet';
 
 /** How much of a mark at least stays clear of the others, as a share of its radius */
 const CLEAR = 0.9;
@@ -77,6 +77,12 @@ export function SpreadMarks() {
       map.off('layeradd zoomend', later);
     };
   }, [map]);
+  return null;
+}
+
+/** Tells where a click falls, before what lies there hears of it, and forgets it after: the next thing may be chosen by keyboard. */
+export function ClickPlace({ onClick }: { onClick: (at: [lng: number, lat: number] | null) => void }) {
+  useMapEvents({ preclick: ({ latlng }) => onClick([latlng.lng, latlng.lat]), click: () => onClick(null) });
   return null;
 }
 

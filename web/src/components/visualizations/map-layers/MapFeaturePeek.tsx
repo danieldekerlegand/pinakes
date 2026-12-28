@@ -33,8 +33,11 @@ export function drawnOf({ featureType, feature }: MapFeatureData): Drawn | undef
   return { label: p.timePeriod?.label, hand: !p.sourceUrl, place: p.rangeType === 'place', provenance };
 }
 
-/** The thing chosen on the map. */
-export function MapFeaturePeek({ data, onClose }: { data: MapFeatureData | null; onClose: () => void }) {
+/** An area that lies where the reader clicked. */
+export type AreaHere = { featureType: keyof typeof DOMAINS; id: string; name: string };
+
+/** The thing chosen on the map, and what else lies under the same spot: a large area can be covered by small ones all over. */
+export function MapFeaturePeek({ data, here = [], onChoose, onClose }: { data: MapFeatureData | null; here?: AreaHere[]; onChoose?: (area: AreaHere) => void; onClose: () => void }) {
   if (!data) return null;
   const { featureType, feature } = data;
   const p = feature.properties ?? feature;
@@ -43,7 +46,13 @@ export function MapFeaturePeek({ data, onClose }: { data: MapFeatureData | null;
   // A settlement has a `cultureId` too, which is not its own
   const own = OWN_ID[featureType];
   const id = (own && p[own]) || feature.id;
-  return <RecordPeek domain={domain} id={id} name={p.languageName ?? p.name ?? p.hypothesisName ?? ''} drawn={drawnOf(data)} onClose={onClose} />;
+  const others = here.filter((area) => area.featureType !== featureType || area.id !== id);
+  const also = others.length > 0 && (
+    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm" data-testid="also-here"><span className="text-muted-foreground">Also here</span>
+      {others.map((area) => <button key={`${area.featureType} ${area.id}`} type="button" onClick={() => onChoose?.(area)} className="min-h-7 text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid">{area.name}</button>)}
+    </p>
+  );
+  return <RecordPeek also={also} domain={domain} id={id} name={p.languageName ?? p.name ?? p.hypothesisName ?? ''} drawn={drawnOf(data)} onClose={onClose} />;
 }
 
 /** Ingredients have no record of their own, so this is all there is on one. */

@@ -98,12 +98,6 @@ The Language Family Tree UI has been successfully refactored into a comprehensiv
 
 ### 3. Shared Components
 
-#### **VisualizationTooltip** ([VisualizationTooltip.tsx](../../web/src/components/visualizations/shared/VisualizationTooltip.tsx))
-- Unified tooltip component for all views
-- Auto-positioning to stay within viewport
-- Displays relevant metadata based on node type
-- Dark mode support
-
 #### **ExportMenu** ([ExportMenu.tsx](../../web/src/components/visualizations/shared/ExportMenu.tsx))
 - Dropdown menu for export options
 - SVG export for D3 views
@@ -162,7 +156,6 @@ web/src/
 │   │   ├── LanguageTimelineView.tsx
 │   │   ├── LanguageMapView.tsx
 │   │   ├── contracts/
-│   │   │   ├── VisualizationTooltip.tsx
 │   │   │   └── ExportMenu.tsx
 │   │   └── hooks/
 │   │       ├── useVisualizationResize.ts

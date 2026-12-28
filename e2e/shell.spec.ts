@@ -83,7 +83,7 @@ test("the menu of any page leads to every tool", async ({ page }) => {
   await page.goto("/entity/language/lat");
   await page.getByRole("button", { name: "Show the menu" }).click();
   const menu = page.getByRole("navigation", { name: "Primary" });
-  for (const group of ["Words", "Cultures", "Data"]) await menu.getByRole("button", { name: group, exact: true }).click();
+  for (const group of ["Words", "Cultures", "Data", "Lab"]) await menu.getByRole("button", { name: group, exact: true }).click();
   expect(await menu.getByRole("link").count()).toBeGreaterThan(28);
   await menu.getByRole("link", { name: "Sounds" }).click();
   await expect(title(page)).toHaveText("The sounds of two languages");
@@ -125,4 +125,17 @@ test("a page that waits too long offers to ask again", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText(/languages have words on record/)).toBeVisible();
   await expect(page.getByText("This is taking longer than it should")).toHaveCount(0);
+});
+
+test("the trials stand apart in the menu, and each opens", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [name, path] of [["Your ancestry", "/ancestry"], ["World in the round", "/immersive"], ["Word lists", "/scraper"], ["AI drafts", "/ai-review"]]) {
+    await page.goto("/");
+    const menu = page.getByRole("navigation", { name: "Primary" });
+    await expect(menu.getByRole("link", { name })).toHaveCount(0);
+    await menu.getByRole("button", { name: "Lab", exact: true }).click();
+    await menu.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
 });

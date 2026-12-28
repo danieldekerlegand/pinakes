@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
+import { ReviewerKey } from "@/components/contribute/ReviewerKey";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -8,6 +9,7 @@ import { formatYear } from "@/lib/data-explorer/format-year";
 import { latLng } from "@/lib/lat-lng";
 import { kindName } from "@/lib/search-facets";
 import { cn } from "@/lib/utils";
+import { write } from "@/lib/write-with-key";
 
 type Field = { field: string; value: unknown; confidence: number | null; lowConfidence: boolean };
 type Draft = { id: string; entityType: string; aiSource: string | null; submittedAt: string; fields: Field[]; promotable: boolean };
@@ -44,7 +46,10 @@ export default function AiReviewPage() {
         <p className="mt-10 text-lg">No draft is waiting. When one is, <Link href="/contribute" className="text-primary underline underline-offset-2">Contribute</Link> lists it with what people have sent in.</p>
       ) : (
         <>
-          <label className="mt-8 block max-w-sm font-medium">Your name<Input value={reviewer} onChange={(event) => setReviewer(event.target.value)} autoComplete="name" className="mt-1.5 h-11 font-normal md:text-base" /></label>
+          <div className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <label className="block font-medium">Your name<Input value={reviewer} onChange={(event) => setReviewer(event.target.value)} autoComplete="name" className="mt-1.5 h-11 font-normal md:text-base" /></label>
+            <ReviewerKey />
+          </div>
           {data.drafts.map((draft) => <DraftForm key={draft.id} draft={draft} reviewer={reviewer.trim()} />)}
         </>
       )}
@@ -59,10 +64,7 @@ function DraftForm({ draft, reviewer }: { draft: Draft; reviewer: string }) {
   const name = say("name", draft.fields.find(({ field }) => field === "name")?.value) || "Unnamed";
   const undecided = draft.fields.filter(({ field }) => !decisions[field]).length;
   const review = useMutation({
-    mutationFn: async (decision: "approved" | "rejected") => {
-      const res = await fetch(`/api/ai-review/${draft.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision, reviewer, fields: decisions }) });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? "Try again.");
-    },
+    mutationFn: (decision: "approved" | "rejected") => write(`/api/ai-review/${draft.id}`, "PATCH", { decision, reviewer, fields: decisions }),
     onSuccess: (_, decision) => {
       toast({ title: decision === "approved" ? `${name} is in the atlas` : `The draft of ${name} is gone` });
       void queryClient.invalidateQueries({ queryKey: ["/api/ai-review"] });

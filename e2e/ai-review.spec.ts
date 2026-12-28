@@ -35,3 +35,26 @@ test("a draft is approved only once every field has a decision", async ({ page }
     fields: { name: { decision: "accept" }, description: { decision: "reject" }, timePeriodStart: { decision: "edit", value: "10500 BCE" } },
   });
 });
+
+test("a decision carries the reviewer's key, and says so when one is needed", async ({ page }) => {
+  const draft = { id: "draft-1", entityType: "civilization", status: "pending", aiSource: "text-extractor", submittedAt: "2026-01-01T00:00:00Z", promotable: true, fields: [{ field: "name", value: "Example", confidence: 0.9, lowConfidence: false }] };
+  await page.route("**/api/ai-review*", (route) => route.fulfill({ json: { drafts: [draft], total: 1 } }));
+  const keys: (string | undefined)[] = [];
+  await page.route("**/api/ai-review/draft-1", (route) => {
+    const key = route.request().headers()["x-api-key"];
+    keys.push(key);
+    return route.fulfill(key === "right" ? { json: draft } : { status: key ? 403 : 401, json: { message: "no" } });
+  });
+  await page.goto("/ai-review");
+  await page.getByLabel("Your name").fill("curator");
+  const away = page.getByTestId("reject-draft");
+  await away.click();
+  await expect(page.getByRole("alert")).toContainText("asks reviewers for a key");
+  await page.getByLabel(/^Your key/).fill("wrong");
+  await away.click();
+  await expect(page.getByRole("alert")).toContainText("not one this atlas knows");
+  await page.getByLabel(/^Your key/).fill("right");
+  await away.click();
+  await expect(page.getByText("The draft of Example is gone").first()).toBeVisible();
+  expect(keys).toEqual([undefined, "wrong", "right"]);
+});

@@ -105,6 +105,7 @@ export function MapLegend({ layerConfigs, activeLayers, present = {}, onClose }:
         {layers.filter(({ type }) => TABLES[type] || EACH[type]).map(({ id, type, name }) => (
           <Group key={id} title={name}>
             {TABLES[type] ? <Rows rows={rows(kindsOf(type))} line={type === 'routes' || type === 'language-contacts'} /> : <p>{type === 'civilizations' && activeLayers.has('routes') ? 'The areas with a dashed edge. Choose one to read about it.' : EACH[type]}</p>}
+            {type === 'archaeological-sites' && <p className="mt-1 text-muted-foreground">A circle with a number stands for that many sites, whatever its color. Zoom in to part them.</p>}
             {type === 'routes' && <p className="mt-1 text-muted-foreground">A dashed line crosses the sea.</p>}
           </Group>
         ))}

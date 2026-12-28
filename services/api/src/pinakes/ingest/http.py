@@ -12,7 +12,7 @@ asked it to.
 Two things follow from using it, and both are deliberate:
 
 * **The client is synchronous** (``requests`` + ``time.sleep``). So the handlers
-  in :mod:`pinakes.routers.extract` and :mod:`pinakes.routers.translate` are
+  in :mod:`pinakes.routers.extract` are
   ``def``, not ``async def`` — FastAPI runs a sync handler in its threadpool,
   where blocking is fine. An ``async def`` handler calling this would block the
   event loop for every other request in the process.
@@ -20,9 +20,7 @@ Two things follow from using it, and both are deliberate:
   one-request-per-second spacing the `Wikimedia User-Agent policy
   <https://meta.wikimedia.org/wiki/User-Agent_policy>`_ asks for. :data:`GOOGLE`
   does not space requests at all: those endpoints are key-authenticated and
-  quota-metered by the provider, and `web/src/lib/scraping.ts` translates a
-  vocabulary **word by word** — a one-second floor would turn a list of fifty
-  words into a minute of waiting for no one's benefit. :data:`OPEN_CONTEXT` and
+  quota-metered by the provider. :data:`OPEN_CONTEXT` and
   :data:`TDAR` are back on the one-second floor: they are small scholarly
   publishers, unkeyed, and an acquisition asks them for one page. All of them
   keep the retry budget, which is the part that matters when an endpoint pushes

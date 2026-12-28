@@ -28,19 +28,20 @@ const many = (n: number) => Math.round(n).toLocaleString('en');
 
 /** What the numbers say, in a sentence, and how to read them. Kinship is taken from the record and never from a count. */
 export function verdict({ related, compared, beyondChance, byChance, basic, leastBasic, kinship }: Shared, [first, second]: string[]): { lead: string; reading: string } {
-  const family = kinship.families[0];
+  const [family] = kinship.families;
+  const kin = family ? `Both are ${family} languages` : 'Both are of one family';
   if (!beyondChance) {
     return {
       lead: `${first} and ${second} share hardly more words than chance would give.`,
       reading: `${many(related.length)} of ${many(compared)} fit one another, and chance alone gives about ${many(byChance)}. ${kinship.related
-        ? `Both are ${family} languages, but they parted too long ago for this comparison to show it.`
+        ? `${kin}, but they parted too long ago for this comparison to show it.`
         : 'That is too few to tell anything from: languages with no common past come as far.'}`,
     };
   }
   const lean = above(basic, leastBasic);
   const basicWords = lean > 1.64 ? 'They share most in the basic words, which are seldom borrowed.' : lean < -1.64 ? 'They share least in the basic words, which are seldom borrowed.' : '';
-  const past = kinship.related ? `Both are ${family} languages, so many of these words come down from a common ancestor. Others may be borrowed.`
-    : kinship.related === false ? `No common ancestor of the two is established${kinship.families.every(Boolean) ? `: one is ${kinship.families[0]}, the other ${kinship.families[1]}` : ''}. Words shared like this are mostly borrowed, from one another or from a third language.`
+  const past = kinship.related ? `${kin}, so many of these words come down from a common ancestor. Others may be borrowed.`
+    : kinship.related === false ? `No common ancestor of the two is established${kinship.families[0] && kinship.families[1] ? `: one is ${kinship.families[0]}, the other ${kinship.families[1]}` : ''}. Words shared like this are mostly borrowed, from one another or from a third language.`
       : 'The atlas has no sure record of whether the two are kin, and this count alone cannot tell inherited words from borrowed ones.';
   return {
     lead: `${many(related.length)} of ${many(compared)} words of ${first} and ${second} fit one another as words of one origin do.`,

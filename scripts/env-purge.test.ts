@@ -119,7 +119,7 @@ describe("a secret file cannot be re-committed", () => {
   it("`.env.example` survives as the template, with empty key placeholders", () => {
     expect(lines(git("ls-files", "--", ".env.example"))).toEqual([".env.example"]);
     const template = readRepoFile(".env.example");
-    for (const variable of ["GEMINI_API_KEY", "GOOGLE_TRANSLATE_API_KEY"]) {
+    for (const variable of ["GEMINI_API_KEY"]) {
       expect(template).toMatch(new RegExp(`^${variable}=\\s*$`, "m"));
     }
   });

@@ -53,7 +53,8 @@ test("the focus goes back to where it was", async ({ page }) => {
     await page.goto(address);
     await page.getByRole("button", { name: /^Search/ }).first().focus();
     await page.keyboard.press("Enter");
-    await page.getByRole("combobox").waitFor();
+    await expect(page.getByRole("combobox")).toBeFocused();
+    await page.waitForTimeout(100); // as a very quick hand: Radix hears Escape only some milliseconds after opening
     await page.keyboard.press("Escape");
     await expect.poll(() => focused(page), address).toMatch(/^Search/);
   }
@@ -61,6 +62,7 @@ test("the focus goes back to where it was", async ({ page }) => {
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("menuitem", { name: "Put it on your own page" }).click();
   await page.getByRole("dialog").waitFor();
+  await page.waitForTimeout(100);
   await page.keyboard.press("Escape");
   await expect.poll(() => focused(page)).toBe("Export");
 

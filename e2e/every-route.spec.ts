@@ -49,7 +49,7 @@ const OPENED: Record<string, [address: string, open: (page: Page) => Promise<unk
     await page.getByRole("dialog").waitFor();
   }],
   "marks walked by keyboard": ["/?view=map&layers=civilizations&year=1000", async (page) => {
-    await page.locator("path.leaflet-interactive").first().waitFor();
+    await page.locator("path.leaflet-interactive").filter({ visible: true }).first().waitFor(); // the largest are first, and may lie off the screen
     await page.keyboard.press("n");
     await page.getByText("Enter to open, Esc to stop", { exact: true }).waitFor();
   }],

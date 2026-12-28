@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { recordPath } from "@/lib/record";
 import { kindName } from "@/lib/search-facets";
+import { write } from "@/lib/write-with-key";
+import { ReviewerKey } from "./ReviewerKey";
 import { NEW_KINDS, type Contribution } from "./types";
 
 const STATES = [{ value: "pending", label: "Waiting" }, { value: "approved", label: "Accepted" }, { value: "rejected", label: "Turned down" }];
@@ -23,6 +25,7 @@ export function ReviewList() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <Choice title="Show" options={STATES} value={status} onChange={setStatus} />
         <label className="font-medium">Your name<Input value={reviewer} onChange={(event) => setReviewer(event.target.value)} placeholder="Needed to agree with one" className="mt-1.5 h-11 w-64 font-normal md:text-base" /></label>
+        <ReviewerKey className="w-64" />
       </div>
       {isError ? (
         <div className="mt-8 space-y-3"><p>The list could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>
@@ -42,10 +45,7 @@ function Submitted({ contribution, reviewer }: { contribution: Contribution; rev
   const { id, action, entityType, entityId, entityData, status, submittedAt, sources, confidence, contributorName, fieldName, currentValue, suggestedValue, confirmations = [], reviewNote } = contribution;
   const queryClient = useQueryClient();
   const act = useMutation({
-    mutationFn: async ({ path, method, body }: { path: string; method: string; body: object }) => {
-      const res = await fetch(`/api/contributions/${id}/${path}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? "That could not be saved.");
-    },
+    mutationFn: ({ path, method, body }: { path: string; method: string; body: object }) => write(`/api/contributions/${id}/${path}`, method, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/contributions"] }),
   });
   const decide = (decision: string) => act.mutate({ path: "review", method: "PATCH", body: { decision } });

@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T16:53:31+00:00",
+  "updated": "2026-12-28T17:13:17+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -98,10 +98,11 @@
       "wave": 1,
       "id": "op-ui-scope",
       "title": "Which experimental screens stay primary and which move to a lab area",
-      "status": "in-progress",
+      "status": "done",
       "category": "feature",
       "source": "backlog scan 2026-12-23",
-      "note": "Decided 2026-12-28. Quiz, Around you and Open questions stay. Ancestry, the immersive view, word lists and AI review move to a Lab section of the menu. Done when: the menu has a Lab section with those four, every one still opens at its own address, and tests hold it."
+      "note": "Decided and done 2026-12-28. The menu has a Lab section with ancestry, the immersive view, word lists and AI drafts; quiz, Around you and Open questions stay. Every one keeps its address, and a browser test opens each from the menu.",
+      "doneAt": "2026-12-28T17:10:03+00:00"
     },
     {
       "wave": 1,
@@ -126,10 +127,11 @@
       "wave": 1,
       "id": "op-translate-proxy",
       "title": "Keep the Google Translate proxy or route text translation through agora",
-      "status": "in-progress",
+      "status": "done",
       "category": "replace",
       "source": "routers/translate.py",
-      "note": "Decided 2026-12-28: remove the route."
+      "note": "Decided and done 2026-12-28. The proxy, its code and its key are gone. The path answers 501 retired and points to agora, as the deleted generators do.",
+      "doneAt": "2026-12-28T17:10:03+00:00"
     },
     {
       "wave": 1,
@@ -623,10 +625,11 @@
       "wave": 3,
       "id": "dead-routes",
       "title": "Decide on 98 uncalled API routes and 37 test-only modules",
-      "status": "in-progress",
+      "status": "done",
       "category": "unblock",
       "source": "dead-code-undecidable-us3.md",
-      "note": "Decided 2026-12-28: keep the routes, delete the modules only tests import."
+      "note": "Decided and done 2026-12-28. The routes stay. 16 web modules that only tests used are deleted with their tests. 22 of the listed modules are hand-run scripts, contracts and test helpers in real use and stay, as does cache-strategy.ts, whose test holds the service worker.",
+      "doneAt": "2026-12-28T17:10:03+00:00"
     },
     {
       "wave": 4,
@@ -2793,10 +2796,11 @@
       "wave": 1,
       "id": "op-draft-review-key",
       "title": "Approving an AI draft writes to the corpus without the API key that approving any other contribution needs. Kept so on purpose in the port; keep it, or ask for the key?",
-      "status": "in-progress",
+      "status": "done",
       "category": "operator",
       "source": "code critic, 2026-12-25",
-      "note": "Decided 2026-12-28: ask for the key. Done when: approving or rejecting an AI draft without the key is refused as for any other contribution, and the review screen says so and takes the key."
+      "note": "Decided and done 2026-12-28. Approving or rejecting a draft needs the same API key as any other contribution, and both review screens take one, kept only in the open tab. As for all contributions the key is asked for only once CONTRIBUTION_API_KEYS is set on the server.",
+      "doneAt": "2026-12-28T17:10:03+00:00"
     },
     {
       "wave": 1,
@@ -3096,7 +3100,7 @@
       "status": "in-progress",
       "category": "fix",
       "source": "found by pinakes-main",
-      "note": "Round 4 found areas buried under larger ones, dots on one spot, black overlaps and a wrong 3D key: fixed. Left: a language area wholly covered by smaller ones (German) still cannot be clicked, so the drawer should list what else lies under a click; tests for that and for dots on one spot; trade routes are called Migration.",
+      "note": "Built 2026-12-28: the drawer lists what else lies under a click, so covered areas can be chosen; trade and sea routes are named as such; material culture dots have names; the key explains numbered circles; tests for covered areas and for dots on one spot. Next: a new critic round.",
       "rounds": [
         {
           "at": "2026-12-28T11:57:53+00:00",
@@ -3135,19 +3139,67 @@
       "status": "todo",
       "category": "feature",
       "source": "review of ui-responsive-a11y"
+    },
+    {
+      "wave": 6,
+      "id": "map-living-extinct",
+      "title": "Tell living languages from extinct ones on the map",
+      "status": "todo",
+      "category": "feature",
+      "source": "Left over from the ten accepted screens, 2026-12-28"
+    },
+    {
+      "wave": 6,
+      "id": "story-pictures",
+      "title": "Pictures for stories and objects that have none",
+      "status": "todo",
+      "category": "feature",
+      "source": "Left over from the ten accepted screens, 2026-12-28"
+    },
+    {
+      "wave": 6,
+      "id": "map-3d-keyboard",
+      "title": "Make the 3D map usable by keyboard",
+      "status": "todo",
+      "category": "fix",
+      "source": "Left over from the ten accepted screens, 2026-12-28"
+    },
+    {
+      "wave": 6,
+      "id": "page-shell-steady",
+      "title": "Give every page a heading while it loads, and keep the header from shifting by a scrollbar's width",
+      "status": "todo",
+      "category": "fix",
+      "source": "Left over from the ten accepted screens, 2026-12-28"
+    },
+    {
+      "wave": 6,
+      "id": "phone-map-lighter",
+      "title": "Fewer controls on the map on a phone, and the picture of Connections as well as its list",
+      "status": "todo",
+      "category": "fix",
+      "source": "Left over from the ten accepted screens, 2026-12-28"
+    },
+    {
+      "wave": 6,
+      "id": "map-area-shapes",
+      "title": "Replace the hand-drawn areas with straight edges, Latin's among them, with published ones",
+      "status": "todo",
+      "category": "fix",
+      "source": "Left over from the ten accepted screens, 2026-12-28"
     }
   ],
   "loops": [
     {
       "id": "pinakes-main",
-      "status": "active",
+      "status": "paused",
       "item": "ui-design-system",
       "harness": "claude-code",
       "machine": "cloud session",
       "title": "pinakes backlog and UI gauntlet",
       "round": 1,
-      "updatedAt": "2026-12-28T15:07:22+00:00",
-      "summary": "Every finding of the second blind round is answered in code; browser tests and new pictures of all screens are running, then three fresh blind judges.",
+      "updatedAt": "2026-12-28T17:13:17+00:00",
+      "summary": "Paused by the operator 2026-12-28. The four decisions are carried out. Next: critic rounds for map-one-preview and distance-depth, then the blind judge round.",
       "stage": "critic round"
     }
   ]

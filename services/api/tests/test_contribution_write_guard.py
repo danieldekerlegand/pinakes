@@ -166,18 +166,6 @@ def test_reads_are_never_guarded(unbuilt_client: TestClient, path: str) -> None:
     assert unbuilt_client.get(path).status_code == 200
 
 
-def test_the_ai_draft_review_is_not_guarded(unbuilt_client: TestClient) -> None:
-    """It was not guarded on Express either. That surface is reached through the
-    reviewer's own session, not through the public contribution key — porting the
-    guard onto it here would be a new policy, not a port."""
-    guarded()
-    response = unbuilt_client.patch(
-        "/api/ai-review/nope",
-        json={"decision": "approved", "reviewer": "someone"},
-    )
-    assert response.status_code == 404  # the handler's own answer, not the guard's
-
-
 # ── Rate limiting ────────────────────────────────────────────────────────────
 
 
@@ -255,3 +243,25 @@ def test_configuring_keys_is_what_turns_auth_on(
     monkeypatch.setenv(auth.API_KEYS_ENV, "env-key:CI")
     assert write(unbuilt_client) == 401
     assert write(unbuilt_client, "env-key") == 201
+
+
+def test_an_ai_draft_is_decided_only_with_the_key(unbuilt_client: TestClient) -> None:
+    """Approving one writes to the corpus, and rejecting one ends it."""
+    guarded()
+    draft = {**VALID, "entityData": {"name": "Testtopia", "aiGenerated": True}}
+    queued = unbuilt_client.post(
+        "/api/contributions", json=draft, headers={"X-API-Key": "good-key"}
+    ).json()["contribution"]
+    path = f"/api/ai-review/{queued['id']}"
+    for decision in ("approved", "rejected"):
+        body = {"decision": decision, "reviewer": "curator"}
+        assert unbuilt_client.patch(path, json=body).status_code == 401
+        wrong = {"X-API-Key": "wrong"}
+        assert unbuilt_client.patch(path, json=body, headers=wrong).status_code == 403
+    assert unbuilt_client.get(path).json()["status"] == "pending"
+    answer = unbuilt_client.patch(
+        path,
+        json={"decision": "rejected", "reviewer": "curator"},
+        headers={"X-API-Key": "good-key"},
+    )
+    assert answer.status_code == 200

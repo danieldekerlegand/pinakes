@@ -14,6 +14,7 @@ import {
   Compass,
   GitBranch,
   Plus,
+  FileCheck,
   FileText,
   BookOpen,
   Scale,
@@ -35,7 +36,7 @@ import {
 
 type Item = { label: string; icon: typeof TreePine; href: string };
 
-const GROUPS: { label: string; items: Item[] }[] = [
+const GROUPS: { label: string; about?: string; items: Item[] }[] = [
   {
     label: "Atlas",
     items: [
@@ -77,8 +78,6 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { href: "/?panel=correlation", label: "What goes together", icon: BarChart3 },
       { href: "/?panel=mesopotamia", label: "Mesopotamia", icon: Landmark },
       { href: "/hypotheses", label: "Open questions", icon: FlaskConical },
-      { href: "/ancestry", label: "Your ancestry", icon: Dna },
-      { href: "/immersive", label: "World in the round", icon: Globe },
       { href: "/quiz", label: "Quiz", icon: Brain },
     ],
   },
@@ -89,7 +88,16 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { href: "/?panel=data-overview", label: "What the atlas holds", icon: BarChart3 },
       { href: "/living-dataset", label: "Data releases", icon: Library },
       { href: "/contribute", label: "Contribute", icon: Plus },
+    ],
+  },
+  {
+    label: "Lab",
+    about: "Trials: of use, but not finished",
+    items: [
+      { href: "/ancestry", label: "Your ancestry", icon: Dna },
+      { href: "/immersive", label: "World in the round", icon: Globe },
       { href: "/scraper", label: "Word lists", icon: Hammer },
+      { href: "/ai-review", label: "AI drafts", icon: FileCheck },
     ],
   },
 ];
@@ -116,7 +124,7 @@ export function AppSidebar({ className, onChoose }: { className?: string; onChoo
     >
       <ScrollArea className="flex-1">
         <div className="py-3">
-          {GROUPS.map(({ label, items }) => (
+          {GROUPS.map(({ label, about, items }) => (
             <div key={label} className="px-2 pb-2">
               <button
                 type="button"
@@ -135,6 +143,7 @@ export function AppSidebar({ className, onChoose }: { className?: string; onChoo
               </button>
               {open.has(label) && (
                 <div className="flex flex-col gap-0.5">
+                  {about && <p className="px-2 pb-1 text-xs text-muted-foreground">{about}</p>}
                   {items.map((item) => (
                     <SidebarButton key={item.label} icon={item.icon} label={item.label} href={item.href} active={isActive(item)} onClick={onChoose} />
                   ))}

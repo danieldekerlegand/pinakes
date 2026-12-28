@@ -31,6 +31,9 @@ Two things follow from that, and both are easy to get wrong:
 ``/api/scraping/{families,mythology}`` joined the table later. They were ported,
 then deleted: each was a Gemini generator that replaced whole corpus tables with
 the model's answer, against the rule that Wikibase is canonical.
+
+``/api/translate`` is retired for a reason of its own and is not in the table: nothing
+here called it, and text translation belongs to agora.
 """
 
 from __future__ import annotations
@@ -314,4 +317,20 @@ for _method, _path, _express_route, _categories in RETIRED_ROUTES:
         methods=[_method],
         include_in_schema=False,
         name=f"retired:{_method.lower()}:{_path}",
+    )
+
+
+@router.post("/api/translate", include_in_schema=False, name="retired:post:translate")
+async def translate_retired() -> JSONResponse:
+    """The Google Translate proxy, which no screen used."""
+    return JSONResponse(
+        status_code=RETIRED_STATUS,
+        content={
+            "error": RETIRED_ERROR,
+            "message": (
+                "POST /api/translate has been retired. Text is translated by agora; "
+                "this backend no longer does."
+            ),
+            "route": "POST /api/translate",
+        },
     )

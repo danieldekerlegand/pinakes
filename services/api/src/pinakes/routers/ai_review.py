@@ -12,6 +12,8 @@ that fails any of those is a **400 that wrote nothing**, so a reviewer never has
 to wonder whether a rejected approval half-landed in the corpus. The record of
 the review is written last, after the promotion it describes succeeded.
 
+A decision asks for the same API key as any other contribution's. Reading does not.
+
 The lexicon write itself lives in :mod:`pinakes.contributions.ai_review`, over an
 explicit directory — which is what lets the tests exercise a real promotion
 against a temporary corpus instead of the live one.
@@ -22,11 +24,12 @@ from __future__ import annotations
 import threading
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 
 from pinakes.contributions import ai_review, changelog, store
 from pinakes.paths import lexicons_dir
+from pinakes.routers._auth import WriteGuard, write_guard
 
 router = APIRouter(tags=["ai-review"])
 
@@ -79,9 +82,12 @@ _reviewing = threading.Lock()
 @router.patch("/api/ai-review/{id}")
 def review_draft(
     id: str,  # noqa: A002 - the baseline path parameter
+    guard: Annotated[WriteGuard, Depends(write_guard)],
     body: Annotated[dict[str, Any] | None, Body()] = None,
 ) -> Any:
     """Record per-field decisions and, on approval, promote into the corpus."""
+    if guard.rejection is not None:
+        return guard.rejection
     payload = body or {}
     decision = payload.get("decision")
     if decision not in REVIEW_DECISIONS:

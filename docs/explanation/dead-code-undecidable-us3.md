@@ -129,6 +129,12 @@ tested, correct and unreferenced by anything the user can reach. Whether each is
 awaiting the visualization that will use it, or weight with a test attached, is a product
 decision about the atlas roadmap — not something a scanner can settle. **All 37 left in place.**
 
+> **Decided 2026-12-28 by the operator:** the 109 routes nobody here calls stay, since this is an
+> API that others read. The modules under `web/` that only a test imported are deleted with their
+> tests. One stays: `lib/pwa/cache-strategy.ts`, whose test holds `public/sw.js` to it. The other 22
+> are the scripts run by hand and the contract and e2e files above, which are alive. The counts in
+> this file are of 2026-09-03; the scanner gives those of today.
+
 ## U3. 507 exported TS symbols no other file names — 374 of them type-level
 
 US-1's limit #1 was that the method is module-level: a file counts as reached if *anything*

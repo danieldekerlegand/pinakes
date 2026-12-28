@@ -87,7 +87,7 @@ import { TimelineEventsSidebar } from './map-layers/TimelineEventsSidebar';
 import { BoundaryDrawingLayer } from './map-layers/BoundaryDrawingLayer';
 import { BaseMapSelector } from './map-layers/BaseMapSelector';
 import { useBaseMap } from './hooks/useBaseMap';
-import { MarksOutOfTabOrder, SpreadMarks } from './map-layers/SpreadMarks';
+import { ClickPlace, MarksOutOfTabOrder, SpreadMarks } from './map-layers/SpreadMarks';
 import { MapLabelsLayer } from './map-layers/MapLabelsLayer';
 import { useDrawingTool } from './hooks/useDrawingTool';
 import { useImageGeoreference } from './hooks/useImageGeoreference';
@@ -98,7 +98,9 @@ import { MeasurementButtons, MeasurementCard, MeasurementLayer } from './map-too
 import { useMapFeatureExtraction } from './hooks/useMapFeatureExtraction';
 import { ExtractedFeaturesLayer } from './map-tools/ExtractedFeaturesLayer';
 import { MapContextMenu } from './map-layers/MapContextMenu';
-import { MapFeaturePeek } from './map-layers/MapFeaturePeek';
+import { MapFeaturePeek, type AreaHere } from './map-layers/MapFeaturePeek';
+import { booleanPointInPolygon } from '@turf/turf';
+import { languageName } from '@/lib/language-name';
 import { MapSearchBar } from './map-layers/MapSearchBar';
 import type { CultureProfile } from '@contracts/types';
 import { useMapFeatureSelection, type FeatureType } from './hooks/useMapFeatureSelection';
@@ -1195,7 +1197,21 @@ export function EnhancedLanguageMapView({
     },
   };
   const { colorOf, failed: colorless, retry: retryColors } = useFamilyColors(isLayerVisible('language-points') || isLayerVisible('language-ranges') || isLayerVisible('language-range-polygons'));
-  const handleFeatureClick = selectFeature;
+  const clicked = React.useRef<[lng: number, lat: number] | null>(null);
+  const [here, setHere] = useState<AreaHere[]>([]);
+  const handleFeatureClick = useCallback((id: string, type?: FeatureType) => {
+    selectFeature(id, type);
+    const at = clicked.current;
+    clicked.current = null;
+    const holds = ({ geometry }: { geometry: GeoJSON.Geometry | null }) => (geometry?.type === 'Polygon' || geometry?.type === 'MultiPolygon') && booleanPointInPolygon(at!, geometry);
+    const languages = [...(isLayerVisible('language-ranges') ? filteredLanguageRanges : []), ...(isLayerVisible('language-range-polygons') ? filteredLanguageRangePolygons : [])];
+    const areas: AreaHere[] = !at ? [] : [
+      ...languages.filter(holds).map(({ properties: p }) => ({ featureType: 'language-range' as const, id: p.languageId, name: languageName(p.languageId, p.languageName) })),
+      ...(isLayerVisible('civilizations') ? filteredCivilizations : []).filter(holds).map(({ properties: p }) => ({ featureType: 'civilization' as const, id: p.civilizationId, name: p.name })),
+      ...(isLayerVisible('archaeological-cultures') ? filteredArchaeologicalCultures : []).filter(holds).map(({ properties: p }) => ({ featureType: 'archaeological-culture' as const, id: p.cultureId, name: p.name })),
+    ];
+    setHere([...new Map(areas.map((area) => [`${area.featureType} ${area.id}`, area])).values()]);
+  }, [selectFeature, isLayerVisible, filteredLanguageRanges, filteredLanguageRangePolygons, filteredCivilizations, filteredArchaeologicalCultures]);
 
   // Build the flat list of keyboard-navigable features from the currently
   // visible layers. Each feature carries a representative point so arrow-key
@@ -1459,6 +1475,7 @@ export function EnhancedLanguageMapView({
         <PopupsStayInView />
         <PopupsTakeOver />
         <SpreadMarks />
+        <ClickPlace onClick={(at) => { clicked.current = at; }} />
         <MarksOutOfTabOrder />
         {walking && focusedNavFeature && (
           <CircleMarker center={[focusedNavFeature.lat, focusedNavFeature.lng]} radius={18} interactive={false} pathOptions={{ className: 'map-walk-ring', fill: false, weight: 4 }} />
@@ -2198,7 +2215,7 @@ export function EnhancedLanguageMapView({
         </DialogContent>
       </Dialog>
 
-      <MapFeaturePeek data={selectedFeatureData} onClose={clearSelection} />
+      <MapFeaturePeek data={selectedFeatureData} here={here} onChoose={({ id, featureType }) => selectFeature(id, featureType)} onClose={clearSelection} />
     </div>
   );
 }
