@@ -14,7 +14,7 @@ async function openExplorer(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/explore");
-  await expect(page.getByRole("heading", { name: "Choose a table" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Civilizations" }).or(page.locator("main table, [data-testid^=explore-]")).first()).toBeVisible({ timeout: 20_000 });
   return errors;
 }
 
@@ -98,8 +98,7 @@ test("the treemap opens a group and comes back", async ({ page }) => {
 test("a place on the map can be read by tap and by keyboard", async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto("/explore");
-  await page.getByRole("button", { name: /^Battles/ }).last().click();
+  await page.goto("/explore?ds=battles&viz=map");
   const map = page.getByTestId("explore-map");
   const svg = map.locator("svg[role=group]");
   await expect(svg.locator("[data-mark]")).toBeAttached({ timeout: 20_000 });

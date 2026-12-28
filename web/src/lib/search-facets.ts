@@ -93,7 +93,7 @@ export function describeHit({ id, description, entityType }: { id: string; descr
   return (description ?? "")
     .split(" — ")
     .map((part) => part.trim())
-    .filter((part) => part && part !== id && part.toLowerCase() !== entityType.replace(/-/g, " "))
+    .filter((part) => part && !/^unknown$/i.test(part) && part !== id && part.toLowerCase() !== entityType.replace(/-/g, " "))
     .map((part) => DIRECTIONS[part] ?? part.replace(/^-(\d+)$/, "$1 BCE"))
     .join(", ")
     .replace(/^./, (first) => first.toUpperCase());

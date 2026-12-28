@@ -2,7 +2,10 @@
  * How many languages are endangered, where, and which are nearest to being lost, with a form to report a change.
  * A report joins the review queue; nothing here writes to the corpus.
  */
-import { useRef, useState } from "react";
+import type { Language } from "@contracts/types";
+import { LanguagePicker } from "@/components/shared/LanguagePicker";
+import { languageName } from "@/lib/language-name";
+import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { Link } from "wouter";
@@ -124,6 +127,12 @@ export default function EndangeredLanguagesPage() {
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
   }
+
+  const { data: languages } = useQuery<Language[]>({ queryKey: ["/api/languages"], enabled: formOpen });
+  const choices = useMemo(
+    () => (languages ?? []).map(({ id, name }) => ({ id, name: languageName(id, name) })).sort((a, b) => a.name.localeCompare(b.name)),
+    [languages],
+  );
 
   function prefillFrom(entry: WatchlistEntry) {
     setForm((f) => ({ ...f, languageId: entry.id, languageName: entry.name, status: "" }));
@@ -321,12 +330,7 @@ export default function EndangeredLanguagesPage() {
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Language *">
-              <Input
-                value={form.languageId}
-                onChange={(e) => set("languageId", e.target.value)}
-                placeholder="Its id, such as welsh"
-                data-testid="input-languageId"
-              />
+              <LanguagePicker label="Language" languages={choices} fallback={form.languageName || undefined} value={form.languageId} onChange={(id) => setForm((f) => ({ ...f, languageId: id, languageName: choices.find((each) => each.id === id)?.name ?? "" }))} />
             </Field>
             <Field label="Your name *">
               <Input

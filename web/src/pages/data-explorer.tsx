@@ -76,12 +76,15 @@ async function fetchJson(endpoint: string) {
 // DataExplorer page component
 // ---------------------------------------------------------------------------
 
+/** What is open when no table is asked for. */
+const FIRST = "civilizations";
+
 export default function DataExplorer() {
   // The dataset and view are in the address, so a chart can be linked to
   const [asked] = useState(() => new URLSearchParams(window.location.search));
-  const [selectedDatasetId, setSelectedDatasetId] = useState<string | null>(() => asked.get("ds"));
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string | null>(() => asked.get("ds") ?? FIRST);
   const [selectedViz, setSelectedViz] = useState<VisualizationType | null>(() => {
-    const dataset = DATASET_REGISTRY.find((d) => d.id === asked.get("ds"));
+    const dataset = DATASET_REGISTRY.find((d) => d.id === (asked.get("ds") ?? FIRST));
     return dataset && getCompatibleVisualizations(dataset).find((v) => v.type === asked.get("viz"))?.type || null;
   });
   const [searchQuery, setSearchQuery] = useState("");

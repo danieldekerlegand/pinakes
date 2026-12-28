@@ -164,5 +164,5 @@ Craft:
 - [x] Explore's view tabs name real panels; the language panel's close button has a name
 - [x] the atlas's header carries the site's links; its name leads home
 - [x] one main region and one h1 on every page, the missing records too
-- [ ] before sheets taken again from the old commit
+- [x] before sheets taken again from the old commit (4173234a), every screen; the two Datasets panels were blank in the app itself
 - [x] names missing when the languages fail; reports and ancestry offer to try again
