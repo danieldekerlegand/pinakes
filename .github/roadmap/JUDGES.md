@@ -151,3 +151,16 @@ Craft:
 - [ ] record pages: how a code was joined, "Time period -6000", ids under citing
 - [ ] grammar terms; American spelling
 - [ ] shared graph hidden when it is not running; quiz and contribute say why they ask; AI drafts and Scraper out of the public menu (op-ui-scope)
+
+# Working behavior, 28 December (baselines 7, one shell 6, responsive 5, states 5)
+
+- [ ] a page whose script cannot be fetched says so and can be tried again; the header stays
+- [ ] Words compared: "Try again" repeats the request that failed
+- [ ] Word origins: says when translations fail
+- [ ] language and culture panels say when they fail
+- [ ] discover: a failed map request is not "Not mapped yet"
+- [ ] Explore's view tabs name real panels; the language panel's close button has a name
+- [ ] the atlas's header carries the site's links; its name leads home
+- [ ] one main region and one h1 on every page, the missing records too
+- [ ] before sheets taken again from the old commit
+- [ ] names missing when the languages fail; reports and ancestry offer to try again

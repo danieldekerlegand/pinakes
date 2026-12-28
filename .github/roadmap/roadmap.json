@@ -3,7 +3,7 @@
   "project": "pinakes",
   "title": "pinakes — roadmap and loop tracker",
   "lede": "The world-cultures atlas and the ecosystem's knowledge authority (Wikibase canonical since 2026-08-21; Neo4j/DuckDB derived). 46 tasklists are done and CI is green on the working branch, but main has been red since August, some corpus data is still wrong or missing, and the React app is feature-wide but visually a generic scaffold. Left: data truth, rosetta's replacements, and an atlas-first UI gauntlet.",
-  "updated": "2026-12-28T07:58:15+00:00",
+  "updated": "2026-12-28T08:01:13+00:00",
   "nextUp": "finish the data-truth wave, then open the UI track with screenshot baselines.",
   "waves": [
     {
@@ -976,7 +976,16 @@
       "source": "backlog scan 2026-12-23",
       "target": 9,
       "wave": 5,
-      "note": "Done when: every screen that reads from the service says so while it loads, says what could not be loaded and offers to ask again, says when there is nothing to show, and each is kept so by a test; the year can be played on the map, and the timelines and the network draw real data."
+      "note": "Done when: every screen that reads from the service says so while it loads, says what could not be loaded and offers to ask again, says when there is nothing to show, and each is kept so by a test; the year can be played on the map, and the timelines and the network draw real data.",
+      "rounds": [
+        {
+          "at": "2026-12-28T08:01:13+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 3,
+          "note": "Try again on Words compared repeats the wrong request; word origins loads for ever if translations fail; the language and culture panels fail silently; a failed map request is told as 'Not mapped yet'."
+        }
+      ]
     },
     {
       "id": "ui-responsive-a11y",
@@ -986,7 +995,16 @@
       "source": "rosetta gauntlet-loops/pinakes.md",
       "target": 9,
       "wave": 5,
-      "note": "Done when: no route scrolls sideways at 390; axe finds nothing serious on any route, light and dark; a first visit stays within a set weight, each kept so by a test. Pages now come one by one and answers are packed: the map's first visit went from about 18 MB to 2.7, a story's page from 830 KB to 360."
+      "note": "Done when: no route scrolls sideways at 390; axe finds nothing serious on any route, light and dark; a first visit stays within a set weight, each kept so by a test. Pages now come one by one and answers are packed: the map's first visit went from about 18 MB to 2.7, a story's page from 830 KB to 360.",
+      "rounds": [
+        {
+          "at": "2026-12-28T08:01:13+00:00",
+          "score": 5,
+          "blockers": 1,
+          "majors": 1,
+          "note": "No sideways scrolling and weights hold, but when a page's script cannot be fetched the whole app goes blank; the language panel's close button has no name, and Explore's tabs as above."
+        }
+      ]
     },
     {
       "id": "ui-screenshot-baselines",
@@ -1004,6 +1022,13 @@
           "blockers": 0,
           "majors": 2,
           "note": "explore, explorer-timeline, word-etymology and ai-review pictures show no data; the discover view is missing."
+        },
+        {
+          "at": "2026-12-28T08:01:13+00:00",
+          "score": 7,
+          "blockers": 0,
+          "majors": 1,
+          "note": "All 45 screens photographed and a missing one is caught. The kept before sheets are still those of 01:39 on 25 December, taken before the capture script was mended, so four screens show nothing and one is absent."
         }
       ]
     },
@@ -2486,7 +2511,16 @@
       "status": "in-progress",
       "category": "feature",
       "source": "blind judges, 2026-12-25",
-      "note": "Done when: every public route has the same header and one h1, and passes axe with nothing serious at 390 and 1440 in both themes. Header built and pushed."
+      "note": "Done when: every public route has the same header and one h1, and passes axe with nothing serious at 390 and 1440 in both themes. Header built and pushed.",
+      "rounds": [
+        {
+          "at": "2026-12-28T08:01:13+00:00",
+          "score": 6,
+          "blockers": 0,
+          "majors": 2,
+          "note": "Explore's tabs point at panels that do not exist once a table is open; the atlas's header lacks the site's links and its name is not a link."
+        }
+      ]
     },
     {
       "wave": 5,
